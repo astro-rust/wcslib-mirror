@@ -1,21 +1,21 @@
 *=======================================================================
 *
-*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2004, Mark Calabretta
+*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify
-*   it under the terms of the GNU Library General Public License as
-*   published by the Free Software Foundation; either version 2 of the
-*   License, or (at your option) any later version.
+*   PGSBOX is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
+*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public
-*   License along with this library; if not, write to the Free
-*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgcrfn.F,v 3.6 2004/08/24 08:36:29 cal103 Exp $
+*   $Id: pgcrfn.F,v 4.0 2005/02/04 12:21:12 cal103 Exp $
 *=======================================================================
 *
 *   PGCRFN defines separable pairs of non-linear coordinate systems for
@@ -35,7 +35,7 @@
 *
 *   Given:
 *      OPCODE   I        Transformation code:
-*                           +2: Compute a set of pixel coordinates which
+*                           +2: Compute a set of pixel coordinates that
 *                               describe a path between this and the
 *                               previous pair of world coordinates
 *                               remembered from the last call with
@@ -81,7 +81,7 @@
 *   Notes
 *   -----
 *    1) PGCRFN assumes a simple 2-D image.  The FCODE array contains
-*       two four-character mnemonics which select function types:
+*       two four-character mnemonics that select function types:
 *
 *         "Lin "    Linear
 *         "Log "    Logarithmic
