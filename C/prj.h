@@ -11,8 +11,8 @@ struct prjprm {
    int flag;
    int n;
    double r0;
-   double p[10];
-   double w[10];
+   double p[100];
+   double w[30];
 };
 
 #if __STDC__ || defined(__cplusplus)
@@ -91,6 +91,9 @@ struct prjprm {
    int tscset(struct prjprm *);
    int tscfwd(const double, const double, struct prjprm *, double *, double *);
    int tscrev(const double, const double, struct prjprm *, double *, double *);
+   int dssset(struct prjprm *);
+   int dssfwd(const double, const double, struct prjprm *, double *, double *);
+   int dssrev(const double, const double, struct prjprm *, double *, double *);
 #else
    int azpset(), azpfwd(), azprev();
    int tanset(), tanfwd(), tanrev();
@@ -117,6 +120,7 @@ struct prjprm {
    int cscset(), cscfwd(), cscrev();
    int qscset(), qscfwd(), qscrev();
    int tscset(), tscfwd(), tscrev();
+   int dssset(), dssfwd(), dssrev();
 #endif
 
 extern const char *prjset_errmsg[];
