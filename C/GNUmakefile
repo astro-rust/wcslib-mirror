@@ -43,7 +43,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.8 1999/11/19 00:00:40 mcalabre Exp $
+# $Id: GNUmakefile,v 2.9 1999/12/13 07:39:57 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -86,7 +86,6 @@
 ifeq "$(FLAVOUR)" "SUN/GNU"
    CC      := gcc
    LIBS    := -lsunmath -lm
-   FC      := g77
 
    # Although written in C the plotting programs are linked to PGPLOT using
    # the FORTRAN compiler since it passes the correct FORTRAN libraries to
@@ -114,7 +113,8 @@ ifeq "$(FLAVOUR)" "SUN/Pure"
    LIBS    := -lsunmath -lm
    TRIGD   := sunmath.h
    FC      := purify purecov f77
-   FFLAGS  += -u
+   FFLAGS  := -g -u
+   LDFLAGS :=
    override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
 endif
 
@@ -124,7 +124,8 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
    LIBS    := -lsunmath -lm
    TRIGD   := sunmath.h
    FC      := quantify f77
-   FFLAGS  += -u
+   FFLAGS  := -g -u
+   LDFLAGS :=
    override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
@@ -153,7 +154,7 @@ ifeq "$(FLAVOUR)" "SGI/32"
    RANLIB  := @ :
    FFLAGS  += -32
    LDFLAGS += -32
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/64"
@@ -169,7 +170,8 @@ ifeq "$(FLAVOUR)" "SGI/P64"
    FFLAGS  += -64 -pfa keep
    LIBS    += -lmp
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   override EXTRA_CLEAN := *.L *.M *.P *.anl *.m
+   RM      += -r
+   override EXTRA_CLEAN := *.l *.w2c.* *.anl *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------
