@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.1 1995/12/22 02:40:38 mcalabre Exp $
+*   $Id: tprj1.f,v 2.2 1996/05/07 21:10:41 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -72,6 +72,12 @@
 *     be caught within 'dbx' by issuing the command "catch FPE".
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
+
+      WRITE (6, 5)
+ 5    FORMAT (/,'Testing closure of WCSLIB spherical projection ',
+     *          'routines',/,
+     *          '-----------------------------------------------',
+     *          '--------')
 
       DO 10 J = 1, 20
          PRJ(J) = 0D0
