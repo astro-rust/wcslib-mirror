@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -19,46 +19,60 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*=============================================================================
+*
+*   cylfix() fixes WCS FITS header cards for malformed cylindrical projections
+*   that suffer from the problem described in Sect. 7.3.4 of
+*
+*      "Representations of celestial coordinates in FITS",
+*      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077
+*
+*   Given and returned:
+*      naxis    const int []
+*                        Image axis lengths.
+*      wcs      struct wcsprm*
+*                        Coordinate transformation parameters (refer to the
+*                        prologue of wcs.h).
+*
+*   Function return value:
+*               int      Error status
+*                          -1: No change required (not an error).
+*                           0: Success.
+*                           1: Memory allocation error.
+*                           2: Singular linear transformation matrix.
+*                           3: Inconsistent or unrecognized coordinate axis
+*                              types.
+*                           4: Invalid parameter value.
+*                           5: Invalid coordinate transformation parameters.
+*                           6: Ill-conditioned coordinate transformation
+*                              parameters.
+*                           7: Invalid pixel coordinate.
+*                           8: Could not determine reference pixel coordinate.
+*                           9: Could not determine reference pixel value.
+*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.h,v 1.1 2002/11/06 00:40:33 mcalabre Exp $
+*   $Id: wcsfix.h,v 1.2 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CYLFIX
 #define WCSLIB_CYLFIX
+
+#include "wcs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #if __STDC__ || defined(__cplusplus)
-   int cylfix (const int naxis[2],
-               double crpix[2],
-               const double pc[2][2],
-               const double cdelt[2],
-               const char ctype[][9],
-               const double projp[10],
-               double crval[2],
-               double *lonpol,
-               const double latpol);
-
-   int cylfix_(const int naxis[2],
-               double crpix[2],
-               const double pc[2][2],
-               const double cdelt[2],
-               const char ctype[][8],
-               const double projp[10],
-               double crval[2],
-               double *lonpol,
-               const double *latpol);
-
+   int cylfix (const int [], struct wcsprm *);
 #else
-   int cylfix(), cylfix_();
+   int cylfix();
 #endif
 
 #ifdef __cplusplus
