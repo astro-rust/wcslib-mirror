@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU Library General Public License as published
-*   by the Free Software Foundation; either version 2 of the License, or (at
-*   your option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public License
-*   along with this library; if not, write to the Free Software Foundation,
-*   Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,13 +27,14 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.c,v 3.6 2004/08/25 04:07:22 cal103 Exp $
+*   $Id: spc.c,v 4.0 2005/02/04 05:27:55 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "wcsmath.h"
 #include "wcstrig.h"
 #include "spc.h"
 #include "spx.h"
@@ -48,7 +49,7 @@ const char spc_codes[15][4] =
        "V2F", "V2W", "V2A",	/* Axis linear in velocity.           */
        "GRI", "GRA"};		/* Grism in vacuum or air.            */
 
-/* Spectral algorithm types. */
+/* Spectral algorithm codes. */
 #define LOG 100;		/* Logarithmic axis.                  */
 #define F2S 200;		/* Axis linear in frequency.          */
 #define W2S 300;		/* Axis linear in vacuum wavelengths. */
@@ -57,7 +58,7 @@ const char spc_codes[15][4] =
 #define GRI 600;		/* Grism in vacuum.                   */
 #define GRA 700;		/* Grism in air.                      */
 
-/* Spectral coordinate types. */
+/* S-type spectral variables. */
 #define FREQ  0;		/* Frequency-like.                    */
 #define AFRQ  1;		/* Frequency-like.                    */
 #define ENER  2;		/* Frequency-like.                    */
@@ -80,16 +81,11 @@ const char *spc_errmsg[] = {
    "One or more of the spec coordinates were invalid"};
 
 
-#define UNDEFINED 987654321.0e99
-#define undefined(value) (value == UNDEFINED)
-
 #define C 2.99792458e8
 
 /*--------------------------------------------------------------------------*/
 
-int spcini(spc)
-
-struct spcprm *spc;
+int spcini(struct spcprm *spc)
 
 {
    register int k;
@@ -120,9 +116,7 @@ struct spcprm *spc;
 
 /*--------------------------------------------------------------------------*/
 
-int spcprt(spc)
-
-const struct spcprm *spc;
+int spcprt(const struct spcprm *spc)
 
 {
    int i;
@@ -178,25 +172,23 @@ const struct spcprm *spc;
    }
 
    printf("    isGrism: %d\n", spc->isGrism);
-   printf("     spxx2q: 0x%x\n", (int)spc->spxx2q);
-   printf("     spxq2s: 0x%x\n", (int)spc->spxq2s);
-   printf("     spxs2q: 0x%x\n", (int)spc->spxs2q);
-   printf("     spxq2x: 0x%x\n", (int)spc->spxq2x);
+   printf("     spxX2P: 0x%x\n", (int)spc->spxX2P);
+   printf("     spxP2S: 0x%x\n", (int)spc->spxP2S);
+   printf("     spxS2P: 0x%x\n", (int)spc->spxS2P);
+   printf("     spxP2X: 0x%x\n", (int)spc->spxP2X);
 
    return 0;
 }
 
 /*--------------------------------------------------------------------------*/
 
-int spcset(spc)
-
-struct spcprm *spc;
+int spcset(struct spcprm *spc)
 
 {
-   char   p, x;
-   int    status;
-   double alpha, beta_r, dn_r, epsilon, G, m, lambda_r, n_r, t, theta;
-   struct spxprm spx;
+   char   ctype[9], ptype, xtype;
+   int    restreq, status;
+   double alpha, beta_r, crvalX, dn_r, dXdS, epsilon, G, m, lambda_r, n_r,
+          t, restfrq, restwav, theta;
 
    if (spc == 0) return 1;
 
@@ -211,398 +203,248 @@ struct spcprm *spc;
 
    /* Logarithmic axes. */
    if (strcmp(spc->code, "LOG") == 0) {
+      if (spc->crval == 0.0) {
+         return 2;
+      }
+
       spc->flag = LOG;
 
       spc->w[1] = log(spc->crval);
       spc->w[2] = 1.0/spc->crval;
 
-      spc->spxq2s = 0;
-      spc->spxs2q = 0;
+      spc->spxP2S = 0;
+      spc->spxS2P = 0;
 
-      spc->spxx2q = logspec;
-      spc->spxq2x = speclog;
+      spc->spxX2P = logspec;
+      spc->spxP2X = speclog;
 
       return 0;
    }
 
-   /* Compute all spectral parameters and their derivatives. */
-   if (status = specx(spc->type, spc->crval, spc->restfrq, spc->restwav,
-                      &spx)) {
+
+   /* Analyse the spectral axis type. */
+   sprintf(ctype, "%s-%s", spc->type, spc->code);
+   restfrq = spc->restfrq;
+   restwav = spc->restwav;
+   if (status = spcspx(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
+                       &restreq, &crvalX, &dXdS)) {
       return status;
    }
 
+   /* Satisfy rest frequency/wavelength requirements. */
+   if (restreq) {
+      if (restreq == 3 && restfrq == 0.0 && restwav == 0.0) {
+         /* VRAD-V2F, VOPT-V2W, and ZOPT-V2W require the rest frequency or */
+         /* wavelength for the S-P and P-X transformations but not for S-X */
+         /* so supply a phoney value. */
+         restwav = 1.0;
+      }
+
+      if (restfrq == 0.0) {
+         restfrq = C/restwav;
+      } else {
+         restwav = C/restfrq;
+      }
+
+      if (ptype == 'F') {
+         spc->w[0] = restfrq;
+      } else if (ptype != 'V') {
+         spc->w[0] = restwav;
+      } else {
+         if (xtype == 'F') {
+            spc->w[0] = restfrq;
+         } else {
+            spc->w[0] = restwav;
+         }
+      }
+   }
+
+   spc->w[1] = crvalX;
+   spc->w[2] = dXdS;
+
 
    /* Set pointers-to-functions for the linear part of the transformation. */
-   if (strcmp(spc->code, "GRI") == 0) {
-      spc->isGrism = 1;
-   } else if (strcmp(spc->code, "GRA") == 0) {
-      spc->isGrism = 2;
-   } else {
-      spc->isGrism = 0;
-   }
+   if (ptype == 'F') {
+      if (strcmp(spc->type, "FREQ") == 0) {
+         /* Frequency. */
+         spc->flag = FREQ;
+         spc->spxP2S = 0;
+         spc->spxS2P = 0;
 
-   if (spc->isGrism) {
-      p = '*';
-   } else {
-      p = spc->code[2];
-   }
+      } else if (strcmp(spc->type, "AFRQ") == 0) {
+         /* Angular frequency. */
+         spc->flag = AFRQ;
+         spc->spxP2S = freqafrq;
+         spc->spxS2P = afrqfreq;
 
-   if (strcmp(spc->type, "FREQ") == 0) {
-      /* Frequency. */
-      if (!spx.wavetype) return 2;
+      } else if (strcmp(spc->type, "ENER") == 0) {
+         /* Photon energy. */
+         spc->flag = ENER;
+         spc->spxP2S = freqener;
+         spc->spxS2P = enerfreq;
 
-      if (p == '*') {
-         p = 'F';
-      } else if (p != 'F') {
-         return 2;
+      } else if (strcmp(spc->type, "WAVN") == 0) {
+         /* Wave number. */
+         spc->flag = WAVN;
+         spc->spxP2S = freqwavn;
+         spc->spxS2P = wavnfreq;
+
+      } else if (strcmp(spc->type, "VRAD") == 0) {
+         /* Radio velocity. */
+         spc->flag = VRAD;
+         spc->spxP2S = freqvrad;
+         spc->spxS2P = vradfreq;
       }
 
-      spc->flag = FREQ;
-      spc->w[2] = 1.0;
-      spc->spxq2s = 0;
-      spc->spxs2q = 0;
+   } else if (ptype == 'W') {
+      if (strcmp(spc->type, "WAVE") == 0) {
+         /* Vacuum wavelengths. */
+         spc->flag = WAVE;
+         spc->spxP2S = 0;
+         spc->spxS2P = 0;
 
-   } else if (strcmp(spc->type, "AFRQ") == 0) {
-      /* Angular frequency. */
-      if (!spx.wavetype) return 2;
+      } else if (strcmp(spc->type, "VOPT") == 0) {
+         /* Optical velocity. */
+         spc->flag = VOPT;
+         spc->spxP2S = wavevopt;
+         spc->spxS2P = voptwave;
 
-      if (p == '*') {
-         p = 'F';
-      } else if (p != 'F') {
-         return 2;
+      } else if (strcmp(spc->type, "ZOPT") == 0) {
+         /* Redshift. */
+         spc->flag = ZOPT;
+         spc->spxP2S = wavezopt;
+         spc->spxS2P = zoptwave;
       }
 
-      spc->flag = AFRQ;
-      spc->w[2] = spx.dfreqafrq;
-      spc->spxq2s = freqafrq;
-      spc->spxs2q = afrqfreq;
-
-   } else if (strcmp(spc->type, "ENER") == 0) {
-      /* Photon energy. */
-      if (!spx.wavetype) return 2;
-
-      if (p == '*') {
-         p = 'F';
-      } else if (p != 'F') {
-         return 2;
+   } else if (ptype == 'A') {
+      if (strcmp(spc->type, "AWAV") == 0) {
+         /* Air wavelengths. */
+         spc->flag = AWAV;
+         spc->spxP2S = 0;
+         spc->spxS2P = 0;
       }
 
-      spc->flag = ENER;
-      spc->w[2] = spx.dfreqener;
-      spc->spxq2s = freqener;
-      spc->spxs2q = enerfreq;
+   } else if (ptype == 'V') {
+      if (strcmp(spc->type, "VELO") == 0) {
+         /* Relativistic velocity. */
+         spc->flag = VELO;
+         spc->spxP2S = 0;
+         spc->spxS2P = 0;
 
-   } else if (strcmp(spc->type, "WAVN") == 0) {
-      /* Wave number. */
-      if (!spx.wavetype) return 2;
-
-      if (p == '*') {
-         p = 'F';
-      } else if (p != 'F') {
-         return 2;
+      } else if (strcmp(spc->type, "BETA") == 0) {
+         /* Velocity ratio (v/c). */
+         spc->flag = BETA;
+         spc->spxP2S = velobeta;
+         spc->spxS2P = betavelo;
       }
-
-      spc->flag = WAVN;
-      spc->w[2] = spx.dfreqwavn;
-      spc->spxq2s = freqwavn;
-      spc->spxs2q = wavnfreq;
-
-   } else if (strcmp(spc->type, "VRAD") == 0) {
-      /* Radio velocity. */
-      if (!spx.velotype) return 2;
-
-      if (p == '*') {
-         p = 'F';
-      } else if (p != 'F') {
-         return 2;
-      }
-
-      spc->flag = VRAD;
-      spc->w[0] = spc->restfrq;
-      spc->w[2] = spx.dfreqvrad;
-      spc->spxq2s = freqvrad;
-      spc->spxs2q = vradfreq;
-
-   } else if (strcmp(spc->type, "WAVE") == 0) {
-      /* Vacuum wavelengths. */
-      if (!spx.wavetype) return 2;
-
-      if (p == '*') {
-         p = 'W';
-      } else if (p != 'W') {
-         return 2;
-      }
-
-      spc->flag = WAVE;
-      spc->w[2] = 1.0;
-      spc->spxq2s = 0;
-      spc->spxs2q = 0;
-
-   } else if (strcmp(spc->type, "VOPT") == 0) {
-      /* Optical velocity. */
-      if (!spx.velotype) return 2;
-
-      if (p == '*') {
-         p = 'W';
-      } else if (p != 'W') {
-         return 2;
-      }
-
-      spc->flag = VOPT;
-      spc->w[0] = spc->restwav;
-      spc->w[2] = spx.dwavevopt;
-      spc->spxq2s = wavevopt;
-      spc->spxs2q = voptwave;
-
-   } else if (strcmp(spc->type, "ZOPT") == 0) {
-      /* Redshift. */
-      if (!spx.velotype) return 2;
-
-      if (p == '*') {
-         p = 'W';
-      } else if (p != 'W') {
-         return 2;
-      }
-
-      spc->flag = ZOPT;
-      spc->w[0] = spc->restwav;
-      spc->w[2] = spx.dwavezopt;
-      spc->spxq2s = wavezopt;
-      spc->spxs2q = zoptwave;
-
-   } else if (strcmp(spc->type, "AWAV") == 0) {
-      /* Air wavelengths. */
-      if (!spx.wavetype) return 2;
-
-      if (p == '*') {
-         p = 'A';
-      } else if (p != 'A') {
-         return 2;
-      }
-
-      spc->flag = AWAV;
-      spc->w[2] = 1.0;
-      spc->spxq2s = 0;
-      spc->spxs2q = 0;
-
-   } else if (strcmp(spc->type, "VELO") == 0) {
-      /* Relativistic velocity. */
-      if (!spx.velotype) return 2;
-
-      if (p == '*') {
-         p = 'V';
-      } else if (p != 'V') {
-         return 2;
-      }
-
-      spc->flag = VELO;
-      spc->w[2] = 1.0;
-      spc->spxq2s = 0;
-      spc->spxs2q = 0;
-
-   } else if (strcmp(spc->type, "BETA") == 0) {
-      /* Velocity ratio (v/c). */
-      if (!spx.velotype) return 2;
-
-      if (p == '*') {
-         p = 'V';
-      } else if (p != 'V') {
-         return 2;
-      }
-
-      spc->flag = BETA;
-      spc->w[2] = spx.dvelobeta;
-      spc->spxq2s = velobeta;
-      spc->spxs2q = betavelo;
-
-   } else {
-      /* Unrecognized coordinate type. */
-      return 2;
-
    }
 
 
    /* Set pointers-to-functions for the non-linear part of the spectral */
    /* transformation.                                                   */
-   x = spc->code[0];
-   if (x == 'F') {
+   spc->isGrism = 0;
+   if (xtype == 'F') {
       /* Axis is linear in frequency. */
-      if (!spx.wavetype) return 2;
+      if (ptype == 'F') {
+         spc->spxX2P = 0;
+         spc->spxP2X = 0;
 
-      if (strcmp(spc->code, "F2W") == 0) {
-         spc->w[2] *= spx.dfreqwave;
-         spc->spxx2q = freqwave;
-         spc->spxq2x = wavefreq;
+      } else if (ptype == 'W') {
+         spc->spxX2P = freqwave;
+         spc->spxP2X = wavefreq;
 
-      } else if (strcmp(spc->code, "F2A") == 0) {
-         spc->w[2] *= spx.dfreqawav;
-         spc->spxx2q = freqawav;
-         spc->spxq2x = awavfreq;
+      } else if (ptype == 'A') {
+         spc->spxX2P = freqawav;
+         spc->spxP2X = awavfreq;
 
-      } else if (strcmp(spc->code, "F2V") == 0) {
-         spc->w[0] = spc->restfrq;
-         spc->w[2] *= spx.dfreqvelo;
-         spc->spxx2q = freqvelo;
-         spc->spxq2x = velofreq;
-
-      } else {
-         /* Unrecognized spectral algorithm code. */
-         return 2;
+      } else if (ptype == 'V') {
+         spc->spxX2P = freqvelo;
+         spc->spxP2X = velofreq;
       }
 
       spc->flag += F2S;
-      spc->w[1] = spx.freq;
 
-   } else if (x == 'W') {
-      if (!spx.wavetype) return 2;
-
+   } else if (xtype == 'W' || xtype == 'w') {
       /* Axis is linear in vacuum wavelengths. */
-      if (strcmp(spc->code, "W2F") == 0) {
-         spc->w[2] *= spx.dwavefreq;
-         spc->spxx2q = wavefreq;
-         spc->spxq2x = freqwave;
+      if (ptype == 'F') {
+         spc->spxX2P = wavefreq;
+         spc->spxP2X = freqwave;
 
-      } else if (strcmp(spc->code, "W2A") == 0) {
-         spc->w[2] *= spx.dwaveawav;
-         spc->spxx2q = waveawav;
-         spc->spxq2x = awavwave;
+      } else if (ptype == 'W') {
+         spc->spxX2P = 0;
+         spc->spxP2X = 0;
 
-      } else if (strcmp(spc->code, "W2V") == 0) {
-         spc->w[0] = spc->restwav;
-         spc->w[2] *= spx.dwavevelo;
-         spc->spxx2q = wavevelo;
-         spc->spxq2x = velowave;
+      } else if (ptype == 'A') {
+         spc->spxX2P = waveawav;
+         spc->spxP2X = awavwave;
 
-      } else {
-         /* Unrecognized spectral algorithm code. */
-         return 2;
+      } else if (ptype == 'V') {
+         spc->spxX2P = wavevelo;
+         spc->spxP2X = velowave;
       }
 
-      spc->flag += W2S;
-      spc->w[1] = spx.wave;
+      if (xtype == 'W') {
+         spc->flag += W2S;
+      } else {
+         /* Grism in vacuum. */
+         spc->isGrism = 1;
+         spc->flag += GRI;
+      }
 
-   } else if (x == 'A') {
-      if (!spx.wavetype) return 2;
-
+   } else if (xtype == 'A' || xtype == 'a') {
       /* Axis is linear in air wavelengths. */
-      if (strcmp(spc->code, "A2F") == 0) {
-         spc->w[2] *= spx.dawavfreq;
-         spc->spxx2q = awavfreq;
-         spc->spxq2x = freqawav;
+      if (ptype == 'F') {
+         spc->spxX2P = awavfreq;
+         spc->spxP2X = freqawav;
 
-      } else if (strcmp(spc->code, "A2W") == 0) {
-         spc->w[2] *= spx.dawavwave;
-         spc->spxx2q = awavwave;
-         spc->spxq2x = waveawav;
+      } else if (ptype == 'W') {
+         spc->spxX2P = awavwave;
+         spc->spxP2X = waveawav;
 
-      } else if (strcmp(spc->code, "A2V") == 0) {
-         spc->w[0] = spc->restwav;
-         spc->w[2] *= spx.dawavvelo;
-         spc->spxx2q = awavvelo;
-         spc->spxq2x = veloawav;
+      } else if (ptype == 'A') {
+         spc->spxX2P = 0;
+         spc->spxP2X = 0;
 
-      } else {
-         /* Unrecognized spectral algorithm code. */
-         return 2;
+      } else if (ptype == 'V') {
+         spc->spxX2P = awavvelo;
+         spc->spxP2X = veloawav;
       }
 
-      spc->flag += A2S;
-      spc->w[1] = spx.awav;
-
-   } else if (x == 'V') {
-      if (!spx.velotype) return 2;
-
-      /* Axis is linear in relativistic velocity. */
-      if (strcmp(spc->code, "V2F") == 0) {
-         spc->w[0] = spc->restfrq;
-         spc->w[2] *= spx.dvelofreq;
-         spc->spxx2q = velofreq;
-         spc->spxq2x = freqvelo;
-
-      } else if (strcmp(spc->code, "V2W") == 0) {
-         spc->w[0] = spc->restwav;
-         spc->w[2] *= spx.dvelowave;
-         spc->spxx2q = velowave;
-         spc->spxq2x = wavevelo;
-
-      } else if (strcmp(spc->code, "V2A") == 0) {
-         spc->w[0] = spc->restwav;
-         spc->w[2] *= spx.dveloawav;
-         spc->spxx2q = veloawav;
-         spc->spxq2x = awavvelo;
-
+      if (xtype == 'A') {
+         spc->flag += A2S;
       } else {
-         /* Unrecognized spectral algorithm code. */
-         return 2;
+         /* Grism in air. */
+         spc->isGrism = 2;
+         spc->flag += GRA;
+      }
+
+   } else if (xtype == 'V') {
+      /* Axis is linear in relativistic velocity. */
+      if (ptype == 'F') {
+         spc->spxX2P = velofreq;
+         spc->spxP2X = freqvelo;
+
+      } else if (ptype == 'W') {
+         spc->spxX2P = velowave;
+         spc->spxP2X = wavevelo;
+
+      } else if (ptype == 'A') {
+         spc->spxX2P = veloawav;
+         spc->spxP2X = awavvelo;
+
+      } else if (ptype == 'V') {
+         spc->spxX2P = 0;
+         spc->spxP2X = 0;
       }
 
       spc->flag += V2S;
-      spc->w[1] = spx.velo;
+   }
+   
 
-   } else if (spc->isGrism) {
+   /* Check for grism axes. */
+   if (spc->isGrism) {
       /* Axis is linear in "grism parameter"; work in wavelength. */
-      if (!spx.wavetype) return 2;
-
-      if (spc->isGrism == 1) {
-         /* Grism in vacuum. */
-         if (p == 'F') {
-            spc->w[2] *= spx.dwavefreq;
-            spc->spxx2q = wavefreq;
-            spc->spxq2x = freqwave;
-
-         } else if (p == 'W') {
-            spc->spxx2q = 0;
-            spc->spxq2x = 0;
-
-         } else if (p == 'A') {
-            spc->w[2] *= spx.dwaveawav;
-            spc->spxx2q = waveawav;
-            spc->spxq2x = awavwave;
-
-         } else if (p == 'V') {
-            spc->w[0] = spc->restwav;
-            spc->w[2] *= spx.dwavevelo;
-            spc->spxx2q = wavevelo;
-            spc->spxq2x = velowave;
-
-         } else {
-            /* Shouldn't be possible. */
-            return 2;
-         }
-
-         lambda_r = spx.wave;
-         spc->flag += GRI;
-
-      } else {
-         /* Grism in air. */
-         if (p == 'F') {
-            spc->w[2] *= spx.dawavfreq;
-            spc->spxx2q = awavfreq;
-            spc->spxq2x = freqawav;
-
-         } else if (p == 'W') {
-            spc->w[2] *= spx.dawavwave;
-            spc->spxx2q = awavwave;
-            spc->spxq2x = waveawav;
-
-         } else if (p == 'A') {
-            spc->spxx2q = 0;
-            spc->spxq2x = 0;
-
-         } else if (p == 'V') {
-            spc->w[0] = spc->restwav;
-            spc->w[2] *= spx.dawavvelo;
-            spc->spxx2q = awavvelo;
-            spc->spxq2x = veloawav;
-
-         } else {
-            /* Shouldn't be possible. */
-            return 2;
-         }
-
-         lambda_r = spx.awav;
-         spc->flag += GRA;
-      }
+      lambda_r = crvalX;
 
       /* Set defaults. */
       if (undefined(spc->pv[0])) spc->pv[0] = 0.0;
@@ -632,10 +474,6 @@ struct spcprm *spc;
       spc->w[3] = beta_r + theta;
       spc->w[4] = (n_r - dn_r*lambda_r)*sind(alpha);
       spc->w[5] = 1.0 / t;
-
-   } else {
-      /* Unrecognized spectral algorithm code. */
-      return 2;
    }
 
 
@@ -644,16 +482,17 @@ struct spcprm *spc;
 
 /*--------------------------------------------------------------------------*/
 
-int spcx2s(spc, nx, sx, sspec, x, spec, stat)
-
-struct spcprm *spc;
-int nx, sspec, sx;
-const double x[];
-double spec[];
-int stat[];
+int spcx2s(
+   struct spcprm *spc,
+   int nx,
+   int sx,
+   int sspec,
+   const double x[],
+   double spec[],
+   int stat[])
 
 {
-   int statq2s, status = 0, statx2q;
+   int statP2S, status = 0, statX2P;
    double beta;
    register int ix;
    register int *statp;
@@ -685,28 +524,28 @@ int stat[];
       }
    }
 
-   /* Apply the non-linear step of the algorithm chain to convert spectral */
-   /* coordinate X to intermediate spectral coordinate Q.                  */
-   if (spc->spxx2q != 0) {
-      if (statx2q = spc->spxx2q(spc->w[0], nx, sspec, sspec, spec, spec,
+   /* Apply the non-linear step of the algorithm chain to convert the    */
+   /* X-type spectral variable to P-type intermediate spectral variable. */
+   if (spc->spxX2P != 0) {
+      if (statX2P = spc->spxX2P(spc->w[0], nx, sspec, sspec, spec, spec,
                                 stat)) {
-         if (statx2q == 4) {
+         if (statX2P == 4) {
             status = 3;
          } else {
-            return statx2q;
+            return statX2P;
          }
       }
    }
 
-   /* Apply the linear step of the algorithm chain to convert intermediate */
-   /* spectral coordinate Q to the required spectral coordinate S.         */
-   if (spc->spxq2s != 0) {
-      if (statq2s = spc->spxq2s(spc->w[0], nx, sspec, sspec, spec, spec,
-                                stat)) {;
-         if (statq2s == 4) {
+   /* Apply the linear step of the algorithm chain to convert P-type  */
+   /* intermediate spectral variable to the required S-type variable. */
+   if (spc->spxP2S != 0) {
+      if (statP2S = spc->spxP2S(spc->w[0], nx, sspec, sspec, spec, spec,
+                                stat)) {
+         if (statP2S == 4) {
             status = 3;
          } else {
-            return statq2s;
+            return statP2S;
          }
       }
    }
@@ -716,16 +555,17 @@ int stat[];
 
 /*--------------------------------------------------------------------------*/
 
-int spcs2x(spc, nspec, sspec, sx, spec, x, stat)
-
-struct spcprm *spc;
-int nspec, sspec, sx;
-const double spec[];
-double x[];
-int stat[];
+int spcs2x(
+   struct spcprm *spc,
+   int nspec,
+   int sspec,
+   int sx,
+   const double spec[],
+   double x[],
+   int stat[])
 
 {
-   int statq2x, status = 0, stats2q;
+   int statP2X, status = 0, statS2P;
    double beta, s;
    register int ispec;
    register int *statp;
@@ -739,14 +579,14 @@ int stat[];
       if (spcset(spc)) return 2;
    }
 
-   /* Apply the linear step of the algorithm chain to convert spectral */
-   /* coordinate S to intermediate spectral coordinate Q.              */
-   if (spc->spxs2q != 0) {
-      if (stats2q = spc->spxs2q(spc->w[0], nspec, sspec, sx, spec, x, stat)) {
-         if (stats2q == 4) {
+   /* Apply the linear step of the algorithm chain to convert the S-type */
+   /* spectral variable to P-type intermediate spectral variable.        */
+   if (spc->spxS2P != 0) {
+      if (statS2P = spc->spxS2P(spc->w[0], nspec, sspec, sx, spec, x, stat)) {
+         if (statS2P == 4) {
             status = 4;
          } else {
-            return stats2q;
+            return statS2P;
          }
       }
 
@@ -762,20 +602,20 @@ int stat[];
    }
 
 
-   /* Apply the non-linear step of the algorithm chain to convert  */
-   /* intermediate spectral coordinate Q to spectral coordinate X. */
-   if (spc->spxq2x != 0) {
-      if (statq2x = spc->spxq2x(spc->w[0], nspec, sx, sx, x, x, stat)) {
-         if (statq2x == 4) {
+   /* Apply the non-linear step of the algorithm chain to convert P-type */
+   /* intermediate spectral variable to X-type spectral variable. */
+   if (spc->spxP2X != 0) {
+      if (statP2X = spc->spxP2X(spc->w[0], nspec, sx, sx, x, x, stat)) {
+         if (statP2X == 4) {
             status = 4;
          } else {
-            return statq2x;
+            return statP2X;
          }
       }
    }
 
    if (spc->isGrism) {
-      /* Convert X (wavelength) to grism parameter. */
+      /* Convert X-type spectral variable (wavelength) to grism parameter. */
       xp = x;
       statp = stat;
       for (ispec = 0; ispec < nspec; ispec++, xp += sx, statp++) {
@@ -792,7 +632,7 @@ int stat[];
    }
 
 
-   /* Convert X to intermediate world coordinate x. */
+   /* Convert X-type spectral variable to intermediate world coordinate x. */
    xp = x;
    statp = stat;
    for (ispec = 0; ispec < nspec; ispec++, xp += sx) {
@@ -803,4 +643,462 @@ int stat[];
    }
 
    return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spctyp(
+   const char ctype[9],
+   char cname[],
+   char units[],
+   char *ptype,
+   char *xtype,
+   int  *restreq)
+
+{
+   *restreq = 0;
+
+   /* Validate the S-type spectral variable. */
+   if (strncmp(ctype, "FREQ", 4) == 0) {
+      if (cname) strcpy(cname, "Frequency");
+      if (units) strcpy(units, "(Hz)");
+      *ptype = 'F';
+   } else if (strncmp(ctype, "AFRQ", 4) == 0) {
+      if (cname) strcpy(cname, "Angular frequency");
+      if (units) strcpy(units, "(deg/s)");
+      *ptype = 'F';
+   } else if (strncmp(ctype, "ENER", 4) == 0) {
+      if (cname) strcpy(cname, "Photon energy");
+      if (units) strcpy(units, "(J)");
+      *ptype = 'F';
+   } else if (strncmp(ctype, "WAVN", 4) == 0) {
+      if (cname) strcpy(cname, "Wavenumber");
+      if (units) strcpy(units, "(1/m)");
+      *ptype = 'F';
+   } else if (strncmp(ctype, "VRAD", 4) == 0) {
+      if (cname) strcpy(cname, "Radio velocity");
+      if (units) strcpy(units, "(m/s)");
+      *ptype = 'F';
+      *restreq = 1;
+   } else if (strncmp(ctype, "WAVE", 4) == 0) {
+      if (cname) strcpy(cname, "Vacuum wavelength");
+      if (units) strcpy(units, "(m)");
+      *ptype = 'W';
+   } else if (strncmp(ctype, "VOPT", 4) == 0) {
+      if (cname) strcpy(cname, "Optical velocity");
+      if (units) strcpy(units, "(m/s)");
+      *ptype = 'W';
+      *restreq = 1;
+   } else if (strncmp(ctype, "ZOPT", 4) == 0) {
+      if (cname) strcpy(cname, "Redshift");
+      if (units) strcpy(units, "");
+      *ptype = 'W';
+      *restreq = 1;
+   } else if (strncmp(ctype, "AWAV", 4) == 0) {
+      if (cname) strcpy(cname, "Air wavelength");
+      if (units) strcpy(units, "(m)");
+      *ptype = 'A';
+   } else if (strncmp(ctype, "VELO", 4) == 0) {
+      if (cname) strcpy(cname, "Relativistic velocity");
+      if (units) strcpy(units, "(m/s)");
+      *ptype = 'V';
+   } else if (strncmp(ctype, "BETA", 4) == 0) {
+      if (cname) strcpy(cname, "Velocity ratio (v/c)");
+      if (units) strcpy(units, "");
+      *ptype = 'V';
+   } else {
+      return 2;
+   }
+
+
+   /* Determine X-type and validate the spectral algorithm code. */
+   if ((*xtype = ctype[5]) == ' ') {
+      /* The algorithm code must be completely blank. */
+      if (strncmp(ctype+4, "    ", 4) != 0) {
+         return 2;
+      }
+
+      *xtype = *ptype;
+
+   } else if (ctype[4] != '-') {
+      return 2;
+
+   } else if (*xtype == 'G') {
+      /* Validate the algorithm code. */
+      if (ctype[6] != 'R') {
+         return 2;
+      }
+
+      /* Grism coordinates... */
+      if (ctype[7] == 'I') {
+         /* ...in vacuum. */
+         *xtype = 'w';
+      } else if (ctype[7] == 'A') {
+         /* ...in air. */
+         *xtype = 'a';
+      } else {
+         return 2;
+      }
+
+   } else if (ctype[6] != '2') {
+      /* Algorithm code has invalid syntax. */
+      return 2;
+
+   } else if (ctype[7] != *ptype && ctype[7] != '?') {
+      /* The P-, and S-type variables are inconsistent. */
+      return 2;
+
+   } else if (ctype[7] == ctype[5]) {
+      /* Degenerate algorithm code. */
+      return 2;
+   }
+
+
+   /* Rest freq/wavelength required for transformation between P and X? */
+   if (strchr("FWAwa", *xtype)) {
+      if (*ptype == 'V') {
+         *restreq += 2;
+      }
+   } else if (*xtype == 'V') {
+      if (strchr("FWAwa", *ptype)) {
+         *restreq += 2;
+      }
+   } else {
+      /* Invalid X-type variable code. */
+      return 2;
+   }
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcspx(
+   const char ctypeS[9],
+   double crvalS,
+   double restfrq,
+   double restwav,
+   char *ptype,
+   char *xtype,
+   int *restreq,
+   double *crvalX,
+   double *dXdS)
+
+{
+   char type[8];
+   int  status;
+   double dPdS, dXdP;
+   struct spxprm spx;
+
+   /* Analyse the spectral axis code. */
+   if (spctyp(ctypeS, 0, 0, ptype, xtype, restreq)) {
+      return 2;
+   }
+
+   /* Do we have rest frequency and/or wavelength as required? */
+   if ((*restreq)%3 && restfrq == 0.0 && restwav == 0.0) {
+      return 2;
+   }
+
+   /* Compute all spectral parameters and their derivatives. */
+   strncpy(type, ctypeS, 4);
+   type[4] = '\0';
+   if (status = specx(type, crvalS, restfrq, restwav, &spx)) {
+      return 2;
+   }
+
+
+   /* Transform S-P (linear) and P-X (non-linear). */
+   dPdS = 0.0;
+   dXdP = 0.0;
+   if (*ptype == 'F') {
+      if (strncmp(ctypeS, "FREQ", 4) == 0) {
+         dPdS = 1.0;
+      } else if (strncmp(ctypeS, "AFRQ", 4) == 0) {
+         dPdS = spx.dfreqafrq;
+      } else if (strncmp(ctypeS, "ENER", 4) == 0) {
+         dPdS = spx.dfreqener;
+      } else if (strncmp(ctypeS, "WAVN", 4) == 0) {
+         dPdS = spx.dfreqwavn;
+      } else if (strncmp(ctypeS, "VRAD", 4) == 0) {
+         dPdS = spx.dfreqvrad;
+      }
+
+      if (*xtype == 'F') {
+         *crvalX = spx.freq;
+         dXdP = 1.0;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         *crvalX = spx.wave;
+         dXdP = spx.dwavefreq;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         *crvalX = spx.awav;
+         dXdP = spx.dawavfreq;
+      } else if (*xtype == 'V') {
+         *crvalX = spx.velo;
+         dXdP = spx.dvelofreq;
+      }
+
+   } else if (*ptype == 'W' || *ptype == 'w') {
+      if (strncmp(ctypeS, "WAVE", 4) == 0) {
+         dPdS = 1.0;
+      } else if (strncmp(ctypeS, "VOPT", 4) == 0) {
+         dPdS = spx.dwavevopt;
+      } else if (strncmp(ctypeS, "ZOPT", 4) == 0) {
+         dPdS = spx.dwavezopt;
+      }
+
+      if (*xtype == 'F') {
+         *crvalX = spx.freq;
+         dXdP = spx.dfreqwave;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         *crvalX = spx.wave;
+         dXdP = 1.0;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         *crvalX = spx.awav;
+         dXdP = spx.dawavwave;
+      } else if (*xtype == 'V') {
+         *crvalX = spx.velo;
+         dXdP = spx.dvelowave;
+      }
+
+   } else if (*ptype == 'A' || *ptype == 'a') {
+      if (strncmp(ctypeS, "AWAV", 4) == 0) {
+         dPdS = 1.0;
+      }
+
+      if (*xtype == 'F') {
+         *crvalX = spx.freq;
+         dXdP = spx.dfreqawav;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         *crvalX = spx.wave;
+         dXdP = spx.dwaveawav;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         *crvalX = spx.awav;
+         dXdP = 1.0;
+      } else if (*xtype == 'V') {
+         *crvalX = spx.velo;
+         dXdP = spx.dveloawav;
+      }
+
+   } else if (*ptype == 'V') {
+      if (strncmp(ctypeS, "VELO", 4) == 0) {
+         dPdS = 1.0;
+      } else if (strncmp(ctypeS, "BETA", 4) == 0) {
+         dPdS = spx.dvelobeta;
+      }
+
+      if (*xtype == 'F') {
+         *crvalX = spx.freq;
+         dXdP = spx.dfreqvelo;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         *crvalX = spx.wave;
+         dXdP = spx.dwavevelo;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         *crvalX = spx.awav;
+         dXdP = spx.dawavvelo;
+      } else if (*xtype == 'V') {
+         *crvalX = spx.velo;
+         dXdP = 1.0;
+      }
+   }
+
+   *dXdS = dXdP * dPdS;
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcxps(
+   const char ctypeS[9],
+   double crvalX,
+   double restfrq,
+   double restwav,
+   char *ptype,
+   char *xtype,
+   int *restreq,
+   double *crvalS,
+   double *dSdX)
+
+{
+   char type[8];
+   int  status;
+   double dPdX, dSdP;
+   struct spxprm spx;
+
+   /* Analyse the spectral axis type. */
+   if (spctyp(ctypeS, 0, 0, ptype, xtype, restreq)) {
+      return 2;
+   }
+
+   /* Do we have rest frequency and/or wavelength as required? */
+   if ((*restreq)%3 && restfrq == 0.0 && restwav == 0.0) {
+      return 2;
+   }
+
+   /* Compute all spectral parameters and their derivatives. */
+   if (*xtype == 'F') {
+     strcpy(type, "FREQ");
+   } else if (*xtype == 'W' || *xtype == 'w') {
+     strcpy(type, "WAVE");
+   } else if (*xtype == 'A' || *xtype == 'a') {
+     strcpy(type, "AWAV");
+   } else if (*xtype == 'V') {
+     strcpy(type, "VELO");
+   }
+
+   if (status = specx(type, crvalX, restfrq, restwav, &spx)) {
+      return 2;
+   }
+
+
+   /* Transform X-P (non-linear) and P-S (linear). */
+   dPdX = 0.0;
+   dSdP = 0.0;
+   if (*ptype == 'F') {
+      if (*xtype == 'F') {
+         dPdX = 1.0;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         dPdX = spx.dfreqwave;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         dPdX = spx.dfreqawav;
+      } else if (*xtype == 'V') {
+         dPdX = spx.dfreqvelo;
+      }
+
+      if (strncmp(ctypeS, "FREQ", 4) == 0) {
+         *crvalS = spx.freq;
+         dSdP = 1.0;
+      } else if (strncmp(ctypeS, "AFRQ", 4) == 0) {
+         *crvalS = spx.afrq;
+         dSdP = spx.dafrqfreq;
+      } else if (strncmp(ctypeS, "ENER", 4) == 0) {
+         *crvalS = spx.ener;
+         dSdP = spx.denerfreq;
+      } else if (strncmp(ctypeS, "WAVN", 4) == 0) {
+         *crvalS = spx.wavn;
+         dSdP = spx.dwavnfreq;
+      } else if (strncmp(ctypeS, "VRAD", 4) == 0) {
+         *crvalS = spx.vrad;
+         dSdP = spx.dvradfreq;
+      }
+
+   } else if (*ptype == 'W') {
+      if (*xtype == 'F') {
+         dPdX = spx.dwavefreq;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         dPdX = 1.0;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         dPdX = spx.dwaveawav;
+      } else if (*xtype == 'V') {
+         dPdX = spx.dwavevelo;
+      }
+
+      if (strncmp(ctypeS, "WAVE", 4) == 0) {
+         *crvalS = spx.wave;
+         dSdP = 1.0;
+      } else if (strncmp(ctypeS, "VOPT", 4) == 0) {
+         *crvalS = spx.vopt;
+         dSdP = spx.dvoptwave;
+      } else if (strncmp(ctypeS, "ZOPT", 4) == 0) {
+         *crvalS = spx.zopt;
+         dSdP = spx.dzoptwave;
+      }
+
+   } else if (*ptype == 'A') {
+      if (*xtype == 'F') {
+         dPdX = spx.dawavfreq;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         dPdX = spx.dawavwave;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         dPdX = 1.0;
+      } else if (*xtype == 'V') {
+         dPdX = spx.dawavvelo;
+      }
+
+      if (strncmp(ctypeS, "AWAV", 4) == 0) {
+         *crvalS = spx.awav;
+         dSdP = 1.0;
+      }
+
+   } else if (*ptype == 'V') {
+      if (*xtype == 'F') {
+         dPdX = spx.dvelofreq;
+      } else if (*xtype == 'W' || *xtype == 'w') {
+         dPdX = spx.dvelowave;
+      } else if (*xtype == 'A' || *xtype == 'a') {
+         dPdX = spx.dveloawav;
+      } else if (*xtype == 'V') {
+         dPdX = 1.0;
+      }
+
+      if (strncmp(ctypeS, "VELO", 4) == 0) {
+         *crvalS = spx.velo;
+         dSdP = 1.0;
+      } else if (strncmp(ctypeS, "BETA", 4) == 0) {
+         *crvalS = spx.beta;
+         dSdP = spx.dbetavelo;
+      }
+   }
+
+   *dSdX = dSdP * dPdX;
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spctrn(
+   const char ctypeS1[9],
+   double crvalS1,
+   double cdeltS1,
+   double restfrq,
+   double restwav,
+   char   ctypeS2[9],
+   double *crvalS2,
+   double *cdeltS2)
+
+{
+   char ptype1, ptype2, xtype1, xtype2;
+   int  restreq, status;
+   double crvalX, dS2dX, dXdS1;
+
+   if (status = spcspx(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
+                       &restreq, &crvalX, &dXdS1)) {
+      return status;
+   }
+
+   if (strncmp(ctypeS2+5, "???", 3)) {
+      /* Set the algorithm code if required. */
+      if (xtype1 == 'w') {
+         strcpy(ctypeS2+5, "GRI");
+      } else if (xtype1 == 'a') {
+         strcpy(ctypeS2+5, "GRA");
+      } else {
+         ctypeS2[5] = xtype1;
+         ctypeS2[6] = '2';
+      }
+   }
+
+   if (status = spcxps(ctypeS2, crvalX, restfrq, restwav, &xtype2, &ptype2,
+                       &restreq, crvalS2, &dS2dX)) {
+      return status;
+   }
+
+   /* Are the X-types compatible? */
+   if (xtype2 != xtype1) {
+      return 2;
+   }
+
+   if (ctypeS2[7] = '?') {
+      if (ptype2 == xtype2) {
+        strcpy(ctypeS2+5, "    ");
+      } else {
+        ctypeS2[7] = ptype2;
+      }
+   }
+
+   *cdeltS2 = dS2dX * dXdS1 * cdeltS1;
+
+   return 0;
 }
