@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs_f.c,v 3.0 2003/04/01 05:19:47 mcalabre Exp $
+*   $Id: wcs_f.c,v 3.1 2003/04/28 08:04:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -38,16 +38,17 @@
 #define WCS_PC       103
 #define WCS_CDELT    104
 #define WCS_CTYPE    105
-#define WCS_CRVAL    106
-#define WCS_LONPOLE  107
-#define WCS_LATPOLE  108
-#define WCS_RESTFRQ  109
-#define WCS_RESTWAV  110
-#define WCS_NPV      111
-#define WCS_PV       112
-#define WCS_ALTLIN   113
-#define WCS_CD       114
-#define WCS_CROTA    115
+#define WCS_CUNIT    106
+#define WCS_CRVAL    107
+#define WCS_LONPOLE  108
+#define WCS_LATPOLE  109
+#define WCS_RESTFRQ  110
+#define WCS_RESTWAV  111
+#define WCS_NPV      112
+#define WCS_PV       113
+#define WCS_ALTLIN   114
+#define WCS_CD       115
+#define WCS_CROTA    116
 
 #define WCS_LNGTYP   200
 #define WCS_LATTYP   201
@@ -107,6 +108,8 @@ const int *i, *j;
    i0 = *i - 1;
    j0 = *j - 1;
 
+   wcsp->flag = 0;
+
    switch (*what) {
    case WCS_FLAG:
       wcsp->flag = *ivalp;
@@ -126,7 +129,11 @@ const int *i, *j;
       break;
    case WCS_CTYPE:
       strncpy(wcsp->ctype[i0], cvalp, 72);
-      wcsp->ctype[i0][72] = '\0';
+      wcsp->ctype[i0][71] = '\0';
+      break;
+   case WCS_CUNIT:
+      strncpy(wcsp->cunit[i0], cvalp, 72);
+      wcsp->cunit[i0][71] = '\0';
       break;
    case WCS_CRVAL:
       wcsp->crval[i0] = *dvalp;
@@ -179,9 +186,10 @@ void *value;
 
 {
    int i, j, k, naxis;
-   char *cvalp;
-   int  *ivalp;
+   char   *cvalp;
+   int    *ivalp;
    double *dvalp;
+   const int    *iwcsp;
    const double *dwcsp;
    const struct wcsprm *wcsp;
 
@@ -223,6 +231,12 @@ void *value;
    case WCS_CTYPE:
       for (i = 0; i < naxis; i++) {
          strncpy(cvalp, wcsp->ctype[i], 72);
+         cvalp += 72;
+      }
+      break;
+   case WCS_CUNIT:
+      for (i = 0; i < naxis; i++) {
+         strncpy(cvalp, wcsp->cunit[i], 72);
          cvalp += 72;
       }
       break;
@@ -290,18 +304,24 @@ void *value;
       *ivalp = wcsp->cubeface;
       break;
    case WCS_LIN:
-      for (k = 30; k < 44; k++) {
-         *(ivalp++) = wcs[k];
+      k = (int *)(&(wcsp->lin)) - (int *)wcsp;
+      iwcsp = wcs + k;
+      for (k = 0; k < LINLEN; k++) {
+         *(ivalp++) = *(iwcsp++);
       }
       break;
    case WCS_CEL:
-      for (k = 44; k < 182; k++) {
-         *(ivalp++) = wcs[k];
+      k = (int *)(&(wcsp->cel)) - (int *)wcsp;
+      iwcsp = wcs + k;
+      for (k = 0; k < CELLEN; k++) {
+         *(ivalp++) = *(iwcsp++);
       }
       break;
    case WCS_SPC:
-      for (k = 182; k < 224; k++) {
-         *(ivalp++) = wcs[k];
+      k = (int *)(&(wcsp->spc)) - (int *)wcsp;
+      iwcsp = wcs + k;
+      for (k = 0; k < SPCLEN; k++) {
+         *(ivalp++) = *(iwcsp++);
       }
       break;
    default:
@@ -338,12 +358,7 @@ int wcsset_(wcs)
 int *wcs;
 
 {
-   int status;
-   if (status = wcsset((struct wcsprm *)wcs)) {
-     return status;
-   }
-
-   return 0;
+   return wcsset((struct wcsprm *)wcs);
 }
 
 /*--------------------------------------------------------------------------*/
