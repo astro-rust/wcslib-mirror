@@ -215,8 +215,8 @@
 *                              world[wcs->lng], latitude returned in
 *                              world[wcs->lat].
 *                           2: Celestial latitude is given in
-*                              world[wcs->lng], longitude returned in
-*                              world[wcs->lat].
+*                              world[wcs->lat], longitude returned in
+*                              world[wcs->lng].
 *      vspan[2] const double
 *                        Solution interval for the celestial coordinate, in
 *                        degrees.
@@ -372,7 +372,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.7 1997/02/19 03:22:04 mcalabre Exp $
+*   $Id: wcs.c,v 2.8 1998/01/30 00:26:02 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
