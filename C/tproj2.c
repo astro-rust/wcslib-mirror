@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,10 +29,13 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tproj2.c,v 2.2 1996/05/07 20:30:14 mcalabre Exp $
+*   $Id: tproj2.c,v 2.6 1999/12/13 07:44:08 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "proj.h"
 
 main()
@@ -96,10 +99,10 @@ main()
 
    /* SIN: orthographic. */
    prj.p[1] = 0.3;
-   prj.p[2] = 1.5;
+   prj.p[2] = 0.5;
    printf(text2, "Orthographic/synthesis");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
-   prjplt("SIN", sinfwd, &prj, 90, 60, 1);
+   prjplt("SIN", sinfwd, &prj, 90, -90, 1);
 
    /* STG: stereographic. */
    printf(text1, "Stereographic");
@@ -316,7 +319,11 @@ struct prjprm *prj;
       for (ilat = north; ilat >= south; ilat--) {
          lat = (double)ilat;
 
-         if (prjfwd(lng, lat, prj, &x, &y)) continue;
+         if (prjfwd(lng, lat, prj, &x, &y)) {
+            if (j > 1) pgline(j, xr, yr);
+            j = 0;
+            continue;
+         }
 
          if (type == 5 && j > 0) {
             if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {
@@ -348,7 +355,11 @@ struct prjprm *prj;
       for (ilng = -180; ilng <= 180; ilng++) {
          lng = (double)ilng;
 
-         if (prjfwd(lng, lat, prj, &x, &y)) continue;
+         if (prjfwd(lng, lat, prj, &x, &y)) {
+            if (j > 1) pgline(j, xr, yr);
+            j = 0;
+            continue;
+         }
 
          if (type == 5 && j > 0) {
             if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {

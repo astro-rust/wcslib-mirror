@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -82,7 +82,7 @@
 *      IERR     I        Error status; 0 means success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.f,v 2.1 1995/11/09 03:16:21 mcalabre Exp $
+*   $Id: sph.f,v 2.4 1999/11/19 01:20:27 mcalabre Exp $
 *=======================================================================
       SUBROUTINE SPHFWD (LNG, LAT, EUL, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
@@ -96,7 +96,7 @@
 
       PARAMETER (TOL = 1D-5)
 
-      DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
+      DOUBLE PRECISION ACOSD, ASIND, ATAN2D, COSD, SIND
 *-----------------------------------------------------------------------
       COSLAT = COSD(LAT)
       SINLAT = SIND(LAT)
@@ -159,7 +159,7 @@
 
       PARAMETER (TOL = 1D-5)
 
-      DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
+      DOUBLE PRECISION ACOSD, ASIND, ATAN2D, COSD, SIND
 *-----------------------------------------------------------------------
       COSTHE = COSD(THETA)
       SINTHE = SIND(THETA)

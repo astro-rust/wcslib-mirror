@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -31,7 +31,7 @@
 *   decimal degrees.  Many FORTRAN compilers supply these as intrinsic
 *   functions in which case this module need not be used.
 *
-*   $Id: wcstrig.f,v 2.0 1995/09/11 03:40:00 mcalabre Exp $
+*   $Id: wcstrig.f,v 2.2 1999/06/16 00:20:07 mcalabre Exp $
 *-----------------------------------------------------------------------
 
       DOUBLE PRECISION FUNCTION COSD(ANGLE)

@@ -11,3 +11,8 @@ separate directory.
 
 Further detailed information is provided in the C, FORTRAN, and java
 subdirectories.
+
+WCSLIB is available from
+
+   ftp://ftp.atnf.csiro.au/pub/software/wcslib/   ...Australia
+   ftp://fits.cv.nrao.edu/fits/src/wcs/           ...USA

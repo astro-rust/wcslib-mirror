@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -32,10 +32,13 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 2.4 1996/05/07 20:32:29 mcalabre Exp $
+*   $Id: twcs2.c,v 2.11 1999/12/13 07:35:38 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdio.h>
+#include <string.h>
+#include "sph.h"
 #include "wcs.h"
 
 #ifndef __STDC__
@@ -62,7 +65,7 @@ main()
    void grdplt(), mixex();
    char   text[80];
    register int j;
-   const double tol = 1.0e-10;
+   const double tol = 1.0e-9;
    double latc;
    struct celprm cel0, celc, celp, ntv0, ntvc, ntvp;
    struct prjprm prj;
@@ -171,12 +174,6 @@ main()
    /* Routines GRDPLT and MIXEX will each force these to be initialized on */
    /* every invokation since PCODE will differ each time. */
 
-   printf("\n\nNote: Expect to see a few occurrences of wcsmix error 5 (no ");
-   printf("solution) at\n");
-   printf("points corresponding to the native poles for those projections ");
-   printf("where the\n");
-   printf("pole is represented as a finite interval.\n");
-
    /* ARC: zenithal/azimuthal equidistant. */
    strncpy(&ctype[1][5], "ARC", 3);
    strncpy(&ctype[3][5], "ARC", 3);
@@ -220,7 +217,7 @@ main()
    strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -200.0, 200.0, -190.0, 210.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -229,7 +226,7 @@ main()
    strncpy(&ctype[3][5], "COE", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -140.0, 140.0, -130.0, 150.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -140.0, 140.0, -120.0, 160.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -580,7 +577,7 @@ struct linprm *lin;
 *   mixex() tests wcsmix().
 *
 *   Given:
-*      tol      double   Closure tolerance, degrees.
+*      tol      double   Reporting tolerance, degrees.
 *      ctype   char[][9] Coordinate axis types.
 *      crval    double[] Coordinate reference values.
 *
@@ -620,7 +617,7 @@ struct linprm *lin;
    /* Find the projection code. */
    (void) wcsset(lin->naxis, ctype, &wcs);
 
-   printf("Testing %s; closure tolerance %8.1g deg.\n", wcs.pcode, tol);
+   printf("Testing %s; reporting tolerance %5.1g deg.\n", wcs.pcode, tol);
 
    world[0] = 0.0;
    world[1] = 0.0;
@@ -661,66 +658,74 @@ struct linprm *lin;
          doid = 1;
 
          pix2[wcs.lng] = pixlng;
-         if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  1: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
+            printf("  A: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel,
                &phi, &theta, prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  1: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
-         } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
+            printf("  A: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
+         } else if (fabs(pix3[wcs.lng]-pixlng) > tol &&
+                   (fabs(world[wcs.lat]-lat1)  > tol ||
+                    fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  1: lat2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lat],
+            printf("  A: lat2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lat],
                pix2[wcs.lat]);
          }
 
 
          pix2[wcs.lat] = pixlat;
-         if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  2: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
+            printf("  B: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  2: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
-         } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
+            printf("  B: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
+         } else if (fabs(pix3[wcs.lat]-pixlat) > tol &&
+                   (fabs(world[wcs.lat]-lat1)  > tol ||
+                    fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  2: lat2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lat],
+            printf("  B: lat2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lat],
                pix2[wcs.lng]);
          }
 
          world[wcs.lat] = lat1;
 
          pix2[wcs.lng] = pixlng;
-         if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  3: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
+            printf("  C: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  3: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
-         } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
+            printf("  C: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
+         } else if (fabs(pix3[wcs.lng]-pixlng) > tol &&
+                   (fabs(world[wcs.lng]-lng1)  > tol ||
+                    fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  3: lng2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lng],
+            printf("  C: lng2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lng],
                pix2[wcs.lat]);
          }
 
 
          pix2[wcs.lat] = pixlat;
-         if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  4: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
+            printf("  D: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  4: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
-         } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
+            printf("  D: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
+         } else if (fabs(pix3[wcs.lat]-pixlat) > tol &&
+                   (fabs(world[wcs.lng]-lng1)  > tol ||
+                    fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  4: lng2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lng],
+            printf("  D: lng2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lng],
                pix2[wcs.lng]);
          }
 

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 2.1 1996/05/07 21:12:11 mcalabre Exp $
+*   $Id: tsph.f,v 2.4 1999/11/19 02:25:15 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG
       DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(5), LAT1, LAT2, PHI,
@@ -66,7 +66,7 @@
       EUL(5) = SIND(EUL(2))
 
       WRITE (6, 20) TOL
- 20   FORMAT ('Closure tolerance:',1PG8.1,' degrees of arc.')
+ 20   FORMAT ('Reporting tolerance:',1PG8.1,' degrees of arc.')
 
       DO 70 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)

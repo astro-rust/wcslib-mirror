@@ -15,6 +15,7 @@
 #       The following FLAVOURs are available:
 #
 #          SUN        Some version of SunOS.
+#          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
@@ -32,7 +33,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 2.3 1996/09/10 06:45:10 mcalabre Exp $
+# $Id: Makefile,v 2.5 1999/12/13 03:36:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -63,6 +64,12 @@ ifeq "$(FLAVOUR)" "SUN"
    FFLAGS  += -u
 endif
 
+ifeq "$(FLAVOUR)" "Linux"
+   FFLAGS  += -w
+   WCSTRIG := wcstrig.o
+   PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
+endif
+
 ifeq "$(FLAVOUR)" "DEC/Alpha"
    # Nothing.
 endif
@@ -78,11 +85,10 @@ endif
 ifeq "$(FLAVOUR)" "SGI/32"
    FFLAGS  += -32
    RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/64"
-   FFLAGS  += -OPT:fold_arith_limit=2000
    RANLIB  := @ :
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
 endif
@@ -90,14 +96,15 @@ endif
 ifeq "$(FLAVOUR)" "SGI/P32"
    FFLAGS  += -32 -pca keep
    RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/P64"
-   FFLAGS  += -OPT:fold_arith_limit=2000 -pca keep
+   FFLAGS  += -pca keep
    RANLIB  := @ :
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   override EXTRA_CLEAN := *.anl *.L *.m
+   RM      += -r
+   override EXTRA_CLEAN := *.anl *.l *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------

@@ -16,7 +16,10 @@
 #
 #          SUN/GNU    GNU  C compiler running under some version of SunOS.
 #          SUN/ANSI   ANSI C compiler running under some version of SunOS.
+#          SUN/Pure   SUN/ANSI with "Purify" and "PureCoverage".
+#          SUN/Quant  SUN/ANSI with "Quantify".
 #          SUN/K&R    K&R  C compiler running under some version of SunOS.
+#          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
@@ -40,7 +43,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: Makefile,v 2.5 1996/09/10 06:30:24 mcalabre Exp $
+# $Id: Makefile,v 2.9 1999/12/13 07:39:57 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -81,7 +84,8 @@
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
-   CC := gcc
+   CC      := gcc
+   LIBS    := -lsunmath -lm
 
    # Although written in C the plotting programs are linked to PGPLOT using
    # the FORTRAN compiler since it passes the correct FORTRAN libraries to
@@ -101,6 +105,33 @@ endif
 ifeq "$(FLAVOUR)" "SUN/K&R"
    CC      := /usr/ucb/cc
    CFLAGS  += -DSIGNBIT
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Pure"
+   CC      := purify purecov cc
+   CFLAGS  := -g
+   LIBS    := -lsunmath -lm
+   TRIGD   := sunmath.h
+   FC      := purify purecov f77
+   FFLAGS  := -g -u
+   LDFLAGS :=
+   override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Quant"
+   CC      := quantify cc
+   CFLAGS  := -g
+   LIBS    := -lsunmath -lm
+   TRIGD   := sunmath.h
+   FC      := quantify f77
+   FFLAGS  := -g -u
+   LDFLAGS :=
+   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
+endif
+
+ifeq "$(FLAVOUR)" "Linux"
+   CFLAGS  += -DSIGNBIT
+   PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
@@ -123,7 +154,7 @@ ifeq "$(FLAVOUR)" "SGI/32"
    RANLIB  := @ :
    FFLAGS  += -32
    LDFLAGS += -32
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/64"
@@ -139,7 +170,8 @@ ifeq "$(FLAVOUR)" "SGI/P64"
    FFLAGS  += -64 -pfa keep
    LIBS    += -lmp
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   override EXTRA_CLEAN := *.L *.M *.P *.anl *.m
+   RM      += -r
+   override EXTRA_CLEAN := *.l *.w2c.* *.anl *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------
@@ -236,10 +268,10 @@ show_all :
 
 wcstrig.o : wcstrig.h
 lin.o  : lin.h
-proj.o : proj.h
+proj.o : wcsmath.h proj.h
 sph.o  : wcstrig.h
 cel.o  : cel.h
-wcs.o  : wcs.h
+wcs.o  : wcsmath.h wcs.h
 
 tlin   : lin.h
 tproj1 : proj.h

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tproj1.f,v 2.2 1996/05/07 21:10:41 mcalabre Exp $
+*   $Id: tproj1.f,v 2.6 1999/12/13 03:39:11 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -39,7 +39,7 @@
       PARAMETER (PI = 3.141592653589793238462643D0)
 
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1.0D-10)
+      PARAMETER (TOL = 1.0D-9)
 
       EXTERNAL AZPFWD, AZPREV
       EXTERNAL TANFWD, TANREV
@@ -197,10 +197,10 @@
 *      PRJREV   E        Reverse projection routine.
 *      NORTH    I        Northern cutoff latitude, degrees.
 *      SOUTH    I        Southern cutoff latitude, degrees.
+*      TOL      D        Reporting tolerance, degrees.
 *
 *   Given and returned:
 *      PRJ      D(0:20)  Projection parameters.
-*      TOL      D        Closure tolerance, degrees.
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG, NORTH, SOUTH
       DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, LAT1,
@@ -217,7 +217,7 @@
 *-----------------------------------------------------------------------
       WRITE (6, 10) PCODE, NORTH, SOUTH, TOL
  10   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
-     *        ', closure tolerance',1P,G8.1,' deg.')
+     *        ', reporting tolerance',1PG8.1,' deg.')
 
       DO 20 J = 11, 20
          PRJ(J) = 0D0
@@ -316,7 +316,7 @@
  130  CONTINUE
 
       WRITE (6, 140) DRMAX
- 140  FORMAT (13X,'Maximum residual (map):  dR',1P,G10.3)
+ 140  FORMAT (13X,'Maximum residual (ref):  dR',1P,G10.3)
 
 
       DO 150 J = 0, 20

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,10 +29,13 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tproj1.c,v 2.2 1996/05/07 20:29:35 mcalabre Exp $
+*   $Id: tproj1.c,v 2.8 1999/12/13 07:33:01 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
+#include "wcstrig.h"
 #include "proj.h"
 
 #ifndef __STDC__
@@ -47,7 +50,7 @@ main()
 {
    void projex();
    register int j;
-   const double tol = 1.0e-10;
+   const double tol = 1.0e-9;
    struct prjprm prj;
 
    /* Uncomment the following two lines to raise SIGFPE on floating point
@@ -194,10 +197,10 @@ main()
 *      *prjrev() int      Reverse projection routine.
 *      north     int      Northern cutoff latitude, degrees.
 *      south     int      Southern cutoff latitude, degrees.
+*      tol       double   Reporting tolerance, degrees.
 *
 *   Given and returned:
 *      prj       prjprm*  Projection parameters.
-*      tol       double   Closure tolerance, degrees.
 *---------------------------------------------------------------------------*/
 
 void projex(pcode, prjfwd, prjrev, prj, north, south, tol)
@@ -213,7 +216,7 @@ struct prjprm *prj;
    double dlat, dlatmx, dlng, dlngmx, dr, drmax, lat1, lat2, lng1, lng2;
    double r, theta, x, x1, x2, y, y1, y2;
 
-   printf("Testing %s; latitudes %3d to %4d, closure tolerance %8.1g deg.\n",
+   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %5.1g deg.\n",
       pcode, north, south, tol);
 
    prj->flag = 0;
@@ -311,7 +314,7 @@ struct prjprm *prj;
       theta += 15.0;
    }
 
-   printf("             Maximum residual (map):  dR%10.3le\n", drmax);
+   printf("             Maximum residual (ref):  dR%10.3le\n", drmax);
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
 

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -143,7 +143,7 @@
 *   separately declared arrarys aligned by means of a COMMON block.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.f,v 2.2 1996/05/07 21:05:07 mcalabre Exp $
+*   $Id: lin.f,v 2.4 1999/06/16 00:16:08 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LINSET (LIN, IERR)
 *-----------------------------------------------------------------------

@@ -1,8 +1,27 @@
-WCSLIB contains FORTRAN routines which implement the proposed "World
+------------------------------------------------------------------------------
+                            WCSLIB (FORTRAN suite)
+------------------------------------------------------------------------------
+WCSLIB consists of independent FORTRAN and C implementations of the spherical
+projections and coordinate transformations defined in the proposed "World
 Coordinate System" (WCS) convention in FITS (Flexible Image Transport System).
-This proposal is described in "Representations of Celestial Coordinates in
-FITS" by Eric W. Greisen and Mark Calabretta.  A draft of this document is
-available via anonymous ftp from fits.cv.nrao.edu:/fits/documents/wcs.
+
+The proposal is described in "Representations of Celestial Coordinates in
+FITS" by Mark Calabretta and Eric W. Greisen, a draft of which is available
+from
+
+   http://www.atnf.csiro.au/~mcalabre
+
+or
+
+   http://www.cv.nrao.edu/~egreisen
+
+WCSLIB itself (i.e. this suite) can be obtained from
+
+   ftp://ftp.atnf.csiro.au/pub/software/wcslib
+
+mirrored at
+
+   ftp://fits.cv.nrao.edu/fits/src/wcs
 
 
 Manifest
@@ -162,4 +181,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.3 1996/05/07 21:15:51 mcalabre Exp $
+$Id: README,v 2.4 1999/12/14 01:07:11 mcalabre Exp $

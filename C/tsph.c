@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,11 +30,14 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 2.1 1996/05/07 20:31:11 mcalabre Exp $
+*   $Id: tsph.c,v 2.6 1999/12/13 07:33:35 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include "wcstrig.h"
+#include "sph.h"
 
 #ifndef __STDC__
 #ifndef const
@@ -66,7 +69,7 @@ main()
    eul[3] = cosd(eul[1]);
    eul[4] = sind(eul[1]);
 
-   printf ("Closure tolerance:%8.1lg degrees of arc.\n", tol);
+   printf ("Reporting tolerance:%6.1lg degrees of arc.\n", tol);
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;

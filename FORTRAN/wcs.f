@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -207,7 +207,7 @@
 *      VITER    I        If a solution is not found then the step size
 *                        will be halved and the search recommenced.
 *                        VITER controls how many times the step size is
-*                        halved.  The allowed range is 0 - 5.
+*                        halved.  The allowed range is 5 - 10.
 *
 *   Given and returned:
 *      WORLD    D()      World coordinates.  WORLD(WCS(1)) and
@@ -261,12 +261,41 @@
 *
 *   Notes
 *   -----
-*    1) The CTYPEn must in be upper case and there must be 0 or 1 pair of
-*       matched celestial axis types.
+*    1) The CTYPEn must in be upper case and there must be 0 or 1 pair
+*       of matched celestial axis types.
 *
 *    2) Elements of the CRVAL array which correspond to celestial axes
-*       are ignored, the reference coordinate values in CEL(1) and CEL(2)
-*       are the ones used.
+*       are ignored, the reference coordinate values in CEL(1) and
+*       CEL(2) are the ones used.
+*
+*    3) These routines recognize the NCP projection and convert it to
+*       the equivalent SIN projection.
+*
+*    4) The quadcube projections (CSC, QSC, TSC) may be represented in
+*       FITS in either of two ways:
+*
+*          a) The six faces may be laid out in one plane and numbered as
+*             follows:
+*
+*                                       0
+*
+*                              4  3  2  1  4  3  2
+*
+*                                       5
+*
+*             Faces 2, 3 and 4 may appear on one side or the other (or
+*             both).  The forward routines map faces 2, 3 and 4 to the
+*             left but the inverse routines accept them on either side.
+*
+*          b) The "COBE" convention in which the six faces are stored
+*             in a three-dimensional structure using a "CUBEFACE" axis
+*             indexed from 0 to 5 as above.
+*
+*       These routines support both methods; WCSSET determines which is
+*       being used by the presence or absence of a CUBEFACE axis in
+*       CTYPE().  WCSFWD and WCSREV translate the CUBEFACE axis
+*       representation to the single plane representation understood by
+*       the lower-level WCSLIB projection routines.
 *
 *
 *   WCS indexing parameters
@@ -313,11 +342,11 @@
 *      subsequent invokations of WCSMIX with suitably restricted
 *      solution intervals.
 *
-*      Note that there is a circumstance where the problem posed to
-*      WCSMIX is ill-conditioned and it may fail to find a valid
-*      solution where one does exist.  This arises when the solution
-*      point lies at a native pole of a projection in which the pole is
-*      represented as a finite interval.
+*      Note the circumstance which arises when the solution point lies
+*      at a native pole of a projection in which the pole is represented
+*      as a finite curve, for example the zenithals and conics.  In such
+*      cases two or more valid solutions may exist but WCSMIX only ever
+*      returns one.
 *
 *      Because of its generality WCSMIX is very compute-intensive.  For
 *      compute-limited applications more efficient special-case solvers
@@ -326,16 +355,16 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.5 1996/09/10 06:49:58 mcalabre Exp $
+*   $Id: wcs.f,v 2.13 1999/12/14 01:08:58 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, K, NAXIS, WCS(0:3)
-      CHARACTER CTYPE(*)*8, PCODE*3, PCODES*99, REQUIR*8
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES*103, REQUIR*8
 
-      DATA PCODES(01:40) /'AZP TAN SIN STG ARC ZPN ZEA AIR CYP CAR '/
-      DATA PCODES(41:80) /'MER CEA COP COD COE COO BON PCO GLS PAR '/
-      DATA PCODES(81:99) /'AIT MOL CSC QSC TSC'/
+      DATA PCODES(01:40)  /'AZP TAN SIN NCP STG ARC ZPN ZEA AIR CYP '/
+      DATA PCODES(41:80)  /'CAR MER CEA COP COD COE COO BON PCO GLS '/
+      DATA PCODES(81:103) /'PAR AIT MOL CSC QSC TSC'/
 *-----------------------------------------------------------------------
       PCODE  = ' '
       REQUIR = ' '
@@ -422,15 +451,14 @@
       INTEGER   IERR, J, NAXIS, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LAT, LIN(*), LNG,
      *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
-      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(26)*3
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
 
-      DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
-     *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
-     *             'MER', 'CEA', 'COP', 'COD', 'COE',
-     *             'COO', 'BON', 'PCO', 'GLS', 'PAR',
+      DATA PCODES /'AZP', 'TAN', 'SIN', 'NCP', 'STG', 'ARC', 'ZPN',
+     *             'ZEA', 'AIR', 'CYP', 'CAR', 'MER', 'CEA', 'COP',
+     *             'COD', 'COE', 'COO', 'BON', 'PCO', 'GLS', 'PAR',
      *             'AIT', 'MOL', 'CSC', 'QSC', 'TSC'/
 *-----------------------------------------------------------------------
 *     Number of image axes.
@@ -455,6 +483,20 @@
          LAT = WORLD(WCS(2))
 
          PCODE = PCODES(WCS(0))
+         IF (PCODE.EQ.'NCP') THEN
+*           Convert NCP to SIN.
+            IF (CEL(2).EQ.0D0) THEN
+               IERR = 2
+               RETURN
+            END IF
+
+            PCODE = 'SIN'
+            WCS(0)  = 3
+            PRJ(1)  = 0D0
+            PRJ(2)  = COSD(CEL(2))/SIND(CEL(2))
+            PRJ(11) = 0D0
+         END IF
+
          CALL CELFWD (PCODE, LNG, LAT, CEL, PHI, THETA, PRJ, X, Y, IERR)
          IF (IERR.NE.0) RETURN
 
@@ -465,27 +507,27 @@
          IF (WCS(3).NE.0) THEN
 *           Separation between faces.
             IF (PRJ(10).EQ.0D0) THEN
-               OFFSET = 45D0
+               OFFSET = 90D0
             ELSE
-               OFFSET = PRJ(10)*PI/4D0
+               OFFSET = PRJ(10)*PI/2D0
             END IF
-   
+
 *           Stack faces in a cube.
-            IF (IMGCRD(WCS(2)).LT.OFFSET) THEN
+            IF (IMGCRD(WCS(2)).LT.-0.5*OFFSET) THEN
                IMGCRD(WCS(2)) = IMGCRD(WCS(2)) + OFFSET
                IMGCRD(WCS(3)) = 5D0
-            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET*3) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*3
-               IMGCRD(WCS(3)) = 4D0
-            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET*2) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*2
-               IMGCRD(WCS(3)) = 3D0
-            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET
-               IMGCRD(WCS(3)) = 2D0
-            ELSE IF (IMGCRD(WCS(2)).GT.OFFSET) THEN
+            ELSE IF (IMGCRD(WCS(2)).GT.0.5*OFFSET) THEN
                IMGCRD(WCS(2)) = IMGCRD(WCS(2)) - OFFSET
                IMGCRD(WCS(3)) = 0D0
+            ELSE IF (IMGCRD(WCS(1)).GT.2.5*OFFSET) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - 3.0*OFFSET
+               IMGCRD(WCS(3)) = 4D0
+            ELSE IF (IMGCRD(WCS(1)).GT.1.5*OFFSET) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - 2.0*OFFSET
+               IMGCRD(WCS(3)) = 3D0
+            ELSE IF (IMGCRD(WCS(1)).GT.0.5*OFFSET) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET
+               IMGCRD(WCS(3)) = 2D0
             ELSE
                IMGCRD(WCS(3)) = 1D0
             END IF
@@ -510,15 +552,14 @@
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LIN(*), LAT, LNG,
      *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X,
      *          Y
-      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(26)*3
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
 
-      DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
-     *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
-     *             'MER', 'CEA', 'COP', 'COD', 'COE',
-     *             'COO', 'BON', 'PCO', 'GLS', 'PAR',
+      DATA PCODES /'AZP', 'TAN', 'SIN', 'NCP', 'STG', 'ARC', 'ZPN',
+     *             'ZEA', 'AIR', 'CYP', 'CAR', 'MER', 'CEA', 'COP',
+     *             'COD', 'COE', 'COO', 'BON', 'PCO', 'GLS', 'PAR',
      *             'AIT', 'MOL', 'CSC', 'QSC', 'TSC'/
 *-----------------------------------------------------------------------
 *     Number of image axes.
@@ -555,9 +596,9 @@
 
 *           Separation between faces.
             IF (PRJ(10).EQ.0D0) THEN
-               OFFSET = 45D0
+               OFFSET = 90D0
             ELSE
-               OFFSET = PRJ(10)*PI/4D0
+               OFFSET = PRJ(10)*PI/2D0
             END IF
 
 *           Lay out faces in a plane.
@@ -566,11 +607,11 @@
             ELSE IF (FACE.EQ.1) THEN
 *              Nothing.
             ELSE IF (FACE.EQ.2) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET
             ELSE IF (FACE.EQ.3) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET*2
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*2
             ELSE IF (FACE.EQ.4) THEN
-               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET*3
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*3
             ELSE IF (FACE.EQ.5) THEN
                IMGCRD(WCS(2)) = IMGCRD(WCS(2)) - OFFSET
             ELSE
@@ -584,6 +625,20 @@
          Y = IMGCRD(WCS(2))
 
          PCODE = PCODES(WCS(0))
+         IF (PCODE.EQ.'NCP') THEN
+*           Convert NCP to SIN.
+            IF (CEL(2).EQ.0D0) THEN
+               IERR = 2
+               RETURN
+            END IF
+
+            PCODE = 'SIN'
+            WCS(0)  = 3
+            PRJ(1)  = 0D0
+            PRJ(2)  = COSD(CEL(2))/SIND(CEL(2))
+            PRJ(11) = 0D0
+         END IF
+
          CALL CELREV (PCODE, X, Y, PRJ, PHI, THETA, CEL, LNG, LAT, IERR)
          IF (IERR.NE.0) RETURN
 
@@ -599,13 +654,13 @@
      *   VITER, WORLD, CRVAL, CEL, PHI, THETA, PRJ, IMGCRD, LIN, PIXCRD,
      *   IERR)
 *-----------------------------------------------------------------------
-      INTEGER   CROSSED, IERR, ISTEP, ITER, MIXCEL, MIXPIX, NITER,
-     *          RETRY, VITER, WCS(0:3)
-      DOUBLE PRECISION CEL(10), CRVAL(*), D, D0, D0M, D1, D1M, DABS,
-     *          DMIN, DX, IMGCRD(*), LAMBDA, LAT, LAT0, LAT0M, LAT1,
-     *          LAT1M, LIN(*), LMIN, LNG, LNG0, LNG0M, LNG1, LNG1M, PHI,
-     *          PIXCRD(*), PIXMIX, PRJ(0:20), SPAN(0:1), STEP, THETA,
-     *          TOL, VSPAN(0:1), VSTEP, WORLD(*)
+      INTEGER   CROSSED, IERR, ISTEP, ITER, J, K, MIXCEL, MIXPIX, NITER,
+     *          NSTEP, RETRY, VITER, WCS(0:3)
+      DOUBLE PRECISION CEL(10), CEL0(10), CRVAL(*), D, D0, D0M, D1, D1M,
+     *          DABS, DMIN, DX, IMGCRD(*), LAMBDA, LAT, LAT0, LAT0M,
+     *          LAT1, LAT1M, LIN(*), LMIN, LNG, LNG0, LNG0M, LNG1,
+     *          LNG1M, PHI, PHI0, PHI1, PIXCRD(*), PIXMIX, PRJ(0:20),
+     *          SPAN(0:1), STEP, THETA, TOL, VSPAN(0:1), VSTEP, WORLD(*)
       CHARACTER CTYPE(*)*8
 
       PARAMETER (NITER = 60)
@@ -629,17 +684,18 @@
       END IF
 
 *     Check VITER.
-      IF (VITER.LT.0) THEN
-         VITER = 0
-      ELSE IF (VITER.GT.5) THEN
-         VITER = 5
+      NSTEP = VITER
+      IF (NSTEP.LT.5) THEN
+         NSTEP = 5
+      ELSE IF (NSTEP.GT.10) THEN
+         NSTEP = 10
       END IF
 
 *     Given pixel element.
       PIXMIX = PIXCRD(MIXPIX)
 
 *     Iterate on the step size.
-      DO 110 ISTEP = 0, VITER
+      DO 110 ISTEP = 0, NSTEP
          IF (ISTEP.GT.0) STEP = STEP/2D0
 
 *        Iterate on the sky coordinate between the specified range.
@@ -998,6 +1054,122 @@
  100        CONTINUE
          END IF
  110  CONTINUE
+
+
+*     Set CEL0 to the unity transformation.
+      CEL0(1)  = CEL(1)
+      CEL0(2)  = CEL(2)
+      CEL0(3)  = CEL(3)
+      CEL0(4)  = CEL(4)
+      CEL0(5)  = CEL(5)
+      CEL0(6)  = -90D0
+      CEL0(7)  =   0D0
+      CEL0(8)  =  90D0
+      CEL0(9)  =   1D0
+      CEL0(10) =   0D0
+
+*     No convergence, check for aberrant behaviour at a native pole.
+      THETA = -90D0
+      DO 150 J = 1, 2
+*        Could the celestial coordinate element map to a native pole?
+         THETA = -THETA
+         CALL SPHREV (0D0, THETA, CEL(6), LNG, LAT, IERR)
+
+         IF (MIXCEL.EQ.1) THEN
+            IF (ABS(MOD(WORLD(WCS(1))-LNG,360D0)).GT.TOL) GO TO 150
+            IF (LAT.LT.SPAN(0)) GO TO 150
+            IF (LAT.GT.SPAN(1)) GO TO 150
+            WORLD(WCS(2)) = LAT
+         ELSE
+            IF (ABS(WORLD(WCS(2))-LAT).GT.TOL) GO TO 150
+            IF (LNG.LT.SPAN(0)) LNG = LNG + 360D0
+            IF (LNG.GT.SPAN(1)) LNG = LNG - 360D0
+            IF (LNG.LT.SPAN(0)) GO TO 150
+            IF (LNG.GT.SPAN(1)) GO TO 150
+            WORLD(WCS(1)) = LNG
+         END IF
+
+*        Is there a solution for the given pixel coordinate element?
+         LNG = WORLD(WCS(1))
+         LAT = WORLD(WCS(2))
+
+*        Feed native coordinates to WCSFWD with CEL0 set to unity.
+         WORLD(WCS(1)) = -180D0
+         WORLD(WCS(2)) = THETA
+         CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL0, PHI, THETA,
+     *      PRJ, IMGCRD, LIN, PIXCRD, IERR)
+         IF (IERR.NE.0) RETURN
+         D0 = PIXCRD(MIXPIX) - PIXMIX
+
+*        Check for a solution.
+         IF (ABS(D0).LT.TOL) THEN
+*           Recall saved world coordinates.
+            WORLD(WCS(1)) = LNG
+            WORLD(WCS(2)) = LAT
+            RETURN
+         END IF
+
+*        Search for a crossing interval.
+         PHI0 = -180D0
+         DO 120  K = -179, 180
+            PHI1 = FLOAT(K)
+            WORLD(WCS(1)) = PHI1
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL0, PHI, THETA,
+     *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D1 = PIXCRD(MIXPIX) - PIXMIX
+
+*           Check for a solution.
+            DABS = ABS(D1)
+            IF (DABS.LT.TOL) THEN
+*              Recall saved world coordinates.
+               WORLD(WCS(1)) = LNG
+               WORLD(WCS(2)) = LAT
+               RETURN
+            END IF
+
+*           Is it a crossing interval?
+            IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) GO TO 130
+
+            PHI0 = PHI1
+            D0 = D1
+ 120     CONTINUE
+         GO TO 150
+
+ 130     DO 140 ITER = 1, NITER
+*           Use regula falsi division of the interval.
+            LAMBDA = D0/(D0-D1)
+            IF (LAMBDA.LT.0.1D0) THEN
+               LAMBDA = 0.1D0
+            ELSE IF (LAMBDA.GT.0.9D0) THEN
+               LAMBDA = 0.9D0
+            END IF
+ 
+            WORLD(WCS(1)) = PHI0 + LAMBDA*(PHI1 - PHI0)
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL0, PHI,
+     *         THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D = PIXCRD(MIXPIX) - PIXMIX
+ 
+*           Check for a solution.
+            DABS = ABS(D)
+            IF (DABS.LT.TOL) THEN
+*              Recall saved world coordinates.
+               WORLD(WCS(1)) = LNG
+               WORLD(WCS(2)) = LAT
+               RETURN
+            END IF
+ 
+            IF (SIGN(1D0,D0).EQ.SIGN(1D0,D)) THEN
+               PHI0 = WORLD(WCS(1))
+               D0 = D
+            ELSE
+               PHI1 = WORLD(WCS(1))
+               D1 = D
+            END IF
+ 140     CONTINUE
+ 150  CONTINUE
+
 
 *     No solution.
       IERR = 5
