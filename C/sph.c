@@ -41,7 +41,7 @@
 *
 *   Given:
 *      lng,lat  double   Celestial longitude and latitude, in degrees.
-*      eul[6]   double   Euler angles for the transformation:
+*      eul[5]   double   Euler angles for the transformation:
 *                          0: Celestial longitude of the native pole, in
 *                             degrees.
 *                          1: Celestial colatitude of the native pole, or
@@ -51,7 +51,6 @@
 *                             degrees.
 *                          3: cos(eul[1])
 *                          4: sin(eul[1])
-*                          5: eul[2] - eul[0]
 *
 *   Returned:
 *      phi,     double   Longitude and latitude in the native coordinate
@@ -68,7 +67,7 @@
 *   Given:
 *      phi,     double   Longitude and latitude in the native coordinate
 *      theta             system of the projection, in degrees.
-*      eul[6]   double   Euler angles for the transformation:
+*      eul[5]   double   Euler angles for the transformation:
 *                          0: Celestial longitude of the native pole, in
 *                             degrees.
 *                          1: Celestial colatitude of the native pole, or
@@ -78,7 +77,6 @@
 *                             degrees.
 *                          3: cos(eul[1])
 *                          4: sin(eul[1])
-*                          5: eul[2] - eul[0]
 *
 *   Returned:
 *      lng,lat  double   Celestial longitude and latitude, in degrees.
@@ -88,7 +86,7 @@
 *                           0: Success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.c,v 1.1 1995/01/31 03:20:27 mcalabre Exp $
+*   $Id: sph.c,v 1.2 1995/09/11 08:37:36 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcstrig.h"
@@ -99,14 +97,19 @@
 #endif
 #endif
 
+#ifdef COPYSIGN
+#define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
+#endif
+
+const double tol = 1.0e-5;
 
 int sphfwd (lng, lat, eul, phi, theta)
 
-const double lat, lng, eul[6];
+const double lat, lng, eul[5];
 double *phi, *theta;
 
 {
-   double coslat, coslng, dlng, sinlng, sinlat, x, y;
+   double coslat, coslng, dlng, dphi, sinlat, sinlng, x, y, z;
 
    coslat = cosd(lat);
    sinlat = sind(lat);
@@ -116,14 +119,19 @@ double *phi, *theta;
    sinlng = sind(dlng);
 
    /* Compute native coordinates. */
-   x =  sinlat*eul[4] - coslat*eul[3]*coslng;
+   x = sinlat*eul[4] - coslat*eul[3]*coslng;
+   if (fabs(x) < tol) {
+      /* Rearrange formula to reduce roundoff errors. */
+      x = -cosd(lat+eul[1]) + coslat*eul[3]*(1.0 - coslng);
+   }
    y = -coslat*sinlng;
    if (x != 0.0 || y != 0.0) {
-      *phi = eul[2] + atan2d(y, x);
+      dphi = atan2d(y, x);
    } else {
       /* Change of origin of longitude. */
-      *phi = eul[5] + lng;
+      dphi = dlng - 180.0;
    }
+   *phi = eul[2] + dphi;
 
    /* Normalize. */
    if (*phi > 180.0) {
@@ -132,7 +140,19 @@ double *phi, *theta;
       *phi += 360.0;
    }
 
-   *theta = asind(sinlat*eul[3] + coslat*eul[4]*coslng);
+   if (fmod(dlng,180.0) == 0.0) {
+      *theta = lat + coslng*eul[1];
+      if (*theta >  90.0) *theta =  180.0 - *theta;
+      if (*theta < -90.0) *theta = -180.0 - *theta;
+   } else {
+      z = sinlat*eul[3] + coslat*eul[4]*coslng;
+      if (fabs(z) > 0.99) {
+         /* Use an alternative formula for greater numerical accuracy. */
+         *theta = copysign(acosd(sqrt(x*x+y*y)), z);
+      } else {
+         *theta = asind(z);
+      }
+   }
 
    return 0;
 }
@@ -141,11 +161,11 @@ double *phi, *theta;
 
 int sphrev (phi, theta, eul, lng, lat)
 
-const double phi, theta, eul[6];
+const double phi, theta, eul[5];
 double *lng, *lat;
 
 {
-   double cosphi, costhe, dphi, sinphi, sinthe, x, y;
+   double cosphi, costhe, dlng, dphi, sinphi, sinthe, x, y, z;
 
    costhe = cosd(theta);
    sinthe = sind(theta);
@@ -155,14 +175,19 @@ double *lng, *lat;
    sinphi = sind(dphi);
 
    /* Compute celestial coordinates. */
-   x =  sinthe*eul[4] - costhe*eul[3]*cosphi;
+   x = sinthe*eul[4] - costhe*eul[3]*cosphi;
+   if (fabs(x) < tol) {
+      /* Rearrange formula to reduce roundoff errors. */
+      x = -cosd(theta+eul[1]) + costhe*eul[3]*(1.0 - cosphi);
+   }
    y = -costhe*sinphi;
    if (x != 0.0 || y != 0.0) {
-      *lng = eul[0] + atan2d(y, x);
+      dlng = atan2d(y, x);
    } else {
       /* Change of origin of longitude. */
-      *lng = phi - eul[5];
+      dlng = dphi + 180.0;
    }
+   *lng = eul[0] + dlng;
 
    /* Normalize. */
    if (*lng > 360.0) {
@@ -171,7 +196,19 @@ double *lng, *lat;
       *lng += 360.0;
    }
 
-   *lat = asind(sinthe*eul[3] + costhe*eul[4]*cosphi);
+   if (fmod(dphi,180.0) == 0.0) {
+      *lat = theta + cosphi*eul[1];
+      if (*lat >  90.0) *lat =  180.0 - *lat;
+      if (*lat < -90.0) *lat = -180.0 - *lat;
+   } else {
+      z = sinthe*eul[3] + costhe*eul[4]*cosphi;
+      if (fabs(z) > 0.99) {
+         /* Use an alternative formula for greater numerical accuracy. */
+         *lat = copysign(acosd(sqrt(x*x+y*y)), z);
+      } else {
+         *lat = asind(z);
+      }
+   }
 
    return 0;
 }
