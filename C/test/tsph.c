@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,7 +30,7 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 2.8 2000/12/04 08:25:58 mcalabre Exp $
+*   $Id: tsph.c,v 2.9 2001/11/15 03:27:22 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -52,8 +52,8 @@ int main()
    int   err, j, lat, lng;
    double coslat, lng1, lng2, eul[5], lat1, lat2, phi, theta, zeta;
    const double tol = 1.0e-12;
- 
- 
+
+
    printf("\nTesting closure of WCSLIB coordinate transformation routines\n");
    printf("------------------------------------------------------------\n");
 
