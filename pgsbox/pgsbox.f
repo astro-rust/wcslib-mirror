@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2000, Mark Calabretta
+*   Copyright (C) 1997-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -177,10 +177,12 @@
 *                        returned by NLFUNC.
 *
 *                        If NG1 is zero, then
-*                           a) if GRID1(0) is non-zero it defines a
-*                              uniform grid spacing.
+*                           a) if GRID1(0) is greater than zero it
+*                              defines a uniform grid spacing.
 *                           b) if GRID1(0) is zero a suitable spacing
 *                              will be determined (see LABDEN).
+*                           c) if GRID1(0) is less than zero then no
+*                              grid lines will be drawn.
 *
 *                        If NG1 is greater than zero, then GRID1(0) is
 *                        ignored.
@@ -188,7 +190,8 @@
 *      NG2      I        Upper array index for GRID2.
 *
 *      GRID2    D(0:NG2) Grid values in WORLD(2) in the same units as
-*                        returned by NLFUNC.
+*                        returned by NLFUNC, interpreted the same way
+*                        as GRID1.
 *
 *      DOEQ     L        If NG1 = NG2 = 0, and GRID1(0) = 0D0 and/or
 *                        GRID2(0) = 0D0, then choose the same grid
@@ -421,7 +424,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 1.6 2001/02/23 00:36:34 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.7 2001/11/21 00:28:20 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
