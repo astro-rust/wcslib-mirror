@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1998 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,9 +29,10 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.2 1996/05/07 20:30:14 mcalabre Exp $
+*   $Id: tprj2.c,v 2.3 1998/01/30 00:22:06 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdlib.h>
 #include <stdio.h>
 #include "proj.h"
 
@@ -96,10 +97,10 @@ main()
 
    /* SIN: orthographic. */
    prj.p[1] = 0.3;
-   prj.p[2] = 1.5;
+   prj.p[2] = 0.5;
    printf(text2, "Orthographic/synthesis");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
-   prjplt("SIN", sinfwd, &prj, 90, 60, 1);
+   prjplt("SIN", sinfwd, &prj, 90, -90, 1);
 
    /* STG: stereographic. */
    printf(text1, "Stereographic");
@@ -224,9 +225,40 @@ main()
    printf(text1, "Tangential spherical cube");
    prjplt("TSC", tscfwd, &prj, 90, -90, 5);
 
+   /* DSS: Digitized Sky Survey plate solution. */
+   for (j = 0; j < 41; prj.p[j++] = 0.0);
+   prj.p[1]  =  6.7234393905749e+1;
+   prj.p[2]  = -6.1206212502750e-2;
+   prj.p[3]  =  1.5759396719012e+0;
+   prj.p[4]  =  6.1080557365045e-6;
+   prj.p[5]  = -2.6552938895374e-6;
+   prj.p[6]  =  4.4723731979254e-6; 
+   prj.p[7]  =  0.0;
+   prj.p[8]  =  2.2738613554068e-6; 
+   prj.p[9]  =  1.1780229217156e-7;
+   prj.p[10] =  2.3127913803362e-6;
+   prj.p[11] =  2.6947954285615e-7;
+   prj.p[12] =  0.0;
+   prj.p[13] =  0.0;
+   prj.p[21] =  6.7235533666628e+1;
+   prj.p[22] =  4.7635767340281e-2;
+   prj.p[23] = -7.8406019970120e-1;
+   prj.p[24] =  1.5939998327381e-6;
+   prj.p[25] =  1.8975126432299e-6;
+   prj.p[26] = -8.5014528625798e-6;
+   prj.p[27] =  0.0;
+   prj.p[28] =  2.3477758536500e-6;
+   prj.p[29] = -3.4484897053509e-8;
+   prj.p[30] =  2.4396799598502e-6;
+   prj.p[31] =  1.7572855739632e-8;
+   prj.p[32] =  0.0;
+   prj.p[33] =  0.0;
+   printf(text1, "Digitized Sky Survey");
+   prjplt("DSS", dssfwd, &prj, 90, 5, 1);
+
    pgend();
 
-   return 0;
+   exit(0);
 }
 
 
@@ -316,7 +348,11 @@ struct prjprm *prj;
       for (ilat = north; ilat >= south; ilat--) {
          lat = (double)ilat;
 
-         if (prjfwd(lng, lat, prj, &x, &y)) continue;
+         if (prjfwd(lng, lat, prj, &x, &y)) {
+            if (j > 1) pgline(j, xr, yr);
+            j = 0;
+            continue;
+         }
 
          if (type == 5 && j > 0) {
             if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {
@@ -348,7 +384,11 @@ struct prjprm *prj;
       for (ilng = -180; ilng <= 180; ilng++) {
          lng = (double)ilng;
 
-         if (prjfwd(lng, lat, prj, &x, &y)) continue;
+         if (prjfwd(lng, lat, prj, &x, &y)) {
+            if (j > 1) pgline(j, xr, yr);
+            j = 0;
+            continue;
+         }
 
          if (type == 5 && j > 0) {
             if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {
