@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -30,7 +30,7 @@
 *   twcs1 tests wcss2p() and wcsp2s() for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
-*   $Id: twcs.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
+*   $Id: twcs.c,v 3.3 2003/10/21 08:10:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <malloc.h>
@@ -96,7 +96,7 @@ int main()
    /* List error messages. */
    printf("\nList of wcs error codes:\n");
    for (j = 1; j <= 11 ; j++) {
-      printf("   %d: %s.\n", j, wcs_errmsg[j]);
+      printf("   %2d: %s.\n", j, wcs_errmsg[j]);
    }
 
 
@@ -151,7 +151,7 @@ int main()
    PV[2].value = 0.75;
    wcsex();
 
-   /* CAR: Cartesian. */
+   /* CAR: plate carree. */
    strncpy(&CTYPE[1][5], "CAR", 3);
    strncpy(&CTYPE[3][5], "CAR", 3);
    NPV = 2;
@@ -330,7 +330,7 @@ void parser(wcs)
 struct wcsprm *wcs;
 
 {
-   int i, j;
+   int i, j, status;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
@@ -380,7 +380,9 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   (void) wcsset(wcs);
+   if (status = wcsset(wcs)) {
+      printf("wcsset error%3d\n", status);
+   }
 
    return;
 }
