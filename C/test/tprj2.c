@@ -29,11 +29,13 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.5 1999/11/19 00:30:40 mcalabre Exp $
+*   $Id: tprj2.c,v 2.6 1999/12/13 07:44:08 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "proj.h"
 
 main()
@@ -227,7 +229,7 @@ main()
 
    pgend();
 
-   exit(0);
+   return 0;
 }
 
 
