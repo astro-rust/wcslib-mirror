@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1997 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -132,7 +132,8 @@
 *      int flag
 *         This flag must be set to zero whenever any of p[10] or r0 are set
 *         or changed.  This signals the initialization routine to recompute
-*         intermediaries.
+*         intermediaries.  flag may also be set to -1 to disable strict bounds
+*         checking for the AZP, TAN, SIN, ZPN, and COP projections.
 *      double r0
 *         r0; The radius of the generating sphere for the projection, a linear
 *         scaling parameter.  If this is zero, it will be reset to the default
@@ -164,12 +165,14 @@
 *      However, all forward projections will accept any value of phi and will
 *      not normalize it.
 *
-*      Although many of the forward projections will accept values of theta
-*      outside the range [-90,90] such latitudes are not meaningful and should
-*      normally be marked as an error.  However, in the interests of
-*      efficiency, the forward projection routines do not check for this,
-*      although they do check for any invalid values of theta within the
-*      range [-90,90].
+*      The forward projection routines do not explicitly check that theta lies
+*      within the range [-90,90].  They do check for any value of theta which
+*      produces an invalid argument to the projection equations (e.g. leading
+*      to division by zero).  The forward routines for AZP, TAN, SIN, ZPN, and
+*      COP also return error 2 if (phi,theta) corresponds to the overlapped
+*      (far) side of the projection but also return the corresponding value of
+*      (x,y).  This strict bounds checking may be relaxed by setting prj->flag
+*      to -1 (rather than 0) when these projections are initialized.
 *
 *   Reverse routines:
 *
@@ -180,17 +183,13 @@
 *
 *   Accuracy
 *   --------
-*   Closure to a precision of at least 1.0-10 degree of longitude and latitude
+*   Closure to a precision of at least 1E-10 degree of longitude and latitude
 *   has been verified for typical projection parameters on the 1 degree grid
 *   of native longitude and latitude (to within 5 degrees of any latitude
 *   where the projection may diverge).
 *
-*   Notwithstanding this, absolutely no claim is made for the accuracy or
-*   reliability of these routines.  They are supplied as is, with no warranty
-*   of fitness for any purpose.
-*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.6 1997/01/02 22:08:43 mcalabre Exp $
+*   $Id: prj.c,v 2.7 1997/03/19 05:33:01 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -227,6 +226,8 @@ const char *prjrev_errmsg[] = {
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[0]   r0*(mu+1)
 *      prj->w[1]   1/prj->w[0]
+*      prj->w[2]   Boundary parameter, -mu    for |mu| <= 1,
+*                                      -1/mu  for |mu| >= 1.
 *===========================================================================*/
 
 int azpset(prj)
@@ -242,8 +243,18 @@ struct prjprm *prj;
    }
 
    prj->w[1] = 1.0/prj->w[0];
+   if (fabs(prj->p[1]) <= 1.0) {
+      prj->w[2] = -prj->p[1];
+   } else {
+      prj->w[2] = -1.0/prj->p[1];
+   }
 
-   prj->flag = PRJSET;
+   if (prj->flag == -1) {
+      prj->flag = -PRJSET;
+   } else {
+      prj->flag = PRJSET;
+   }
+
    return 0;
 }
 
@@ -256,13 +267,15 @@ struct prjprm *prj;
 double *x, *y;
 
 {
-   double r, s;
+   double r, s, sthe;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (azpset(prj)) return 1;
    }
 
-   s = prj->p[1] + sind(theta);
+   sthe = sind(theta);
+
+   s = prj->p[1] + sthe;
    if (s == 0.0) {
       return 2;
    }
@@ -270,6 +283,10 @@ double *x, *y;
    r =  prj->w[0]*cosd(theta)/s;
    *x =  r*sind(phi);
    *y = -r*cosd(phi);
+
+   if (prj->flag == PRJSET && sthe < prj->w[2]) {
+      return 2;
+   }
 
    return 0;
 }
@@ -286,7 +303,7 @@ double *phi, *theta;
    double r, rho, s;
    const double tol = 1.0e-13;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (azpset(prj)) return 1;
    }
 
@@ -325,7 +342,12 @@ struct prjprm *prj;
 {
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   prj->flag = PRJSET;
+   if (prj->flag == -1) {
+      prj->flag = -PRJSET;
+   } else {
+      prj->flag = PRJSET;
+   }
+
    return 0;
 }
 
@@ -340,16 +362,22 @@ double *x, *y;
 {
    double r, s;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if(tanset(prj)) return 1;
    }
 
    s = sind(theta);
-   if (s == 0.0) return 2;
+   if (s == 0.0) {
+      return 2;
+   }
 
    r =  prj->r0*cosd(theta)/s;
    *x =  r*sind(phi);
    *y = -r*cosd(phi);
+
+   if (prj->flag == PRJSET && s < 0.0) {
+      return 2;
+   }
 
    return 0;
 }
@@ -365,7 +393,7 @@ double *phi, *theta;
 {
    double r;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (tanset(prj)) return 1;
    }
 
@@ -408,7 +436,12 @@ struct prjprm *prj;
    prj->w[3] = prj->w[2] + 2.0;
    prj->w[4] = prj->w[1] - 1.0;
 
-   prj->flag = PRJSET;
+   if (prj->flag == -1) {
+      prj->flag = -PRJSET;
+   } else {
+      prj->flag = PRJSET;
+   }
+
    return 0;
 }
 
@@ -421,9 +454,9 @@ struct prjprm *prj;
 double *x, *y;
 
 {
-   double cthe, t, z;
+   double cphi, cthe, sphi, t, z;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (sinset(prj)) return 1;
    }
 
@@ -432,7 +465,7 @@ double *x, *y;
       if (theta > 0.0) {
          z = -t*t/2.0;
       } else {
-         z = 2.0 - t*t/2.0;
+         z = -2.0 + t*t/2.0;
       }
       cthe = t;
    } else {
@@ -440,8 +473,26 @@ double *x, *y;
       cthe = cosd(theta);
    }
 
-   *x =  prj->r0*(cthe*sind(phi) + prj->p[1]*z);
-   *y = -prj->r0*(cthe*cosd(phi) + prj->p[2]*z);
+   cphi = cosd(phi);
+   sphi = sind(phi);
+   *x =  prj->r0*(cthe*sphi + prj->p[1]*z);
+   *y = -prj->r0*(cthe*cphi + prj->p[2]*z);
+
+   /* Validate this solution. */
+   if (prj->flag == PRJSET) {
+      if (prj->w[1] == 0.0) {
+         /* Orthographic projection. */
+         if (theta < 0.0) {
+            return 2;
+         }
+      } else {
+         /* "Synthesis" projection. */
+         t = atand(prj->p[1]*sphi + prj->p[2]*cphi);
+         if (theta < t) {
+            return 2;
+         }
+      }
+   }
 
    return 0;
 }
@@ -458,7 +509,7 @@ double *phi, *theta;
    const double tol = 1.0e-13;
    double a, b, c, d, r2, sth, sth1, sth2, sxy, x0, xp, y0, yp, z;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (sinset(prj)) return 1;
    }
 
@@ -559,6 +610,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -639,6 +691,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -774,7 +827,12 @@ struct prjprm *prj;
       prj->w[1] = r;
    }
 
-   prj->flag = PRJSET;
+   if (prj->flag == -1) {
+      prj->flag = -PRJSET;
+   } else {
+      prj->flag = PRJSET;
+   }
+
    return 0;
 }
 
@@ -790,11 +848,12 @@ double *x, *y;
    int   j;
    double r, s;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (zpnset(prj)) return 1;
    }
 
    s = (90.0 - theta)*D2R;
+
    r = 0.0;
    for (j = 9; j >= 0; j--) {
       r = r*s + prj->p[j];
@@ -803,6 +862,10 @@ double *x, *y;
 
    *x =  r*sind(phi);
    *y = -r*cosd(phi);
+
+   if (prj->flag == PRJSET && s > prj->w[0]) {
+      return 2;
+   }
 
    return 0;
 }
@@ -820,7 +883,7 @@ double *phi, *theta;
    double a, b, c, d, lambda, r, r1, r2, rt, zd, zd1, zd2;
    const double tol = 1.0e-13;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (zpnset(prj)) return 1;
    }
 
@@ -945,6 +1008,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1047,6 +1111,7 @@ struct prjprm *prj;
    prj->w[5] = R2D/prj->w[1];
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1217,6 +1282,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1293,6 +1359,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1358,6 +1425,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1443,6 +1511,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1533,7 +1602,12 @@ struct prjprm *prj;
 
    prj->w[2] = prj->w[3]*prj->w[5];
 
-   prj->flag = PRJSET;
+   if (prj->flag == -1) {
+      prj->flag = -PRJSET;
+   } else {
+      prj->flag = PRJSET;
+   }
+
    return 0;
 }
 
@@ -1546,17 +1620,27 @@ struct prjprm *prj;
 double *x, *y;
 
 {
-   double a, r;
+   double a, r, s, t;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (copset(prj)) return 1;
    }
 
+   t = theta - prj->p[1];
+   s = cosd(t);
+   if (s == 0.0) {
+      return 2;
+   }
+
    a = prj->w[0]*phi;
-   r = prj->w[2] - prj->w[3]*tand(theta-prj->p[1]);
+   r = prj->w[2] - prj->w[3]*sind(t)/s;
 
    *x =             r*sind(a);
    *y = prj->w[2] - r*cosd(a);
+
+   if (prj->flag == PRJSET && r < 0.0) {
+      return 2;
+   }
 
    return 0;
 }
@@ -1572,7 +1656,7 @@ double *phi, *theta;
 {
    double a, dy, r;
 
-   if (prj->flag != PRJSET) {
+   if (abs(prj->flag) != PRJSET) {
       if (copset(prj)) return 1;
    }
 
@@ -1630,6 +1714,7 @@ struct prjprm *prj;
    prj->w[3] = prj->w[2] + prj->p[1];
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1738,6 +1823,7 @@ struct prjprm *prj;
    prj->w[2] = prj->w[3]*sqrt(prj->w[4] - prj->w[5]*sind(prj->p[1]));
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1871,6 +1957,7 @@ struct prjprm *prj;
    prj->w[4] = 1.0/prj->w[3];
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -1972,6 +2059,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2072,6 +2160,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2214,6 +2303,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2292,6 +2382,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2377,6 +2468,7 @@ struct prjprm *prj;
    prj->w[3] = 1.0/(2.0*prj->r0);
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2465,6 +2557,7 @@ struct prjprm *prj;
    prj->w[4] = 2.0/PI;
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2595,6 +2688,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -2892,6 +2986,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
@@ -3260,6 +3355,7 @@ struct prjprm *prj;
    }
 
    prj->flag = PRJSET;
+
    return 0;
 }
 
