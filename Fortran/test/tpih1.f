@@ -1,21 +1,21 @@
 *=======================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This program is free software; you can redistribute it and/or modify
-*   it under the terms of the GNU General Public License as published by
-*   the Free Software Foundation; either version 2 of the License, or
-*   (at your option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This program is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU General Public License
-*   along with this library; if not, write to the Free Software
-*   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.f,v 3.6 2004/08/25 06:30:59 cal103 Exp $
+*   $Id: tpih1.f,v 4.0 2005/02/04 12:43:29 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -39,8 +39,9 @@
 *
 *-----------------------------------------------------------------------
 
-      INTEGER   ERRLVL, I, IERR, K, NKEYS, NREJECT, NWCS, RELAX, WCSP
-      CHARACTER CARD*80, HEADER*28801, INFILE*8
+      INTEGER   ALTS(0:26), ERRLVL, I, IERR, K, NKEYS, NREJECT, NWCS,
+     *          RELAX, WCSP
+      CHARACTER CALTS(0:26)*2, CARD*80, HEADER*28801, INFILE*8
 
       INCLUDE 'wcshdr.inc'
       INCLUDE 'wcs.inc'
@@ -98,6 +99,19 @@
  70      FORMAT ('WCSPIH ERROR',I2)
          GO TO 999
       END IF
+
+      IERR = WCSIDX (NWCS, WCSP, ALTS)
+      WRITE (*, 71)
+ 71   FORMAT (/,'Index of alternate coordinate descriptions found:',/,
+     *        '   A B C D E F G H I J K L M N O P Q R S T U V W X Y Z')
+      DO 72 I = 0, 26
+         IF (ALTS(I) < 0) THEN
+            CALTS(I) = ' -'
+         ELSE
+            WRITE (CALTS(I), '(I2)') ALTS(I)
+         END IF
+ 72   CONTINUE
+      WRITE (*, '(27A)') CALTS
 
       DO 110 I = 0, NWCS-1
          WRITE (*, 80)
