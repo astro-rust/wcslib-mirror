@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -27,12 +27,12 @@
 *
 *=============================================================================
 *
-*   twcs tests wcsmix() for closure on the 1 degree celestial grid for a
+*   twcs2 tests wcsmix() for closure on the 1 degree celestial grid for a
 *   number of selected projections.  Points with good solutions are marked
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.4 1995/11/16 06:19:31 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.5 1996/05/07 20:32:29 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -44,6 +44,8 @@
 #endif
 #endif
 
+/* Set to 1 to skip mixex(), primarily for debugging purposes. */
+int skip_mixex = 0;
 
 char ctype[4][9] = {"FREQ    ", "XLAT-xxx", "TIME    ", "XLON-xxx"};
 double crpix[4] =  { 0.0,  0.0,  0.0,  0.0};
@@ -72,6 +74,30 @@ main()
     */
 /* #include <floatingpoint.h> */
 /* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+
+
+   printf("\nTesting WCSLIB wcsmix routine\n");
+   printf("-----------------------------\n");
+
+   /* List error messages. */
+   printf("\nList of wcsset error codes:\n");
+   printf("   %d: %s.\n", 1, wcsset_errmsg[1]);
+
+   printf("\nList of wcsfwd error codes:\n");
+   for (j = 1; j <=4 ; j++) {
+      printf("   %d: %s.\n", j, wcsfwd_errmsg[j]);
+   }
+
+   printf("\nList of wcsrev error codes:\n");
+   for (j = 1; j <=4 ; j++) {
+      printf("   %d: %s.\n", j, wcsrev_errmsg[j]);
+   }
+
+   printf("\nList of wcsmix error codes:\n");
+   for (j = 1; j <=5 ; j++) {
+      printf("   %d: %s.\n", j, wcsmix_errmsg[j]);
+   }
+
 
    /* PGPLOT initialization. */
    strcpy(text, "/xwindow");
@@ -145,12 +171,11 @@ main()
    /* Routines GRDPLT and MIXEX will each force these to be initialized on */
    /* every invokation since PCODE will differ each time. */
 
-   printf("\nTesting wcs.\n");
-   printf("Note: Expect to see a few occurrences of wcsmix error 5 (no ");
+   printf("\n\nNote: Expect to see a few occurrences of wcsmix error 5 (no ");
    printf("solution) at\n");
    printf("points corresponding to the native poles for those projections ");
    printf("where the\n");
-   printf("pole is represented as a finite interval.\n\n");
+   printf("pole is represented as a finite interval.\n");
 
    /* ARC: zenithal/azimuthal equidistant. */
    strncpy(&ctype[1][5], "ARC", 3);
@@ -195,7 +220,7 @@ main()
    strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -200.0, 200.0, -200.0, 200.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -200.0, 200.0, -190.0, 210.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -204,7 +229,7 @@ main()
    strncpy(&ctype[3][5], "COE", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -140.0, 140.0, -140.0, 140.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -140.0, 140.0, -130.0, 150.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -381,7 +406,7 @@ struct linprm *lin;
    /* Write a descriptive title. */
    pgsci(1);
    sprintf(text, "%s projection - 15 degree graticule", wcs.pcode);
-   printf("%s\n", text);
+   printf("\n%s\n", text);
    pgtext(imin, jmin-10.0, text);
 
    sprintf(text, "centered on celestial coordinates (%6.2lf,%6.2lf)",
@@ -585,6 +610,8 @@ struct linprm *lin;
    double pixlng, pixlat;
    struct wcsprm wcs;
 
+   if (skip_mixex) return;
+
    wcs.flag = 0;
    cel->flag = 0;
    prj->flag = 0;
@@ -637,11 +664,11 @@ struct linprm *lin;
          if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 2, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  1: wcsmix error %d\n", err);
-         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, 
+            printf("  1: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
+         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel,
                &phi, &theta, prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  1: wcsfwd error %d\n", err);
+            printf("  1: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
          } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  1: lat2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lat],
@@ -653,11 +680,11 @@ struct linprm *lin;
          if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 2, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  2: wcsmix error %d\n", err);
+            printf("  2: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  2: wcsfwd error %d\n", err);
+            printf("  2: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
          } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  2: lat2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lat],
@@ -670,11 +697,11 @@ struct linprm *lin;
          if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 2, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  3: wcsmix error %d\n", err);
+            printf("  3: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  3: wcsfwd error %d\n", err);
+            printf("  3: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
          } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  3: lng2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lng],
@@ -686,11 +713,11 @@ struct linprm *lin;
          if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 2, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  4: wcsmix error %d\n", err);
+            printf("  4: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
          } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
                prj, img, lin, pix3)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  4: wcsfwd error %d\n", err);
+            printf("  4: wcsfwd error %d, %s.\n", err, wcsfwd_errmsg[err]);
          } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  4: lng2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lng],
