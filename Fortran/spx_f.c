@@ -1,0 +1,102 @@
+/*============================================================================
+*
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
+*
+*   This library is free software; you can redistribute it and/or modify it
+*   under the terms of the GNU Library General Public License as published
+*   by the Free Software Foundation; either version 2 of the License, or (at
+*   your option) any later version.
+*
+*   This library is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
+*   General Public License for more details.
+*
+*   You should have received a copy of the GNU Library General Public License
+*   along with this library; if not, write to the Free Software Foundation,
+*   Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*
+*   Correspondence concerning WCSLIB may be directed to:
+*      Internet email: mcalabre@atnf.csiro.au
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
+*                      AUSTRALIA
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   $Id: spx_f.c,v 3.0 2003/04/01 05:19:47 mcalabre Exp $
+*===========================================================================*/
+
+#include <string.h>
+
+#include <spx.h>
+
+/*--------------------------------------------------------------------------*/
+
+int specx_(type, spec, restfrq, restwav, specs)
+
+const char *type;
+const double *spec, *restfrq, *restwav;
+double *specs;
+
+{
+   char stype[5];
+   strncpy(stype, type, 4);
+   stype[4] = '\0';
+   return specx(stype, *spec, *restfrq, *restwav, (struct spxprm *)specs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+#define SPX_FWRAP(SPEC) \
+   int SPEC##_(rest, n1, s1, s2, spec1, spec2, stat) \
+   const double *rest; \
+   const int *n1, *s1, *s2; \
+   const double spec1[]; \
+   double spec2[]; \
+   int stat[]; \
+   {return SPEC(*rest, *n1, *s1, *s2, spec1, spec2, stat);}
+
+SPX_FWRAP(speclog)
+SPX_FWRAP(logspec)
+
+SPX_FWRAP(freqafrq)
+SPX_FWRAP(afrqfreq)
+
+SPX_FWRAP(freqener)
+SPX_FWRAP(enerfreq)
+
+SPX_FWRAP(freqwavn)
+SPX_FWRAP(wavnfreq)
+
+SPX_FWRAP(freqvrad)
+SPX_FWRAP(vradfreq)
+
+SPX_FWRAP(freqwave)
+SPX_FWRAP(wavefreq)
+
+SPX_FWRAP(freqawav)
+SPX_FWRAP(awavfreq)
+
+SPX_FWRAP(freqvelo)
+SPX_FWRAP(velofreq)
+
+SPX_FWRAP(wavevopt)
+SPX_FWRAP(voptwave)
+
+SPX_FWRAP(wavezopt)
+SPX_FWRAP(zoptwave)
+
+SPX_FWRAP(waveawav)
+SPX_FWRAP(awavwave)
+
+SPX_FWRAP(wavevelo)
+SPX_FWRAP(velowave)
+
+SPX_FWRAP(awavvelo)
+SPX_FWRAP(veloawav)
+
+SPX_FWRAP(velobeta)
+SPX_FWRAP(betavelo)

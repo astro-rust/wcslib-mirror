@@ -1,71 +1,90 @@
 *=======================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Library General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   This program is free software; you can redistribute it and/or modify
+*   it under the terms of the GNU General Public License as published by
+*   the Free Software Foundation; either version 2 of the License, or
+*   (at your option) any later version.
 *
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   This program is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
+*   General Public License for more details.
 *
-*   You should have received a copy of the GNU Library General Public
-*   License along with this library; if not, write to the Free
-*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License
+*   along with this library; if not, write to the Free Software
+*   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=======================================================================
       PROGRAM TWCS2
 *-----------------------------------------------------------------------
 *
-*   TWCS2 tests WCSMIX for closure on the 1 degree celestial grid for
-*   a number of selected projections.  Points with good solutions are
-*   marked with a white dot on a graphical display of the projection
+*   TWCS2 tests WCSMIX for closure on the 1 degree celestial graticule
+*   for a number of selected projections.  Points with good solutions
+*   are marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.15 2002/04/03 01:24:44 mcalabre Exp $
+*   $Id: twcsmix.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
 *-----------------------------------------------------------------------
-*     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
-      INTEGER   M, N
-      PARAMETER (M = 10, N = 4)
+*     Number of axes.
+      INTEGER   N
+      PARAMETER (N = 4)
 
-*     Force alignment.
-      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
-
-      INTEGER   I, IERR, J
-      DOUBLE PRECISION CDELT(M), CRPIX(M), CRVAL(M), CEL0(10), CELC(10),
-     *          CELP(10), IMGPIX(M,M), LATC, LIN, MAXIS, NAXIS,
-     *          NTV0(10), NTVC(10), NTVP(10), PC(M,M), PIXIMG(M,M),
-     *          PRJ(0:20)
-      CHARACTER CTYPE(M)*8
+      INTEGER   I, J, K, NAXIS, NPV, PVI(4), PVM(4)
+      DOUBLE PRECISION CDELT(N), CRPIX(N), CRVAL(N), LATPOLE, LONPOLE,
+     :          PC(N,N), PV(4), RESTFRQ, RESTWAV
+      CHARACTER CTYPE(N)*72
 
       DOUBLE PRECISION TOL
       PARAMETER (TOL = 1D-9)
 
-      DATA (CTYPE(I), I=1,N)
-     *           /'FREQ    ', 'XLAT--xxx', 'TIME    ', 'XLON--xxx'/
+      COMMON /HEADER/ NAXIS, NPV, CRPIX, PC, CDELT, CRVAL, LONPOLE,
+     :                LATPOLE, RESTFRQ, RESTWAV, PVI, PVM, PV
+      COMMON /HEADCH/ CTYPE
+
+      DATA NAXIS   /N/
       DATA (CRPIX(I), I=1,N)
-     *           / 0.0D0,  0.0D0,  0.0D0,  0.0D0/
-      DATA ((PC(I,J),I=1,N),J=1,N)
-     *           / 1.1D0,    0D0,    0D0,    0D0,
-     *               0D0,  1.0D0,    0D0,  0.1D0,
-     *               0D0,    0D0,  1.0D0,    0D0,
-     *               0D0,  0.2D0,    0D0,  1.0D0/
+     :             /513D0,   0D0,   0D0,   0D0/
+      DATA ((PC(I,J),J=1,N),I=1,N)
+     :             /1.1D0,    0D0,    0D0,    0D0,
+     :                0D0,  1.0D0,    0D0,  0.1D0,
+     :                0D0,    0D0,  1.0D0,    0D0,
+     :                0D0,  0.2D0,    0D0,  1.0D0/
       DATA (CDELT(I), I=1,N)
-     *           / 1.0D0,  1.0D0,  1.0D0, -1.0D0/
+     :             /-9.635265432D-6, 1D0, 1D0, -1D0/
+      DATA (CTYPE(I), I=1,N)
+     :           /'WAVE-F2W', 'XLAT-xxx ', 'TIME    ', 'XLON-xxx '/
       DATA (CRVAL(I), I=1,N)
-     *           / 408D6,  0.0D0,   -2D3,  0.0D0/
+     :             /0.214982042D0, -30D0, -2D3, 150D0/
+      DATA LONPOLE /150D0/
+      DATA LATPOLE /999D0/
+      DATA RESTFRQ /1.42040575D9/
+      DATA RESTWAV /0D0/
+
+*     Set PVi_m cards for the longitude axis (I = 4) so that the
+*     fiducial native coordinates are at the native pole, i.e.
+*     (phi0,theta0) = (0,90), but without any fiducial offset.  We do
+*     this as a test, and also so that all projections will be
+*     exercised with the same obliquity parameters.
+      DATA (PVI(K), PVM(K), PV(K), K=1,2)
+     :             /4, 1,  0D0,
+     :              4, 2, 90D0/
+
+*     PVi_m cards for the latitude axis (I = 2).  Value may be reset
+*     below.
+      DATA (PVI(K), PVM(K), PV(K), K=3,4)
+     :             /2, 1, 0D0,
+     :              2, 2, 0D0/
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -75,7 +94,7 @@
 
       WRITE (6, 5)
  5    FORMAT (/,'Testing WCSLIB wcsmix routine',/,
-     *          '-----------------------------')
+     :          '-----------------------------')
 
 *     PGPLOT initialization.
       CALL PGBEG (0, '/xwindow', 1, 1)
@@ -92,171 +111,104 @@
       CALL PGSCR (8, 0.30, 0.50, 0.30)
       CALL PGSCR (9, 1.00, 0.75, 0.00)
 
-      LIN   = 0D0
-      MAXIS = DBLE(M)
-      NAXIS = DBLE(N)
-
-      DO 10 J = 0, 20
-         PRJ(J) = 0D0
- 10   CONTINUE
-
-*     Latitude midway between the standard parallels for the conics.
-      LATC = 60D0
-
-*     Set reference angles for native grids; polar projections...
-      NTVP(1)  =   0D0
-      NTVP(2)  =  90D0
-      NTVP(3)  = 999D0
-      NTVP(4)  = 999D0
-
-*     ...conic projections...
-      NTVC(1)  =   0D0
-      NTVC(2)  =  LATC
-      NTVC(3)  = 999D0
-      NTVC(4)  = 999D0
-
-*     ...cylindrical and conventional projections.
-      NTV0(1)  =   0D0
-      NTV0(2)  =   0D0
-      NTV0(3)  = 999D0
-      NTV0(4)  = 999D0
-
-*     Set reference angles for the celestial grids; polar projections...
-      CELP(1) = 150D0
-      CELP(2) = -30D0
-      CELP(3) = 150D0
-      CELP(4) = 999D0
-
-*     Force CELP to be initialized since we want to use it now.
-      CELP(5) = 0D0
-      CALL CELSET ('ARC', CELP, PRJ, IERR)
-
-*     Compute reference angles for the cylindrical and conic projections
-*     so that they all use the same oblique celestial grid regardless of
-*     the reference point; conic projections...
-      CALL SPHREV (0D0, LATC, CELP(6), CELC(1), CELC(2), IERR)
-      CALL SPHFWD (0D0, 90D0, CELP(6), CELC(3), CELC(4), IERR)
-
-*     ...cylindrical and conventional projections.
-      CALL SPHREV (0D0,  0D0, CELP(6), CEL0(1), CEL0(2), IERR)
-      CALL SPHFWD (0D0, 90D0, CELP(6), CEL0(3), CEL0(4), IERR)
-
-*     Note that we have 6 contexts (NTVP, NTVC, NTV0, CELP, CELC, and
-*     CEL0).  Routines GRDPLT and MIXEX will each force these to be
-*     initialized on every invokation since PCODE will differ each time.
 
 *     ARC: zenithal/azimuthal equidistant.
       CTYPE(2)(6:8) = 'ARC'
       CTYPE(4)(6:8) = 'ARC'
-      CALL GRDPLT (1, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTVP,
-     *   CELP, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CELP, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -190.0, 190.0, -190.0, 190.0)
 
 *     ZEA: zenithal/azimuthal equal area.
       CTYPE(2)(6:8) = 'ZEA'
       CTYPE(4)(6:8) = 'ZEA'
-      CALL GRDPLT (1, -120.0, 120.0, -120.0, 120.0, CTYPE, CRVAL, NTVP,
-     *   CELP, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CELP, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -120.0, 120.0, -120.0, 120.0)
 
 *     CYP: cylindrical perspective.
       CTYPE(2)(6:8) = 'CYP'
       CTYPE(4)(6:8) = 'CYP'
-      PRJ(1) = 3D0
-      PRJ(2) = 0.8D0
-      CALL GRDPLT (2, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 4
+      PV(3) = 3D0
+      PV(4) = 0.8D0
+      CALL MIXEX (TOL, -170.0, 170.0, -170.0, 170.0)
 
 *     CEA: cylindrical equal area.
       CTYPE(2)(6:8) = 'CEA'
       CTYPE(4)(6:8) = 'CEA'
-      PRJ(1) = 0.75D0
-      CALL GRDPLT (2, -200.0, 200.0, -200.0, 200.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 3
+      PV(3) = 0.75D0
+      CALL MIXEX (TOL, -200.0, 200.0, -200.0, 200.0)
 
 *     CAR: Cartesian.
       CTYPE(2)(6:8) = 'CAR'
       CTYPE(4)(6:8) = 'CAR'
-      CALL GRDPLT (2, -210.0, 210.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -210.0, 210.0, -210.0, 210.0)
 
 *     SFL: Sanson-Flamsteed.
       CTYPE(2)(6:8) = 'SFL'
       CTYPE(4)(6:8) = 'SFL'
-      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -190.0, 190.0, -190.0, 190.0)
 
 *     PAR: parabolic.
       CTYPE(2)(6:8) = 'PAR'
       CTYPE(4)(6:8) = 'PAR'
-      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -190.0, 190.0, -190.0, 190.0)
 
 *     MOL: Mollweide's projection.
       CTYPE(2)(6:8) = 'MOL'
       CTYPE(4)(6:8) = 'MOL'
-      CALL GRDPLT (4, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -170.0, 170.0, -170.0, 170.0)
 
 *     AIT: Hammer-Aitoff.
       CTYPE(2)(6:8) = 'AIT'
       CTYPE(4)(6:8) = 'AIT'
-      CALL GRDPLT (4, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -170.0, 170.0, -170.0, 170.0)
 
 *     COE: conic equal area.
       CTYPE(2)(6:8) = 'COE'
       CTYPE(4)(6:8) = 'COE'
-      PRJ(1) = LATC
-      PRJ(2) = 15D0
-      CALL GRDPLT (3, -140.0, 140.0, -120.0, 160.0, CTYPE, CRVAL, NTVC,
-     *   CELC, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
+      NPV = 4
+      PV(3) = 60D0
+      PV(4) = 15D0
+      CALL MIXEX (TOL, -140.0, 140.0, -120.0, 160.0)
 
 *     COD: conic equidistant.
       CTYPE(2)(6:8) = 'COD'
       CTYPE(4)(6:8) = 'COD'
-      PRJ(1) = LATC
-      PRJ(2) = 15D0
-      CALL GRDPLT (3, -200.0, 200.0, -180.0, 220.0, CTYPE, CRVAL, NTVC,
-     *   CELC, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
+      NPV = 4
+      PV(3) = 60D0
+      PV(4) = 15D0
+      CALL MIXEX (TOL, -200.0, 200.0, -180.0, 220.0)
 
 *     BON: Bonne's projection.
       CTYPE(2)(6:8) = 'BON'
       CTYPE(4)(6:8) = 'BON'
-      PRJ(1) = 30D0
-      CALL GRDPLT (4, -160.0, 160.0, -160.0, 160.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 3
+      PV(3) = 30D0
+      CALL MIXEX (TOL, -160.0, 160.0, -160.0, 160.0)
 
 *     PCO: polyconic.
       CTYPE(2)(6:8) = 'PCO'
       CTYPE(4)(6:8) = 'PCO'
-      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -190.0, 190.0, -190.0, 190.0)
 
 *     TSC: tangential spherical cube.
       CTYPE(2)(6:8) = 'TSC'
       CTYPE(4)(6:8) = 'TSC'
-      CALL GRDPLT (5, -340.0, 80.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -340.0, 80.0, -210.0, 210.0)
 
 *     QSC: quadrilateralized spherical cube.
       CTYPE(2)(6:8) = 'QSC'
       CTYPE(4)(6:8) = 'QSC'
-      CALL GRDPLT (5, -340.0, 80.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
-     *   CEL0, PRJ, LIN)
-      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+      NPV = 2
+      CALL MIXEX (TOL, -340.0, 80.0, -210.0, 210.0)
 
       CALL PGEND ()
 
@@ -264,338 +216,67 @@
 
 
 *-----------------------------------------------------------------------
-      SUBROUTINE GRDPLT (TYPE, IMIN, IMAX, JMIN, JMAX, CTYPE, CRVAL,
-     *   NATIVE, CELEST, PRJ, LIN)
-*-----------------------------------------------------------------------
-      INTEGER   CI, IERR, ILAT, ILNG, K, TYPE, WCS(0:3)
-      REAL      IMAX, IMIN, JMAX, JMIN, IR(512), JR(512)
-      DOUBLE PRECISION CELEST(10), CRVAL(*), IMG(4), NATIVE(10), LAT,
-     *          LIN(*), LNG, PHI, PIX(4), PRJ(0:20), STEP, THETA,
-     *          WORLD(4)
-      CHARACTER CTYPE(*)*8, PCODE*3, TEXT*80
-*-----------------------------------------------------------------------
-      WCS(0) = 0
-      NATIVE(5) = 0D0
-      CELEST(5) = 0D0
-      PRJ(10) = 0D0
-      PRJ(11) = 0D0
-
-*     Define PGPLOT viewport.
-      CALL PGENV (IMIN, IMAX, JMIN, JMAX, 1, -2)
-
-*     Issue a dummy call to initialize data structures.
-      WORLD(1) = CRVAL(1)
-      WORLD(2) = CRVAL(2)
-      WORLD(3) = CRVAL(3)
-      WORLD(4) = CRVAL(4)
-      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA, PRJ,
-     *   IMG, LIN, PIX, IERR)
-      PCODE = CTYPE(WCS(1))(6:8)
-
-      IF (TYPE.EQ.5) THEN
-*        Some sort of quad-cube projection.
-         CALL PGSCI (8)
-
-*        Draw the map boundary.
-         IMG(1) = 0D0
-         IMG(2) = 0D0
-         IMG(3) = 0D0
-         IMG(4) = 0D0
-
-         IMG(WCS(1)) = -PRJ(12)
-         IMG(WCS(2)) =  PRJ(12)
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(1) = PIX(WCS(1))
-         JR(1) = PIX(WCS(2))
-
-         IMG(WCS(1)) = -PRJ(12)
-         IMG(WCS(2)) =  PRJ(12)*3D0
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(2) = PIX(WCS(1))
-         JR(2) = PIX(WCS(2))
-
-         IMG(WCS(1)) =  PRJ(12)
-         IMG(WCS(2)) =  PRJ(12)*3D0
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(3) = PIX(WCS(1))
-         JR(3) = PIX(WCS(2))
-
-         IMG(WCS(1)) =  PRJ(12)
-         IMG(WCS(2)) = -PRJ(12)*3D0
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(4) = PIX(WCS(1))
-         JR(4) = PIX(WCS(2))
-
-         IMG(WCS(1)) = -PRJ(12)
-         IMG(WCS(2)) = -PRJ(12)*3D0
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(5) = PIX(WCS(1))
-         JR(5) = PIX(WCS(2))
-
-         IMG(WCS(1)) = -PRJ(12)
-         IMG(WCS(2)) =  PRJ(12)
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(6) = PIX(WCS(1))
-         JR(6) = PIX(WCS(2))
-
-         IMG(WCS(1)) =  PRJ(12)*7D0
-         IMG(WCS(2)) =  PRJ(12)
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(7) = PIX(WCS(1))
-         JR(7) = PIX(WCS(2))
-
-         IMG(WCS(1)) =  PRJ(12)*7D0
-         IMG(WCS(2)) = -PRJ(12)
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(8) = PIX(WCS(1))
-         JR(8) = PIX(WCS(2))
-
-         IMG(WCS(1)) = -PRJ(12)
-         IMG(WCS(2)) = -PRJ(12)
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(9) = PIX(WCS(1))
-         JR(9) = PIX(WCS(2))
-
-         CALL PGLINE (9, IR, JR)
-      END IF
-
-*     Write a descriptive title.
-      CALL PGSCI (1)
-      TEXT = PCODE // ' projection - 15 degree graticule'
-      WRITE (6, '(/,A)') TEXT
-      CALL PGTEXT (IMIN, JMIN-10.0, TEXT)
-
-      WRITE (TEXT, 10) CELEST(1), CELEST(2)
- 10   FORMAT ('centered on celestial coordinates (',F6.2,',',F6.2,')')
-      WRITE (6, '(A)') TEXT
-      CALL PGTEXT (IMIN, JMIN-20.0, TEXT)
-
-      WRITE (TEXT, 20) CELEST(3), CELEST(4)
- 20   FORMAT ('with celestial pole at native coordinates (',F7.2,
-     *   ',',F7.2,')')
-      WRITE (6, '(A)') TEXT
-      CALL PGTEXT (IMIN, JMIN-30.0, TEXT)
-
-
-*     Draw the native coordinate grid faintly in the background.
-      CALL PGSCI (8)
-
-      IF (TYPE.EQ.4) THEN
-         STEP = 10D0
-      ELSE
-         STEP = 15D0
-      END IF
-
-*     Draw native meridians of longitude.
-      DO 40 ILNG = -180, 180, 15
-         LNG = DBLE(ILNG)
-         IF (ILNG.EQ.-180) LNG = -179.99D0
-         IF (ILNG.EQ.+180) LNG = +179.99D0
-
-         K = 0
-         DO 30 ILAT = -90, 90
-            LAT = DBLE(ILAT)
-
-            WORLD(WCS(1)) = LNG
-            WORLD(WCS(2)) = LAT
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, NATIVE, PHI, THETA,
-     *         PRJ, IMG, LIN, PIX, IERR)
-            IF (IERR.NE.0) GO TO 30
-
-            IF (TYPE.EQ.5 .AND. K.GT.0) THEN
-               IF (ABS(PIX(WCS(1))-IR(K)).GT.2.0 .OR.
-     *             ABS(PIX(WCS(2))-JR(K)).GT.5.0) THEN
-                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
-                  K = 0
-               END IF
-            END IF
-
-            K = K + 1
-            IR(K) = PIX(WCS(1))
-            JR(K) = PIX(WCS(2))
- 30      CONTINUE
-
-         CALL PGLINE (K, IR, JR)
- 40   CONTINUE
-
-*     Draw native parallels of latitude.
-      DO 60 ILAT = -90, 90, 15
-         LAT = DBLE(ILAT)
-
-         K = 0
-         DO 50 ILNG = -180, 180
-            LNG = DBLE(ILNG)
-            IF (ILNG.EQ.-180) LNG = -179.99D0
-            IF (ILNG.EQ.+180) LNG = +179.99D0
-
-            WORLD(WCS(1)) = LNG
-            WORLD(WCS(2)) = LAT
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, NATIVE, PHI, THETA,
-     *         PRJ, IMG, LIN, PIX, IERR)
-            IF (IERR.NE.0) GO TO 50
-
-            IF (TYPE.EQ.5 .AND. K.GT.0) THEN
-               IF (ABS(PIX(WCS(1))-IR(K)).GT.2.0 .OR.
-     *             ABS(PIX(WCS(2))-JR(K)).GT.5.0) THEN
-                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
-                  K = 0
-               END IF
-            END IF
-
-            K = K + 1
-            IR(K) = PIX(WCS(1))
-            JR(K) = PIX(WCS(2))
- 50      CONTINUE
-
-         CALL PGLINE (K, IR, JR)
- 60   CONTINUE
-
-
-*     Draw a colour-coded celestial coordinate grid.
-      CI = 1
-
-*     Draw celestial meridians of longitude.
-      DO 80 ILNG = -180, 180, 15
-         LNG = DBLE(ILNG)
-
-         CI = CI + 1
-         IF (CI.GT.7) CI = 2
-         IF (ILNG.NE.0) THEN
-            CALL PGSCI (CI)
-         ELSE
-            CALL PGSCI (1)
-         END IF
-
-         K = 0
-         DO 70 ILAT = -90, 90
-            LAT = DBLE(ILAT)
-
-            WORLD(WCS(1)) = LNG
-            WORLD(WCS(2)) = LAT
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA,
-     *         PRJ, IMG, LIN, PIX, IERR)
-            IF (IERR.NE.0) GO TO 70
-
-*           Test for discontinuities.
-            IF (K.GT.0) THEN
-               IF (ABS(PIX(WCS(1))-IR(K)).GT.STEP .OR.
-     *             ABS(PIX(WCS(2))-JR(K)).GT.STEP) THEN
-                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
-                  K = 0
-               END IF
-            END IF
-
-            K = K + 1
-            IR(K) = PIX(WCS(1))
-            JR(K) = PIX(WCS(2))
- 70      CONTINUE
-
-         CALL PGLINE (K, IR, JR)
- 80   CONTINUE
-
-*     Draw celestial parallels of latitude.
-      CI = 1
-      DO 100 ILAT = -90, 90, 15
-         LAT = DBLE(ILAT)
-
-         CI = CI + 1
-         IF (CI.GT.7) CI = 2
-         IF (ILAT.NE.0) THEN
-            CALL PGSCI (CI)
-         ELSE
-            CALL PGSCI (1)
-         END IF
-
-         K = 0
-         DO 90 ILNG = -180, 180
-            LNG = DBLE(ILNG)
-
-            WORLD(WCS(1)) = LNG
-            WORLD(WCS(2)) = LAT
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA,
-     *         PRJ, IMG, LIN, PIX, IERR)
-            IF (IERR.NE.0) GO TO 90
-
-*           Test for discontinuities.
-            IF (K.GT.0) THEN
-               IF (ABS(PIX(WCS(1))-IR(K)).GT.STEP .OR.
-     *             ABS(PIX(WCS(2))-JR(K)).GT.STEP) THEN
-                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
-                  K = 0
-               END IF
-            END IF
-
-            K = K + 1
-            IR(K) = PIX(WCS(1))
-            JR(K) = PIX(WCS(2))
- 90      CONTINUE
-
-         CALL PGLINE (K, IR, JR)
- 100  CONTINUE
-
-      CALL PGSCI (2)
-
-      RETURN
-      END
-
-
-      SUBROUTINE MIXEX (TOL, CTYPE, CRVAL, CEL, PRJ, LIN)
+      SUBROUTINE MIXEX (TOL, IMIN, IMAX, JMIN, JMAX)
 *-----------------------------------------------------------------------
 *   MIXEX tests WCSMIX.
 *
 *   Given:
 *      TOL      D        Reporting tolerance, degrees.
-*      CTYPE    C()*8    Coordinate axis types.
-*      CRVAL    D()      Coordinate reference values.
-*
-*   Given and returned:
-*      CEL      D(10)    Coordinate transformation parameters.
-*      PRJ      D(0:20)  Projection parameters.
-*      LIN      D()      Linear transformation parameters.
 *-----------------------------------------------------------------------
-      INTEGER   DOID, IERR, K, LAT, LNG, WCS(0:3)
-      REAL      IPT(1), JPT(1)
-      DOUBLE PRECISION CEL(10), CRVAL(*), IMG(4), LAT1, LATSPN(2),
-     *          LIN(*), LNGSPN(2), LNG1, PHI, PIX1(4), PIX2(4),
-     *          PIX3(4), PIXLAT, PIXLNG, PRJ(0:20), THETA, TOL, WORLD(4)
-      CHARACTER CTYPE(*)*8, PCODE*3
+      INTEGER   DOID, ILAT, ILNG, LATIDX, LNGIDX, SPCIDX, STAT, STATUS
+      REAL      IMAX, IMIN, IPT(1), JMAX, JMIN, JPT(1)
+      DOUBLE PRECISION IMG(4), LAT1, LATSPN(2), LNGSPN(2), LNG1, PHI,
+     :          PIX1(4), PIX2(4), PIX3(4), PIXLAT, PIXLNG, THETA, TOL,
+     :          WORLD(4)
+      CHARACTER PCODE*3
+
+      INCLUDE 'wcs.inc'
+      INCLUDE 'cel.inc'
+      INCLUDE 'prj.inc'
+      INTEGER   CEL(CELLEN), PRJ(PRJLEN), WCS(WCSLEN)
 *-----------------------------------------------------------------------
-      WCS(0)  = 0
-      CEL(5)  = 0D0
-      PRJ(10) = 0D0
-      PRJ(11) = 0D0
+*     This routine simulates the actions of a FITS header parser.
+      CALL PARSER (WCS)
 
-*     Find the projection code.
-      CALL WCSSET (NINT(LIN(3)), CTYPE, WCS, IERR)
-      PCODE = CTYPE(WCS(1))(6:8)
 
+*     Draw the coordinate graticule.
+      CALL GRDPLT(WCS, IMIN, IMAX, JMIN, JMAX)
+
+
+      STATUS = WCSGET (WCS, WCS_CEL, CEL)
+      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
+      STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
       WRITE (6, 10) PCODE, TOL
  10   FORMAT ('Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
+      STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
+      STATUS = WCSGET (WCS, WCS_LAT, LATIDX)
+      STATUS = WCSGET (WCS, WCS_SPEC, SPCIDX)
       WORLD(1) = 0D0
       WORLD(2) = 0D0
       WORLD(3) = 0D0
       WORLD(4) = 0D0
+      WORLD(SPCIDX) = 2.99792458D8 / 1.42040595D9
 
-      DO 80 LAT = 90, -90, -1
-         LAT1 = DBLE(LAT)
+      DO 80 ILAT = 90, -90, -1
+         LAT1 = DBLE(ILAT)
 
-         DO 70 LNG = -180, 180
-            LNG1 = DBLE(LNG)
+         DO 70 ILNG = -180, 180, 15
+            LNG1 = DBLE(ILNG)
 
-            WORLD(WCS(1)) = LNG1
-            WORLD(WCS(2)) = LAT1
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
-     *         IMG, LIN, PIX1, IERR)
-            IF (IERR.NE.0) THEN
-               WRITE (6, 20) PCODE, LNG1, LAT1, IERR
+            WORLD(LNGIDX) = LNG1
+            WORLD(LATIDX) = LAT1
+            STATUS = WCSS2P (WCS, 1, 4, WORLD, PHI, THETA, IMG, PIX1,
+     :                       STAT)
+            IF (STATUS.NE.0) THEN
+               WRITE (6, 20) PCODE, LNG1, LAT1, STATUS
  20            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
-     *            '  error',I3)
+     :            '  error',I3)
                GO TO 70
             END IF
 
-            PIXLNG = PIX1(WCS(1))
-            PIXLAT = PIX1(WCS(2))
+            PIXLNG = PIX1(LNGIDX)
+            PIXLAT = PIX1(LATIDX)
 
             IPT(1) = PIXLNG
             JPT(1) = PIXLAT
@@ -612,132 +293,137 @@
 
             DOID = 1
 
-            PIX2(WCS(1)) = PIXLNG
-            CALL WCSMIX (CTYPE, WCS, WCS(1), 1, LATSPN, 1D0, 0, WORLD,
-     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  A: WCSMIX error', IERR
+            PIX2(LNGIDX) = PIXLNG
+            STATUS = WCSMIX (WCS, LNGIDX, 1, LATSPN, 1D0, 0, WORLD,
+     :         PHI, THETA, IMG, PIX2)
+            IF (STATUS.NE.0) THEN
+               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  A: WCSMIX error', STATUS
             ELSE
-               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *            PRJ, IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  A: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL .AND.
-     *                 (ABS(WORLD(WCS(2))- LAT1).GT.TOL .OR.
-     *                  ABS(PIX2(WCS(2))-PIXLAT).GT.TOL)) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 30) WORLD(WCS(1)), WORLD(WCS(2)), PHI,
-     *                          THETA, PIX2(WCS(1)), PIX2(WCS(2))
+               STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
+     :                          STAT)
+               IF (STATUS.NE.0) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  A: WCSS2P error', STATUS
+               ELSE IF (ABS(PIX3(LNGIDX)-PIXLNG).GT.TOL .AND.
+     :                 (ABS(WORLD(LATIDX)- LAT1).GT.TOL .OR.
+     :                  ABS(PIX2(LATIDX)-PIXLAT).GT.TOL)) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 30) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+     :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  30               FORMAT ('  A: (LNG2) =',F20.15,'   LAT2  =',F20.15,/,
-     *                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
-     *                    '       (I2) =',F20.15,'     J2  =',F20.15)
+     :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
+     :                    '       (I2) =',F20.15,'     J2  =',F20.15)
                END IF
             END IF
 
-            PIX2(WCS(2)) = PIXLAT
-            CALL WCSMIX (CTYPE, WCS, WCS(2), 1, LATSPN, 1D0, 0, WORLD,
-     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  B: WCSMIX error', IERR
+            PIX2(LATIDX) = PIXLAT
+            STATUS = WCSMIX (WCS, LATIDX, 1, LATSPN, 1D0, 0, WORLD,
+     :         PHI, THETA, IMG, PIX2)
+            IF (STATUS.NE.0) THEN
+               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  B: WCSMIX error', STATUS
             ELSE
-               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *            PRJ, IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  B: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL .AND.
-     *                 (ABS(WORLD(WCS(2))- LAT1).GT.TOL .OR.
-     *                  ABS(PIX2(WCS(1))-PIXLNG).GT.TOL)) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 40) WORLD(WCS(1)), WORLD(WCS(2)), PHI,
-     *                          THETA, PIX2(WCS(1)), PIX2(WCS(2))
+               STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
+     :                          STAT)
+               IF (STATUS.NE.0) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  B: WCSS2P error', STATUS
+               ELSE IF (ABS(PIX3(LATIDX)-PIXLAT).GT.TOL .AND.
+     :                 (ABS(WORLD(LATIDX)- LAT1).GT.TOL .OR.
+     :                  ABS(PIX2(LNGIDX)-PIXLNG).GT.TOL)) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 40) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+     :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  40               FORMAT ('  B: (LNG2) =',F20.15,'   LAT2  =',F20.15,/,
-     *                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
-     *                    '        I2  =',F20.15,'    (J2) =',F20.15)
+     :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
+     :                    '        I2  =',F20.15,'    (J2) =',F20.15)
                END IF
             END IF
 
-            WORLD(WCS(2)) = LAT1
+            WORLD(LATIDX) = LAT1
 
-            PIX2(WCS(1)) = PIXLNG
-            CALL WCSMIX (CTYPE, WCS, WCS(1), 2, LNGSPN, 1D0, 0, WORLD,
-     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  C: WCSMIX error', IERR
+            PIX2(LNGIDX) = PIXLNG
+            STATUS = WCSMIX (WCS, LNGIDX, 2, LNGSPN, 1D0, 0, WORLD,
+     :         PHI, THETA, IMG, PIX2)
+            IF (STATUS.NE.0) THEN
+               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  C: WCSMIX error', STATUS
             ELSE
-               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *            PRJ, IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  C: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL .AND.
-     *                 (ABS(WORLD(WCS(1))- LNG1).GT.TOL .OR.
-     *                  ABS(PIX2(WCS(2))-PIXLAT).GT.TOL)) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 50) WORLD(WCS(1)), WORLD(WCS(2)), PHI,
-     *                          THETA, PIX2(WCS(1)), PIX2(WCS(2))
+               STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
+     :                          STAT)
+               IF (STATUS.NE.0) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  C: WCSS2P error', STATUS
+               ELSE IF (ABS(PIX3(LNGIDX)-PIXLNG).GT.TOL .AND.
+     :                 (ABS(WORLD(LNGIDX)- LNG1).GT.TOL .OR.
+     :                  ABS(PIX2(LATIDX)-PIXLAT).GT.TOL)) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 50) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+     :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  50               FORMAT ('  C:  LNG2  =',F20.15,'  (LAT2) =',F20.15,/,
-     *                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
-     *                    '       (I2) =',F20.15,'     J2  =',F20.15)
+     :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
+     :                    '       (I2) =',F20.15,'     J2  =',F20.15)
                END IF
             END IF
 
-            PIX2(WCS(2)) = PIXLAT
-            CALL WCSMIX (CTYPE, WCS, WCS(2), 2, LNGSPN, 1D0, 0, WORLD,
-     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  D: WCSMIX error', IERR
+            PIX2(LATIDX) = PIXLAT
+            STATUS = WCSMIX (WCS, LATIDX, 2, LNGSPN, 1D0, 0, WORLD,
+     :         PHI, THETA, IMG, PIX2)
+            IF (STATUS.NE.0) THEN
+               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  D: WCSMIX error', STATUS
             ELSE
-               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *            PRJ, IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  D: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL .AND.
-     *                 (ABS(WORLD(WCS(1))- LNG1).GT.TOL .OR.
-     *                  ABS(PIX2(WCS(1))-PIXLNG).GT.TOL)) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 60) WORLD(WCS(1)), WORLD(WCS(2)), PHI,
-     *                          THETA, PIX2(WCS(1)), PIX2(WCS(2))
+               STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
+     :                          STAT)
+               IF (STATUS.NE.0) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  D: WCSS2P error', STATUS
+               ELSE IF (ABS(PIX3(LATIDX)-PIXLAT).GT.TOL .AND.
+     :                 (ABS(WORLD(LNGIDX)- LNG1).GT.TOL .OR.
+     :                  ABS(PIX2(LNGIDX)-PIXLNG).GT.TOL)) THEN
+                  CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 60) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+     :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  60               FORMAT ('  D:  LNG2  =',F20.15,'  (LAT2) =',F20.15,/,
-     *                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
-     *                    '        I2  =',F20.15,'    (J2) =',F20.15)
+     :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
+     :                    '        I2  =',F20.15,'    (J2) =',F20.15)
                END IF
             END IF
 
  70      CONTINUE
  80   CONTINUE
 
-      DO 90 K = 0, 20
-         PRJ(K) = 0D0
- 90   CONTINUE
-
       RETURN
       END
 
 
 *-----------------------------------------------------------------------
-      SUBROUTINE ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+      SUBROUTINE ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
 *-----------------------------------------------------------------------
-      INTEGER   DOID, IERR
+      INTEGER   DOID, STATUS
       REAL      IPT(1), JPT(1)
-      DOUBLE PRECISION CEL(10), PIXLNG, PIXLAT, LNG1, LAT1, PHI, THETA
+      DOUBLE PRECISION EULER(5), LNG1, LAT1, PHI, PIXLAT, PIXLNG, THETA
       CHARACTER PCODE*3
+
+      INCLUDE 'wcs.inc'
+      INCLUDE 'cel.inc'
+      INCLUDE 'prj.inc'
+      INTEGER   CEL(CELLEN), PRJ(PRJLEN), WCS(WCSLEN)
 *-----------------------------------------------------------------------
       IF (DOID.NE.0) THEN
 *        Compute native coordinates.
-         CALL SPHFWD (LNG1, LAT1, CEL(6), PHI, THETA, IERR)
+         STATUS = WCSGET (WCS, WCS_CEL, CEL)
+         STATUS = CELGET (CEL, CEL_EULER, EULER)
+         CALL SPHS2X (EULER, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
 
-         WRITE (6, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG,
-     *      PIXLAT
+         STATUS = CELGET (CEL, CEL_PRJ, PRJ)
+         STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
+         WRITE (6, 10) PRJ_CODE, LNG1, LAT1, PHI, THETA, PIXLNG,
+     :      PIXLAT
  10      FORMAT (/,A3,':  LNG1  =',F20.15,'   LAT1  =',F20.15,/,
-     *             '       PHI  =',F20.15,'  THETA  =',F20.15,/,
-     *             '        I1  =',F20.15,'     J1  =',F20.15)
+     :             '       PHI  =',F20.15,'  THETA  =',F20.15,/,
+     :             '        I1  =',F20.15,'     J1  =',F20.15)
          DOID = 0
 
          CALL PGSCI (9)
@@ -746,6 +432,368 @@
          CALL PGPT (1, IPT, JPT, 21)
          CALL PGSCI (2)
       END IF
+
+      RETURN
+      END
+
+
+*-----------------------------------------------------------------------
+      SUBROUTINE GRDPLT (WCS, IMIN, IMAX, JMIN, JMAX)
+*-----------------------------------------------------------------------
+*     Number of axes.
+      INTEGER   N, NELEM
+      PARAMETER (N = 4, NELEM = 9)
+
+      LOGICAL   CUBIC
+      INTEGER   CATEG, CI, ILAT, ILNG, J, K, LATIDX, LNGIDX, SPCIDX,
+     :          STAT(0:360), STATUS
+      REAL      IMAX, IMIN, JMAX, JMIN, IR(0:1023), JR(0:1023)
+      DOUBLE PRECISION FREQ, IMG(NELEM,0:360), LAT, LNG, PHI(0:360),
+     :          PIX(NELEM,0:360), REF(4), STEP, THETA(0:360), W(10),
+     :          WORLD(NELEM,0:360)
+      CHARACTER PCODE*3, TEXT*80
+
+      INCLUDE 'wcs.inc'
+      INCLUDE 'cel.inc'
+      INCLUDE 'prj.inc'
+      INCLUDE 'lin.inc'
+      INTEGER   CEL(CELLEN), LIN(LINLEN), PRJ(PRJLEN), WCS(WCSLEN)
+      INTEGER   NATIVE(WCSLEN)
+*-----------------------------------------------------------------------
+*     Initialize non-celestial world coordinates.
+      STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
+      STATUS = WCSGET (WCS, WCS_LAT, LATIDX)
+      STATUS = WCSGET (WCS, WCS_SPEC, SPCIDX)
+
+      FREQ = 1.42040595D9 - 180D0 * 62500D0
+      DO 10 J = 0, 360
+         WORLD(1,J) = 0D0
+         WORLD(2,J) = 0D0
+         WORLD(3,J) = 0D0
+         WORLD(4,J) = 0D0
+
+         WORLD(SPCIDX,J) = 2.99792458D8 / FREQ
+         FREQ = FREQ + 62500D0
+ 10   CONTINUE
+
+
+*     Define PGPLOT viewport.
+      CALL PGENV (IMIN, IMAX, JMIN, JMAX, 1, -2)
+
+      STATUS = WCSGET (WCS, WCS_CEL, CEL)
+      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
+      STATUS = PRJGET (PRJ, PRJ_CATEGORY, CATEG)
+      CUBIC = CATEG.EQ.7
+      IF (CUBIC) THEN
+*        Some sort of quad-cube projection.
+         CALL PGSCI (8)
+
+*        Draw the map boundary.
+         DO 20 J = 0, 8
+            IMG(1,J) = 0D0
+            IMG(2,J) = 0D0
+            IMG(3,J) = 0D0
+            IMG(4,J) = 0D0
+ 20      CONTINUE
+
+         STATUS = PRJGET (PRJ, PRJ_W, W)
+         IMG(LNGIDX,0) = -W(1)
+         IMG(LATIDX,0) =  W(1)
+         IMG(LNGIDX,1) = -W(1)
+         IMG(LATIDX,1) =  W(1)*3D0
+         IMG(LNGIDX,2) =  W(1)
+         IMG(LATIDX,2) =  W(1)*3D0
+         IMG(LNGIDX,3) =  W(1)
+         IMG(LATIDX,3) = -W(1)*3D0
+         IMG(LNGIDX,4) = -W(1)
+         IMG(LATIDX,4) = -W(1)*3D0
+         IMG(LNGIDX,5) = -W(1)
+         IMG(LATIDX,5) =  W(1)
+         IMG(LNGIDX,6) =  W(1)*7D0
+         IMG(LATIDX,6) =  W(1)
+         IMG(LNGIDX,7) =  W(1)*7D0
+         IMG(LATIDX,7) = -W(1)
+         IMG(LNGIDX,8) = -W(1)
+         IMG(LATIDX,8) = -W(1)
+
+         STATUS = WCSGET (WCS, WCS_LIN, LIN)
+         STATUS = LINX2P (LIN, 9, NELEM, IMG, PIX)
+
+         DO 30 J = 0, 8
+            IR(J) = PIX(LNGIDX,J)
+            JR(J) = PIX(LATIDX,J)
+ 30      CONTINUE
+
+         CALL PGLINE (9, IR, JR)
+      END IF
+
+      IF (CATEG.EQ.6) THEN
+*        Polyconic.
+         STEP = 10D0
+      ELSE
+         STEP = 15D0
+      END IF
+
+
+*     Draw the native coordinate graticule faintly in the background.
+      STATUS = WCSCPY (WCS, NATIVE)
+      STATUS = WCSPUT (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
+      STATUS = WCSPUT (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
+      STATUS = WCSPUT (NATIVE, WCS_LONPOLE, 999D0, 0, 0)
+      STATUS = WCSSET (NATIVE)
+
+      CALL PGSCI (8)
+
+*     Draw native meridians of longitude.
+      DO 60 ILNG = -180, 180, 15
+         LNG = DBLE(ILNG)
+         IF (ILNG.EQ.-180) LNG = -179.99D0
+         IF (ILNG.EQ.+180) LNG = +179.99D0
+
+         J = 0
+         DO 40 ILAT = -90, 90
+            WORLD(LNGIDX,J) = LNG
+            WORLD(LATIDX,J) = DBLE(ILAT)
+            J = J + 1
+ 40      CONTINUE
+
+         STATUS = WCSS2P (NATIVE, 181, NELEM, WORLD, PHI, THETA, IMG,
+     :                    PIX, STAT)
+         IF (STATUS.NE.0) GO TO 60
+
+         J = 0
+         K = 0
+         DO 50 ILAT = -90, 90
+            IF (CUBIC .AND. K.GT.0) THEN
+               IF (ABS(PIX(LNGIDX,J)-IR(K-1)).GT.2D0 .OR.
+     :             ABS(PIX(LATIDX,J)-JR(K-1)).GT.5D0) THEN
+                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
+                  K = 0
+               END IF
+            END IF
+
+            IR(K) = PIX(LNGIDX,J)
+            JR(K) = PIX(LATIDX,J)
+            J = J + 1
+            K = K + 1
+ 50      CONTINUE
+
+         CALL PGLINE (K, IR, JR)
+ 60   CONTINUE
+
+*     Draw native parallels of latitude.
+      DO 90 ILAT = -90, 90, 15
+         LAT = DBLE(ILAT)
+
+         J = 0
+         DO 70 ILNG = -180, 180
+            LNG = DBLE(ILNG)
+            IF (ILNG.EQ.-180) LNG = -179.99D0
+            IF (ILNG.EQ.+180) LNG = +179.99D0
+
+            WORLD(LNGIDX,J) = LNG
+            WORLD(LATIDX,J) = LAT
+            J = J + 1
+ 70      CONTINUE
+
+         STATUS = WCSS2P (NATIVE, 361, NELEM, WORLD, PHI, THETA, IMG,
+     :                    PIX, STAT)
+         IF (STATUS.NE.0) GO TO 90
+
+         J = 0
+         K = 0
+         DO 80 ILNG = -180, 180
+            IF (CUBIC .AND. K.GT.0) THEN
+               IF (ABS(PIX(LNGIDX,J)-IR(K-1)).GT.2D0 .OR.
+     :             ABS(PIX(LATIDX,J)-JR(K-1)).GT.5D0) THEN
+                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
+                  K = 0
+               END IF
+            END IF
+
+            IR(K) = PIX(LNGIDX,J)
+            JR(K) = PIX(LATIDX,J)
+            J = J + 1
+            K = K + 1
+ 80      CONTINUE
+
+         CALL PGLINE (K, IR, JR)
+ 90   CONTINUE
+
+
+*     Draw a colour-coded celestial coordinate graticule.
+      CI = 1
+
+*     Draw celestial meridians of longitude.
+      DO 120 ILNG = -180, 180, 15
+         LNG = DBLE(ILNG)
+
+         CI = CI + 1
+         IF (CI.GT.7) CI = 2
+         IF (ILNG.NE.0) THEN
+            CALL PGSCI (CI)
+         ELSE
+            CALL PGSCI (1)
+         END IF
+
+         J = 0
+         DO 100 ILAT = -90, 90
+            LAT = DBLE(ILAT)
+
+            WORLD(LNGIDX,J) = LNG
+            WORLD(LATIDX,J) = LAT
+            J = J + 1
+ 100     CONTINUE
+
+         STATUS = WCSS2P (WCS, 181, NELEM, WORLD, PHI, THETA, IMG, PIX,
+     :                    STAT)
+         IF (STATUS.NE.0) GO TO 120
+
+         J = 0
+         K = 0
+         DO 110 ILAT = -90, 90
+*           Test for discontinuities.
+            IF (K.GT.0) THEN
+               IF (ABS(PIX(LNGIDX,J)-IR(K-1)).GT.STEP .OR.
+     :             ABS(PIX(LATIDX,J)-JR(K-1)).GT.STEP) THEN
+                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
+                  K = 0
+               END IF
+            END IF
+
+            IR(K) = PIX(LNGIDX,J)
+            JR(K) = PIX(LATIDX,J)
+            J = J + 1
+            K = K + 1
+ 110     CONTINUE
+
+         CALL PGLINE (K, IR, JR)
+ 120  CONTINUE
+
+*     Draw celestial parallels of latitude.
+      CI = 1
+      DO 150 ILAT = -90, 90, 15
+         LAT = DBLE(ILAT)
+
+         CI = CI + 1
+         IF (CI.GT.7) CI = 2
+         IF (ILAT.NE.0) THEN
+            CALL PGSCI (CI)
+         ELSE
+            CALL PGSCI (1)
+         END IF
+
+         J = 0
+         DO 130 ILNG = -180, 180
+            WORLD(LNGIDX,J) = DBLE(ILNG)
+            WORLD(LATIDX,J) = LAT
+            J = J + 1
+ 130     CONTINUE
+
+         STATUS = WCSS2P (WCS, 361, NELEM, WORLD, PHI, THETA, IMG, PIX,
+     :                    STAT)
+         IF (STATUS.NE.0) GO TO 150
+
+         J = 0
+         K = 0
+         DO 140 ILNG = -180, 180
+*           Test for discontinuities.
+            IF (K.GT.0) THEN
+               IF (ABS(PIX(LNGIDX,J)-IR(K-1)).GT.STEP .OR.
+     :             ABS(PIX(LATIDX,J)-JR(K-1)).GT.STEP) THEN
+                  IF (K.GT.1) CALL PGLINE (K, IR, JR)
+                  K = 0
+               END IF
+            END IF
+
+            IR(K) = PIX(LNGIDX,J)
+            JR(K) = PIX(LATIDX,J)
+            J = J + 1
+            K = K + 1
+ 140     CONTINUE
+
+         CALL PGLINE (K, IR, JR)
+ 150  CONTINUE
+
+
+*     Write a descriptive title.
+      CALL PGSCI (1)
+      STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
+      TEXT = PCODE // ' projection - 15 degree graticule'
+      WRITE (6, '(//,A)') TEXT
+      CALL PGTEXT (IMIN, JMIN-10.0, TEXT)
+
+      STATUS = CELGET (CEL, CEL_REF, REF)
+      WRITE (TEXT, 160) REF(1), REF(2)
+ 160  FORMAT ('centered on celestial coordinates (',F6.2,',',F6.2,')')
+      WRITE (6, '(A)') TEXT
+      CALL PGTEXT (IMIN, JMIN-20.0, TEXT)
+
+      WRITE (TEXT, 170) REF(3), REF(4)
+ 170  FORMAT ('with celestial pole at native coordinates (',F7.2,
+     :   ',',F7.2,')')
+      WRITE (6, '(A)') TEXT
+      CALL PGTEXT (IMIN, JMIN-30.0, TEXT)
+
+      CALL PGSCI (2)
+
+
+      RETURN
+      END
+
+
+*-----------------------------------------------------------------------
+      SUBROUTINE PARSER (WCS)
+*-----------------------------------------------------------------------
+* In practice a parser would read the FITS header until it encountered
+* the NAXIS card which must occur near the start of the header, before
+* any of the WCS keywords.  It would then use WCSINI to allocate memory
+* for arrays in the WCSPRM "data structure" and set default values.
+*
+* In this simulation the header keyvalues are set in the main program in
+* variables passed in COMMON.
+*-----------------------------------------------------------------------
+*     Number of axes.
+      INTEGER   N
+      PARAMETER (N = 4)
+
+      INTEGER   I, J, K, NAXIS, NPV, PVI(4), PVM(4), STATUS, WCS(*)
+      DOUBLE PRECISION CDELT(N), CRPIX(N), CRVAL(N), LATPOLE, LONPOLE,
+     :          PC(N,N), PV(4), RESTFRQ, RESTWAV
+      CHARACTER CTYPE(N)*72
+
+      INCLUDE 'wcs.inc'
+
+      COMMON /HEADER/ NAXIS, NPV, CRPIX, PC, CDELT, CRVAL, LONPOLE,
+     :                LATPOLE, RESTFRQ, RESTWAV, PVI, PVM, PV
+      COMMON /HEADCH/ CTYPE
+*-----------------------------------------------------------------------
+      STATUS = WCSINI (NAXIS, WCS)
+
+      DO 20 I = 1, NAXIS
+         STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
+
+         DO 10 J = 1, NAXIS
+            STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
+ 10      CONTINUE
+
+         STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
+         STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
+         STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
+ 20   CONTINUE
+
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, LONPOLE, 0, 0)
+      STATUS = WCSPUT (WCS, WCS_LATPOLE, LATPOLE, 0, 0)
+
+      STATUS = WCSPUT (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
+      STATUS = WCSPUT (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
+
+      DO 30 K = 1, NPV
+         STATUS = WCSPUT (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
+ 30   CONTINUE
+
+*     Extract information from the FITS header.
+      STATUS = WCSSET (WCS)
 
       RETURN
       END
