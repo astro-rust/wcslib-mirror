@@ -405,7 +405,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.17 1999/12/01 04:12:09 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.18 1999/12/01 04:14:08 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -942,14 +942,14 @@
                   CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :               WORLD, PIXEL, CONTRL, CONTXT, IERR)
                   IF (IERR.EQ.0) THEN
-                     INSIDE = PIXEL(1).GT.0.5 .AND.
-     :                        PIXEL(1).LT.AXEN(1)+0.5 .AND.
-     :                        PIXEL(2).GT.0.5 .AND.
-     :                        PIXEL(2).LT.AXEN(2)+0.5
+                     X1 = REAL(PIXEL(1))
+                     Y1 = REAL(PIXEL(2))
+                     INSIDE = X1.GT.0.5 .AND. X1.LT.AXEN(1)+0.5 .AND.
+     :                        Y1.GT.0.5 .AND. Y1.LT.AXEN(2)+0.5
 
                      NP = 1
-                     XR(1) = PIXEL(1)
-                     YR(1) = PIXEL(2)
+                     XR(1) = X1
+                     YR(1) = Y1
 
                      PRVIN  = INSIDE
                      GETEND = .FALSE.
@@ -974,15 +974,15 @@
                      NP = 1
                   END IF
 
-                  INSIDE = PIXEL(1).GT.0.5 .AND.
-     :                     PIXEL(1).LT.AXEN(1)+0.5 .AND.
-     :                     PIXEL(2).GT.0.5 .AND.
-     :                     PIXEL(2).LT.AXEN(2)+0.5
+                  X2 = REAL(PIXEL(1))
+                  Y2 = REAL(PIXEL(2))
+                  INSIDE = X2.GT.0.5 .AND. X2.LT.AXEN(1)+0.5 .AND.
+     :                     Y2.GT.0.5 .AND. Y2.LT.AXEN(2)+0.5
 
                   IF (NP.EQ.0) THEN
                      NP = 1
-                     XR(1) = PIXEL(1)
-                     YR(1) = PIXEL(2)
+                     XR(1) = X2
+                     YR(1) = Y2
                   ELSE
                      IF (INSIDE) THEN
 *                       This point is inside the frame...
@@ -990,8 +990,6 @@
 *                          ...but the previous one was outside.
                            X1 = XR(NP)
                            Y1 = YR(NP)
-                           X2 = PIXEL(1)
-                           Y2 = PIXEL(2)
 
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
@@ -1054,20 +1052,18 @@
 *                          Full grid.
                            NP = NP + 1
                         END IF
-                        XR(NP) = PIXEL(1)
-                        YR(NP) = PIXEL(2)
+                        XR(NP) = X2
+                        YR(NP) = Y2
                      ELSE
 *                       This point is outside the frame...
                         IF (PRVIN) THEN
 *                          ...but the previous one was inside.
                            X1 = XR(NP)
                            Y1 = YR(NP)
-                           X2 = PIXEL(1)
-                           Y2 = PIXEL(2)
 
                            NP = NP + 1
-                           XR(NP) = PIXEL(1)
-                           YR(NP) = PIXEL(2)
+                           XR(NP) = X2
+                           YR(NP) = Y2
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
                               IF (XR(NP).LE.0.5) THEN
@@ -1129,8 +1125,8 @@
                            NP = 0
                         ELSE
 *                          The previous point was also outside.
-                           XR(NP) = PIXEL(1)
-                           YR(NP) = PIXEL(2)
+                           XR(NP) = X2
+                           YR(NP) = Y2
                         END IF
                      END IF
                   END IF
