@@ -190,7 +190,7 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.10 1999/04/06 07:57:37 mcalabre Exp $
+*   $Id: prj.c,v 2.11 1999/04/09 05:05:56 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -1641,7 +1641,7 @@ double *x, *y;
    *x =             r*sind(a);
    *y = prj->w[2] - r*cosd(a);
 
-   if (prj->flag == PRJSET && r < 0.0) {
+   if (prj->flag == PRJSET && r*prj->w[0] < 0.0) {
       return 2;
    }
 
