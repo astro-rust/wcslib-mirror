@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 3.2 2003/09/09 04:34:11 mcalabre Exp $
+*   $Id: wcs.c,v 3.3 2003/10/22 07:16:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -92,6 +92,10 @@ struct wcsprm *wcs;
       wcs->m_pv    = 0;
       wcs->m_cd    = 0;
       wcs->m_crota = 0;
+   }
+
+   if (wcs->flag == -1) {
+      wcs->lin.flag = -1;
    }
 
 
@@ -498,6 +502,11 @@ const struct wcsprm *wcs;
 
    if (wcs == 0) return 1;
 
+   if (wcs->flag != WCSSET) {
+      printf("The wcsprm struct is UNINITIALIZED.\n");
+      return 0;
+   }
+
    printf("       flag: %d\n", wcs->flag);
    printf("      naxis: %d\n", wcs->naxis);
    printf("      crpix: 0x%x\n", (int)wcs->crpix);
@@ -673,9 +682,6 @@ struct wcsprm *wcs;
          if (strncmp(ctypei+5, spc_codes[k], 3) == 0) {
             /* Parse the spectral axis type. */
             wcs->spec = i;
-
-            sprintf(wcsspc->type, "%.4s", ctypei);
-            sprintf(wcsspc->code, "%.3s", ctypei+5);
             break;
          }
       }
@@ -772,13 +778,15 @@ struct wcsprm *wcs;
 
    /* Celestial projection present? */
    if (wcs->lng >= 0) {
-      /* Parse the CRVALi, LONPOLE, and LATPOLE cards. */
+      celini(wcscel);
+
+      /* CRVALi, LONPOLE, and LATPOLE cards. */
       wcscel->ref[0] = wcs->crval[wcs->lng];
       wcscel->ref[1] = wcs->crval[wcs->lat];
       wcscel->ref[2] = wcs->lonpole;
       wcscel->ref[3] = wcs->latpole;
 
-      /* Parse the PVi_m cards. */
+      /* PVi_m cards. */
       for (k = 0; k < wcs->npv; k++) {
          i = wcs->pv[k].i - 1;
          m = wcs->pv[k].m;
@@ -844,12 +852,17 @@ struct wcsprm *wcs;
 
    /* Spectral axis present? */
    if (wcs->spec >= 0) {
-      /* Parse the CRVALi, RESTFRQ, and RESTWAV cards. */
+      spcini(wcsspc);
+
+      sprintf(wcsspc->type, "%.4s", wcs->ctype[wcs->spec]);
+      sprintf(wcsspc->code, "%.3s", wcs->ctype[wcs->spec]+5);
+
+      /* CRVALi, RESTFRQ, and RESTWAV cards. */
       wcsspc->crval = wcs->crval[wcs->spec];
       wcsspc->restfrq = wcs->restfrq;
       wcsspc->restwav = wcs->restwav;
 
-      /* Parse the PVi_m cards. */
+      /* PVi_m cards. */
       for (k = 0; k < wcs->npv; k++) {
          i = wcs->pv[k].i - 1;
          m = wcs->pv[k].m;
