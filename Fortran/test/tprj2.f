@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 1.2 1995/09/12 06:39:57 mcalabre Exp $
+*   $Id: tprj2.f,v 2.0 1995/09/12 06:40:24 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
