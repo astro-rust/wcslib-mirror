@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU Library General Public License as published
-*   by the Free Software Foundation; either version 2 of the License, or (at
-*   your option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public License
-*   along with this library; if not, write to the Free Software Foundation,
-*   Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,25 +27,26 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx.h,v 3.6 2004/08/25 04:23:38 cal103 Exp $
+*   $Id: spx.h,v 4.0 2005/02/04 06:07:20 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.6 - C routines that implement the spectral coordinate systems
-*   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
+*   WCSLIB 4.0 - C routines that implement the spectral coordinate systems
+*   recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
 *      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (paper I)
 *
 *      "Representations of spectral coordinates in FITS",
-*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L. 2004, A&A,
+*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L. 2005, A&A,
 *      (paper III, in preparation)
 *
 *
 *   Summary of routines
 *   -------------------
 *      specx() is a scalar routine that, given one spectral variable (e.g.
-*      frequency, computes all the others (e.g. wavelength, velocity, etc.)
-*      plus the required derivatives of each with respect to the others.
+*      frequency), computes all the others (e.g. wavelength, velocity, etc.)
+*      plus the required derivatives of each with respect to the others.  The
+*      results are returned in the spxprm struct, described in detail below.
 *
 *      The remaining routines are all vector conversions from one spectral
 *      variable to another.  Conversion may be done "in place" by calling
@@ -207,8 +208,8 @@
 *                              invalid, as indicated by the stat vector.
 *
 *
-*   Vector length and strides
-*   -------------------------
+*   Vector lengths and strides
+*   --------------------------
 *   Vector computation in the spectral code mainly speeds it by amortising the
 *   function call overhead.  The vector length function argument refers to the
 *   number of spectral variables in both the input and output spectral
@@ -270,8 +271,6 @@ extern const char *spx_errmsg[];
 struct spxprm {
    /* The spxprm data structure is used solely by specx().                  */
 
-   /* Parameters to be provided (see specx() description above).            */
-   /*-----------------------------------------------------------------------*/
    double restfrq, restwav;	/* Rest frequency (Hz) and wavelength (m).  */
 
    /* If one or other of restfrq and restwav is given (non-zero) then all   */
@@ -283,7 +282,7 @@ struct spxprm {
    int wavetype, velotype;	/* True if wave/velocity types have been    */
 				/* computed; types are defined below.       */
 
-   /* Spectral variables; set one, the others will be computed by specx().  */
+   /* Spectral variables computed by specx().                               */
    /*-----------------------------------------------------------------------*/
    double freq,			/* wavetype: Frequency (Hz).                */
           afrq,			/* wavetype: Angular frequency (rad/s).     */
@@ -297,7 +296,7 @@ struct spxprm {
           velo,			/* velotype: Relativistic velocity (m/s).   */
           beta;			/* velotype: Relativistic beta.             */
 
-   /* Derivatives of spectral variables; computed by specx().               */
+   /* Derivatives of spectral variables computed by specx().                */
    /*-----------------------------------------------------------------------*/
    double dfreqafrq, dafrqfreq, /* Constant, always available.              */
           dfreqener, denerfreq, /* Constant, always available.              */
@@ -317,8 +316,7 @@ struct spxprm {
 #define SPXLEN (sizeof(struct spxprm)/sizeof(int))
 
 
-int specx(const char *, const double, const double, const double,
-          struct spxprm *);
+int specx(const char *, double, double, double, struct spxprm *);
 
 /* Use the preprocessor to declare the remaining function prototypes. */
 #define SPX_ARGS double, int, int, int, const double[], double[], int[]

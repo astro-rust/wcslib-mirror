@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU Library General Public License as published
-*   by the Free Software Foundation; either version 2 of the License, or (at
-*   your option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public License
-*   along with this library; if not, write to the Free Software Foundation,
-*   Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,11 +27,11 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.h,v 3.6 2004/08/25 04:22:47 cal103 Exp $
+*   $Id: sph.h,v 4.0 2005/02/04 05:51:41 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.6 - C routines that implement the spherical coordinate
-*   transformations used by the FITS World Coordinate System (WCS) convention.
+*   WCSLIB 4.0 - C routines that implement the spherical coordinate
+*   transformations used by the FITS World Coordinate System (WCS) standard.
 *   Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -43,13 +43,14 @@
 *
 *   Summary of routines
 *   -------------------
-*   The spherical coordinate transformations are implemented via separate
+*   The WCS spherical coordinate transformations are implemented via separate
 *   functions for the transformation in each direction.
 *
 *
-*   Pixel-to-world transformation; sphx2s()
-*   ---------------------------------------
-*   Transform native coordinates of a projection to celestial coordinates.
+*   Rotation in the pixel-to-world direction; sphx2s()
+*   --------------------------------------------------
+*   sphx2s() transforms native coordinates of a projection to celestial
+*   coordinates.
 *
 *   Given:
 *      eul      const double[5]
@@ -78,9 +79,10 @@
 *                           0: Success.
 *
 *
-*   World-to-pixel transformation; sphs2x()
-*   ---------------------------------------
-*   Transform celestial coordinates to the native coordinates of a projection.
+*   Rotation in the world-to-pixel direction; sphs2x()
+*   --------------------------------------------------
+*   sphs2x() transforms celestial coordinates to the native coordinates of a
+*   projection.
 *
 *   Given:
 *      eul      const double[5]

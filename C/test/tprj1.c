@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This program is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU General Public License as published by the
-*   Free Software Foundation; either version 2 of the License, or (at your
-*   option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This program is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
 *   You should have received a copy of the GNU General Public License along
-*   with this library; if not, write to the Free Software Foundation, Inc.,
-*   675 Mass Ave, Cambridge, MA 02139, USA.
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj1.c,v 3.6 2004/08/25 05:35:49 cal103 Exp $
+*   $Id: tprj1.c,v 4.0 2005/02/04 06:31:54 cal103 Exp $
 *=============================================================================
 *
 *   tproj1 tests spherical projections for closure.
@@ -180,6 +180,11 @@ int main()
 
    /* QSC: quadrilateralized spherical cube. */
    projex("QSC", &prj, 90, -90, tol);
+
+   /* HPX: quadrilateralized spherical cube. */
+   prj.pv[1] = 4.0;
+   prj.pv[2] = 3.0;
+   projex("HPX", &prj, 90, -90, tol);
 
    return 0;
 }

@@ -5,4 +5,5 @@ convention in FITS (Flexible Image Transport System).  See
 
 Wrappers are also provided for FORTRAN programming.
 
-Further detailed information is provided in the C and FORTRAN subdirectories.
+WCSLIB is covered by the GNU General Public License.  Further detailed
+information is provided in the C and FORTRAN subdirectories.

@@ -1,7 +1,21 @@
+WCSLIB version 4.0 (2005/02/07)
+-------------------------------
+
+* Changed the copyright notice in all library routines from LGPL to GPL as
+  recommended by the FSF (http://www.gnu.org/licenses/why-not-lgpl.html).
+
+* New wrapper defined in wcshdr_f.c: wcsidx_().  Modified test program tpih1.f
+  to use it.
+
+* Fixed the interaction between the FLAVOUR and PGPLOTLIB definitions in the
+  Makefile by introducing a separate variable, DO_PLOTS, to control whether to
+  exercise test programs that require PGPLOT (reported by Bill Pence,
+  NASA/Goddard).  Also added an "install" target.
+
 WCSLIB version 3.6 (2004/08/25)
 -------------------------------
 
-* New wrapper defined in wcshdr_f.c: wcssub_().  New test program, twcssub.f.
+* New wrapper defined in wcs_f.c: wcssub_().  New test program, twcssub.f.
 
 * Renamed twcs1.f to twcs.f, and twcs2.f to twcsmix.f.
 
@@ -47,7 +61,7 @@ WCSLIB version 2.8 (2001/11/16)
 
 * Changed the call sequence to PRJSET to return PHI0 along with THETA0.
 
-* Fixed a problem in WCSMIX caused by numerical imprecision which could cause
+* Fixed a problem in WCSMIX caused by numerical imprecision that could cause
   it not to recognize when convergence was reached; break out of the loop
   early if a discontinuity is detected.
 
@@ -184,12 +198,12 @@ for WCSFWD and WCSREV as described below.
   parallels; previously they gave the latitudes of the standard parallels
   themselves.  The change is reflected in this release of WCSLIB.
 
-* A bug in CELSET (formerly WCSSET) which misapplied WCS draft equations 7
+* A bug in CELSET (formerly WCSSET) that misapplied WCS draft equations 7
   has been fixed (thanks to Rick Ebert IPAC/JPL and Lindsey Davis, NOAO for
   reporting this).  This affected the computation of Euler angles for the
-  celestial coordinate transformation for those projections which have their
+  celestial coordinate transformation for those projections that have their
   reference point away from the native pole.  In investigating this a
-  deficiency with the formalism was discovered which led to the introduction
+  deficiency with the formalism was discovered that led to the introduction
   of a LATPOLE FITS header card which may be used to disambiguate where
   CRVAL1, CRVAL2, and LONGPOLE do not uniquely determine the latitude of the
   native pole.  The CEL parameter array (formerly WCS) has been extended to
@@ -215,4 +229,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.6 2004/08/25 06:26:16 cal103 Exp $
+$Id: CHANGES,v 4.0 2005/02/04 12:48:00 cal103 Exp $

@@ -1,6 +1,32 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.6
+                                  WCSLIB 4.0
 ------------------------------------------------------------------------------
+    WCSLIB 4.0 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2005, Mark Calabretta
+ 
+    WCSLIB is free software; you can redistribute it and/or modify it under
+    the terms of the GNU General Public License as published by the Free
+    Software Foundation; either version 2 of the License, or (at your option)
+    any later version.
+ 
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+    details.
+ 
+    You should have received a copy of the GNU General Public License along
+    with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+    59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+ 
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+------------------------------------------------------------------------------
+
 WCSLIB is a C library that implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
 
@@ -171,4 +197,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.6 2004/08/25 06:19:01 cal103 Exp $
+$Id: README,v 4.0 2005/02/04 12:33:53 cal103 Exp $

@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building PGSBOX 3.6.
+#   GNU makefile for building PGSBOX 4.0.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -13,14 +13,14 @@
 #
 #   Notes:
 #      1) In compiling the test programs, the makefile assumes that the
-#         WCSLIB 3.6 sources reside in ../C and ../FORTRAN (as in the
+#         WCSLIB 4.0 sources reside in ../C and ../FORTRAN (as in the
 #         distribution kit).
 #
 #      2) Refer to ../C/Makefile for an explanation of the FLAVOUR variable.
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: Makefile,v 3.6 2004/08/24 09:05:36 cal103 Exp $
+#   $Id: Makefile,v 4.0 2005/02/04 12:14:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FC := g77
@@ -38,11 +38,13 @@
   LDFLAGS := -s
 
 # Libraries required for building the test programs.
-  WCSLIB := -L../C -lwcs
   PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
 
 # Extra required libraries.
   LIBS := -lm
+
+# Installation utilities.
+  INSTALL := install
 
 # Overrides for various combinations of
 # architecture, operating system, and compiler.
@@ -120,7 +122,10 @@ endif
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
-WCSLIB := ../C/libwcs.a
+# Version.
+V := 4.0
+
+WCSLIB := ../C/libwcs-$V.a
 
 vpath %.h   ../C
 vpath %.inc ../FORTRAN
@@ -151,7 +156,7 @@ vpath %.inc ../FORTRAN
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all clean cleaner cleanest realclean test wcslib
+.PHONY : all clean cleaner cleanest install realclean test wcslib
 
 all : show_all pgsbox.o cpgsbox.o
 
@@ -183,6 +188,12 @@ $(WCSLIB) ::
 $(WCSLIB) :: $(WCSLIB)(pgwcsl.o)
 	$(RANLIB) $(WCSLIB)
 
+install :
+	$(MAKE) -C ../FORTRAN install
+	$(INSTALL) -m 444 CHANGES /usr/local/include/wcslib/CHANGES_PGSBOX
+	$(INSTALL) -m 444 README  /usr/local/include/wcslib/README_PGSBOX
+	$(INSTALL) -m 444 *.h /usr/local/include/wcslib
+
 pgtest : pgtest.o pgsbox.o pgcrfn.o lngvel.o fscan.o $(WCSLIB)
 	-@ rm -f $@
 	$(LD) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
@@ -204,6 +215,7 @@ show_all :
 	-@ echo "WCSLIB    := $(WCSLIB)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "LIBS      := $(LIBS)"
+	-@ echo "INSTALL   := $(INSTALL)"
 	-@ echo ""
 
 # Dependencies

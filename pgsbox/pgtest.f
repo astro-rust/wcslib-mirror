@@ -1,21 +1,21 @@
 *=======================================================================
 *
-*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2004, Mark Calabretta
+*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2005, Mark Calabretta
 *
-*   This program is free software; you can redistribute it and/or modify
-*   it under the terms of the GNU General Public License as published by
-*   the Free Software Foundation; either version 2 of the License, or
-*   (at your option) any later version.
+*   PGSBOX is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This program is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   General Public License for more details.
+*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU General Public License
-*   along with this library; if not, write to the Free Software
-*   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgtest.f,v 3.6 2004/08/24 08:42:14 cal103 Exp $
+*   $Id: pgtest.f,v 4.0 2005/02/04 12:22:47 cal103 Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -194,7 +194,7 @@
 *-----------------------------------------------------------------------
 
 *     Azimuth-frequency scan; this sort of output might be obtained from
-*     an antenna which scans in azimuth with a receiver which scans
+*     an antenna that scans in azimuth with a receiver that scans
 *     simultaneously in frequency.
 *        - PGSBOX uses subroutine FSCAN.
 *        - Non-separable (i.e. non-orthogonal) non-linear coordinate
@@ -319,7 +319,7 @@
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Demonstrate parameter definition for PGWCSL.
-*        - Discovery of grid lines which do not cross any axis.
+*        - Discovery of grid lines that do not cross any axis.
 *        - Automatic choice of what edges to label; results in labelling
 *          all sides of the plot.
 *        - Automatic choice of coordinate increments but with request
@@ -329,7 +329,7 @@
 *          the range -180 to +180 degrees, i.e. with a discontinuity
 *          at +/- 180 degrees.
 *        - Labelling of degrees as time in the range 0 - 24h.
-*        - Suppression of labels which would overlap one another.
+*        - Suppression of labels that would overlap one another.
 *        - Sexagesimal degree labelling with automatically determined
 *          precision.
 *        - Suppression of common zero minute and second fields in
@@ -400,7 +400,7 @@
 *        - Coordinate system undefined in areas of the plot.
 *        - Demonstrate parameter definition for PGWCSL.
 *        - Discontinuous grid lines handled by PGWCSL.
-*        - Discovery of grid lines which do not cross any axis.
+*        - Discovery of grid lines that do not cross any axis.
 *        - Colour control for grid and labelling.
 *        - Reduced size lettering.
 *        - Automatic choice of what edges to label; results in labelling
@@ -409,7 +409,7 @@
 *        - Cyclic coordinates.  PGWCSL returns the longitude in the
 *          range -180 to +180 degrees, i.e. with a discontinuity at
 *          +/- 180 degrees.
-*        - Suppression of labels which would overlap one another.
+*        - Suppression of labels that would overlap one another.
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
 
@@ -524,11 +524,11 @@
 *        - Tick marks external to the frame.
 *        - User selection of what edges to label with request for both
 *          coordinates to be labelled on bottom, left and top edges.
-*        - User selection of which grid lines to plot.
+*        - User selection of grid lines to plot.
 *        - Concatenation of annotation at bottom and left; automatically
 *          suppressed at the top since only one coordinate is labelled
 *          there.
-*        - Suppression of labels which would overlap one another.
+*        - Suppression of labels that would overlap one another.
 *        - Degree labelling.
 *        - Labelling of degrees as time in the range -12 - +12h.
 *        - Suppression of common zero minute and second fields in
@@ -735,7 +735,7 @@
 *        - Cyclic coordinates.  PGWCSL returns the longitude in the
 *          range -180 to +180 degrees, i.e. with a discontinuity at
 *          +/- 180 degrees.
-*        - Suppression of labels which would overlap one another.
+*        - Suppression of labels that would overlap one another.
 
       WRITE (*, '(/,A)') 'Plate Carree projection'
 

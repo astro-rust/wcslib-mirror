@@ -1,3 +1,11 @@
+PGSBOX version 4.0 (2005/02/07)
+-------------------------------
+
+* Changed the copyright notice in all library routines from LGPL to GPL as
+  recommended by the FSF (http://www.gnu.org/licenses/why-not-lgpl.html).
+
+* Added an "install" target to the Makefile.
+
 PGSBOX version 3.6 (2004/08/25)
 -------------------------------
 
@@ -89,4 +97,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.6 2004/08/25 06:02:11 cal103 Exp $
+$Id: CHANGES,v 4.0 2005/02/04 12:49:01 cal103 Exp $

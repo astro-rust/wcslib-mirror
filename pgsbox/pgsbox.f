@@ -1,21 +1,21 @@
 *=======================================================================
 *
-*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2004, Mark Calabretta
+*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify
-*   it under the terms of the GNU Library General Public License as
-*   published by the Free Software Foundation; either version 2 of the
-*   License, or (at your option) any later version.
+*   PGSBOX is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
+*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public
-*   License along with this library; if not, write to the Free
-*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgsbox.f,v 3.6 2004/08/24 08:36:29 cal103 Exp $
+*   $Id: pgsbox.f,v 4.0 2005/02/04 12:21:32 cal103 Exp $
 *=======================================================================
 *
 *   PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -37,7 +37,7 @@
 *   PGLBOX, a simplified ENTRY point to PGSBOX, has been provided for
 *   drawing simple linear axes without the need to specify NLFUNC.
 *   PGLBOX allows simplified access to formatting control for labelling
-*   world coordinate axes which is not provided by the standard PGPLOT
+*   world coordinate axes that is not provided by the standard PGPLOT
 *   routines, PGBOX or PGTBOX.  PGLBOX uses the world coordinate range
 *   set by a prior call to PGSWIN and omits the following arguments:
 *
@@ -365,7 +365,7 @@
 *   Given:
 *      OPCODE   I        Transformation code:
 *                           +2: Compute a set of Cartesian coordinates
-*                               which describe a path between this and
+*                               that describe a path between this and
 *                               the previous pair of world coordinates
 *                               remembered from the last call with
 *                               OPCODE = +1 or +2.  Usually only takes
@@ -1909,7 +1909,7 @@
       YW1 = BLC(2)
       YW2 = TRC(2)
 
-*     These will define a box which just contains the labels.
+*     These will define a box that just contains the labels.
       BNDRY(1) = YW1
       BNDRY(2) = XW1
       BNDRY(3) = YW2

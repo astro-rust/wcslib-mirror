@@ -1,3 +1,45 @@
+WCSLIB version 4.0 (2005/02/07)
+-------------------------------
+
+* Changed the copyright notice in all library routines from LGPL to GPL as
+  recommended by the FSF (http://www.gnu.org/licenses/why-not-lgpl.html).
+
+* Implemented tabular coordinates (-TAB).  New files: tab.h and tab.c, and
+  test programs ttab[123].c.  These have not been incorporated into the
+  higher-level (wcs.h) functions at this stage.
+
+* New spectral functions: spchek() checks a spectral algorithm code for
+  legitimacy; from the spectral keywords given, spcspx() derives the
+  corresponding CRVALi and CDELTi keywords for the underlying P-, and X-type
+  spectral coordinates; spcxps() does the opposite; spctrn() combines spcspx()
+  and spcxps() to translate one set of spectral keywords into another, e.g.
+  'FREQ' -> 'ZOPT-F2W'.
+
+* Implemented the HEALPix (HPX) projection in the prj functions.
+
+* Added a new function, wcsidx(), to return an array that indexes the
+  alternate coordinate descriptions found by wcspih() (suggested by
+  Bill Pence, NASA/Goddard).  Modified tpih1.c to exercise it.
+
+* In wcsp2s() and wcss2p(), check that nelem equals or exceeds wcs.naxis;
+  emphasised this in the usage notes for these functions in tab.h (suggested
+  by Bill Pence, NASA/Goddard).
+
+* Moved the macros used for UNDEFINED values and the corresponding macro test
+  function, undefined(), to wcsmath.h for general use.  Previously, UNDEFINED
+  values were only used internally, but they are now visible in some of the
+  structs, particularly values of undefined auxiliary header cards in the
+  wcsprm struct.
+
+* Remove const from the double args in the specx() prototype in spx.h to match
+  the definition in spx.c (reported by Bryan Irby, NASA/Goddard).
+
+* Fixed the interaction between the FLAVOUR and PGPLOTLIB definitions in the
+  C and FORTRAN Makefiles by introducing a separate variable, DO_PLOTS, to
+  control whether to exercise test programs that require PGPLOT (reported by
+  Bill Pence, NASA/Goddard).  Also added an "install" target to all Makefiles.
+
+
 WCSLIB version 3.6 (2004/08/25)
 -------------------------------
 
@@ -186,8 +228,8 @@ WCSLIB version 3.3 (2003/10/21)
 
      phi_p = phi_0 + ((delta_0 < theta_0) ?  180.0 : 0.0)
 
-  Previously phi_0 (which is normally zero) was not added.  Reported by
-  David Berry (dsb@ast.man.ac.uk).
+  Previously phi_0 (which is normally zero) was not added (reported by
+  David Berry, STARLINK).
 
 * wcsprt() and linprt() now check that the structs have been initialized.
 
@@ -337,9 +379,8 @@ WCSLIB version 2.5 (1999/12/14)
 * Added copyright notice to header files and prefixed include guard names with
   "WCSLIB_".
 
-* Fixed cube face handling in wcsfwd() and wcsrev(), reported by Doug Mink
-  (dmink@cfa.harvard.edu).  Allow more general face layout in the inverse
-  quadcube projections.
+* Fixed cube face handling in wcsfwd() and wcsrev() (reported by Doug Mink,
+  CfA).  Allow more general face layout in the inverse quadcube projections.
 
 * Fixed the problem in wcsmix() where it failed to find a valid solution when
   the solution point lay at a native pole of a projection in which the pole is
@@ -371,7 +412,7 @@ WCSLIB version 2.4 (1996/09/23)
 * In sinrev(), cscrev(), qscrev(), and tscrev(), return error 2 if (x,y) do
   not lie within the perimeter of the projection.  In sinrev(), stop the
   computation of phi for the "synthesis" projection being applied to the pure
-  "orthographic" case.  Reported by David Berry (dsb@ast.man.ac.uk).
+  "orthographic" case (reported by David Berry, STARLINK).
 
 * (Internal change) Renamed variables l <-> m in the quadcube projections to
   accord with standard usage (and revised WCS draft paper).
@@ -379,12 +420,12 @@ WCSLIB version 2.4 (1996/09/23)
 WCSLIB version 2.3 (1996/06/24)
 -------------------------------
 
-* Fixed two bugs in zpnset() reported by David Berry (dsb@ast.man.ac.uk).  The
-  first led to an incorrect determination of the degree of the polynomial and
-  would mainly have affected the efficiency of zpnrev().  The second affected
-  the determination of the boundary of the projection but would only have been
-  significant for projections with a point of inflection between 9 and 10
-  degrees of the pole.
+* Fixed two bugs in zpnset().  The first led to an incorrect determination of
+  the degree of the polynomial and would mainly have affected the efficiency
+  of zpnrev().  The second affected the determination of the boundary of the
+  projection but would only have been significant for projections with a point
+  of inflection between 9 and 10 degrees of the pole.  Reported by
+  David Berry, STARLINK.
 
 * Replaced usage of alloca() in lin.c with malloc() and free() for portability
   as suggested by Klaus Banse, ESO (kbanse@eso.org).
@@ -477,4 +518,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.6 2004/08/25 06:01:48 cal103 Exp $
+$Id: CHANGES,v 4.0 2005/02/04 12:54:25 cal103 Exp $
