@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -371,7 +371,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.11 1998/07/20 04:09:19 mcalabre Exp $
+*   $Id: wcs.c,v 2.12 1999/11/19 00:51:18 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -406,7 +406,7 @@ const char *wcsmix_errmsg[] = {
 
 
 #ifdef SIGNBIT
-#define signbit(X) ((X) < 0.0 ? 0 : 1)
+#define signbit(X) ((X) < 0.0 ? 1 : 0)
 #endif
 
 
@@ -581,7 +581,7 @@ double pixcrd[];
             imgcrd[wcs->lng] -= 2.0*offset;
             imgcrd[wcs->cubeface] = 3.0;
          } else if (imgcrd[wcs->lng] > 0.5*offset) {
-            imgcrd[wcs->lng] += offset;
+            imgcrd[wcs->lng] -= offset;
             imgcrd[wcs->cubeface] = 2.0;
          } else {
             imgcrd[wcs->cubeface] = 1.0;
