@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.0 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 3.1 - C routines that implement the FITS World Coordinate System
 *   (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -35,7 +35,6 @@
 *
 *      "Representations of celestial coordinates in FITS",
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (paper II)
-*      "Representations of spectral coordinates in FITS",
 *
 *      "Representations of spectral coordinates in FITS",
 *      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L. 2003, A&A,
@@ -66,14 +65,14 @@
 *   These service routines are provided to manage the wcsprm struct (see also
 *   "Memory allocation and deallocation" below).
 *
-*   wcsini() allocates memory for the crpix, pc, cdelt, ctype, crval, and pv
-*   arrays and sets the members of the wcsprm struct to default values.
+*   wcsini() allocates memory for the crpix, pc, cdelt, ctype, cunit, crval,
+*   and pv arrays and sets the members of the wcsprm struct to default values.
 *   Memory is allocated for up to NPVMAX (default 64) PVi_m cards per WCS
 *   representation.
 *
 *   Given:
 *      alloc    int      If true, allocate memory for the crpix, pc, cdelt,
-*                        ctype, crval, and pv arrays.  Otherwise, it is
+*                        ctype, cunit, crval, and pv arrays.  Otherwise, it is
 *                        assumed that pointers to these arrays have been set
 *                        by the caller except if they are null pointers in
 *                        which case memory will be allocated for them
@@ -100,11 +99,11 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory for the crpix, pc, cdelt,
-*                        ctype, crval, and pv arrays in the destination.
-*                        Otherwise, it is assumed that pointers to these
-*                        arrays have been set by the caller except if they are
-*                        null pointers in which case memory will be allocated
-*                        for them regardless.
+*                        ctype, cunit, crval, and pv arrays in the
+*                        destination.  Otherwise, it is assumed that pointers
+*                        to these arrays have been set by the caller except if
+*                        they are null pointers in which case memory will be
+*                        allocated for them regardless.
 *      wcsfrom  const struct wcsprm*
 *                        Struct to copy from.
 *
@@ -455,6 +454,24 @@
 *         keyword, being limited to 68 characters, plus the null-terminating
 *         character.
 *
+*      char (*cunit)[72]
+*         Pointer to the first element of an array of char[72] containing the
+*         CUNITi cards which define the units of measurement of the CRVALi,
+*         CDELTi, and CDi_j cards.
+*
+*         For celestial coordinates, CRVALi, CDELTi, and CDi_j are measured in
+*         degrees and CUNITi is not applicable.
+*
+*         For spectral coordinates, CUNITi is currently ignored and default
+*         (SI) units are assumed.
+*
+*         For simple linear coordinate types CUNITi may be used to label
+*         coordinate values.
+*
+*         These variables accomodate the longest allowed string-valued FITS
+*         keyword, being limited to 68 characters, plus the null-terminating
+*         character.
+*
 *      double *crval
 *         Pointer to the first element of an array of double containing the
 *         coordinate reference values, CRVALi.
@@ -564,7 +581,7 @@
 *         prologue to spc.h).
 *
 *      int m_flag, m_naxis
-*      char (*m_ctype)[72]
+*      char (*m_ctype)[72], (*m_cunit)[72]
 *      double *m_crpix, *m_pc, *m_cdelt, *m_crval
 *      struct pvcard *m_pv
 *      double *m_cd, *m_crota
@@ -652,7 +669,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.h,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: wcs.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_WCS
@@ -694,7 +711,6 @@ struct wcsprm {
    /* Initialization flag (see the prologue above).                         */
    /*-----------------------------------------------------------------------*/
    int    flag;			/* Set to zero to force initialization.     */
-   int    padding1;		/* (Dummy inserted for alignment purposes.) */
 
    /* FITS header cards to be provided (see the prologue above).            */
    /*-----------------------------------------------------------------------*/
@@ -704,6 +720,7 @@ struct wcsprm {
    double *cdelt;		/* CDELTi cards for each coordinate axis.   */
 
    char   (*ctype)[72];		/* CTYPEi cards for each coordinate axis.   */
+   char   (*cunit)[72];		/* CUNITi cards for each coordinate axis.   */
 
    double *crval;		/* CRVALi cards for each coordinate axis.   */
    double lonpole;		/* LONPOLE card.                            */
@@ -730,17 +747,18 @@ struct wcsprm {
    int    lng, lat, spec;	/* Longitude, latitude, and spectral axis   */
                                 /* numbers.                                 */
    int    cubeface;		/* True if there is a CUBEFACE axis.        */
-   int    padding2;		/* (Dummy inserted for alignment purposes.) */
+   int    padding1;		/* (Dummy inserted for alignment purposes.) */
 
    struct linprm lin;		/* Linear    transformation parameters.     */
    struct celprm cel;		/* Celestial transformation parameters.     */
    struct spcprm spc;		/* Spectral  transformation parameters.     */
 
    int m_flag, m_naxis;		/* The remainder are for memory management. */
-   char  (*m_ctype)[72];
+   char  (*m_ctype)[72], (*m_cunit)[72];
    double *m_crpix, *m_pc, *m_cdelt, *m_crval;
    struct pvcard *m_pv;
    double *m_cd, *m_crota;
+   int    padding2;		/* (Dummy inserted for alignment purposes.) */
 };
 
 #if __STDC__ || defined(__cplusplus)
@@ -772,6 +790,8 @@ struct wcsprm {
    int wcs_allEq();
    void wcs_setAll(), wcs_setAli();
 #endif
+
+#define WCSLEN (sizeof(struct wcsprm)/sizeof(int))
 
 #ifdef __cplusplus
 };
