@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2001, Mark Calabretta
+*   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -382,7 +382,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.21 2001/09/05 04:38:38 mcalabre Exp $
+*   $Id: wcs.c,v 2.23 2002/04/03 01:25:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -468,11 +468,11 @@ struct wcsprm *wcs;
          for (k = 0; k < nalias; k++) {
             if (strncmp(&ctype[j][5], aliases[k], 3) == 0) break;
          }
-      }
 
-      if (k == nalias) {
-         /* Not recognized. */
-         continue;
+         if (k == nalias) {
+            /* Not recognized. */
+            continue;
+         }
       }
 
       /* Parse the celestial axis type. */

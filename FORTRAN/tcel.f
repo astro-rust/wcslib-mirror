@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2001, Mark Calabretta
+*   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate grids for Bonne's
 *   projection.
 *
-*   $Id: tcel.f,v 2.6 2001/11/15 03:43:45 mcalabre Exp $
+*   $Id: tcel.f,v 2.8 2002/04/03 01:24:44 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, IERR, ILAT, ILNG, J, LATPOL, LNGPOL
       REAL      XR(512), YR(512)
@@ -104,6 +104,10 @@
 
 *              Skip redundant values of LATPOLE.
                IF (LATPOL.EQ.1 .AND. ABS(CELEST(4)).LT.0.1D0) GO TO 120
+
+*              Buffer PGPLOT output.
+               CALL PGBBUF ()
+               CALL PGERAS ()
 
 *              Write a descriptive title.
                TEXT = PCODE // ' projection - 15 degree graticule'
@@ -273,8 +277,8 @@
                   CALL PGSLW (1)
  110           CONTINUE
 
-*              New page.
-               CALL PGPAGE ()
+*              Flush PGPLOT buffer.
+               CALL PGEBUF ()
 
 *              Cycle through celestial longitudes.
                CRVAL1 = CRVAL1 + 15
@@ -286,6 +290,7 @@
  130     CONTINUE
  140  CONTINUE
 
+      CALL PGASK (0)
       CALL PGEND
 
 

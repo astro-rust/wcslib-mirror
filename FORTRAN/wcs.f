@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2001, Mark Calabretta
+*   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -363,7 +363,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.19 2001/09/05 04:35:30 mcalabre Exp $
+*   $Id: wcs.f,v 2.21 2002/04/03 01:24:44 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
@@ -381,10 +381,7 @@
       WCS(3) = 0
 
       DO 10 J = 1, NAXIS
-         IF (CTYPE(J)(5:5).NE.'-') GO TO 10
-
-*        Got an axis qualifier, is it a recognized WCS projection?
-         IF (INDEX(PCODES,CTYPE(J)(6:8)).EQ.0) THEN
+         IF (CTYPE(J)(5:5).NE.'-') THEN
             IF (CTYPE(J).EQ.'CUBEFACE') THEN
                IF (WCS(3).EQ.0) THEN
                   WCS(3) = J
@@ -395,6 +392,11 @@
                END IF
             END IF
 
+            GO TO 10
+         END IF
+
+*        Got an axis qualifier, is it a recognized WCS projection?
+         IF (INDEX(PCODES,CTYPE(J)(6:8)).EQ.0) THEN
             GO TO 10
          END IF
 

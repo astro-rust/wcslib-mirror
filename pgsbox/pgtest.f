@@ -26,17 +26,19 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.20 2001/11/20 11:39:28 mcalabre Exp $
+*   $Id: pgtest.f,v 1.21 2002/04/03 06:21:31 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
+      LOGICAL   LARGE
       INTEGER   AXEN(2), C0(7), CI(7), GCODE(2), IC, IERR, J, NLIPRM(2),
      :          WCS(4)
-      REAL      BLC(2), TRC(2)
+      REAL      BLC(2), SCL, TRC(2)
       DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
      :          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
      :          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
-      CHARACTER CTYPE(2)*8, ESCAPE*1, FCODE(2)*4, IDENTS(3)*80, OPT(2)*1
+      CHARACTER CTYPE(2)*8, DEVTYP*16, ESCAPE*1, FCODE(2)*4,
+     :          IDENTS(3)*80, OPT(2)*1
 
 *     From the prologue of PGWCSL.
       EQUIVALENCE (LIN(4),  CRPIX)
@@ -73,11 +75,27 @@
       TRC(1) = AXEN(1) + 0.5
       TRC(2) = AXEN(2) + 0.5
 
-      CALL PGBEG (0, '/xwindow', 1, 1)
-*     Black.
-      CALL PGSCR (0, 0.0, 0.0, 0.0)
-*     White.
-      CALL PGSCR (1, 1.0, 1.0, 1.0)
+      CALL PGBEG (0, '?', 1, 1)
+
+      CALL PGQINF ('TYPE', DEVTYP, J)
+      IF (DEVTYP.EQ.'PS'  .OR.
+     :    DEVTYP.EQ.'VPS' .OR.
+     :    DEVTYP.EQ.'CPS' .OR.
+     :    DEVTYP.EQ.'VCPS') THEN
+*        Switch black and white.
+         CALL PGSCR (0, 1.0, 1.0, 1.0)
+         CALL PGSCR (1, 0.0, 0.0, 0.0)
+      END IF
+
+      LARGE = DEVTYP.EQ.'XWINDOWS'
+      IF (LARGE) THEN
+         SCL = 1.0
+         CALL PGVSTD ()
+      ELSE
+         SCL = 0.7
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
+
 *     Yellow.
       CALL PGSCR (2, 1.0, 1.0, 0.0)
 *     White.
@@ -99,9 +117,8 @@
       C0(6) = -1
       C0(7) = -1
 
-      CALL PGASK (.TRUE.)
-      CALL PGVSTD ()
       CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
+      CALL PGASK (.TRUE.)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -145,7 +162,7 @@
       OPT(2) = ' '
 
 *     Normal size lettering.
-      CALL PGSCH (1.0)
+      CALL PGSCH (1.0*SCL)
 
 *     Do tick marks for longitude and grid lines for velocity in yellow.
 *     Defer labelling.
@@ -221,7 +238,7 @@
       GCODE(2) = 2
 
 *     Normal size lettering.
-      CALL PGSCH (1.0)
+      CALL PGSCH (1.0*SCL)
 
 *     Setting LABDEN = 9900 forces all logarithmic grid lines to be
 *     drawn.
@@ -277,7 +294,7 @@
       GCODE(2) = 2
 
 *     Normal size lettering.
-      CALL PGSCH (1.0)
+      CALL PGSCH (1.0*SCL)
 
       CALL PGSCI (1)
       IC = -1
@@ -355,7 +372,7 @@
       GCODE(2) = 2
 
 *     Compact lettering.
-      CALL PGSCH (0.8)
+      CALL PGSCH (0.8*SCL)
 
 *     Draw the celestial grid.  The grid density is set for each world
 *     coordinate by specifying LABDEN = 1224.
@@ -433,7 +450,7 @@
       GCODE(2) = 2
 
 *     Reduced size lettering.
-      CALL PGSCH (0.8)
+      CALL PGSCH (0.8*SCL)
 
 *     Use colour to associate grid lines and labels.
 *     Meridians in red.
@@ -547,7 +564,7 @@
       OPT(2) = 'B'
 
 *     Reduced size lettering.
-      CALL PGSCH (0.9)
+      CALL PGSCH (0.9*SCL)
 
 *     Draw external (TIKLEN < 0) tick marks every 5 degrees.
       GCODE(1) = 1
@@ -717,7 +734,12 @@
       TRC(2) = AXEN(2) + 0.5
 
 *     Reset viewport for rectangular image.
-      CALL PGVSTD
+
+      IF (LARGE) THEN
+         CALL PGVSTD ()
+      ELSE
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
       CALL PGWNAD (0.0, 1.0, 0.0, REAL(AXEN(2))/REAL(AXEN(1)))
 
 *     Set projection type to plate carree.
@@ -762,7 +784,7 @@
       GCODE(2) = 2
 
 *     Reduced size lettering.
-      CALL PGSCH (0.8)
+      CALL PGSCH (0.8*SCL)
 
 *     Draw native grid in green.
       CALL PGSCR (16, 0.0, 0.2, 0.0)
@@ -846,7 +868,11 @@
 *        - User selection of what edges to label.
 *        - Automatic choice of coordinate increments.
 
-      CALL PGVSTD
+      IF (LARGE) THEN
+         CALL PGVSTD ()
+      ELSE
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
       CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
 
       AXEN(1) = 512
@@ -891,7 +917,7 @@
       GCODE(2) = 2
 
 *     Normal size lettering.
-      CALL PGSCH (1.0)
+      CALL PGSCH (1.0*SCL)
 
 *     Set LABCTL = 21 to label the bottom and left edges only.
       CALL PGSCI (1)

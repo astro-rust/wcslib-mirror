@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2001, Mark Calabretta
+*   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -82,7 +82,7 @@
 *      IERR     I        Error status; 0 means success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.f,v 2.6 2001/11/15 03:47:50 mcalabre Exp $
+*   $Id: sph.f,v 2.7 2002/04/03 01:24:44 mcalabre Exp $
 *=======================================================================
       SUBROUTINE SPHFWD (LNG, LAT, EUL, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
