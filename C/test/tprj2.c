@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 1.2 1995/09/12 06:35:54 mcalabre Exp $
+*   $Id: tprj2.c,v 2.0 1995/09/12 06:39:44 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
