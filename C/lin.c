@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: lin.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -331,22 +331,30 @@ const struct linprm *lin;
 
    printf("      unity: %d\n", lin->unity);
 
-   k = 0;
-   for (i = 0; i < lin->naxis; i++) {
-      printf("piximg[%d][]:", i);
-      for (j = 0; j < lin->naxis; j++) {
-         printf("  %- 11.4g", lin->piximg[k++]);
+   if (lin->piximg == 0) {
+      printf("     piximg: (null)\n");
+   } else {
+      k = 0;
+      for (i = 0; i < lin->naxis; i++) {
+         printf("piximg[%d][]:", i);
+         for (j = 0; j < lin->naxis; j++) {
+            printf("  %- 11.4g", lin->piximg[k++]);
+         }
+         printf("\n");
       }
-      printf("\n");
    }
 
-   k = 0;
-   for (i = 0; i < lin->naxis; i++) {
-      printf("imgpix[%d][]:", i);
-      for (j = 0; j < lin->naxis; j++) {
-         printf("  %- 11.4g", lin->imgpix[k++]);
+   if (lin->imgpix == 0) {
+      printf("     imgpix: (null)\n");
+   } else {
+      k = 0;
+      for (i = 0; i < lin->naxis; i++) {
+         printf("imgpix[%d][]:", i);
+         for (j = 0; j < lin->naxis; j++) {
+            printf("  %- 11.4g", lin->imgpix[k++]);
+         }
+         printf("\n");
       }
-      printf("\n");
    }
 
    printf("     m_flag: %d\n", lin->m_flag);
