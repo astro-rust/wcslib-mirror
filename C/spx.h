@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx.h,v 3.5 2004/06/28 01:53:44 mcalabre Exp $
+*   $Id: spx.h,v 3.6 2004/08/25 04:23:38 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.5 - C routines that implement the spectral coordinate systems
+*   WCSLIB 3.6 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -126,7 +126,7 @@
 *                        variables and their derivatives, in SI units.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spxprm pointer passed.
 *                           2: Invalid spectral parameters.
@@ -147,12 +147,12 @@
 *
 *   Returned:
 *      outspec  double[] Output spectral variables, in SI units.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of inspec.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           2: Invalid spectral parameters.
 *                           4: One or more of the inspec coordinates were
@@ -195,12 +195,12 @@
 *
 *   Returned:
 *      outspec  double[] Output spectral variables, in SI units.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of inspec.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           2: Invalid spectral parameters.
 *                           4: One or more of the inspec coordinates were
@@ -231,9 +231,9 @@
 *   If the vector length is 1 then the stride is ignored and may be set to 0.
 *
 *
-*   Error codes
-*   -----------
-*   Error messages to match the function return error code for all routines
+*   Status return values
+*   --------------------
+*   Error messages to match the status value returned from each function are
 *   are encoded in the spx_errmsg character array.
 *
 *
@@ -263,14 +263,9 @@
 extern "C" {
 #endif
 
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
-#endif
-
 
 extern const char *spx_errmsg[];
+
 
 struct spxprm {
    /* The spxprm data structure is used solely by specx().                  */
@@ -321,16 +316,12 @@ struct spxprm {
 
 #define SPXLEN (sizeof(struct spxprm)/sizeof(int))
 
+
 int specx(const char *, const double, const double, const double,
           struct spxprm *);
 
-
 /* Use the preprocessor to declare the remaining function prototypes. */
-#if __STDC__ || defined(__cplusplus)
 #define SPX_ARGS double, int, int, int, const double[], double[], int[]
-#else
-#define SPX_ARGS
-#endif
 
 #define SPX_PROTO(CODE) int CODE(SPX_ARGS);
 
@@ -375,6 +366,7 @@ SPX_PROTO(veloawav)
 
 SPX_PROTO(velobeta)
 SPX_PROTO(betavelo)
+
 
 #ifdef __cplusplus
 };

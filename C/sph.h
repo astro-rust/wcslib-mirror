@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.h,v 3.5 2004/06/28 01:55:32 mcalabre Exp $
+*   $Id: sph.h,v 3.6 2004/08/25 04:22:47 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.5 - C routines that implement the spherical coordinate
+*   WCSLIB 3.6 - C routines that implement the spherical coordinate
 *   transformations used by the FITS World Coordinate System (WCS) convention.
 *   Refer to
 *
@@ -74,7 +74,7 @@
 *      lng,lat  double[] Celestial longitude and latitude, in degrees.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *
 *
@@ -105,7 +105,7 @@
 *      theta             system of the projection, in degrees.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *
 *
@@ -185,28 +185,14 @@
 extern "C" {
 #endif
 
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
-#endif
 
+int sphx2s(const double[], int, int, int, int,
+           const double[], const double [],
+           double[], double[]);
 
-#if __STDC__  || defined(__cplusplus)
-   int sphx2s(const double[], int, int, int, int,
-              const double[], const double [],
-              double[], double[]);
-
-   int sphs2x(const double[], int, int, int, int,
-              const double[], const double [],
-              double[], double[]);
-#else
-   int sphx2s(), sphs2x();
-#endif
-
-#ifdef __cplusplus
-}
-#endif
+int sphs2x(const double[], int, int, int, int,
+           const double[], const double [],
+           double[], double[]);
 
 
 /* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
@@ -214,5 +200,10 @@ extern "C" {
         sphx2s(eul, 1, 1, 1, 1, &(phi), &(theta), lng, lat)
 #define sphfwd(lng, lat, eul, phi, theta) \
         sphs2x(eul, 1, 1, 1, 1, &(lng), &(lat), phi, theta)
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* WCSLIB_SPH */
