@@ -13,9 +13,6 @@ extern "C" {
 #endif
 #endif
 
-#ifdef TRIGD
-#include <TRIGD>
-#else /* not TRIGD */
 #if __STDC__ || defined(__cplusplus)
    double cosd(const double);
    double sind(const double);
@@ -36,7 +33,6 @@ extern "C" {
 
 /* Domain tolerance for asin and acos functions. */
 #define WCSTRIG_TOL 1e-10
-#endif /* TRIGD */
 
 #ifdef __cplusplus
 };
