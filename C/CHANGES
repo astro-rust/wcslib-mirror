@@ -1,3 +1,26 @@
+WCSLIB version 2.8 (2001/11/16)
+-------------------------------
+
+* Added support for the SZP projection with szpset(), szpfwd() and szprev(),
+  and generalized AZP with support for the tilt parameter, gamma.
+
+* Added phi0 to the prjprm struct, this is set by the projection
+  initialization routines along with theta0.
+
+* Fixed a problem in wcsmix() caused by numerical imprecision which could
+  cause it not to recognize when convergence was reached; break out of the
+  loop early if a discontinuity is detected.
+
+* Clarified the usage of vspan in the prologue to wcsmix().
+
+* Fixed comments relating to LATPOLE in the prologue to cel.c and tcel.c, and
+  replaced references to LONGPOLE with LONPOLE.
+
+* Augmented the error reports in twcs2.
+
+* Modified projex() in tproj1 and prjplt() in tproj2 to make use of the
+  information stored in the prjprm struct.
+
 WCSLIB version 2.7 (2001/02/19)
 -------------------------------
 
@@ -30,7 +53,7 @@ WCSLIB version 2.6 (2000/05/10)
 * Check for invalid (x,y) in zearev().
 
 * In wcsmath.h, guard against prior definition of PI and other preprocessor
-  variables. 
+  variables.
 
 WCSLIB version 2.5 (1999/12/14)
 -------------------------------
@@ -62,7 +85,7 @@ WCSLIB version 2.5 (1999/12/14)
 * Extracted definitions of mathematical constants (PI etc.) from proj.h into
   wcsmath.h in order to avoid conflicts with their definition in math.h in
   some systems (such as Linux).
- 
+
 * Describe the two alternate representations of the quadcube projections
   (i.e. faces laid out or stacked) in the prologue of wcs.c.
 
@@ -92,7 +115,7 @@ WCSLIB version 2.3 (1996/06/24)
 
 * Allow for C implementations which provide their own versions of cosd(),
   sind(), tand(), acosd(), asind(), atand(), and atan2d().  From Klaus Banse,
-  ESO (kbanse@eso.org).  
+  ESO (kbanse@eso.org).
 
 * Implemented the CUBEFACE axis for quadcube projections.
 
@@ -106,7 +129,7 @@ WCSLIB version 2.3 (1996/06/24)
 * Added external arrays of error messages indexed by function return value.
   For example, extern const char *wcsmix_errmsg[] for wcsmix().  Messages for
   the many proj.c functions are in prjfwd_errmsg[], etc.
- 
+
 
 WCSLIB version 2.2 (1996/01/18)
 -------------------------------
@@ -178,4 +201,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.9 2001/02/19 00:39:06 mcalabre Exp $
+$Id: CHANGES,v 2.10 2001/11/16 02:11:25 mcalabre Exp $

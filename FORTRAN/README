@@ -6,14 +6,10 @@ projections and coordinate transformations defined in the proposed "World
 Coordinate System" (WCS) convention in FITS (Flexible Image Transport System).
 
 The proposal is described in "Representations of Celestial Coordinates in
-FITS" by Mark Calabretta and Eric W. Greisen, a draft of which is available
+FITS" by Mark R. Calabretta and Eric W. Greisen, a draft of which is available
 from
 
    http://www.atnf.csiro.au/~mcalabre
-
-or
-
-   http://www.cv.nrao.edu/~egreisen
 
 WCSLIB itself (i.e. this suite) can be obtained from
 
@@ -67,7 +63,7 @@ parameters are set (or reset), thereby signalling that the intermediate values
 need to be computed.  This mechanism also allows an indefinite number of
 contexts to be maintained.
 
-Note that while the FITS "LONGPOLE" and "LATPOLE" keywords assume sensible
+Note that while the FITS "LONPOLE" and "LATPOLE" keywords assume sensible
 default values if omitted from the FITS header, this condition must be
 signalled explicitly as described in the prologue to cel.f.
 
@@ -97,7 +93,7 @@ described in the makefile (see note below).  You should then be able to build
 
    gmake
 
-A suite of test programs is also provided to verify the library (see below).  
+A suite of test programs is also provided to verify the library (see below).
 You can compile and exercise these in one step via
 
    gmake test
@@ -147,7 +143,7 @@ addressed by TPROJ2 and TCEL which plot test grids for visual inspection of
 scaling, orientation, and other macroscopic characteristics of the
 projections.
 
-TWCS1 tests closure of WCSFWD and WCSREV for a number of selected projections.  
+TWCS1 tests closure of WCSFWD and WCSREV for a number of selected projections.
 TWCS2 verifies WCSMIX on the 1 degree grid of celestial longitude and latitude
 for a number of selected projections.  It plots a test grid for each
 projection and indicates the location of successful and failed solutions.
@@ -181,4 +177,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.4 1999/12/14 01:07:11 mcalabre Exp $
+$Id: README,v 2.5 2001/11/15 03:47:03 mcalabre Exp $

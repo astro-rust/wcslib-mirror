@@ -35,7 +35,7 @@
 #       functions are available by defining the COPYSIGN and/or SIGNBIT
 #       preprocessor macros.
 #
-# $Id: Makefile,v 2.11 2000/12/06 00:54:46 mcalabre Exp $
+# $Id: Makefile,v 2.12 2001/11/15 03:10:17 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -73,7 +73,7 @@
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
    CC      := gcc
-   LIBS    := -lsunmath -lm
+   LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
@@ -204,12 +204,12 @@ show_all :
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 
-wcstrig.o : wcstrig.h
-lin.o  : lin.h
-proj.o : wcsmath.h proj.h
-sph.o  : wcstrig.h
-cel.o  : cel.h
-wcs.o  : wcsmath.h wcs.h
+$(LIBRARY)(wcstrig.o) : wcstrig.h
+$(LIBRARY)(lin.o)  : lin.h
+$(LIBRARY)(proj.o) : wcsmath.h proj.h
+$(LIBRARY)(sph.o)  : wcstrig.h
+$(LIBRARY)(cel.o)  : cel.h
+$(LIBRARY)(wcs.o)  : wcsmath.h wcs.h
 
 tlin   : lin.h
 tproj1 : proj.h

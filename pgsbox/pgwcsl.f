@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2000, Mark Calabretta
+*   Copyright (C) 1997-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -116,12 +116,12 @@
 *         (3)   LIN(3)     -
 *         (4)   LIN(4)   CRPIX1
 *         (5)   LIN(5)   CRPIX2
-*         (6)   LIN(6)   PC001001
-*         (7)   LIN(7)   PC002001
-*         (8)   LIN(8)   PC001002
-*         (9)   LIN(9)   PC002002
-*        (10)   LIN(10)  CDELT1
-*        (11)   LIN(11)  CDELT2
+*         (6)   LIN(6)   PC1_1   or  CD1_1
+*         (7)   LIN(7)   PC2_1   or  CD2_1
+*         (8)   LIN(8)   PC1_2   or  CD1_2
+*         (9)   LIN(9)   PC2_2   or  CD2_2
+*        (10)   LIN(10)  CDELT1  or   1.0
+*        (11)   LIN(11)  CDELT2  or   1.0
 *        (12)   LIN(12)    -
 *        (13)   LIN(13)    -
 *        (14)   LIN(14)    -
@@ -132,7 +132,7 @@
 *        (19)   LIN(19)    -
 *        (20)   CEL(1)   CRVAL1
 *        (21)   CEL(2)   CRVAL2
-*        (22)   CEL(3)   LONGPOLE
+*        (22)   CEL(3)   LONPOLE
 *        (23)   CEL(4)   LATPOLE
 *        (24)   CEL(5)     -
 *        (25)   CEL(6)     -
@@ -172,7 +172,7 @@
 *       of the quadcube projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgwcsl.f,v 1.12 2001/02/19 02:18:18 mcalabre Exp $
+*   $Id: pgwcsl.f,v 1.13 2001/03/23 03:32:59 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGWCSL (OPCODE, NLC, NLI, NLD, CTYPE, WCS, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
@@ -187,6 +187,14 @@
 
       IF (OPCODE.EQ.2) THEN
 *        Compute pixel coordinates from world coordinates.
+         IF (WCS(1).EQ.999) THEN
+*           Simple linear coordinates.
+            CALL WCSFWD (CTYPE, WCS, WORLD, NLDPRM(20), NLDPRM(20), PHI,
+     :         THETA, NLDPRM(30), IMGCRD, NLDPRM(1), PIXEL, IERR)
+            IF (IERR.NE.0) IERR = 1
+            RETURN
+         END IF
+
          WRLD(WCS(2)) = WORLD(1)
          IF (WORLD(2).GT.90D0) THEN
             WRLD(WCS(3)) = 90D0
@@ -197,6 +205,7 @@
          END IF
 
          IF (CONTRL.EQ.0) THEN
+*-----------------------------------------------------------------------
             CALL WCSFWD (CTYPE, WCS, WRLD, DUMMY, NLDPRM(20), PHI,
      :         THETA, NLDPRM(30), IMGCRD, NLDPRM(1), PIXEL, IERR)
             IF (IERR.NE.0) THEN
@@ -303,6 +312,14 @@
 
       ELSE IF (OPCODE.EQ.1) THEN
 *        Compute pixel coordinates from world coordinates.
+         IF (WCS(1).EQ.999) THEN
+*           Simple linear coordinates.
+            CALL WCSFWD (CTYPE, WCS, WORLD, NLDPRM(20), NLDPRM(20), PHI,
+     :         THETA, NLDPRM(30), IMGCRD, NLDPRM(1), PIXEL, IERR)
+            IF (IERR.NE.0) IERR = 1
+            RETURN
+         END IF
+
          WRLD(WCS(2)) = WORLD(1)
          IF (WORLD(2).GT.90D0) THEN
             WRLD(WCS(3)) = 90D0
@@ -312,8 +329,8 @@
             WRLD(WCS(3)) = WORLD(2)
          END IF
 
-         CALL WCSFWD (CTYPE, WCS, WRLD, DUMMY, NLDPRM(20),
-     :      PHI, THETA, NLDPRM(30), IMGCRD, NLDPRM(1), PIXEL, IERR)
+         CALL WCSFWD (CTYPE, WCS, WRLD, DUMMY, NLDPRM(20), PHI, THETA,
+     :      NLDPRM(30), IMGCRD, NLDPRM(1), PIXEL, IERR)
          IF (IERR.NE.0) THEN
 *           Translate error codes.
             IF (IERR.EQ.2 .OR. IERR.EQ.4) THEN
@@ -348,21 +365,27 @@
 
       ELSE IF (OPCODE.EQ.-1) THEN
 *        Compute world coordinates from pixel coordinates.
-         CALL WCSREV (CTYPE, WCS, PIXEL, NLDPRM(1), IMGCRD,
-     :      NLDPRM(30), PHI, THETA, DUMMY, NLDPRM(20), WRLD, IERR)
+         CALL WCSREV (CTYPE, WCS, PIXEL, NLDPRM(1), IMGCRD, NLDPRM(30),
+     :      PHI, THETA, NLDPRM(20), NLDPRM(20), WRLD, IERR)
          IF (IERR.NE.0) THEN
 *           Translate error codes.
             IF (IERR.EQ.2 .OR. IERR.EQ.4) IERR = 1
             RETURN
          END IF
 
-         WORLD(1) = WRLD(WCS(2))
-         WORLD(2) = WRLD(WCS(3))
+         IF (WCS(1).EQ.999) THEN
+*           Simple linear coordinates.
+            WORLD(1) = WRLD(1)
+            WORLD(2) = WRLD(2)
+         ELSE
+            WORLD(1) = WRLD(WCS(2))
+            WORLD(2) = WRLD(WCS(3))
 
-         IF (PHI.LT.-180D0 .OR. PHI.GT.180D0) THEN
-*           Pixel lies outside the principle range of native longitude.
-            IERR = 3
-            RETURN
+            IF (PHI.LT.-180D0 .OR. PHI.GT.180D0) THEN
+*              Pixel is outside the principle range of native longitude.
+               IERR = 3
+               RETURN
+            END IF
          END IF
 
       ELSE

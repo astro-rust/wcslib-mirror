@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tproj1.f,v 2.8 2000/12/04 05:10:16 mcalabre Exp $
+*   $Id: tproj1.f,v 2.9 2001/11/16 03:53:59 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -40,32 +40,6 @@
 
       DOUBLE PRECISION TOL
       PARAMETER (TOL = 1.0D-9)
-
-      EXTERNAL AZPFWD, AZPREV
-      EXTERNAL TANFWD, TANREV
-      EXTERNAL STGFWD, STGREV
-      EXTERNAL SINFWD, SINREV
-      EXTERNAL ARCFWD, ARCREV
-      EXTERNAL ZPNFWD, ZPNREV
-      EXTERNAL ZEAFWD, ZEAREV
-      EXTERNAL AIRFWD, AIRREV
-      EXTERNAL CYPFWD, CYPREV
-      EXTERNAL CEAFWD, CEAREV
-      EXTERNAL CARFWD, CARREV
-      EXTERNAL MERFWD, MERREV
-      EXTERNAL SFLFWD, SFLREV
-      EXTERNAL PARFWD, PARREV
-      EXTERNAL MOLFWD, MOLREV
-      EXTERNAL AITFWD, AITREV
-      EXTERNAL COPFWD, COPREV
-      EXTERNAL COEFWD, COEREV
-      EXTERNAL CODFWD, CODREV
-      EXTERNAL COOFWD, COOREV
-      EXTERNAL BONFWD, BONREV
-      EXTERNAL PCOFWD, PCOREV
-      EXTERNAL TSCFWD, TSCREV
-      EXTERNAL CSCFWD, CSCREV
-      EXTERNAL QSCFWD, QSCREV
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -84,22 +58,29 @@
  10   CONTINUE
 
 *     AZP: zenithal/azimuthal perspective.
-      PRJ(1) = 2D0
-      CALL PROJEX ('AZP', AZPFWD, AZPREV, PRJ, 90, -30, TOL)
+      PRJ(1) = 0.5D0
+      PRJ(2) =  30D0
+      CALL PROJEX ('AZP', PRJ, 90,   5, TOL)
+
+*     SZP: slant zenithal perspective.
+      PRJ(1) = 0.5D0
+      PRJ(2) = 210D0
+      PRJ(3) =  60D0
+      CALL PROJEX ('SZP', PRJ, 90, -90, TOL)
 
 *     TAN: gnomonic.
-      CALL PROJEX ('TAN', TANFWD, TANREV, PRJ, 90, 5, TOL)
+      CALL PROJEX ('TAN', PRJ, 90,   5, TOL)
 
 *     STG: stereographic.
-      CALL PROJEX ('STG', STGFWD, STGREV, PRJ, 90, -85, TOL)
+      CALL PROJEX ('STG', PRJ, 90, -85, TOL)
 
 *     SIN: orthographic/synthesis.
-      PRJ(1) = 0.3D0
-      PRJ(2) = 1.5D0
-      CALL PROJEX ('SIN', SINFWD, SINREV, PRJ, 90, 60, TOL)
+      PRJ(1) = -0.3D0
+      PRJ(2) =  0.5D0
+      CALL PROJEX ('SIN', PRJ, 90,  45, TOL)
 
 *     ARC: zenithal/azimuthal equidistant.
-      CALL PROJEX ('ARC', ARCFWD, ARCREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('ARC', PRJ, 90, -90, TOL)
 
 *     ZPN: zenithal/azimuthal polynomial.
       PRJ(0) =  0.00000D0
@@ -112,89 +93,87 @@
       PRJ(7) = -0.00019D0
       PRJ(8) =  0.00000D0
       PRJ(9) =  0.00000D0
-      CALL PROJEX ('ZPN', ZPNFWD, ZPNREV, PRJ, 90, 10, TOL)
+      CALL PROJEX ('ZPN', PRJ, 90,  10, TOL)
 
 *     ZEA: zenithal/azimuthal equal area.
-      CALL PROJEX ('ZEA', ZEAFWD, ZEAREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('ZEA', PRJ, 90, -85, TOL)
 
 *     AIR: Airy's zenithal projection.
       PRJ(1) = 45D0
-      CALL PROJEX ('AIR', AIRFWD, AIRREV, PRJ, 90, -85, TOL)
+      CALL PROJEX ('AIR', PRJ, 90, -85, TOL)
 
 *     CYP: cylindrical perspective.
       PRJ(1) = 3.0D0
       PRJ(2) = 0.8D0
-      CALL PROJEX ('CYP', CYPFWD, CYPREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('CYP', PRJ, 90, -90, TOL)
 
 *     CEA: cylindrical equal area.
       PRJ(1) = 0.75D0
-      CALL PROJEX ('CEA', CEAFWD, CEAREV, PRJ,  90, -90, TOL)
+      CALL PROJEX ('CEA', PRJ, 90, -90, TOL)
 
 *     CAR: Cartesian.
-      CALL PROJEX ('CAR', CARFWD, CARREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('CAR', PRJ, 90, -90, TOL)
 
 *     MER: Mercator's.
-      CALL PROJEX ('MER', MERFWD, MERREV, PRJ, 85, -85, TOL)
+      CALL PROJEX ('MER', PRJ, 85, -85, TOL)
 
 *     SFL: Sanson-Flamsteed.
-      CALL PROJEX ('SFL', SFLFWD, SFLREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('SFL', PRJ, 90, -90, TOL)
 
 *     PAR: parabolic.
-      CALL PROJEX ('PAR', PARFWD, PARREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('PAR', PRJ, 90, -90, TOL)
 
 *     MOL: Mollweide's projection.
-      CALL PROJEX ('MOL', MOLFWD, MOLREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('MOL', PRJ, 90, -90, TOL)
 
 *     AIT: Hammer-Aitoff.
-      CALL PROJEX ('AIT', AITFWD, AITREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('AIT', PRJ, 90, -90, TOL)
 
 *     COP: conic perspective.
       PRJ(1) =  60D0
       PRJ(2) =  15D0
-      CALL PROJEX ('COP', COPFWD, COPREV, PRJ, 90, -25, TOL)
+      CALL PROJEX ('COP', PRJ, 90, -25, TOL)
 
 *     COE: conic equal area.
       PRJ(1) =  60D0
       PRJ(2) = -15D0
-      CALL PROJEX ('COE', COEFWD, COEREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('COE', PRJ, 90, -90, TOL)
 
 *     COD: conic equidistant.
       PRJ(1) = -60D0
       PRJ(2) =  15D0
-      CALL PROJEX ('COD', CODFWD, CODREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('COD', PRJ, 90, -90, TOL)
 
 *     COO: conic orthomorphic.
       PRJ(1) = -60D0
       PRJ(2) = -15D0
-      CALL PROJEX ('COO', COOFWD, COOREV, PRJ, 85, -90, TOL)
+      CALL PROJEX ('COO', PRJ, 85, -90, TOL)
 
 *     BON: Bonne's projection.
       PRJ(1) = 30D0
-      CALL PROJEX ('BON', BONFWD, BONREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('BON', PRJ, 90, -90, TOL)
 
 *     PCO: polyconic.
-      CALL PROJEX ('PCO', PCOFWD, PCOREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('PCO', PRJ, 90, -90, TOL)
 
 *     TSC: tangential spherical cube.
-      CALL PROJEX ('TSC', TSCFWD, TSCREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('TSC', PRJ, 90, -90, TOL)
 
 *     CSC: COBE quadrilateralized spherical cube.
-      CALL PROJEX ('CSC', CSCFWD, CSCREV, PRJ, 90, -90, 4.0D-2)
+      CALL PROJEX ('CSC', PRJ, 90, -90, 4.0D-2)
 
 *     QSC: quadrilateralized spherical cube.
-      CALL PROJEX ('QSC', QSCFWD, QSCREV, PRJ, 90, -90, TOL)
+      CALL PROJEX ('QSC', PRJ, 90, -90, TOL)
 
       END
 
 
-      SUBROUTINE PROJEX (PCODE, PRJFWD, PRJREV, PRJ, NORTH, SOUTH, TOL)
+      SUBROUTINE PROJEX (PCODE, PRJ, NORTH, SOUTH, TOL)
 *-----------------------------------------------------------------------
 *   PROJEX exercises the spherical projection routines.
 *
 *   Given:
 *      PCODE    C*3      Projection code.
-*      PRJFWD   E        Forward projection routine.
-*      PRJREV   E        Reverse projection routine.
 *      NORTH    I        Northern cutoff latitude, degrees.
 *      SOUTH    I        Southern cutoff latitude, degrees.
 *      TOL      D        Reporting tolerance, degrees.
@@ -204,31 +183,31 @@
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG, NORTH, SOUTH
       DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, LAT1,
-     *           LAT2, LNG1, LNG2, PRJ(0:20), R, THETA, TOL, X, X1, X2,
-     *           Y, Y1, Y2
+     *           LAT2, LNG1, LNG2, PHI0, PRJ(0:20), R, THETA, THETA0,
+     *           TOL, X, X1, X2, Y, Y1, Y2
       CHARACTER PCODE*3
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
 
       DOUBLE PRECISION COSD, SIND
-
-      EXTERNAL PRJFWD, PRJREV
 *-----------------------------------------------------------------------
-      WRITE (6, 10) PCODE, NORTH, SOUTH, TOL
- 10   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
-     *        ', reporting tolerance',1PG8.1,' deg.')
-
-      DO 20 J = 11, 20
+      DO 10 J = 11, 20
          PRJ(J) = 0D0
- 20   CONTINUE
-
-      DLNGMX = 0D0
-      DLATMX = 0D0
+ 10   CONTINUE
 
 *     Uncomment the next line to test alternative initializations of
 *     projection parameters.
 *     PRJ(10) = 180D0/PI
+
+      CALL PRJSET (PCODE, PRJ, PHI0, THETA0, IERR)
+
+      WRITE (6, 20) PCODE, NORTH, SOUTH, TOL
+ 20   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
+     *        ', reporting tolerance',1PG8.1,' deg.')
+
+      DLNGMX = 0D0
+      DLATMX = 0D0
 
       DO 70 LAT = NORTH, SOUTH, -1
          LAT1 = DBLE(LAT)
@@ -237,9 +216,11 @@
 
             CALL PRJFWD (LNG1, LAT1, PRJ, X, Y, IERR)
             IF (IERR.NE.0) THEN
-               WRITE (6, 30) PCODE, LNG1, LAT1, IERR
- 30            FORMAT (8X,A3,':  LNG =',F20.15,'   LAT =',F20.15,
-     *                 '  Error',I3)
+               IF (IERR.NE.2) THEN
+                  WRITE (6, 30) PCODE, LNG1, LAT1, IERR
+ 30               FORMAT (8X,A3,':  LNG =',F20.15,'   LAT =',F20.15,
+     *                    '  Error',I3)
+               END IF
                GO TO 60
             END IF
 

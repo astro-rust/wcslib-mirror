@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.c,v 2.7 2000/12/04 06:48:34 mcalabre Exp $
+*   $Id: tlin.c,v 2.8 2001/11/15 03:25:38 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -52,7 +52,7 @@ int main()
    int err, j;
    struct linprm lin;
 
- 
+
    printf("\nTesting WCSLIB linear transformation routines\n");
    printf("---------------------------------------------\n");
 
@@ -61,12 +61,12 @@ int main()
    for (j = 1; j <=2 ; j++) {
       printf("   %d: %s.\n", j, linset_errmsg[j]);
    }
- 
+
    printf("\nList of linfwd error codes:\n");
    for (j = 1; j <=2 ; j++) {
       printf("   %d: %s.\n", j, linfwd_errmsg[j]);
    }
- 
+
    printf("\nList of linrev error codes:\n");
    for (j = 1; j <=2 ; j++) {
       printf("   %d: %s.\n", j, linrev_errmsg[j]);

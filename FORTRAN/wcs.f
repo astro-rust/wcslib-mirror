@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -200,7 +200,13 @@
 *                              WORLD(WCS(2)), longitude returned in
 *                              WORLD(WCS(1)).
 *      VSPAN    D(2)     Solution interval for the unknown celestial
-*                        coordinate, in degrees.
+*                        coordinate, in degrees.  The ordering of the
+*                        two limits is irrelevant.  Longitude ranges may
+*                        be specified with any convenient normalization,
+*                        for example [-120,+120] is the same as
+*                        [240,480], except that the solution will be
+*                        returned with the same normalization, i.e. lie
+*                        within the interval specified.
 *      VSTEP    D        Step size for solution search, in degrees.  If
 *                        zero, a sensible, although perhaps non-optimal
 *                        default will be used.
@@ -357,7 +363,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.17 2001/02/19 00:42:34 mcalabre Exp $
+*   $Id: wcs.f,v 2.19 2001/09/05 04:35:30 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
@@ -688,14 +694,16 @@
       INTEGER   CROSSED, IERR, ISTEP, ITER, J, K, MIXCEL, MIXPIX, NAXIS,
      *          NITER, NSTEP, RETRY, VITER, WCS(0:3)
       DOUBLE PRECISION CEL(10), CEL0(10), CRVAL(*), D, D0, D0M, D1, D1M,
-     *          DABS, DMIN, DX, IMGCRD(*), LAMBDA, LAT, LAT0, LAT0M,
-     *          LAT1, LAT1M, LIN(*), LMIN, LNG, LNG0, LNG0M, LNG1,
-     *          LNG1M, PHI, PHI0, PHI1, PIXCRD(*), PIXMIX, PRJ(0:20),
-     *          SPAN(0:1), STEP, THETA, TOL, VSPAN(0:1), VSTEP, WORLD(*)
+     *          DABS, DLAT, DLNG, DMIN, DPHI, DX, IMGCRD(*), LAMBDA,
+     *          LAT, LAT0, LAT0M, LAT1, LAT1M, LIN(*), LMIN, LNG, LNG0,
+     *          LNG0M, LNG1, LNG1M, PHI, PHI0, PHI1, PIXCRD(*), PIXMIX,
+     *          PRJ(0:20), SPAN(0:1), STEP, THETA, TOL, TOL2,
+     *          VSPAN(0:1), VSTEP, WORLD(*)
       CHARACTER CTYPE(*)*8
 
       PARAMETER (NITER = 60)
-      PARAMETER (TOL = 1D-10)
+      PARAMETER (TOL  = 1D-10)
+      PARAMETER (TOL2 = 100.0*TOL)
 *-----------------------------------------------------------------------
 *     Number of image axes.
       NAXIS = NINT(LIN(3))
@@ -735,7 +743,7 @@
       PIXMIX = PIXCRD(MIXPIX)
 
 *     Iterate on the step size.
-      DO 110 ISTEP = 0, NSTEP
+      DO 130 ISTEP = 0, NSTEP
          IF (ISTEP.GT.0) STEP = STEP/2D0
 
 *        Iterate on the sky coordinate between the specified range.
@@ -775,7 +783,7 @@
                LAT0 = SPAN(1)
             END IF
 
-            DO 50 RETRY = 1, 4
+            DO 60 RETRY = 1, 4
 *              Refine the solution interval.
  10            IF (LAT0.GT.SPAN(0)) THEN
                   LAT0 = LAT0 - STEP
@@ -820,16 +828,25 @@
                         LAMBDA = 0.9
                      END IF
 
-                     LAT = LAT0 + LAMBDA*(LAT1 - LAT0)
+                     DLAT = LAT1 - LAT0
+                     LAT = LAT0 + LAMBDA*DLAT
                      WORLD(WCS(2)) = LAT
                      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
      *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
                      IF (IERR.NE.0) RETURN
-                     D = PIXCRD(MIXPIX) - PIXMIX
 
 *                    Check for a solution.
+                     D = PIXCRD(MIXPIX) - PIXMIX
                      DABS = ABS(D)
                      IF (DABS.LT.TOL) RETURN
+
+                     IF (DLAT.LT.TOL) THEN
+*                       An artifact of numerical imprecision.
+                        IF (DABS.LT.TOL2) RETURN
+
+*                       Must be a discontinuity.
+                        GO TO 40
+                     END IF
 
 *                    Record the point of closest approach.
                      IF (DABS.LT.DMIN) THEN
@@ -847,15 +864,15 @@
  30               CONTINUE
 
 *                 No convergence, must have been a discontinuity.
-                  IF (CROSSED.EQ.1) LAT0 = SPAN(1)
+ 40               IF (CROSSED.EQ.1) LAT0 = SPAN(1)
                   LAT1 = LAT0
                   D1 = DX
                   CROSSED = 0
 
                ELSE
 *                 No crossing point; look for a tangent point.
-                  IF (LMIN.EQ.SPAN(0)) GO TO 110
-                  IF (LMIN.EQ.SPAN(1)) GO TO 110
+                  IF (LMIN.EQ.SPAN(0)) GO TO 130
+                  IF (LMIN.EQ.SPAN(1)) GO TO 130
 
                   LAT  = LMIN
                   LAT0 = LAT - STEP
@@ -877,7 +894,7 @@
                   IF (IERR.NE.0) RETURN
                   D1 = ABS(PIXCRD(MIXPIX) - PIXMIX)
 
-                  DO 40 ITER = 1, NITER
+                  DO 50 ITER = 1, NITER
                      LAT0M = (LAT0 + LAT)/2D0
                      WORLD(WCS(2)) = LAT0M
                      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
@@ -912,9 +929,9 @@
                         LAT1 = LAT1M
                         D1   = D1M
                      END IF
- 40               CONTINUE
+ 50               CONTINUE
                END IF
- 50         CONTINUE
+ 60         CONTINUE
 
          ELSE
 *           Celestial latitude is given.
@@ -952,9 +969,9 @@
                LNG0 = SPAN(1)
             END IF
 
-            DO 100 RETRY = 1, 4
+            DO 120 RETRY = 1, 4
 *              Refine the solution interval.
- 60            IF (LNG0.GT.SPAN(0)) THEN
+ 70            IF (LNG0.GT.SPAN(0)) THEN
                   LNG0 = LNG0 - STEP
                   IF (LNG0.LT.SPAN(0)) LNG0 = SPAN(0)
                   WORLD(WCS(1)) = LNG0
@@ -977,18 +994,18 @@
                   IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) THEN
                      CROSSED = 2
                      DX = D0
-                     GO TO 70
+                     GO TO 80
                   END IF
 
 *                 Advance to the next subinterval.
                   LNG1 = LNG0
                   D1 = D0
-                  GO TO 60
+                  GO TO 70
                END IF
 
- 70            IF (CROSSED.GT.0) THEN
+ 80            IF (CROSSED.GT.0) THEN
 *                 A crossing point was found.
-                  DO 80 ITER = 1, NITER
+                  DO 90 ITER = 1, NITER
 *                    Use regula falsi division of the interval.
                      LAMBDA = D0/(D0-D1)
                      IF (LAMBDA.LT.0.1D0) THEN
@@ -997,16 +1014,25 @@
                         LAMBDA = 0.9D0
                      END IF
 
-                     LNG = LNG0 + LAMBDA*(LNG1 - LNG0)
+                     DLNG = LNG1 - LNG0
+                     LNG = LNG0 + LAMBDA*DLNG
                      WORLD(WCS(1)) = LNG
                      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
      *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
                      IF (IERR.NE.0) RETURN
-                     D = PIXCRD(MIXPIX) - PIXMIX
 
 *                    Check for a solution.
+                     D = PIXCRD(MIXPIX) - PIXMIX
                      DABS = ABS(D)
                      IF (DABS.LT.TOL) RETURN
+
+                     IF (DLNG.LT.TOL) THEN
+*                       An artifact of numerical imprecision.
+                        IF (DABS.LT.TOL2) RETURN
+
+*                       Must be a discontinuity.
+                        GO TO 100
+                     END IF
 
 *                    Record the point of closest approach.
                      IF (DABS.LT.DMIN) THEN
@@ -1021,18 +1047,18 @@
                         LNG1 = LNG
                         D1 = D
                      END IF
- 80               CONTINUE
+ 90               CONTINUE
 
 *                 No convergence, must have been a discontinuity.
-                  IF (CROSSED.EQ.1) LNG0 = SPAN(1)
+ 100              IF (CROSSED.EQ.1) LNG0 = SPAN(1)
                   LNG1 = LNG0
                   D1 = DX
                   CROSSED = 0
 
                ELSE
 *                 No crossing point; look for a tangent point.
-                  IF (LMIN.EQ.SPAN(0)) GO TO 110
-                  IF (LMIN.EQ.SPAN(1)) GO TO 110
+                  IF (LMIN.EQ.SPAN(0)) GO TO 130
+                  IF (LMIN.EQ.SPAN(1)) GO TO 130
 
                   LNG  = LMIN
                   LNG0 = LNG - STEP
@@ -1054,7 +1080,7 @@
                   IF (IERR.NE.0) RETURN
                   D1 = ABS(PIXCRD(MIXPIX) - PIXMIX)
 
-                  DO 90 ITER = 1, NITER
+                  DO 110 ITER = 1, NITER
                      LNG0M = (LNG0 + LNG)/2D0
                      WORLD(WCS(1)) = LNG0M
                      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
@@ -1089,11 +1115,11 @@
                         LNG1 = LNG1M
                         D1   = D1M
                      END IF
- 90               CONTINUE
+ 110              CONTINUE
                END IF
- 100        CONTINUE
+ 120        CONTINUE
          END IF
- 110  CONTINUE
+ 130  CONTINUE
 
 
 *     Set CEL0 to the unity transformation.
@@ -1110,22 +1136,22 @@
 
 *     No convergence, check for aberrant behaviour at a native pole.
       THETA = -90D0
-      DO 150 J = 1, 2
+      DO 170 J = 1, 2
 *        Could the celestial coordinate element map to a native pole?
          THETA = -THETA
          CALL SPHREV (0D0, THETA, CEL(6), LNG, LAT, IERR)
 
          IF (MIXCEL.EQ.1) THEN
-            IF (ABS(MOD(WORLD(WCS(1))-LNG,360D0)).GT.TOL) GO TO 150
-            IF (LAT.LT.SPAN(0)) GO TO 150
-            IF (LAT.GT.SPAN(1)) GO TO 150
+            IF (ABS(MOD(WORLD(WCS(1))-LNG,360D0)).GT.TOL) GO TO 170
+            IF (LAT.LT.SPAN(0)) GO TO 170
+            IF (LAT.GT.SPAN(1)) GO TO 170
             WORLD(WCS(2)) = LAT
          ELSE
-            IF (ABS(WORLD(WCS(2))-LAT).GT.TOL) GO TO 150
+            IF (ABS(WORLD(WCS(2))-LAT).GT.TOL) GO TO 170
             IF (LNG.LT.SPAN(0)) LNG = LNG + 360D0
             IF (LNG.GT.SPAN(1)) LNG = LNG - 360D0
-            IF (LNG.LT.SPAN(0)) GO TO 150
-            IF (LNG.GT.SPAN(1)) GO TO 150
+            IF (LNG.LT.SPAN(0)) GO TO 170
+            IF (LNG.GT.SPAN(1)) GO TO 170
             WORLD(WCS(1)) = LNG
          END IF
 
@@ -1151,8 +1177,8 @@
 
 *        Search for a crossing interval.
          PHI0 = -180D0
-         DO 120  K = -179, 180
-            PHI1 = FLOAT(K)
+         DO 140  K = -179, 180
+            PHI1 = DBLE(K)
             WORLD(WCS(1)) = PHI1
             CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL0, PHI, THETA,
      *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
@@ -1169,14 +1195,14 @@
             END IF
 
 *           Is it a crossing interval?
-            IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) GO TO 130
+            IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) GO TO 150
 
             PHI0 = PHI1
             D0 = D1
- 120     CONTINUE
-         GO TO 150
+ 140     CONTINUE
+         GO TO 170
 
- 130     DO 140 ITER = 1, NITER
+ 150     DO 160 ITER = 1, NITER
 *           Use regula falsi division of the interval.
             LAMBDA = D0/(D0-D1)
             IF (LAMBDA.LT.0.1D0) THEN
@@ -1184,22 +1210,23 @@
             ELSE IF (LAMBDA.GT.0.9D0) THEN
                LAMBDA = 0.9D0
             END IF
- 
-            WORLD(WCS(1)) = PHI0 + LAMBDA*(PHI1 - PHI0)
+
+            DPHI = PHI1 - PHI0
+            WORLD(WCS(1)) = PHI0 + LAMBDA*DPHI
             CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL0, PHI,
      *         THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
             IF (IERR.NE.0) RETURN
             D = PIXCRD(MIXPIX) - PIXMIX
- 
+
 *           Check for a solution.
             DABS = ABS(D)
-            IF (DABS.LT.TOL) THEN
+            IF (DABS.LT.TOL .OR. (DPHI.LT.TOL .AND. DABS.LT.TOL2)) THEN
 *              Recall saved world coordinates.
                WORLD(WCS(1)) = LNG
                WORLD(WCS(2)) = LAT
                RETURN
             END IF
- 
+
             IF (SIGN(1D0,D0).EQ.SIGN(1D0,D)) THEN
                PHI0 = WORLD(WCS(1))
                D0 = D
@@ -1207,8 +1234,8 @@
                PHI1 = WORLD(WCS(1))
                D1 = D
             END IF
- 140     CONTINUE
- 150  CONTINUE
+ 160     CONTINUE
+ 170  CONTINUE
 
 
 *     No solution.

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,7 +30,7 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel.c,v 2.7 2000/12/04 08:28:07 mcalabre Exp $
+*   $Id: tcel.c,v 2.9 2001/11/15 03:42:24 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -45,7 +45,7 @@ int main()
 {
    char   pcode[4], text[80];
    int    ci, ilat, ilng, j;
-   int    crval1, crval2, latpole, longpole;
+   int    crval1, crval2, latpole, lonpole;
    float  xr[512], yr[512];
    double lat, lng, phi, theta, x, y;
    struct celprm native, celestial;
@@ -54,18 +54,18 @@ int main()
 
    printf("\nTesting WCSLIB celestial coordinate transformation routines\n");
    printf("-----------------------------------------------------------\n");
- 
+
    /* List error messages. */
    printf("\nList of celset error codes:\n");
    for (j = 1; j <=2 ; j++) {
       printf("   %d: %s.\n", j, celset_errmsg[j]);
    }
- 
+
    printf("\nList of celfwd error codes:\n");
    for (j = 1; j <=3 ; j++) {
       printf("   %d: %s.\n", j, celfwd_errmsg[j]);
    }
- 
+
    printf("\nList of celrev error codes:\n");
    for (j = 1; j <=3 ; j++) {
       printf("   %d: %s.\n", j, celrev_errmsg[j]);
@@ -108,26 +108,26 @@ int main()
    /* Define PGPLOT viewport. */
    cpgenv(-180.0f, 180.0f, -90.0f, 140.0f, 1, -2);
 
-   /* Loop over CRVAL1, CRVAL2, LONGPOLE, and LATPOLE. */
+   /* Loop over CRVAL1, CRVAL2, LONPOLE, and LATPOLE. */
    crval1 = -180;
    for (crval2 =  -90; crval2 <=  90; crval2 += 45) {
-      for (longpole = -180; longpole <= 180; longpole += 45) {
+      for (lonpole = -180; lonpole <= 180; lonpole += 45) {
          for (latpole = -1; latpole <= 1; latpole += 2) {
             /* For the celestial grid, set the celestial coordinates of the
              * reference point of the projection (which for Bonne's projection
              * is at the intersection of the native equator and prime
              * meridian), the native longitude of the celestial pole, and
-             * extra information needed to determine the native latitude of
-             * the celestial pole.  These correspond to FITS keywords CRVAL1,
-             * CRVAL2, LONGPOLE, and LATPOLE.
+             * extra information needed to determine the celestial latitude of
+             * the native pole.  These correspond to FITS keywords CRVAL1,
+             * CRVAL2, LONPOLE, and LATPOLE.
              */
             celestial.ref[0] = (double)crval1;
             celestial.ref[1] = (double)crval2;
-            celestial.ref[2] = (double)longpole;
+            celestial.ref[2] = (double)lonpole;
             celestial.ref[3] = (double)latpole;
             celestial.flag   = 0;
 
-            /* Skip invalid values of LONGPOLE. */
+            /* Skip invalid values of LONPOLE. */
             if (celset(pcode, &celestial, &prj)) {
                continue;
             }
@@ -165,7 +165,7 @@ int main()
                if (ilng ==  180) lng =  179.99;
 
                /* Dash the longitude of the celestial pole. */
-               if ((ilng-longpole)%360 == 0) {
+               if ((ilng-lonpole)%360 == 0) {
                   cpgsls(2);
                   cpgslw(5);
                }

@@ -6,14 +6,10 @@ projections and coordinate transformations defined in the proposed "World
 Coordinate System" (WCS) convention in FITS (Flexible Image Transport System).
 
 The proposal is described in "Representations of Celestial Coordinates in
-FITS" by Mark Calabretta and Eric W. Greisen, a draft of which is available
+FITS" by Mark R. Calabretta and Eric W. Greisen, a draft of which is available
 from
 
    http://www.atnf.csiro.au/~mcalabre
-
-or
-
-   http://www.cv.nrao.edu/~egreisen
 
 WCSLIB itself (i.e. this suite) can be obtained from
 
@@ -76,7 +72,7 @@ to zero when any of the parameters are set (or reset), thereby signalling that
 the intermediate values need to be computed.  This mechanism also allows an
 indefinite number of contexts to be maintained.
 
-Note that while the FITS "LONGPOLE" and "LATPOLE" keywords assumes sensible
+Note that while the FITS "LONPOLE" and "LATPOLE" keywords assumes sensible
 default values if omitted from the FITS header, this condition must be
 signalled explicitly as described in the prologue to cel.c.
 
@@ -164,9 +160,9 @@ Trigonometric functions
 -----------------------
 The WCSLIB routines use the following trigonometric functions which take or
 return angular arguments in degrees:
- 
+
    cosd() sind() tand() acosd() asind() atand() atan2d()
- 
+
 These routines explicitly handle angles which are a multiple of 90 degrees
 returning an exact result.
 
@@ -180,4 +176,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.4 2000/12/04 05:21:14 mcalabre Exp $
+$Id: README,v 2.5 2001/11/15 03:22:51 mcalabre Exp $

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -139,34 +139,35 @@
 *
 *         The second pair of values are the native longitude and
 *         latitude of the pole of the celestial coordinate system which
-*         correspond to the FITS keywords LONGPOLE and LATPOLE.
+*         correspond to the FITS keywords LONPOLE and LATPOLE.
 *
-*         LONGPOLE defaults to 0 degrees if the celestial latitude of
+*         LONPOLE defaults to 0 degrees if the celestial latitude of
 *         the reference point of the projection is greater than the
 *         native latitude, otherwise 180 degrees.  (This is the
 *         condition for the celestial latitude to increase in the same
-*         direction as the native latitude at the reference point.) 
+*         direction as the native latitude at the reference point.)
 *         CEL(3) may be set to 999.0 to indicate that the correct
 *         default should be substituted.
 *
-*         In some circumstances the latitude of the native pole may be
-*         determined by the first three values only to within a sign and
-*         LATPOLE is used to choose between the two solutions.  LATPOLE
-*         is set in CEL(4) and the solution closest to this value is
-*         used to reset CEL(4).  It is therefore legitimate, for
-*         example, to set CEL(4) to 999D0 to choose the more northerly
-*         solution - the default if the LATPOLE card is omitted from the
-*         FITS header.  For the special case where the reference point
-*         of the projection is at native latitude zero, its celestial
-*         latitude is zero, and LONGPOLE = +/- 90 then the native
-*         latitude of the pole is not determined by the first three
-*         reference values and LATPOLE specifies it completely.
+*         In some circumstances the celestial latitude of the native
+*         pole may be determined by the first three values only to
+*         within a sign and LATPOLE is used to choose between the two
+*         solutions.  LATPOLE is set in CEL(4) and the solution closest
+*         to this value is used to reset CEL(4).  It is therefore
+*         legitimate, for example, to set CEL(4) to 999D0 to choose the
+*         more northerly solution - the default if the LATPOLE card is
+*         omitted from the FITS header.  For the special case where the
+*         reference point of the projection is at native latitude zero,
+*         its celestial latitude is zero, and LONPOLE = +/- 90 then the
+*         celestial latitude of the native pole is not determined by the
+*         first three reference values and LATPOLE specifies it
+*         completely.
 *
 *      CEL(5)
 *         If any of CEL(1:4) are set or changed or if PCODE is changed
 *         then CEL(5) must be set to zero.  This signals the
 *         initialization routine, CELSET, to recompute the index and
-*         other intermediaries.  Once it is set PCODE is ignored.  
+*         other intermediaries.  Once it is set PCODE is ignored.
 *
 *   The remaining elements of the CEL array are maintained by the
 *   initialization routines and should not be modified.  This is done
@@ -220,13 +221,13 @@
 *      QSC: quadrilateralized spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.f,v 2.6 2000/12/17 23:22:30 mcalabre Exp $
+*   $Id: cel.f,v 2.9 2001/11/16 03:51:46 mcalabre Exp $
 *=======================================================================
       SUBROUTINE CELSET (PCODE, CEL, PRJ, IERR)
 *-----------------------------------------------------------------------
       LOGICAL   DOPHIP
       INTEGER   IERR
-      DOUBLE PRECISION CLAT0, CPHIP, CTHE0, LATP, LATP1, LATP2,
+      DOUBLE PRECISION CLAT0, CPHIP, CTHE0, LATP, LATP1, LATP2, PHI0,
      *          PRJ(0:20), SLAT0, SPHIP, STHE0, THETA0, CEL(10), TOL, U,
      *          V, X, Y, Z
       CHARACTER PCODE*3
@@ -236,7 +237,7 @@
       PARAMETER (TOL = 1D-10)
 *-----------------------------------------------------------------------
 *     Initialize the projection driver routines.
-      CALL PRJSET (PCODE, PRJ, THETA0, IERR)
+      CALL PRJSET (PCODE, PRJ, PHI0, THETA0, IERR)
       IF (IERR.NE.0) THEN
          RETURN
       END IF

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 2.14 2000/12/04 08:31:18 mcalabre Exp $
+*   $Id: twcs2.c,v 2.16 2001/09/05 05:07:17 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -86,17 +86,17 @@ int main()
    /* List error messages. */
    printf("\nList of wcsset error codes:\n");
    printf("   %d: %s.\n", 1, wcsset_errmsg[1]);
- 
+
    printf("\nList of wcsfwd error codes:\n");
    for (j = 1; j <=4 ; j++) {
       printf("   %d: %s.\n", j, wcsfwd_errmsg[j]);
    }
- 
+
    printf("\nList of wcsrev error codes:\n");
    for (j = 1; j <=4 ; j++) {
       printf("   %d: %s.\n", j, wcsrev_errmsg[j]);
    }
- 
+
    printf("\nList of wcsmix error codes:\n");
    for (j = 1; j <=5 ; j++) {
       printf("   %d: %s.\n", j, wcsmix_errmsg[j]);
@@ -198,13 +198,6 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* CAR: Cartesian. */
-   strncpy(&ctype[1][5], "CAR", 3);
-   strncpy(&ctype[3][5], "CAR", 3);
-   grdplt(2, -210.0, 210.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
    /* CEA: cylindrical equal area. */
    strncpy(&ctype[1][5], "CEA", 3);
    strncpy(&ctype[3][5], "CEA", 3);
@@ -213,14 +206,40 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* COD: conic equidistant. */
-   strncpy(&ctype[1][5], "COD", 3);
-   strncpy(&ctype[3][5], "COD", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
+   /* CAR: Cartesian. */
+   strncpy(&ctype[1][5], "CAR", 3);
+   strncpy(&ctype[3][5], "CAR", 3);
+   grdplt(2, -210.0, 210.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
-   mixex(tol, ctype, crval, &celc, &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* PAR: parabolic. */
+   strncpy(&ctype[1][5], "PAR", 3);
+   strncpy(&ctype[3][5], "PAR", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* MOL: Mollweide's projection. */
+   strncpy(&ctype[1][5], "MOL", 3);
+   strncpy(&ctype[3][5], "MOL", 3);
+   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* AIT: Hammer-Aitoff. */
+   strncpy(&ctype[1][5], "AIT", 3);
+   strncpy(&ctype[3][5], "AIT", 3);
+   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* COE: conic equal area. */
    strncpy(&ctype[1][5], "COE", 3);
@@ -228,6 +247,15 @@ int main()
    prj.p[1] = latc;
    prj.p[2] = 15.0;
    grdplt(3, -140.0, 140.0, -120.0, 160.0, ctype, crval, &ntvc, &celc,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celc, &prj, &lin);
+
+   /* COD: conic equidistant. */
+   strncpy(&ctype[1][5], "COD", 3);
+   strncpy(&ctype[3][5], "COD", 3);
+   prj.p[1] = latc;
+   prj.p[2] = 15.0;
+   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -246,31 +274,10 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* SFL: Sanson-Flamsteed. */
-   strncpy(&ctype[1][5], "SFL", 3);
-   strncpy(&ctype[3][5], "SFL", 3);
-   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* PAR: parabolic. */
-   strncpy(&ctype[1][5], "PAR", 3);
-   strncpy(&ctype[3][5], "PAR", 3);
-   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* AIT: Hammer-Aitoff. */
-   strncpy(&ctype[1][5], "AIT", 3);
-   strncpy(&ctype[3][5], "AIT", 3);
-   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* MOL: Mollweide's projection. */
-   strncpy(&ctype[1][5], "MOL", 3);
-   strncpy(&ctype[3][5], "MOL", 3);
-   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+   /* TSC: tangential spherical cube. */
+   strncpy(&ctype[1][5], "TSC", 3);
+   strncpy(&ctype[3][5], "TSC", 3);
+   grdplt(5, -340.0, 80.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
@@ -278,13 +285,6 @@ int main()
    strncpy(&ctype[1][5], "QSC", 3);
    strncpy(&ctype[3][5], "QSC", 3);
    grdplt(5, -340.0, 90.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* TSC: tangential spherical cube. */
-   strncpy(&ctype[1][5], "TSC", 3);
-   strncpy(&ctype[3][5], "TSC", 3);
-   grdplt(5, -340.0, 80.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
@@ -674,7 +674,10 @@ struct linprm *lin;
                    (fabs(world[wcs.lat]-lat1)  > tol ||
                     fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  A: lat2 =%20.15f    j2 =%20.15f\n", world[wcs.lat],
+            printf("  A: (lng2) =%20.15f   lat2  =%20.15f\n", world[wcs.lng],
+               world[wcs.lat]);
+            printf("       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
+            printf("       (i2) =%20.15f     j2  =%20.15f\n", pix2[wcs.lng],
                pix2[wcs.lat]);
          }
 
@@ -692,8 +695,11 @@ struct linprm *lin;
                    (fabs(world[wcs.lat]-lat1)  > tol ||
                     fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  B: lat2 =%20.15f    i2 =%20.15f\n", world[wcs.lat],
-               pix2[wcs.lng]);
+            printf("  B: (lng2) =%20.15f   lat2  =%20.15f\n", world[wcs.lng],
+               world[wcs.lat]);
+            printf("       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
+            printf("        i2  =%20.15f    (j2) =%20.15f\n", pix2[wcs.lng],
+               pix2[wcs.lat]);
          }
 
          world[wcs.lat] = lat1;
@@ -711,7 +717,10 @@ struct linprm *lin;
                    (fabs(world[wcs.lng]-lng1)  > tol ||
                     fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  C: lng2 =%20.15f    j2 =%20.15f\n", world[wcs.lng],
+            printf("  C:  lng2  =%20.15f  (lat2) =%20.15f\n", world[wcs.lng],
+               world[wcs.lat]);
+            printf("       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
+            printf("       (i2) =%20.15f     j2  =%20.15f\n", pix2[wcs.lng],
                pix2[wcs.lat]);
          }
 
@@ -729,8 +738,11 @@ struct linprm *lin;
                    (fabs(world[wcs.lng]-lng1)  > tol ||
                     fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  D: lng2 =%20.15f    i2 =%20.15f\n", world[wcs.lng],
-               pix2[wcs.lng]);
+            printf("  D:  lng2  =%20.15f  (lat2) =%20.15f\n", world[wcs.lng],
+               world[wcs.lat]);
+            printf("       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
+            printf("        i2  =%20.15f    (j2) =%20.15f\n", pix2[wcs.lng],
+               pix2[wcs.lat]);
          }
 
       }
@@ -757,9 +769,9 @@ double lng1, lat1, pixlng, pixlat;
       /* Compute native coordinates. */
       sphfwd(lng1, lat1, cel->euler, &phi, &theta);
 
-      printf("%3s: lng1 =%20.15f  lat1 =%20.15f\n", pcode, lng1, lat1);
-      printf("      phi =%20.15f theta =%20.15f\n", phi, theta);
-      printf("       i1 =%20.15f    j1 =%20.15f\n", pixlng, pixlat);
+      printf("\n%3s:  lng1  =%20.15f   lat1  =%20.15f\n", pcode, lng1, lat1);
+      printf(  "       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
+      printf(  "        i1  =%20.15f     j1  =%20.15f\n", pixlng, pixlat);
       *doid = 0;
 
       cpgsci(9);

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs1.c,v 2.11 2000/12/04 08:29:57 mcalabre Exp $
+*   $Id: twcs1.c,v 2.13 2001/11/15 03:28:43 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -154,27 +154,47 @@ int main()
    prj.p[2] = 0.8;
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* CAR: Cartesian. */
-   strncpy(&ctype[1][5], "CAR", 3);
-   strncpy(&ctype[3][5], "CAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
    /* CEA: cylindrical equal area. */
    strncpy(&ctype[1][5], "CEA", 3);
    strncpy(&ctype[3][5], "CEA", 3);
    prj.p[1] = 0.75;
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* COD: conic equidistant. */
-   strncpy(&ctype[1][5], "COD", 3);
-   strncpy(&ctype[3][5], "COD", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+   /* CAR: Cartesian. */
+   strncpy(&ctype[1][5], "CAR", 3);
+   strncpy(&ctype[3][5], "CAR", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* PAR: parabolic. */
+   strncpy(&ctype[1][5], "PAR", 3);
+   strncpy(&ctype[3][5], "PAR", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* MOL: Mollweide's projection. */
+   strncpy(&ctype[1][5], "MOL", 3);
+   strncpy(&ctype[3][5], "MOL", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* AIT: Hammer-Aitoff. */
+   strncpy(&ctype[1][5], "AIT", 3);
+   strncpy(&ctype[3][5], "AIT", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* COE: conic equal area. */
    strncpy(&ctype[1][5], "COE", 3);
    strncpy(&ctype[3][5], "COE", 3);
+   prj.p[1] = latc;
+   prj.p[2] = 15.0;
+   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+
+   /* COD: conic equidistant. */
+   strncpy(&ctype[1][5], "COD", 3);
+   strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
    wcsex(tol, ctype, crval, &celc, &prj, &lin);
@@ -190,35 +210,15 @@ int main()
    strncpy(&ctype[3][5], "PCO", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* SFL: Sanson-Flamsteed. */
-   strncpy(&ctype[1][5], "SFL", 3);
-   strncpy(&ctype[3][5], "SFL", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* PAR: parabolic. */
-   strncpy(&ctype[1][5], "PAR", 3);
-   strncpy(&ctype[3][5], "PAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* AIT: Hammer-Aitoff. */
-   strncpy(&ctype[1][5], "AIT", 3);
-   strncpy(&ctype[3][5], "AIT", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* MOL: Mollweide's projection. */
-   strncpy(&ctype[1][5], "MOL", 3);
-   strncpy(&ctype[3][5], "MOL", 3);
+   /* TSC: tangential spherical cube. */
+   strncpy(&ctype[1][5], "TSC", 3);
+   strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* QSC: quadrilateralized spherical cube. */
+   strcpy(&ctype[0][0], "CUBEFACE");
    strncpy(&ctype[1][5], "QSC", 3);
    strncpy(&ctype[3][5], "QSC", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* TSC: tangential spherical cube. */
-   strcpy(&ctype[0][0], "CUBEFACE");
-   strncpy(&ctype[1][5], "TSC", 3);
-   strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    return 0;
@@ -238,22 +238,22 @@ int main()
 *      prj      prjprm*  Projection parameters.
 *      lin      linprm*  Linear transformation parameters.
 *---------------------------------------------------------------------------*/
- 
+
 void wcsex(tol, ctype, crval, cel, prj, lin)
- 
+
 double tol;
 char   ctype[][9];
 double crval[];
 struct celprm *cel;
 struct prjprm *prj;
 struct linprm *lin;
- 
+
 {
    int err, lat, lng;
    double dlat, dlatmx, dlng, dlngmx, lat1, lng1, phi1, phi2, theta1, theta2;
    double img1[4], img2[4], pix[4], world[4];
    struct wcsprm wcs;
- 
+
    wcs.flag = 0;
    cel->flag = 0;
    prj->flag = 0;
@@ -269,37 +269,37 @@ struct linprm *lin;
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
- 
+
       for (lng = -180; lng <= 180; lng++) {
          lng1 = (double)lng;
- 
+
          world[0] = 0.0;
          world[1] = 0.0;
          world[2] = 0.0;
          world[3] = 0.0;
          world[wcs.lng] = lng1;
          world[wcs.lat] = lat1;
- 
+
          if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi1, &theta1, prj,
                           img1, lin, pix)) {
             printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
- 
+
          if (err = wcsrev(ctype, &wcs, pix, lin, img2, prj, &phi2, &theta2,
                           crval, cel, world)) {
             printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error%3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
- 
+
          dlng = fabs(world[wcs.lng]-lng1);
          if (dlng > 180.0) dlng = fabs(dlng-360.0);
          if (abs(lat) != 90 && dlng > dlngmx) dlngmx = dlng;
          dlat = fabs(world[wcs.lat]-lat1);
          if (dlat > dlatmx) dlatmx = dlat;
- 
+
          if (dlat > tol || (dlng > tol && abs(lat) != 90)) {
             printf("        %3s: lng1 =%20.15f    lat1 =%20.15f\n"
                    "             lng2 =%20.15f    lat2 =%20.15f\n",
@@ -313,7 +313,7 @@ struct linprm *lin;
          }
       }
    }
- 
+
    printf("     Maximum closure residual: lng%10.3e   lat%10.3e\n",
       dlngmx, dlatmx);
 }

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs1.f,v 2.8 2000/12/04 05:14:00 mcalabre Exp $
+*   $Id: twcs1.f,v 2.9 2001/09/05 05:11:03 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -185,12 +185,12 @@
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     TSC: tangential spherical cube.
-      CTYPE(1) = 'CUBEFACE'
       CTYPE(2)(6:8) = 'TSC'
       CTYPE(4)(6:8) = 'TSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     QSC: quadrilateralized spherical cube.
+      CTYPE(1) = 'CUBEFACE'
       CTYPE(2)(6:8) = 'QSC'
       CTYPE(4)(6:8) = 'QSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
@@ -263,13 +263,13 @@
      *                 '  Error',I3)
                GO TO 70
             END IF
- 
+
             DLNG = ABS(WORLD(WCS(1))-LNG1)
             IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
             IF (ABS(LAT).NE.90 .AND. DLNG.GT.DLNGMX) DLNGMX = DLNG
             DLAT = ABS(WORLD(WCS(2))-LAT1)
             IF (DLAT.GT.DLATMX) DLATMX = DLAT
- 
+
             IF (DLAT.GT.TOL .OR.
      *         (DLNG.GT.TOL .AND. ABS(LAT).NE.90)) THEN
                WRITE (6, 40) PCODE, LNG1, LAT1, WORLD(WCS(1)),
@@ -286,11 +286,11 @@
             END IF
  70      CONTINUE
  80   CONTINUE
- 
+
       WRITE (6, 90) DLNGMX, DLATMX
  90   FORMAT (13X,'Maximum residual (sky): LNG',1P,G10.3,'   LAT',G10.3)
 
- 
+
       DO 100 J = 0, 20
          PRJ(J) = 0D0
  100  CONTINUE
