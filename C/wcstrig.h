@@ -1,7 +1,7 @@
-/*=============================================================================
+/*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -19,14 +19,14 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcstrig.h,v 2.9 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: wcstrig.h,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_TRIG
@@ -36,20 +36,15 @@
 extern "C" {
 #endif
 
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
-#endif
 
 #if __STDC__ || defined(__cplusplus)
-   double cosd(const double);
-   double sind(const double);
-   double tand(const double);
-   double acosd(const double);
-   double asind(const double);
-   double atand(const double);
-   double atan2d(const double, const double);
+   double cosd(double);
+   double sind(double);
+   double tand(double);
+   double acosd(double);
+   double asind(double);
+   double atand(double);
+   double atan2d(double, double);
 #else
    double cosd();
    double sind();

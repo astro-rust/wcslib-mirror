@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -19,19 +19,15 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
-*=============================================================================
-*
-*   The functions defined herein are trigonometric or inverse trigonometric
-*   functions which take or return angular arguments in decimal degrees.
-*
-*   $Id: wcstrig.c,v 2.8 2002/04/03 01:25:29 mcalabre Exp $
-*---------------------------------------------------------------------------*/
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   $Id: wcstrig.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*===========================================================================*/
 
 #include <math.h>
 #include "wcsmath.h"
@@ -39,7 +35,7 @@
 
 double cosd(angle)
 
-const double angle;
+double angle;
 
 {
    double resid;
@@ -62,7 +58,7 @@ const double angle;
 
 double sind(angle)
 
-const double angle;
+double angle;
 
 {
    double resid;
@@ -85,7 +81,7 @@ const double angle;
 
 double tand(angle)
 
-const double angle;
+double angle;
 
 {
    double resid;
@@ -106,7 +102,7 @@ const double angle;
 
 double acosd(v)
 
-const double v;
+double v;
 
 {
    if (v >= 1.0) {
@@ -124,7 +120,7 @@ const double v;
 
 double asind(v)
 
-const double v;
+double v;
 
 {
    if (v <= -1.0) {
@@ -142,7 +138,7 @@ const double v;
 
 double atand(v)
 
-const double v;
+double v;
 
 {
    if (v == -1.0) {
@@ -160,7 +156,7 @@ const double v;
 
 double atan2d(y, x)
 
-const double x, y;
+double x, y;
 
 {
    if (y == 0.0) {

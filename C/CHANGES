@@ -1,3 +1,19 @@
+WCSLIB version 3.0 (2003/04/01)
+-------------------------------
+
+* Fully vectorized function interfaces (C preprocessor macros are available
+  to implement the scalar interfaces of the proj.c, sph.c, and lin.c routines
+  from WCSLIB 2.x).
+
+* Implementation of Paper II, Sect. 2.5: User-specified (phi0, theta0).
+
+* Implementation of Paper III (excluding "-TAB").
+
+* Memory management is now implemented in the upper-level (wcs.c) routines.
+
+* New extensible design should accomodate Paper IV (and any other) without
+  further change to the function interfaces.
+
 WCSLIB version 2.9 (2002/04/03)
 -------------------------------
 
@@ -208,4 +224,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.12 2002/04/03 00:09:17 mcalabre Exp $
+$Id: CHANGES,v 3.0 2003/04/01 04:03:42 mcalabre Exp $

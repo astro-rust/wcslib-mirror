@@ -1,175 +1,154 @@
 ------------------------------------------------------------------------------
-                            WCSLIB (FORTRAN suite)
+                                    WCSLIB
 ------------------------------------------------------------------------------
-WCSLIB consists of independent FORTRAN and C implementations of the spherical
-projections and coordinate transformations defined in the proposed "World
-Coordinate System" (WCS) convention in FITS (Flexible Image Transport System).
+WCSLIB is a C library which implements the "World Coordinate System" (WCS)
+convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
 
-The proposal is described in "Representations of Celestial Coordinates in
-FITS" by Mark R. Calabretta and Eric W. Greisen, a draft of which is available
-from
-
-   http://www.atnf.csiro.au/~mcalabre
-
-WCSLIB itself (i.e. this suite) can be obtained from
-
-   ftp://ftp.atnf.csiro.au/pub/software/wcslib
-
-mirrored at
-
-   ftp://fits.cv.nrao.edu/fits/src/wcs
+This directory contains wrappers, written in C, which allow FORTRAN programs
+to use WCSLIB.
 
 
 Manifest
 --------
-   Makefile     GNU makefile for installing WCSLIB
+FORTRAN/
+   Makefile     GNU makefile for installing the WCSLIB FORTRAN wrappers.
    README       This file.
-   CHANGES      List of changes made since v1.0.
 
-   wcs.f        High level WCS driver routines.
-   cel.f        Spherical projection driver routines.
-   sph.f        WCS spherical coordinate transformation routines.
-   proj.f       Implementation of the WCS spherical projections.
-   lin.f        Implementation of the WCS linear transformation.
-   wcstrig.f    Impementation of FORTRAN trigonometric functions
-                which deal with degrees rather than radians (optional).
+   lin_f.c      FORTRAN wrappers for lin.c.
+   lin.inc      FORTRAN include file for manipulating the "linprm" struct.
 
-   tlin.f       Test closure of the linear transformation routines.
-   tproj1.f     Test closure of the WCS projection routines.
-   tproj2.f     Plot test grids for each projection (requires PGPLOT and
-                X11).
-   tsph.f       Test closure of the WCS spherical coordinate
-                transformation routines.
-   tcel.f       Plot oblique test grids (requires PGPLOT and X11).
-   twcs1.f      Test closure of wcsfwd() and wcsrev().
-   twcs2.f      Test closure of wcsmix() (requires PGPLOT and X11).
+   prj_f.c      FORTRAN wrappers for prj.c.
+   prj.inc      FORTRAN include file for manipulating the "prjprm" struct.
 
+   sph_f.c      FORTRAN wrappers for sph.c.
 
-Usage caveats
--------------
-Usage of the routines is described in the prologue comments in wcs.f, cel.f,
-sph.f, proj.f and lin.f.  The main interface is via the high level WCSFWD,
-WCSREV, and WCSMIX driver routines, although direct calls may sometimes be
-useful to CELFWD and CELREV described in cel.f, and LINFWD and LINREV
-described in lin.f.  The twcs1.f, tcel.f and tlin.f test programs may be taken
-as programming templates.
+   cel_f.c      FORTRAN wrappers for cel.c.
+   cel.inc      FORTRAN include file for manipulating the "celprm" struct.
 
-The routines use a simple mechanism to store intermediate values and thereby
-save recomputing them on every call.  The arrays which contain coordinate
-transformation and projection parameters (WCS, LIN, CEL and PRJ) are also used
-to store intermediate values derived from the parameters.  Particular elements
-of these arrays serve as flags which must be set to zero when any of the
-parameters are set (or reset), thereby signalling that the intermediate values
-need to be computed.  This mechanism also allows an indefinite number of
-contexts to be maintained.
+   spx_f.c      FORTRAN wrappers for spx.c.
+   spx.inc      FORTRAN include file for manipulating the "spxprm" struct.
 
-Note that while the FITS "LONPOLE" and "LATPOLE" keywords assume sensible
-default values if omitted from the FITS header, this condition must be
-signalled explicitly as described in the prologue to cel.f.
+   spc_f.c      FORTRAN wrappers for spc.c.
+   spc.inc      FORTRAN include file for manipulating the "spcprm" struct.
+
+   wcs_f.c      FORTRAN wrappers for wcs.c.
+   wcs.inc      FORTRAN include file for manipulating the "wcsprm" struct.
+
+test/
+   tlin.f       FORTRAN analogue of tlin.c.
+   tprj1.f      FORTRAN analogue of tprj1.c.
+   tprj2.f      FORTRAN analogue of tprj2.c.
+   tsph.f       FORTRAN analogue of tsph.c.
+   tcel.f       FORTRAN analogue of tcel.c.
+   tspx.f       FORTRAN analogue of tspx.c.
+   tspc.f       FORTRAN analogue of tspc.c.
+   twcs1.f      FORTRAN analogue of twcs1.c.
+   twcs2.f      FORTRAN analogue of twcs2.c.
+   twcsprt.f    FORTRAN analogue of twcsprt.c.
 
 
-Nomenclature
-------------
-In WCSLIB the "forward" direction is from (lng,lat) celestial coordinates to
-(x,y) coordinates in the plane of projection.  This accords with the notion
-that spherical projections are a projection of the sphere onto a plane, the
-"reverse" direction is therefore that of deprojection from plane to sphere.
+Usage
+-----
+A prerequisite for using these wrappers is an understanding of the usage of
+the associated C routines, in particular the data structures they are based
+on.  The principle difficulty in creating the wrappers was the need to manage
+these C structs from within FORTRAN, all the moreso as they contain pointers
+to allocated memory, pointers to C functions, and other structs which
+themselves contain similar entities.
 
-Unfortunately, this is opposite to what is generally understood to be the
-forward direction for FITS, namely that of transforming pixel coordinates to
-world coordinates.  However, the ordering of subroutine argument lists should
-make it clear what is intended.
+To this end, routines have been provided to set and retrieve values of the
+various structs, for example WCSPUT and WCSGET for the wcsprm struct.  These
+must be used in conjunction with wrappers on the routines provided to manage
+the structs in C, for example WCSINI, WCSCPY, WCSFREE, and WCSPRT which wrap
+wcsini(), wcscpy(), wcsfree(), and wcsprt().
+
+The various *PUT and *GET routines are based on codes defined in FORTRAN
+include files (*.inc) in this directory (if your FORTRAN compiler does not
+support the INCLUDE statement then you will need to include these manually
+wherever necessary).  Codes are defined as parameters with names like
+WCS_CRPIX which refers to the "crpix" member of the wcsprm struct (if your
+FORTRAN compiler does not support long symbolic names then you will need to
+rename these).  The include files also contain parameters, such as WCSLEN,
+which define the length of an INTEGER array which must be declared to hold
+the struct.
+
+The *PUT routines set only one element of an array at a time; the final one
+or two integer arguments of these routines specify 1-relative array indices
+(N.B. not 0-relative as in C).  The one exception is the pv array in prjprm.
+
+The *GET routines retrieve whole arrays at a time and expect array arguments
+of the appropriate length where necessary.  Note that they do not initialize
+the structs.
+
+A basic coding fragment is
+
+      INTEGER   LNGIDX, STATUS
+      CHARACTER CTYPE1*72
+
+      INCLUDE 'wcs.inc'
+
+*     WCSLEN is defined as a parameter in wcs.inc.
+      INTEGER   WCS(WCSLEN)
+
+*     Allocate memory and set default values for 2 axes.
+      STATUS = WCSINI (2, WCS)
+
+*     Set CRPIX1, and CRPIX2; WCS_CRPIX is defined in wcs.inc.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 512D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 512D0, 2, 0)
+
+*     Set PC1_2 to 5.0 (I = 1, J = 2).
+      STATUS = WCSPUT (WCS, WCS_PC, 5D0, 1, 2)
+
+*     Set CTYPE1 to "RA---SIN".
+      CTYPE1 = "RA---SIN"
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE1, 1, 0)
+
+*     Set PV1_3 to -1.0 (I = 1, M = 3).
+      STATUS = WCSPUT (WCS, WCS_PV, -1D0, 1, 3)
+
+      etc.
+
+*     Initialize.
+      STATUS = WCSSET (WCS)
+
+*     Find the "longitude" axis.
+      STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
+
+Refer to the various FORTRAN test programs for further programming examples.
+In particular, twcs1 and twcs2 show how to retrieve elements of the celprm and
+prjprm structs contained within the wcsprm struct.
+
+Note that the data type of third argument to the *PUT and *GET routines may
+differ depending on the data type of the corresponding C struct member; be it
+int, double, or char[].  It is essential that the FORTRAN data type match that
+of the C struct for int and double types, and be a CHARACTER variable of the
+correct length for char[] types.  Compilers (e.g. g77) may warn of
+inconsistent usage of this argument but this can (usually) be safely ignored.
+
+A basic assumption made by the wrappers is that an INTEGER variable is no less
+than half the size of a DOUBLE PRECISION.
 
 
 Installation notes
 ------------------
 A GNU makefile is provided; GNU make (referred to below as gmake) must be
 used.  A few variables are defined at the start of the makefile which you may
-need to tailor for your purposes.  In particular, if your FORTRAN compiler
-does not provide the non-standard intrinsic functions COSD, SIND, TAND, ACOSD,
-ASIND, ATAND, and ATAN2D then you will need to set the WCSTRIG variable as
-described in the makefile (see note below).  You should then be able to build
-'libwcs_f.a' via
+need to tailor for your purposes.
 
-   gmake
+Being wrappers, the C routines here rely on the header files supplied with the
+C library and these are presumed to reside in ../C.  By default, the wrappers,
+whose names by common convention have an underscore ("_") suffix, are inserted
+in the C library, ../C/libwcs.a.  If your C/FORTRAN compiler combination does
+not use the underscore convention you may need to rename the wrapper
+functions.  This may conveniently be done with a C preprocessor macro.
 
-A suite of test programs is also provided to verify the library (see below).
-You can compile and exercise these in one step via
+A suite of test programs is also provided to verify the wrappers.  You can
+compile the library and exercise these in one step via
 
    gmake test
 
-
-Verification
-------------
-The TLIN, TPROJ1 and TSPH programs test closure of the linear transformation
-routines, projection routines and spherical coordinate transformations.
-"Closure" tests apply the forward and reverse transformations in sequence and
-compare the result with the original value.  Ideally, the result should agree
-exactly, but because of floating point rounding errors there is usually a
-small discrepancy so it is only required to agree within a "closure
-tolerance".
-
-TPROJ1 tests for closure separately for longitude and latitude except at the
-poles where it only tests for closure in latitude.  Note that closure in
-longitude does not deal with angular displacements on the sky.  This is
-appropriate for many projections such as the cylindricals where circumpolar
-parallels are projected at the same length as the equator.  On the other hand,
-TSPH does test for closure in angular displacement.
-
-The tolerance for reporting closure discrepancies is set at 1e-10 degree for
-most projections; this is slightly less than 3 microarcsec.  The worst case
-closure figure is reported for each projection and this is usually better than
-the reporting tolerance by several orders of magnitude.  TPROJ1 and TSPH test
-closure at all points on the 1 degree grid of native longitude and latitude
-and to within 5 degrees of any latitude of divergence for those projections
-which cannot represent the full sphere.  Closure is also tested at a sequence
-of points close to the reference point (TPROJ1) or pole (TSPH).
-
-Closure has been verified at all test points for SUN workstations.  However,
-non-closure may be observed for other machines near native latitude -90 for
-the zenithal, cylindrical and conic equal area projections (ZEA, CEA and COE),
-and near divergent latitudes of projections such as the azimuthal perspective
-and stereographic projections (AZP and STG).   Rounding errors may also carry
-points between faces of the quad-cube projections (CSC, QSC, and TSC).
-Although such excursions may produce long lists of non-closure points, this
-is not necessarily indicative of a fundamental problem.
-
-Note that the inverse of the COBE quad-qube projection (CSC)is a polynomial
-approximation and its closure tolerance is intrinsically poor.
-
-Although tests for closure help to verify the internal consistency of the
-routines they do not verify them in an absolute sense.  This is partly
-addressed by TPROJ2 and TCEL which plot test grids for visual inspection of
-scaling, orientation, and other macroscopic characteristics of the
-projections.
-
-TWCS1 tests closure of WCSFWD and WCSREV for a number of selected projections.
-TWCS2 verifies WCSMIX on the 1 degree grid of celestial longitude and latitude
-for a number of selected projections.  It plots a test grid for each
-projection and indicates the location of successful and failed solutions.
-
-
-Trigonometric functions
------------------------
-The WCSLIB routines use the following trigonometric functions which take or
-return angular arguments in degrees:
-
-   COSD SIND TAND ACOSD ASIND ATAND ATAN2D
-
-These routines explicitly handle angles which are a multiple of 90 degrees
-returning an exact result.
-
-Many FORTRAN compilers supply these as intrinsic functions and in such cases
-the compiler will use them automatically since none of the routines declares
-them EXTERNAL.  Otherwise, a separate file "wcstrig.f" contains
-DOUBLE PRECISION implementations based on the standard FORTRAN trigonometric
-functions.
-
-Note that the routines explicitly declare these functions as DOUBLE PRECISION
-in case the external implementations are used.  Where the implicit forms are
-supplied by the compiler then, according to the ANSI X3.9-1978 FORTRAN
-standard (p8-5), such declaration does not remove the generic properties of
-the intrinsic functions.
+Please inform me of any difficulties you may have with the installation.
 
 
 Author
@@ -177,4 +156,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.5 2001/11/15 03:47:03 mcalabre Exp $
+$Id: README,v 3.0 2003/04/01 05:34:59 mcalabre Exp $

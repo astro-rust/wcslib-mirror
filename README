@@ -1,17 +1,8 @@
-WCSLIB consists of independent C and FORTRAN implementations of the spherical
-projection equations defined in the World Coordinate System (WCS) proposal for
-FITS (Flexible Image Transport System):
+WCSLIB is a C library which implements the "World Coordinate System" (WCS)
+convention in FITS (Flexible Image Transport System).  See
 
    http://www.atnf.csiro.au/~mcalabre
 
-The separate C and FORTRAN implementations are provided for programming
-convenience, usually only one or the other need be compiled.  Which to use
-depends on what language is used for the applications which use WCSLIB.
+Wrappers are also provided for FORTRAN programming.
 
-Further detailed information is provided in the C, FORTRAN, and java
-subdirectories.
-
-WCSLIB is available from
-
-   ftp://ftp.atnf.csiro.au/pub/software/wcslib/   ...Australia
-   ftp://fits.cv.nrao.edu/fits/src/wcs/           ...USA
+Further detailed information is provided in the C and FORTRAN subdirectories.
