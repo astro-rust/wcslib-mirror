@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: tprj2.f,v 1.2 1995/09/12 06:39:57 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -71,6 +71,20 @@
 
  20   FORMAT(/,A,' projection')
  30   FORMAT(/,A,' projection',/,'Parameters:',5F12.5,/,5F12.5)
+
+*     PGPLOT initialization.
+      CALL PGBEG (0, '/xwindow', 1, 1)
+
+*     Define pen colours.
+      CALL PGSCR (0, 0.00, 0.00, 0.00)
+      CALL PGSCR (1, 1.00, 1.00, 0.00)
+      CALL PGSCR (2, 1.00, 1.00, 1.00)
+      CALL PGSCR (3, 0.50, 0.50, 0.80)
+      CALL PGSCR (4, 0.80, 0.50, 0.50)
+      CALL PGSCR (5, 0.80, 0.80, 0.80)
+      CALL PGSCR (6, 0.50, 0.50, 0.80)
+      CALL PGSCR (7, 0.80, 0.50, 0.50)
+      CALL PGSCR (8, 0.30, 0.50, 0.30)
 
 *     AZP: zenithal/azimuthal perspective.
       PRJ(1) = 2D0
@@ -138,26 +152,26 @@
       CALL PRJPLT ('CEA', CEAFWD, PRJ, 90, -90, 2)
 
 *     COP: conic perspective.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       WRITE (6, 30) 'Conic perspective', (PRJ(J), J=1,2)
       CALL PRJPLT ('COP', COPFWD, PRJ, 90, -25, 3)
 
 *     COD: conic equidistant.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       WRITE (6, 30) 'Conic equidistant', (PRJ(J), J=1,2)
       CALL PRJPLT ('COD', CODFWD, PRJ, 90, -90, 3)
 
 *     COE: conic equal area.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       WRITE (6, 30) 'Conic equal area', (PRJ(J), J=1,2)
       CALL PRJPLT ('COE', COEFWD, PRJ, 90, -90, 3)
 
 *     COO: conic orthomorphic.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       WRITE (6, 30) 'Conic orthomorphic', (PRJ(J), J=1,2)
       CALL PRJPLT ('COO', COOFWD, PRJ, 90, -85, 3)
 
@@ -198,6 +212,8 @@
       WRITE (6, 20) 'Tangential spherical cube'
       CALL PRJPLT ('TSC', TSCFWD, PRJ, 90, -90, 5)
 
+      CALL PGEND
+
       END
 
 
@@ -234,21 +250,9 @@
          PRJ(J) = 0D0
  20   CONTINUE
 
-      CALL PGBEG (0, '/xwindow', 1, 1)
-
-*     Define pen colours.
-      CALL PGSCR (0, 0.00, 0.00, 0.00)
-      CALL PGSCR (1, 1.00, 1.00, 0.00)
-      CALL PGSCR (2, 1.00, 1.00, 1.00)
-      CALL PGSCR (3, 0.80, 0.50, 0.50)
-      CALL PGSCR (4, 0.50, 0.50, 0.80)
-      CALL PGSCR (5, 0.80, 0.80, 0.80)
-      CALL PGSCR (6, 0.80, 0.50, 0.50)
-      CALL PGSCR (7, 0.50, 0.50, 0.80)
-      CALL PGSCR (8, 0.30, 0.50, 0.30)
-
       IF (TYPE.EQ.5) THEN
          CALL PGENV (-335.0, 65.0, -200.0, 200.0, 1, -2)
+         CALL PGSCI (2)
          CALL PGTEXT (-340.0, -220.0, PCODE//' - 15 degree graticule')
 
          CALL PGSCI (8)
@@ -275,6 +279,7 @@
          CALL PGLINE (9, XR, YR)
       ELSE
          CALL PGENV (-200.0, 200.0, -200.0, 200.0, 1, -2)
+         CALL PGSCI (2)
          CALL PGTEXT (-240.0, -220.0, PCODE//' - 15 degree graticule')
       END IF
 
@@ -315,7 +320,7 @@
  40   CONTINUE
 
       CI = 1
-      DO 60 ILAT = 90, -90, -15
+      DO 60 ILAT = -90, 90, 15
          CI = CI + 1
          IF (CI.GT.7) CI = 2
 
@@ -351,8 +356,6 @@
 
          CALL PGLINE (J, XR, YR)
  60   CONTINUE
-
-      CALL PGEND
 
 
       DO 80 J = 0, 20
