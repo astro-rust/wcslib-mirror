@@ -281,7 +281,7 @@
 *       The extrema of the world coordinate elements are stored in
 *       CACHE(,0).  When a coordinate grid is plotted with multiple calls
 *       to PGCRVL the initial call should always have IC set to -1 to
-*       to signal that PGCRVL needs to determine the extrema.  On
+*       signal that PGCRVL needs to determine the extrema.  On
 *       subsequent calls with IC non-negative PGCRVL uses the extrema
 *       cached from the first call.  This can speed up execution
 *       considerably.
@@ -378,7 +378,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.14 1997/04/14 23:31:10 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.15 1999/06/01 01:12:26 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      *   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -1640,10 +1640,11 @@
             CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
             K = K + NCH
             TEXT(K:) = '\\uo\\d'
-            K = K + 5
+            K = K + 4
 
             LV = INT(MOD(TMP,1D0)*1D6)
             IF (LV.NE.0) CALL PGNUMB (LV, -6, 1, TEXT(K:), NCH)
+            TEXT(K:K) = 'd'
 
          ELSE IF (INDEX('DEFGHIT', TYPE(IWRLD)).NE.0) THEN
 *           Sexagesimal format; angle or time?
