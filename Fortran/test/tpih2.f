@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.f,v 3.5 2004/06/28 04:57:57 mcalabre Exp $
+*   $Id: tpih2.f,v 3.6 2004/08/25 06:31:34 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -56,7 +56,7 @@
       DATA INFILE /'wcs.fits'/
       DATA C0     /7*-1/
 *-----------------------------------------------------------------------
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing WCSLIB parser for FITS image headers',/,
      :          '--------------------------------------------',/)
 
@@ -64,8 +64,8 @@
       OPEN (UNIT=1, FILE=INFILE, FORM='FORMATTED', ACCESS='DIRECT',
      :      RECL=80, IOSTAT=IERR)
       IF (IERR.NE.0) THEN
-         WRITE (6, 20) IERR, INFILE
- 20      FORMAT ('Error',I3,' opening ',A)
+         WRITE (*, 20) IERR, INFILE
+ 20      FORMAT ('ERROR',I3,' opening ',A)
          GO TO 999
       END IF
 
@@ -75,8 +75,8 @@
       DO 40 I = 1, 360
          READ (1, '(A80)', REC=I, IOSTAT=IERR) CARD
          IF (IERR.NE.0) THEN
-            WRITE (6, 30) IERR
- 30         FORMAT ('Error',I3,' reading header.')
+            WRITE (*, 30) IERR
+ 30         FORMAT ('ERROR',I3,' reading header.')
             GO TO 999
          END IF
 
@@ -91,7 +91,7 @@
          IF (CARD(:8).EQ.'END     ') GO TO 50
  40   CONTINUE
  50   HEADER(K:K) = CHAR (0)
-      WRITE (6, 60) NKEYS
+      WRITE (*, 60) NKEYS
  60   FORMAT ('Found',I4,' non-comment keywords.')
 
       CLOSE (UNIT=1)
@@ -100,12 +100,12 @@
 *     WCSPIH will allocate memory for an array of NWCS intialized WCSPRM
 *     structs.  This will be returned via a "pointer", WCSP, that may be
 *     passed to WCSVCOPY to extract a particular struct.
-      RELAX  = 1
+      RELAX  = WCSHDR_all
       ERRLVL = 3
       IERR = WCSPIH (HEADER, NKEYS, RELAX, ERRLVL, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
-         WRITE (6, 70) IERR
- 70      FORMAT ('WCSPIH error',I2)
+         WRITE (*, 70) IERR
+ 70      FORMAT ('WCSPIH ERROR',I2)
          GO TO 999
       END IF
 
@@ -149,15 +149,15 @@
 
          IERR = WCSSET (WCS)
          IF (IERR.NE.0) THEN
-           WRITE (6, 80) IERR
- 80        FORMAT ('WCSSET error',I2)
+           WRITE (*, 80) IERR
+ 80        FORMAT ('WCSSET ERROR',I2)
            GO TO 999
          END IF
 
 *        Get WCSNAME out of the WCSPRM struct.
          IERR = WCSGET (WCS, WCS_WCSNAME, WCSNAME)
          IDENTS(3) = WCSNAME
-         WRITE (6, '(/,A)') WCSNAME
+         WRITE (*, '(/,A)') WCSNAME
 
 *        Draw the celestial grid.  The grid density is set for each
 *        world coordinate by specifying LABDEN = 1224.
