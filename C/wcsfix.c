@@ -72,7 +72,7 @@
 *       argument.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.c,v 1.1 2002/11/06 00:39:55 mcalabre Exp $
+*   $Id: wcsfix.c,v 1.2 2002/11/06 06:47:52 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -156,16 +156,21 @@ const double latpol;
 
    /* Compute the new reference pixel coordinates. */
    phi0 = (phimin + phimax) / 2.0;
-   world[0] = phi0;
-   world[1] = 0.0;
-   if (wcsfwd(ctype, &wcs, world, cel.ref, &cel, &phi, &theta, &prj, img,
-              &lin, pix)) {
+
+   if (prjfwd(phi0, 0.0, &prj, x, y)) {
       return 1;
    }
 
+   img[wcs.lng] = x[0];
+   img[wcs.lat] = y[0];
+   if (linfwd(img, &lin, pix)) {
+      return 1;
+   }
+
+
    /* Compute celestial coordinates at the new reference pixel. */
-   cel.ref[0] = crval[0];
-   cel.ref[1] = crval[1];
+   cel.ref[0] = crval[wcs.lng];
+   cel.ref[1] = crval[wcs.lat];
    cel.ref[2] = *lonpol;
    cel.ref[3] = latpol;
    cel.flag   = 0;
