@@ -29,9 +29,9 @@
       PROGRAM TLIN
 *-----------------------------------------------------------------------
 *
-*   tlin tests the linear transformation routines supplied with WCSLIB.
+*   TLIN tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.f,v 2.5 1999/11/19 02:23:54 mcalabre Exp $
+*   $Id: tlin.f,v 2.6 1999/12/14 01:07:58 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
