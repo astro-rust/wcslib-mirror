@@ -313,9 +313,9 @@
 *       information collected.
 *
 *       The extrema of the world coordinate elements are stored in
-*       CACHE(,0).  When a coordinate grid is plotted with multiple calls
-*       to PGSBOX the initial call should always have IC set to -1 to
-*       signal that PGSBOX needs to determine the extrema.  On
+*       CACHE(,0).  When a coordinate grid is plotted with multiple
+*       calls to PGSBOX the initial call should always have IC set to -1
+*       to signal that PGSBOX needs to determine the extrema.  On
 *       subsequent calls with IC non-negative PGSBOX uses the extrema
 *       cached from the first call.  This can speed up execution
 *       considerably.
@@ -412,7 +412,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 1.4 2000/11/28 02:19:51 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.5 2001/02/19 02:18:18 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,

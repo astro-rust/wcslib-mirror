@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning PGCRVL may be directed to:
+*   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -28,7 +28,7 @@
 *=======================================================================
 *
 *   PGCRFN defines separable pairs of non-linear coordinate systems for
-*   PGCRVL.
+*   PGSBOX.
 *
 *   Given:
 *      OPCODE   I        Transformation code:
@@ -98,7 +98,7 @@
 *       Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrfn.F,v 1.4 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: pgcrfn.F,v 1.5 2001/02/19 02:18:18 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
