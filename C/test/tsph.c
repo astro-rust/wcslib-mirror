@@ -30,7 +30,7 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 1.2 1995/09/12 06:42:12 mcalabre Exp $
+*   $Id: tsph.c,v 2.0 1995/09/12 06:42:37 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
