@@ -1,5 +1,32 @@
 *=======================================================================
 *
+*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-1999, Mark Calabretta
+*
+*   This library is free software; you can redistribute it and/or
+*   modify it under the terms of the GNU Library General Public
+*   License as published by the Free Software Foundation; either
+*   version 2 of the License, or (at your option) any later version.
+*
+*   This library is distributed in the hope that it will be useful,
+*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   Library General Public License for more details.
+*
+*   You should have received a copy of the GNU Library General Public
+*   License along with this library; if not, write to the Free
+*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*
+*   Correspondence concerning WCSLIB may be directed to:
+*      Internet email: mcalabre@atnf.csiro.au
+*      Postal address: Dr. Mark Calabretta,
+*                      Australia Telescope National Facility,
+*                      P.O. Box 76,
+*                      Epping, NSW, 2121,
+*                      AUSTRALIA
+*
+*=======================================================================
+*
 *   FSCAN defines an azimuth/frequency coordinate system for PGCRVL.
 *
 *   Given:
@@ -62,7 +89,7 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.F,v 1.3 1997/03/18 07:30:16 mcalabre Exp $
+*   $Id: fscan.F,v 1.4 1999/07/22 02:02:49 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *   WORLD, PIXEL, CONTRL, CONTXT, IERR)

@@ -1,5 +1,32 @@
 *=======================================================================
 *
+*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-1999, Mark Calabretta
+*
+*   This library is free software; you can redistribute it and/or
+*   modify it under the terms of the GNU Library General Public
+*   License as published by the Free Software Foundation; either
+*   version 2 of the License, or (at your option) any later version.
+*
+*   This library is distributed in the hope that it will be useful,
+*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   Library General Public License for more details.
+*
+*   You should have received a copy of the GNU Library General Public
+*   License along with this library; if not, write to the Free
+*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*
+*   Correspondence concerning WCSLIB may be directed to:
+*      Internet email: mcalabre@atnf.csiro.au
+*      Postal address: Dr. Mark Calabretta,
+*                      Australia Telescope National Facility,
+*                      P.O. Box 76,
+*                      Epping, NSW, 2121,
+*                      AUSTRALIA
+*
+*=======================================================================
+*
 *   LNGVEL defines a longitude/velocity coordinate system for PGCRVL.
 *   The second (Y) axis is assumed to be equispaced in frequency but
 *   required to be labelled with the relativistic Doppler velocity.
@@ -64,7 +91,7 @@
 *         (7)   Rest frequency (Hz)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lngvel.F,v 1.1 1997/02/18 03:38:53 mcalabre Exp $
+*   $Id: lngvel.F,v 1.2 1999/07/22 02:03:15 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
