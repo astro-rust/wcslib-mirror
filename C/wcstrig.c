@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcstrig.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: wcstrig.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -40,15 +40,17 @@ double angle;
 {
    double resid;
 
-   resid = fabs(fmod(angle,360.0));
-   if (resid == 0.0) {
-      return 1.0;
-   } else if (resid == 90.0) {
-      return 0.0;
-   } else if (resid == 180.0) {
-      return -1.0;
-   } else if (resid == 270.0) {
-      return 0.0;
+   if (fmod(angle,90.0) == 0.0) {
+      resid = fabs(fmod(angle,360.0));
+      if (resid == 0.0) {
+         return 1.0;
+      } else if (resid == 90.0) {
+         return 0.0;
+      } else if (resid == 180.0) {
+         return -1.0;
+      } else if (resid == 270.0) {
+         return 0.0;
+      }
    }
 
    return cos(angle*D2R);
@@ -63,15 +65,17 @@ double angle;
 {
    double resid;
 
-   resid = fmod(angle-90.0,360.0);
-   if (resid == 0.0) {
-      return 1.0;
-   } else if (resid == 90.0) {
-      return 0.0;
-   } else if (resid == 180.0) {
-      return -1.0;
-   } else if (resid == 270.0) {
-      return 0.0;
+   if (fmod(angle,90.0) == 0.0) {
+      resid = fmod(angle-90.0,360.0);
+      if (resid == 0.0) {
+         return 1.0;
+      } else if (resid == 90.0) {
+         return 0.0;
+      } else if (resid == 180.0) {
+         return -1.0;
+      } else if (resid == 270.0) {
+         return 0.0;
+      }
    }
 
    return sin(angle*D2R);
