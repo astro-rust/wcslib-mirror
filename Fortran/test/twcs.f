@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.f,v 2.5 1999/11/19 02:25:39 mcalabre Exp $
+*   $Id: twcs.f,v 2.6 1999/12/13 03:39:25 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -48,7 +48,7 @@
       CHARACTER CTYPE(M)*8
 
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1.0D-10)
+      PARAMETER (TOL = 1D-9)
 
       DATA (CTYPE(I), I=1,N)
      *           /'FREQ    ', 'XLAT--xxx', 'TIME    ', 'XLON--xxx'/
@@ -214,8 +214,8 @@
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), DLAT, DLATMX, DLNG, DLNGMX,
-     *          IMG(4), LAT1, LIN(*), LNG1, PHI, PIX(4), PRJ(0:20),
-     *          THETA, TOL, WORLD(4)
+     *          IMG1(4), IMG2(4), LAT1, LIN(*), LNG1, PHI1, PHI2,
+     *          PIX(4), PRJ(0:20), THETA1, THETA2, TOL, WORLD(4)
       CHARACTER CTYPE(*)*8, PCODE*3
 *-----------------------------------------------------------------------
       WCS(0)  = 0
@@ -233,10 +233,10 @@
       WRITE (6, 10) PCODE, TOL
  10   FORMAT (/,'Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
-      DO 60 LAT = 90, -90, -1
+      DO 80 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)
 
-         DO 50 LNG = -180, 180
+         DO 70 LNG = -180, 180
             LNG1 = DBLE(LNG)
 
             WORLD(1) = 0D0
@@ -246,22 +246,22 @@
             WORLD(WCS(1)) = LNG1
             WORLD(WCS(2)) = LAT1
 
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
-     *         IMG, LIN, PIX, IERR)
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI1, THETA1,
+     *         PRJ, IMG1, LIN, PIX, IERR)
             IF (IERR.NE.0) THEN
                WRITE (6, 20) PCODE, LNG1, LAT1, IERR
  20            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
      *            '  error',I3)
-               GO TO 50
+               GO TO 70
             END IF
 
-            CALL WCSREV (CTYPE, WCS, PIX, LIN, IMG, PRJ, PHI, THETA,
+            CALL WCSREV (CTYPE, WCS, PIX, LIN, IMG2, PRJ, PHI2, THETA2,
      *         CRVAL, CEL, WORLD, IERR)
             IF (IERR.NE.0) THEN
                WRITE (6, 30) PCODE, LNG1, LAT1, IERR
  30            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
      *                 '  Error',I3)
-               GO TO 50
+               GO TO 70
             END IF
 
             DLNG = ABS(WORLD(WCS(1))-LNG1)
@@ -270,27 +270,30 @@
             DLAT = ABS(WORLD(WCS(2))-LAT1)
             IF (DLAT.GT.DLATMX) DLATMX = DLAT
 
-            IF (DLAT.GT.TOL) THEN
+            IF (DLAT.GT.TOL .OR.
+     *         (DLNG.GT.TOL .AND. ABS(LAT).NE.90)) THEN
                WRITE (6, 40) PCODE, LNG1, LAT1, WORLD(WCS(1)),
      *            WORLD(WCS(2))
- 40            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     *                 8X,'     LNG2 =',F20.15,'  LAT2 =',F20.15)
-            ELSE IF (ABS(LAT).NE.90) THEN
-               IF (DLNG.GT.TOL) THEN
-                  WRITE (6, 40) PCODE, LNG1, LAT1, WORLD(WCS(1)),
-     *               WORLD(WCS(2))
-               END IF
+ 40            FORMAT (8X,A3,': LNG1 =',F20.15,'    LAT1 =',F20.15,/,
+     *                 8X,'     LNG2 =',F20.15,'    LAT2 =',F20.15)
+               WRITE (6, 50) PHI1, THETA1, PHI2, THETA2
+ 50            FORMAT (8X,'     PHI1 =',F20.15,'  THETA1 =',F20.15,/,
+     *                 8X,'     PHI2 =',F20.15,'  THETA2 =',F20.15)
+               WRITE (6, 60) IMG1(WCS(1)), IMG1(WCS(2)), IMG2(WCS(1)),
+     *                       IMG2(WCS(2))
+ 60            FORMAT (8X,'       X1 =',F20.15,'    Y1 =',F20.15,/,
+     *                 8X,'       X2 =',F20.15,'    Y2 =',F20.15)
             END IF
- 50      CONTINUE
- 60   CONTINUE
-
-      WRITE (6, 70) DLNGMX, DLATMX
- 70   FORMAT (13X,'Maximum residual (sky): LNG',1P,G10.3,'   LAT',G10.3)
-
-
-      DO 80 J = 0, 20
-         PRJ(J) = 0D0
+ 70      CONTINUE
  80   CONTINUE
+
+      WRITE (6, 90) DLNGMX, DLATMX
+ 90   FORMAT (13X,'Maximum residual (sky): LNG',1P,G10.3,'   LAT',G10.3)
+
+
+      DO 100 J = 0, 20
+         PRJ(J) = 0D0
+ 100  CONTINUE
 
       RETURN
       END
