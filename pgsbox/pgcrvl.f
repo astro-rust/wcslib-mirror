@@ -185,7 +185,7 @@
 *                        returned by NLFUNC.
 *
 *      DOEQ     L        If NG1 = NG2 = 0, and GRID1(0) = 0D0 and/or
-*                        GRID2(0) = 0D0, then chose the same grid
+*                        GRID2(0) = 0D0, then choose the same grid
 *                        spacing for each world coordinate.
 *
 *      NLFUNC   Ext      Non-linear coordinate function, see below.
@@ -405,7 +405,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.19 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.20 2000/05/24 05:22:20 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -1204,8 +1204,10 @@
       REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4),
      :          XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
       DOUBLE PRECISION CACHE(4,0:NC), TMP
-      CHARACTER EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80, TYPE(2)*1,
-     :          TXT(2)*40
+      CHARACTER ESCAPE*1, EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80,
+     :          TYPE(2)*1, TXT(2)*40
+
+      DATA ESCAPE /'\\'/
 *-----------------------------------------------------------------------
 *  Normalize angular table entries.
       IF (INDEX('ABDEGH',TYPE(1)).NE.0 .OR.
@@ -1662,7 +1664,7 @@
 
             CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
             K = K + NCH
-            TEXT(K:) = '\\uo\\d'
+            TEXT(K:) = ESCAPE // 'uo' // ESCAPE // 'd'
             K = K + 4
 
             LV = INT(MOD(TMP,1D0)*1D6)
@@ -1694,7 +1696,7 @@
 *                 Angle.
                   CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
                   K = K + NCH
-                  TEXT(K:) = '\\uo\\d'
+                  TEXT(K:) = ESCAPE // 'uo' // ESCAPE // 'd'
                   K = K + 5
                ELSE
 *                 Time.
@@ -1706,7 +1708,7 @@
                      CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
                      K = K + NCH
                   END IF
-                  TEXT(K:) = '\\uh\\d'
+                  TEXT(K:) = ESCAPE // 'uh' // ESCAPE // 'd'
                   K = K + 5
                END IF
 
@@ -1722,7 +1724,8 @@
                      WRITE (TEXT(K:), '(I2.2,A)') LM, ''''
                      K = K + 3
                   ELSE
-                     WRITE (TEXT(K:), '(I2.2,A)') LM, '\\um\\d'
+                     WRITE (TEXT(K:), '(I2.2,A)') LM,
+     :                  ESCAPE // 'um' // ESCAPE // 'd'
                      K = K + 7
                   END IF
                END IF
@@ -1735,7 +1738,8 @@
                      WRITE (TEXT(K:), '(I2.2,A)') LS, '"'
                      K = K + 3
                   ELSE
-                     WRITE (TEXT(K:), '(I2.2,A)') LS,'\\us\\d'
+                     WRITE (TEXT(K:), '(I2.2,A)') LS,
+     :                  ESCAPE // 'us' // ESCAPE // 'd'
                      K = K + 7
                   END IF
 
@@ -1768,7 +1772,7 @@
                DO 160 K = 1, 8
                   IF (TEXT(K:K).NE.' ') GO TO 170
  160           CONTINUE
- 170           TEXT = '10\\u' // TEXT(K:8)
+ 170           TEXT = '10' // ESCAPE // 'u' // TEXT(K:8)
 
                LFORCE = .TRUE.
             END IF
@@ -1890,7 +1894,7 @@
 
 *              Add scaling information.
  220           CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
-               TXT(IWRLD)(K+1:) = '  x10\\u' // EXPONT
+               TXT(IWRLD)(K+1:) = '  x10' // ESCAPE // 'u' // EXPONT
             END IF
 
  230     CONTINUE

@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.16 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: pgtest.f,v 1.17 2000/05/24 05:24:06 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -35,7 +35,7 @@
       DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
      :          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
      :          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
-      CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80, OPT(2)*1
+      CHARACTER CTYPE(2)*8, ESCAPE*1, FCODE(2)*4, IDENTS(3)*80, OPT(2)*1
 
 *     From the prologue of PGWCSL.
       EQUIVALENCE (LIN(4),  CRPIX)
@@ -51,6 +51,9 @@
       EXTERNAL FSCAN
       EXTERNAL PGCRFN
       EXTERNAL PGWCSL
+
+*     A portability fix - does '\' itself need to be escaped?
+      DATA ESCAPE /'\\'/
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -199,7 +202,7 @@
 
 *     Annotation.
       IDENTS(1) = 'azimuth'
-      IDENTS(2) = '\\gn/Hz'
+      IDENTS(2) = ESCAPE // 'gn/Hz'
       IDENTS(3) = 'Frequency/azimuth scan'
 
       OPT(1) = 'D'
@@ -708,7 +711,9 @@
       NLDPRM(6) =  0D0
 
 *     Annotation.
-      IDENTS(1) = 'temperature of frog (\\uo\\dC)'
+*-----------------------------------------------------------------------
+      IDENTS(1) = 'temperature of frog (' // ESCAPE // 'uo' //
+     :            ESCAPE // 'dC)'
       IDENTS(2) = 'distance hopped (m)'
       IDENTS(3) = ''
 
@@ -770,7 +775,7 @@
       GCODE(2) = 0
 
 *     Annotation for the top edge.
-      IDENTS(1) = '(\\uo\\dF)'
+      IDENTS(1) = '(' // ESCAPE // 'uo' // ESCAPE // 'dF)'
       IDENTS(2) = ''
  
 *     Set LABCTL = 100 to label the top edge; Set IC = -1 to redetermine
