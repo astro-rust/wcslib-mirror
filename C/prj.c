@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: prj.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -161,6 +161,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 0;
    prj->x0 = 0.0;
    prj->y0 = 0.0;
    for (k = 0; k < 10; prj->w[k++] = 0.0);
@@ -191,7 +193,11 @@ const struct prjprm *prj;
          printf("   (0)        ");
       }
       for (i = 0; i < (prj->pvrange)%100; i++, j++) {
-         printf("  %- 11.4g", prj->pv[prj->pvrange/100 + i]);
+         if (undefined(prj->pv[prj->pvrange/100 + i])) {
+            printf("  UNDEFINED   ");
+         } else {
+            printf("  %- 11.4g", prj->pv[prj->pvrange/100 + i]);
+         }
          if (j && j%5 == 0) {
             printf("\n            ");
          }
@@ -200,8 +206,16 @@ const struct prjprm *prj;
    } else {
       printf(" (not used)\n");
    }
-   printf("       phi0: %9f\n", prj->phi0);
-   printf("     theta0: %9f\n", prj->theta0);
+   if (undefined(prj->phi0)) {
+      printf("       phi0: UNDEFINED\n");
+   } else {
+      printf("       phi0: %9f\n", prj->phi0);
+   }
+   if (undefined(prj->theta0)) {
+      printf("     theta0: UNDEFINED\n");
+   } else {
+      printf("     theta0: %9f\n", prj->theta0);
+   }
    printf("     bounds: %d\n",  prj->bounds);
 
    printf("\n");
@@ -212,6 +226,8 @@ const struct prjprm *prj;
    printf("  simplezen: %d\n", prj->simplezen);
    printf("  equiareal: %d\n", prj->equiareal);
    printf("  conformal: %d\n", prj->conformal);
+   printf("     global: %d\n", prj->global);
+   printf("  divergent: %d\n", prj->divergent);
    printf("         x0: %f\n", prj->x0);
    printf("         y0: %f\n", prj->y0);
    printf("        w[]:");
@@ -416,6 +432,8 @@ struct prjprm *prj;
    prj->simplezen = prj->pv[2] == 0.0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = prj->pv[1] <= 1.0;
 
    prj->w[0] = prj->r0*(prj->pv[1] + 1.0);
    if (prj->w[0] == 0.0) {
@@ -722,6 +740,8 @@ struct prjprm *prj;
    prj->simplezen = prj->pv[3] == 90.0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = prj->pv[1] <= 1.0;
 
    prj->w[0] = 1.0/prj->r0;
 
@@ -1026,6 +1046,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    prj->prjx2s = tanx2s;
    prj->prjs2x = tans2x;
@@ -1230,6 +1252,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 0;
    prj->conformal = 1;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -1446,6 +1470,8 @@ struct prjprm *prj;
    prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 0;
 
    prj->w[0] = 1.0/prj->r0;
    prj->w[1] = prj->pv[1]*prj->pv[1] + prj->pv[2]*prj->pv[2];
@@ -1763,6 +1789,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -1971,6 +1999,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 0;
 
    /* Find the highest non-zero coefficient. */
    for (k = PVN-1; k >= 0 && prj->pv[k] == 0.0; k--);
@@ -2002,6 +2032,7 @@ struct prjprm *prj;
       if (j == 180) {
          /* No negative derivative -> no point of inflection. */
          zd = PI;
+         prj->global = 1;
       } else {
          /* Find where the derivative is zero. */
          for (j = 1; j <= 10; j++) {
@@ -2333,6 +2364,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -2559,6 +2592,8 @@ struct prjprm *prj;
    prj->simplezen = 1;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    prj->w[0] = 2.0*prj->r0;
    if (prj->pv[1] == 90.0) {
@@ -2852,6 +2887,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = prj->pv[1] < -1.0 || 0.0 < prj->pv[1];
+   prj->divergent = !prj->global;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -3073,6 +3110,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -3276,6 +3315,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -3453,6 +3494,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 1;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -3640,6 +3683,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -3835,6 +3880,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -4061,6 +4108,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    prj->w[0] = SQRT2*prj->r0;
    prj->w[1] = prj->w[0]/90.0;
@@ -4332,6 +4381,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    prj->w[0] = 2.0*prj->r0*prj->r0;
    prj->w[1] = 1.0/(2.0*prj->w[0]);
@@ -4572,6 +4623,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    prj->w[0] = sind(prj->pv[1]);
    if (prj->w[0] == 0.0) {
@@ -4815,6 +4868,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    theta1 = prj->pv[1] - prj->pv[2];
    theta2 = prj->pv[1] + prj->pv[2];
@@ -5062,6 +5117,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->pv[2] == 0.0) {
       prj->w[0] = prj->r0*sind(prj->pv[1])*D2R;
@@ -5282,6 +5339,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 1;
+   prj->global    = 0;
+   prj->divergent = 1;
 
    theta1 = prj->pv[1] - prj->pv[2];
    theta2 = prj->pv[1] + prj->pv[2];
@@ -5530,6 +5589,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -5746,6 +5807,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -6006,6 +6069,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -6347,6 +6412,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 0;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
@@ -6795,6 +6862,8 @@ struct prjprm *prj;
    prj->simplezen = 0;
    prj->equiareal = 1;
    prj->conformal = 0;
+   prj->global    = 1;
+   prj->divergent = 0;
 
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
