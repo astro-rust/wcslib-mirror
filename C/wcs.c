@@ -94,7 +94,7 @@
 *   Given:
 *      crval    const double[]
 *                        Coordinate reference values corresponding to the FITS
-*                        CRVALn header cards.
+*                        CRVALn header cards (see note 2).
 *
 *   Given and returned:
 *      cel      celprm*  Spherical coordinate transformation parameters (usage
@@ -169,7 +169,7 @@
 *   Given:
 *      crval    const double[]
 *                        Coordinate reference values corresponding to the FITS
-*                        CRVALn header cards.
+*                        CRVALn header cards (see note 2).
 *
 *   Given and returned:
 *      cel      celprm*  Spherical coordinate transformation parameters
@@ -240,7 +240,7 @@
 *   Given:
 *      crval    const double[]
 *                        Coordinate reference values corresponding to the FITS
-*                        CRVALn header cards.
+*                        CRVALn header cards (see note 2).
 *
 *   Given and returned:
 *      cel      celprm*  Spherical coordinate transformation parameters
@@ -375,7 +375,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.16 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: wcs.c,v 2.17 2000/09/07 22:49:26 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
