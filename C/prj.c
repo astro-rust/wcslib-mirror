@@ -186,7 +186,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.0 1995/09/11 09:06:43 mcalabre Exp $
+*   $Id: prj.c,v 2.1 1995/11/09 03:15:35 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
@@ -446,42 +446,57 @@ struct prjprm *prj;
    y0 = y*prj->w[0];
    r2 = x0*x0 + y0*y0;
 
-   if (r2 < 1.0e-10) {
-      /* Use small angle formula. */
-      z = -r2/2.0;
-      *theta = 90.0 - R2D*sqrt(r2/(1.0 - x0*prj->p[1] + y0*prj->p[2]));
+   if (prj->w[1] == 0.0) {
+      if (r2 != 0.0) {
+         *phi = atan2d(x0, -y0);
+      } else {
+         *phi = 0.0;
+      }
+
+      if (r2 < 0.5) {
+         *theta = acosd(sqrt(r2));
+      } else {
+         *theta = asind(sqrt(1.0 - r2));
+      }
 
    } else {
-      sxy = 2.0*(prj->p[1]*x0 - prj->p[2]*y0);
+      if (r2 < 1.0e-10) {
+         /* Use small angle formula. */
+         z = -r2/2.0;
+         *theta = 90.0 - R2D*sqrt(r2/(1.0 - x0*prj->p[1] + y0*prj->p[2]));
 
-      a = prj->w[3];
-      b = -(sxy + prj->w[2]);
-      c = r2 + sxy + prj->w[4];
-      d = b*b - 2.0*a*c;
+      } else {
+         sxy = 2.0*(prj->p[1]*x0 - prj->p[2]*y0);
 
-      /* Check for a solution. */
-      if (d < 0.0) {
-         return 2;
-      }
-      d = sqrt(d);
+         a = prj->w[3];
+         b = -(sxy + prj->w[2]);
+         c = r2 + sxy + prj->w[4];
+         d = b*b - 2.0*a*c;
 
-      /* Choose solution closest to pole. */
-      sth1 = (-b + d)/a;
-      sth2 = (-b - d)/a;
-      sth = (sth1>sth2) ? sth1 : sth2;
-      if (sth > 1.0) {
-         if (sth-1.0 < tol) {
-            sth = 1.0;
-         } else {
-            sth = (sth1<sth2) ? sth1 : sth2;
+         /* Check for a solution. */
+         if (d < 0.0) {
+            return 2;
          }
-      }
-      if (sth > 1.0 || sth < -1.0) {
-         return 2;
-      }
+         d = sqrt(d);
 
-      *theta = asind(sth);
-      z = sth - 1.0;
+         /* Choose solution closest to pole. */
+         sth1 = (-b + d)/a;
+         sth2 = (-b - d)/a;
+         sth = (sth1>sth2) ? sth1 : sth2;
+         if (sth > 1.0) {
+            if (sth-1.0 < tol) {
+               sth = 1.0;
+            } else {
+               sth = (sth1<sth2) ? sth1 : sth2;
+            }
+         }
+         if (sth > 1.0 || sth < -1.0) {
+            return 2;
+         }
+
+         *theta = asind(sth);
+         z = sth - 1.0;
+      }
    }
 
    /* Compute native coordinates. */
