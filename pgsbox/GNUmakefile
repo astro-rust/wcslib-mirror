@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building PGSBOX 3.5.
+#   GNU makefile for building PGSBOX 3.6.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -13,21 +13,21 @@
 #
 #   Notes:
 #      1) In compiling the test programs, the makefile assumes that the
-#         WCSLIB 3.5 sources reside in ../C and ../FORTRAN (as in the
+#         WCSLIB 3.6 sources reside in ../C and ../FORTRAN (as in the
 #         distribution kit).
 #
 #      2) Refer to ../C/Makefile for an explanation of the FLAVOUR variable.
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 3.5 2004/06/28 05:43:01 mcalabre Exp $
+#   $Id: GNUmakefile,v 3.6 2004/08/24 09:05:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FC := g77
   FFLAGS := -O
 
 # C compiler and options.
-  CC := gcc
+  CC := gcc -ansi
   CFLAGS := -O
 
 # Reset this to ":" if ranlib is not needed.
@@ -38,8 +38,11 @@
   LDFLAGS := -s
 
 # Libraries required for building the test programs.
-  LIBS := -L../C -lwcs
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -lX11
+  WCSLIB := -L../C -lwcs
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+
+# Extra required libraries.
+  LIBS := -lm
 
 # Overrides for various combinations of
 # architecture, operating system, and compiler.
@@ -47,9 +50,9 @@
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
-  CC      := gcc -ansi
   CFLAGS  += -fPIC -Wall -Wno-parentheses
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
@@ -57,41 +60,61 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
   CC      := gcc-3.1.1 -ansi
   CFLAGS  += -fPIC -Wall -Wno-parentheses
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
-  FFLAGS  := -fPIC -pg -O -Wimplicit -Wuninitialized -Wno-globals -I.
-  CC      := gcc -ansi
-  CFLAGS  := -fPIC -pg -O -Wall -Wno-parentheses
-  LDFLAGS := -pg
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -lX11
-  override EXTRA_CLEAN := gmon.out
+  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  LDFLAGS := -pg -a -g
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  override EXTRA_CLEAN := gmon.out bb.out
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Pure"
+  CC      := purify purecov gcc
+  CFLAGS  := -g
+  WCSTRIG := NATIVE
+  LDFLAGS :=
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Quant"
+  CC      := quantify gcc
+  CFLAGS  := -g
+  WCSTRIG := NATIVE
+  LDFLAGS :=
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
-  FC      := f77 -erroff=WDECL_LOCAL_NOTUSED
+  FC      := f77
+  FFLAGS  += -KPIC -erroff=WDECL_LOCAL_NOTUSED
   CC      := cc
-  CFLAGS  += -PIC -I/usr/local/include
+  CFLAGS  += -KPIC -I/usr/local/include
   LD      := f77
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
   LIBS    := -lsunmath -lm
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-  CC      := gcc -ansi
   CFLAGS  += -fPIC -Wall -Wno-parentheses
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
   PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
-  FFLAGS  := -fPIC -pg -O -Wimplicit -Wuninitialized -Wno-globals -I.
-  CC      := gcc -ansi
-  CFLAGS  := -pg -g -O -fPIC -Wall -Wno-parentheses
-  LD      := g77
-  LDFLAGS := -pg -g
+  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  LDFLAGS := -pg -a -g
   PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
+  override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 #-----------------------------------------------------------------------------
@@ -106,14 +129,16 @@ vpath %.inc ../FORTRAN
 #--------------
 
 %.o : %.c
-	$(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -c -o $@ $<
+	-@ echo ""
+	   $(CC) $(CFLAGS) -c -I. -I../C $<
 
 %.i : %.c
 	-@ echo ""
-	$(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -E -o $@ $<
+	   $(CC) $(CFLAGS) -E -I. -I../C -o $@ $<
 
 %.d : %.c
-	-@ $(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -E $< | \
+	-@ echo ""
+	-@ $(CC) $(CFLAGS) -E -I. -I../C $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
@@ -131,15 +156,15 @@ vpath %.inc ../FORTRAN
 all : show_all pgsbox.o cpgsbox.o
 
 clean :
-	$(RM) *.o *.i
+	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 cleaner : clean
-	$(RM) pgtest cpgtest
+	- $(RM) pgtest cpgtest
 
 realclean cleanest : cleaner
 	- $(RM) $(WCSLIB)
 
-test : wcslib pgtest cpgtest
+test : wcslib show_all pgtest cpgtest
 	-@ echo ""
 	-@ echo "Running the PGSBOX test program, PGTEST:"
 	-@ echo ""
@@ -152,18 +177,19 @@ test : wcslib pgtest cpgtest
 wcslib : $(WCSLIB)
 
 $(WCSLIB) ::
-	$(MAKE) -C ../FORTRAN lib
+	-@ echo ""
+	   $(MAKE) -C ../FORTRAN lib
 
 $(WCSLIB) :: $(WCSLIB)(pgwcsl.o)
 	$(RANLIB) $(WCSLIB)
 
 pgtest : pgtest.o pgsbox.o pgcrfn.o lngvel.o fscan.o $(WCSLIB)
 	-@ rm -f $@
-	$(LD) $(LDFLAGS) -o $@ $^ $(LIBS) $(PGPLOTLIB)
+	$(LD) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 
 cpgtest : cpgtest.o cpgsbox.o pgsbox.o pgcrfn.o lngvel.o fscan.o $(WCSLIB)
 	-@ rm -f $@
-	$(LD) $(LDFLAGS) -o $@ $^ $(LIBS) $(PGPLOTLIB)
+	$(LD) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 
 show_all :
 	-@ echo ""
@@ -175,8 +201,9 @@ show_all :
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LD)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
-	-@ echo "LIBS      := $(LIBS)"
+	-@ echo "WCSLIB    := $(WCSLIB)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
+	-@ echo "LIBS      := $(LIBS)"
 	-@ echo ""
 
 # Dependencies
