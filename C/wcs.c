@@ -371,7 +371,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.10 1998/02/25 07:05:50 mcalabre Exp $
+*   $Id: wcs.c,v 2.11 1998/07/20 04:09:19 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -562,27 +562,27 @@ double pixcrd[];
       if (wcs->cubeface != -1) {
          /* Separation between faces. */
          if (prj->r0 == 0.0) {
-            offset = 45.0;
+            offset = 90.0;
          } else {
-            offset = prj->r0*PI/4.0;
+            offset = prj->r0*PI/2.0;
          }
  
          /* Stack faces in a cube. */
-         if (imgcrd[wcs->lat] < offset) {
+         if (imgcrd[wcs->lat] < -0.5*offset) {
             imgcrd[wcs->lat] += offset;
             imgcrd[wcs->cubeface] = 5.0;
-         } else if (imgcrd[wcs->lng] < offset*3) {
-            imgcrd[wcs->lng] += offset*3;
-            imgcrd[wcs->cubeface] = 4.0;
-         } else if (imgcrd[wcs->lng] < offset*2) {
-            imgcrd[wcs->lng] += offset*2;
-            imgcrd[wcs->cubeface] = 3.0;
-         } else if (imgcrd[wcs->lng] < offset) {
-            imgcrd[wcs->lng] += offset;
-            imgcrd[wcs->cubeface] = 2.0;
-         } else if (imgcrd[wcs->lat] > offset) {
+         } else if (imgcrd[wcs->lat] > 0.5*offset) {
             imgcrd[wcs->lat] -= offset;
             imgcrd[wcs->cubeface] = 0.0;
+         } else if (imgcrd[wcs->lng] > 2.5*offset) {
+            imgcrd[wcs->lng] -= 3.0*offset;
+            imgcrd[wcs->cubeface] = 4.0;
+         } else if (imgcrd[wcs->lng] > 1.5*offset) {
+            imgcrd[wcs->lng] -= 2.0*offset;
+            imgcrd[wcs->cubeface] = 3.0;
+         } else if (imgcrd[wcs->lng] > 0.5*offset) {
+            imgcrd[wcs->lng] += offset;
+            imgcrd[wcs->cubeface] = 2.0;
          } else {
             imgcrd[wcs->cubeface] = 1.0;
          }
@@ -645,9 +645,9 @@ double world[];
 
          /* Separation between faces. */
          if (prj->r0 == 0.0) {
-            offset = 45.0;
+            offset = 90.0;
          } else {
-            offset = prj->r0*PI/4.0;
+            offset = prj->r0*PI/2.0;
          }
 
          /* Lay out faces in a plane. */
@@ -658,13 +658,13 @@ double world[];
          case 1:
             break;
          case 2:
-            imgcrd[wcs->lng] -= offset;
+            imgcrd[wcs->lng] += offset;
             break;
          case 3:
-            imgcrd[wcs->lng] -= offset*2;
+            imgcrd[wcs->lng] += offset*2;
             break;
          case 4:
-            imgcrd[wcs->lng] -= offset*3;
+            imgcrd[wcs->lng] += offset*3;
             break;
          case 5:
             imgcrd[wcs->lat] -= offset;
