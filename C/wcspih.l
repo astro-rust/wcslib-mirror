@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,13 +26,16 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 3.5 2004/06/28 04:28:33 mcalabre Exp $
+*   $Id: wcspih.l,v 3.6 2004/08/25 04:45:50 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
 *   definition for extracting the WCS cards from a FITS header.
 *
 *   It requires Flex v2.5.4 or later.
+*
+*   Refer to wcshdr.h for a description of the user interface and operating
+*   notes.
 *
 *   The flawed definition of WCSAXESa and its nullifying effect on NAXIS
 *   forces the scanner to be implemented in two passes.  A first pass is
@@ -44,8 +47,6 @@
 *   required number of wcsprm structs and each of these is initialized
 *   appropriately.  These structs are filled in the second pass.  The parser
 *   does not check for duplicated cards, it accepts the last encountered.
-*
-*   Refer to wcshdr.h for a description of the user interface.
 *
 *===========================================================================*/
 
@@ -67,18 +68,18 @@ ALT	[ A-Z]
 /* Keyvalue data types. */
 INTEGER	[+-]?[0-9]+
 FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?
-STRING	'.*/'[^']
+STRING	'([^']|'')*'
 
 /* Exclusive start states. */
 %x CROTAi PROJPn
 %x CCCCCia CCi_ja CCi_ma CCCCCCCa CCCCCCCC
 %x VALUE
 %x INTEGER_VAL FLOAT_VAL STRING_VAL
-%x ENDQUOTE
 %x COMMENT
 %x DISCARD ERROR FLUSH
 
 %{
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -119,11 +120,17 @@ char *header; int nkeys, relax, errlvl, *nreject, *nwcs; struct wcsprm **wcs;
 
 extern char *yytext;
 
+#ifdef YY_USE_PROTOS
 void wcspih_naxes(int naxis, int i, int j, char alt, int alts[], int *npptr);
 int  wcspih_inits(int alts[], int npv[], int nps[], int *nwcs,
                   struct wcsprm **wcs);
-int  wcspih_final(int alts[], double epoch[], int velref[], int *nwcs,
-                  struct wcsprm **wcs);
+int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
+                  int *nwcs, struct wcsprm **wcs);
+#else
+void wcspih_naxes();
+int  wcspih_inits();
+int  wcspih_final();
+#endif
 
 /* These global variables are required by YY_INPUT. */
 char *wcspih_hdr;
@@ -137,7 +144,7 @@ int  wcspih_nkeys;
 	char alt, *cptr, errmsg[80];
 	int  a, altlin, alts[27], i, j, k, m, naxis, ndx, *npptr, nps[27],
 	     npv[27], pass, status, type, velref[27], voff;
-	double epoch[27];
+	double epoch[27], vsource[27];
 	void *vptr, *wptr;
 	struct wcsprm *wcsp;
 
@@ -146,8 +153,9 @@ int  wcspih_nkeys;
 	  alts[a] = 0;
 	  npv[a] = 0;
 	  nps[a] = 0;
-	  epoch[a]  = UNDEFINED;
-	  velref[a] = 0;
+	  epoch[a]   = UNDEFINED;
+	  velref[a]  = 0;
+	  vsource[a] = UNDEFINED;
 	}
 
 	wcspih_hdr = header;
@@ -322,7 +330,6 @@ int  wcspih_nkeys;
 	  BEGIN(CCCCCCCa);
 	}
 
-^EPOCH"   " |
 ^EPOCH{ALT}"  " {
 	  sscanf(yytext, "EPOCH%c", &alt);
 
@@ -330,7 +337,7 @@ int  wcspih_nkeys;
 	    if (*wcs) {
 	      vptr = epoch;
 	      if (alt >= 'A') {
-	        vptr += alts[alt-'A'+1];
+	        vptr = (void *)((double *)vptr + alts[alt-'A'+1]);
 	      }
 	    }
 
@@ -379,7 +386,6 @@ int  wcspih_nkeys;
 	  BEGIN(CCCCCCCa);
 	}
 
-^VELREF"  " |
 ^VELREF{ALT}" " {
 	  sscanf(yytext, "VELREF%c", &alt);
 
@@ -387,7 +393,7 @@ int  wcspih_nkeys;
 	    if (*wcs) {
 	      vptr = velref;
 	      if (alt >= 'A') {
-	        vptr += alts[alt-'A'+1];
+	        vptr = (void *)((int *)vptr + alts[alt-'A'+1]);
 	      }
 	    }
 
@@ -411,10 +417,34 @@ int  wcspih_nkeys;
 	  BEGIN(CCCCCCCa);
 	}
 
-^VSOURCE {
-	  if (*wcs) vptr = &((*wcs)->vsource);
-	  type = FLOAT;
+^SSYSSRC {
+	  if (*wcs) vptr = (*wcs)->ssyssrc;
+	  type = STRING;
 	  BEGIN(CCCCCCCa);
+	}
+
+^VSOURCE{ALT} {
+	  sscanf(yytext, "VSOURCE%c", &alt);
+
+	  if (relax & (WCSHDR_all | WCSHDR_VSOURCEa)) {
+	    if (*wcs) {
+	      vptr = vsource;
+	      if (alt >= 'A') {
+	        vptr = (void *)((double *)vptr + alts[alt-'A'+1]);
+	      }
+	    }
+
+	    unput(' ');
+	    type = FLOAT;
+	    BEGIN(CCCCCCCa);
+
+	  } else if (relax & WCSHDR_reject) {
+            sprintf(errmsg, "Deprecated VSOURCEa keyword rejected");
+	    BEGIN(ERROR);
+
+	  } else {
+	    BEGIN(DISCARD);
+	  }
 	}
 
 ^ZSOURCE {
@@ -463,6 +493,8 @@ int  wcspih_nkeys;
 	  if (wcspih_nkeys) {
 	    sprintf(errmsg, "Illegal cards following END card");
 	    BEGIN(ERROR);
+	  } else {
+	    BEGIN(FLUSH);
 	  }
 	}
 
@@ -633,7 +665,7 @@ int  wcspih_nkeys;
 	  BEGIN(VALUE);
 	}
 
-<VALUE>=" " {
+<VALUE>=" "+ {
 	  if (type == INTEGER) {
 	    BEGIN(INTEGER_VAL);
 	  } else if (type == FLOAT) {
@@ -641,7 +673,7 @@ int  wcspih_nkeys;
 	  } else if (type == STRING) {
 	    BEGIN(STRING_VAL);
 	  } else {
-	    sprintf(errmsg, "Internal parser error, bad data type: %d", type);
+	    sprintf(errmsg, "Internal parser ERROR, bad data type: %d", type);
 	    BEGIN(ERROR);
 	  }
 	}
@@ -651,7 +683,7 @@ int  wcspih_nkeys;
 	  BEGIN(ERROR);
 	}
 
-<INTEGER_VAL>" "*{INTEGER} {
+<INTEGER_VAL>{INTEGER} {
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, alt, alts, npptr);
 	    BEGIN(FLUSH);
@@ -684,7 +716,7 @@ int  wcspih_nkeys;
 	      BEGIN(COMMENT);
 
 	    } else {
-	      sprintf(errmsg, "Internal parser error, null int pointer");
+	      sprintf(errmsg, "Internal parser ERROR, null int pointer");
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -695,7 +727,7 @@ int  wcspih_nkeys;
 	  BEGIN(ERROR);
 	}
 
-<FLOAT_VAL>" "*{FLOAT} {
+<FLOAT_VAL>{FLOAT} {
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, alt, alts, npptr);
 	    BEGIN(FLUSH);
@@ -740,7 +772,7 @@ int  wcspih_nkeys;
 	      BEGIN(COMMENT);
 
 	    } else {
-	      sprintf(errmsg, "Internal parser error, null float pointer");
+	      sprintf(errmsg, "Internal parser ERROR, null float pointer");
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -751,7 +783,7 @@ int  wcspih_nkeys;
 	  BEGIN(ERROR);
 	}
 
-<STRING_VAL>'.*/'[^'] {
+<STRING_VAL>{STRING} {
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, alt, alts, npptr);
 	    BEGIN(FLUSH);
@@ -791,22 +823,24 @@ int  wcspih_nkeys;
 	          if (k < j) {
 	            cptr[k] = cptr[j];
 	          }
-	          k++;
 
 	          if (cptr[j] == '\0') {
+	            if (k) cptr[k-1] = '\0';
 	            break;
 	          } else if (cptr[j] == '\'' && cptr[j+1] == '\'') {
 	            j++;
 	          }
+
+	          k++;
 	        }
 
 	        if (alt) break;
 	      }
 
-	      BEGIN(ENDQUOTE);
+	      BEGIN(COMMENT);
 
 	    } else {
-	      sprintf(errmsg, "Internal parser error, null string pointer");
+	      sprintf(errmsg, "Internal parser ERROR, null string pointer");
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -817,11 +851,8 @@ int  wcspih_nkeys;
 	  BEGIN(ERROR);
 	}
 
-<ENDQUOTE>' {
-	  BEGIN(COMMENT);
-	}
-
-<COMMENT>" "*\/.* {
+<COMMENT>" "*\/.* |
+<COMMENT>" "* {
 	  BEGIN(FLUSH);
 	}
 
@@ -855,7 +886,7 @@ int  wcspih_nkeys;
 	  BEGIN(INITIAL);
 	}
 
-<<EOF>>	{
+<<EOF>> {
 	  if (pass == 1) {
 	    if (status = wcspih_inits(alts, npv, nps, nwcs, wcs) ||
 	        *nwcs == 0) {
@@ -887,7 +918,7 @@ int  wcspih_nkeys;
 	      fprintf(stderr, "%d WCS cards were rejected.\n", *nreject);
 	    }
 
-            wcspih_final(alts, epoch, velref, nwcs, wcs);
+	    wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
 
 	    return 0;
 	  }
@@ -897,9 +928,9 @@ int  wcspih_nkeys;
 
 
 /*----------------------------------------------------------------------------
-*   Determine the number coordinate representations (up to 27), the number of
-*   coordinate axes in each, and count the number of PVi_ma and PSi_ma cards
-*   in each representation.
+*   Determine the number of coordinate representations (up to 27), the number
+*   of coordinate axes in each, and count the number of PVi_ma and PSi_ma
+*   cards in each representation.
 *---------------------------------------------------------------------------*/
 
 void wcspih_naxes(naxis, i, j, alt, alts, npptr)
@@ -998,17 +1029,20 @@ struct wcsprm **wcs;
 *   Interpret any VELREF cards encountered for each coordinate representation.
 *---------------------------------------------------------------------------*/
 
-int wcspih_final(alts, epoch, velref, nwcs, wcs)
+int wcspih_final(alts, epoch, velref, vsource, nwcs, wcs)
 
 int alts[];
 double epoch[];
-int velref[], *nwcs;
+int velref[];
+double vsource[];
+int *nwcs;
 struct wcsprm **wcs;
 
 {
   static char *specsys[] = {"LSRK", "BARYCENT", "TOPOCENT",
                             "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
   int a, i;
+  double beta, c = 299792458.0;
 
   for (a = 0; a < *nwcs; a++) {
     /* Check for EPOCH overriding EQUINOXa. */
@@ -1026,7 +1060,13 @@ struct wcsprm **wcs;
           sprintf((*wcs+a)->specsys, "%s", specsys[i]);
         }
       }
+    }
 
+    /* Check for VSOURCEa overriding ZSOURCEa. */
+    if (undefined((*wcs+a)->zsource) && !undefined(vsource[a])) {
+      /* Convert relativistic Doppler velocity to redshift. */
+      beta = vsource[a]/c;
+      (*wcs+a)->zsource = (1.0+beta)/sqrt(1.0 - beta*beta) - 1.0;
     }
   }
 
