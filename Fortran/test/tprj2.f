@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2001, Mark Calabretta
+*   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 2.9 2001/11/16 03:56:40 mcalabre Exp $
+*   $Id: tprj2.f,v 2.10 2002/04/03 01:24:44 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
