@@ -29,9 +29,10 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+*   $Id: tprj2.c,v 1.2 1995/09/12 06:35:54 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdio.h>
 #include "proj.h"
 
 main()
@@ -39,8 +40,23 @@ main()
 {
    void prjplt();
    int    j;
-   char text1[80], text2[80];
+   char text[80], text1[80], text2[80];
    struct prjprm prj;
+
+   /* PGPLOT initialization. */
+   strcpy(text, "/xwindow");
+   pgbeg(0, text, 1, 1);
+
+   /* Define pen colours. */
+   pgscr(0, 0.00, 0.00, 0.00);
+   pgscr(1, 1.00, 1.00, 0.00);
+   pgscr(2, 1.00, 1.00, 1.00);
+   pgscr(3, 0.50, 0.50, 0.80);
+   pgscr(4, 0.80, 0.50, 0.50);
+   pgscr(5, 0.80, 0.80, 0.80);
+   pgscr(6, 0.50, 0.50, 0.80);
+   pgscr(7, 0.80, 0.50, 0.50);
+   pgscr(8, 0.30, 0.50, 0.30);
 
    strcpy(text1, "\n%s projection\n");
    strcpy(text2, "\n%s projection\nParameters:");
@@ -122,29 +138,29 @@ main()
    prjplt("CEA", ceafwd, &prj, 90, -90, 2);
 
    /* COP: conic perspective. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    printf(text2, "Conic perspective");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COP", copfwd, &prj, 90, -25, 3);
 
    /* COD: conic equidistant. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    printf(text2, "Conic equidistant");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COD", codfwd, &prj, 90, -90, 3);
 
    /* COE: conic equal area. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    printf(text2, "Conic equal area");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COE", coefwd, &prj, 90, -90, 3);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    printf(text2, "Conic orthomorphic");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COO", coofwd, &prj, 90, -85, 3);
@@ -186,6 +202,8 @@ main()
    /* TSC: tangential spherical cube. */
    printf(text1, "Tangential spherical cube");
    prjplt("TSC", tscfwd, &prj, 90, -90, 5);
+
+   pgend();
 
    return 0;
 }
@@ -229,22 +247,9 @@ struct prjprm *prj;
    prj->flag = 0;
    prj->r0 = 0.0;
 
-   strcpy(text, "/xwindow");
-   pgbeg(0, text, 1, 1);
-
-   /* Define pen colours. */
-   pgscr(0, 0.00, 0.00, 0.00);
-   pgscr(1, 1.00, 1.00, 0.00);
-   pgscr(2, 1.00, 1.00, 1.00);
-   pgscr(3, 0.80, 0.50, 0.50);
-   pgscr(4, 0.50, 0.50, 0.80);
-   pgscr(5, 0.80, 0.80, 0.80);
-   pgscr(6, 0.80, 0.50, 0.50);
-   pgscr(7, 0.50, 0.50, 0.80);
-   pgscr(8, 0.30, 0.50, 0.30);
-
    if (type == 5) {
       pgenv(-335.0, 65.0, -200.0, 200.0, 1, -2);
+      pgsci(2);
       sprintf(text,"%s - 15 degree graticule", pcode);
       pgtext(-340.0, -220.0, text);
 
@@ -272,6 +277,7 @@ struct prjprm *prj;
       pgline(9, xr, yr);
    } else {
       pgenv(-200.0, 200.0, -200.0, 200.0, 1, -2);
+      pgsci(2);
       sprintf(text,"%s - 15 degree graticule", pcode);
       pgtext(-240.0, -220.0, text);
    }
@@ -307,7 +313,7 @@ struct prjprm *prj;
    }
 
    ci = 1;
-   for (ilat = 90; ilat >= -90; ilat -= 15) {
+   for (ilat = -90; ilat <= 90; ilat += 15) {
       if (++ci > 7) ci = 2;
 
       if (ilat > north) continue;
@@ -337,8 +343,6 @@ struct prjprm *prj;
 
       pgline(j, xr, yr);
    }
-
-   pgend();
 
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
