@@ -39,7 +39,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.2 1995/11/16 06:16:49 mcalabre Exp $
+# $Id: GNUmakefile,v 2.3 1995/11/16 06:18:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -125,7 +125,7 @@ ifeq "$(FLAVOUR)" "SGI/P64"
    FFLAGS  += -64 -pfa keep
    LIBS    += -lmp
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   override EXTRA_CLEAN := *.L *.M *.P
+   override EXTRA_CLEAN := *.L *.M *.P *.anl *.m
 endif
 
 #-----------------------------------------------------------------------------
