@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,8 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.c,v 3.4 2004/02/11 00:15:03 mcalabre Exp $
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcsfix.c,v 3.5 2004/06/28 01:45:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -42,7 +43,7 @@
 const char *cylfix_errmsg[] = {
    0,
    "Null wcsprm pointer passed",
-   "Memory allocation error", 
+   "Memory allocation error",
    "Linear transformation matrix is singular",
    "Inconsistent or unrecognized coordinate axis types",
    "Invalid parameter value",
