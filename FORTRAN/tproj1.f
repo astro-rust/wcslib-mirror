@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tproj1.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: tprj1.f,v 2.0 1995/09/12 06:34:19 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -96,7 +96,7 @@
       CALL PROJEX ('ARC', ARCFWD, ARCREV, PRJ, 90, -90, TOL)
 
 *     ZPN: zenithal/azimuthal polynomial.
-      PRJ(0) =  0.05000D0
+      PRJ(0) =  0.00000D0
       PRJ(1) =  0.95000D0
       PRJ(2) = -0.02500D0
       PRJ(3) = -0.15833D0
@@ -131,23 +131,23 @@
       CALL PROJEX ('CEA', CEAFWD, CEAREV, PRJ,  90, -90, TOL)
 
 *     COP: conic perspective.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       CALL PROJEX ('COP', COPFWD, COPREV, PRJ, 90, -25, TOL)
 
 *     COD: conic equidistant.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       CALL PROJEX ('COD', CODFWD, CODREV, PRJ, 90, -90, TOL)
 
 *     COE: conic equal area.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       CALL PROJEX ('COE', COEFWD, COEREV, PRJ, 90, -90, TOL)
 
 *     COO: conic orthomorphic.
-      PRJ(1) = 45D0
-      PRJ(2) = 75D0
+      PRJ(1) = 60D0
+      PRJ(2) = 15D0
       CALL PROJEX ('COO', COOFWD, COOREV, PRJ, 90, -85, TOL)
 
 *     BON: Bonne's projection.
@@ -197,21 +197,28 @@
 *      TOL      D        Closure tolerance, degrees.
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG, NORTH, SOUTH
-      DOUBLE PRECISION LNG1, LNG2, PRJ(0:20), LAT1, LAT2, TOL, X, Y
+      DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, LAT1,
+     *           LAT2, LNG1, LNG2, PRJ(0:20), R, THETA, TOL, X, X1, X2,
+     *           Y, Y1, Y2
       CHARACTER PCODE*3
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
 
+      DOUBLE PRECISION COSD, SIND
+
       EXTERNAL PRJFWD, PRJREV
 *-----------------------------------------------------------------------
       WRITE (6, 10) PCODE, NORTH, SOUTH, TOL
  10   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
-     *        ', closure tolerance',1PG8.1,' deg.')
+     *        ', closure tolerance',1P,G8.1,' deg.')
 
       DO 20 J = 11, 20
          PRJ(J) = 0D0
  20   CONTINUE
+
+      DLNGMX = 0D0
+      DLATMX = 0D0
 
 *     Uncomment the next line to test alternative initializations of
 *     projection parameters.
@@ -225,7 +232,7 @@
             CALL PRJFWD (LNG1, LAT1, PRJ, X, Y, IERR)
             IF (IERR.NE.0) THEN
                WRITE (6, 30) PCODE, LNG1, LAT1, IERR
- 30            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
+ 30            FORMAT (8X,A3,':  LNG =',F20.15,'   LAT =',F20.15,
      *                 '  Error',I3)
                GO TO 60
             END IF
@@ -233,30 +240,82 @@
             CALL PRJREV (X, Y, PRJ, LNG2, LAT2, IERR)
             IF (IERR.NE.0) THEN
                WRITE (6, 40) PCODE, LNG1, LAT1, X, Y, IERR
- 40            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     *                 '        X =',F20.15,'     Y =',F20.15,
+ 40            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
+     *                 8X,'        X =',F20.15,'     Y =',F20.15,
      *                 '  Error',I3)
                GO TO 60
             END IF
 
-            IF (ABS(LAT2-LAT1).GT.TOL) THEN
+            DLNG = ABS(LNG2-LNG1)
+            IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
+            IF (ABS(LAT).NE.90 .AND. DLNG.GT.DLNGMX) DLNGMX = DLNG
+            DLAT = ABS(LAT2-LAT1)
+            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+
+            IF (DLAT.GT.TOL) THEN
                WRITE (6, 50) PCODE, LNG1, LAT1, X, Y, LNG2, LAT2
- 50            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     *                 '        X =',F20.15,'     Y =',F20.15,/,
-     *                 '     LNG2 =',F20.15,'  LAT2 =',F20.15)
+ 50            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
+     *                 8X,'        X =',F20.15,'     Y =',F20.15,/,
+     *                 8X,'     LNG2 =',F20.15,'  LAT2 =',F20.15)
             ELSE IF (ABS(LAT).NE.90) THEN
-               IF (ABS(LNG2-LNG1).GT.TOL) THEN
-                  IF (ABS(ABS(LNG2-LNG1)-360D0).GT.TOL) THEN
-                     WRITE (6, 50) PCODE, LNG1, LAT1, X, Y, LNG2, LAT2
-                  END IF
+               IF (DLNG.GT.TOL) THEN
+                  WRITE (6, 50) PCODE, LNG1, LAT1, X, Y, LNG2, LAT2
                END IF
             END IF
  60      CONTINUE
  70   CONTINUE
 
-      DO 80 J = 0, 20
+      WRITE (6, 80) DLNGMX, DLATMX
+ 80   FORMAT (13X,'Maximum residual (sky): LNG',1P,G10.3,'   LAT',G10.3)
+
+
+*     Test closure at points close to the reference point.
+      R = 1.0
+      THETA = -180D0
+
+      DRMAX = 0D0
+
+      DO 130 J = 1, 12
+         X1 = R*COSD(THETA)
+         Y1 = R*SIND(THETA)
+
+         CALL PRJREV (X1, Y1, PRJ, LNG1, LAT1, IERR)
+         IF (IERR.NE.0) THEN
+            WRITE (6, 90) PCODE, X1, Y1, IERR
+ 90         FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,'  Error',
+     *              I3)
+            GO TO 120
+         END IF
+
+         CALL PRJFWD (LNG1, LAT1, PRJ, X2, Y2, IERR)
+         IF (IERR.NE.0) THEN
+            WRITE (6, 100) PCODE, X1, Y1, LNG1, LAT1, IERR
+ 100        FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,/,
+     *              8X,'      LNG =',F20.15,'   LAT =',F20.15,'  Error',
+     *              I3)
+            GO TO 120
+         END IF
+
+         DR = SQRT((X2-X1)*(X2-X1) + (Y2-Y1)*(Y2-Y1))
+         IF (DR.GT.DRMAX) DRMAX = DR
+         IF (DR.GT.TOL) THEN
+            WRITE (6, 110) PCODE, X1, Y1, LNG1, LAT1, X2, Y2
+ 110        FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,/,
+     *              8X,'      LNG =',F20.15,'   LAT =',F20.15,/,
+     *              8X,'       X2 =',F20.15,'    Y2 =',F20.15)
+         END IF
+
+ 120     R = R/10D0
+         THETA = THETA + 15D0
+ 130  CONTINUE
+
+      WRITE (6, 140) DRMAX
+ 140  FORMAT (13X,'Maximum residual (map):  dR',1P,G10.3)
+
+
+      DO 150 J = 0, 20
          PRJ(J) = 0D0
- 80   CONTINUE
+ 150  CONTINUE
 
       RETURN
       END

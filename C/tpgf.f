@@ -31,7 +31,7 @@
 * programs.  These are provided in order to define the length of
 * character variables.
 *
-* $Id: tpgf.f,v 1.1 1995/01/31 03:14:05 mcalabre Exp $
+* $Id: tpgf.f,v 2.0 1995/09/11 03:37:49 mcalabre Exp $
 *-----------------------------------------------------------------------
 
       SUBROUTINE PGBEG2 (UNIT, FILE, NXSUB, NYSUB)

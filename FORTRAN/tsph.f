@@ -31,14 +31,11 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   Poor-closure is sometimes found for positions near the native pole
-*   and should not be considered a problem.
-*
-*   $Id: tsph.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: tsph.f,v 2.0 1995/09/12 06:43:44 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG
-      DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(6), LAT1, LAT2, PHI,
-     *          THETA, TOL
+      DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(5), LAT1, LAT2, PHI,
+     *          THETA, TOL, ZETA
 
       PARAMETER (TOL = 1D-12)
 
@@ -55,14 +52,13 @@
       EUL(2) =  30D0
       EUL(3) = -90D0
       WRITE (6, 10) (EUL(J),J=1,3)
- 10   FORMAT ('Testing closure of the spherical coordinate ',
+ 10   FORMAT (/,'Testing closure of the spherical coordinate ',
      *        'transformation routines.',/,'Celestial longitude and ',
      *        'latitude of the native pole, and native',/,'longitude ',
      *        'of the celestial pole (degrees):',3F10.4)
 
       EUL(4) = COSD(EUL(2))
       EUL(5) = SIND(EUL(2))
-      EUL(6) = EUL(3) - EUL(1)
 
       WRITE (6, 20) TOL
  20   FORMAT ('Closure tolerance:',1PG8.1,' degrees of arc.')
@@ -101,6 +97,40 @@
             END IF
  60      CONTINUE
  70   CONTINUE
+
+
+*     Test closure at points close to the pole.
+      DO 90 J = -1, 1, 2
+         ZETA = 1D0
+         LNG1 = -180D0
+
+         DO 80 LAT = 1, 12
+            LAT1 = DBLE(J)*(90D0 - ZETA)
+
+            CALL SPHFWD (LNG1, LAT1, EUL, PHI, THETA, IERR)
+            IF (IERR.NE.0) THEN
+               WRITE (6, 30) LNG1, LAT1, IERR
+               GO TO 80
+            END IF
+
+            CALL SPHREV (PHI, THETA, EUL, LNG2, LAT2, IERR)
+            IF (IERR.NE.0) THEN
+               WRITE (6, 40) LNG1, LAT1, PHI, THETA, IERR
+               GO TO 80
+            END IF
+
+            IF (ABS(LAT2-LAT1).GT.TOL) THEN
+               WRITE (6, 50) LNG1, LAT1, PHI, THETA, LNG2, LAT2
+            ELSE IF (ABS(LNG2-LNG1)*COSLAT.GT.TOL) THEN
+               IF (ABS(ABS(LNG2-LNG1)-360D0)*COSLAT.GT.TOL) THEN
+                  WRITE (6, 50) LNG1, LAT1, PHI, THETA, LNG2, LAT2
+               END IF
+            END IF
+
+            ZETA = ZETA/10D0
+            LNG1 = LNG1 + 30D0
+ 80      CONTINUE
+ 90   CONTINUE
 
 
       END

@@ -1,0 +1,57 @@
+WCSLIB version 2.1
+------------------
+
+The main change of interest to programmers is that of changed argument lists
+for wcsfwd() and wcsrev() as described below.
+
+* The WCS linear transformations are now implemented in WCSLIB, complete with
+  matrix inverter.  The new files are lin.c, lin.h, and test program tlin.c.
+
+* Given either the celestial longitude or latitude plus an element of the
+  pixel coordinate a new routine, wcsmix(), solves for the remaining elements
+  by iterating on the unknown celestial coordinate element using wcsfwd().
+
+* The high level driver routines wcsfwd(), wcsrev(), and wcsmix() now apply
+  the full WCS algorithm chain (except for pixel regularization table),
+  including parsing the CTYPEn header cards and computing non-celestial
+  elements of the world coordinate.  This required a change to their argument
+  lists which now more closely reflect the sequence of algorithms applied.  A
+  new routine, wcsset(), parses the CTYPEn.
+
+* The high level driver routines of WCSLIB 1.0 are available as intermediate
+  level drivers celset(), celfwd(), and celrev(), but note that their argument
+  lists have been extended to return native coordinates.  The related struct
+  is now called celprm instead of wcsprm.
+
+* The reference point for conic projections is now at the midpoint of the
+  standard parallels.  The FITS header cards PROJP1 and PROJP2 now give the
+  half-sum (midpoint) and half-difference of the latitudes of the standard
+  parallels; previously they gave the latitudes of the standard parallels
+  themselves.  The change is reflected in this release of WCSLIB.
+
+* A bug in celset() (formerly wcsset()) which misapplied WCS draft equations
+  7 has been fixed (thanks to Rick Ebert IPAC/JPL and Lindsey Davis, NOAO for
+  reporting this).  This affected the computation of Euler angles for the
+  celestial coordinate transformation for those projections which have their
+  reference point away from the native pole.  In investigating this a
+  deficiency with the formalism was discovered which led to the introduction
+  of a LATPOLE FITS header card which may be used to disambiguate where
+  CRVAL1, CRVAL2, and LONGPOLE do not uniquely determine the latitude of the
+  native pole.  The celprm struct (formerly wcsprm) has been extended to
+  accomodate LATPOLE.
+
+* Default values of LONGPOLE and LATPOLE are now supported and their use is
+  recommended where appropriate.
+
+* Numerical precision was being lost near the native poles in the SIN, AIR,
+  and QSC projections and this has been recovered (reported by Lindsey Davis,
+  NOAO).  Floating underflows in CSC are now avoided.
+
+* Numerical precision was also lost in certain circumstances in the spherical
+  coordinate transformation routines and this has been fixed.
+
+* The test programs have been enhanced in various ways and the library has
+  been validated on an SGI machine using both 32-bit and 64-bit compilers.
+
+------------------------------------------------------------------------------
+$Id: CHANGES,v 2.4 1995/11/16 07:05:50 mcalabre Exp $

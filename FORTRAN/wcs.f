@@ -32,457 +32,883 @@
 *
 *   Summary of routines
 *   -------------------
-*   These routines are provided as drivers for the lower level spherical
-*   coordinate transformation and projection routines.  There are
-*   separate driver routines for the forward (WCSFWD) and reverse
-*   (WCSREV) transformations.  A third routine (WCSSET) initializes
-*   transformation parameters but need not be called explicitly - see
-*   the explanation of WCS below.
+*   WCSFWD and WCSREV are high level driver routines for the WCS linear
+*   transformation, spherical coordinate transformation, and spherical
+*   projection routines.
+*
+*   Given either the celestial longitude or latitude plus an element of
+*   the pixel coordinate a hybrid routine, WCSMIX, iteratively solves
+*   for the unknown elements.
+*
+*   An initialization routine, WCSSET, computes indices from the CTYPE
+*   array but need not be called explicitly - see the explanation of
+*   WCS(0) below.
+*
+*
+*   Initialization routine; WCSSET
+*   ------------------------------
+*   Initializes elements of the WCS array which holds indices into the
+*   coordinate arrays.  Note that this routine need not be called
+*   directly; it will be invoked by WCSFWD and WCSREV if WCS(0) is zero.
+*
+*   Given:
+*      NAXIS    I        Number of image axes.
+*      CTYPE    C()*8    Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Returned:
+*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*                        by parsing the CTYPE() array (see below).
+*      IERR     I        Error status
+*                           0: Success.
+*                           1: Inconsistent or unrecognized coordinate
+*                              axis types.
+*
 *
 *   Forward transformation; WCSFWD
 *   ------------------------------
-*   Compute (X,Y) coordinates in the plane of projection from celestial
-*   coordinates (LNG,LAT).
+*   Compute the pixel coordinate for given world coordinates.
 *
 *   Given:
-*      PCODE    C*3      WCS projection code (see below)
-*      LNG,LAT  D        Celestial longitude and latitude of the
-*                        projected point, in degrees.
+*      CTYPE    C()*8    Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Given or returned:
+*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*                        by parsing the CTYPE() array (see below).
+*
+*   Given:
+*      WORLD    D()      World coordinates.  WORLD(WCS(1)) and
+*                        WORLD(WCS(2)) are the celestial longitude and
+*                        latitude, in degrees.
+*
+*   Given:
+*      CRVAL    D()      Coordinate reference values corresponding to
+*                        the FITS CRVALn header cards.
 *
 *   Given and returned:
-*      WCS      D(10)    Spherical coordinate transformation parameters
-*                        (see below)
+*      CEL      D(10)    Spherical coordinate transformation parameters
+*                        (usage is described in the prologue to
+*                        "cel.f").
+*
+*   Returned:
+*      PHI,     D        Longitude and latitude in the native coordinate
+*      THETA             system of the projection, in degrees.
+*
+*   Given and returned:
 *      PRJ      D(0:20)  Projection parameters (usage is described in
 *                        the prologue to "proj.f").
 *
 *   Returned:
-*      X,Y      D        Projected coordinates, "degrees".
+*      IMGCRD   D()      Image coordinate.  IMGCRD(WCS(1)) and
+*                        IMGCRD(WCS(2)) are the projected x-, and
+*                        y-coordinates, in "degrees".
+*
+*   Given and returned:
+*      LIN      D()      Linear transformation parameters (usage is
+*                        described in the prologue to "lin.f").
+*
+*   Returned:
+*      PIXCRD   D()      Pixel coordinate.
 *      IERR     I        Error status
 *                           0: Success.
 *                           1: Invalid coordinate transformation
 *                              parameters.
 *                           2: Invalid projection parameters.
-*                           3: Invalid value of (LNG,LAT).
+*                           3: Invalid world coordinate.
+*                           4: Invalid linear transformation parameters.
+*
 *
 *   Reverse transformation; WCSREV
 *   ------------------------------
-*   Compute the celestial coordinates (LNG,LAT) of the point with
-*   projected coordinates (X,Y).
+*   Compute world coordinates for a given pixel coordinate.
 *
 *   Given:
-*      PCODE    C*3      WCS projection code.
-*      X,Y      D        Projected coordinates, "degrees".
+*      CTYPE    C()*8    Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Given or returned:
+*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*                        by parsing the CTYPE() array (see below).
+*
+*   Given:
+*      PIXCRD   D()      Pixel coordinate.
 *
 *   Given and returned:
-*      WCS      D(10)    Coordinate transformation parameters (see
-*                        below)
+*      LIN      D()      Linear transformation parameters (usage is
+*                        described in the prologue to "lin.f").
+*
+*   Returned:
+*      IMGCRD   D()      Image coordinate.  IMGCRD(WCS(1)) and
+*                        IMGCRD(WCS(2)) are the projected x-, and
+*                        y-coordinates, in "degrees".
+*
+*   Given and returned:
 *      PRJ      D(0:20)  Projection parameters (usage is described in
 *                        the prologue to "proj.f").
 *
 *   Returned:
-*      LNG,LAT  D        Celestial longitude and latitude of the
-*                        projected point, in degrees.
+*      PHI,     D        Longitude and latitude in the native coordinate
+*      THETA             system of the projection, in degrees.
+*
+*   Given:
+*      CRVAL    D()      Coordinate reference values corresponding to
+*                        the FITS CRVALn header cards.
+*
+*   Given and returned:
+*      CEL      D(10)    Spherical coordinate transformation parameters
+*                        (usage is described in the prologue to
+*                        "cel.f").
+*
+*   Returned:
+*      WORLD    D()      World coordinates.  WORLD(WCS(1)) and
+*                        WORLD(WCS(2)) are the celestial longitude and
+*                        latitude, in degrees.
 *      IERR     I        Error status
 *                           0: Success.
 *                           1: Invalid coordinate transformation
 *                              parameters.
 *                           2: Invalid projection parameters.
-*                           3: Invalid value of (LNG,LAT).
+*                           3: Invalid pixel coordinate.
+*                           4: Invalid linear transformation parameters.
 *
-*   WCS projection codes
-*   --------------------
-*   Zenithals/azimuthals:
-*      AZP: zenithal/azimuthal perspective
-*      TAN: gnomonic
-*      SIN: synthesis (generalized orthographic)
-*      STG: stereographic
-*      ARC: zenithal/azimuthal equidistant
-*      ZPN: zenithal/azimuthal polynomial
-*      ZEA: zenithal/azimuthal equal area
-*      AIR: Airy
 *
-*   Cylindricals:
-*      CYP: cylindrical perspective
-*      CAR: Cartesian
-*      MER: Mercator
-*      CEA: cylindrical equal area
+*   Hybrid transformation; WCSMIX
+*   -----------------------------
+*   Given either the celestial longitude or latitude plus an element of
+*   the pixel coordinate solve for the remaining elements by iterating
+*   on the unknown celestial coordinate element using WCSFWD.
 *
-*   Conics:
-*      COP: conic perspective
-*      COD: conic equidistant
-*      COE: conic equal area
-*      COO: conic orthomorphic
+*   Given:
+*      CTYPE    C()*8    Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
 *
-*   Polyconics:
-*      BON: Bonne
-*      PCO: polyconic
+*   Given or returned:
+*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*                        by parsing the CTYPE() array (see below).
 *
-*   Pseudo-cylindricals:
-*      GLS: Sanson-Flamsteed (global sinusoidal)
-*      PAR: parabolic
-*      MOL: Mollweide
+*   Given:
+*      MIXPIX   I        Which element of the pixel coordinate is given.
+*      MIXCEL   I        Which element of the celestial coordinate is
+*                        given:
+*                           1: Celestial longitude is given in
+*                              WORLD(WCS(1)), latitude returned in
+*                              WORLD(WCS(2)).
+*                           2: Celestial latitude is given in
+*                              WORLD(WCS(2)), longitude returned in
+*                              WORLD(WCS(1)).
+*      VSPAN    D(2)     Solution interval for the unknown celestial
+*                        coordinate, in degrees.
+*      VSTEP    D        Step size for solution search, in degrees.  If
+*                        zero, a sensible, although perhaps non-optimal
+*                        default will be used.
+*      VITER    I        If a solution is not found then the step size
+*                        will be halved and the search recommenced.
+*                        VITER controls how many times the step size is
+*                        halved.  The allowed range is 0 - 5.
 *
-*   Conventional:
-*      AIT: Hammer-Aitoff
+*   Given and returned:
+*      WORLD    D()      World coordinates.  WORLD(WCS(1)) and
+*                        WORLD(WCS(2)) are the celestial longitude and
+*                        latitude, in degrees.  Which is given and which
+*                        returned depends on the value of MIXCEL.  All
+*                        other elements are given.
 *
-*   Quad-cubes:
-*      CSC: COBE quadrilateralized spherical cube
-*      QSC: quadrilateralized spherical cube
-*      TSC: tangential spherical cube
+*   Given:
+*      CRVAL    D()      Coordinate reference values corresponding to
+*                        the FITS CRVALn header cards.
 *
-*   Coordinate transformation parameters; WCS
-*   -----------------------------------------
-*   The WCS array consists of the following:
+*   Given and returned:
+*      CEL      D(10)    Spherical coordinate transformation parameters
+*                        (usage is described in the prologue to
+*                        "cel.f").
 *
-*      WCS(1:3)
-*         The first pair of values should be set to the celestial
-*         longitude and latitude (usually right ascension and
-*         declination) of the reference point of the projection.  The
-*         third value is the native longitude of the pole of the
-*         celestial coordinate system which corresponds to the FITS
-*         keyword LONGPOLE.  Note that this has no default value and
-*         should normally be set to 180 degrees.
-*      WCS(4)
-*         This serves as a flag which must be set to zero whenever any
-*         of WCS(1:3) are set or changed.  This signals the
-*         initialization routine (WCSSET) to recompute intermediaries.
+*   Returned:
+*      PHI,     D        Longitude and latitude in the native coordinate
+*      THETA             system of the projection, in degrees.
 *
-*   The remaining elements of the WCS array are maintained by the
-*   initialization routines and should not be modified.  This is done
-*   for the sake of efficiency and to allow an arbitrary number of
-*   contexts to be maintained simultaneously.
+*   Given and returned:
+*      PRJ      D(0:20)  Projection parameters (usage is described in
+*                        the prologue to "proj.f").
 *
-*      WCS(5:10)
-*         Euler angles and associated intermediaries derived from the
-*         coordinate reference values.
+*   Returned:
+*      IMGCRD   D()      Image coordinate.  IMGCRD(WCS(1)) and
+*                        IMGCRD(WCS(2)) are the projected x-, and
+*                        y-coordinates, in "degrees".
+*
+*   Given and returned:
+*      LIN      D()      Linear transformation parameters (usage is
+*                        described in the prologue to "lin.f").
+*
+*   Given and returned:
+*      PIXCRD   D()      Pixel coordinate.  The element indicated by
+*                        MIXPIX is given and the remaining elements are
+*                        returned.
+*
+*   Returned:
+*      IERR     I        Error status
+*                           0: Success.
+*                           1: Invalid coordinate transformation
+*                              parameters.
+*                           2: Invalid projection parameters.
+*                           3: Coordinate transformation error.
+*                           4: Invalid linear transformation parameters.
+*                           5: No solution found in the specified
+*                              interval.
+*
+*
+*   Notes
+*   -----
+*    1) The CTYPEn must in be upper case and there must be 0 or 1 pair of
+*       matched celestial axis types.
+*
+*    2) Elements of the CRVAL array which correspond to celestial axes
+*       are ignored, the reference coordinate values in CEL(1) and CEL(2)
+*       are the ones used.
+*
+*
+*   WCS indexing parameters
+*   -----------------------
+*   The WCS array contains indexes derived from the CTYPEn:
+*
+*      WCS(0)
+*         This is an index into an internal array of WCS projection
+*         types.  It must be set to zero when any of the CTYPE() are set
+*         or changed.  This signals the initialization routine, WCSSET,
+*         to recompute the indices.  WCS(0) is set to 999 if there is no
+*         celestial axis pair in the CTYPEn.
+*
+*      WCS(1:2)
+*         Indices into the IMGCRD, and WORLD arrays as described above.
+*         These may also serve as indices for the celestial longitude
+*         and latitude axes in the PIXCRD array provided that the PC
+*         matrix does not transpose axes.
+*
+*
+*   WCSMIX algorithm
+*   ----------------
+*      Initially the specified solution interval is checked to see if
+*      it's a "crossing" interval.  If it isn't, a search is made for a
+*      crossing solution by iterating on the unknown celestial
+*      coordinate starting at the upper limit of the solution interval
+*      and decrementing by the specified step size.  A crossing is
+*      indicated if the trial value of the projected coordinate steps
+*      through the value specified.  If a crossing interval is found
+*      then the solution is determined by a modified form of "regula
+*      falsi" division of the crossing interval.  If no crossing
+*      interval was found within the specified solution interval then a
+*      search is made for a "non-crossing" solution as may arise from a
+*      point of tangency.  The process is complicated by having to make
+*      allowance for the discontinuities that occur in all map
+*      projections.
+*
+*      Once one solution has been determined others may be found by
+*      subsequent invokations of WCSMIX with suitably restricted
+*      solution intervals.
+*
+*      Note that there is a circumstance where the problem posed to
+*      WCSMIX is ill-conditioned and it may fail to find a valid
+*      solution where one does exist.  This arises when the solution
+*      point lies at a native pole of a projection in which the pole is
+*      represented as a finite interval.
+*
+*      Because of its generality WCSMIX is very compute-intensive.  For
+*      compute-limited applications more efficient special-case solvers
+*      could be written for simple projections, for example non-oblique
+*      cylindrical projections.
+*
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: wcs.f,v 2.2 1995/11/16 04:51:51 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE WCSSET (PCODE, WCS, IERR)
+      SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR, IREF(25), NDX
-      DOUBLE PRECISION CPHIP, WCS(10), SLAT0, X, Y
-      CHARACTER PCODES*99, PCODE*3
-
-      DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
+      INTEGER   IERR, J, K, NAXIS, WCS(0:2)
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES*99, REQUIR*8
 
       DATA PCODES(01:40) /'AZP TAN SIN STG ARC ZPN ZEA AIR CYP CAR '/
       DATA PCODES(41:80) /'MER CEA COP COD COE COO BON PCO GLS PAR '/
       DATA PCODES(81:99) /'AIT MOL CSC QSC TSC'/
-      DATA IREF /0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1/
 *-----------------------------------------------------------------------
-*     Determine the projection type.
-      NDX = (INDEX(PCODES,PCODE) - 1)/4 + 1
-      IF (NDX.EQ.0) THEN
-*        Unrecognized projection code.
+      PCODE  = ''
+      REQUIR = ''
+      WCS(1) = 0
+      WCS(2) = 0
+
+      DO 10 J = 1, NAXIS
+         IF (CTYPE(J)(5:5).NE.'-') GO TO 10
+
+*        Got an axis qualifier, is it a recognized WCS projection?
+         IF (INDEX(PCODES,CTYPE(J)(6:8)).EQ.0) GO TO 10
+
+*        Parse the celestial axis type.
+         IF (PCODE.EQ.'') THEN
+            PCODE = CTYPE(J)(6:8)
+
+            IF (CTYPE(J)(1:4).EQ.'RA--') THEN
+               WCS(1) = J
+               K = 2
+               REQUIR = 'DEC--' // PCODE
+            ELSE IF (CTYPE(J)(1:4).EQ.'DEC-') THEN
+               WCS(2) = J
+               K = 1
+               REQUIR = 'RA---' // PCODE
+            ELSE IF (CTYPE(J)(2:4).EQ.'LON') THEN
+               WCS(1) = J
+               K = 2
+               REQUIR = CTYPE(J)(1:1) // 'LAT-' // PCODE
+            ELSE IF (CTYPE(J)(2:4).EQ.'LAT') THEN
+               WCS(2) = J
+               K = 1
+               REQUIR = CTYPE(J)(1:1) // 'LON-' // PCODE
+            ELSE
+*              Unrecognized celestial type.
+               IERR = 1
+               RETURN
+            END IF
+         ELSE
+            IF (CTYPE(J).NE.REQUIR) THEN
+*              Inconsistent projection types.
+               IERR = 1
+               RETURN
+            END IF
+
+            WCS(K) = J
+            REQUIR = ''
+         END IF
+ 10   CONTINUE
+
+      IF (REQUIR.NE.'') THEN
+*        Unmatched celestial axis.
          IERR = 1
          RETURN
       END IF
 
-*     Compute celestial coordinates of the native pole.
-      IF (IREF(NDX).EQ.0) THEN
-*        Reference point is at the native pole.
-         WCS(5) = WCS(1)
-         WCS(6) = 90D0 - WCS(2)
+      IF (PCODE.NE.'') THEN
+         WCS(0) = (INDEX(PCODES,PCODE) - 1)/4 + 1
       ELSE
-*        Reference point is at the native origin.
-         SLAT0 = SIND(WCS(2))
-         CPHIP = COSD(WCS(3))
-         IF (CPHIP.EQ.0D0) THEN
-            IF (SLAT0.NE.0D0) THEN
-               IERR = 1
-               RETURN
-            END IF
-            WCS(6) = 90D0
-         ELSE
-            IF (ABS(SLAT0/CPHIP).GT.1D0) THEN
-               IERR = 1
-               RETURN
-            END IF
-            WCS(6) = ASIND(SLAT0/CPHIP)
-            IF (WCS(6).LT.0D0) WCS(6) = 180D0 + WCS(6)
-         END IF
-
-         X = -CPHIP*COSD(WCS(6))
-         Y =  SIND(WCS(3))
-         IF (X.EQ.0D0 .AND. Y.EQ.0D0) THEN
-            IF (MOD(WCS(3),360D0).EQ.0D0) THEN
-               WCS(5) = WCS(1) - 90D0
-            ELSE
-               WCS(5) = WCS(1) + 90D0
-            END IF
-         ELSE
-            WCS(5) = WCS(1) - ATAN2D(Y,X)
-         END IF
+*        Signal for no celestial axis pair.
+         WCS(0) = 999
       END IF
-      WCS(7)  = WCS(3)
-      WCS(8)  = COSD(WCS(6))
-      WCS(9)  = SIND(WCS(6))
-      WCS(10) = WCS(7) - WCS(5)
-      WCS(4)  = DBLE(NDX)
 
       IERR = 0
       RETURN
       END
 
 *-----------------------------------------------------------------------
-      SUBROUTINE WCSFWD (PCODE, LNG, LAT, WCS, PRJ, X, Y, IERR)
+      SUBROUTINE WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *   IMGCRD, LIN, PIXCRD, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION LAT, LNG, PHI, PRJ(0:20), WCS(10), THETA, X, Y
-      CHARACTER PCODE*3
+      INTEGER   IERR, J, NAXIS, WCS(0:2)
+      DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LAT, LIN(*), LNG,
+     *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+
+      DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
+     *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
+     *             'MER', 'CEA', 'COP', 'COD', 'COE',
+     *             'COO', 'BON', 'PCO', 'GLS', 'PAR',
+     *             'AIT', 'MOL', 'CSC', 'QSC', 'TSC'/
 *-----------------------------------------------------------------------
-      IF (WCS(4).EQ.0D0) THEN
-         CALL WCSSET (PCODE, WCS, IERR)
+*     Number of image axes.
+      NAXIS = NINT(LIN(3))
+
+*     Initialize if required.
+      IF (WCS(0).LE.0) THEN
+         CALL WCSSET (NAXIS, CTYPE, WCS, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
-*     Compute native coordinates.
-      CALL SPHFWD (LNG, LAT, WCS(5), PHI, THETA, IERR)
+*     Convert to relative physical coordinates.
+      DO 10 J = 1, NAXIS
+         IF (J.EQ.WCS(1)) GO TO 10
+         IF (J.EQ.WCS(2)) GO TO 10
+         IMGCRD(J) = WORLD(J) - CRVAL(J)
+ 10   CONTINUE
 
-*     The computed GOTO is used instead of an IF-block for efficiency.
-      GO TO ( 10,  20,  30,  40,  50,  60,  70,  80,
-     *       110, 120, 130, 140,
-     *       210, 220, 230, 240,
-     *       310, 320, 330, 340, 350, 360, 370, 380, 390) NINT(WCS(4))
+      IF (WCS(0).NE.999) THEN
+*        Compute projected coordinates.
+         LNG = WORLD(WCS(1))
+         LAT = WORLD(WCS(2))
 
-*     AZP: zenithal/azimuthal perspective.
- 10   CALL AZPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
+         PCODE = PCODES(WCS(0))
+         CALL CELFWD (PCODE, LNG, LAT, CEL, PHI, THETA, PRJ, X, Y, IERR)
+         IF (IERR.NE.0) RETURN
 
-*     TAN: gnomonic (tan).
- 20   CALL TANFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
+         IMGCRD(WCS(1)) = X
+         IMGCRD(WCS(2)) = Y
+      END IF
 
-*     SIN: orthographic (sine).
- 30   CALL SINFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     STG: stereographic.
- 40   CALL STGFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ARC: zenithal/azimuthal equidistant.
- 50   CALL ARCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ZPN: zenithal/azimuthal polynomial.
- 60   CALL ZPNFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ZEA: zenithal/azimuthal equal area.
- 70   CALL ZEAFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     AIR: Airy's zenithal projection.
- 80   CALL AIRFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CYP: cylindrical perspective.
- 110  CALL CYPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CAR: Cartesian.
- 120  CALL CARFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     MER: Mercator's.
- 130  CALL MERFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CEA: cylindrical equal area.
- 140  CALL CEAFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COP: conic perspective.
- 210  CALL COPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COD: conic equidistant.
- 220  CALL CODFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COE: conic equal area.
- 230  CALL COEFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COO: conic orthomorphic.
- 240  CALL COOFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     BON: Bonne's projection.
- 310  CALL BONFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     PCO: polyconic.
- 320  CALL PCOFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     GLS: Sanson-Flamsteed (global sinusoid).
- 330  CALL GLSFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     PAR: parabolic.
- 340  CALL PARFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     AIT: Hammer-Aitoff.
- 350  CALL AITFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     MOL: Mollweide's projection.
- 360  CALL MOLFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CSC: COBE quadrilateralized spherical cube.
- 370  CALL CSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     QSC: quadrilateralized spherical cube.
- 380  CALL QSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     TSC: tangential spherical cube.
- 390  CALL TSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
- 400  IF (IERR.EQ.1) THEN
-         IERR = 2
-      ELSE IF (IERR.EQ.2) THEN
-         IERR = 3
+*     Apply forward linear transformation.
+      CALL LINFWD (IMGCRD, LIN, PIXCRD, IERR)
+      IF (IERR.NE.0) THEN
+         IERR = 4
+         RETURN
       END IF
 
       RETURN
       END
 
 *-----------------------------------------------------------------------
-      SUBROUTINE WCSREV (PCODE, X, Y, WCS, PRJ, LNG, LAT, IERR)
+      SUBROUTINE WCSREV (CTYPE, WCS, PIXCRD, LIN, IMGCRD, PRJ, PHI,
+     *   THETA, CRVAL, CEL, WORLD, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION LAT, LNG, PHI, PRJ(0:20), THETA, WCS(10), X, Y
-      CHARACTER PCODE*3
+      INTEGER   IERR, J, WCS(0:2)
+      DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LIN(*), LAT, LNG,
+     *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*)
+      CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+
+      DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
+     *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
+     *             'MER', 'CEA', 'COP', 'COD', 'COE',
+     *             'COO', 'BON', 'PCO', 'GLS', 'PAR',
+     *             'AIT', 'MOL', 'CSC', 'QSC', 'TSC'/
 *-----------------------------------------------------------------------
-      IF (WCS(4).EQ.0D0) THEN
-         CALL WCSSET (PCODE, WCS, IERR)
+*     Number of image axes.
+      NAXIS = NINT(LIN(3))
+
+*     Initialize if required.
+      IF (WCS(0).LE.0) THEN
+         CALL WCSSET (NAXIS, CTYPE, WCS, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
-*     The computed GOTO is used instead of an IF-block for efficiency.
-      GO TO ( 10,  20,  30,  40,  50,  60,  70,  80,
-     *       110, 120, 130, 140,
-     *       210, 220, 230, 240,
-     *       310, 320, 330, 340, 350, 360, 370, 380, 390) NINT(WCS(4))
-
-*     AZP: zenithal/azimuthal perspective.
- 10   CALL AZPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     TAN: gnomonic (tan).
- 20   CALL TANREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     SIN: orthographic (sine).
- 30   CALL SINREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     STG: stereographic.
- 40   CALL STGREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ARC: zenithal/azimuthal equidistant.
- 50   CALL ARCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ZPN: zenithal/azimuthal polynomial.
- 60   CALL ZPNREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ZEA: zenithal/azimuthal equal area.
- 70   CALL ZEAREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     AIR: Airy's zenithal projection.
- 80   CALL AIRREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CYP: cylindrical perspective.
- 110  CALL CYPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CAR: Cartesian.
- 120  CALL CARREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     MER: Mercator's.
- 130  CALL MERREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CEA: cylindrical equal area.
- 140  CALL CEAREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COP: conic perspective.
- 210  CALL COPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COD: conic equidistant.
- 220  CALL CODREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COE: conic equal area.
- 230  CALL COEREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COO: conic orthomorphic.
- 240  CALL COOREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     BON: Bonne's projection.
- 310  CALL BONREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     PCO: polyconic.
- 320  CALL PCOREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     GLS: Sanson-Flamsteed (global sinusoid).
- 330  CALL GLSREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     PAR: parabolic.
- 340  CALL PARREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     AIT: Hammer-Aitoff.
- 350  CALL AITREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     MOL: Mollweide's projection.
- 360  CALL MOLREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CSC: COBE quadrilateralized spherical cube.
- 370  CALL CSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     QSC: quadrilateralized spherical cube.
- 380  CALL QSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     TSC: tangential spherical cube.
- 390  CALL TSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     Compute native coordinates.
- 400  IF (IERR.EQ.1) THEN
-         IERR = 2
-      ELSE IF (IERR.EQ.2) THEN
-         IERR = 3
+*     Apply reverse linear transformation.
+      CALL LINREV (PIXCRD, LIN, IMGCRD, IERR)
+      IF (IERR.NE.0) THEN
+         IERR = 4
+         RETURN
       END IF
-      IF (IERR.NE.0) RETURN
 
-      CALL SPHREV (PHI, THETA, WCS(5), LNG, LAT, IERR)
+*     Convert to world coordinates.
+      DO 10 J = 1, NAXIS
+         IF (J.EQ.WCS(1)) GO TO 10
+         IF (J.EQ.WCS(2)) GO TO 10
+         WORLD(J) = IMGCRD(J) + CRVAL(J)
+ 10   CONTINUE
 
+      IF (WCS(0).NE.999) THEN
+*        Compute celestial coordinates.
+         X = IMGCRD(WCS(1))
+         Y = IMGCRD(WCS(2))
+
+         PCODE = PCODES(WCS(0))
+         CALL CELREV (PCODE, X, Y, PRJ, PHI, THETA, CEL, LNG, LAT, IERR)
+         IF (IERR.NE.0) RETURN
+
+         WORLD(WCS(1)) = LNG
+         WORLD(WCS(2)) = LAT
+      END IF
+
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE WCSMIX (CTYPE, WCS, MIXPIX, MIXCEL, VSPAN, VSTEP,
+     *   VITER, WORLD, CRVAL, CEL, PHI, THETA, PRJ, IMGCRD, LIN, PIXCRD,
+     *   IERR)
+*-----------------------------------------------------------------------
+      INTEGER   CROSSED, IERR, ISTEP, ITER, MIXCEL, MIXPIX, NITER,
+     *          RETRY, VITER, WCS(0:2)
+      DOUBLE PRECISION CEL(10), CRVAL(*), D, D0, D0M, D1, D1M, DABS,
+     *          DMIN, DX, IMGCRD(*), LAMBDA, LAT, LAT0, LAT0M, LAT1,
+     *          LAT1M, LIN(*), LMIN, LNG, LNG0, LNG0M, LNG1, LNG1M, PHI,
+     *          PIXCRD(*), PIXMIX, PRJ(0:20), SPAN(0:1), STEP, THETA,
+     *          TOL, VSPAN(0:1), VSTEP, WORLD(*)
+      CHARACTER CTYPE(*)*8
+
+      PARAMETER (NITER = 60)
+      PARAMETER (TOL = 1D-10)
+*-----------------------------------------------------------------------
+*     Check VSPAN.
+      IF (VSPAN(0).LE.VSPAN(1)) THEN
+         SPAN(0) = VSPAN(0)
+         SPAN(1) = VSPAN(1)
+      ELSE
+*        Swap them.
+         SPAN(0) = VSPAN(1)
+         SPAN(1) = VSPAN(0)
+      END IF
+
+*     Check VSTEP.
+      STEP = ABS(VSTEP)
+      IF (STEP.EQ.0D0) THEN
+         STEP = (SPAN(1) - SPAN(0))/10D0
+         IF (STEP.GT.1D0 .OR. STEP.EQ.0D0) STEP = 1D0
+      END IF
+
+*     Check VITER.
+      IF (VITER.LT.0) THEN
+         VITER = 0
+      ELSE IF (VITER.GT.5) THEN
+         VITER = 5
+      END IF
+
+*     Given pixel element.
+      PIXMIX = PIXCRD(MIXPIX)
+
+*     Iterate on the step size.
+      DO 110 ISTEP = 0, VITER
+         IF (ISTEP.GT.0) STEP = STEP/2D0
+
+*        Iterate on the sky coordinate between the specified range.
+         IF (MIXCEL.EQ.1) THEN
+*           Celestial longitude is given.
+
+*           Check whether the solution interval is a crossing interval.
+            LAT0 = SPAN(0)
+            WORLD(WCS(2)) = LAT0
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *         IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D0 = PIXCRD(MIXPIX) - PIXMIX
+
+            DABS = ABS(D0)
+            IF (DABS.LT.TOL) RETURN
+
+            LAT1 = SPAN(1)
+            WORLD(WCS(2)) = LAT1
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *         IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D1 = PIXCRD(MIXPIX) - PIXMIX
+
+            DABS = ABS(D1)
+            IF (DABS.LT.TOL) RETURN
+
+            LMIN = LAT1
+            DMIN = DABS
+
+*           Check for a crossing point.
+            IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) THEN
+               CROSSED = 1
+               DX = D1
+            ELSE
+               CROSSED = 0
+               LAT0 = SPAN(1)
+            END IF
+
+            DO 50 RETRY = 1, 4
+*              Refine the solution interval.
+ 10            IF (LAT0.GT.SPAN(0)) THEN
+                  LAT0 = LAT0 - STEP
+                  IF (LAT0.LT.SPAN(0)) LAT0 = SPAN(0)
+                  WORLD(WCS(2)) = LAT0
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D0 = PIXCRD(MIXPIX) - PIXMIX
+
+*                 Check for a solution.
+                  DABS = ABS(D0)
+                  IF (DABS.LT.TOL) RETURN
+
+*                 Record the point of closest approach.
+                  IF (DABS.LT.DMIN) THEN
+                     LMIN = LAT0
+                     DMIN = DABS
+                  END IF
+
+*                 Check for a crossing point.
+                  IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) THEN
+                     CROSSED = 2
+                     DX = D0
+                     GO TO 20
+                  END IF
+
+*                 Advance to the next subinterval.
+                  LAT1 = LAT0
+                  D1 = D0
+                  GO TO 10
+               END IF
+
+ 20            IF (CROSSED.NE.0) THEN
+*                 A crossing point was found.
+                  DO 30 ITER = 1, NITER
+*                    Use regula falsi division of the interval.
+                     LAMBDA = D0/(D0-D1)
+                     IF (LAMBDA.LT.0.1D0) THEN
+                        LAMBDA = 0.1D0
+                     ELSE IF (LAMBDA.GT.0.9D0) THEN
+                        LAMBDA = 0.9
+                     END IF
+
+                     LAT = LAT0 + LAMBDA*(LAT1 - LAT0)
+                     WORLD(WCS(2)) = LAT
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D = PIXCRD(MIXPIX) - PIXMIX
+
+*                    Check for a solution.
+                     DABS = ABS(D)
+                     IF (DABS.LT.TOL) RETURN
+
+*                    Record the point of closest approach.
+                     IF (DABS.LT.DMIN) THEN
+                        LMIN = LAT
+                        DMIN = DABS
+                     END IF
+
+                     IF (SIGN(1D0,D0).EQ.SIGN(1D0,D)) THEN
+                        LAT0 = LAT
+                        D0 = D
+                     ELSE
+                        LAT1 = LAT
+                        D1 = D
+                     END IF
+ 30               CONTINUE
+
+*                 No convergence, must have been a discontinuity.
+                  IF (CROSSED.EQ.1) LAT0 = SPAN(1)
+                  LAT1 = LAT0
+                  D1 = DX
+                  CROSSED = 0
+
+               ELSE
+*                 No crossing point; look for a tangent point.
+                  IF (LMIN.EQ.SPAN(0)) GO TO 110
+                  IF (LMIN.EQ.SPAN(1)) GO TO 110
+
+                  LAT  = LMIN
+                  LAT0 = LAT - STEP
+                  IF (LAT0.LT.SPAN(0)) LAT0 = SPAN(0)
+                  LAT1 = LAT + STEP
+                  IF (LAT1.GT.SPAN(1)) LAT1 = SPAN(1)
+
+                  WORLD(WCS(2)) = LAT0
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D0 = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                  D  = DMIN
+
+                  WORLD(WCS(2)) = LAT1
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D1 = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                  DO 40 ITER = 1, NITER
+                     LAT0M = (LAT0 + LAT)/2D0
+                     WORLD(WCS(2)) = LAT0M
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D0M = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                     IF (D0M.LT.TOL) RETURN
+
+                     LAT1M = (LAT1 + LAT)/2D0
+                     WORLD(WCS(2)) = LAT1M
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D1M = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                     IF (D1M.LT.TOL) RETURN
+
+                     IF (D0M.LT.D .AND. D0M.LE.D1M) THEN
+                        LAT1 = LAT
+                        D1   = D
+                        LAT  = LAT0M
+                        D    = D0M
+                     ELSE IF (D1M.LT.D) THEN
+                        LAT0 = LAT
+                        D0   = D
+                        LAT  = LAT1M
+                        D    = D1M
+                     ELSE
+                        LAT0 = LAT0M
+                        D0   = D0M
+                        LAT1 = LAT1M
+                        D1   = D1M
+                     END IF
+ 40               CONTINUE
+               END IF
+ 50         CONTINUE
+
+         ELSE
+*           Celestial latitude is given.
+
+*           Check whether the solution interval is a crossing interval.
+            LNG0 = SPAN(0)
+            WORLD(WCS(1)) = LNG0
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *         IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D0 = PIXCRD(MIXPIX) - PIXMIX
+
+            DABS = ABS(D0)
+            IF (DABS.LT.TOL) RETURN
+
+            LNG1 = SPAN(1)
+            WORLD(WCS(1)) = LNG1
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *         IMGCRD, LIN, PIXCRD, IERR)
+            IF (IERR.NE.0) RETURN
+            D1 = PIXCRD(MIXPIX) - PIXMIX
+
+            DABS = ABS(D1)
+            IF (DABS.LT.TOL) RETURN
+
+            LMIN = LNG1
+            DMIN = DABS
+
+*           Check for a crossing point.
+            IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) THEN
+               CROSSED = 1
+               DX = D1
+            ELSE
+               CROSSED = 0
+               LNG0 = SPAN(1)
+            END IF
+
+            DO 100 RETRY = 1, 4
+*              Refine the solution interval.
+ 60            IF (LNG0.GT.SPAN(0)) THEN
+                  LNG0 = LNG0 - STEP
+                  IF (LNG0.LT.SPAN(0)) LNG0 = SPAN(0)
+                  WORLD(WCS(1)) = LNG0
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D0 = PIXCRD(MIXPIX) - PIXMIX
+
+*                 Check for a solution.
+                  DABS = ABS(D0)
+                  IF (DABS.LT.TOL) RETURN
+
+*                 Record the point of closest approach.
+                  IF (DABS.LT.DMIN) THEN
+                     LMIN = LNG0
+                     DMIN = DABS
+                  END IF
+
+*                 Check for a crossing point.
+                  IF (SIGN(1D0,D0).NE.SIGN(1D0,D1)) THEN
+                     CROSSED = 2
+                     DX = D0
+                     GO TO 70
+                  END IF
+
+*                 Advance to the next subinterval.
+                  LNG1 = LNG0
+                  D1 = D0
+                  GO TO 60
+               END IF
+
+ 70            IF (CROSSED.GT.0) THEN
+*                 A crossing point was found.
+                  DO 80 ITER = 1, NITER
+*                    Use regula falsi division of the interval.
+                     LAMBDA = D0/(D0-D1)
+                     IF (LAMBDA.LT.0.1D0) THEN
+                        LAMBDA = 0.1D0
+                     ELSE IF (LAMBDA.GT.0.9D0) THEN
+                        LAMBDA = 0.9D0
+                     END IF
+
+                     LNG = LNG0 + LAMBDA*(LNG1 - LNG0)
+                     WORLD(WCS(1)) = LNG
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D = PIXCRD(MIXPIX) - PIXMIX
+
+*                    Check for a solution.
+                     DABS = ABS(D)
+                     IF (DABS.LT.TOL) RETURN
+
+*                    Record the point of closest approach.
+                     IF (DABS.LT.DMIN) THEN
+                        LMIN = LNG
+                        DMIN = DABS
+                     END IF
+
+                     IF (SIGN(1D0,D0).EQ.SIGN(1D0,D)) THEN
+                        LNG0 = LNG
+                        D0 = D
+                     ELSE
+                        LNG1 = LNG
+                        D1 = D
+                     END IF
+ 80               CONTINUE
+
+*                 No convergence, must have been a discontinuity.
+                  IF (CROSSED.EQ.1) LNG0 = SPAN(1)
+                  LNG1 = LNG0
+                  D1 = DX
+                  CROSSED = 0
+
+               ELSE
+*                 No crossing point; look for a tangent point.
+                  IF (LMIN.EQ.SPAN(0)) GO TO 110
+                  IF (LMIN.EQ.SPAN(1)) GO TO 110
+
+                  LNG  = LMIN
+                  LNG0 = LNG - STEP
+                  IF (LNG0.LT.SPAN(0)) LNG0 = SPAN(0)
+                  LNG1 = LNG + STEP
+                  IF (LNG1.GT.SPAN(1)) LNG1 = SPAN(1)
+
+                  WORLD(WCS(1)) = LNG0
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D0 = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                  D  = DMIN
+
+                  WORLD(WCS(1)) = LNG1
+                  CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *               THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                  IF (IERR.NE.0) RETURN
+                  D1 = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                  DO 90 ITER = 1, NITER
+                     LNG0M = (LNG0 + LNG)/2D0
+                     WORLD(WCS(1)) = LNG0M
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D0M = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                     IF (D0M.LT.TOL) RETURN
+
+                     LNG1M = (LNG1 + LNG)/2D0
+                     WORLD(WCS(1)) = LNG1M
+                     CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI,
+     *                  THETA, PRJ, IMGCRD, LIN, PIXCRD, IERR)
+                     IF (IERR.NE.0) RETURN
+                     D1M = ABS(PIXCRD(MIXPIX) - PIXMIX)
+
+                     IF (D1M.LT.TOL) RETURN
+
+                     IF (D0M.LT.D .AND. D0M.LE.D1M) THEN
+                        LNG1 = LNG
+                        D1   = D
+                        LNG  = LNG0M
+                        D    = D0M
+                     ELSE IF (D1M.LT.D) THEN
+                        LNG0 = LNG
+                        D0   = D
+                        LNG  = LNG1M
+                        D    = D1M
+                     ELSE
+                        LNG0 = LNG0M
+                        D0   = D0M
+                        LNG1 = LNG1M
+                        D1   = D1M
+                     END IF
+ 90               CONTINUE
+               END IF
+ 100        CONTINUE
+         END IF
+ 110  CONTINUE
+
+*     No solution.
+      IERR = 5
       RETURN
       END

@@ -42,7 +42,7 @@
 *
 *   Given:
 *      LNG,LAT  D        Celestial longitude and latitude, in degrees.
-*      EUL      D(6)     Euler angles for the transformation:
+*      EUL      D(5)     Euler angles for the transformation:
 *                          1: Celestial longitude of the native pole, in
 *                             degrees.
 *                          2: Celestial colatitude of the native pole,
@@ -52,7 +52,6 @@
 *                             degrees.
 *                          4: cos(EUL(2))
 *                          5: sin(EUL(2))
-*                          6: EUL(1) - EUL(3)
 *
 *   Returned:
 *      PHI,     D        Longitude and latitude in the native coordinate
@@ -67,7 +66,7 @@
 *   Given:
 *      PHI,     D        Longitude and latitude in the native coordinate
 *      THETA             system of the projection, in degrees.
-*      EUL      D(6)     Euler angles for the transformation:
+*      EUL      D(5)     Euler angles for the transformation:
 *                          1: Celestial longitude of the native pole, in
 *                             degrees.
 *                          2: Celestial colatitude of the native pole,
@@ -77,20 +76,25 @@
 *                             degrees.
 *                          4: cos(EUL(2))
 *                          5: sin(EUL(2))
-*                          6: EUL(3) - EUL(1)
 *
 *   Returned:
 *      LNG,LAT  D        Celestial longitude and latitude, in degrees.
 *      IERR     I        Error status; 0 means success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: sph.f,v 2.1 1995/11/09 03:16:21 mcalabre Exp $
 *=======================================================================
       SUBROUTINE SPHFWD (LNG, LAT, EUL, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION COSLAT, COSLNG, DLNG, EUL(6), LAT, LNG, PHI,
-     *          SINLAT, SINLNG, THETA, X, Y
+      DOUBLE PRECISION COSLAT, COSLNG, DLNG, DPHI, EUL(5), LAT, LNG,
+     *          PHI, SINLAT, SINLNG, THETA, TOL, X, Y, Z
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-5)
 
       DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
 *-----------------------------------------------------------------------
@@ -101,24 +105,42 @@
       COSLNG = COSD(DLNG)
       SINLNG = SIND(DLNG)
 
-*     Compute native coordinates.
-      X =  SINLAT*EUL(5) - COSLAT*EUL(4)*COSLNG
+*     Compute the native longitude.
+      X = SINLAT*EUL(5) - COSLAT*EUL(4)*COSLNG
+      IF (ABS(X).LT.TOL) THEN
+*        Rearrange formula to reduce roundoff errors.
+         X = -COSD(LAT+EUL(2)) + COSLAT*EUL(4)*(1D0 - COSLNG)
+      END IF
       Y = -COSLAT*SINLNG
       IF (X.NE.0D0 .OR. Y.NE.0D0) THEN
-         PHI = EUL(3) + ATAN2D(Y, X)
+         DPHI = ATAN2D(Y, X)
       ELSE
 *        Change of origin of longitude.
-         PHI = EUL(6) + LNG
+         DPHI = DLNG - 180D0
       END IF
+      PHI = EUL(3) + DPHI
 
-*     Normalize.
+*     Normalize the native longitude.
       IF (PHI.GT.180D0) THEN
          PHI = PHI - 360D0
       ELSE IF (PHI.LT.-180D0) THEN
          PHI = PHI + 360D0
       END IF
 
-      THETA = ASIND(SINLAT*EUL(4) + COSLAT*EUL(5)*COSLNG)
+*     Compute the native latitude.
+      IF (MOD(DLNG,180D0).EQ.0D0) THEN
+         THETA = LAT + COSLNG*EUL(2)
+         IF (THETA.GT.90D0)  THETA =  180D0 - THETA
+         IF (THETA.LT.-90D0) THETA = -180D0 - THETA
+      ELSE
+         Z = SINLAT*EUL(4) + COSLAT*EUL(5)*COSLNG
+         IF (ABS(Z).GT.0.99D0) THEN
+*           Use an alternative formula for greater numerical accuracy.
+            THETA = SIGN(ACOSD(SQRT(X*X+Y*Y)), Z)
+         ELSE
+            THETA = ASIND(Z)
+         END IF
+      END IF
 
       IERR = 0
       RETURN
@@ -128,8 +150,14 @@
       SUBROUTINE SPHREV (PHI, THETA, EUL, LNG, LAT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION COSPHI, COSTHE, DPHI, EUL(6), LAT, LNG, PHI,
-     *          SINPHI, SINTHE, THETA, X, Y
+      DOUBLE PRECISION COSPHI, COSTHE, DLNG, DPHI, EUL(5), LAT, LNG,
+     *          PHI, SINPHI, SINTHE, THETA, TOL, X, Y, Z
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-5)
 
       DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
 *-----------------------------------------------------------------------
@@ -140,14 +168,26 @@
       COSPHI = COSD(DPHI)
       SINPHI = SIND(DPHI)
 
-*     Compute celestial coordinates.
-      X =  SINTHE*EUL(5) - COSTHE*EUL(4)*COSPHI
+*     Compute the celestial longitude.
+      X = SINTHE*EUL(5) - COSTHE*EUL(4)*COSPHI
+      IF (ABS(X).LT.TOL) THEN
+*        Rearrange formula to reduce roundoff errors.
+         X = -COSD(THETA+EUL(2)) + COSTHE*EUL(4)*(1D0 - COSPHI)
+      END IF
       Y = -COSTHE*SINPHI
       IF (X.NE.0D0 .OR. Y.NE.0D0) THEN
-         LNG = EUL(1) + ATAN2D(Y, X)
+         DLNG = ATAN2D(Y, X)
       ELSE
 *        Change of origin of longitude.
-         LNG = PHI - EUL(6)
+         DLNG = DPHI + 180D0
+      END IF
+      LNG = EUL(1) + DLNG
+
+*     Normalize the celestial longitude.
+      IF (EUL(1).GE.0D0) THEN
+         IF (LNG.LT.0D0) LNG = LNG + 360D0
+      ELSE
+         IF (LNG.GT.0D0) LNG = LNG - 360D0
       END IF
 
       IF (LNG.GT.360D0) THEN
@@ -156,7 +196,21 @@
          LNG = LNG + 360D0
       END IF
 
-      LAT = ASIND(SINTHE*EUL(4) + COSTHE*EUL(5)*COSPHI)
+*     Compute the celestial latitude.
+      IF (MOD(DPHI,180D0).EQ.0D0) THEN
+         LAT = THETA + COSPHI*EUL(2)
+         IF (LAT.GT.90D0)  LAT =  180D0 - LAT
+         IF (LAT.LT.-90D0) LAT = -180D0 - LAT
+      ELSE
+         Z = SINTHE*EUL(4) + COSTHE*EUL(5)*COSPHI
+         IF (ABS(Z).GT.0.99D0) THEN
+*           Use an alternative formula for greater numerical accuracy.
+            LAT = SIGN(ACOSD(SQRT(X*X+Y*Y)), Z)
+         ELSE
+            LAT = ASIND(Z)
+         END IF
+      END IF
+
 
       IERR = 0
       RETURN

@@ -33,9 +33,10 @@
 *   Summary of routines
 *   -------------------
 *   Each projection is implemented via separate subroutines for the
-*   forward (*FWD) and reverse (*REV) transformation.  A separate
-*   routine (*SET) initializes intermediate values formed from the
-*   projection parameters and need not be called explicitly - see the
+*   forward, *FWD, and reverse, *REV, transformation.
+*
+*   Initialization routines, *SET, compute intermediate values from the
+*   projection parameters but need not be called explicitly - see the
 *   explanation of PRJ(11) below.
 *
 *      AZPSET AZPFWD AZPREV   AZP: zenithal/azimuthal perspective
@@ -64,8 +65,22 @@
 *      QSCSET QSCFWD QSCREV   QSC: quadrilateralized spherical cube
 *      TSCSET TSCFWD TSCREV   TSC: tangential spherical cube
 *
-*   Forward transformation
-*   ----------------------
+*   Initialization routine; *SET
+*   ----------------------------
+*   Initializes elements of a PRJ array which hold intermediate values.
+*   Note that this routine need not be called directly; it will be
+*   invoked by PRJFWD and PRJREV if PRJ(11) is zero.
+*
+*   Given and/or returned:
+*      PRJ      D(0:20)  Projection parameters (see below).
+*
+*   Returned:
+*      IERR     I        Error status
+*                           0: Success.
+*                           1: Invalid projection parameters.
+*
+*   Forward transformation; *FWD
+*   ----------------------------
 *   Compute (X,Y) coordinates in the plane of projection from native
 *   spherical coordinates (PHI,THETA).
 *
@@ -83,8 +98,8 @@
 *                           1: Invalid projection parameters.
 *                           2: Invalid value of (phi,theta).
 *
-*   Reverse transformation
-*   ----------------------
+*   Reverse transformation; *REV
+*   ----------------------------
 *   Compute native spherical coordinates (PHI,THETA) from (X,Y)
 *   coordinates in the plane of projection.
 *
@@ -102,8 +117,8 @@
 *                           1: Invalid projection parameters.
 *                           2: Invalid value of (x,y).
 *
-*   Projection parameters; PRJ
-*   --------------------------
+*   Projection parameters
+*   ---------------------
 *   The PRJ array consists of the following:
 *
 *      PRJ(0:9)
@@ -165,7 +180,7 @@
 *   warranty of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: proj.f,v 2.1 1995/11/09 03:14:18 mcalabre Exp $
 *=======================================================================
 *   AZP: zenithal/azimuthal perspective projection.
 *
@@ -379,7 +394,11 @@
       SUBROUTINE SINFWD (PHI, THETA, PRJ, X, Y, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y, Z
+      DOUBLE PRECISION CTHE, PHI, PRJ(0:20), T, THETA, X, Y, Z
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
@@ -388,10 +407,21 @@
          IF (IERR.NE.0) RETURN
       END IF
 
-*     Compute (X,Y) from (PHI,THETA).
-      Z =  SIND(THETA) - 1D0
-      X =  PRJ(10)*(COSD(THETA)*SIND(PHI) + PRJ(1)*Z)
-      Y = -PRJ(10)*(COSD(THETA)*COSD(PHI) + PRJ(2)*Z)
+      T = (90D0 - ABS(THETA))*D2R
+      IF (T.LT.1D-4) THEN
+         IF (THETA.GT.0D0) THEN
+            Z = -T*T/2D0
+         ELSE
+            Z = 2D0 - T*T/2D0
+         END IF
+         CTHE = T
+      ELSE
+         Z = SIND(THETA) - 1D0
+         CTHE = COSD(THETA)
+      END IF
+
+      X =  PRJ(10)*(CTHE*SIND(PHI) + PRJ(1)*Z)
+      Y = -PRJ(10)*(CTHE*COSD(PHI) + PRJ(2)*Z)
 
       IERR = 0
       RETURN
@@ -401,8 +431,14 @@
       SUBROUTINE SINREV (X, Y, PRJ, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION A, B, C, D, PHI, PRJ(0:20), PXY, STH, STH1, STH2,
-     *          THETA, X, X0, XP, Y, Y0, YP
+      DOUBLE PRECISION A, B, C, D, PHI, PRJ(0:20), R2, STH, STH1, STH2,
+     *          SXY, THETA, TOL, X, X0, XP, Y, Y0, YP, Z
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-13)
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
@@ -414,38 +450,74 @@
 *     Compute intermediaries.
       X0 = X*PRJ(11)
       Y0 = Y*PRJ(11)
-      PXY = 2D0*(PRJ(1)*X0 - PRJ(2)*Y0)
-      A = PRJ(14)
-      B = -(PXY + PRJ(13))
-      C = (X0*X0 + Y0*Y0) + PXY + PRJ(15)
-      D = B*B - 2D0*A*C
+      R2 = X0*X0 + Y0*Y0
 
-*     Check for a solution.
-      IF (D.LT.0D0) THEN
-         IERR = 2
-         RETURN
-      END IF
-      D = SQRT(D)
+      IF (PRJ(12).EQ.0D0) THEN
+         IF (R2.NE.0D0) THEN
+            PHI = ATAN2D(X0, -Y0)
+         ELSE
+            PHI = 0D0
+         END IF
 
-*     Choose solution closest to pole.
-      STH1 = (-B + D)/A
-      STH2 = (-B - D)/A
-      STH = MAX(STH1,STH2)
-      IF (STH.GT.1D0) STH = MIN(STH1,STH2)
-      IF (STH.GT.1D0 .OR. STH.LT.-1D0) THEN
-         IERR = 2
-         RETURN
+         IF (R2.LT.0.5D0) THEN
+            THETA = ACOSD(SQRT(R2))
+         ELSE
+            THETA = ASIND(SQRT(1D0 - R2))
+         END IF
+
+      ELSE
+         IF (R2.LT.1D-10) THEN
+*           Use small angle formula.
+            Z = -R2/2D0
+            THETA = 90D0 - R2D*SQRT(R2/(1D0 - X0*PRJ(1) + Y0*PRJ(2)))
+
+         ELSE
+            SXY = 2D0*(PRJ(1)*X0 - PRJ(2)*Y0)
+
+            A = PRJ(14)
+            B = -(SXY + PRJ(13))
+            C = R2 + SXY + PRJ(15)
+            D = B*B - 2D0*A*C
+
+*           Check for a solution.
+            IF (D.LT.0D0) THEN
+               IERR = 2
+               RETURN
+            END IF
+            D = SQRT(D)
+
+*           Choose solution closest to pole.
+            STH1 = (-B + D)/A
+            STH2 = (-B - D)/A
+            STH = MAX(STH1,STH2)
+            IF (STH.GT.1D0) THEN
+               IF (STH-1D0.LT.TOL) THEN
+                  STH = 1D0
+               ELSE
+                  STH = MIN(STH1,STH2)
+               END IF
+            END IF
+            IF (STH.LT.-1D0) THEN
+               IF (STH+1D0.GT.-TOL) STH = -1D0
+            END IF
+            IF (STH.GT.1D0 .OR. STH.LT.-1D0) THEN
+               IERR = 2
+               RETURN
+            END IF
+
+            THETA = ASIND(STH)
+            Z = STH - 1D0
+         END IF
       END IF
 
 *     Compute native coordinates.
-      XP = -Y0 - PRJ(2)*(STH-1D0)
-      YP =  X0 - PRJ(1)*(STH-1D0)
+      XP = -Y0 - PRJ(2)*Z
+      YP =  X0 - PRJ(1)*Z
       IF (XP.EQ.0D0 .AND. YP.EQ.0D0) THEN
          PHI = 0D0
       ELSE
-         PHI   = ATAN2D(YP,XP)
+         PHI = ATAN2D(YP,XP)
       END IF
-      THETA = ASIND(STH)
 
       IERR = 0
       RETURN
@@ -949,15 +1021,23 @@
 *      PRJ(10)   r0; reset to 180/pi if 0.
 *      PRJ(11)   State flag for PRJ(12).
 *      PRJ(12)   ln(cos(xi_b))/tan(xi_b)**2, where xi_b = (90-theta_b)/2
+*      PRJ(13)   1/2 - PRJ(12)
+*      PRJ(14)   r0*PRJ(13)
+*      PRJ(15)   tol, cutoff for using small angle approximation, in
+*                radians.
+*      PRJ(16)   PRJ(13)*tol
+*      PRJ(17)   (180/pi)/PRJ(13)
 *=======================================================================
       SUBROUTINE AIRSET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION CXI, PRJ(0:20)
+      DOUBLE PRECISION CXI, PRJ(0:20), TOL
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
       PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-4)
 
       DOUBLE PRECISION COSD
 *-----------------------------------------------------------------------
@@ -965,15 +1045,21 @@
 
       IF (PRJ(1).EQ.90D0) THEN
          PRJ(12) = -0.5D0
+         PRJ(13) = 1D0
       ELSE IF (PRJ(1).GT.-90D0) THEN
          CXI = COSD((90D0 - PRJ(1))/2D0)
          PRJ(12) = LOG(CXI)*(CXI*CXI)/(1D0-CXI*CXI)
+         PRJ(13) = 0.5D0 - PRJ(12)
       ELSE
          IERR = 1
          RETURN
       END IF
 
       PRJ(11) = 1D0
+      PRJ(14) = PRJ(10)*PRJ(13)
+      PRJ(15) = TOL
+      PRJ(16) = PRJ(13)*TOL
+      PRJ(17) = R2D/PRJ(13)
 
       IERR = 0
       RETURN
@@ -983,7 +1069,7 @@
       SUBROUTINE AIRFWD (PHI, THETA, PRJ, X, Y, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION CXI, PHI, PRJ(0:20), R, THETA, TXI, X, Y
+      DOUBLE PRECISION CXI, PHI, PRJ(0:20), R, THETA, TXI, X, XI, Y
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -999,9 +1085,14 @@
       IF (THETA.EQ.90D0) THEN
          R = 0D0
       ELSE IF (THETA.GT.-90D0) THEN
-         CXI = COSD((90D0 - THETA)/2D0)
-         TXI = SQRT(1D0-CXI*CXI)/CXI
-         R = -PRJ(10)*(LOG(CXI)/TXI + PRJ(12)*TXI)
+         XI = D2R*(90D0 - THETA)/2D0
+         IF (XI.LT.PRJ(15)) THEN
+            R = XI*PRJ(14)
+         ELSE
+            CXI = COS(XI)
+            TXI = SQRT(1D0-CXI*CXI)/CXI
+            R = -PRJ(10)*(LOG(CXI)/TXI + PRJ(12)*TXI)
+         END IF
       ELSE
          IERR = 2
          RETURN
@@ -1038,6 +1129,8 @@
 
       IF (R.EQ.0D0) THEN
          XI = 0D0
+      ELSE IF (R.LT.PRJ(16)) THEN
+         XI = R*PRJ(17)
       ELSE
 *        Find a solution interval.
          X1 = 1D0
@@ -1068,13 +1161,13 @@
             RT = -(LOG(CXI)/TXI + PRJ(12)*TXI)
 
             IF (RT.LT.R) THEN
-                IF (R-RT.LT.TOL) GO TO 40
-                R1 = RT
-                X1 = CXI
+               IF (R-RT.LT.TOL) GO TO 40
+               R1 = RT
+               X1 = CXI
             ELSE
-                IF (RT-R.LT.TOL) GO TO 40
-                R2 = RT
-                X2 = CXI
+               IF (RT-R.LT.TOL) GO TO 40
+               R2 = RT
+               X2 = CXI
             END IF
  30      CONTINUE
          IERR = 2
@@ -1445,18 +1538,18 @@
 *   COP: conic perspective projection.
 *
 *   Given:
-*      PRJ(1:2)  Latitudes of the standard parallels, theta1 and theta2,
-*                in degrees.
+*      PRJ(1)    sigma = (theta2+theta1)/2
+*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
+*                the latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   C  = sin((theta1 + theta2)/2)
+*      PRJ(11)   C  = sin(sigma)
 *      PRJ(12)   1/C
 *      PRJ(13)   Y0 = 0
-*      PRJ(14)   (theta1 + theta2)/2
-*      PRJ(15)   r0*cos((theta2 - theta1)/2)
-*      PRJ(16)   1/(r0*cos((theta2 - theta1)/2))
-*      PRJ(17)   cot((theta1 + theta2)/2)
+*      PRJ(14)   r0*cos(delta)
+*      PRJ(15)   1/(r0*cos(delta))
+*      PRJ(16)   cot(sigma)
 *=======================================================================
       SUBROUTINE COPSET (PRJ, IERR)
 *-----------------------------------------------------------------------
@@ -1471,7 +1564,7 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
-      PRJ(11) = SIND((PRJ(2) + PRJ(1))/2D0)
+      PRJ(11) = SIND(PRJ(1))
       IF (PRJ(11).LE.0D0) THEN
          IERR = 1
          RETURN
@@ -1479,16 +1572,15 @@
 
       PRJ(12) = 1D0/PRJ(11)
       PRJ(13) = 0D0
-      PRJ(14) = (PRJ(2) + PRJ(1))/2D0
 
-      PRJ(15) = PRJ(10)*COSD((PRJ(2) - PRJ(1))/2D0)
-      IF (PRJ(15).EQ.0D0) THEN
+      PRJ(14) = PRJ(10)*COSD(PRJ(2))
+      IF (PRJ(14).EQ.0D0) THEN
          IERR = 1
          RETURN
       END IF
 
-      PRJ(16) = 1D0/PRJ(15)
-      PRJ(17) = 1D0/TAND(PRJ(14))
+      PRJ(15) = 1D0/PRJ(14)
+      PRJ(16) = 1D0/TAND(PRJ(1))
 
       IERR = 0
       RETURN
@@ -1508,7 +1600,7 @@
       END IF
 
       A = PRJ(11)*PHI
-      R = PRJ(15)*(PRJ(17) - TAND(THETA-PRJ(14)))
+      R = PRJ(14)*(PRJ(16) - TAND(THETA-PRJ(1)))
 
       X =  R*SIND(A)
       Y = -R*COSD(A)
@@ -1538,7 +1630,7 @@
       END IF
 
       PHI   = A*PRJ(12)
-      THETA = PRJ(14) + ATAND(PRJ(17) - R*PRJ(16))
+      THETA = PRJ(1) + ATAND(PRJ(16) - R*PRJ(15))
 
       IERR = 0
       RETURN
@@ -1548,22 +1640,21 @@
 *   COD: conic equidistant projection.
 *
 *   Given:
-*      PRJ(1:2)  Latitudes of the standard parallels, theta1 and theta2,
-*                in degrees.
+*      PRJ(1)    sigma = (theta2+theta1)/2
+*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
+*                the latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   C = r0*sin(sigma)*sin(delta)/delta, where
-*                    sigma = (theta1+theta2)/2
-*                    delta = (theta2-theta1)/2
+*      PRJ(11)   C = r0*sin(sigma)*sin(delta)/delta
 *      PRJ(12)   1/C
-*      PRJ(13)   Y0 = sigma - 90 +alpha*cot(alpha)*cot(sigma)
+*      PRJ(13)   Y0 = sigma - 90 + delta*cot(delta)*cot(sigma)
 *      PRJ(14)   Y0 + 90
 *=======================================================================
       SUBROUTINE CODSET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20), THEDIF, THESUM
+      DOUBLE PRECISION PRJ(0:20)
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -1573,13 +1664,10 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
-      THESUM = (PRJ(2) + PRJ(1))/2D0
-      THEDIF = (PRJ(2) - PRJ(1))/2D0
-
-      IF (THEDIF.EQ.0D0) THEN
-         PRJ(11) = PRJ(10)*SIND(THESUM)*D2R
+      IF (PRJ(2).EQ.0D0) THEN
+         PRJ(11) = PRJ(10)*SIND(PRJ(1))*D2R
       ELSE
-         PRJ(11) = PRJ(10)*SIND(THESUM)*SIND(THEDIF)/THEDIF
+         PRJ(11) = PRJ(10)*SIND(PRJ(1))*SIND(PRJ(2))/PRJ(2)
       END IF
 
       IF (PRJ(11).LE.0D0) THEN
@@ -1588,7 +1676,7 @@
       END IF
       PRJ(12) = 1D0/PRJ(11)
 
-      PRJ(14) = THESUM + PRJ(10)*COSD(THEDIF)*COSD(THESUM)/PRJ(11)
+      PRJ(14) = PRJ(1) + PRJ(10)*COSD(PRJ(2))*COSD(PRJ(1))/PRJ(11)
       PRJ(13) = PRJ(14) - 90D0
 
       IERR = 0
@@ -1647,11 +1735,12 @@
       END
 
 *=======================================================================
-*   CEA: conic equal area projection.
+*   COE: conic equal area projection.
 *
 *   Given:
-*      PRJ(1:2)  Latitudes of the standard parallels, theta1 and theta2,
-*                in degrees.
+*      PRJ(1)    sigma = (theta2+theta1)/2
+*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
+*                the latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
@@ -1665,7 +1754,7 @@
       SUBROUTINE COESET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20), W
+      DOUBLE PRECISION PRJ(0:20), THETA1, THETA2, W
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -1675,7 +1764,10 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
-      PRJ(11) = (SIND(PRJ(1)) + SIND(PRJ(2)))/2D0
+      THETA1 = PRJ(1) - PRJ(2)
+      THETA2 = PRJ(1) + PRJ(2)
+
+      PRJ(11) = (SIND(THETA1) + SIND(THETA2))/2D0
       IF (PRJ(11).LE.0D0) THEN
          IERR = 1
          RETURN
@@ -1683,7 +1775,7 @@
 
       PRJ(12) = 1D0/PRJ(11)
 
-      W = 1D0 + SIND(PRJ(1))*SIND(PRJ(2))
+      W = 1D0 + SIND(THETA1)*SIND(THETA2)
       PRJ(13) = PRJ(10)*SQRT(W - 2D0*PRJ(11))/PRJ(11)
       PRJ(14) = W*(PRJ(10)/PRJ(11))**2
 
@@ -1772,8 +1864,9 @@
 *   COO: conic orthomorphic projection.
 *
 *   Given:
-*      PRJ(1:2)  Latitudes of the standard parallels, theta1 and theta2,
-*                in degrees.
+*      PRJ(1)    sigma = (theta2+theta1)/2
+*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
+*                the latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
@@ -1788,7 +1881,7 @@
       SUBROUTINE COOSET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION COS1, COS2, PRJ(0:20), TAN1, TAN2
+      DOUBLE PRECISION COS1, COS2, PRJ(0:20), TAN1, TAN2, THETA1, THETA2
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -1798,14 +1891,17 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
-      TAN1 = TAND((90D0 - PRJ(1))/2D0)
-      COS1 = COSD(PRJ(1))
+      THETA1 = PRJ(1) - PRJ(2)
+      THETA2 = PRJ(1) + PRJ(2)
 
-      IF (PRJ(1).EQ.PRJ(2)) THEN
-         PRJ(11) = SIND(PRJ(1))
+      TAN1 = TAND((90D0 - THETA1)/2D0)
+      COS1 = COSD(THETA1)
+
+      IF (THETA1.EQ.THETA2) THEN
+         PRJ(11) = SIND(THETA1)
       ELSE
-         TAN2 = TAND((90D0 - PRJ(2))/2D0)
-         COS2 = COSD(PRJ(2))
+         TAN2 = TAND((90D0 - THETA2)/2D0)
+         COS2 = COSD(THETA2)
          PRJ(11) = LOG(COS2/COS1)/LOG(TAN2/TAN1)
       END IF
       IF (PRJ(11).LE.0D0) THEN
@@ -2087,7 +2183,7 @@
          XX = X*X
          YMTHE = Y - PRJ(11)*THEPOS
          FPOS = XX + YMTHE*YMTHE
-         FNEG = -999.0
+         FNEG = -999D0
 
          DO 10 J = 1, 64
             IF (FNEG.LT.-100D0) THEN
@@ -2579,8 +2675,8 @@
       DOUBLE PRECISION COSTHE, ETA, L, M, N, PHI, PRJ(0:20), RHO, THETA,
      *          X, XI, Y
 
-      REAL      A, A2, A2B2, A4, B, B2, B4, CA2, CB2, TOL, X0, XF, Y0,
-     *          YF
+      REAL      A, A2, A2B2, A4, AB, B, B2, B4, CA2, CB2, TOL, X0, XF,
+     *          Y0, YF
       REAL      C00, C10, C01, C11, C20, C02, D0, D1, MM, GAMMA, GSTAR,
      *          OMEGA1
       PARAMETER (GSTAR  =  1.37484847732)
@@ -2670,11 +2766,17 @@
 
       A2 = A*A
       B2 = B*B
-      A4 = A2*A2
-      B4 = B2*B2
-      A2B2 = A2*B2
       CA2 = 1.0 - A2
       CB2 = 1.0 - B2
+
+*     Avoid floating underflows.
+      A4 = 0.0
+      B4 = 0.0
+      AB = ABS(A*B)
+      A2B2 = 0.0
+      IF (A2.GT.1E-16) A4 = A2*A2
+      IF (B2.GT.1E-16) B4 = B2*B2
+      IF (AB.GT.1E-16) A2B2 = AB*AB
 
       XF = A*(A2 + CA2*(GSTAR + B2*(GAMMA*CA2 + MM*A2 +
      *       CB2*(C00 + C10*A2 + C01*B2 + C11*A2B2 + C20*A4 + C02*B4)) +
@@ -2865,8 +2967,12 @@
       SUBROUTINE QSCFWD (PHI, THETA, PRJ, X, Y, IERR)
 *-----------------------------------------------------------------------
       INTEGER   FACE, IERR
-      DOUBLE PRECISION CHI, COSTHE, ETA, L, M, N, PHI, PRJ(0:20), PSI,
-     *          RHO, THETA, TOL, X, X0, XF, XI, Y, Y0, YF
+      DOUBLE PRECISION CHI, COSTHE, ETA, L, M, N, P, PHI, PRJ(0:20),
+     *          PSI, RHO, RHU, T, THETA, TOL, X, X0, XF, XI, Y, Y0, YF
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
 
       PARAMETER (TOL = 1D-12)
 
@@ -2912,34 +3018,79 @@
          RHO  = -N
       END IF
 
+      RHU = 1D0 - RHO
+
       IF (FACE.EQ.0) THEN
          XI  =  L
          ETA = -M
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = (90D0 - THETA)*D2R
+            RHU = T*T/2D0
+         END IF
          X0  =  0D0
          Y0  =  2D0
       ELSE IF (FACE.EQ.1) THEN
          XI  =  L
          ETA =  N
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = THETA*D2R
+            P = MOD(PHI,360D0)
+            IF (P.LT.-180D0) P = P + 360D0
+            IF (P.GT.+180D0) P = P - 360D0
+            P = P*D2R
+            RHU = (P*P + T*T)/2D0
+         END IF
          X0  =  0D0
          Y0  =  0D0
       ELSE IF (FACE.EQ.2) THEN
          XI  = -M
          ETA =  N
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = THETA*D2R
+            P = MOD(PHI,360D0)
+            IF (P.LT.-180D0) P = P + 360D0
+            P = (90D0 - P)*D2R
+            RHU = (P*P + T*T)/2D0
+         END IF
          X0  =  2D0
          Y0  =  0D0
       ELSE IF (FACE.EQ.3) THEN
          XI  = -L
          ETA =  N
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = THETA*D2R
+            P = MOD(PHI,360D0)
+            IF (P.LT.0D0) P = P + 360D0
+            P = (180D0 - P)*D2R
+            RHU = (P*P + T*T)/2D0
+         END IF
          X0  =  4D0
          Y0  =  0D0
       ELSE IF (FACE.EQ.4) THEN
          XI  =  M
          ETA =  N
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = THETA*D2R
+            P = MOD(PHI,360D0)
+            IF (P.GT.+180D0) P = P - 360D0
+            P = (90D0 + P)*D2R
+            RHU = (P*P + T*T)/2D0
+         END IF
          X0  =  6
          Y0  =  0D0
       ELSE IF (FACE.EQ.5) THEN
          XI  =  L
          ETA =  M
+         IF (RHU.LT.1D-8) THEN
+*           Small angle formula.
+            T = (90D0 + THETA)*D2R
+            RHU = T*T/2D0
+         END IF
          X0  =  0D0
          Y0  = -2
       END IF
@@ -2950,22 +3101,22 @@
       ELSE IF (-XI.GE.ABS(ETA)) THEN
          PSI = ETA/XI
          CHI = 1D0 + PSI*PSI
-         XF  = -SQRT((1D0-RHO)/(1D0-1D0/SQRT(1D0+CHI)))
+         XF  = -SQRT(RHU/(1D0-1D0/SQRT(1D0+CHI)))
          YF  = (XF/15D0)*(ATAND(PSI) - ASIND(PSI/SQRT(CHI+CHI)))
       ELSE IF (XI.GE.ABS(ETA)) THEN
          PSI = ETA/XI
          CHI = 1D0 + PSI*PSI
-         XF  =  SQRT((1D0-RHO)/(1D0-1D0/SQRT(1D0+CHI)))
+         XF  =  SQRT(RHU/(1D0-1D0/SQRT(1D0+CHI)))
          YF  = (XF/15D0)*(ATAND(PSI) - ASIND(PSI/SQRT(CHI+CHI)))
       ELSE IF (-ETA.GT.ABS(XI)) THEN
          PSI = XI/ETA
          CHI = 1D0 + PSI*PSI
-         YF  = -SQRT((1D0-RHO)/(1D0-1D0/SQRT(1D0+CHI)))
+         YF  = -SQRT(RHU/(1D0-1D0/SQRT(1D0+CHI)))
          XF  = (YF/15D0)*(ATAND(PSI) - ASIND(PSI/SQRT(CHI+CHI)))
       ELSE IF (ETA.GT.ABS(XI)) THEN
          PSI = XI/ETA
          CHI = 1D0 + PSI*PSI
-         YF  =  SQRT((1D0-RHO)/(1D0-1D0/SQRT(1D0+CHI)))
+         YF  =  SQRT(RHU/(1D0-1D0/SQRT(1D0+CHI)))
          XF  = (YF/15D0)*(ATAND(PSI) - ASIND(PSI/SQRT(CHI+CHI)))
       END IF
 
@@ -2997,8 +3148,8 @@
 *-----------------------------------------------------------------------
       LOGICAL   DIRECT
       INTEGER   FACE, IERR
-      DOUBLE PRECISION CHI, L, M, N, PHI, PRJ(0:20), PSI, RHO, THETA,
-     *          TOL, X, XF, Y, YF, W
+      DOUBLE PRECISION CHI, L, M, N, PHI, PRJ(0:20), PSI, RHO, RHU,
+     *          THETA, TOL, X, XF, Y, YF, W
 
       PARAMETER (TOL = 1D-12)
 
@@ -3040,34 +3191,40 @@
             PSI = 0D0
             CHI = 1D0
             RHO = 1D0
+            RHU = 0D0
          ELSE
             W = 15D0*YF/XF
             PSI = SIND(W)/(COSD(W) - C2)
             CHI = 1D0 + PSI*PSI
-            RHO = 1D0 - XF*XF*(1D0 - 1D0/SQRT(1D0 + CHI))
+            RHU = XF*XF*(1D0 - 1D0/SQRT(1D0 + CHI))
+            RHO = 1D0 - RHU
          END IF
       ELSE
          IF (YF.EQ.0D0) THEN
             PSI = 0D0
             CHI = 1D0
             RHO = 1D0
+            RHU = 0D0
          ELSE
             W = 15D0*XF/YF
             PSI = SIND(W)/(COSD(W) - C2)
             CHI = 1D0 + PSI*PSI
-            RHO = 1D0 - YF*YF*(1D0 - 1D0/SQRT(1D0 + CHI))
+            RHU = YF*YF*(1D0 - 1D0/SQRT(1D0 + CHI))
+            RHO = 1D0 - RHU
          END IF
       END IF
 
-      IF (ABS(RHO).GE.1D0) THEN
-         IF (ABS(RHO).GE.1D0+TOL) THEN
+      IF (RHO.LT.-1D0) THEN
+         IF (RHO.LT.-1D0-TOL) THEN
             IERR = 2
             RETURN
          END IF
-         RHO = SIGN(1D0,RHO)
-         W = 0D0
+
+         RHO = -1D0
+         RHU =  2D0
+         W   =  0D0
       ELSE
-         W = SQRT((1D0-RHO*RHO)/CHI)
+         W = SQRT(RHU*(2D0-RHU)/CHI)
       END IF
 
       IF (FACE.EQ.0) THEN

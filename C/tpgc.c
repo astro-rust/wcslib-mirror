@@ -31,7 +31,7 @@
 * These are provided to allow call-by-value semantics particularly in relation
 * to the use of constant arguments.
 *
-* $Id: tpgc.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+* $Id: tpgc.c,v 2.0 1995/09/12 06:23:56 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 void pgbeg (unit, file, nxsub, nysub)
@@ -53,18 +53,10 @@ int   nxsub, nysub, unit;
 
 /*--------------------------------------------------------------------------*/
 
-void pgscr (ci, dcr, dcg, dcb)
-
-int    ci;
-double dcr, dcg, dcb;
+void pgend ()
 
 {
-   float  fcr, fcg, fcb;
-
-   fcr = (float)dcr;
-   fcg = (float)dcg;
-   fcb = (float)dcb;
-   pgscr_(&ci, &fcr, &fcg, &fcb);
+   pgend_();
 }
 
 /*--------------------------------------------------------------------------*/
@@ -82,6 +74,83 @@ double dxmax, dxmin, dymax, dymin;
    fymax = (float)dymax;
    fymin = (float)dymin;
    pgenv_(&fxmin, &fxmax, &fymin, &fymax, &just, &axis);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgline (n, xpts, ypts)
+
+int n;
+float xpts[], ypts[];
+
+{
+   pgline_(&n, xpts, ypts);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgpage ()
+
+{
+   pgpage_();
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgpt (n, xpts, ypts, symbol)
+
+int n;
+float xpts[], ypts[];
+int symbol;
+
+{
+   pgpt_(&n, xpts, ypts, &symbol);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgsci (ci)
+
+int ci;
+
+{
+   pgsci_(&ci);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgscr (ci, dcr, dcg, dcb)
+
+int    ci;
+double dcr, dcg, dcb;
+
+{
+   float  fcr, fcg, fcb;
+
+   fcr = (float)dcr;
+   fcg = (float)dcg;
+   fcb = (float)dcb;
+   pgscr_(&ci, &fcr, &fcg, &fcb);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgsls (ls)
+
+int ls;
+
+{
+   pgsls_(&ls);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void pgslw (lw)
+
+int lw;
+
+{
+   pgslw_(&lw);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -105,33 +174,4 @@ double dx, dy;
    }
 
    pgtxt2_(&fx, &fy, text);
-}
-
-/*--------------------------------------------------------------------------*/
-
-void pgsci (ci)
-
-int ci;
-
-{
-   pgsci_(&ci);
-}
-
-/*--------------------------------------------------------------------------*/
-
-void pgline (n, xpts, ypts)
-
-int n;
-float xpts[], ypts[];
-
-{
-   pgline_(&n, xpts, ypts);
-}
-
-/*--------------------------------------------------------------------------*/
-
-void pgend ()
-
-{
-   pgend_();
 }

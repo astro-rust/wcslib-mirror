@@ -30,7 +30,7 @@
 *   The functions defined herein are trigonometric or inverse trigonometric
 *   functions which take or return angular arguments in decimal degrees.
 *
-*   $Id: wcstrig.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+*   $Id: wcstrig.c,v 2.0 1995/09/11 08:59:47 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include "wcstrig.h"
@@ -61,9 +61,9 @@ double angle;
       return -1.0;
    } else if (resid == 270.0) {
       return 0.0;
-   } else {
-      return cos(angle*d2r);
    }
+
+   return cos(angle*d2r);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -84,9 +84,9 @@ double angle;
       return -1.0;
    } else if (resid == 270.0) {
       return 0.0;
-   } else {
-      return sin(angle*d2r);
    }
+
+   return sin(angle*d2r);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -105,9 +105,9 @@ double angle;
       return 1.0;
    } else if (resid == -135.0 || resid == -315.0) {
       return -1.0;
-   } else {
-      return tan(angle*d2r);
    }
+
+   return tan(angle*d2r);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -117,15 +117,15 @@ double acosd(v)
 double v;
 
 {
-   if (v == 1.0) {
-      return 0.0;
+   if (v >= 1.0) {
+      if (v-1.0 <  WCSTRIG_TOL) return 0.0;
    } else if (v == 0.0) {
       return 90.0;
-   } else if (v == -1.0) {
-      return 180.0;
-   } else {
-      return acos(v)*r2d;
+   } else if (v <= -1.0) {
+      if (v+1.0 > -WCSTRIG_TOL) return 180.0;
    }
+
+   return acos(v)*r2d;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -135,15 +135,15 @@ double asind(v)
 double v;
 
 {
-   if (v == -1.0) {
-      return -90.0;
+   if (v <= -1.0) {
+      if (v+1.0 > -WCSTRIG_TOL) return -90.0;
    } else if (v == 0.0) {
       return 0.0;
-   } else if (v == 1.0) {
-      return 90.0;
-   } else {
-      return asin(v)*r2d;
+   } else if (v >= 1.0) {
+      if (v-1.0 <  WCSTRIG_TOL) return 90.0;
    }
+
+   return asin(v)*r2d;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -159,9 +159,9 @@ double v;
       return 0.0;
    } else if (v == 1.0) {
       return 45.0;
-   } else {
-      return atan(v)*r2d;
    }
+
+   return atan(v)*r2d;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -183,7 +183,7 @@ double x, y;
       } else if (y < 0.0) {
          return -90.0;
       }
-   } else {
-      return atan2(y,x)*r2d;
    }
+
+   return atan2(y,x)*r2d;
 }

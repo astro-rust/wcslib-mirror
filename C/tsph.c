@@ -30,12 +30,10 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   Poor-closure is sometimes found for positions near the native pole and
-*   should not be considered a problem.
-*
-*   $Id: tsph.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+*   $Id: tsph.c,v 2.0 1995/09/12 06:42:37 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdio.h>
 #include "wcstrig.h"
 
 #ifndef __STDC__
@@ -48,22 +46,21 @@
 main()
 
 {
-   int   ierr, lat, lng;
-   double coslat, lng1, lng2, eul[6], lat1, lat2, phi, theta;
+   int   err, j, lat, lng;
+   double coslat, lng1, lng2, eul[5], lat1, lat2, phi, theta, zeta;
    const double tol = 1.0e-12;
 
    /* Set reference angles. */
    eul[0] =  90.0;
    eul[1] =  30.0;
    eul[2] = -90.0;
-   printf("%s\n%s\n%s%10.4lf%10.4lf%10.4lf\n",
+   printf("\n%s\n%s\n%s%10.4lf%10.4lf%10.4lf\n",
       "Testing closure of the spherical coordinate transformation routines.",
       "Celestial longitude and latitude of the native pole, and native",
       "longitude of the celestial pole (degrees):", eul[0], eul[1], eul[2]);
 
    eul[3] = cosd(eul[1]);
    eul[4] = sind(eul[1]);
-   eul[5] = eul[2] - eul[0];
 
    printf ("Closure tolerance:%8.1lg degrees of arc.\n", tol);
 
@@ -74,16 +71,16 @@ main()
       for (lng = -180; lng <= 180; lng++) {
          lng1 = (double)lng;
 
-         if (ierr = sphfwd (lng1, lat1, eul, &phi, &theta)) {
+         if (err = sphfwd(lng1, lat1, eul, &phi, &theta)) {
             printf ("lng1 =%20.15lf  lat1 =%20.15lf  Error%3d\n",
-               lng1, lat1, ierr);
+               lng1, lat1, err);
             continue;
          }
 
-         if (ierr = sphrev (phi, theta, eul, &lng2, &lat2)) {
+         if (err = sphrev(phi, theta, eul, &lng2, &lat2)) {
             printf("lng1 =%20.15lf  lat1 =%20.15lf\n", lng1, lat1);
             printf(" phi =%20.15lf theta =%20.15lf  Error%3d\n",
-                   phi, theta, ierr);
+                   phi, theta, err);
             continue;
          }
 
@@ -92,6 +89,39 @@ main()
             printf("           phi =%20.15lf theta =%20.15lf\n", phi, theta);
             printf("          lng2 =%20.15lf  lat2 =%20.15lf\n", lng2, lat2);
          }
+      }
+   }
+
+
+   /* Test closure at points close to the pole. */
+   for (j = -1; j <= 1; j += 2) {
+      zeta = 1.0;
+      lng1 = -180.0;
+
+      for (lat = 0; lat < 12; lat++) {
+         lat1 = (double)j*(90.0 - zeta);
+
+         if (err = sphfwd(lng1, lat1, eul, &phi, &theta)) {
+            printf ("lng1 =%20.15lf  lat1 =%20.15lf  Error%3d\n",
+               lng1, lat1, err);
+            continue;
+         }
+
+         if (err = sphrev(phi, theta, eul, &lng2, &lat2)) {
+            printf("lng1 =%20.15lf  lat1 =%20.15lf\n", lng1, lat1);
+            printf(" phi =%20.15lf theta =%20.15lf  Error%3d\n",
+                   phi, theta, err);
+            continue;
+         }
+
+         if (fabs(lat2-lat1) > tol || (fabs(lng2-lng1)-360.0)*coslat > tol) {
+            printf("Unclosed: lng1 =%20.15lf  lat1 =%20.15lf\n", lng1, lat1);
+            printf("           phi =%20.15lf theta =%20.15lf\n", phi, theta);
+            printf("          lng2 =%20.15lf  lat2 =%20.15lf\n", lng2, lat2);
+         }
+
+         zeta /= 10.0;
+         lng1 += 30.0;
       }
    }
 

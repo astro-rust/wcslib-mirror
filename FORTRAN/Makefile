@@ -9,36 +9,107 @@
 #    test:      Compile and run the test programs.
 #    show_all:  Print the values of all variables used.
 #
-# $Id: Makefile,v 1.1 1995/01/31 03:42:48 mcalabre Exp $
+# Notes:
+#    1) The makefile sets certain variables to default values and may then
+#       change some of them depending on the value of the FLAVOUR variable.
+#       The following FLAVOURs are available:
+#
+#          SUN        Some version of SunOS.
+#          DEC/Ultrix DEC/Ultrix.
+#          Convex     Convex/ConvexOS.
+#          SGI/32     SGI/IRIX using the 32-bit FORTRAN compiler.
+#          SGI/64     SGI/IRIX using the 64-bit FORTRAN compiler.
+#          SGI/P32    SGI/IRIX using the 32-bit Power FORTRAN compiler.
+#          SGI/P64    SGI/IRIX using the 64-bit Power FORTRAN compiler.
+#
+#       The FLAVOUR may conveniently be set as an environment variable or on
+#       the GNU make command line, e.g.
+#
+#          gmake FLAVOUR='SGI/32'
+#
+#       If your requirements don't match any predefined FLAVOUR then you might
+#       be able to modify an existing one, add a new one, or simply modify the
+#       defaults.
+#
+# $Id: Makefile,v 2.1 1995/11/09 03:04:26 mcalabre Exp $
 #-----------------------------------------------------------------------------
-# Set FORTRAN compiler and options.
-# Sun and DEC
-  FFLAGS  := -u -O
-# Convex
-# FFLAGS  := -O3
+# FORTRAN compiler and options.
+  FFLAGS  := -O
 
 # Uncomment this if your FORTRAN compiler doesn't have COSD, SIND, TAND,
 # ACOSD, ASIND, ATAND, and ATAN2D as intrinsic functions.
 # WCSTRIG := wcstrig.o
 
+# Reset this to ":" if ranlib is not needed.
+  RANLIB  := ranlib
+
 # Set or reset linker options here if needed.
   LDFLAGS := -s
 
-# PGPLOT object library; used by tproj2 and twcs to plot test grids.
+# PGPLOT object library; used by tproj2, tcel, and twcs to plot test grids.
+# If you don't have PGPLOT then set PGPLOTLIB to blank.  PGPLOT is a FORTRAN
+# plotting library available from astro.caltech.edu.
   PGPLOTLIB := -lpgplot -lX11
+
+# Extra files to clean up.
+  override EXTRA_CLEAN :=
+
+# Overrides for various combinations of
+# architecture, operating system and compiler.
+#---------------------------------------------
+
+ifeq "$(FLAVOUR)" "SUN"
+   FFLAGS  += -u
+endif
+
+ifeq "$(FLAVOUR)" "DEC/Ultrix"
+   # Nothing.
+endif
+
+ifeq "$(FLAVOUR)" "Convex"
+   FFLAGS := -O3
+endif
+
+ifeq "$(FLAVOUR)" "SGI/32"
+   FFLAGS  += -32
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/64"
+   FFLAGS  += -OPT:fold_arith_limit=2000
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/P32"
+   FFLAGS  += -32 -pca keep
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/P64"
+   FFLAGS  += -OPT:fold_arith_limit=2000 -pca keep
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+   override EXTRA_CLEAN := *.anl *.L *.m
+endif
 
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
 LIBRARY := libwcs_f.a
-MODULES := proj.o \
-           wcs.o  \
+MODULES := $(WCSTRIG) \
+           lin.o  \
+           proj.o \
            sph.o  \
-           $(WCSTRIG)
+           cel.o  \
+           wcs.o
 
 ifneq "$(PGPLOTLIB)" ""
-   TPROJ2 = tproj2
-   TWCS   = twcs
+   TPROJ2 := tproj2
+   TCEL   := tcel
+   TWCS   := twcs
 endif
 
 %.o : %.f
@@ -47,22 +118,25 @@ endif
 
 .PHONY : all clean lib realclean test
 
-all : lib
+all : show_all lib
 
 lib : $(LIBRARY)
 
 $(LIBRARY) : $(MODULES:%=$(LIBRARY)(%))
-	ranlib $(LIBRARY)
+	$(RANLIB) $(LIBRARY)
 
 clean :
-	- $(RM) *.o *.i a.out core
+	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean : clean
-	- $(RM) tproj1 tproj2 tsph twcs $(LIBRARY)
+	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
 
-test : tproj1 $(TPROJ2) tsph $(TWCS)
+test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
+	-@ echo ""
+	-@ tlin
+	-@ echo ""
 	-@ tproj1
         ifdef TPROJ2
 	   -@ echo ""
@@ -70,28 +144,31 @@ test : tproj1 $(TPROJ2) tsph $(TWCS)
         endif
 	-@ echo ""
 	-@ tsph
+        ifdef TCEL
+	   -@ echo ""
+	   -@ tcel < /dev/null
+        endif
         ifdef TWCS
 	   -@ echo ""
-	   -@ twcs
+	   -@ twcs < /dev/null
         endif
 
-tproj1 tsph : % : %.f $(LIBRARY)
+tlin tproj1 tsph : % : %.f $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY)
 	   $(RM) $@.o
 
-tproj2 twcs : % : %.f $(LIBRARY)
+tproj2 tcel twcs : % : %.f $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(PGPLOTLIB)
 	   $(RM) $@.o
 
 show_all :
+	-@ echo ""
+	-@ echo "FLAVOUR   := $(FLAVOUR)"
 	-@ echo "FC        := $(FC)"
 	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "WCSTRIG   := $(WCSTRIG)"
+	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
-	-@ echo "LIBRARY   := $(LIBRARY)"
-	-@ echo "MODULES   := $(MODULES)"
-	-@ echo "TPROJ2    := $(TPROJ2)"
-	-@ echo "TWCS      := $(TWCS)"

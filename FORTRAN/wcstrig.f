@@ -31,7 +31,7 @@
 *   decimal degrees.  Many FORTRAN compilers supply these as intrinsic
 *   functions in which case this module need not be used.
 *
-*   $Id: wcstrig.f,v 1.1 1995/01/31 03:20:39 mcalabre Exp $
+*   $Id: wcstrig.f,v 2.0 1995/09/11 03:40:00 mcalabre Exp $
 *-----------------------------------------------------------------------
 
       DOUBLE PRECISION FUNCTION COSD(ANGLE)

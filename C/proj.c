@@ -32,10 +32,12 @@
 *
 *   Summary of routines
 *   -------------------
-*   Each projection is implemented via separate functions for the forward
-*   (*fwd) and reverse (*rev) transformation.  A separate function (*set)
-*   initializes intermediate values formed from the projection parameters and
-*   need not be called explicitly - see the explanation of prj.flag below.
+*   Each projection is implemented via separate functions for the forward,
+*   *fwd(), and reverse, *rev(), transformation.
+*
+*   Initialization routines, *set(), compute intermediate values from the
+*   projection parameters but need not be called explicitly - see the
+*   explanation of prj.flag below.
 *
 *      azpset azpfwd azprev   AZP: zenithal/azimuthal perspective
 *      tanset tanfwd tanrev   TAN: gnomonic
@@ -51,7 +53,7 @@
 *      ceaset ceafwd cearev   CEA: cylindrical equal area
 *      copset copfwd coprev   COP: conic perspective
 *      codset codfwd codrev   COD: conic equidistant
-*      coeset coefwd coerev   CEA: conic equal area
+*      coeset coefwd coerev   COE: conic equal area
 *      cooset coofwd coorev   COO: conic orthomorphic
 *      bonset bonfwd bonrev   BON: Bonne
 *      pcoset pcofwd pcorev   PCO: polyconic
@@ -63,8 +65,24 @@
 *      qscset qscfwd qscrev   QSC: quadrilateralized spherical cube
 *      tscset tscfwd tscrev   TSC: tangential spherical cube
 *
-*   Forward transformation
-*   ----------------------
+*
+*   Initialization routine; *set()
+*   ------------------------------
+*   Initializes members of a prjprm data structure which hold intermediate
+*   values.  Note that this routine need not be called directly; it will be
+*   invoked by prjfwd() and prjrev() if the "flag" structure member is
+*   anything other than a predefined magic value.
+*
+*   Given and/or returned:
+*      prj      prjprm*  Projection parameters (see below).
+*
+*   Function return value:
+*               int      Error status
+*                           0: Success.
+*                           1: Invalid projection parameters.
+*
+*   Forward transformation; *fwd()
+*   -----------------------------
 *   Compute (x,y) coordinates in the plane of projection from native spherical
 *   coordinates (phi,theta).
 *
@@ -84,8 +102,8 @@
 *                           1: Invalid projection parameters.
 *                           2: Invalid value of (phi,theta).
 *
-*   Reverse transformation
-*   ----------------------
+*   Reverse transformation; *rev()
+*   -----------------------------
 *   Compute native spherical coordinates (phi,theta) from (x,y) coordinates in
 *   the plane of projection.
 *
@@ -105,33 +123,33 @@
 *                           1: Invalid projection parameters.
 *                           2: Invalid value of (x,y).
 *
-*   Projection parameters; prj
-*   --------------------------
+*   Projection parameters
+*   ---------------------
 *   The prjprm struct consists of the following:
 *
-*      prj.p[10]
-*         The first 10 elements contain projection parameters which correspond
-*         to the PROJPn keywords in FITS.
-*      prj.r0
+*      int flag
+*         This flag must be set to zero whenever any of p[10] or r0 are set
+*         or changed.  This signals the initialization routine to recompute
+*         intermediaries.
+*      double r0
 *         r0; The radius of the generating sphere for the projection, a linear
 *         scaling parameter.  If this is zero, it will be reset to the default
 *         value of 180/pi (the value for FITS WCS).
-*      prj.flag
-*         This flag must be set to zero whenever any of prj.p[10] or prj.r0
-*         are set or changed.  This signals the initialization routines to
-*         recompute intermediaries.
+*      double p[10]
+*         The first 10 elements contain projection parameters which correspond
+*         to the PROJPn keywords in FITS.
 *
 *   The remaining members of the prjprm struct are maintained by the
 *   initialization routines and should not be modified.  This is done for the
 *   sake of efficiency and to allow an arbitrary number of contexts to be
 *   maintained simultaneously.
 *
-*      prj.w[10]
-*      prj.n
+*      int n
+*      double w[10]
 *         Intermediate values derived from the projection parameters.
 *
-*   Usage of the prj.p[] array as it applies to each projection is described
-*   in the prologue to each trio of projection routines.
+*   Usage of the p[] array as it applies to each projection is described in
+*   the prologue to each trio of projection routines.
 *
 *   Argument checking
 *   -----------------
@@ -168,7 +186,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+*   $Id: prj.c,v 2.1 1995/11/09 03:15:35 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
@@ -383,15 +401,27 @@ double phi, theta, *x, *y;
 struct prjprm *prj;
 
 {
-   double z;
+   double cthe, t, z;
 
    if (prj->flag != PRJSET) {
       if (sinset(prj)) return 1;
    }
 
-   z =  sind(theta) - 1.0;
-   *x =  prj->r0*(cosd(theta)*sind(phi) + prj->p[1]*z);
-   *y = -prj->r0*(cosd(theta)*cosd(phi) + prj->p[2]*z);
+   t = (90.0 - fabs(theta))*D2R;
+   if (t < 1.0e-5) {
+      if (theta > 0.0) {
+         z = -t*t/2.0;
+      } else {
+         z = 2.0 - t*t/2.0;
+      }
+      cthe = t;
+   } else {
+      z =  sind(theta) - 1.0;
+      cthe = cosd(theta);
+   }
+
+   *x =  prj->r0*(cthe*sind(phi) + prj->p[1]*z);
+   *y = -prj->r0*(cthe*cosd(phi) + prj->p[2]*z);
 
    return 0;
 }
@@ -404,7 +434,8 @@ double x, y, *phi, *theta;
 struct prjprm *prj;
 
 {
-   double a, b, c, d, pxy, sth, sth1, sth2, x0, xp, y0, yp;
+   const double tol = 1.0e-13;
+   double a, b, c, d, r2, sth, sth1, sth2, sxy, x0, xp, y0, yp, z;
 
    if (prj->flag != PRJSET) {
       if (sinset(prj)) return 1;
@@ -413,36 +444,69 @@ struct prjprm *prj;
    /* Compute intermediaries. */
    x0 = x*prj->w[0];
    y0 = y*prj->w[0];
-   pxy = 2.0*(prj->p[1]*x0 - prj->p[2]*y0);
-   a = prj->w[3];
-   b = -(pxy + prj->w[2]);
-   c = (x0*x0 + y0*y0) + pxy + prj->w[4];
-   d = b*b - 2.0*a*c;
+   r2 = x0*x0 + y0*y0;
 
-   /* Check for a solution. */
-   if (d < 0.0) {
-      return 2;
-   }
-   d = sqrt(d);
+   if (prj->w[1] == 0.0) {
+      if (r2 != 0.0) {
+         *phi = atan2d(x0, -y0);
+      } else {
+         *phi = 0.0;
+      }
 
-   /* Choose solution closest to pole. */
-   sth1 = (-b + d)/a;
-   sth2 = (-b - d)/a;
-   sth = (sth1>sth2) ? sth1 : sth2;
-   if (sth > 1.0) sth = (sth1<sth2) ? sth1 : sth2;
-   if (sth > 1.0 || sth < -1.0) {
-      return 2;
+      if (r2 < 0.5) {
+         *theta = acosd(sqrt(r2));
+      } else {
+         *theta = asind(sqrt(1.0 - r2));
+      }
+
+   } else {
+      if (r2 < 1.0e-10) {
+         /* Use small angle formula. */
+         z = -r2/2.0;
+         *theta = 90.0 - R2D*sqrt(r2/(1.0 - x0*prj->p[1] + y0*prj->p[2]));
+
+      } else {
+         sxy = 2.0*(prj->p[1]*x0 - prj->p[2]*y0);
+
+         a = prj->w[3];
+         b = -(sxy + prj->w[2]);
+         c = r2 + sxy + prj->w[4];
+         d = b*b - 2.0*a*c;
+
+         /* Check for a solution. */
+         if (d < 0.0) {
+            return 2;
+         }
+         d = sqrt(d);
+
+         /* Choose solution closest to pole. */
+         sth1 = (-b + d)/a;
+         sth2 = (-b - d)/a;
+         sth = (sth1>sth2) ? sth1 : sth2;
+         if (sth > 1.0) {
+            if (sth-1.0 < tol) {
+               sth = 1.0;
+            } else {
+               sth = (sth1<sth2) ? sth1 : sth2;
+            }
+         }
+         if (sth > 1.0 || sth < -1.0) {
+            return 2;
+         }
+
+         *theta = asind(sth);
+         z = sth - 1.0;
+      }
    }
 
    /* Compute native coordinates. */
-   xp = -y0 - prj->p[2]*(sth-1.0);
-   yp =  x0 - prj->p[1]*(sth-1.0);
+   xp = -y0 - prj->p[2]*z;
+   yp =  x0 - prj->p[1]*z;
    if (xp == 0.0 && yp == 0.0) {
       *phi = 0.0;
    } else {
       *phi   = atan2d(yp,xp);
    }
-   *theta = asind(sth);
 
    return 0;
 }
@@ -913,6 +977,12 @@ struct prjprm *prj;
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[0]   ln(cos(xi_b))/tan(xi_b)**2, where xi_b = (90-theta_b)/2
+*      prj->w[1]   1/2 - prj->w[0]
+*      prj->w[2]   r0*prj->w[1]
+*      prj->w[3]   tol, cutoff for using small angle approximation, in
+*                  radians.
+*      prj->w[4]   prj->w[1]*tol
+*      prj->w[5]   (180/pi)/prj->w[1]
 *===========================================================================*/
 
 int airset(prj)
@@ -920,18 +990,26 @@ int airset(prj)
 struct prjprm *prj;
 
 {
+   const double tol = 1.0e-4;
    double cxi;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
    if (prj->p[1] == 90.0) {
       prj->w[0] = -0.5;
+      prj->w[1] =  1.0;
    } else if (prj->p[1] > -90.0) {
       cxi = cosd((90.0 - prj->p[1])/2.0);
       prj->w[0] = log(cxi)*(cxi*cxi)/(1.0-cxi*cxi);
+      prj->w[1] = 0.5 - prj->w[0];
    } else {
       return 1;
    }
+
+   prj->w[2] = prj->r0 * prj->w[1];
+   prj->w[3] = tol;
+   prj->w[4] = prj->w[1]*tol;
+   prj->w[5] = R2D/prj->w[1];
 
    prj->flag = PRJSET;
    return 0;
@@ -945,7 +1023,7 @@ double phi, theta, *x, *y;
 struct prjprm *prj;
 
 {
-   double cxi, r, txi;
+   double cxi, r, txi, xi;
 
    if (prj->flag != PRJSET) {
       if (airset(prj)) return 1;
@@ -954,9 +1032,14 @@ struct prjprm *prj;
    if (theta == 90.0) {
       r = 0.0;
    } else if (theta > -90.0) {
-      cxi = cosd((90.0 - theta)/2.0);
-      txi = sqrt(1.0-cxi*cxi)/cxi;
-      r = -prj->r0*(log(cxi)/txi + prj->w[0]*txi);
+      xi = D2R*(90.0 - theta)/2.0;
+      if (xi < prj->w[3]) {
+         r = xi*prj->w[2];
+      } else {
+         cxi = cosd((90.0 - theta)/2.0);
+         txi = sqrt(1.0-cxi*cxi)/cxi;
+         r = -prj->r0*(log(cxi)/txi + prj->w[0]*txi);
+      }
    } else {
       return 2;
    }
@@ -987,6 +1070,8 @@ struct prjprm *prj;
 
    if (r == 0.0) {
       xi = 0.0;
+   } else if (r < prj->w[4]) {
+      xi = r*prj->w[5];
    } else {
       /* Find a solution interval. */
       x1 = 1.0;
@@ -1138,7 +1223,7 @@ struct prjprm *prj;
    }
 
    *phi   = x*prj->w[1];
-   eta   = y*prj->w[3];
+   eta    = y*prj->w[3];
    *theta = atan2d(eta,1.0) + asind(eta*prj->p[1]/sqrt(eta*eta+1.0));
 
    return 0;
@@ -1365,18 +1450,18 @@ struct prjprm *prj;
 *   COP: conic perspective projection.
 *
 *   Given:
-*      prj->p[1:2] Latitudes of the standard parallels, theta1 and theta2,
-*                  in degrees.
+*      prj->p[1]   sigma = (theta2+theta1)/2
+*      prj->p[2]   delta = (theta2-theta1)/2, where theta1 and theta2 are the
+*                  latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
-*      prj->w[0]   C  = sin((theta1 + theta2)/2)
+*      prj->w[0]   C  = sin(sigma)
 *      prj->w[1]   1/C
 *      prj->w[2]   Y0 = 0
-*      prj->w[3]   (theta1 + theta2)/2
-*      prj->w[4]   r0*cos((theta2 - theta1)/2)
-*      prj->w[5]   1/(r0*cos((theta2 - theta1)/2))
-*      prj->w[6]   cot((theta1 + theta2)/2)
+*      prj->w[3]   r0*cos(delta)
+*      prj->w[4]   1/(r0*cos(delta)
+*      prj->w[5]   cot(sigma)
 *===========================================================================*/
 
 int copset(prj)
@@ -1386,22 +1471,21 @@ struct prjprm *prj;
 {
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   prj->w[0] = sind((prj->p[2] + prj->p[1])/2.0);
+   prj->w[0] = sind(prj->p[1]);
    if (prj->w[0] <= 0.0) {
       return 1;
    }
 
    prj->w[1] = 1.0/prj->w[0];
    prj->w[2] = 0.0;
-   prj->w[3] = (prj->p[2] + prj->p[1])/2.0;
 
-   prj->w[4] = prj->r0*cosd((prj->p[2] - prj->p[1])/2.0);
-   if (prj->w[4] == 0.0) {
+   prj->w[3] = prj->r0*cosd(prj->p[2]);
+   if (prj->w[3] == 0.0) {
       return 1;
    }
 
-   prj->w[5] = 1.0/prj->w[4];
-   prj->w[6] = 1.0/tand(prj->w[3]);
+   prj->w[4] = 1.0/prj->w[3];
+   prj->w[5] = 1.0/tand(prj->p[1]);
 
    prj->flag = PRJSET;
    return 0;
@@ -1422,7 +1506,7 @@ struct prjprm *prj;
    }
 
    a = prj->w[0]*phi;
-   r = prj->w[4]*(prj->w[6] - tand(theta-prj->w[3]));
+   r = prj->w[3]*(prj->w[5] - tand(theta-prj->p[1]));
 
    *x =  r*sind(a);
    *y = -r*cosd(a);
@@ -1452,7 +1536,7 @@ struct prjprm *prj;
    }
 
    *phi   = a*prj->w[1];
-   *theta = prj->w[3] + atand(prj->w[6] - r*prj->w[5]);
+   *theta = prj->p[1] + atand(prj->w[5] - r*prj->w[4]);
 
    return 0;
 }
@@ -1461,16 +1545,15 @@ struct prjprm *prj;
 *   COD: conic equidistant projection.
 *
 *   Given:
-*      prj->p[1:2] Latitudes of the standard parallels, theta1 and theta2,
-*                  in degrees.
+*      prj->p[1]   sigma = (theta2+theta1)/2
+*      prj->p[2]   delta = (theta2-theta1)/2, where theta1 and theta2 are the
+*                  latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
-*      prj->w[0]   C = r0*sin(sigma)*sin(delta)/delta, where
-*                    sigma = (theta1+theta2)/2
-*                    delta = (theta2-theta1)/2
+*      prj->w[0]   C = r0*sin(sigma)*sin(delta)/delta
 *      prj->w[1]   1/C
-*      prj->w[2]   Y0 = sigma - 90 +alpha*cot(alpha)*cot(sigma)
+*      prj->w[2]   Y0 = sigma - 90 + delta*cot(delta)*cot(sigma)
 *      prj->w[3]   Y0 + 90
 *===========================================================================*/
 
@@ -1479,17 +1562,12 @@ int codset(prj)
 struct prjprm *prj;
 
 {
-   double thedif, thesum;
-
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   thesum = (prj->p[2] + prj->p[1])/2.0;
-   thedif = (prj->p[2] - prj->p[1])/2.0;
-
-   if (thedif == 0.0) {
-      prj->w[0] = prj->r0*sind(thesum)*D2R;
+   if (prj->p[2] == 0.0) {
+      prj->w[0] = prj->r0*sind(prj->p[1])*D2R;
    } else {
-      prj->w[0] = prj->r0*sind(thesum)*sind(thedif)/thedif;
+      prj->w[0] = prj->r0*sind(prj->p[1])*sind(prj->p[2])/prj->p[2];
    }
 
    if (prj->w[0] <= 0.0) {
@@ -1497,7 +1575,7 @@ struct prjprm *prj;
    }
    prj->w[1] = 1.0/prj->w[0];
 
-   prj->w[3] = thesum + prj->r0*cosd(thedif)*cosd(thesum)/prj->w[0];
+   prj->w[3] = prj->p[1] + prj->r0*cosd(prj->p[2])*cosd(prj->p[1])/prj->w[0];
    prj->w[2] = prj->w[3] - 90.0;
 
    prj->flag = PRJSET;
@@ -1556,11 +1634,12 @@ struct prjprm *prj;
 }
 
 /*============================================================================
-*   CEA: conic equal area projection.
+*   COE: conic equal area projection.
 *
 *   Given:
-*      prj->p[1:2] Latitudes of the standard parallels, theta1 and theta2,
-*                  in degrees.
+*      prj->p[1]   sigma = (theta2+theta1)/2
+*      prj->p[2]   delta = (theta2-theta1)/2, where theta1 and theta2 are the
+*                  latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
@@ -1577,18 +1656,21 @@ int coeset(prj)
 struct prjprm *prj;
 
 {
-   double w;
+   double theta1, theta2, w;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   prj->w[0] = (sind(prj->p[1]) + sind(prj->p[2]))/2.0;
+   theta1 = prj->p[1] - prj->p[2];
+   theta2 = prj->p[1] + prj->p[2];
+
+   prj->w[0] = (sind(theta1) + sind(theta2))/2.0;
    if (prj->w[0] <= 0.0) {
       return 1;
    }
 
    prj->w[1] = 1.0/prj->w[0];
 
-   w = 1.0 + sind(prj->p[1])*sind(prj->p[2]);
+   w = 1.0 + sind(theta1)*sind(theta2);
    prj->w[2] = prj->r0*sqrt(w - 2.0*prj->w[0])/prj->w[0];
    prj->w[3] = prj->r0/prj->w[0], prj->w[3] *= w*prj->w[3];
 
@@ -1675,8 +1757,9 @@ struct prjprm *prj;
 *   COO: conic orthomorphic projection.
 *
 *   Given:
-*      prj->p[1:2] Latitudes of the standard parallels, theta1 and theta2,
-*                  in degrees.
+*      prj->p[1]   sigma = (theta2+theta1)/2
+*      prj->p[2]   delta = (theta2-theta1)/2, where theta1 and theta2 are the
+*                  latitudes of the standard parallels, in degrees.
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
@@ -1694,18 +1777,21 @@ int cooset(prj)
 struct prjprm *prj;
 
 {
-   double cos1, cos2, tan1, tan2;
+   double cos1, cos2, tan1, tan2, theta1, theta2;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   tan1 = tand((90.0 - prj->p[1])/2.0);
-   cos1 = cosd(prj->p[1]);
+   theta1 = prj->p[1] - prj->p[2];
+   theta2 = prj->p[1] + prj->p[2];
 
-   if (prj->p[1] == prj->p[2]) {
-      prj->w[0] = sind(prj->p[1]);
+   tan1 = tand((90.0 - theta1)/2.0);
+   cos1 = cosd(theta1);
+
+   if (theta1 == theta2) {
+      prj->w[0] = sind(theta1);
    } else {
-      tan2 = tand((90.0 - prj->p[2])/2.0);
-      cos2 = cosd(prj->p[2]);
+      tan2 = tand((90.0 - theta2)/2.0);
+      cos2 = cosd(theta2);
       prj->w[0] = log(cos2/cos1)/log(tan2/tan1);
    }
    if (prj->w[0] <= 0.0) {
@@ -2429,7 +2515,7 @@ struct prjprm *prj;
    double costhe, eta, l, m, n, rho, xi;
    const float tol = 1.0e-7;
 
-   float a, a2, a2b2, a4, b, b2, b4, ca2, cb2, x0, xf, y0, yf;
+   float a, a2, a2b2, a4, ab, b, b2, b4, ca2, cb2, x0, xf, y0, yf;
    const float gstar  =  1.37484847732;
    const float mm     =  0.004869491981;
    const float gamma  = -0.13161671474;
@@ -2512,11 +2598,14 @@ struct prjprm *prj;
 
    a2 = a*a;
    b2 = b*b;
-   a4 = a2*a2;
-   b4 = b2*b2;
-   a2b2 = a2*b2;
    ca2 = 1.0 - a2;
    cb2 = 1.0 - b2;
+
+   /* Avoid floating underflows. */
+   ab   = fabs(a*b);
+   a4   = (a2 > 1.0e-16) ? a2*a2 : 0.0;
+   b4   = (b2 > 1.0e-16) ? b2*b2 : 0.0;
+   a2b2 = (ab > 1.0e-16) ? a2*b2 : 0.0;
 
    xf = a*(a2 + ca2*(gstar + b2*(gamma*ca2 + mm*a2 +
           cb2*(c00 + c10*a2 + c01*b2 + c11*a2b2 + c20*a4 + c02*b4)) +
@@ -2708,7 +2797,7 @@ struct prjprm *prj;
 
 {
    int   face;
-   double chi, costhe, eta, l, m, n, psi, rho, x0, xf, xi, y0, yf;
+   double chi, costhe, eta, l, m, n, p, psi, rho, rhu, t, x0, xf, xi, y0, yf;
    const double tol = 1.0e-12;
 
    if (prj->flag != PRJSET) {
@@ -2749,34 +2838,79 @@ struct prjprm *prj;
       rho  = -n;
    }
 
+   rhu = 1.0 - rho;
+
    if (face == 0) {
       xi  =  l;
       eta = -m;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = (90.0 - theta)*D2R;
+         rhu = t*t/2.0;
+      }
       x0  =  0.0;
       y0  =  2.0;
    } else if (face == 1) {
       xi  =  l;
       eta =  n;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = theta*D2R;
+         p = fmod(phi,360.0);
+         if (p < -180.0) p += 360.0;
+         if (p >  180.0) p -= 360.0;
+         p *= D2R;
+         rhu = (p*p + t*t)/2.0;
+      }
       x0  =  0.0;
       y0  =  0.0;
    } else if (face == 2) {
       xi  = -m;
       eta =  n;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = theta*D2R;
+         p = fmod(phi,360.0);
+         if (p < -180.0) p += 360.0;
+         p = (90.0 - p)*D2R;
+         rhu = (p*p + t*t)/2.0;
+      }
       x0  =  2.0;
       y0  =  0.0;
    } else if (face == 3) {
       xi  = -l;
       eta =  n;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = theta*D2R;
+         p = fmod(phi,360.0);
+         if (p < 0.0) p += 360.0;
+         p = (180.0 - p)*D2R;
+         rhu = (p*p + t*t)/2.0;
+      }
       x0  =  4.0;
       y0  =  0.0;
    } else if (face == 4) {
       xi  =  m;
       eta =  n;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = theta*D2R;
+         p = fmod(phi,360.0);
+         if (p > 180.0) p -= 360.0;
+         p *= (90.0 + p)*D2R;
+         rhu = (p*p + t*t)/2.0;
+      }
       x0  =  6;
       y0  =  0.0;
    } else if (face == 5) {
       xi  =  l;
       eta =  m;
+      if (rhu < 1.0e-8) {
+         /* Small angle formula. */
+         t = (90.0 + theta)*D2R;
+         rhu = t*t/2.0;
+      }
       x0  =  0.0;
       y0  = -2;
    }
@@ -2787,22 +2921,22 @@ struct prjprm *prj;
    } else if (-xi >= fabs(eta)) {
       psi = eta/xi;
       chi = 1.0 + psi*psi;
-      xf  = -sqrt((1.0-rho)/(1.0-1.0/sqrt(1.0+chi)));
+      xf  = -sqrt(rhu/(1.0-1.0/sqrt(1.0+chi)));
       yf  = (xf/15.0)*(atand(psi) - asind(psi/sqrt(chi+chi)));
    } else if (xi >= fabs(eta)) {
       psi = eta/xi;
       chi = 1.0 + psi*psi;
-      xf  =  sqrt((1.0-rho)/(1.0-1.0/sqrt(1.0+chi)));
+      xf  =  sqrt(rhu/(1.0-1.0/sqrt(1.0+chi)));
       yf  = (xf/15.0)*(atand(psi) - asind(psi/sqrt(chi+chi)));
    } else if (-eta > fabs(xi)) {
       psi = xi/eta;
       chi = 1.0 + psi*psi;
-      yf  = -sqrt((1.0-rho)/(1.0-1.0/sqrt(1.0+chi)));
+      yf  = -sqrt(rhu/(1.0-1.0/sqrt(1.0+chi)));
       xf  = (yf/15.0)*(atand(psi) - asind(psi/sqrt(chi+chi)));
    } else if (eta > fabs(xi)) {
       psi = xi/eta;
       chi = 1.0 + psi*psi;
-      yf  =  sqrt((1.0-rho)/(1.0-1.0/sqrt(1.0+chi)));
+      yf  =  sqrt(rhu/(1.0-1.0/sqrt(1.0+chi)));
       xf  = (yf/15.0)*(atand(psi) - asind(psi/sqrt(chi+chi)));
    }
 
@@ -2835,7 +2969,7 @@ struct prjprm *prj;
 
 {
    int   direct, face;
-   double chi, l, m, n, psi, rho, xf, yf, w;
+   double chi, l, m, n, psi, rho, rhu, xf, yf, w;
    const double tol = 1.0e-12;
 
    if (prj->flag != PRJSET) {
@@ -2870,33 +3004,39 @@ struct prjprm *prj;
          psi = 0.0;
          chi = 1.0;
          rho = 1.0;
+         rhu = 0.0;
       } else {
          w = 15.0*yf/xf;
          psi = sind(w)/(cosd(w) - SQRT2INV);
          chi = 1.0 + psi*psi;
-         rho = 1.0 - xf*xf*(1.0 - 1.0/sqrt(1.0 + chi));
+         rhu = xf*xf*(1.0 - 1.0/sqrt(1.0 + chi));
+         rho = 1.0 - rhu;
       }
    } else {
       if (yf == 0.0) {
          psi = 0.0;
          chi = 1.0;
          rho = 1.0;
+         rhu = 0.0;
       } else {
          w = 15.0*xf/yf;
          psi = sind(w)/(cosd(w) - SQRT2INV);
          chi = 1.0 + psi*psi;
-         rho = 1.0 - yf*yf*(1.0 - 1.0/sqrt(1.0 + chi));
+         rhu = yf*yf*(1.0 - 1.0/sqrt(1.0 + chi));
+         rho = 1.0 - rhu;
       }
    }
 
-   if (fabs(rho) >= 1.0) {
-      if (fabs(rho) >= 1.0+tol) {
+   if (rho < -1.0) {
+      if (rho < -1.0-tol) {
          return 2;
       }
-      rho = copysign(1.0,rho);
-      w = 0.0;
+
+      rho = -1.0;
+      rhu =  2.0;
+      w   =  0.0;
    } else {
-      w = sqrt((1.0-rho*rho)/chi);
+      w = sqrt(rhu*(2.0-rhu)/chi);
    }
 
    if (face == 0) {
@@ -3107,7 +3247,6 @@ double x, y, *phi, *theta;
 struct prjprm *prj;
 
 {
-   int   face;
    double l, m, n, xf, yf;
 
    if (prj->flag != PRJSET) {
@@ -3118,37 +3257,37 @@ struct prjprm *prj;
    yf = y*prj->w[1];
 
    if (xf > 5.0) {
-      face = 4;
+      /* face = 4 */
       xf = xf - 6.0;
       l  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
       m  = -l*xf;
       n  = -l*yf;
    } else if (xf > 3.0) {
-      face = 3;
+      /* face = 3 */
       xf = xf - 4.0;
       m  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  =  m*xf;
       n  = -m*yf;
    } else if (xf > 1.0) {
-      face = 2;
+      /* face = 2 */
       xf = xf - 2.0;
       l  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
       m  = -l*xf;
       n  =  l*yf;
    } else if (yf > 1.0) {
-      face = 0;
+      /* face = 0 */
       yf = yf - 2.0;
       n  = 1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  =  n*xf;
       m  = -n*yf;
    } else if (yf < -1.0) {
-      face = 5;
+      /* face = 5 */
       yf = yf + 2.0;
       n  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  = -n*xf;
       m  = -n*yf;
    } else {
-      face = 1;
+      /* face = 1 */
       m  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  =  m*xf;
       n  =  m*yf;
