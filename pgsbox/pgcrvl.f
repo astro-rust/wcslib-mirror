@@ -12,7 +12,7 @@
 *                           3: Title, written at top.
 *
 *      TYPE     C(2)*1   Formatting control for the world coordinates,
-*                        used for axis labelling:
+*                        used for axis labelling (see notes 1 and 2):
 *                           ' ': plain numeric
 *                           'A': angle in degrees expressed in
 *                                decimal notation normalized in the
@@ -32,6 +32,7 @@
 *                           'H': as 'H' but normalized in the range
 *                                (-12,12] hours.
 *                           'I': as 'H' but unnormalized.
+*                           'L': logarithmic (see note 2)
 *                           'T': time in hours expressed as HH:MM:SS.S
 *
 *                        For the angular types, NLFUNC is assumed to
@@ -164,17 +165,47 @@
 *   Notes on PGCRVL
 *   ---------------
 *
-*    1) PGCRVL maintains a table of axis crossings, CROSS, in which it
-*       stores information used for axis labelling.  The caller need not
-*       normally be concerned about the use of this table other than to
-*       provide sufficient space.
+*    1) Where a logarithmic world coordinate type is indicated PGCRVL
+*       chooses grid lines and labels on the basis that the value
+*       returned by NLFUNC is a base 10 logarithm.  PGCRVL does not
+*       itself take logarithms or antilogarithms.  For example, if the
+*       range of values returned by NLFUNC were 0.9 - 2.5, then PGCRVL
+*       would draw a subset of the following set of grid lines and
+*       labels:
 *
-*       However, a coordinate grid may be produced via multiple calls to
-*       PGCRVL with deferment of axis labelling.  This might be done to
-*       change the pen colour and/or thickness for different sets of
-*       grid lines.  The table accumulates information from each
-*       successive call until the labels are produced, at which time the
-*       table index, IC, is zeroed.
+*            value    label
+*            ------   -----
+*            0.9031     8
+*            0.9542     9
+*            1.0000   10**1
+*            1.3010     2
+*            1.4771     3
+*            1.6021     4
+*            1.6990     5
+*            1.7782     6
+*            1.8451     7
+*            1.9031     8
+*            1.9542     9
+*            2.0000   10**2
+*            2.3010     2
+*            2.4771     3
+*
+*       The subset chosen depends on the coordinate increment as
+*       specified by the caller (e.g. via NG1 = 0, GRID1(0) != 0) or as
+*       deduced by PGCRVL from the required density of grid lines (see
+*       note 3).  The selection is made according to the following
+*       table:
+*
+*            increment          grid lines
+*           (0.00,0.12]   1, 2, 3, 4, 5, 6, 7, 8, 9
+*           (0.12,0.18]   1, 2, 3, 4, 5,    7
+*           (0.18,0.23]   1, 2, 3,    5,    7
+*           (0.23,0.28]   1, 2, 3,    5
+*           (0.28,0.40]   1, 2,       5
+*           (0.40,0.70]   1, 3
+*           (0.70,1.00]   1
+*
+*       For increments greater than 1 the nearest integer is used.
 *
 *    2) PGCRVL will attempt to handle discontinuities in angle, such as
 *       may occur when cycling through 360 degrees, wherever the
@@ -201,7 +232,19 @@
 *       approximate densities of the first and second world coordinates.
 *       LABCTL = 0 is effectively the same as LABCTL = -808.
 *
-*-----------------------------------------------------------------------
+*    4) PGCRVL maintains a table of axis crossings, CROSS, in which it
+*       stores information used for axis labelling.  The caller need not
+*       normally be concerned about the use of this table other than to
+*       provide sufficient space.
+*
+*       However, a coordinate grid may be produced via multiple calls to
+*       PGCRVL with deferment of axis labelling.  This might be done to
+*       change the pen colour and/or thickness for different sets of
+*       grid lines.  The table accumulates information from each
+*       successive call until the labels are produced, at which time the
+*       table index, IC, is zeroed.
+*
+*- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 *
 *   The curvilinear coordinate grid is defined by external function
 *   NLFUNC whose interface is defined as follows:
@@ -283,7 +326,7 @@
 *       pair (x,y).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.8 1997/03/13 06:57:17 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.9 1997/03/14 06:58:29 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, LABCTL, CI, GCODE, TIKLEN,
      *   NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM,
@@ -294,9 +337,9 @@
 
       LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), PRVIN
       INTEGER   AXEN(2), CI, CI0, CONTRL, DENS(2), FSEG, GCODE(2), IC,
-     *          IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K, LABCTL, N1, N2,
-     *          NC, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP,
-     *          NW(2)
+     *          IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K, L, LABCTL,
+     *          LDIV, LTABL(6,2:6), N1, N2, NC, NG(2), NG1, NG2, NLC,
+     *          NLD, NLI, NLIPRM(NLI), NP, NW(2)
       REAL      S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, XVP1,
      *          XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CROSS(4,NC), D1, D2, DW(2), FACT,
@@ -318,6 +361,13 @@
 *     Double precision round-off tolerance.
       DOUBLE PRECISION TOL
       PARAMETER (TOL = 1D-8)
+
+*     Table of logarithmic grid values.
+      DATA LTABL /3, 10,  0,  0,  0,  0,
+     *            2,  5, 10,  0,  0,  0,
+     *            2,  3,  5, 10,  0,  0,
+     *            2,  3,  5,  7, 10,  0,
+     *            2,  3,  4,  5,  7, 10/
 *-----------------------------------------------------------------------
 *  Initialize.
       CALL NLFUNC (0, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, WORLD,
@@ -618,6 +668,30 @@
                      END IF
                   END IF
                END IF
+
+*              Adjust the step size for logarithmic values.
+               IF (TYPE(J).EQ.'L') THEN
+                  IF (STEP.GT.0.7D0) THEN
+                     LDIV = 1
+                     STEP = NINT(STEP)
+                  ELSE
+                     IF (STEP.GT.0.4D0) THEN
+                        LDIV = 2
+                     ELSE IF (STEP.GT.0.28D0) THEN
+                        LDIV = 3
+                     ELSE IF (STEP.GT.0.23D0) THEN
+                        LDIV = 4
+                     ELSE IF (STEP.GT.0.18D0) THEN
+                        LDIV = 5
+                     ELSE IF (STEP.GT.0.12D0) THEN
+                        LDIV = 6
+                     ELSE
+                        LDIV = 9
+                     END IF
+
+                     STEP = 1D0/LDIV
+                  END IF
+               END IF
             END IF
 
             GSTEP(J) = STEP
@@ -698,6 +772,23 @@
                WORLD(2) = GRID2(IWJ)
             ELSE
                WORLD(J) = WMIN(J) + IWJ*GSTEP(J)
+
+*              Logarithmic.
+               IF (TYPE(J).EQ.'L') THEN
+                  TMP = MOD(WORLD(J),1D0)
+                  IF (TMP.LT.0D0) TMP = TMP + 1D0
+                  L = NINT(TMP*LDIV)
+
+                  IF (L.NE.0) THEN
+                     IF (LDIV.LE.6) THEN
+                        L = LTABL(L,LDIV)
+                     ELSE
+                        L = L + 1
+                     END IF
+
+                     WORLD(J) = WORLD(J) - TMP + LOG10(DBLE(L))
+                  END IF
+               END IF
             END IF
 
             NP = 0
@@ -960,7 +1051,7 @@
 *=======================================================================
       SUBROUTINE PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC, IC, CROSS)
 *-----------------------------------------------------------------------
-      LOGICAL   ANGLE, TICKIT
+      LOGICAL   ANGLE, LFORCE, TICKIT
       INTEGER   AXEN(2), CI, EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K,
      *          L, LABCTL, LD, LM, LMAG(2), LS, LV, M, MM, NC, NCH,
      *          NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2), PRVM(2), PRVEDG,
@@ -1235,9 +1326,9 @@
          LMAG(1) = -2
          LMAG(2) = -2
 
-         DO 135 J = 1, IC
+         DO 150 J = 1, IC
 *           Skip non-sexagesimal coordinates.
-            IF (INDEX('DEFGHIT', TYPE(1)).EQ.0) GO TO 135
+            IF (INDEX('DEFGHIT', TYPE(J)).EQ.0) GO TO 150
 
             IF (CROSS(3,J).EQ.1D0) THEN
                IWRLD = 1
@@ -1251,13 +1342,13 @@
             IF (LV.NE.0) THEN
 *              Sub-arcsec/second resolution.
                M = 1
-               DO 133 K = 1, 6
+               DO 140 K = 1, 6
                   M = M*10
                   IF (MOD(LV,M).NE.0) THEN
                      LMAG(IWRLD) = MAX(LMAG(IWRLD), 7-K)
-                     GO TO 135
+                     GO TO 150
                   END IF
- 133           CONTINUE
+ 140           CONTINUE
             ELSE IF (LMAG(IWRLD).LT.0) THEN
                IF (MOD(LS,60).NE.0) THEN
                   LMAG(IWRLD) = MAX(LMAG(IWRLD), 0)
@@ -1265,7 +1356,7 @@
                   LMAG(IWRLD) = MAX(LMAG(IWRLD), -1)
                END IF
             END IF
- 135     CONTINUE
+ 150     CONTINUE
       END IF
 
 
@@ -1292,7 +1383,7 @@
       PRVEDG = 0
 
 *     Loop through the axis crossing table.
-      DO 160 J = 1, IC
+      DO 180 J = 1, IC
 *        Determine the position.
          IF (CROSS(3,J).EQ.1D0) THEN
             IWRLD = 1
@@ -1314,13 +1405,14 @@
             YL = -999.0
          END IF
          PRVEDG = EDGE
+         LFORCE = .FALSE.
 
          IF (EDGE.EQ.1) THEN
 *           Bottom.
             IF (IWRLD.EQ.1) THEN
-               IF (MOD(SKIP(1),2).NE.1) GO TO 160
+               IF (MOD(SKIP(1),2).NE.1) GO TO 180
             ELSE
-               IF (MOD(SKIP(1)/2,2).NE.1) GO TO 160
+               IF (MOD(SKIP(1)/2,2).NE.1) GO TO 180
             END IF
 
             FJUST = 0.5
@@ -1329,9 +1421,9 @@
          ELSE IF (EDGE.EQ.2) THEN
 *           Left.
             IF (IWRLD.EQ.1) THEN
-               IF (MOD(SKIP(2),2).NE.1) GO TO 160
+               IF (MOD(SKIP(2),2).NE.1) GO TO 180
             ELSE
-               IF (MOD(SKIP(2)/2,2).NE.1) GO TO 160
+               IF (MOD(SKIP(2)/2,2).NE.1) GO TO 180
             END IF
 
             FJUST = 1.0
@@ -1340,9 +1432,9 @@
          ELSE IF (EDGE.EQ.3) THEN
 *           Top.
             IF (IWRLD.EQ.1) THEN
-               IF (MOD(SKIP(3),2).NE.1) GO TO 160
+               IF (MOD(SKIP(3),2).NE.1) GO TO 180
             ELSE
-               IF (MOD(SKIP(3)/2,2).NE.1) GO TO 160
+               IF (MOD(SKIP(3)/2,2).NE.1) GO TO 180
             END IF
 
             FJUST = 0.5
@@ -1351,9 +1443,9 @@
          ELSE IF (EDGE.EQ.4) THEN
 *           Right.
             IF (IWRLD.EQ.1) THEN
-               IF (MOD(SKIP(4),2).NE.1) GO TO 160
+               IF (MOD(SKIP(4),2).NE.1) GO TO 180
             ELSE
-               IF (MOD(SKIP(4)/2,2).NE.1) GO TO 160
+               IF (MOD(SKIP(4)/2,2).NE.1) GO TO 180
             END IF
 
             FJUST = 0.0
@@ -1461,6 +1553,31 @@
                END IF
             END IF
 
+         ELSE IF (TYPE(IWRLD).EQ.'L') THEN
+*           Logarithmic.
+            TMP = MOD(CROSS(4,J),1D0)
+            IF (TMP.LT.0D0) TMP = TMP + 1D0
+            MM = NINT(10D0**TMP)
+            IF (MM.EQ.10) THEN
+               TMP = TMP - 1D0
+               MM = 1
+            END IF
+
+            PP = NINT(CROSS(4,J) - TMP)
+
+            IF (MM.NE.1) THEN
+               WRITE (TEXT, '(I1)') MM
+            ELSE
+*              FORTRAN is really abysmal sometimes.
+               WRITE (TEXT, '(I8)') PP
+               DO 160 K = 1, 8
+                  IF (TEXT(K:K).NE.' ') GO TO 170
+ 160           CONTINUE
+ 170           TEXT = '10\\u' // TEXT(K:8)
+
+               LFORCE = .TRUE.
+            END IF
+
          ELSE
 *           Plain number; allow up to six significant digits.
             IF (CROSS(4,J).NE.0D0) THEN
@@ -1476,7 +1593,7 @@
 
 *        Write the label if it doesn't overlap the previous one.
          CALL PGQTXT (X, Y, 0.0, FJUST, TEXT, XBOX, YBOX)
-         IF (XBOX(1).GT.XL .OR. YBOX(1).GT.YL) THEN
+         IF (LFORCE .OR. XBOX(1).GT.XL .OR. YBOX(1).GT.YL) THEN
             IF (CI.GT.0) THEN
                IF (IWRLD.EQ.1) THEN
                   CALL PGSCI (CI+2)
@@ -1487,7 +1604,7 @@
 
             CALL PGPTXT (X, Y, 0.0, FJUST, TEXT)
             XL = XBOX(4) + XCH
-            YL = YBOX(2) + YCH
+            YL = YBOX(2) + 0.5*YCH
 
 *           Sexagesimal formatting.
             PRVD(IWRLD) = LD
@@ -1552,38 +1669,38 @@
                END IF
             END IF
          END IF
- 160  CONTINUE
+ 180  CONTINUE
 
 
 *  Write the identification strings.
 *     World coordinates.
-      DO 240 EDGE = 1, 4
+      DO 260 EDGE = 1, 4
          TEXT = ' '
 
-         DO 210 IWRLD = 1, 2
+         DO 230 IWRLD = 1, 2
             TXT(IWRLD) = ' '
 
-            IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 210
+            IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 230
 
             L = LEN(IDENTS(IWRLD))
-            DO 170 K = 1, L
+            DO 190 K = 1, L
                IF (IDENTS(IWRLD)(K:K).NE.' ') THEN
                   TXT(IWRLD) = IDENTS(IWRLD)(K:L)
-                  GO TO 180
+                  GO TO 200
                END IF
- 170        CONTINUE
+ 190        CONTINUE
 
- 180        IF (IMAG(IWRLD).NE.0) THEN
-               DO 190 K = 40, 1, -1
-                  IF (TXT(IWRLD)(K:K).NE.' ') GO TO 200
- 190           CONTINUE
+ 200        IF (IMAG(IWRLD).NE.0) THEN
+               DO 210 K = 40, 1, -1
+                  IF (TXT(IWRLD)(K:K).NE.' ') GO TO 220
+ 210           CONTINUE
 
 *              Add scaling information.
- 200           CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
+ 220           CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
                TXT(IWRLD)(K+1:) = '  x10\\u' // EXPONT
             END IF
 
- 210     CONTINUE
+ 230     CONTINUE
 
          K = 0
          IF (TXT(1).NE.' ') THEN
@@ -1593,11 +1710,11 @@
 
             IF (TXT(2).NE.' ') THEN
 *              ...and also second world coordinate.
-               DO 220 K = 40, 1, -1
-                  IF (TEXT(K:K).NE.' ') GO TO 230
- 220           CONTINUE
+               DO 240 K = 40, 1, -1
+                  IF (TEXT(K:K).NE.' ') GO TO 250
+ 240           CONTINUE
 
- 230           K = K + 1
+ 250           K = K + 1
                TEXT(K:) = ',  ' // TXT(2)
             END IF
          ELSE IF (TXT(2).NE.' ') THEN
@@ -1606,7 +1723,7 @@
             IF (CI.GT.0) CALL PGSCI (CI+5)
          ELSE
 *           No text to write.
-            GO TO 240
+            GO TO 260
          END IF
 
          IF (EDGE.EQ.1) THEN
@@ -1638,7 +1755,7 @@
             CALL PGPTXT (XBOX(4), YBOX(4), ANGL, 1.0, TEXT(K+1:))
          END IF
 
- 240  CONTINUE
+ 260  CONTINUE
 
 *     Title.
       IF (IDENTS(3).NE.' ') THEN

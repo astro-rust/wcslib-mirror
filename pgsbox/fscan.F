@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   RADAR defines an azimuth/frequency coordinate system for PGCRVL.
+*   FSCAN defines an azimuth/frequency coordinate system for PGCRVL.
 *
 *   Given:
 *      OPCODE   I        Transformation code:
@@ -29,8 +29,8 @@
 *      NLDPRM   D(NLD)   Double precision coefficients (see below).
 *
 *      WORLD    D(2)     World coordinates.  WORLD(1) and WORLD(2)
-*                        are the longitude and velocity, in degrees
-*                        and m/s.
+*                        are the longitude in degrees, and
+*                        log10(frequency/1Hz).
 *                        Given if OPCODE > 0, returned if OPCODE < 0.
 *
 *      PIXEL    D(2)     Pixel coordinates.
@@ -56,15 +56,15 @@
 *         (1)   Axis 1 reference pixel coordinate
 *         (2)   Axis 2 reference pixel coordinate
 *         (3)   Axis 1 reference pixel value (degree)
-*         (4)   Axis 2 reference pixel value (MHz)
+*         (4)   Axis 2 reference pixel value
 *         (5)   Axis 1 coordinate increment (degree/pixel)
-*         (6)   Axis 2 coordinate increment (MHz/pixel)
-*         (7)   Rate of change of NLDPRM(4) with x-pixel (MHz/pixel).
+*         (6)   Axis 2 coordinate increment
+*         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.F,v 1.1 1997/03/10 22:31:50 mcalabre Exp $
+*   $Id: fscan.F,v 1.2 1997/03/14 06:58:29 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE RADAR (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+      SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   CONTRL, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE

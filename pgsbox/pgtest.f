@@ -17,7 +17,7 @@
       EQUIVALENCE (NLDPRM(44), LATPOL)
 
       EXTERNAL LNGVEL
-      EXTERNAL RADAR
+      EXTERNAL FSCAN
       EXTERNAL PGWCSL
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
@@ -115,10 +115,10 @@
 *     Second example: azimuth-frequency scan.  This sort of output
 *     might be obtained from an antenna which scans in azimuth with a
 *     receiver which scans simultaneously in frequency.  It illustrates
-*     the use of cyclic axes.  Subroutine RADAR returns the azimuth in
-*     the range 0 - 720 degrees but PGCRVL is set to normalize this to
-*     two cycles of 0 - 360 degrees.  It chooses what axes to label and
-*     how to label them.
+*     the use of cyclic and logarithmic axes.  Subroutine FSCAN returns
+*     the azimuth in the range 0 - 720 degrees but PGCRVL is set to
+*     normalize this to two cycles of 0 - 360 degrees.  It chooses what
+*     axes to label and how to label them.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
@@ -126,19 +126,19 @@
  
 *     Reference pixel values.
       NLDPRM(3) = 0D0
-      NLDPRM(4) = 1420D0
+      NLDPRM(4) = 8.5
  
 *     Coordinate increments.
       NLDPRM(5) = 720D0/(AXEN(1)+1)
-      NLDPRM(6) = 1D0
+      NLDPRM(6) = 0.002D0
 
 *     Rate of change of NLDPRM(4) with x-pixel.
-      NLDPRM(7) = -1D0
+      NLDPRM(7) = -0.002D0
  
 *     Annotation.
       IDENTS(1) = 'azimuth'
-      IDENTS(2) = 'frequency (MHz)'
-      IDENTS(3) = 'Radar scan'
+      IDENTS(2) = '\\gn/Hz'
+      IDENTS(3) = 'Frequency/azimuth scan'
 
 *     Draw full grid lines.
       GCODE(1) = 2
@@ -147,10 +147,12 @@
 *     Normal size lettering.
       CALL PGSCH (1.0)
 
+*     Setting LABCTL = -9900 forces all logarithmic grid lines to be
+*     drawn.
       CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'D ', 0, -1, GCODE, 0D0, 0, 0D0, 0,
-     *   0D0, .FALSE., RADAR, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
+      CALL PGCRVL (AXEN, IDENTS, 'DL', -9900, -1, GCODE, 0D0, 0, 0D0, 0,
+     *   0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
      *   IERR)
 
 *     Draw the frame.
