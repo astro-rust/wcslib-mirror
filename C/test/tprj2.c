@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.10 2001/11/15 05:15:11 mcalabre Exp $
+*   $Id: tprj2.c,v 2.11 2001/11/16 02:40:55 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -238,6 +238,7 @@ int main()
    printf(text1, "Quadrilateralized spherical cube");
    prjplt("QSC", 90, -90, &prj);
 
+   cpgask(0);
    cpgend();
 
    return 0;
