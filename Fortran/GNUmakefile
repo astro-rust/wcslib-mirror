@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building the WCSLIB 3.5 FORTRAN wrappers.
+#   GNU makefile for building the WCSLIB 3.6 FORTRAN wrappers.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -17,9 +17,11 @@
 #
 #            SUN/GNU    GNU  C compiler running under some version of SunOS.
 #            SUN/GNUp   As above with profiling options.
+#            SUN/Pure   SUN/GNU with "Purify" and "PureCoverage".
+#            SUN/Quant  SUN/GNU with "Quantify".
 #            SUN/ANSI   ANSI C compiler running under some version of SunOS.
 #            Linux      Some version of Linux.
-#            DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
+#            Linuxp     Some version of Linux, with profiling options.
 #
 #         Note that K&R C is no longer supported.
 #
@@ -34,10 +36,10 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 3.5 2004/06/28 05:20:01 mcalabre Exp $
+#   $Id: GNUmakefile,v 3.6 2004/08/25 06:24:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
-  CC := gcc
+  CC := gcc -ansi
   CFLAGS := -O
 
 # FORTRAN compiler and options.
@@ -54,11 +56,11 @@
   LIBS := -lm
 
 # The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tcel1, tspc, and twcs2) which use PGPLOT to plot test grids.  You can
+# tcel1, tspc, and twcsmix) that use PGPLOT to plot test grids.  You can
 # circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting
 # library with separate C interface available from astro.caltech.edu.
 
-# PGPLOT link list; unset this to defeat compilation of test programs which
+# PGPLOT link list; unset this to defeat compilation of test programs that
 # plot test grids.
   PGPLOTLIB := -lpgplot -lpng -lz -lX11
 
@@ -70,47 +72,70 @@
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
-  CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
-  CC      := gcc-3.1.1
+  CC      := gcc-3.1.1 -ansi
   CFLAGS  += -Wall -Wno-parentheses
   FC      := g77-3.1.1
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
-  CC      := gcc
-  CFLAGS  := -pg -O -Wall -Wno-parentheses
-  FFLAGS  := -pg -O -Wimplicit -Wuninitialized -Wno-globals -I.
-  LDFLAGS := -pg
-  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
-  override EXTRA_CLEAN := gmon.out
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
+  LDFLAGS := -pg -a -g
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
   CC      := cc
-  FC      := f77 -erroff=WDECL_LOCAL_NOTUSED
-  LIBS    := -lsunmath -lm
   CFLAGS  += -I/usr/local/include
+  FC      := f77 -erroff=WDECL_LOCAL_NOTUSED
+  PGPLOTLIB := -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -lsunmath -lm
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Pure"
+  CC      := purify purecov gcc
+  CFLAGS  := -g
+  WCSTRIG := NATIVE
+  LDFLAGS :=
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Quant"
+  CC      := quantify gcc
+  CFLAGS  := -g
+  WCSTRIG := NATIVE
+  LDFLAGS :=
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-  CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
   PGPLOTLIB := -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11
 endif
 
-ifeq "$(FLAVOUR)" "DEC/Alpha"
-  CC      := cc
-  CFLAGS  += -D"atan2d=atand2"
-  FC      := f77 -I.
+ifeq "$(FLAVOUR)" "Linuxp"
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
+  LDFLAGS := -pg -a -g
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
+  override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 #-----------------------------------------------------------------------------
@@ -128,11 +153,11 @@ MODULES := cylfix_f.o \
            lin_f.o
 
 ifneq "$(PGPLOTLIB)" ""
-  TPRJ2 := tprj2
-  TCEL  := tcel1
-  TSPC  := tspc
-  TWCS2 := twcs2
-  TPIH2 := tpih2
+  TPRJ2   := tprj2
+  TCEL    := tcel1
+  TSPC    := tspc
+  TWCSMIX := twcsmix
+  TPIH2   := tpih2
 endif
 
 PGSBOX := ../pgsbox/pgsbox.o
@@ -145,20 +170,21 @@ vpath %.h ../C
 
 %.o : %.c
 	-@ echo ""
-	$(CC) $(CFLAGS) -I../C -c $<
+	   $(CC) $(CFLAGS) -c -I../C $<
 
 %.i : %.c
 	-@ echo ""
-	$(CC) $(CFLAGS) -E -I../C -o $@ $<
+	   $(CC) $(CFLAGS) -E -I../C -o $@ $<
 
 %.d : %.c
+	-@ echo ""
 	-@ $(CC) $(CFLAGS) -E -I../C $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
 %.o : %.f
 	-@ echo ""
-	$(FC) $(FFLAGS) -c $<
+	   $(FC) $(FFLAGS) -c $<
 
 # Static and static pattern rules
 #--------------------------------
@@ -170,24 +196,25 @@ all : show_all lib
 lib : $(WCSLIB)
 
 $(WCSLIB) ::
-	$(MAKE) -C ../C lib
+	-@ echo ""
+	   $(MAKE) -C ../C lib
 
 $(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
 	$(RANLIB) $(WCSLIB)
 
 clean :
-	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
+	- $(RM) *.o *.i a.out core fort.* $(EXTRA_CLEAN)
 
 cleaner : clean
 	- $(RM) tlin tprj1 tprj2 tsph tcel1 tspx tspc
-	- $(RM) twcs1 twcs2
+	- $(RM) twcs twcssub twcsmix
 	- $(RM) tofits wcs.fits tpih1 tpih2
 
 cleanest realclean : cleaner
 	- $(RM) $(WCSLIB)
 
 test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
-       twcs1 $(TWCS2) wcs.fits tpih1 $(TPIH2)
+       twcs twcssub $(TWCSMIX) wcs.fits tpih1 $(TPIH2)
 	-@ echo ""
 	-@ echo "Running WCSLIB FORTRAN test programs:"
 	-@ echo ""
@@ -211,10 +238,12 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
 	   -@ tspc < /dev/null
         endif
 	-@ echo ""
-	-@ twcs1
-        ifdef TWCS2
+	-@ twcs
+	-@ echo ""
+	-@ twcssub
+        ifdef TWCSMIX
 	   -@ echo ""
-	   -@ twcs2 < /dev/null
+	   -@ twcsmix < /dev/null
         endif
 	-@ echo ""
 	-@ tpih1
@@ -224,12 +253,12 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
 	   -@ echo ""
         endif
 
-tlin tprj1 tsph tspx twcs1 tpih1 : % : test/%.f $(WCSLIB)
+tlin tprj1 tsph tspx twcs twcssub tpih1 : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel1 tspc twcs2 : % : test/%.f $(WCSLIB)
+tprj2 tcel1 tspc twcsmix : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
@@ -240,7 +269,8 @@ tpih2 : % : test/%.f $(WCSLIB) $(PGSBOX) $(WCSLIB)(pgwcsl.o)
 	   $(RM) $@.o
 
 $(PGSBOX) $(WCSLIB)(pgwcsl.o) :
-	$(MAKE) -C ../pgsbox show_all pgsbox.o wcslib
+	-@ echo ""
+	   $(MAKE) -C ../pgsbox show_all pgsbox.o wcslib
 
 tofits : ../C/test/tofits.c
 	$(CC) $(CFLAGS) -o $@ $<
@@ -257,8 +287,8 @@ show_all :
 	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
-	-@ echo "LIBS      := $(LIBS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
+	-@ echo "LIBS      := $(LIBS)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 	-@ echo ""
 
@@ -283,5 +313,6 @@ tprj1   : prj.inc
 tprj2   : prj.inc
 tspc    : spc.inc spx.inc
 tspx    : spx.inc
-twcs1   : cel.inc prj.inc wcs.inc
-twcs2   : cel.inc lin.inc prj.inc wcs.inc
+twcs    : cel.inc prj.inc wcs.inc
+twcssub : cel.inc prj.inc wcs.inc
+twcsmix : cel.inc lin.inc prj.inc wcs.inc
