@@ -1,7 +1,7 @@
 *=======================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -19,27 +19,27 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=======================================================================
-      PROGRAM TPROJ1
+      PROGRAM TPRJ1
 *-----------------------------------------------------------------------
-*   TPROJ1 tests forward and reverse spherical projections for closure.
+*   TPRJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.10 2002/04/03 01:24:44 mcalabre Exp $
+*   $Id: tprj1.f,v 3.0 2003/04/01 05:42:56 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
-      DOUBLE PRECISION PRJ(0:20)
+      DOUBLE PRECISION PV(0:29)
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
 
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1.0D-9)
+      PARAMETER (TOL = 1D-9)
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -47,213 +47,229 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 5)
- 5    FORMAT (/,'Testing closure of WCSLIB spherical projection ',
-     *          'routines',/,
-     *          '-----------------------------------------------',
-     *          '--------')
+      WRITE (6, 10)
+ 10   FORMAT (/,'Testing closure of WCSLIB spherical projection ',
+     :          'routines',/,
+     :          '-----------------------------------------------',
+     :          '--------')
 
-      DO 10 J = 1, 20
-         PRJ(J) = 0D0
- 10   CONTINUE
+      DO 20 J = 0, 29
+         PV(J) = 0D0
+ 20   CONTINUE
 
 *     AZP: zenithal/azimuthal perspective.
-      PRJ(1) = 0.5D0
-      PRJ(2) =  30D0
-      CALL PROJEX ('AZP', PRJ, 90,   5, TOL)
+      PV(1) = 0.5D0
+      PV(2) =  30D0
+      CALL PROJEX ('AZP', PV, 90,   5, TOL)
 
 *     SZP: slant zenithal perspective.
-      PRJ(1) = 0.5D0
-      PRJ(2) = 210D0
-      PRJ(3) =  60D0
-      CALL PROJEX ('SZP', PRJ, 90, -90, TOL)
+      PV(1) = 0.5D0
+      PV(2) = 210D0
+      PV(3) =  60D0
+      CALL PROJEX ('SZP', PV, 90, -90, TOL)
 
 *     TAN: gnomonic.
-      CALL PROJEX ('TAN', PRJ, 90,   5, TOL)
+      CALL PROJEX ('TAN', PV, 90,   5, TOL)
 
 *     STG: stereographic.
-      CALL PROJEX ('STG', PRJ, 90, -85, TOL)
+      CALL PROJEX ('STG', PV, 90, -85, TOL)
 
 *     SIN: orthographic/synthesis.
-      PRJ(1) = -0.3D0
-      PRJ(2) =  0.5D0
-      CALL PROJEX ('SIN', PRJ, 90,  45, TOL)
+      PV(1) = -0.3D0
+      PV(2) =  0.5D0
+      CALL PROJEX ('SIN', PV, 90,  45, TOL)
 
 *     ARC: zenithal/azimuthal equidistant.
-      CALL PROJEX ('ARC', PRJ, 90, -90, TOL)
+      CALL PROJEX ('ARC', PV, 90, -90, TOL)
 
 *     ZPN: zenithal/azimuthal polynomial.
-      PRJ(0) =  0.00000D0
-      PRJ(1) =  0.95000D0
-      PRJ(2) = -0.02500D0
-      PRJ(3) = -0.15833D0
-      PRJ(4) =  0.00208D0
-      PRJ(5) =  0.00792D0
-      PRJ(6) = -0.00007D0
-      PRJ(7) = -0.00019D0
-      PRJ(8) =  0.00000D0
-      PRJ(9) =  0.00000D0
-      CALL PROJEX ('ZPN', PRJ, 90,  10, TOL)
+      PV(0) =  0.00000D0
+      PV(1) =  0.95000D0
+      PV(2) = -0.02500D0
+      PV(3) = -0.15833D0
+      PV(4) =  0.00208D0
+      PV(5) =  0.00792D0
+      PV(6) = -0.00007D0
+      PV(7) = -0.00019D0
+      PV(8) =  0.00000D0
+      PV(9) =  0.00000D0
+      CALL PROJEX ('ZPN', PV, 90,  10, TOL)
 
 *     ZEA: zenithal/azimuthal equal area.
-      CALL PROJEX ('ZEA', PRJ, 90, -85, TOL)
+      CALL PROJEX ('ZEA', PV, 90, -85, TOL)
 
 *     AIR: Airy's zenithal projection.
-      PRJ(1) = 45D0
-      CALL PROJEX ('AIR', PRJ, 90, -85, TOL)
+      PV(1) = 45D0
+      CALL PROJEX ('AIR', PV, 90, -85, TOL)
 
 *     CYP: cylindrical perspective.
-      PRJ(1) = 3.0D0
-      PRJ(2) = 0.8D0
-      CALL PROJEX ('CYP', PRJ, 90, -90, TOL)
+      PV(1) = 3.0D0
+      PV(2) = 0.8D0
+      CALL PROJEX ('CYP', PV, 90, -90, TOL)
 
 *     CEA: cylindrical equal area.
-      PRJ(1) = 0.75D0
-      CALL PROJEX ('CEA', PRJ, 90, -90, TOL)
+      PV(1) = 0.75D0
+      CALL PROJEX ('CEA', PV, 90, -90, TOL)
 
 *     CAR: Cartesian.
-      CALL PROJEX ('CAR', PRJ, 90, -90, TOL)
+      CALL PROJEX ('CAR', PV, 90, -90, TOL)
 
 *     MER: Mercator's.
-      CALL PROJEX ('MER', PRJ, 85, -85, TOL)
+      CALL PROJEX ('MER', PV, 85, -85, TOL)
 
 *     SFL: Sanson-Flamsteed.
-      CALL PROJEX ('SFL', PRJ, 90, -90, TOL)
+      CALL PROJEX ('SFL', PV, 90, -90, TOL)
 
 *     PAR: parabolic.
-      CALL PROJEX ('PAR', PRJ, 90, -90, TOL)
+      CALL PROJEX ('PAR', PV, 90, -90, TOL)
 
 *     MOL: Mollweide's projection.
-      CALL PROJEX ('MOL', PRJ, 90, -90, TOL)
+      CALL PROJEX ('MOL', PV, 90, -90, TOL)
 
 *     AIT: Hammer-Aitoff.
-      CALL PROJEX ('AIT', PRJ, 90, -90, TOL)
+      CALL PROJEX ('AIT', PV, 90, -90, TOL)
 
 *     COP: conic perspective.
-      PRJ(1) =  60D0
-      PRJ(2) =  15D0
-      CALL PROJEX ('COP', PRJ, 90, -25, TOL)
+      PV(1) =  60D0
+      PV(2) =  15D0
+      CALL PROJEX ('COP', PV, 90, -25, TOL)
 
 *     COE: conic equal area.
-      PRJ(1) =  60D0
-      PRJ(2) = -15D0
-      CALL PROJEX ('COE', PRJ, 90, -90, TOL)
+      PV(1) =  60D0
+      PV(2) = -15D0
+      CALL PROJEX ('COE', PV, 90, -90, TOL)
 
 *     COD: conic equidistant.
-      PRJ(1) = -60D0
-      PRJ(2) =  15D0
-      CALL PROJEX ('COD', PRJ, 90, -90, TOL)
+      PV(1) = -60D0
+      PV(2) =  15D0
+      CALL PROJEX ('COD', PV, 90, -90, TOL)
 
 *     COO: conic orthomorphic.
-      PRJ(1) = -60D0
-      PRJ(2) = -15D0
-      CALL PROJEX ('COO', PRJ, 85, -90, TOL)
+      PV(1) = -60D0
+      PV(2) = -15D0
+      CALL PROJEX ('COO', PV, 85, -90, TOL)
 
 *     BON: Bonne's projection.
-      PRJ(1) = 30D0
-      CALL PROJEX ('BON', PRJ, 90, -90, TOL)
+      PV(1) = 30D0
+      CALL PROJEX ('BON', PV, 90, -90, TOL)
 
 *     PCO: polyconic.
-      CALL PROJEX ('PCO', PRJ, 90, -90, TOL)
+      CALL PROJEX ('PCO', PV, 90, -90, TOL)
 
 *     TSC: tangential spherical cube.
-      CALL PROJEX ('TSC', PRJ, 90, -90, TOL)
+      CALL PROJEX ('TSC', PV, 90, -90, TOL)
 
 *     CSC: COBE quadrilateralized spherical cube.
-      CALL PROJEX ('CSC', PRJ, 90, -90, 4.0D-2)
+      CALL PROJEX ('CSC', PV, 90, -90, 4D-2)
 
 *     QSC: quadrilateralized spherical cube.
-      CALL PROJEX ('QSC', PRJ, 90, -90, TOL)
+      CALL PROJEX ('QSC', PV, 90, -90, TOL)
 
       END
 
 
-      SUBROUTINE PROJEX (PCODE, PRJ, NORTH, SOUTH, TOL)
+      SUBROUTINE PROJEX (PCODE, PV, NORTH, SOUTH, TOL)
 *-----------------------------------------------------------------------
 *   PROJEX exercises the spherical projection routines.
 *
 *   Given:
 *      PCODE    C*3      Projection code.
+*      PV       D(0:29)  Projection parameters.
 *      NORTH    I        Northern cutoff latitude, degrees.
 *      SOUTH    I        Southern cutoff latitude, degrees.
 *      TOL      D        Reporting tolerance, degrees.
-*
-*   Given and returned:
-*      PRJ      D(0:20)  Projection parameters.
 *-----------------------------------------------------------------------
-      INTEGER   IERR, J, LAT, LNG, NORTH, SOUTH
+      INTEGER   J, LAT, LNG, NORTH, SOUTH, STAT1(361), STAT2(361),
+     :          STATUS
       DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, LAT1,
-     *           LAT2, LNG1, LNG2, PHI0, PRJ(0:20), R, THETA, THETA0,
-     *           TOL, X, X1, X2, Y, Y1, Y2
+     :          LAT2(361), LNG1(361), LNG2(361), PV(0:29), R, THETA,
+     :          TOL, X(361), X1(361), X2(361), Y(361), Y1(361), Y2(361)
       CHARACTER PCODE*3
 
-      DOUBLE PRECISION PI
-      PARAMETER (PI = 3.141592653589793238462643D0)
+      INCLUDE 'prj.inc'
+      INTEGER   PRJ(PRJLEN)
 
-      DOUBLE PRECISION COSD, SIND
+      DOUBLE PRECISION D2R, PI
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0)
 *-----------------------------------------------------------------------
-      DO 10 J = 11, 20
-         PRJ(J) = 0D0
- 10   CONTINUE
+      STATUS = PRJINI(PRJ)
+
+      STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
 
 *     Uncomment the next line to test alternative initializations of
 *     projection parameters.
-*     PRJ(10) = 180D0/PI
+*     PRJ_R0 = 180D0/PI
 
-      CALL PRJSET (PCODE, PRJ, PHI0, THETA0, IERR)
+      DO 10 J = 0, 29
+         STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
+ 10   CONTINUE
 
       WRITE (6, 20) PCODE, NORTH, SOUTH, TOL
- 20   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
-     *        ', reporting tolerance',1PG8.1,' deg.')
+ 20   FORMAT ('Testing ',A3,'; latitudes',I3,' to',I4,
+     :        ', reporting tolerance',1PG8.1,' deg.')
 
       DLNGMX = 0D0
       DLATMX = 0D0
 
-      DO 70 LAT = NORTH, SOUTH, -1
+      DO 80 LAT = NORTH, SOUTH, -1
          LAT1 = DBLE(LAT)
-         DO 60 LNG = -180, 180
-            LNG1 = DBLE(LNG)
 
-            CALL PRJFWD (LNG1, LAT1, PRJ, X, Y, IERR)
-            IF (IERR.NE.0) THEN
-               IF (IERR.NE.2) THEN
-                  WRITE (6, 30) PCODE, LNG1, LAT1, IERR
- 30               FORMAT (8X,A3,':  LNG =',F20.15,'   LAT =',F20.15,
-     *                    '  Error',I3)
-               END IF
-               GO TO 60
+         LNG = -180
+         DO 30 J = 1, 361
+            LNG1(J) = DBLE(LNG)
+            LNG = LNG + 1
+ 30      CONTINUE
+
+         STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG1, LAT1, X, Y, STAT1)
+         IF (STATUS.EQ.1) THEN
+            WRITE (6, 40) PCODE, STATUS
+ 40         FORMAT (3X,A3,'(S2X):  Error',I2)
+            GO TO 80
+         END IF
+
+         STATUS = PRJX2S (PRJ, 361, 0, 1, 1, X, Y, LNG2, LAT2, STAT2)
+         IF (STATUS.EQ.1) THEN
+            WRITE (6, 50) PCODE, STATUS
+ 50         FORMAT (3X,A3,'(X2S):  Error',I2)
+            GO TO 80
+         END IF
+
+         LNG = -180
+         DO 70 J = 1, 361
+            IF (STAT1(J).NE.0) GO TO 70
+
+            IF (STAT2(J).NE.0) THEN
+               WRITE (6, 55) PCODE, LNG1(J), LAT1, X(J), Y(J), STAT2(J)
+ 55            FORMAT (3X,A3,'(X2S): lng1 =',F20.15,'  lat1 =',F20.15,/,
+     :                 '                x =',F20.15,'     y =',F20.15,
+     :                 '  error',I3)
+               GO TO 70
             END IF
 
-            CALL PRJREV (X, Y, PRJ, LNG2, LAT2, IERR)
-            IF (IERR.NE.0) THEN
-               WRITE (6, 40) PCODE, LNG1, LAT1, X, Y, IERR
- 40            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     *                 8X,'        X =',F20.15,'     Y =',F20.15,
-     *                 '  Error',I3)
-               GO TO 60
-            END IF
-
-            DLNG = ABS(LNG2-LNG1)
+            DLNG = ABS(LNG2(J) - LNG1(J))
             IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
             IF (ABS(LAT).NE.90 .AND. DLNG.GT.DLNGMX) DLNGMX = DLNG
-            DLAT = ABS(LAT2-LAT1)
+            DLAT = ABS(LAT2(J) - LAT1)
             IF (DLAT.GT.DLATMX) DLATMX = DLAT
 
             IF (DLAT.GT.TOL) THEN
-               WRITE (6, 50) PCODE, LNG1, LAT1, X, Y, LNG2, LAT2
- 50            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     *                 8X,'        X =',F20.15,'     Y =',F20.15,/,
-     *                 8X,'     LNG2 =',F20.15,'  LAT2 =',F20.15)
+               WRITE (6, 60) PCODE, LNG1(J), LAT1, X(J), Y(J), LNG2(J),
+     :                       LAT2(J)
+ 60            FORMAT (8X,A3,': lng1 =',F20.15,'  lat1 =',F20.15,/,
+     :                 8X,'        x =',F20.15,'     y =',F20.15,/,
+     :                 8X,'     lng2 =',F20.15,'  lat2 =',F20.15)
             ELSE IF (ABS(LAT).NE.90) THEN
                IF (DLNG.GT.TOL) THEN
-                  WRITE (6, 50) PCODE, LNG1, LAT1, X, Y, LNG2, LAT2
+                  WRITE (6, 60) PCODE, LNG1(J), LAT1, X(J), Y(J),
+     :                          LNG2(J), LAT2(J)
                END IF
             END IF
- 60      CONTINUE
- 70   CONTINUE
+ 70      CONTINUE
+ 80   CONTINUE
 
-      WRITE (6, 80) DLNGMX, DLATMX
- 80   FORMAT (13X,'Maximum residual (sky): LNG',1P,G10.3,'   LAT',G10.3)
+      WRITE (6, 90) DLNGMX, DLATMX
+ 90   FORMAT (13X,'Maximum residual (sky): lng',1P,E10.3,'   lat',E10.3)
 
 
 *     Test closure at points close to the reference point.
@@ -262,47 +278,44 @@
 
       DRMAX = 0D0
 
-      DO 130 J = 1, 12
-         X1 = R*COSD(THETA)
-         Y1 = R*SIND(THETA)
+      DO 140 J = 1, 12
+         X1(1) = R*COS(THETA*D2R)
+         Y1(1) = R*SIN(THETA*D2R)
 
-         CALL PRJREV (X1, Y1, PRJ, LNG1, LAT1, IERR)
-         IF (IERR.NE.0) THEN
-            WRITE (6, 90) PCODE, X1, Y1, IERR
- 90         FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,'  Error',
-     *              I3)
-            GO TO 120
+         STATUS = PRJX2S (PRJ, 1, 1, 1, 1, X1, Y1, LNG1, LAT1, STAT2)
+         IF (STATUS.NE.0) THEN
+            WRITE (6, 100) PCODE, X1(1), Y1(1), STATUS
+ 100        FORMAT (8X,A3,'(X2S):   x1 =',F20.15,'    y1 =',F20.15,
+     :              '  error',I3)
+            GO TO 130
          END IF
 
-         CALL PRJFWD (LNG1, LAT1, PRJ, X2, Y2, IERR)
-         IF (IERR.NE.0) THEN
-            WRITE (6, 100) PCODE, X1, Y1, LNG1, LAT1, IERR
- 100        FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,/,
-     *              8X,'      LNG =',F20.15,'   LAT =',F20.15,'  Error',
-     *              I3)
-            GO TO 120
+         STATUS = PRJS2X (PRJ, 1, 1, 1, 1, LNG1, LAT1, X2, Y2, STAT1)
+         IF (STATUS.NE.0) THEN
+            WRITE (6, 110) PCODE, X1(1), Y1(1), LNG1(1), LAT1, STATUS
+ 110        FORMAT (3X,A3,':   x1 =',F20.15,'    y1 =',F20.15,/,
+     :              3X,'      lng =',F20.15,'   lat =',F20.15,'  error',
+     :              I3)
+            GO TO 130
          END IF
 
-         DR = SQRT((X2-X1)*(X2-X1) + (Y2-Y1)*(Y2-Y1))
+         DR = SQRT((X2(1)-X1(1))**2 + (Y2(1)-Y1(1))**2)
          IF (DR.GT.DRMAX) DRMAX = DR
          IF (DR.GT.TOL) THEN
-            WRITE (6, 110) PCODE, X1, Y1, LNG1, LAT1, X2, Y2
- 110        FORMAT (8X,A3,':   X1 =',F20.15,'    Y1 =',F20.15,/,
-     *              8X,'      LNG =',F20.15,'   LAT =',F20.15,/,
-     *              8X,'       X2 =',F20.15,'    Y2 =',F20.15)
+            WRITE (6, 120) PCODE, X1(1), Y1(1), LNG1(1), LAT1, X2(1),
+     :                     Y2(1)
+ 120        FORMAT (8X,A3,':   x1 =',F20.15,'    y1 =',F20.15,/,
+     :              8X,'      lng =',F20.15,'   lat =',F20.15,/,
+     :              8X,'       x2 =',F20.15,'    y2 =',F20.15)
          END IF
 
- 120     R = R/10D0
+ 130     R = R/10D0
          THETA = THETA + 15D0
- 130  CONTINUE
+ 140  CONTINUE
 
-      WRITE (6, 140) DRMAX
- 140  FORMAT (13X,'Maximum residual (ref):  dR',1P,G10.3)
+      WRITE (6, 150) DRMAX
+ 150  FORMAT (13X,'Maximum residual (ref):  dR',1PE10.3)
 
-
-      DO 150 J = 0, 20
-         PRJ(J) = 0D0
- 150  CONTINUE
 
       RETURN
       END
