@@ -189,7 +189,7 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.13 1999/11/19 00:20:18 mcalabre Exp $
+*   $Id: prj.c,v 2.14 1999/11/19 05:50:05 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -2887,29 +2887,31 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   /* Determine the face. */
-   if (xf > 7.0) {
-      return 2;
-   } else if (xf > 5.0) {
+   /* Check bounds. */
+   if (fabs(xf) <= 1.0) {
+      if (fabs(yf) > 3.0) return 2;
+   } else {
+      if (fabs(xf) > 7.0) return 2;
       if (fabs(yf) > 1.0) return 2;
+   }
+
+   /* Map negative faces to the other side. */
+   if (xf < -1.0) xf += 8.0;
+
+   /* Determine the face. */
+   if (xf > 5.0) {
       face = 4;
       xf = xf - 6.0;
    } else if (xf > 3.0) {
-      if (fabs(yf) > 1.0) return 2;
       face = 3;
       xf = xf - 4.0;
    } else if (xf > 1.0) {
-      if (fabs(yf) > 1.0) return 2;
       face = 2;
       xf = xf - 2.0;
-   } else if (xf < -1.0) {
-      return 2;
    } else if (yf > 1.0) {
-      if (yf > 3.0) return 2;
       face = 0;
       yf = yf - 2.0;
    } else if (yf < -1.0) {
-      if (yf < -3.0) return 2;
       face = 5;
       yf = yf + 2.0;
    } else {
@@ -3198,29 +3200,31 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   /* Determine the face. */
-   if (xf > 7.0) {
-      return 2;
-   } else if (xf > 5.0) {
+   /* Check bounds. */
+   if (fabs(xf) <= 1.0) {
+      if (fabs(yf) > 3.0) return 2;
+   } else {
+      if (fabs(xf) > 7.0) return 2;
       if (fabs(yf) > 1.0) return 2;
+   }
+
+   /* Map negative faces to the other side. */
+   if (xf < -1.0) xf += 8.0;
+
+   /* Determine the face. */
+   if (xf > 5.0) {
       face = 4;
       xf = xf - 6.0;
    } else if (xf > 3.0) {
-      if (fabs(yf) > 1.0) return 2;
       face = 3;
       xf = xf - 4.0;
    } else if (xf > 1.0) {
-      if (fabs(yf) > 1.0) return 2;
       face = 2;
       xf = xf - 2.0;
-   } else if (xf < -1.0) {
-      return 2;
    } else if (yf > 1.0) {
-      if (yf > 3.0) return 2;
       face = 0;
       yf = yf - 2.0;
    } else if (yf < -1.0) {
-      if (yf < -3.0) return 2;
       face = 5;
       yf = yf + 2.0;
    } else {
@@ -3488,41 +3492,43 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   /* Determine the face. */
-   if (xf > 7.0) {
-      return 2;
-   } else if (xf > 5.0) {
+   /* Check bounds. */
+   if (fabs(xf) <= 1.0) {
+      if (fabs(yf) > 3.0) return 2;
+   } else {
+      if (fabs(xf) > 7.0) return 2;
       if (fabs(yf) > 1.0) return 2;
+   }
+
+   /* Map negative faces to the other side. */
+   if (xf < -1.0) xf += 8.0;
+
+   /* Determine the face. */
+   if (xf > 5.0) {
       /* face = 4 */
       xf = xf - 6.0;
       m  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  = -m*xf;
       n  = -m*yf;
    } else if (xf > 3.0) {
-      if (fabs(yf) > 1.0) return 2;
       /* face = 3 */
       xf = xf - 4.0;
       l  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
       m  =  l*xf;
       n  = -l*yf;
    } else if (xf > 1.0) {
-      if (fabs(yf) > 1.0) return 2;
       /* face = 2 */
       xf = xf - 2.0;
       m  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  = -m*xf;
       n  =  m*yf;
-   } else if (xf < -1.0) {
-      return 2;
    } else if (yf > 1.0) {
-      if (yf > 3.0) return 2;
       /* face = 0 */
       yf = yf - 2.0;
       n  = 1.0/sqrt(1.0 + xf*xf + yf*yf);
       l  = -n*yf;
       m  =  n*xf;
    } else if (yf < -1.0) {
-      if (yf < -3.0) return 2;
       /* face = 5 */
       yf = yf + 2.0;
       n  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
