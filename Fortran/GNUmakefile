@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the WCSLIB 3.3 FORTRAN wrappers.
+# GNU makefile for building the WCSLIB 3.4 FORTRAN wrappers.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 3.3 2003/10/21 08:48:00 mcalabre Exp $
+# $Id: GNUmakefile,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -51,7 +51,7 @@
   LIBS := -lm
 
 # The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tcel, tspc, and twcs2) which use PGPLOT to plot test grids.  You can
+# tcel1, tspc, and twcs2) which use PGPLOT to plot test grids.  You can
 # circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting
 # library with separate C interface available from astro.caltech.edu.
 
@@ -125,7 +125,7 @@ MODULES := lin_f.o  \
 
 ifneq "$(PGPLOTLIB)" ""
   TPRJ2 := tprj2
-  TCEL  := tcel
+  TCEL  := tcel1
   TSPC  := tspc
   TWCS2 := twcs2
 endif
@@ -165,7 +165,7 @@ clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean cleaner cleanest : clean
-	- $(RM) tlin tprj1 tprj2 tsph tcel tspx tspc twcsprt twcs1 twcs2 \
+	- $(RM) tlin tprj1 tprj2 tsph tcel1 tspx tspc twcsprt twcs1 twcs2 \
                 $(WCSLIB)
 
 test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcsprt twcs1 \
@@ -184,7 +184,7 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcsprt twcs1 \
 	-@ tsph
         ifdef TCEL
 	   -@ echo ""
-	   -@ tcel
+	   -@ tcel1
         endif
 	-@ echo ""
 	-@ tspx
@@ -206,7 +206,7 @@ tlin tprj1 tsph tspx twcsprt twcs1 : % : test/%.f $(WCSLIB)
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel tspc twcs2 : % : test/%.f $(WCSLIB)
+tprj2 tcel1 tspc twcs2 : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
@@ -233,7 +233,7 @@ $(WCSLIB)(sph_f.o) : sph.h
 $(WCSLIB)(spx_f.o) : spx.h
 $(WCSLIB)(wcs_f.o) : cel.h lin.h prj.h spc.h spx.h wcs.h
 
-tcel    : cel.inc prj.inc
+tcel1   : cel.inc prj.inc
 tlin    : lin.inc
 tprj1   : prj.inc
 tprj2   : prj.inc
