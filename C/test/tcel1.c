@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -19,37 +19,37 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=============================================================================
 *
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
-*   by drawing native and celestial coordinate grids for Bonne's projection.
+*   by drawing native and celestial coordinate graticules for Bonne's
+*   projection.
 *
-*   $Id: tcel1.c,v 2.11 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: tcel1.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <cpgplot.h>
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <cpgplot.h>
-#include "cel.h"
+
+#include <cel.h>
 
 int main()
 
 {
-   char   pcode[4], text[80];
-   int    ci, ilat, ilng, j;
-   int    crval1, crval2, latpole, lonpole;
+   char   text[80];
+   int    ci, crval1, crval2, ilat, ilng, j, k, latpole, lonpole, stat[361];
    float  xr[512], yr[512];
-   double lat, lng, phi, theta, x, y;
+   double lat[181], lng[361], phi[361], theta[361], x[361], y[361];
    struct celprm native, celestial;
-   struct prjprm prj;
 
 
    printf("\nTesting WCSLIB celestial coordinate transformation routines\n");
@@ -57,38 +57,39 @@ int main()
 
    /* List error messages. */
    printf("\nList of celset error codes:\n");
-   for (j = 1; j <=2 ; j++) {
-      printf("   %d: %s.\n", j, celset_errmsg[j]);
+   for (k = 1; k <= 3 ; k++) {
+      printf("   %d: %s.\n", k, celset_errmsg[k]);
    }
 
-   printf("\nList of celfwd error codes:\n");
-   for (j = 1; j <=3 ; j++) {
-      printf("   %d: %s.\n", j, celfwd_errmsg[j]);
+   printf("\nList of celx2s error codes:\n");
+   for (k = 1; k <= 4 ; k++) {
+      printf("   %d: %s.\n", k, celx2s_errmsg[k]);
    }
 
-   printf("\nList of celrev error codes:\n");
-   for (j = 1; j <=3 ; j++) {
-      printf("   %d: %s.\n", j, celrev_errmsg[j]);
+   printf("\nList of cels2x error codes:\n");
+   for (k = 1; k <= 4 ; k++) {
+      printf("   %d: %s.\n", k, cels2x_errmsg[k]);
    }
 
    printf("\n");
 
 
+   /* Initialize. */
+   celini(&native);
+
+   /* Reference angles for the native graticule (in fact, the defaults). */
+   native.ref[0] = 0.0;
+   native.ref[1] = 0.0;
+
    /* Set up Bonne's projection with conformal latitude at +35. */
-   strcpy(pcode, "BON");
+   strcpy(native.prj.code, "BON");
+   native.prj.pv[1] = 35.0;
 
-   /* Initialize projection parameters. */
-   prj.flag = 0;
-   prj.r0 = 0.0;
-   for (j = 0; j < 10; prj.p[j++] = 0.0);
-   prj.p[1] = 35.0;
 
-   /* Set reference angles for the native grid. */
-   native.ref[0] =   0.0;
-   native.ref[1] =   0.0;
-   native.ref[2] = 999.0;
-   native.ref[3] = 999.0;
-   native.flag   = 0;
+   /* Celestial graticule. */
+   celini(&celestial);
+   celestial.prj = native.prj;
+
 
    /* PGPLOT initialization. */
    strcpy(text, "/xwindow");
@@ -108,27 +109,27 @@ int main()
    /* Define PGPLOT viewport. */
    cpgenv(-180.0f, 180.0f, -90.0f, 140.0f, 1, -2);
 
-   /* Loop over CRVAL1, CRVAL2, LONPOLE, and LATPOLE. */
+   /* Loop over CRVAL2, LONPOLE, and LATPOLE with CRVAL1 incrementing by */
+   /* 15 degrees each time (it has an uninteresting effect).             */
    crval1 = -180;
-   for (crval2 =  -90; crval2 <=  90; crval2 += 45) {
-      for (lonpole = -180; lonpole <= 180; lonpole += 45) {
+   for (crval2 = -90; crval2 <=  90; crval2 += 30) {
+      for (lonpole = -180; lonpole <= 180; lonpole += 30) {
          for (latpole = -1; latpole <= 1; latpole += 2) {
-            /* For the celestial grid, set the celestial coordinates of the
-             * reference point of the projection (which for Bonne's projection
-             * is at the intersection of the native equator and prime
-             * meridian), the native longitude of the celestial pole, and
-             * extra information needed to determine the celestial latitude of
-             * the native pole.  These correspond to FITS keywords CRVAL1,
-             * CRVAL2, LONPOLE, and LATPOLE.
+            /* For the celestial graticule, set the celestial coordinates of
+             * the reference point of the projection (which for Bonne's
+             * projection is at the intersection of the native equator and
+             * prime meridian), the native longitude of the celestial pole,
+             * and extra information needed to determine the celestial
+             * latitude of the native pole.  These correspond to FITS keywords
+             * CRVAL1, CRVAL2, LONPOLE, and LATPOLE.
              */
             celestial.ref[0] = (double)crval1;
             celestial.ref[1] = (double)crval2;
             celestial.ref[2] = (double)lonpole;
             celestial.ref[3] = (double)latpole;
-            celestial.flag   = 0;
 
             /* Skip invalid values of LONPOLE. */
-            if (celset(pcode, &celestial, &prj)) {
+            if (celset(&celestial)) {
                continue;
             }
 
@@ -142,31 +143,33 @@ int main()
             cpgeras();
 
             /* Write a descriptive title. */
-            sprintf(text, "%s projection - 15 degree graticule", pcode);
+            sprintf(text, "Bonne's projection (BON) - 15 degree graticule");
             printf("\n%s\n", text);
             cpgtext(-180.0f, -100.0f, text);
 
-            sprintf(text,
-               "centered on celestial coordinates (%7.2f,%6.2f)",
+            sprintf(text, "centred on celestial coordinates (%7.2f,%6.2f)",
                celestial.ref[0], celestial.ref[1]);
             printf("%s\n", text);
             cpgtext (-180.0f, -110.0f, text);
 
-            sprintf(text,
-               "with north celestial pole at native coordinates (%7.2f,%7.2f)",
-               celestial.ref[2], celestial.ref[3]);
+            sprintf(text, "with north celestial pole at native coordinates "
+               "(%7.2f,%7.2f)", celestial.ref[2], celestial.ref[3]);
             printf("%s\n", text);
             cpgtext(-180.0f, -120.0f, text);
 
 
-            /* Draw the native coordinate grid faintly in the background. */
+            /* Draw the native graticule faintly in the background. */
             cpgsci(8);
 
             /* Draw native meridians of longitude. */
+            for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+               lat[j] = (double)ilat;
+            }
+
             for (ilng = -180; ilng <= 180; ilng += 15) {
-               lng = (double)ilng;
-               if (ilng == -180) lng = -179.99;
-               if (ilng ==  180) lng =  179.99;
+               lng[0] = (double)ilng;
+               if (ilng == -180) lng[0] = -179.99;
+               if (ilng ==  180) lng[0] =  179.99;
 
                /* Dash the longitude of the celestial pole. */
                if ((ilng-lonpole)%360 == 0) {
@@ -174,55 +177,67 @@ int main()
                   cpgslw(5);
                }
 
-               j = 0;
-               for (ilat = -90; ilat <= 90; ilat++) {
-                  lat = (double)ilat;
+               cels2x(&native, 1, 181, 1, 1, lng, lat, phi, theta, x, y,
+                      stat);
 
-                  if (celfwd(pcode, lng, lat, &native, &phi, &theta, &prj,
-                             &x, &y)) {
+               k = 0;
+               for (j = 0; j < 181; j++) {
+                  if (stat[j]) {
+                     if (k > 1) cpgline(k, xr, yr);
+                     k = 0;
                      continue;
                   }
 
-                  xr[j] = -x;
-                  yr[j] =  y;
-                  j++;
+                  xr[k] = -x[j];
+                  yr[k] =  y[j];
+                  k++;
                }
 
-               cpgline(j, xr, yr);
+               cpgline(k, xr, yr);
                cpgsls(1);
                cpgslw(1);
             }
 
             /* Draw native parallels of latitude. */
+            lng[0]   = -179.99;
+            lng[360] =  179.99;
+            for (j = 1, ilng = -179; ilng < 180; ilng++, j++) {
+               lng[j] = (double)ilng;
+            }
+
             for (ilat = -90; ilat <= 90; ilat += 15) {
-               lat = (double)ilat;
+               lat[0] = (double)ilat;
 
-               j = 0;
-               for (ilng = -180; ilng <= 180; ilng++) {
-                  lng = (double)ilng;
-                  if (ilng == -180) lng = -179.99;
-                  if (ilng ==  180) lng =  179.99;
+               cels2x(&native, 361, 1, 1, 1, lng, lat, phi, theta, x, y,
+                      stat);
 
-                  if (celfwd(pcode, lng, lat, &native, &phi, &theta, &prj,
-                             &x, &y)) {
+               k = 0;
+               for (j = 0; j < 361; j++) {
+                  if (stat[j]) {
+                     if (k > 1) cpgline(k, xr, yr);
+                     k = 0;
                      continue;
                   }
 
-                  xr[j] = -x;
-                  yr[j] =  y;
-                  j++;
+                  xr[k] = -x[j];
+                  yr[k] =  y[j];
+                  k++;
                }
 
-               cpgline(j, xr, yr);
+               cpgline(k, xr, yr);
             }
 
 
-            /* Draw a colour-coded celestial coordinate grid. */
+            /* Draw a colour-coded celestial coordinate graticule. */
             ci = 1;
 
             /* Draw celestial meridians of longitude. */
+            for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+               lat[j] = (double)ilat;
+            }
+
             for (ilng = -180; ilng <= 180; ilng += 15) {
-               lng = (double)ilng;
+               lng[0] = (double)ilng;
 
                if (++ci > 7) ci = 2;
                cpgsci(ilng?ci:1);
@@ -233,37 +248,43 @@ int main()
                   cpgslw(5);
                }
 
-               j = 0;
-               for (ilat = -90; ilat <= 90; ilat++) {
-                  lat = (double)ilat;
+               cels2x(&celestial, 1, 181, 1, 1, lng, lat, phi, theta, x, y,
+                      stat);
 
-                  if (celfwd(pcode, lng, lat, &celestial, &phi, &theta, &prj,
-                             &x, &y)) {
+               k = 0;
+               for (j = 0; j < 181; j++) {
+                  if (stat[j]) {
+                     if (k > 1) cpgline(k, xr, yr);
+                     k = 0;
                      continue;
                   }
 
                   /* Test for discontinuities. */
                   if (j > 0) {
-                     if (fabs(x+xr[j-1]) > 4.0 || fabs(y-yr[j-1]) > 4.0) {
-                        if (j > 1) cpgline(j, xr, yr);
-                        j = 0;
+                     if (fabs(x[j]-x[j-1]) > 4.0 || fabs(y[j]-y[j-1]) > 4.0) {
+                        if (k > 1) cpgline(k, xr, yr);
+                        k = 0;
                      }
                   }
 
-                  xr[j] = -x;
-                  yr[j] =  y;
-                  j++;
+                  xr[k] = -x[j];
+                  yr[k] =  y[j];
+                  k++;
                }
 
-               cpgline(j, xr, yr);
+               cpgline(k, xr, yr);
                cpgsls(1);
                cpgslw(1);
             }
 
             /* Draw celestial parallels of latitude. */
+            for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+               lng[j] = (double)ilng;
+            }
+
             ci = 1;
             for (ilat = -90; ilat <= 90; ilat += 15) {
-               lat = (double)ilat;
+               lat[0] = (double)ilat;
 
                if (++ci > 7) ci = 2;
                cpgsci(ilat?ci:1);
@@ -274,29 +295,31 @@ int main()
                   cpgslw(5);
                }
 
-               j = 0;
-               for (ilng = -180; ilng <= 180; ilng++) {
-                  lng = (double)ilng;
+               cels2x(&celestial, 361, 1, 1, 1, lng, lat, phi, theta, x, y,
+                      stat);
 
-                  if (celfwd(pcode, lng, lat, &celestial, &phi, &theta, &prj,
-                             &x, &y)) {
+               k = 0;
+               for (j = 0; j < 361; j++) {
+                  if (stat[j]) {
+                     if (k > 1) cpgline(k, xr, yr);
+                     k = 0;
                      continue;
                   }
 
                   /* Test for discontinuities. */
                   if (j > 0) {
-                     if (fabs(x+xr[j-1]) > 4.0 || fabs(y-yr[j-1]) > 4.0) {
-                        if (j > 1) cpgline(j, xr, yr);
-                        j = 0;
+                     if (fabs(x[j]-x[j-1]) > 4.0 || fabs(y[j]-y[j-1]) > 4.0) {
+                        if (k > 1) cpgline(k, xr, yr);
+                        k = 0;
                      }
                   }
 
-                  xr[j] = -x;
-                  yr[j] =  y;
-                  j++;
+                  xr[k] = -x[j];
+                  yr[k] =  y[j];
+                  k++;
                }
 
-               cpgline(j, xr, yr);
+               cpgline(k, xr, yr);
                cpgsls(1);
                cpgslw(1);
             }
