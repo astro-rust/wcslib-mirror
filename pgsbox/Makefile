@@ -1,6 +1,8 @@
 FC := f77
 FFLAGS := -u -O
 
+LIBS := -L/usr/local/lib -lwcs_f -lpgplot -L/usr/local/X11/lib -lX11
+
 %.o : %.F
 	$(FC) $(FFLAGS) -c -o $@ $<
 
@@ -16,4 +18,4 @@ clean realclean :
 
 pgtest : pgtest.o pgsbox.o pgcrvl.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
 	-@ rm -f $@
-	f77 $(FFLAGS) -o $@ $^ -L/usr/local/lib -lwcs_f -lpgplot
+	$(FC) $(FFLAGS) -o $@ $^ $(LIBS)

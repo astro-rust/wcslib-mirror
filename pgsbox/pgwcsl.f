@@ -172,7 +172,7 @@
 *       of the quadcube projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgwcsl.f,v 1.13 2001/03/23 03:32:59 mcalabre Exp $
+*   $Id: pgwcsl.f,v 1.14 2001/11/20 11:40:22 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGWCSL (OPCODE, NLC, NLI, NLD, CTYPE, WCS, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
@@ -358,6 +358,7 @@
          NLDPRM(2)  = 2D0
          NLDPRM(3)  = 2D0
          NLDPRM(24) = 0D0
+         NLDPRM(40) = 0D0
          NLDPRM(41) = 0D0
          CALL WCSSET (2, CTYPE, WCS, IERR)
 

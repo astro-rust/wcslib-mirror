@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2000, Mark Calabretta
+*   Copyright (C) 1997-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.19 2001/02/19 02:18:18 mcalabre Exp $
+*   $Id: pgtest.f,v 1.20 2001/11/20 11:39:28 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -55,6 +55,8 @@
 
 *     A portability fix - does '\' itself need to be escaped?
       DATA ESCAPE /'\\'/
+
+      DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -152,7 +154,7 @@
       GCODE(2) = 2
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 2D0, 0, 0D0,
-     :   0, 0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
+     :   0, 0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
      :   CACHE, IERR)
 
 *     Draw fiducial grid lines in white and do labelling.
@@ -735,8 +737,8 @@
       PC(2,2) = 1D0
 
 *     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1.0D0
-      CDELT(2) =  1.0D0
+      CDELT(1) = -1D0
+      CDELT(2) =  1D0
 
 *     Set parameters to draw the native grid.
       CRVAL(1) = 0D0
