@@ -1,184 +1,326 @@
-Make function interface independent of WCSLIB.  E.g. vel vs ra.
-
 *=======================================================================
 *
-*   PGWCSL draws and labels a celestial coordinate grid.
+*   PGCRVL draws and labels a non-linear coordinate grid.
 *
 *   Given:
 *      AXEN     I(2)     Number of pixels on each axis of the image.
 *
-*      CTYPE    C(2)*8   Coordinate axis types corresponding to the FITS
-*                        CTYPEn header cards.
+*      TYPE     C*1(2)   Axis types, used for axis labelling:
+*                           ' ': plain numeric
+*                           'L': logarithmic
+*                           'A': angle in degrees expressed in
+*                                decimal notation
+*                           'H': angle in degrees expressed in
+*                                signed hms notation, HH:MM:SS.S
+*                           'R': angle in degrees expressed in
+*                                positive hms notation, HH:MM:SS.S
+*                           'S': angle in degrees expressed in
+*                                sexagesimal notation, DD:MM:SS.S
+*                           'T': time in hours expressed as HH:MM:SS.S
 *
-*      CRPIX    D(2)     Coordinate reference pixels corresponding to
-*                        the FITS CRPIXn header cards.
+*                        For the angular types, NLFUNC is assumed to
+*                        return the angle in degrees whereupon it will
+*                        be formatted for display in the specified way.
+*                        For example, an angle of -57.2958 degrees:
 *
-*      PC       D(2,2)   Linear transformation matrix corresponding to
-*                        the FITS PCiiijjj header cards.
+*                            'A': -57.2958
+*                            'H':  -3:49:11
+*                            'R':  20:10:49
+*                            'S': -57:17:45
 *
-*      CDELT    D(2)     Coordinate increments corresponding to the
-*                        FITS CDELTn header cards.
+*      GCODE    I        Code for the type of grid to draw:
+*                           0: Full coordinate grid
+*                           1: Tick marks
 *
-*      CRVAL    D(2)     Coordinate reference values corresponding to
-*                        the FITS CRVALn header cards.
+*      NG1      I        Upper array index for GRID1.
 *
-*      LNGPOL   D        Native longitude and latitude of the pole of
-*      LATPOL   D        the celestial coordinate system, corresponding
-*                        to the FITS LONGPOLE and LATPOLE header cards.
+*      GRID1    D(0:NG1) Grid values in WORLD(1) in the same units as
+*                        returned by NLFUNC.
 *
-*      PROJP    D(0:9)   Projection parameters corresponding to the FITS
-*                        PROJPn header cards.
+*                        If NG1 is zero, then
+*                           a) if GRID1(0) is non-zero it defines a
+*                              uniform grid spacing.
+*                           b) if GRID1(0) is zero a suitable spacing
+*                              will be determined.
 *
-*      GRIDSP   D        Grid spacing, degrees.  If zero, find a
-*                        suitable value.
+*                        If NG1 is greater than zero, then GRID1(0) is
+*                        ignored.
+*
+*      NG2      I        Upper array index for GRID2.
+*
+*      GRID2    D(0:NG2) Grid values in WORLD(2) in the same units as
+*                        returned by NLFUNC.
+*
+*      DOEQ     L        If NG1 = NG2 = 0, and GRID1(0) = 0D0 and/or
+*                        GRID2(0) = 0D0, then chose the same grid
+*                        spacing for each world coordinate.
+*
+*      NLFUNC   Ext      Non-linear coordinate function, see below.
+*
+*      NLC      I        Number of elements in NLCPRM.
+*
+*      NLI      I        Number of elements in NLIPRM.
+*
+*      NLD      I        Number of elements in NLDPRM.
+*
+*   Given and/or returned:
+*      NLCPRM   C*1(NLC) Character coefficients for NLFUNC.
+*
+*      NLIPRM   I(NLI)   Integer coefficients for NLFUNC.
+*
+*      NLDPRM   D(NLD)   Double precision coefficients for NLFUNC.
 *
 *   Returned:
 *      IERR     I        Error status
-*                           0: Success.
-*                           1: Invalid coordinate transformation
-*                              parameters.
-*                           2: Invalid projection parameters.
-*                           3: Invalid world coordinate.
-*                           4: Invalid linear transformation parameters.
+*                           0: Success
+*                           1: Initialization error
 *
 *   Notes
 *   -----
-*    1)
+*    1) NLFUNC operation...
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.1 1996/12/18 06:41:22 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.2 1997/02/07 03:57:14 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGWCSL (AXEN, CTYPE, CRPIX, PC, CDELT, CRVAL, LNGPOL,
-     *   LATPOL, PROJP, GRIDSP, IERR)
+      SUBROUTINE PGCRVL (AXEN, TYPE, GCODE, NG1, GRID1, NG2, GRID2,
+     *   DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
-      INTEGER   AXEN(2), IERR, ILAT, ILNG, IPIX, JPIX, NLAT, NLNG, NP,
-     *          WCS(0:3)
-      REAL      WPIX(4), XR(BUFSIZ), YR(BUFSIZ)
-      DOUBLE PRECISION CDELT(2), CEL(10), CRPIX(2), CRVAL(2), DLAT,
-     *          DLNG, GRID, GRIDSP, IMGCRD(2), LAT(2), LATPOL, LIN(19),
-     *          LNG(2), LNGPOL, NCRVAL(2), NTV(10), PC(2,2), PHI,
-     *          PIXCRD(2), PRJ(0:20), PROJP(0:9), PRVPHI, THETA, TMP,
-     *          WORLD(2)
-      CHARACTER CTYPE(2)*8
+      LOGICAL   DOEQ, INSIDE, PRVIN
+      INTEGER   AXEN(2), CONTRL, GCODE, IERR, IPIX, ISTEP, IWJ, IWK, J,
+     *          JPIX, K, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI),
+     *          NP, NSUB, NW(2)
+      REAL      PGRND, S, WPIX(4), X1, X2, XR(BUFSIZ), XSCL, Y1, Y2,
+     *          YR(BUFSIZ), YSCL
+      DOUBLE PRECISION CONTXT(20), DW(2), FACT, G0(2), GSTEP(2),
+     *          GRID1(0:NG1), GRID2(0:NG2), NLDPRM(NLD), PIXEL(2),
+     *          STEP, TMP, WMAX(2), WMIN(2), WORLD(2)
+      CHARACTER NLCPRM(NLC)*1, TYPE(2)*1
+
+      EXTERNAL NLFUNC
 
 *     Parameter which controls the number of grid lines.
       INTEGER QUANT
       PARAMETER (QUANT = 12)
 
 *     Number of steps per grid interval.
-      INTEGER GSTEP
-      PARAMETER (GSTEP = 20)
+      INTEGER NSTEP
+      PARAMETER (NSTEP = 20)
 *-----------------------------------------------------------------------
 *  Initialize.
-*     Spherical coordinate transformation coefficients.
-      CEL(1)  = CRVAL(1)
-      CEL(2)  = CRVAL(2)
-      CEL(3)  = LNGPOL
-      CEL(4)  = LATPOL
-      CEL(5)  = 0
-
-*     Spherical projection coefficients.
-      PRJ(0)  = PROJP(0)
-      PRJ(1)  = PROJP(1)
-      PRJ(2)  = PROJP(2)
-      PRJ(3)  = PROJP(3)
-      PRJ(4)  = PROJP(4)
-      PRJ(5)  = PROJP(5)
-      PRJ(6)  = PROJP(6)
-      PRJ(7)  = PROJP(7)
-      PRJ(8)  = PROJP(8)
-      PRJ(9)  = PROJP(9)
-      PRJ(10) = 0D0
-      PRJ(11) = 0D0
-
-*     Linear transformation coefficients.
-      LIN(1)  = 0
-      LIN(2)  = 2
-      LIN(3)  = 2
-      LIN(4)  = CRPIX(1)
-      LIN(5)  = CRPIX(2)
-      LIN(6)  = PC(1,1)
-      LIN(7)  = PC(2,1)
-      LIN(8)  = PC(1,2)
-      LIN(9)  = PC(2,2)
-      LIN(10) = CDELT(1)
-      LIN(11) = CDELT(2)
-
-*     Deal with WCS initialization errors here.
-      CALL WCSSET (2, CTYPE, WCS, IERR)
+      CALL NLFUNC (0, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, WORLD,
+     *   PIXEL, CONTRL, CONTXT, IERR)
 *     Quick return for now.
-      IF (IERR.NE.0) RETURN
+      IF (IERR.NE.0) THEN
+         IERR = 1
+         RETURN
+      END IF
+
+      NG(1) = NG1
+      NG(2) = NG2
 
 
-*  Find longitude and latitude ranges.
+*  Find world coordinate ranges.
 *     Coarse search to find approximate ranges.
-      LNG(1) =  999D0
-      LNG(2) = -999D0
-      LAT(1) =  999D0
-      LAT(2) = -999D0
+      WMIN(1) =  1D99
+      WMAX(1) = -1D99
+      WMIN(2) =  1D99
+      WMAX(2) = -1D99
 
 *     Decimate the image.
       DO 20 IPIX = 1, AXEN(1), 10
-         PIXCRD(1) = DBLE(IPIX)
+         PIXEL(1) = DBLE(IPIX)
          DO 10 JPIX = 1, AXEN(2), 10
-            PIXCRD(2) = DBLE(JPIX)
-            CALL WCSREV (CTYPE, WCS, PIXCRD, LIN, IMGCRD, PRJ, PHI,
-     *         THETA, CRVAL, CEL, WORLD, IERR)
+            PIXEL(2) = DBLE(JPIX)
+            CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     *         WORLD, PIXEL, CONTRL, CONTXT, IERR)
             IF (IERR.NE.0) GO TO 10
 
-            IF (WORLD(WCS(1)).LT.LNG(1)) LNG(1) = WORLD(WCS(1))
-            IF (WORLD(WCS(1)).GT.LNG(2)) LNG(2) = WORLD(WCS(1))
-            IF (WORLD(WCS(2)).LT.LAT(1)) LAT(1) = WORLD(WCS(2))
-            IF (WORLD(WCS(2)).GT.LAT(2)) LAT(2) = WORLD(WCS(2))
+            IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
+            IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
+            IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
+            IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
  10      CONTINUE
  20   CONTINUE
 
-      IF (LAT(1).LT.-90D0) LAT(1) = -90D0
-      IF (LAT(2).GT.+90D0) LAT(2) = +90D0
+*     Choose an appropriate grid spacing.
+      G0(1) = GRID1(0)
+      G0(2) = GRID2(0)
+      DO 30 J = 1, 2
+         IF (J.EQ.1) THEN
+            K = 2
+         ELSE
+            K = 1
+         END IF
 
-      GRID = GRIDSP
-      IF (GRID.EQ.0D0) THEN
-*        Choose an appropriate grid spacing.
-         DLNG = LNG(2) - LNG(1)
-         DLAT = LAT(2) - LAT(1)
-         GRID = MIN(DLNG, DLAT)/QUANT
-         IF (GRID.GE.1D0) THEN
-            IF (GRID.LE.1.5D0) THEN
-               GRID = 1D0
-            ELSE IF (GRID.LT.3D0) THEN
-               GRID = 2D0
-            ELSE IF (GRID.LT.7D0) THEN
-               GRID = 5D0
-            ELSE IF (GRID.LT.12D0) THEN
-               GRID = 10D0
+         IF (NG(J).EQ.0 .AND. G0(J).NE.0D0) THEN
+            GSTEP(J) = G0(J)
+         ELSE IF (DOEQ .AND. NG(K).EQ.0 .AND. G0(K).NE.0D0) THEN
+            GSTEP(J) = G0(K)
+         ELSE
+            DW(J) = WMAX(J) - WMIN(J)
+            STEP = DW(J)/QUANT
+            IF (INDEX(TYPE(J),'AS').NE.0 .AND. STEP.GE.1D0) THEN
+*              Angle with multi-degree increment.
+               IF (STEP.LT.1.5D0) THEN
+                  STEP = 1D0
+               ELSE IF (STEP.LT.3D0) THEN
+                  STEP = 2D0
+               ELSE IF (STEP.LT.7D0) THEN
+                  STEP = 5D0
+               ELSE IF (STEP.LT.12D0) THEN
+                  STEP = 10D0
+               ELSE IF (STEP.LT.20D0) THEN
+                  STEP = 15D0
+               ELSE IF (STEP.LT.40D0) THEN
+                  STEP = 30D0
+               ELSE IF (STEP.LT.70D0) THEN
+                  STEP = 45D0
+               ELSE IF (STEP.LT.120D0) THEN
+                  STEP = 90D0
+               ELSE IF (STEP.LT.270D0) THEN
+                  STEP = 180D0
+               ELSE IF (STEP.LT.360D0) THEN
+                  STEP = 360D0
+               ELSE
+                  STEP = 360D0*MOD(STEP,360D0)
+               END IF
+
+            ELSE IF (INDEX(TYPE(J),'HR').NE.0 .AND. STEP.GE.15D0 .OR.
+     *         TYPE(J).EQ.'T' .AND. STEP.GE.1D0) THEN
+*              Angle or time in hms format with multi-hour increment.
+
+               IF (INDEX(TYPE(J),'HR').NE.0) THEN
+*                 Rescale degrees to hours.
+                  FACT = 1D0/15D0
+                  STEP = STEP/15D0
+               ELSE
+                  FACT = 1D0
+               END IF
+
+               IF (STEP.LT.1.5D0) THEN
+                  STEP = 1D0
+               ELSE IF (STEP.LT.2.5D0) THEN
+                  STEP = 2D0
+               ELSE IF (STEP.LT.3.5D0) THEN
+                  STEP = 3D0
+               ELSE IF (STEP.LT.4.5D0) THEN
+                  STEP = 4D0
+               ELSE IF (STEP.LT.5D0) THEN
+                  STEP = 6D0
+               ELSE IF (STEP.LT.7D0) THEN
+                  STEP = 8D0
+               ELSE IF (STEP.LT.10D0) THEN
+                  STEP = 12D0
+               ELSE IF (STEP.LT.18D0) THEN
+                  STEP = 24D0
+               ELSE
+                  STEP = 24D0*MOD(STEP,24D0)
+               END IF
+
+               STEP = STEP/FACT
+
+            ELSE IF (INDEX(TYPE(J),'HR').NE.0 .AND. STEP.LT.15D0 .OR.
+     *               INDEX(TYPE(J),'ST').NE.0 .AND. STEP.LT.1D0) THEN
+*              Angle or time in sexagesimal format with sub-degree/hour
+*              increment.
+
+               IF (INDEX(TYPE(J),'HR').NE.0) THEN
+*                 Rescale degrees to hours.
+                  FACT = 1D0/15D0
+                  STEP = STEP/15D0
+               ELSE
+                  FACT = 1D0
+               END IF
+
+               FACT = FACT*60D0
+               STEP = STEP*60D0
+               IF (STEP.LT.1D0) THEN
+*                 Sub-minute increment.
+                  FACT = 3600D0
+                  STEP = STEP*60D0
+               END IF
+
+               IF (STEP.LT.1D0) THEN
+*                 Sub-second increment.
+                  STEP = PGRND(FLOAT(STEP), NSUB)
+               ELSE
+                  IF (STEP.LT.1.5D0) THEN
+                     STEP = 1D0
+                  ELSE IF (STEP.LT.2.5D0) THEN
+                     STEP = 2D0
+                  ELSE IF (STEP.LT.3.5D0) THEN
+                     STEP = 3D0
+                  ELSE IF (STEP.LT.4.5D0) THEN
+                     STEP = 4D0
+                  ELSE IF (STEP.LT.5.5D0) THEN
+                     STEP = 5D0
+                  ELSE IF (STEP.LT.8D0) THEN
+                     STEP = 6D0
+                  ELSE IF (STEP.LT.11D0) THEN
+                     STEP = 10D0
+                  ELSE IF (STEP.LT.14D0) THEN
+                     STEP = 12D0
+                  ELSE IF (STEP.LT.18D0) THEN
+                     STEP = 15D0
+                  ELSE IF (STEP.LT.25D0) THEN
+                     STEP = 20D0
+                  ELSE IF (STEP.LT.45D0) THEN
+                     STEP = 30D0
+                  ELSE
+                     STEP = 60D0
+                  END IF
+               END IF
+
+               STEP = STEP/FACT
+
             ELSE
-               GRID = 15D0
+*              Just numbers.
+               STEP = PGRND(FLOAT(STEP), NSUB)
             END IF
+
+            GSTEP(J) = STEP
+         END IF
+ 30   CONTINUE
+
+*     Equal grid spacing?
+      IF (DOEQ .AND. NG(1).EQ.0 .AND. NG(2).EQ.0) THEN
+         IF (GRID1(0).EQ.0D0 .AND. GRID2(0).EQ.0D0) THEN
+            GSTEP(1) = MIN(GSTEP(1), GSTEP(2))
+            GSTEP(2) = GSTEP(1)
+         ELSE IF (GRID1(0).EQ.0D0) THEN
+            GSTEP(1) = GSTEP(2)
+         ELSE IF (GRID2(0).EQ.0D0) THEN
+            GSTEP(2) = GSTEP(1)
          END IF
       END IF
 
 *     Fine tune the end points.
-      TMP = AINT(LNG(1)/GRID)*GRID
-      IF (TMP.GT.LNG(1)) TMP = TMP - GRID
-      LNG(1) = TMP - GRID
-      TMP = AINT(LNG(2)/GRID)*GRID
-      IF (TMP.LT.LNG(2)) TMP = TMP + GRID
-      LNG(2) = TMP + GRID
-      
-      TMP = AINT(LAT(1)/GRID)*GRID
-      IF (TMP.GT.LAT(1)) TMP = TMP - GRID
-      LAT(1) = TMP - GRID
-      IF (LAT(1).LT.-90D0) LAT(1) = LAT(1) + GRID
-      TMP = AINT(LAT(2)/GRID)*GRID
-      IF (TMP.LT.LAT(2)) TMP = TMP + GRID
-      LAT(2) = TMP + GRID
-      IF (LAT(2).GT.+90D0) LAT(2) = LAT(2) - GRID
+      TMP = AINT(WMIN(1)/GSTEP(1))*GSTEP(1)
+      IF (TMP.GT.WMIN(1)) TMP = TMP - GSTEP(1)
+      WMIN(1) = TMP - GSTEP(1)
+      TMP = AINT(WMAX(1)/GSTEP(1))*GSTEP(1)
+      IF (TMP.LT.WMAX(1)) TMP = TMP + GSTEP(1)
+      WMAX(1) = TMP + GSTEP(1)
 
-      DLNG = LNG(2) - LNG(1)
-      DLAT = LAT(2) - LAT(1)
+      TMP = AINT(WMIN(2)/GSTEP(2))*GSTEP(2)
+      IF (TMP.GT.WMIN(2)) TMP = TMP - GSTEP(2)
+      WMIN(2) = TMP - GSTEP(2)
+      TMP = AINT(WMAX(2)/GSTEP(2))*GSTEP(2)
+      IF (TMP.LT.WMAX(2)) TMP = TMP + GSTEP(2)
+      WMAX(2) = TMP + GSTEP(2)
+
+      DW(1) = WMAX(1) - WMIN(1)
+      DW(2) = WMAX(2) - WMIN(2)
+
+*     Get absolute scale for tick marks.
+      IF (GCODE.NE.0) THEN
+         CALL PGQVP (2, X1, X2, Y1, Y2)
+         XSCL = (X2-X1)/AXEN(1)
+         YSCL = (Y2-Y1)/AXEN(2)
+      END IF
 
 
 *  Draw the grid.
@@ -186,148 +328,190 @@ Make function interface independent of WCSLIB.  E.g. vel vs ra.
       CALL PGQWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
       CALL PGSWIN (0.5, AXEN(1)+0.5, 0.5, AXEN(2)+0.5)
 
-*     Draw meridians.
-      NLNG = NINT(DLNG/GRID)
-      DO 40 ILNG = 0, NLNG
-         WORLD(WCS(1)) = LNG(1) + ILNG*GRID
+*     Draw each set of grid lines.
+      DO 70 J = 1, 2
+         IF (J.EQ.1) THEN
+            K = 2
+         ELSE
+            K = 1
+         END IF
 
-         NP = 0
-         NLAT = GSTEP*NINT(DLAT/GRID)
-         DO 30 ILAT = 0, NLAT
-            WORLD(WCS(2)) = LAT(1) + ILAT*(GRID/GSTEP)
-            IF (WORLD(WCS(2)).GT.90D0) WORLD(WCS(2)) = 90D0
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
-*           Ignore IERR for now.
+         IF (NG(J).GT.0) THEN
+            NW(J) = NG(J)
+         ELSE
+            NW(J) = NINT(DW(J)/GSTEP(J))
+         END IF
 
-            IF (NP.GT.0) THEN
-               IF (ABS(PHI-PRVPHI).GT.30D0) THEN
-*                 Rough truncation for now.
-                  IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
-                  NP = 0
-               END IF
-            END IF
-            PRVPHI = PHI
-
-            IF (NP.EQ.BUFSIZ) THEN
-               CALL PGLINE(NP, XR, YR)
-               NP = 1
-               XR(1) = XR(BUFSIZ)
-               YR(1) = YR(BUFSIZ)
+         DO 60 IWJ = 0, NW(J)
+            IF (NG(J).GT.0) THEN
+               IF (IWJ.EQ.0) GO TO 60
+               WORLD(1) = GRID1(IWJ)
+               WORLD(2) = GRID2(IWJ)
+            ELSE
+               WORLD(J) = WMIN(J) + IWJ*GSTEP(J)
             END IF
 
-            NP = NP + 1
-            XR(NP) = PIXCRD(1)
-            YR(NP) = PIXCRD(2)
- 30      CONTINUE
-         CALL PGLINE(NP, XR, YR)
- 40   CONTINUE
+*           Get end-point context.
+            WORLD(K) = WMIN(K)
+            CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     *         WORLD, PIXEL, CONTRL, CONTXT, IERR)
+            IF (IERR.NE.0) GO TO 60
 
-*     Draw parallels.
-      NLAT = NINT(DLAT/GRID)
-      DO 60 ILAT = 0, NLAT
-         WORLD(WCS(2)) = LAT(1) + ILAT*GRID
- 
-         NP = 0
-         NLNG = GSTEP*NINT(DLNG/GRID)
-         DO 50 ILNG = 0, NLNG
-            WORLD(WCS(1)) = LNG(1) + ILNG*(GRID/GSTEP)
-            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
-     *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
-*           Ignore IERR for now.
- 
-            IF (NP.GT.0) THEN
-               IF (ABS(PHI-PRVPHI).GT.30D0) THEN
-*                 Rough truncation for now.
-                  IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
-                  NP = 0
-               END IF
-            END IF
-            PRVPHI = PHI
+            NP = 0
+            DO 50 IWK = 0, NINT(DW(K)/GSTEP(K))*NSTEP
+               WORLD(K) = WMIN(K) + IWK*(GSTEP(K)/NSTEP)
 
-            IF (NP.EQ.BUFSIZ) THEN
-               CALL PGLINE(NP, XR, YR)
-               NP = 1
-               XR(1) = XR(BUFSIZ)
-               YR(1) = YR(BUFSIZ)
-            END IF
- 
-            NP = NP + 1
-            XR(NP) = PIXCRD(1)
-            YR(NP) = PIXCRD(2)
- 50      CONTINUE
-         CALL PGLINE(NP, XR, YR)
- 60   CONTINUE
+               DO 40 ISTEP = 1, 1000
+                  CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     *               WORLD, PIXEL, CONTRL, CONTXT, IERR)
+                  IF (IERR.NE.0) THEN
+*                    Flush buffer.
+                     IF (NP.GT.0) CALL PGLINE(NP, XR, YR)
+                     GO TO 60
+                  END IF
 
+                  IF (NP.EQ.BUFSIZ) THEN
+*                    Recycle buffer.
+                     CALL PGLINE(NP, XR, YR)
+                     XR(1) = XR(NP)
+                     YR(1) = YR(NP)
+                     NP = 1
+                  END IF
 
-*  Draw the map boundary.
-*     Get parameters for native coordinates.
-      PIXCRD(1) = CRPIX(1)
-      PIXCRD(2) = CRPIX(2)
-      CALL WCSREV (CTYPE, WCS, PIXCRD, LIN, IMGCRD, PRJ, PHI, THETA,
-     *   CRVAL, CEL, WORLD, IERR)
-      NCRVAL(1) = PHI
-      NCRVAL(2) = THETA
+                  INSIDE = PIXEL(1).GE.0.5 .AND. 
+     *                     PIXEL(1).LE.AXEN(1)+0.5 .AND.
+     *                     PIXEL(2).GE.0.5 .AND. 
+     *                     PIXEL(2).LE.AXEN(2)+0.5
 
-*     Assume non-zenithal for now.
-      NTV(1) = 0D0
-      NTV(2) = 0D0
-      NTV(3) = 999D0
-      NTV(4) = 999D0
-      NTV(5) = 0D0
+                  IF (NP.EQ.0) THEN
+                     NP = 1
+                     XR(1) = PIXEL(1)
+                     YR(1) = PIXEL(2)
+                  ELSE
+                     IF (INSIDE) THEN
+*                       This point is inside the frame...
+                        IF (.NOT.PRVIN) THEN
+*                          ...but the previous one was outside.
+                           X1 = XR(NP)
+                           Y1 = YR(NP)
+                           X2 = PIXEL(1)
+                           Y2 = PIXEL(2)
 
-*     Draw the outer meridians.
-      DO 80 ILNG = -180, 180, 360
-         WORLD(WCS(1)) = DBLE(ILNG)
- 
-         NP = 0
-         NLAT = GSTEP*NINT(180D0/GRID)
-         DO 70 ILAT = 0, NLAT
-            WORLD(WCS(2)) = -90D0 + ILAT*(GRID/GSTEP)
-            IF (WORLD(WCS(2)).GT.90D0) WORLD(WCS(2)) = 90D0
-            CALL WCSFWD (CTYPE, WCS, WORLD, NCRVAL, NTV, PHI, THETA,
-     *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
-*           Ignore IERR for now.
- 
-            IF (NP.EQ.BUFSIZ) THEN
-               CALL PGLINE(NP, XR, YR)
-               NP = 1
-               XR(1) = XR(BUFSIZ)
-               YR(1) = YR(BUFSIZ)
-            END IF
- 
-            NP = NP + 1
-            XR(NP) = PIXCRD(1)
-            YR(NP) = PIXCRD(2)
- 70      CONTINUE
-         CALL PGLINE(NP, XR, YR)
- 80   CONTINUE
+                           IF (X2.NE.X1) THEN
+                              S = (Y2-Y1)/(X2-X1)
+                              IF (XR(NP).LT.0.5) THEN
+                                 XR(NP) = 0.5
+                                 YR(NP) = Y1 + (0.5 - X1)*S
+                              ELSE IF (XR(NP).GT.AXEN(1)+0.5) THEN
+                                 XR(NP) = AXEN(1)+0.5
+                                 YR(NP) = Y1 + (AXEN(1)+0.5 - X1)*S
+                              END IF
+                           END IF
 
-*     Draw poles.
-      DO 100 ILAT = -90, 90, 180
-         WORLD(WCS(2)) = DBLE(ILAT)
- 
-         NP = 0
-         NLNG = GSTEP*NINT(360D0/GRID)
-         DO 90 ILNG = 0, NLNG
-            WORLD(WCS(1)) = LNG(1) + ILNG*(GRID/GSTEP)
-            CALL WCSFWD (CTYPE, WCS, WORLD, NCRVAL, NTV, PHI, THETA,
-     *         PRJ, IMGCRD, LIN, PIXCRD, IERR)
-*           Ignore IERR for now.
- 
-            IF (NP.EQ.BUFSIZ) THEN
-               CALL PGLINE(NP, XR, YR)
-               NP = 1
-               XR(1) = XR(BUFSIZ)
-               YR(1) = YR(BUFSIZ)
-            END IF
- 
-            NP = NP + 1
-            XR(NP) = PIXCRD(1)
-            YR(NP) = PIXCRD(2)
- 90      CONTINUE
-         CALL PGLINE(NP, XR, YR)
- 100  CONTINUE
+                           IF (Y2.NE.Y1) THEN
+                              S = (X2-X1)/(Y2-Y1)
+                              IF (YR(NP).LT.0.5) THEN
+                                 XR(NP) = X1 + (0.5 - Y1)*S
+                                 YR(NP) = 0.5
+                              ELSE IF (YR(NP).GT.AXEN(2)+0.5) THEN
+                                 XR(NP) = X1 + (AXEN(2)+0.5 - Y1)*S
+                                 YR(NP) = AXEN(2)+0.5
+                              END IF
+                           END IF
+
+                           IF (GCODE.NE.0) THEN
+*                             Just want tick marks.
+                              X1 = XR(NP)
+                              Y1 = YR(NP)
+                              S = SQRT((XSCL*(X2-X1))**2 +
+     *                                 (YSCL*(Y2-Y1))**2)
+                              NP = NP + 1
+                              XR(NP) = X1 + (X2-X1)*GCODE/S
+                              YR(NP) = Y1 + (Y2-Y1)*GCODE/S
+
+                              CALL PGLINE(NP, XR, YR)
+                              NP = 1
+                           END IF
+                        END IF
+
+                        IF (GCODE.EQ.0) THEN
+*                          Full grid.
+                           NP = NP + 1
+                        END IF
+                        XR(NP) = PIXEL(1)
+                        YR(NP) = PIXEL(2)
+                     ELSE
+*                       This point is outside the frame...
+                        IF (PRVIN) THEN
+*                          ...but the previous one was inside.
+                           X1 = XR(NP)
+                           Y1 = YR(NP)
+                           X2 = PIXEL(1)
+                           Y2 = PIXEL(2)
+
+                           NP = NP + 1
+                           XR(NP) = PIXEL(1)
+                           YR(NP) = PIXEL(2)
+                           IF (X2.NE.X1) THEN
+                              S = (Y2-Y1)/(X2-X1)
+                              IF (XR(NP).LT.0.5) THEN
+                                 XR(NP) = 0.5
+                                 YR(NP) = Y1 + (0.5 - X1)*S
+                              ELSE IF (XR(NP).GT.AXEN(1)+0.5) THEN
+                                 XR(NP) = AXEN(1)+0.5
+                                 YR(NP) = Y1 + (AXEN(1)+0.5 - X1)*S
+                              END IF
+                           END IF
+
+                           IF (Y2.NE.Y1) THEN
+                              S = (X2-X1)/(Y2-Y1)
+                              IF (YR(NP).LT.0.5) THEN
+                                 XR(NP) = X1 + (0.5 - Y1)*S
+                                 YR(NP) = 0.5
+                              ELSE IF (YR(NP).GT.AXEN(2)+0.5) THEN
+                                 XR(NP) = X1 + (AXEN(2)+0.5 - Y1)*S
+                                 YR(NP) = AXEN(2)+0.5
+                              END IF
+                           END IF
+
+                           IF (GCODE.NE.0) THEN
+*                             Just want tick marks.
+                              X1 = XR(NP)
+                              Y1 = YR(NP)
+                              X2 = XR(NP-1)
+                              Y2 = YR(NP-1)
+                              S = SQRT((XSCL*(X2-X1))**2 +
+     *                                 (YSCL*(Y2-Y1))**2)
+                              XR(NP-1) = X1 + (X2-X1)*GCODE/S
+                              YR(NP-1) = Y1 + (Y2-Y1)*GCODE/S
+                           END IF
+
+*                          Flush buffer.
+                           CALL PGLINE(NP, XR, YR)
+                           NP = 0
+                        ELSE
+*                          The previous point was also outside.
+                           XR(NP) = PIXEL(1)
+                           YR(NP) = PIXEL(2)
+                        END IF
+                     END IF
+                  END IF
+
+                  PRVIN = INSIDE
+
+                  IF (CONTRL.EQ.0) THEN
+                     GO TO 50
+                  ELSE IF (CONTRL.EQ.1) THEN
+*                    Flush buffer.
+                     IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
+                     NP = 0
+                  END IF
+ 40            CONTINUE
+ 50         CONTINUE
+
+            IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
+ 60      CONTINUE
+ 70   CONTINUE
 
 
 *  Clean up.
