@@ -21,11 +21,6 @@
 #          SUN/K&R    K&R  C compiler running under some version of SunOS.
 #          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
-#          DEC/Ultrix DEC/Ultrix.
-#          Convex     Convex/ConvexOS.
-#          SGI/32     SGI/IRIX using the 32-bit C and FORTRAN compilers.
-#          SGI/64     SGI/IRIX using the 64-bit C and FORTRAN compilers.
-#          SGI/P64    SGI/IRIX using the 64-bit Power C and FORTRAN compilers.
 #
 #       The FLAVOUR may conveniently be set as an environment variable or on
 #       the GNU make command line, e.g.
@@ -36,14 +31,11 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-#    2) The native Convex C compiler does not have the IEEE copysign()
-#       function, and some versions of Ultrix have a version which returns
-#       garbage.  In such cases a preprocessor macro replacement for
-#       copysign() is available by defining the COPYSIGN preprocessor macro.
+#    2) Preprocessor macro replacements for the IEEE copysign() and signbit()
+#       functions are available by defining the COPYSIGN and/or SIGNBIT
+#       preprocessor macros.
 #
-#       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
-#
-# $Id: GNUmakefile,v 2.10 2000/05/10 04:42:41 mcalabre Exp $
+# $Id: GNUmakefile,v 2.11 2000/12/06 00:54:46 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -63,18 +55,14 @@
 # header file here.
   TRIGD :=
 
-# The FC, FFLAGS, and PGPLOTLIB options are only required for compiling test
-# programs (tproj2, tcel, and twcs2) which use PGPLOT to plot test grids.
-# You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
-# plotting library available from astro.caltech.edu.
-
-# FORTRAN compiler (used only for linking test programs to PGPLOT).
-  FC     := f77
-  FFLAGS := -O
+# The PGPLOTLIB option is only required for compiling test programs (tproj2,
+# tcel, and twcs2) which use PGPLOT to plot test grids.  You can circumvent
+# this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting library
+# with separate C interface available from astro.caltech.edu.
 
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
-  PGPLOTLIB = -lpgplot -lX11
+  PGPLOTLIB = -lcpgplot -lpgplot -lF77 -lM77 -lX11
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -86,20 +74,13 @@
 ifeq "$(FLAVOUR)" "SUN/GNU"
    CC      := gcc
    LIBS    := -lsunmath -lm
-
-   # Although written in C the plotting programs are linked to PGPLOT using
-   # the FORTRAN compiler since it passes the correct FORTRAN libraries to
-   # 'ld'.  However, the GNU C library must then be added explicitly to the
-   # link list to resolve certain symbols specific to gcc.  The following
-   # definition is very specific to OS/compiler version numbers.
-   PGPLOTLIB += -L/usr/local/gnu/lib/gcc-lib/sparc-sun-solaris2.5/2.7.2 -lgcc
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
    CC      := cc
    LIBS    := -lsunmath -lm
    TRIGD   := sunmath.h
-   FFLAGS  += -u
+   CFLAGS  += -I/usr/local/include
 endif
 
 ifeq "$(FLAVOUR)" "SUN/K&R"
@@ -112,8 +93,6 @@ ifeq "$(FLAVOUR)" "SUN/Pure"
    CFLAGS  := -g
    LIBS    := -lsunmath -lm
    TRIGD   := sunmath.h
-   FC      := purify purecov f77
-   FFLAGS  := -g -u
    LDFLAGS :=
    override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
 endif
@@ -123,55 +102,20 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
    CFLAGS  := -g
    LIBS    := -lsunmath -lm
    TRIGD   := sunmath.h
-   FC      := quantify f77
-   FFLAGS  := -g -u
    LDFLAGS :=
    override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-   CFLAGS  += -DSIGNBIT -Wall -Wno-uninitialized -Wno-parentheses
-   PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
+   CC      := gcc
+   CFLAGS  += -DSIGNBIT -I/usr/local/include
+   CFLAGS  += -Wall -Wno-uninitialized -Wno-parentheses
+   PGPLOTLIB := -lcpgplot -lpgplot -lg2c -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
    CFLAGS  += -DSIGNBIT -D"atan2d=atand2"
    TRIGD   := math.h
-   FFLAGS  += -nofor_main
-endif
-
-ifeq "$(FLAVOUR)" "DEC/Ultrix"
-   CFLAGS  += -DCOPYSIGN -DSIGNBIT
-endif
-
-ifeq "$(FLAVOUR)" "Convex"
-   CFLAGS  := -O3 -DCOPYSIGN -DSIGNBIT
-   FFLAGS  := -O3
-endif
-
-ifeq "$(FLAVOUR)" "SGI/32"
-   CFLAGS  += -32 -DSIGNBIT
-   RANLIB  := @ :
-   FFLAGS  += -32
-   LDFLAGS += -32
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
-endif
-
-ifeq "$(FLAVOUR)" "SGI/64"
-   CFLAGS  += -64 -DSIGNBIT
-   RANLIB  := @ :
-   FFLAGS  += -64
-   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-endif
-
-ifeq "$(FLAVOUR)" "SGI/P64"
-   CFLAGS  += -64 -pca keep -DSIGNBIT
-   RANLIB  := @ :
-   FFLAGS  += -64 -pfa keep
-   LIBS    += -lmp
-   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   RM      += -r
-   override EXTRA_CLEAN := *.l *.w2c.* *.anl *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------
@@ -198,10 +142,6 @@ endif
 %.o : %.c
 	-@ echo ""
 	$(CC) $(CFLAGS) -c $<
-
-%.o : %.f
-	-@ echo ""
-	$(FC) $(FFLAGS) -c $<
 
 .PHONY : all clean lib realclean test
 
@@ -247,9 +187,9 @@ tlin tproj1 tsph twcs1 : % : %.c $(LIBRARY)
 	   $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS)
 	   $(RM) $@.o
 
-tproj2 tcel twcs2 : % : %.o tpgc.o tpgf.o $(LIBRARY)
+tproj2 tcel twcs2 : % : %.o $(LIBRARY)
 	-@ echo ""
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(LIBS) $(PGPLOTLIB)
+	   $(CC) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS) $(PGPLOTLIB)
 
 show_all :
 	-@ echo ""
@@ -261,8 +201,6 @@ show_all :
 	-@ echo "LIBS      := $(LIBS)"
 	-@ echo "TRIGD     := $(TRIGD)"
 	-@ echo "WCSTRIG   := $(WCSTRIG)"
-	-@ echo "FC        := $(FC)"
-	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 
