@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs_f.c,v 3.5 2004/06/28 05:10:07 mcalabre Exp $
+*   $Id: wcs_f.c,v 3.6 2004/08/25 06:04:07 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -65,7 +65,7 @@
 #define WCS_SPECSYS  129
 #define WCS_SSYSOBS  130
 #define WCS_VELOSYS  131
-#define WCS_VSOURCE  132
+#define WCS_SSYSSRC  132
 #define WCS_ZSOURCE  133
 #define WCS_OBSGEO   134
 #define WCS_DATEOBS  135
@@ -115,6 +115,19 @@ int *wcs;
 
 /*--------------------------------------------------------------------------*/
 
+int wcssub_(wcssrc, nsub, axes, wcsdst)
+
+const int *wcssrc;
+int *nsub, axes[];
+int *wcsdst;
+
+{
+   return wcssub(1, (const struct wcsprm *)wcssrc, nsub, axes,
+                 (struct wcsprm *)wcsdst);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int wcscopy_(wcssrc, wcsdst)
 
 const int *wcssrc;
@@ -132,10 +145,13 @@ int n;
 char *c;
 
 {
-   c[--n] = '\0';
-   for (; n >= 0; n--) {
-      if (c[n] != ' ') break;
-      c[n] = '\0';
+   char *d;
+
+   d = c + (n-1);
+   *d = '\0';
+   while (--d > c) {
+      if (*d == ' ') *d = '\0';
+      if (*d != '\0') break;
    }
 
    return;
@@ -279,8 +295,9 @@ const int *j;
    case WCS_VELOSYS:
       wcsp->velosys = *dvalp;
       break;
-   case WCS_VSOURCE:
-      wcsp->vsource = *dvalp;
+   case WCS_SSYSSRC:
+      strncpy(wcsp->ssyssrc, cvalp, 72);
+      wcsnfill(72, wcsp->ssyssrc);
       break;
    case WCS_ZSOURCE:
       wcsp->zsource = *dvalp;
@@ -496,8 +513,9 @@ void *value;
    case WCS_VELOSYS:
       *dvalp = wcsp->velosys;
       break;
-   case WCS_VSOURCE:
-      *dvalp = wcsp->vsource;
+   case WCS_SSYSSRC:
+      strncpy(cvalp, wcsp->ssyssrc, 72);
+      wcsbfill(72, cvalp);
       break;
    case WCS_ZSOURCE:
       *dvalp = wcsp->zsource;
