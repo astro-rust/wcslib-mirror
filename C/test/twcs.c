@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -25,12 +25,14 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: twcs.c,v 3.5 2004/06/28 01:07:15 mcalabre Exp $
 *=============================================================================
 *
 *   twcs1 tests wcss2p() and wcsp2s() for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
-*   $Id: twcs.c,v 3.4 2004/02/11 00:23:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <malloc.h>
@@ -98,6 +100,14 @@ int main()
    for (j = 1; j <= 11 ; j++) {
       printf("   %2d: %s.\n", j, wcs_errmsg[j]);
    }
+
+
+   printf("\nSize of structs (bytes/ints):\n");
+   printf("   linprm:%5d /%4d\n", sizeof(struct linprm), LINLEN);
+   printf("   celprm:%5d /%4d\n", sizeof(struct celprm), CELLEN);
+   printf("   prjprm:%5d /%4d\n", sizeof(struct prjprm), PRJLEN);
+   printf("   spcprm:%5d /%4d\n", sizeof(struct spcprm), SPCLEN);
+   printf("   wcsprm:%5d /%4d\n", sizeof(struct wcsprm), WCSLEN);
 
 
    /*----------------------------------------------------------*/
