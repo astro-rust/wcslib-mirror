@@ -33,7 +33,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 2.4 1999/11/19 01:16:22 mcalabre Exp $
+# $Id: GNUmakefile,v 2.5 1999/12/13 03:36:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -85,11 +85,10 @@ endif
 ifeq "$(FLAVOUR)" "SGI/32"
    FFLAGS  += -32
    RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/64"
-   FFLAGS  += -OPT:fold_arith_limit=2000
    RANLIB  := @ :
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
 endif
@@ -97,14 +96,15 @@ endif
 ifeq "$(FLAVOUR)" "SGI/P32"
    FFLAGS  += -32 -pca keep
    RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/P64"
-   FFLAGS  += -OPT:fold_arith_limit=2000 -pca keep
+   FFLAGS  += -pca keep
    RANLIB  := @ :
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   override EXTRA_CLEAN := *.anl *.L *.m
+   RM      += -r
+   override EXTRA_CLEAN := *.anl *.l *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------
