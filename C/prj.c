@@ -190,9 +190,10 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.5 1996/09/10 06:33:59 mcalabre Exp $
+*   $Id: prj.c,v 2.6 1997/01/02 22:08:43 mcalabre Exp $
 *===========================================================================*/
 
+#include "wcsmath.h"
 #include "proj.h"
 
 /* Map error number to error message for each function. */
