@@ -86,7 +86,7 @@
 *                           0: Success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.c,v 2.0 1995/09/11 08:38:47 mcalabre Exp $
+*   $Id: sph.c,v 2.1 1995/11/09 03:17:43 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcstrig.h"
@@ -118,7 +118,7 @@ double *phi, *theta;
    coslng = cosd(dlng);
    sinlng = sind(dlng);
 
-   /* Compute native coordinates. */
+   /* Compute the native longitude. */
    x = sinlat*eul[4] - coslat*eul[3]*coslng;
    if (fabs(x) < tol) {
       /* Rearrange formula to reduce roundoff errors. */
@@ -133,13 +133,14 @@ double *phi, *theta;
    }
    *phi = eul[2] + dphi;
 
-   /* Normalize. */
+   /* Normalize the native longitude. */
    if (*phi > 180.0) {
       *phi -= 360.0;
    } else if (*phi < -180.0) {
       *phi += 360.0;
    }
 
+   /* Compute the native latitude. */
    if (fmod(dlng,180.0) == 0.0) {
       *theta = lat + coslng*eul[1];
       if (*theta >  90.0) *theta =  180.0 - *theta;
@@ -174,7 +175,7 @@ double *lng, *lat;
    cosphi = cosd(dphi);
    sinphi = sind(dphi);
 
-   /* Compute celestial coordinates. */
+   /* Compute the celestial longitude. */
    x = sinthe*eul[4] - costhe*eul[3]*cosphi;
    if (fabs(x) < tol) {
       /* Rearrange formula to reduce roundoff errors. */
@@ -189,13 +190,20 @@ double *lng, *lat;
    }
    *lng = eul[0] + dlng;
 
-   /* Normalize. */
+   /* Normalize the celestial longitude. */
+   if (eul[0] >= 0.0) {
+      if (*lng < 0.0) *lng += 360.0;
+   } else {
+      if (*lng > 0.0) *lng -= 360.0;
+   }
+
    if (*lng > 360.0) {
       *lng -= 360.0;
    } else if (*lng < -360.0) {
       *lng += 360.0;
    }
 
+   /* Compute the celestial latitude. */
    if (fmod(dphi,180.0) == 0.0) {
       *lat = theta + cosphi*eul[1];
       if (*lat >  90.0) *lat =  180.0 - *lat;
