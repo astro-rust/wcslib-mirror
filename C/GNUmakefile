@@ -38,7 +38,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 1.2 1995/09/11 03:46:59 mcalabre Exp $
+# $Id: GNUmakefile,v 2.0 1995/09/11 03:47:55 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
