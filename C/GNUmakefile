@@ -1,11 +1,12 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 3.6.
+#   GNU makefile for building WCSLIB 4.0.
 #
 #   Summary of the main targets
 #   ---------------------------
 #      all:       Build the library
 #      clean:     Delete intermediate object files.
-#      realclean: clean, and also delete executables and the object library.
+#      cleaner:   clean, and also delete the test executables.
+#      cleanest:  cleaner, and also delete the object library.
 #      test:      Compile and run the test programs.
 #      test_s:    Compile and run the scalar test programs.
 #      show_all:  Print the values of all variables used.
@@ -15,7 +16,7 @@
 #         change some of them depending on the value of the FLAVOUR variable.
 #         The following FLAVOURs are available:
 #
-#            SUN/GNU    GNU  C compiler running under some version of SunOS.
+#            SUN/GNU    GNU C compiler running under some version of SunOS.
 #            SUN/GNUp   As above with profiling options.
 #            SUN/ANSI   ANSI C compiler running under some version of SunOS.
 #            SUN/Pure   SUN/GNU with "Purify" and "PureCoverage".
@@ -36,7 +37,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 3.6 2004/08/25 05:26:20 cal103 Exp $
+#   $Id: GNUmakefile,v 4.0 2005/02/04 06:21:34 cal103 Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc -ansi
@@ -69,13 +70,12 @@
 #    poles):
    # WCSTRIG := MACRO
 
-# The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tprj2_s tcel1, tcel2, tspc, and twcsmix) that use PGPLOT to plot test grids.
-# You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
-# plotting library with separate C interface available from astro.caltech.edu.
-
-# PGPLOT link list; unset this to defeat compilation of test programs that
-# plot test grids.
+# PGPLOT is only required for the test programs that plot test grids (tprj2,
+# tprj2_s, tcel1, tcel2, tspc, ttab2 ttab3, twcsmix, and tpih2).  You can
+# circumvent this by setting DO_PLOTS to blank.  PGPLOT is Tim Pearson's
+# FORTRAN plotting library with separate C interface available from
+# astro.caltech.edu.
+  DO_PLOTS  := 1
   PGPLOTLIB := -L/usr/local/lib -lcpgplot -lpgplot -lX11
 
 # CFITSIO definitions are only required for test program tpih2.
@@ -84,6 +84,10 @@
 
 # Extra required libraries.
   LIBS := -lm
+
+# Installation utilities.
+  LN := ln
+  INSTALL := install
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -160,7 +164,10 @@ endif
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
-WCSLIB  := libwcs.a
+# Version.
+V := 4.0
+
+WCSLIB  := libwcs-$V.a
 MODULES := cylfix.o \
            wcspih.o \
            wcshdr.o \
@@ -170,6 +177,7 @@ MODULES := cylfix.o \
            cel.o \
            sph.o \
            prj.o \
+           tab.o \
            lin.o
 
 ifeq "$(WCSTRIG)" "MACRO"
@@ -180,11 +188,12 @@ else
   endif
 endif
 
-ifneq "$(PGPLOTLIB)" ""
+ifneq "$(DO_PLOTS)" ""
   TPRJ2   := tprj2
   TPRJ2_S := tprj2_s
   TCEL    := tcel1 tcel2
   TSPC    := tspc
+  TTAB    := ttab2 ttab3
   TWCSMIX := twcsmix
   TPIH2   := tpih2
 endif
@@ -217,7 +226,7 @@ PGSBOX := $(addprefix ../pgsbox/, cpgsbox.o pgsbox.o)
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all clean cleaner cleanest lib realclean test test_s
+.PHONY : all clean cleaner cleanest install lib realclean test test_s
 
 all : show_all wcspih.c lib
 
@@ -226,11 +235,23 @@ lib : $(WCSLIB)
 $(WCSLIB) : $(MODULES:%=$(WCSLIB)(%))
 	$(RANLIB) $(WCSLIB)
 
+install : lib
+	$(INSTALL) -m 644 $(WCSLIB) /usr/local/lib
+	$(RM) /usr/local/lib/libwcs.a
+	$(LN) -s /usr/local/lib/$(WCSLIB) /usr/local/lib/libwcs.a
+	$(INSTALL) -d -m 2755 /usr/local/include/wcslib-$V
+	$(INSTALL) -m 444 ../COPYING /usr/local/include/wcslib-$V/COPYING
+	$(INSTALL) -m 444 CHANGES /usr/local/include/wcslib-$V/CHANGES_C
+	$(INSTALL) -m 444 README  /usr/local/include/wcslib-$V/README_C
+	$(INSTALL) -m 444 *.h /usr/local/include/wcslib-$V
+	$(RM) /usr/local/include/wcslib
+	$(LN) -s /usr/local/include/wcslib-$V /usr/local/include/wcslib
+
 clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 cleaner : clean
-	- $(RM) tlin tprj1 tprj2 tsph tcel1 tcel2 tspx tspc
+	- $(RM) tlin tprj1 tprj2 tsph tcel1 tcel2 tspx tspc ttab1 ttab2 ttab3
 	- $(RM) twcs twcssub twcsmix
 	- $(RM) tofits wcs.fits tpih1 tpih2
 	- $(RM) tlin_s tprj1_s tprj2_s tsph_s
@@ -238,7 +259,7 @@ cleaner : clean
 cleanest realclean : cleaner
 	- $(RM) $(WCSLIB)
 
-test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
+test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) ttab1 $(TTAB) \
        twcs twcssub $(TWCSMIX) wcs.fits tpih1 $(TPIH2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
@@ -263,6 +284,14 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
         ifdef TSPC
 	   -@ echo ""
 	   -@ tspc < /dev/null
+        endif
+	-@ echo ""
+	-@ ttab1
+        ifdef TTAB
+	   -@ echo ""
+	   -@ ttab2 < /dev/null
+	   -@ echo ""
+	   -@ ttab3 < /dev/null
         endif
 	-@ echo ""
 	-@ twcs
@@ -294,12 +323,12 @@ test_s : show_all tlin_s tprj1_s $(TPRJ2_S) tsph_s
 	-@ echo ""
 	-@ tsph_s
 
-tlin tprj1 tsph tspx twcs twcssub tpih1 : % : test/%.c $(WCSLIB)
+tlin tprj1 tsph tspx ttab1 twcs twcssub tpih1 : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel1 tcel2 tspc twcsmix : % : test/%.c $(WCSLIB)
+tprj2 tcel1 tcel2 tspc ttab2 ttab3 twcsmix : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(WCSLIB) $(PGPLOTLIB) $(LIBS)
@@ -343,10 +372,13 @@ show_all :
 	-@ echo "RANLIB      := $(RANLIB)"
 	-@ echo "LDFLAGS     := $(LDFLAGS)"
 	-@ echo "WCSTRIG     := $(WCSTRIG)"
+	-@ echo "DO_PLOTS    := $(DO_PLOTS)"
+	-@ echo "PGPLOTLIB   := $(PGPLOTLIB)"
 	-@ echo "CFITSIOINC  := $(CFITSIOINC)"
 	-@ echo "CFITSIOLIB  := $(CFITSIOLIB)"
-	-@ echo "PGPLOTLIB   := $(PGPLOTLIB)"
 	-@ echo "LIBS        := $(LIBS)"
+	-@ echo "LN          := $(LN)"
+	-@ echo "INSTALL     := $(INSTALL)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 	-@ echo ""
 
@@ -360,6 +392,7 @@ $(WCSLIB)(prj.o)     : prj.h wcsmath.h wcstrig.h
 $(WCSLIB)(spc.o)     : spc.h spx.h wcstrig.h
 $(WCSLIB)(sph.o)     : sph.h wcstrig.h
 $(WCSLIB)(spx.o)     : spx.h
+$(WCSLIB)(tab.o)     : tab.h
 $(WCSLIB)(wcs.o)     : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h wcsmath.h \
                        wcstrig.h
 $(WCSLIB)(wcshdr.o)  : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h wcshdr.h
@@ -380,6 +413,9 @@ tspc    : spc.h spx.h wcstrig.h
 tsph    : sph.h wcstrig.h
 tsph_s  : sph.h wcstrig.h
 tspx    : spx.h
+ttab1   : tab.h
+ttab2   : tab.h
+ttab3   : prj.h tab.h
 twcs    : cel.h lin.h prj.h spc.h spx.h wcs.h
 twcssub : cel.h lin.h prj.h spc.h spx.h wcs.h
 twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h
