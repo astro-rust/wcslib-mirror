@@ -34,7 +34,7 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.6 1996/05/07 21:13:13 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.7 1998/02/25 06:48:10 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -145,12 +145,6 @@
 *     CEL0).  Routines GRDPLT and MIXEX will each force these to be
 *     initialized on every invokation since PCODE will differ each time.
 
-      WRITE (6, 20)
- 20   FORMAT (/,'Note: Expect to see a few occurrences of WCSMIX ',
-     *   'error 5 (no solution) at',/,'points corresponding to the ',
-     *   'native poles for those projections where the',/,
-     *   'pole is represented as a finite interval.',/)
-
 *     ARC: zenithal/azimuthal equidistant.
       CTYPE(2)(6:8) = 'ARC'
       CTYPE(4)(6:8) = 'ARC'
@@ -194,7 +188,7 @@
       CTYPE(4)(6:8) = 'COD'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT (3, -200.0, 200.0, -190.0, 210.0, CTYPE, CRVAL, NTVC,
+      CALL GRDPLT (3, -200.0, 200.0, -180.0, 220.0, CTYPE, CRVAL, NTVC,
      *   CELC, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
@@ -203,7 +197,7 @@
       CTYPE(4)(6:8) = 'COE'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT (3, -140.0, 140.0, -130.0, 150.0, CTYPE, CRVAL, NTVC,
+      CALL GRDPLT (3, -140.0, 140.0, -120.0, 160.0, CTYPE, CRVAL, NTVC,
      *   CELC, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
@@ -308,56 +302,56 @@
          IMG(3) = 0D0
          IMG(4) = 0D0
 
-         IMG(WCS(1)) = -PRJ(11)
-         IMG(WCS(2)) =  PRJ(11)
+         IMG(WCS(1)) = -PRJ(12)
+         IMG(WCS(2)) =  PRJ(12)
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(1) = PIX(WCS(1))
          JR(1) = PIX(WCS(2))
 
-         IMG(WCS(1)) = -PRJ(11)
-         IMG(WCS(2)) =  PRJ(11)*3D0
+         IMG(WCS(1)) = -PRJ(12)
+         IMG(WCS(2)) =  PRJ(12)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(2) = PIX(WCS(1))
          JR(2) = PIX(WCS(2))
 
-         IMG(WCS(1)) =  PRJ(11)
-         IMG(WCS(2)) =  PRJ(11)*3D0
+         IMG(WCS(1)) =  PRJ(12)
+         IMG(WCS(2)) =  PRJ(12)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(3) = PIX(WCS(1))
          JR(3) = PIX(WCS(2))
 
-         IMG(WCS(1)) =  PRJ(11)
-         IMG(WCS(2)) = -PRJ(11)*3D0
+         IMG(WCS(1)) =  PRJ(12)
+         IMG(WCS(2)) = -PRJ(12)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(4) = PIX(WCS(1))
          JR(4) = PIX(WCS(2))
 
-         IMG(WCS(1)) = -PRJ(11)
-         IMG(WCS(2)) = -PRJ(11)*3D0
+         IMG(WCS(1)) = -PRJ(12)
+         IMG(WCS(2)) = -PRJ(12)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(5) = PIX(WCS(1))
          JR(5) = PIX(WCS(2))
 
-         IMG(WCS(1)) = -PRJ(11)
-         IMG(WCS(2)) =  PRJ(11)
+         IMG(WCS(1)) = -PRJ(12)
+         IMG(WCS(2)) =  PRJ(12)
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(6) = PIX(WCS(1))
          JR(6) = PIX(WCS(2))
 
-         IMG(WCS(1)) =  PRJ(11)*7D0
-         IMG(WCS(2)) =  PRJ(11)
+         IMG(WCS(1)) =  PRJ(12)*7D0
+         IMG(WCS(2)) =  PRJ(12)
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(7) = PIX(WCS(1))
          JR(7) = PIX(WCS(2))
 
-         IMG(WCS(1)) =  PRJ(11)*7D0
-         IMG(WCS(2)) = -PRJ(11)
+         IMG(WCS(1)) =  PRJ(12)*7D0
+         IMG(WCS(2)) = -PRJ(12)
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(8) = PIX(WCS(1))
          JR(8) = PIX(WCS(2))
 
-         IMG(WCS(1)) = -PRJ(11)
-         IMG(WCS(2)) = -PRJ(11)
+         IMG(WCS(1)) = -PRJ(12)
+         IMG(WCS(2)) = -PRJ(12)
          CALL LINFWD (IMG, LIN, PIX, IERR)
          IR(9) = PIX(WCS(1))
          JR(9) = PIX(WCS(2))
@@ -368,7 +362,7 @@
 *     Write a descriptive title.
       CALL PGSCI (1)
       TEXT = PCODE // ' projection - 15 degree graticule'
-      WRITE (6, '(A)') TEXT
+      WRITE (6, '(/,A)') TEXT
       CALL PGTEXT (IMIN, JMIN-10.0, TEXT)
 
       WRITE (TEXT, 10) CELEST(1), CELEST(2)
@@ -619,7 +613,7 @@
             DOID = 1
 
             PIX2(WCS(1)) = PIXLNG
-            CALL WCSMIX (CTYPE, WCS, WCS(1), 1, LATSPN, 1D0, 2, WORLD,
+            CALL WCSMIX (CTYPE, WCS, WCS(1), 1, LATSPN, 1D0, 0, WORLD,
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
@@ -638,7 +632,7 @@
             END IF
 
             PIX2(WCS(2)) = PIXLAT
-            CALL WCSMIX (CTYPE, WCS, WCS(2), 1, LATSPN, 1D0, 2, WORLD,
+            CALL WCSMIX (CTYPE, WCS, WCS(2), 1, LATSPN, 1D0, 0, WORLD,
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
@@ -659,7 +653,7 @@
             WORLD(WCS(2)) = LAT1
 
             PIX2(WCS(1)) = PIXLNG
-            CALL WCSMIX (CTYPE, WCS, WCS(1), 2, LNGSPN, 1D0, 2, WORLD,
+            CALL WCSMIX (CTYPE, WCS, WCS(1), 2, LNGSPN, 1D0, 0, WORLD,
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
@@ -678,7 +672,7 @@
             END IF
 
             PIX2(WCS(2)) = PIXLAT
-            CALL WCSMIX (CTYPE, WCS, WCS(2), 2, LNGSPN, 1D0, 2, WORLD,
+            CALL WCSMIX (CTYPE, WCS, WCS(2), 2, LNGSPN, 1D0, 0, WORLD,
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
