@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -26,7 +26,8 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cpgtest.c,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: cpgtest.c,v 3.5 2004/06/28 05:28:22 mcalabre Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -34,6 +35,7 @@
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include <cpgplot.h>
 
@@ -138,6 +140,8 @@ int main()
    *      format.
    *------------------------------------------------------------------------*/
 
+   printf("\nLongitude-velocity map\n");
+
    /* Reference pixel coordinates. */
    nldprm[0] =   1.0;
    nldprm[1] = 256.0;
@@ -209,6 +213,8 @@ int main()
    *      degree format.
    *------------------------------------------------------------------------*/
 
+   printf("\nAzimuth-frequency scan\n");
+
    /* Reference pixel coordinates. */
    nldprm[0] = 0.5;
    nldprm[1] = 0.5;
@@ -264,6 +270,8 @@ int main()
    *    - Logarithmic labelling over many orders of magnitude.
    *    - Single-character annotation on a vertical axis is upright.
    *------------------------------------------------------------------------*/
+
+   printf("\nZ versus time plot\n");
 
    /* Function types. */
    strcpy(fcode[0], "Lin ");
@@ -328,6 +336,8 @@ int main()
    *    - Suppression of common zero minute and second fields in sexagesimal
    *      time format.
    *------------------------------------------------------------------------*/
+
+   printf("\nSimple SIN projection\n");
 
    status = wcsini(1, 2, &wcs);
 
@@ -406,6 +416,8 @@ int main()
    *    - Suppression of common zero arcmin and arcsec fields in sexagesimal
    *      degree format.
    *------------------------------------------------------------------------*/
+
+   printf("\nConic equal area projection\n");
 
    status = wcsini(1, 2, &wcs);
 
@@ -529,6 +541,8 @@ int main()
    *    - Suppression of common zero minute and second fields in sexagesimal
    *      time format.
    *------------------------------------------------------------------------*/
+
+   printf("\nPolyconic projection with colour-coded grid\n");
 
    status = wcsini(1, 2, &wcs);
 
@@ -731,6 +745,8 @@ int main()
    *    - Suppression of labels which would overlap one another.
    *------------------------------------------------------------------------*/
 
+   printf("\nPlate Carree projection\n");
+
    naxis[0] = 181;
    naxis[1] =  91;
 
@@ -884,6 +900,8 @@ int main()
    *      sexagesimal time format.
    *------------------------------------------------------------------------*/
 
+   printf("\nPlate Carree projection\n");
+
    blc[0] = -180.0;
    blc[1] =  -90.0;
    trc[0] =  180.0;
@@ -956,6 +974,8 @@ int main()
    *    - User selection of what edges to label.
    *    - Automatic choice of coordinate increments.
    *------------------------------------------------------------------------*/
+
+   printf("\nLinear plot with alternative labelling\n");
 
    if (large) {
       cpgvstd();
@@ -1077,12 +1097,14 @@ int main()
    *    - Single-character annotation on a vertical axis is upright.
    *------------------------------------------------------------------------*/
 
+   printf("\nCalendar axes using subroutine PGLBOX\n");
+
    cpgswin(51900.0f, 52412.0f, 51900.0f, 57020.0f);
 
    /* Annotation. */
    strcpy(idents[0], "Date started");
    strcpy(idents[1], "Date finished");
-   strcpy(idents[2], "");
+   strcpy(idents[2], "Calendar axes using subroutine PGLBOX");
 
    opt[0] = 'Y';
    opt[1] = 'Y';
@@ -1107,8 +1129,7 @@ int main()
    cpgpage();
 
   /*--------------------------------------------------------------------------
-   * Simple linear axes.
-   *    - Simple linear axes handled by PGWCSL.
+   * Simple linear axes handled by PGWCSL.
    *    - Separable (i.e. orthogonal), linear coordinate system.
    *    - Automatic choice of what edges to label; results in labelling
    *      the bottom and left sides of the plot.
@@ -1116,6 +1137,8 @@ int main()
    *    - Tick marks and labels at the edges of the frame.
    *    - Single-character annotation on a vertical axis is upright.
    *------------------------------------------------------------------------*/
+
+   printf("\nSimple linear axes handled by pgwcsl()\n");
 
    naxis[0] = 3;
    naxis[1] = 3;
@@ -1145,7 +1168,7 @@ int main()
    /* Annotation. */
    strcpy(idents[0], "X");
    strcpy(idents[1], "Y");
-   strcpy(idents[2], "");
+   strcpy(idents[2], "Simple linear axes handled by pgwcsl()");
 
    opt[0] = ' ';
    opt[1] = ' ';
