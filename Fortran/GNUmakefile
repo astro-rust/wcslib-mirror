@@ -15,6 +15,7 @@
 #       The following FLAVOURs are available:
 #
 #          SUN        Some version of SunOS.
+#          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
@@ -32,7 +33,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 2.3 1996/09/10 06:45:10 mcalabre Exp $
+# $Id: GNUmakefile,v 2.4 1999/11/19 01:16:22 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -61,6 +62,12 @@
 
 ifeq "$(FLAVOUR)" "SUN"
    FFLAGS  += -u
+endif
+
+ifeq "$(FLAVOUR)" "Linux"
+   FFLAGS  += -w
+   WCSTRIG := wcstrig.o
+   PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
