@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.inc,v 3.0 2003/04/01 05:49:32 mcalabre Exp $
+*   $Id: prj.inc,v 3.1 2003/04/28 08:08:42 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -47,7 +47,7 @@
 
 *     Length of the PRJPRM data structure (INTEGER array).
       INTEGER   PRJLEN
-      PARAMETER (PRJLEN = 112)
+      PARAMETER (PRJLEN = 118)
 
 *     Codes for PRJ data structure elements used by PRJPUT and PRJGET.
       INTEGER   PRJ_BOUNDS, PRJ_CODE, PRJ_FLAG, PRJ_PHI0, PRJ_PV,
@@ -62,9 +62,9 @@
       PARAMETER (PRJ_BOUNDS    = 106)
 
 *     Codes for PRJ data structure elements used by PRJGET (only).
-      INTEGER   PRJ_CATEGORY, PRJ_CONFORMAL, PRJ_EQUIAREAL, PRJ_N,
-     :          PRJ_NAME, PRJ_PVRANGE, PRJ_SIMPLEZEN, PRJ_W, PRJ_X0,
-     :          PRJ_Y0
+      INTEGER   PRJ_CATEGORY, PRJ_CONFORMAL, PRJ_GLOBAL, PRJ_DIVERGENT,
+     :          PRJ_EQUIAREAL, PRJ_N, PRJ_NAME, PRJ_PVRANGE,
+     :          PRJ_SIMPLEZEN, PRJ_W, PRJ_X0, PRJ_Y0
 
       PARAMETER (PRJ_NAME      = 200)
       PARAMETER (PRJ_CATEGORY  = 201)
@@ -72,7 +72,9 @@
       PARAMETER (PRJ_SIMPLEZEN = 203)
       PARAMETER (PRJ_EQUIAREAL = 204)
       PARAMETER (PRJ_CONFORMAL = 205)
-      PARAMETER (PRJ_X0        = 206)
-      PARAMETER (PRJ_Y0        = 207)
-      PARAMETER (PRJ_W         = 208)
-      PARAMETER (PRJ_N         = 209)
+      PARAMETER (PRJ_GLOBAL    = 206)
+      PARAMETER (PRJ_DIVERGENT = 207)
+      PARAMETER (PRJ_X0        = 208)
+      PARAMETER (PRJ_Y0        = 209)
+      PARAMETER (PRJ_W         = 210)
+      PARAMETER (PRJ_N         = 211)
