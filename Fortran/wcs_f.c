@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs_f.c,v 3.1 2003/04/28 08:04:33 mcalabre Exp $
+*   $Id: wcs_f.c,v 3.2 2003/09/09 05:36:09 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -73,13 +73,13 @@ int *wcs;
 
 /*--------------------------------------------------------------------------*/
 
-int wcscpy_(wcssrc, wcsdst)
+int wcscopy_(wcssrc, wcsdst)
 
 const int *wcssrc;
 int *wcsdst;
 
 {
-   return wcscpy(1, (const struct wcsprm *)wcssrc, (struct wcsprm *)wcsdst);
+   return wcscopy(1, (const struct wcsprm *)wcssrc, (struct wcsprm *)wcsdst);
 }
 
 /*--------------------------------------------------------------------------*/
