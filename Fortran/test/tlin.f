@@ -31,7 +31,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.f,v 2.1 1995/09/11 08:02:22 mcalabre Exp $
+*   $Id: tlin.f,v 2.2 1996/05/07 21:10:18 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -64,7 +64,8 @@
 *     call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
       WRITE (6, 10)
- 10   FORMAT ('Testing linear transformation routines.')
+ 10   FORMAT (/,'Testing WCSLIB linear transformation routines',/,
+     *          '---------------------------------------------')
 
       LIN   = 0D0
       MAXIS = DBLE(M)
