@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -26,15 +26,15 @@
 *                      AUSTRALIA
 *
 *=======================================================================
-      PROGRAM TWCS
+      PROGRAM TWCS2
 *-----------------------------------------------------------------------
 *
-*   twcs tests WCSMIX for closure on the 1 degree celestial grid for
+*   TWCS2 tests WCSMIX for closure on the 1 degree celestial grid for
 *   a number of selected projections.  Points with good solutions are
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.5 1995/12/22 02:46:09 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.6 1996/05/07 21:13:13 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -72,6 +72,10 @@
 *     be caught within 'dbx' by issuing the command "catch FPE".
 *#include <floatingpoint.h>
 *     call ieee_handler ('set', 'common', SIGFPE_ABORT)
+
+      WRITE (6, 5)
+ 5    FORMAT (/,'Testing WCSLIB wcsmix routine',/,
+     *          '-----------------------------')
 
 *     PGPLOT initialization.
       CALL PGBEG (0, '/xwindow', 1, 1)
@@ -142,11 +146,9 @@
 *     initialized on every invokation since PCODE will differ each time.
 
       WRITE (6, 20)
- 20   FORMAT (/,'Testing WCS.',/,
-     *   'Note: Expect to see a few occurrences of WCSMIX error 5 (no ',
-     *   'solution) at',/,
-     *   'points corresponding to the native poles for those ',
-     *   'projections where the',/,
+ 20   FORMAT (/,'Note: Expect to see a few occurrences of WCSMIX ',
+     *   'error 5 (no solution) at',/,'points corresponding to the ',
+     *   'native poles for those projections where the',/,
      *   'pole is represented as a finite interval.',/)
 
 *     ARC: zenithal/azimuthal equidistant.
@@ -192,7 +194,7 @@
       CTYPE(4)(6:8) = 'COD'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT (3, -200.0, 200.0, -200.0, 200.0, CTYPE, CRVAL, NTVC,
+      CALL GRDPLT (3, -200.0, 200.0, -190.0, 210.0, CTYPE, CRVAL, NTVC,
      *   CELC, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
@@ -201,7 +203,7 @@
       CTYPE(4)(6:8) = 'COE'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT (3, -140.0, 140.0, -140.0, 140.0, CTYPE, CRVAL, NTVC,
+      CALL GRDPLT (3, -140.0, 140.0, -130.0, 150.0, CTYPE, CRVAL, NTVC,
      *   CELC, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
