@@ -1,12 +1,12 @@
 *=======================================================================
 *
-*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2000, Mark Calabretta
+*   PGSBOX 3.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2003, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Library General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   This library is free software; you can redistribute it and/or modify
+*   it under the terms of the GNU Library General Public License as
+*   published by the Free Software Foundation; either version 2 of the
+*   License, or (at your option) any later version.
 *
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -19,10 +19,10 @@
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=======================================================================
@@ -98,7 +98,7 @@
 *       Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrfn.F,v 1.5 2001/02/19 02:18:18 mcalabre Exp $
+*   $Id: pgcrfn.F,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
