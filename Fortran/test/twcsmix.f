@@ -34,7 +34,7 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.3 1995/11/16 04:52:52 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.4 1995/11/16 06:13:57 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -168,14 +168,14 @@
       CTYPE(4)(6:8) = 'CYP'
       PRJ(1) = 3D0
       PRJ(2) = 0.8D0
-      CALL GRDPLT (2, -160.0, 160.0, -160.0, 160.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (2, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     CAR: Cartesian.
       CTYPE(2)(6:8) = 'CAR'
       CTYPE(4)(6:8) = 'CAR'
-      CALL GRDPLT (2, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (2, -210.0, 210.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
@@ -183,7 +183,7 @@
       CTYPE(2)(6:8) = 'CEA'
       CTYPE(4)(6:8) = 'CEA'
       PRJ(1) = 0.75D0
-      CALL GRDPLT (2, -195.0, 195.0, -195.0, 195.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (2, -200.0, 200.0, -200.0, 200.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
@@ -192,7 +192,7 @@
       CTYPE(4)(6:8) = 'COD'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT (3, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTVC,
+      CALL GRDPLT (3, -200.0, 200.0, -200.0, 200.0, CTYPE, CRVAL, NTVC,
      *   CELC, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
@@ -209,7 +209,7 @@
       CTYPE(2)(6:8) = 'BON'
       CTYPE(4)(6:8) = 'BON'
       PRJ(1) = 30D0
-      CALL GRDPLT (4, -150.0, 150.0, -150.0, 150.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (4, -160.0, 160.0, -160.0, 160.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
@@ -237,28 +237,28 @@
 *     AIT: Hammer-Aitoff.
       CTYPE(2)(6:8) = 'AIT'
       CTYPE(4)(6:8) = 'AIT'
-      CALL GRDPLT (4, -165.0, 165.0, -165.0, 165.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (4, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     MOL: Mollweide's projection.
       CTYPE(2)(6:8) = 'MOL'
       CTYPE(4)(6:8) = 'MOL'
-      CALL GRDPLT (4, -165.0, 165.0, -165.0, 165.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (4, -170.0, 170.0, -170.0, 170.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     QSC: quadrilateralized spherical cube.
       CTYPE(2)(6:8) = 'QSC'
       CTYPE(4)(6:8) = 'QSC'
-      CALL GRDPLT (5, -335.0, 65.0, -180.0, 180.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (5, -340.0, 80.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     TSC: tangential spherical cube.
       CTYPE(2)(6:8) = 'TSC'
       CTYPE(4)(6:8) = 'TSC'
-      CALL GRDPLT (5, -335.0, 65.0, -180.0, 180.0, CTYPE, CRVAL, NTV0,
+      CALL GRDPLT (5, -340.0, 80.0, -210.0, 210.0, CTYPE, CRVAL, NTV0,
      *   CEL0, PRJ, LIN)
       CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
