@@ -31,7 +31,7 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 2.3 1999/06/16 00:18:27 mcalabre Exp $
+*   $Id: tsph.f,v 2.4 1999/11/19 02:25:15 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG
       DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(5), LAT1, LAT2, PHI,
@@ -66,7 +66,7 @@
       EUL(5) = SIND(EUL(2))
 
       WRITE (6, 20) TOL
- 20   FORMAT ('Closure tolerance:',1PG8.1,' degrees of arc.')
+ 20   FORMAT ('Reporting tolerance:',1PG8.1,' degrees of arc.')
 
       DO 70 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)

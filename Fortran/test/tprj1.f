@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.4 1999/06/16 00:17:38 mcalabre Exp $
+*   $Id: tprj1.f,v 2.5 1999/11/19 02:24:53 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -197,10 +197,10 @@
 *      PRJREV   E        Reverse projection routine.
 *      NORTH    I        Northern cutoff latitude, degrees.
 *      SOUTH    I        Southern cutoff latitude, degrees.
+*      TOL      D        Reporting tolerance, degrees.
 *
 *   Given and returned:
 *      PRJ      D(0:20)  Projection parameters.
-*      TOL      D        Closure tolerance, degrees.
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG, NORTH, SOUTH
       DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, LAT1,
@@ -217,7 +217,7 @@
 *-----------------------------------------------------------------------
       WRITE (6, 10) PCODE, NORTH, SOUTH, TOL
  10   FORMAT ('Testing ',A3,'; Latitudes',I3,' to',I4,
-     *        ', closure tolerance',1P,G8.1,' deg.')
+     *        ', reporting tolerance',1PG8.1,' deg.')
 
       DO 20 J = 11, 20
          PRJ(J) = 0D0
@@ -316,7 +316,7 @@
  130  CONTINUE
 
       WRITE (6, 140) DRMAX
- 140  FORMAT (13X,'Maximum residual (map):  dR',1P,G10.3)
+ 140  FORMAT (13X,'Maximum residual (ref):  dR',1P,G10.3)
 
 
       DO 150 J = 0, 20
