@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This program is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU General Public License as published by the
-*   Free Software Foundation; either version 2 of the License, or (at your
-*   option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This program is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
 *   You should have received a copy of the GNU General Public License along
-*   with this library; if not, write to the Free Software Foundation, Inc.,
-*   675 Mass Ave, Cambridge, MA 02139, USA.
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.c,v 3.6 2004/08/25 05:31:25 cal103 Exp $
+*   $Id: tprj2.c,v 4.0 2005/02/04 06:32:50 cal103 Exp $
 *=============================================================================
 *
 *   tproj2 tests projection routines by plotting test graticules using PGPLOT.
@@ -233,6 +233,12 @@ int main()
    printf(text1, "Quadrilateralized spherical cube");
    prjplt("QSC", 90, -90, &prj);
 
+   /* HPX: HEALPix projection. */
+   prj.pv[1] = 4.0;
+   prj.pv[2] = 3.0;
+   printf(text1, "HEALPix");
+   prjplt("HPX", 90, -90, &prj);
+
    cpgask(0);
    cpgend();
 
@@ -260,9 +266,9 @@ struct prjprm *prj;
 
 {
    char   text[80];
-   int    ci, ilat, ilng, len, stat[361];
+   int    ci, h, ilat, ilng, interrupted, len, stat[361];
    register int j, k;
-   float  xr[512], yr[512];
+   float  hx, hy, sx, sy, xr[512], yr[512];
    double lat[361], lng[361], x[361], y[361];
 
    strcpy(prj->code, pcode);
@@ -299,11 +305,52 @@ struct prjprm *prj;
       xr[8] =      45.0 + prj->x0;
       yr[8] =     -45.0 - prj->y0;
       cpgline(9, xr, yr);
+
    } else {
       cpgenv(-200.0f, 200.0f, -200.0f, 200.0f, 1, -2);
       cpgsci(2);
       sprintf(text,"%s - 15 degree graticule", pcode);
       cpgtext(-240.0f, -220.0f, text);
+
+      if (prj->category == HEALPIX) {
+         cpgsci(8);
+
+         h = (int)(prj->pv[1] + 0.5);
+         sx = 180.0f / h;
+         sy = sx * (int)(prj->pv[2] + 1.5) / 2.0f;
+
+         hx = 180.0f + prj->x0;
+         hy = sy - sx - prj->y0;
+         cpgmove(hx, hy);
+
+         for (j = 0; j < h; j++) {
+            hx -= sx;
+            hy += sx;
+            cpgdraw(hx, hy);
+
+            hx -= sx;
+            hy -= sx;
+            cpgdraw(hx, hy);
+         }
+
+         hx = 180.0f + prj->x0;
+         hy = -sy + sx - prj->y0;
+
+         k = ((int)prj->pv[2])%2 ? 1 : -1;
+         if (k == -1) hy -= sx;
+
+         cpgmove(hx, hy);
+
+         for (j = 0; j < h; j++) {
+            hx -= sx;
+            hy -= k*sx;
+            cpgdraw(hx, hy);
+
+            hx -= sx;
+            hy += k*sx;
+            cpgdraw(hx, hy);
+         }
+      }
    }
 
 
@@ -335,6 +382,10 @@ struct prjprm *prj;
                if (k > 1) cpgline(k, xr, yr);
                k = 0;
             }
+         } else if (prj->category == HEALPIX && ilng == 180) {
+            if (x[j] > 180.0) {
+               continue;
+            }
          }
 
          xr[k] = -x[j];
@@ -346,6 +397,7 @@ struct prjprm *prj;
    }
 
    ci = 1;
+   interrupted = (prj->category == QUADCUBE || prj->category == HEALPIX);
    for (ilat = -90; ilat <= 90; ilat += 15) {
       if (++ci > 7) ci = 2;
 
@@ -370,7 +422,7 @@ struct prjprm *prj;
             continue;
          }
 
-         if (prj->category == QUADCUBE && j > 0) {
+         if (interrupted && j > 0) {
             if (fabs(x[j] - x[j-1]) > 2.0 || fabs(y[j] - y[j-1]) > 5.0) {
                if (k > 1) cpgline(k, xr, yr);
                k = 0;
