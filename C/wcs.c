@@ -32,17 +32,17 @@
 *
 *   Summary of routines
 *   -------------------
-*   wcsfwd() and wcsrev() are high level driver routine for the WCS linear
+*   wcsfwd() and wcsrev() are high level driver routines for the WCS linear
 *   transformation, spherical coordinate transformation, and spherical
 *   projection routines.
 *
-*   Given an element of (lng,lat) and of (x,y) a hybrid routine, wcsmix(),
-*   iteratively solves for the two unknown elements.
+*   Given an element of (lng,lat) and of a pixel coordinate a hybrid routine,
+*   wcsmix(), iteratively solves for the unknown elements.
 *
 *
 *   Forward transformation; wcsfwd()
 *   --------------------------------
-*   Compute pixel coordinate for given celestial coordinates (lng,lat).
+*   Compute the pixel coordinate for given celestial coordinates (lng,lat).
 *
 *   Given:
 *      pcode[4] char     WCS projection code (see below).
@@ -123,7 +123,8 @@
 *   Hybrid transformation; wcsmix()
 *   -------------------------------
 *   Given an element of (lng,lat) and of a pixel coordinate solve for the
-*   unknowns by iterating on the unknown celestial coordinate element.
+*   remaining elements by iterating on the unknown celestial coordinate
+*   element using wcsfwd().
 *
 *   Given:
 *      pcode[4] char     WCS projection code (see below).
@@ -254,7 +255,7 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.0 1995/09/11 08:44:44 mcalabre Exp $
+*   $Id: wcs.c,v 2.1 1995/11/09 03:29:00 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcs.h"
@@ -290,7 +291,7 @@ double pixcrd[];
       return err;
    }
 
-   for (j = 2; j < lin->naxis; imgcrd[j++] = 0.0)
+   for (j = 2; j < lin->naxis; imgcrd[j++] = 0.0);
 
    /* Apply forward linear transformation. */
    if (linfwd(imgcrd, lin, pixcrd)) {
@@ -767,6 +768,6 @@ double pixcrd[];
    }
 
    /* No solution. */
-   return 4;
+   return 5;
 
 }
