@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU Library General Public License as
@@ -31,7 +31,7 @@
 * programs.  These are provided in order to define the length of
 * character variables.
 *
-* $Id: tpgf.f,v 2.2 1999/06/16 00:07:47 mcalabre Exp $
+* $Id: tpgf.f,v 2.3 2000/05/10 04:44:05 mcalabre Exp $
 *-----------------------------------------------------------------------
 
       SUBROUTINE PGBEG2 (UNIT, FILE, NXSUB, NYSUB)

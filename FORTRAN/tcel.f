@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate grids for Bonne's
 *   projection.
 *
-*   $Id: tcel.f,v 2.3 1999/06/16 00:16:55 mcalabre Exp $
+*   $Id: tcel.f,v 2.4 2000/05/10 04:51:30 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, IERR, ILAT, ILNG, J, LATPOL, LNGPOL
       REAL      XR(512), YR(512)

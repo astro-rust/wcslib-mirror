@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -185,7 +185,7 @@
 *   of any latitude where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.f,v 2.11 1999/12/13 03:05:34 mcalabre Exp $
+*   $Id: proj.f,v 2.13 2000/05/10 04:51:30 mcalabre Exp $
 *=======================================================================
 *   AZP: zenithal/azimuthal perspective projection.
 *
@@ -1074,7 +1074,7 @@
       SUBROUTINE ZEAREV (X, Y, PRJ, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), R, THETA, TOL, X, Y
+      DOUBLE PRECISION PHI, PRJ(0:20), R, S, THETA, TOL, X, Y
 
       PARAMETER (TOL = 1D-12)
 
@@ -1092,8 +1092,14 @@
          PHI = ATAN2D(X, -Y)
       END IF
 
-      IF (ABS(R-PRJ(12)).LT.TOL) THEN
-         THETA = -90D0
+      S = R*PRJ(13)
+      IF (ABS(S).GT.1D0) THEN
+         IF (ABS(R-PRJ(12)).LT.TOL) THEN
+            THETA = -90D0
+         ELSE
+            IERR = 2
+            RETURN
+         END IF
       ELSE
          THETA = 90D0 - 2D0*ASIND(R*PRJ(13))
       END IF

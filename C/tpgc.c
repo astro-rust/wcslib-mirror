@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -31,7 +31,7 @@
 * These are provided to allow call-by-value semantics particularly in relation
 * to the use of constant arguments.
 *
-* $Id: tpgc.c,v 2.2 1999/06/16 00:07:23 mcalabre Exp $
+* $Id: tpgc.c,v 2.3 2000/05/10 04:44:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 void pgbeg (unit, file, nxsub, nysub)

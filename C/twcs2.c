@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 2.11 1999/12/13 07:35:38 mcalabre Exp $
+*   $Id: twcs2.c,v 2.13 2000/05/10 04:44:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -76,7 +76,7 @@ main()
     * within 'dbx' by issuing the command "catch FPE".
     */
 /* #include <floatingpoint.h> */
-/* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("\nTesting WCSLIB wcsmix routine\n");

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -121,7 +121,7 @@
 *         the NAXIS*NAXIS elements of the PC (pixel coordinate)
 *         transformation matrix stored in column-major order with padded
 *         columns, that is PC(1,1), PC(2,1), ..., PC(MAXIS,1), PC(1,2),
-*         PC(2,2) ...
+*         PC(2,2) ..., where PC(1,2) = PC1_2, etc.
 *      LIN(4+MAXIS*(1+MAXIS))
 *         The first element of an array of length MAXIS containing NAXIS
 *         coordinate increments, CDELTn.
@@ -140,10 +140,10 @@
 *
 *   In all, 3+MAXIS*(2+3*MAXIS) locations must be provided by the
 *   caller.  The structure may conveniently be constructed from
-*   separately declared arrarys aligned by means of a COMMON block.
+*   separately declared arrays aligned by means of a COMMON block.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.f,v 2.4 1999/06/16 00:16:08 mcalabre Exp $
+*   $Id: lin.f,v 2.6 2000/05/10 04:48:49 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LINSET (LIN, IERR)
 *-----------------------------------------------------------------------

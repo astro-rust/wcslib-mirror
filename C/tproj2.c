@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tproj2.c,v 2.6 1999/12/13 07:44:08 mcalabre Exp $
+*   $Id: tproj2.c,v 2.7 2000/05/10 04:44:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>

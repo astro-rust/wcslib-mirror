@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -355,7 +355,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.13 1999/12/14 01:08:58 mcalabre Exp $
+*   $Id: wcs.f,v 2.14 2000/05/10 04:49:33 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
@@ -452,6 +452,8 @@
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LAT, LIN(*), LNG,
      *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(26)*3
+
+      DOUBLE PRECISION COSD, SIND
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -553,6 +555,8 @@
      *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X,
      *          Y
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(26)*3
+
+      DOUBLE PRECISION COSD, SIND
 
       DOUBLE PRECISION PI
       PARAMETER (PI = 3.141592653589793238462643D0)

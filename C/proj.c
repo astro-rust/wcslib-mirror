@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -189,7 +189,7 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.c,v 2.15 1999/12/13 07:27:05 mcalabre Exp $
+*   $Id: proj.c,v 2.17 2000/05/10 04:44:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1045,7 +1045,7 @@ struct prjprm *prj;
 double *phi, *theta;
 
 {
-   double r;
+   double r, s;
    const double tol = 1.0e-12;
 
    if (prj->flag != PRJSET) {
@@ -1059,10 +1059,15 @@ double *phi, *theta;
       *phi = atan2d(x, -y);
    }
 
-   if (fabs(r-prj->w[0]) < tol) {
-      *theta = -90.0;
+   s = r*prj->w[1];
+   if (fabs(s) > 1.0) {
+      if (fabs(r - prj->w[0]) < tol) {
+         *theta = -90.0;
+      } else {
+         return 2;
+      }
    } else {
-      *theta = 90.0 - 2.0*asind(r*prj->w[1]);
+      *theta = 90.0 - 2.0*asind(s);
    }
 
    return 0;

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -221,7 +221,7 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.f,v 2.3 1999/06/16 00:15:45 mcalabre Exp $
+*   $Id: cel.f,v 2.4 2000/05/10 04:51:30 mcalabre Exp $
 *=======================================================================
       SUBROUTINE CELSET (PCODE, CEL, PRJ, IERR)
 *-----------------------------------------------------------------------

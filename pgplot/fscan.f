@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-1999, Mark Calabretta
+*   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -89,7 +89,7 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.f,v 1.5 1999/12/01 04:11:01 mcalabre Exp $
+*   $Id: fscan.f,v 1.6 2000/05/10 04:54:48 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)

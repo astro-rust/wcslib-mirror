@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-1999, Mark Calabretta
+*   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -169,7 +169,7 @@
 *       initialization with OPCODE=0.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgwcsl.f,v 1.8 1999/12/01 04:18:09 mcalabre Exp $
+*   $Id: pgwcsl.f,v 1.9 2000/05/10 04:54:48 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGWCSL (OPCODE, NLC, NLI, NLD, CTYPE, WCS, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)

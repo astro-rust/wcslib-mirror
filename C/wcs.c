@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -375,12 +375,15 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.14 1999/12/14 01:09:28 mcalabre Exp $
+*   $Id: wcs.c,v 2.16 2000/05/10 04:44:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
+#include <string.h>
+#include <stdio.h>
 #include "wcsmath.h"
 #include "wcstrig.h"
+#include "sph.h"
 #include "wcs.h"
 
 /* Map error number to error message for each function. */

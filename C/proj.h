@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.h,v 2.9 1999/12/13 07:27:21 mcalabre Exp $
+*   $Id: proj.h,v 2.10 2000/05/10 04:44:05 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
