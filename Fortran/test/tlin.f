@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.f,v 3.5 2004/06/28 04:51:06 mcalabre Exp $
+*   $Id: tlin.f,v 3.6 2004/08/25 06:28:15 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -67,7 +67,7 @@
 *#include <f77_floatingpoint.h>
 *     call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing WCSLIB linear transformation routines',/,
      :          '---------------------------------------------')
 
@@ -84,42 +84,42 @@
          STATUS = LINPUT (LIN, LIN_CDELT, CDELT(I), I, 0)
  30   CONTINUE
 
-      WRITE (6, *)
-      WRITE (6, 40) 1, (PIX(J,1), J=1,NAXIS)
-      WRITE (6, 40) 2, (PIX(J,2), J=1,NAXIS)
+      WRITE (*, *)
+      WRITE (*, 40) 1, (PIX(J,1), J=1,NAXIS)
+      WRITE (*, 40) 2, (PIX(J,2), J=1,NAXIS)
  40   FORMAT ('PIX',I2,':',10F14.8)
 
       STATUS = LINP2X (LIN, 2, NELEM, PIX, IMG)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 50) STATUS
- 50      FORMAT ('LINP2X error',I3)
+         WRITE (*, 50) STATUS
+ 50      FORMAT ('LINP2X ERROR',I3)
          GO TO 999
       END IF
 
-      WRITE (6, *)
-      WRITE (6, 60) 1, (IMG(J,1), J=1,NAXIS)
-      WRITE (6, 60) 2, (IMG(J,2), J=1,NAXIS)
+      WRITE (*, *)
+      WRITE (*, 60) 1, (IMG(J,1), J=1,NAXIS)
+      WRITE (*, 60) 2, (IMG(J,2), J=1,NAXIS)
  60   FORMAT ('IMG',I2,':',10F14.8)
 
       STATUS = LINX2P (LIN, 2, NELEM, IMG, PIX)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 70) STATUS
- 70      FORMAT ('LINX2P error',I3)
+         WRITE (*, 70) STATUS
+ 70      FORMAT ('LINX2P ERROR',I3)
          GO TO 999
       END IF
 
-      WRITE (6, *)
-      WRITE (6, 40) 1, (PIX(J,1), J=1,NAXIS)
-      WRITE (6, 40) 2, (PIX(J,2), J=1,NAXIS)
+      WRITE (*, *)
+      WRITE (*, 40) 1, (PIX(J,1), J=1,NAXIS)
+      WRITE (*, 40) 2, (PIX(J,2), J=1,NAXIS)
 
       STATUS = LINP2X (LIN, 2, NELEM, PIX, IMG)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 50) STATUS
+         WRITE (*, 50) STATUS
          GO TO 999
       END IF
 
-      WRITE (6, *)
-      WRITE (6, 60) 1, (IMG(J,1), J=1,NAXIS)
-      WRITE (6, 60) 2, (IMG(J,2), J=1,NAXIS)
+      WRITE (*, *)
+      WRITE (*, 60) 1, (IMG(J,1), J=1,NAXIS)
+      WRITE (*, 60) 2, (IMG(J,2), J=1,NAXIS)
 
  999  END
