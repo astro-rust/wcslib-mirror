@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.c,v 2.4 1998/02/25 07:05:50 mcalabre Exp $
+*   $Id: tlin.c,v 2.5 1999/06/16 00:06:54 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.f,v 2.3 1998/02/25 07:02:23 mcalabre Exp $
+*   $Id: twcs.f,v 2.4 1999/06/16 00:19:01 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N

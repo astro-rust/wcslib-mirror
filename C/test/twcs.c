@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.4 1998/02/25 07:05:50 mcalabre Exp $
+*   $Id: twcs.c,v 2.5 1999/06/16 00:13:11 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
