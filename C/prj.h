@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.h,v 2.7 1999/05/26 01:32:18 mcalabre Exp $
+*   $Id: prj.h,v 2.8 1999/11/19 00:21:36 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
@@ -42,8 +42,8 @@ struct prjprm {
    int flag;
    int n;
    double r0;
-   double p[100];
-   double w[30];
+   double p[10];
+   double w[10];
 };
 
 #if __STDC__ || defined(__cplusplus)
@@ -122,9 +122,6 @@ struct prjprm {
    int tscset(struct prjprm *);
    int tscfwd(const double, const double, struct prjprm *, double *, double *);
    int tscrev(const double, const double, struct prjprm *, double *, double *);
-   int dssset(struct prjprm *);
-   int dssfwd(const double, const double, struct prjprm *, double *, double *);
-   int dssrev(const double, const double, struct prjprm *, double *, double *);
 #else
    int azpset(), azpfwd(), azprev();
    int tanset(), tanfwd(), tanrev();
@@ -151,7 +148,6 @@ struct prjprm {
    int cscset(), cscfwd(), cscrev();
    int qscset(), qscfwd(), qscrev();
    int tscset(), tscfwd(), tscrev();
-   int dssset(), dssfwd(), dssrev();
 #endif
 
 extern const char *prjset_errmsg[];
