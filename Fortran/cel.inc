@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.inc,v 3.0 2003/04/01 05:49:32 mcalabre Exp $
+*   $Id: cel.inc,v 3.1 2003/04/28 08:06:22 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -34,7 +34,7 @@
 
 *     Length of the CELPRM data structure (INTEGER array).
       INTEGER   CELLEN
-      PARAMETER (CELLEN = 138)
+      PARAMETER (CELLEN = 144)
 
 *     Codes for CEL data structure elements used by CELPUT and CELGET.
       INTEGER   CEL_FLAG, CEL_OFFSET, CEL_PHI0, CEL_PRJ, CEL_REF,
