@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1998, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.2 1996/05/07 21:10:41 mcalabre Exp $
+*   $Id: tprj1.f,v 2.3 1998/02/25 07:02:23 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)

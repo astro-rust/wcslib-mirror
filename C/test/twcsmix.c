@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1997 Mark Calabretta
+*   Copyright (C) 1995-1998, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.7 1998/02/25 06:37:56 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.8 1998/02/25 07:05:50 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
