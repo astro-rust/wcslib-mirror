@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -30,6 +30,17 @@
 *   PGSBOX draws and labels a curvilinear coordinate grid.  The caller
 *   must provide a separate external function, NLFUNC, to define the
 *   non-linear coordinate transformation.
+*
+*   PGLBOX, a simplified ENTRY point to PGSBOX, has been provided for
+*   drawing simple linear axes without the need to specify NLFUNC.
+*   PGLBOX allows simplified access to formatting control for labelling
+*   world coordinate axes which is not provided by the standard PGPLOT
+*   routines, PGBOX or PGTBOX.  PGLBOX uses the world coordinate range
+*   set by a prior call to PGSWIN and omits the following arguments:
+*
+*      BLC, TRC, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM
+*
+*   The remaining arguments are specified in the same order as PGSBOX.
 *
 *   Given:
 *      BLC      R(2)     Cartesian coordinates of the bottom left-hand
@@ -435,24 +446,25 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 3.1 2003/04/28 08:54:22 mcalabre Exp $
+*   $Id: pgsbox.f,v 3.2 2003/09/09 08:00:24 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
+      SUBROUTINE PGSBOX (BLC_, TRC_, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
      :   NLD, NLCPRM, NLIPRM, NLDPRM, NC, IC, CACHE, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
-      LOGICAL   DOEDGE, DOEQ, FULLSM, GETEND, INSIDE, ISANGL(2), MAJOR,
-     :          OVERFL, PREVIN
+      LOGICAL   DOEDGE, DOEQ, DOLBOX, FULLSM, GETEND, INSIDE, ISANGL(2),
+     :          MAJOR, OVERFL, PREVIN
       INTEGER   CI(7), CI0, CJ(7), CONTRL, DENS(2), FSEG, GCODE(2), IC,
      :          ID, IERR, IM, ISTEP, IW0, IWJ, IWK, IX, IY, J, K, KX, L,
      :          LABCTL, LABDEN, LDIV(2), LTABL(6,2:6), NC, NG(2), NG1,
      :          NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NWJ, NX, NY,
      :          TCODE(2,4)
-      REAL      BLC(2), S, TRC(2), WXY(4), X1, X2, XPOINT, XR(BUFSIZ),
-     :          XSCL, XVP1, XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
+      REAL      BLC(2), BLC_(2), S, TRC(2), TRC_(2), WXY(4), X1, X2,
+     :          XMIN, XPOINT, XR(BUFSIZ), XSCL, XSPAN, XVP1, XVP2, Y1,
+     :          Y2, YMIN, YR(BUFSIZ), YSCL, YSPAN, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), DW(2), DX, DY, FACT,
      :          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
      :          NLDPRM(NLD), STEP, TIKLEN, TMP, VMAX(2,2), VMIN(2,2),
@@ -481,16 +493,50 @@
      :            2,  3,  4,  5,  7, 10/
 *-----------------------------------------------------------------------
 *  Initialize.
-      IF (NC.LT.1) THEN
-         IERR = 3
-         RETURN
-      END IF
+      DOLBOX = .FALSE.
 
       CALL NLFUNC (0, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, WORLD,
      :   XY, CONTRL, CONTXT, IERR)
 *     Quick return for now.
       IF (IERR.NE.0) THEN
          IERR = 1
+         RETURN
+      END IF
+
+      BLC(1) = BLC_(1)
+      BLC(2) = BLC_(2)
+      TRC(1) = TRC_(1)
+      TRC(2) = TRC_(2)
+      
+      DOEDGE = GCODE(1).NE.2 .AND. GCODE(2).NE.2
+
+*-----------------------------------------------------------------------
+      GO TO 10
+
+      ENTRY PGLBOX (IDENTS, OPT, LABCTL, LABDEN, CI, GCODE, TIKLEN, NG1,
+     :   GRID1, NG2, GRID2, DOEQ, NC, IC, CACHE, IERR)
+
+      DOLBOX = .TRUE.
+
+      BLC(1) = 0.0
+      BLC(2) = 0.0
+      TRC(1) = 1.0
+      TRC(2) = 1.0
+
+      CALL PGQWIN (XMIN, XSPAN, YMIN, YSPAN)
+      XSPAN = XSPAN - XMIN
+      YSPAN = YSPAN - YMIN
+      
+      DOEDGE = .TRUE.
+
+      CONTRL = 0
+      IERR = 0
+
+ 10   CONTINUE
+
+*-----------------------------------------------------------------------
+      IF (NC.LT.1) THEN
+         IERR = 3
          RETURN
       END IF
 
@@ -510,14 +556,12 @@
      :             BLC(2)-YSCL*YVP1, TRC(2)+YSCL*(1.0-YVP2))
 
 *     Labels only?
-      IF (LABCTL.GE.10000) GO TO 120
+      IF (LABCTL.GE.10000) GO TO 130
 
 
 *  Find world coordinate ranges.
       FULLSM = .FALSE.
       IF (IC.GE.0 .AND. IC.LT.NC-1) FULLSM = CACHE(1,NC-1).EQ.1D0
-      
-      DOEDGE = GCODE(1).NE.2 .AND. GCODE(2).NE.2
 
       IF (IC.GE.0 .AND. (FULLSM .OR. DOEDGE)) THEN
 *        Use extrema cached from a previous call.
@@ -552,7 +596,7 @@
          DY = DBLE(TRC(2)-BLC(2))/NY
 
          K = 0
-         DO 20 IY = 0, NY
+         DO 30 IY = 0, NY
             XY(2) = BLC(2) + IY*DY
 
 *           Sample the edges only?
@@ -561,11 +605,16 @@
                IF (IY.NE.0 .AND. IY.NE.NY) KX = NX
             END IF
 
-            DO 10 IX = 0, NX, KX
+            DO 20 IX = 0, NX, KX
                XY(1) = BLC(1) + IX*DX
 
-               CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :            WORLD, XY, CONTRL, CONTXT, IERR)
+               IF (DOLBOX) THEN
+                  WORLD(1) = XMIN + XY(1)*XSPAN
+                  WORLD(2) = YMIN + XY(2)*YSPAN
+               ELSE
+                  CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :               NLDPRM, WORLD, XY, CONTRL, CONTXT, IERR)
+               END IF
 
                IF (IERR.EQ.0) THEN
                   K = K + 1
@@ -600,8 +649,8 @@
                      IF (WORLD(2).GT.VMAX(2,2)) VMAX(2,2) = WORLD(2)
                   END IF
                END IF
- 10         CONTINUE
- 20      CONTINUE
+ 20         CONTINUE
+ 30      CONTINUE
 
          IF (K.EQ.0) THEN
 *           No valid coordinates found within the frame.
@@ -610,7 +659,7 @@
          END IF
 
 *        Check for cycles in angle.
-         DO 30 J = 1, 2
+         DO 40 J = 1, 2
             IF (ISANGL(J)) THEN
                IF (WMAX(J)-WMIN(J).LT.360D0 .AND.
      :             WMAX(J)-WMIN(J).GT.VMAX(J,1)-VMIN(J,1)+TOL) THEN
@@ -646,7 +695,7 @@
                   END IF
                END IF
             END IF
- 30      CONTINUE
+ 40      CONTINUE
 
 *        Cache extrema for subsequent calls.
          CACHE(1,0) = WMIN(1)
@@ -679,7 +728,7 @@
 
       G0(1) = GRID1(0)
       G0(2) = GRID2(0)
-      DO 40 J = 1, 2
+      DO 50 J = 1, 2
          IF (J.EQ.1) THEN
             K = 2
          ELSE
@@ -926,7 +975,7 @@
 
             GSTEP(J) = STEP
          END IF
- 40   CONTINUE
+ 50   CONTINUE
 
 *     Equal grid spacing?
       IF (DOEQ .AND. NG(1).EQ.0 .AND. NG(2).EQ.0) THEN
@@ -941,7 +990,7 @@
       END IF
 
 *     Fine tune the end points.
-      DO 50 J = 1, 2
+      DO 60 J = 1, 2
          IF (FTYPE(J).EQ.'L') THEN
             WMIN(J) = AINT(WMIN(J)-1D0)
             WMAX(J) = AINT(WMAX(J)+1D0)
@@ -975,7 +1024,7 @@
             WMAX(J) = TMP
          END IF
          DW(J) = WMAX(J) - WMIN(J)
- 50   CONTINUE
+ 60   CONTINUE
 
 
 *  Draw the grid.
@@ -985,7 +1034,7 @@
       YSCL = (Y2-Y1)/(TRC(2)-BLC(2))
 
 *     Decode tick mark control.
-      DO 60 J = 1, 2
+      DO 70 J = 1, 2
          IF (GCODE(J).EQ.2) THEN
             TCODE(J,1) = -1
             TCODE(J,2) = -1
@@ -1008,22 +1057,22 @@
             TCODE(J,3) = 0
             TCODE(J,4) = 0
          END IF
- 60   CONTINUE
+ 70   CONTINUE
 
 *     Determine initial colour.
       CALL PGQCI (CI0)
-      DO 70 J = 1, 7
+      DO 80 J = 1, 7
          IF (CI(J).GE.0) THEN
             CJ(J) = CI(J)
          ELSE
             CJ(J) = CI0
          END IF
- 70   CONTINUE
+ 80   CONTINUE
 
 *     Draw each set of grid lines.
       OVERFL = .FALSE.
-      DO 110 J = 1, 2
-         IF (GCODE(J).EQ.0) GO TO 110
+      DO 120 J = 1, 2
+         IF (GCODE(J).EQ.0) GO TO 120
 
          IF (J.EQ.1) THEN
             CALL PGSCI (CJ(1))
@@ -1054,13 +1103,13 @@
             IW0 = NINT(WMIN(J)/GSTEP(J))
          END IF
 
-         DO 100 IWJ = 0, NWJ
+         DO 110 IWJ = 0, NWJ
             MAJOR = .FALSE.
 
 *           Determine the world coordinate of the grid line.
             IF (NG(J).GT.0) THEN
 *              User-specified.
-               IF (IWJ.EQ.0) GO TO 100
+               IF (IWJ.EQ.0) GO TO 110
                WORLD(1) = GRID1(IWJ)
                WORLD(2) = GRID2(IWJ)
             ELSE
@@ -1104,13 +1153,19 @@
 
             NP = 0
             GETEND = .TRUE.
-            DO 90 IWK = 0, NSTEP
+            DO 100 IWK = 0, NSTEP
                WORLD(K) = WMIN(K) + IWK*(DW(K)/NSTEP)
 
                IF (GETEND) THEN
 *                 Get end-point context.
-                  CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :               WORLD, XY, CONTRL, CONTXT, IERR)
+                  IF (DOLBOX) THEN
+                     XY(1) = (WORLD(1) - XMIN)/XSPAN
+                     XY(2) = (WORLD(2) - YMIN)/YSPAN
+                  ELSE
+                     CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :                  NLDPRM, WORLD, XY, CONTRL, CONTXT, IERR)
+                  END IF
+
                   IF (IERR.EQ.0) THEN
                      X1 = REAL(XY(1))
                      Y1 = REAL(XY(2))
@@ -1124,16 +1179,22 @@
                      PREVIN = INSIDE
                      GETEND = .FALSE.
                   END IF
-                  GO TO 90
+                  GO TO 100
                END IF
 
-               DO 80 ISTEP = 1, 1000
-                  CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :               WORLD, XY, CONTRL, CONTXT, IERR)
+               DO 90 ISTEP = 1, 1000
+                  IF (DOLBOX) THEN
+                     XY(1) = (WORLD(1) - XMIN)/XSPAN
+                     XY(2) = (WORLD(2) - YMIN)/YSPAN
+                  ELSE
+                     CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :                  NLDPRM, WORLD, XY, CONTRL, CONTXT, IERR)
+                  END IF
+
                   IF (IERR.NE.0) THEN
 *                    Flush buffer.
                      IF (NP.GT.0) CALL PGLINE(NP, XR, YR)
-                     GO TO 100
+                     GO TO 110
                   END IF
 
                   IF (NP.EQ.BUFSIZ) THEN
@@ -1310,22 +1371,22 @@
                   PREVIN = INSIDE
 
                   IF (CONTRL.EQ.0) THEN
-                     GO TO 90
+                     GO TO 100
                   ELSE IF (CONTRL.EQ.1) THEN
 *                    Flush buffer.
                      IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
                      NP = 0
                   END IF
- 80            CONTINUE
- 90         CONTINUE
+ 90            CONTINUE
+ 100        CONTINUE
 
             IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
- 100     CONTINUE
- 110  CONTINUE
+ 110     CONTINUE
+ 120  CONTINUE
 
 
 *  Produce axis labels.
- 120  IF (LABCTL.NE.-1) CALL PGCRLB (BLC, TRC, IDENTS, FTYPE, LABCTL,
+ 130  IF (LABCTL.NE.-1) CALL PGCRLB (BLC, TRC, IDENTS, FTYPE, LABCTL,
      :   CJ, NC, IC, CACHE)
 
 
@@ -2379,6 +2440,28 @@
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
      :   NLCPRM, NLIPRM, NLDPRM, NC, IC, CACHE, IERR)
+
+      RETURN
+      END
+
+
+
+*=======================================================================
+*   This FORTRAN wrapper on PGLBOX exists solely to define fixed-length
+*   CHARACTER arguments for cpglbox().
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*-----------------------------------------------------------------------
+      SUBROUTINE PGLBOK (IDENTS, OPT, LABCTL, LABDEN, CI, GCODE, TIKLEN,
+     :   NG1, GRID1, NG2, GRID2, DOEQ, NC, IC, CACHE, IERR)
+*-----------------------------------------------------------------------
+      LOGICAL   DOEQ
+      INTEGER   CI(7), GCODE(2), IC, IERR, LABCTL, LABDEN, NC, NG1, NG2
+      DOUBLE PRECISION CACHE(4,0:NC), GRID1(0:NG1), GRID2(0:NG2), TIKLEN
+      CHARACTER IDENTS(3)*80, OPT(2)*1
+*-----------------------------------------------------------------------
+      CALL PGLBOX (IDENTS, OPT, LABCTL, LABDEN, CI, GCODE, TIKLEN, NG1,
+     :   GRID1, NG2, GRID2, DOEQ, NC, IC, CACHE, IERR)
 
       RETURN
       END
