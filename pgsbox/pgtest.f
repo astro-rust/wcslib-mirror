@@ -1,10 +1,10 @@
       PROGRAM PGTEST
 *=======================================================================
-      INTEGER   AXEN(2), GCODE(2), IC, IERR, WCS(4)
+      INTEGER   AXEN(2), GCODE(2), IC, IERR, J, NLIPRM(2), WCS(4)
       DOUBLE PRECISION CDELT(2), CROSS(4,256), CRPIX(2), CRVAL(2),
      *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
      *          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
-      CHARACTER CTYPE(2)*8, IDENTS(3)*80
+      CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80
 
 *     From the prologue of PGWCSL.
       EQUIVALENCE (LIN(4),  CRPIX)
@@ -18,6 +18,7 @@
 
       EXTERNAL LNGVEL
       EXTERNAL FSCAN
+      EXTERNAL PGCRFN
       EXTERNAL PGWCSL
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
@@ -57,9 +58,18 @@
 
 *     First example: longitude-velocity map.  The y-axis is regularly
 *     spaced in frequency but is to be labelled as a true relativistic
-*     velocity.  PGCRVL uses subroutine LNGVEL and chooses what axes to
-*     label and how to label them, extracting a common scaling factor
-*     from the velocity.
+*     velocity.  PGCRVL uses subroutine LNGVEL.  Features:
+*        - Separable (i.e. orthogonal), non-linear coordinate system.
+*        - Automatic choice of coordinate increments.
+*        - Extraction of a common scaling factor.
+*        - Automatic choice of what edges to label.
+*        - Request for tickmarks (internal) for one coordinate and grid
+*          lines for the other.
+*        - Simple two-colour grid using two calls with deferred
+*          labelling on the first call.
+*        - Degree labelling.
+*        - Suppression of zero arcmin and arcsec fields in sexagesimal
+*          degree format.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 1D0
@@ -90,7 +100,7 @@
       GCODE(1) = 1
       GCODE(2) = 2
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'F ', -1, -1, GCODE, 2D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'F ', -1, 0, -1, GCODE, 2D0, 0, 0D0, 0,
      *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -100,8 +110,8 @@
       GCODE(2) = 2
       GRID1(1) = 180D0
       GRID2(1) = 0D0
-      CALL PGCRVL (AXEN, IDENTS, 'F ', 0, -1, GCODE, 0D0, 1, GRID1, 1,
-     *   GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'F ', 0, 0, -1, GCODE, 0D0, 1, GRID1,
+     *   1, GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
 *     Draw the frame.
@@ -111,30 +121,40 @@
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
- 
+
 *     Second example: azimuth-frequency scan.  This sort of output
 *     might be obtained from an antenna which scans in azimuth with a
-*     receiver which scans simultaneously in frequency.  It illustrates
-*     the use of cyclic and logarithmic axes.  Subroutine FSCAN returns
-*     the azimuth in the range 0 - 720 degrees but PGCRVL is set to
-*     normalize this to two cycles of 0 - 360 degrees.  It chooses what
-*     axes to label and how to label them.
+*     receiver which scans simultaneously in frequency.  PGCRVL uses
+*     subroutine FSCAN.  Features:
+*        - Non-separable (i.e. non-orthogonal) non-linear coordinate
+*          system.
+*        - Automatic choice of what edges to label; results in labelling
+*          the bottom, left and right sides of the plot.
+*        - Cyclic labelling.  FSCAN returns the azimuth in the range
+*          0 - 720 degrees but PGCRVL is set to normalize this to two
+*          cycles of 0 - 360 degrees.
+*        - Logarithmic labelling.
+*        - Automatic choice of coordinate increments but with request
+*          for all grid lines for the logarithmic coordinate.
+*        - Degree labelling.
+*        - Suppression of common zero arcmin and arcsec fields in
+*          sexagesimal degree format.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
       NLDPRM(2) = 0.5D0
- 
+
 *     Reference pixel values.
       NLDPRM(3) = 0D0
-      NLDPRM(4) = 8.5
- 
+      NLDPRM(4) = 8.5D0
+
 *     Coordinate increments.
       NLDPRM(5) = 720D0/(AXEN(1)+1)
       NLDPRM(6) = 0.002D0
 
 *     Rate of change of NLDPRM(4) with x-pixel.
       NLDPRM(7) = -0.002D0
- 
+
 *     Annotation.
       IDENTS(1) = 'azimuth'
       IDENTS(2) = '\\gn/Hz'
@@ -143,17 +163,17 @@
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
- 
+
 *     Normal size lettering.
       CALL PGSCH (1.0)
 
-*     Setting LABCTL = -9900 forces all logarithmic grid lines to be
+*     Setting LABDEN = 9900 forces all logarithmic grid lines to be
 *     drawn.
       CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'DL', -9900, -1, GCODE, 0D0, 0, 0D0, 0,
-     *   0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
-     *   IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'DL', 0, 9900, -1, GCODE, 0D0, 0, 0D0,
+     *   0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
+     *   CROSS, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -162,26 +182,93 @@
 
 *-----------------------------------------------------------------------
 
-*     Third example: A simple SIN projection near the south celestial
-*     pole using PGWCSL and WCSLIB to demonstrate sexagesimal axis
-*     labelling and angles cycling through 360 degrees.  PGCRVL chooses
-*     the coordinate increments and determines what axes to label using
-*     a higher grid density than normal.
+*     Third example: Z versus time plot.  PGCRVL uses subroutine PGCRFN.
+*     Features:
+*        - Separable (i.e. orthogonal), non-linear coordinate system.
+*        - Use of function PGCRFN for separable axis types.
+*        - Automatic choice of what edges to label; results in labelling
+*          the bottom and left sides of the plot.
+*        - Automatic choice of coordinate increments.
+*        - Logarithmic labelling over many orders of magnitude.
+*        - Single-character annotation on a vertical axis is upright.
+
+*     Function types.
+      FCODE(1) = 'Lin '
+      FCODE(2) = 'Log '
+
+*     Reference pixel coordinates.
+      NLDPRM(1) = 0.5D0
+      NLDPRM(2) = -50D0
+
+*     Coordinate increments.
+      NLDPRM(3) = 0.04D0
+      NLDPRM(4) = 0.02D0
+
+*     Reference pixel values.
+      NLDPRM(5) = -3.0D0
+      NLDPRM(6) =  1.0D0
+
+*     Annotation.
+      IDENTS(1) = 'Age of universe (sec)'
+      IDENTS(2) = 'Y'
+      IDENTS(3) = ''
+
+*     Draw ticks for the first coordinate, grid lines for the second.
+      GCODE(1) = 1
+      GCODE(2) = 2
+
+*     Normal size lettering.
+      CALL PGSCH (1.0)
+
+      CALL PGSCI (1)
+      IC = 0
+      CALL PGCRVL (AXEN, IDENTS, 'L ', 0, 0, -1, GCODE, 2D0, 0, 0D0,
+     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     *   IC, CROSS, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Fourth example: A simple SIN projection near the south celestial
+*     pole.  PGCRVL uses subroutine PGWCSL to interface to WCSLIB.
+*     Features:
+*        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
+*          system.
+*        - Use of equivalences to define parameters for PGWCSL.
+*        - Discovery of grid lines which do not cross any axis.
+*        - Automatic choice of what edges to label; results in labelling
+*          all sides of the plot.
+*        - Automatic choice of coordinate increments but with request
+*          for increased grid density for each coordinate.
+*        - Double precision accuracy.
+*        - Cyclic coordinates.  PGWCSL returns the right ascension in
+*          the range -180 to +180 degrees, i.e. with a discontinuity
+*          at +/- 180 degrees.
+*        - Labelling of degrees as time in the range 0 - 24h.
+*        - Suppression of labels which would overlap one another.
+*        - Sexagesimal degree labelling with automatically determined
+*          precision.
+*        - Suppression of common zero minute and second fields in
+*          sexagesimal time format.
 
 *     Set projection type to SIN.
       CTYPE(1) = 'RA---SIN'
       CTYPE(2) = 'DEC--SIN'
- 
+
 *     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
       CRPIX(1) = 384D0
       CRPIX(2) = 256D0
- 
+
 *     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
       PC(1,1) = 1D0
       PC(1,2) = 0D0
       PC(2,1) = 0D0
       PC(2,2) = 1D0
- 
+
 *     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0/3600000D0
       CDELT(2) =  1D0/3600000D0
@@ -204,48 +291,63 @@
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
- 
+
 *     Compact lettering.
       CALL PGSCH (0.8)
 
 *     Draw the celestial grid.  The grid density is set for each world
-*     coordinate by specifying LABCTL = -1224.
+*     coordinate by specifying LABDEN = 1224.
       CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'GE', -1224, -1, GCODE, 0D0, 0, 0D0, 0,
-     *   0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
- 
+      CALL PGCRVL (AXEN, IDENTS, 'GE', 0, 1224, -1, GCODE, 0D0, 0, 0D0,
+     *   0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
+
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
- 
+
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
 
-*     Fourth example: Conic equal area.  Uses PGWCSL and WCSLIB.
-*     This demonstrates some of the nasty things that can happen with
-*     general curvilinear coordinate systems.  PGCRVL chooses the
-*     coordinate increments and determines what axes to label.
+*     Fifth example: Conic equal area.  PGCRVL uses subroutine PGWCSL
+*     to interface to WCSLIB.  Features:
+*        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
+*          system.
+*        - Coordinate system undefined in areas of the plot.
+*        - Use of equivalences to define parameters for PGWCSL.
+*        - Discontinuous grid lines handled by PGWCSL.
+*        - Colour control for grid and labelling.
+*        - Reduced size lettering.
+*        - Discovery of grid lines which do not cross any axis.
+*        - Automatic choice of what edges to label; results in labelling
+*          all sides of the plot.
+*        - Automatic choice of coordinate increments.
+*        - Cyclic coordinates.  PGWCSL returns the longitude in the
+*          range -180 to +180 degrees, i.e. with a discontinuity at
+*          +/- 180 degrees.
+*        - Suppression of labels which would overlap one another.
+*        - Suppression of common zero arcmin and arcsec fields in
+*          sexagesimal degree format.
 
 *     Set projection type to conic equal-area.
       CTYPE(1) = 'RA---COE'
       CTYPE(2) = 'DEC--COE'
- 
+
 *     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
       CRPIX(1) = 256D0
       CRPIX(2) = 256D0
- 
+
 *     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
       PC(1,1) = 1D0
       PC(1,2) = 0D0
       PC(2,1) = 0D0
       PC(2,2) = 1D0
- 
+
 *     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0/3D0
       CDELT(2) =  1D0/3D0
- 
+
 *     Middle latitude and offset from standard parallels.
       PROJP(1)  = 60D0
       PROJP(2)  = 15D0
@@ -264,7 +366,7 @@
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
- 
+
 *     Reduced size lettering.
       CALL PGSCH (0.8)
 
@@ -283,10 +385,10 @@
       CALL PGSCR (15, 0.0, 0.4, 0.7)
 *     Title in cyan.
       CALL PGSCR (16, 0.3, 1.0, 1.0)
- 
+
 *     Draw the celestial grid letting PGCRVL choose the increments.
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'EE', 0, 10, GCODE, 0D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'EE', 0, 0, 10, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -295,7 +397,7 @@
       CRVAL(2) = PROJP(1)
       LNGPOL = 999D0
       LATPOL = 999D0
- 
+
 *     We just want to delineate the boundary, in green.
       GRID1(1) = -180D0
       GRID1(2) =  180D0
@@ -303,21 +405,41 @@
       GRID2(2) =   90D0
       CALL PGSCI (7)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'EE', -1, -1, GCODE, 0D0, 2, GRID1, 2,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'EE', -1, 0, -1, GCODE, 0D0, 2, GRID1,
+     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
- 
+
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
 
-*     Fifth example: Polyconic with colour-coded grid.  Uses PGWCSL and
-*     WCSLIB for a virtuoso performance.  This example illustrates
-*     basic management of the axis-crossing table.
+*     Sixth example: Polyconic with colour-coded grid.  PGCRVL uses
+*     subroutine PGWCSL to interface to WCSLIB.  Features:
+*        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
+*          system.
+*        - Coordinate system undefined in areas of the plot.
+*        - Use of equivalences to define parameters for PGWCSL.
+*        - Discontinuous grid lines handled by PGWCSL.
+*        - Colour coded labelling.
+*        - Colour coded grid implemented by the caller.
+*        - Basic management of the axis-crossing table (see code).
+*        - Reduced size lettering.
+*        - Tick marks external to the frame.
+*        - User selection of what edges to label with request for both
+*          coordinates to be labelled on bottom, left and top edges.
+*        - User selection of which grid lines to plot.
+*        - Concatenation of annotation at bottom and left; automatically
+*          suppressed at the top since only one coordinate is labelled
+*          there.
+*        - Suppression of labels which would overlap one another.
+*        - Degree labelling.
+*        - Labelling of degrees as time in the range -12 - +12h.
+*        - Suppression of common zero minute and second fields in
+*          sexagesimal time format.
 
 *     Set projection type to polyconic.
       CTYPE(1) = 'RA---PCO'
@@ -327,7 +449,7 @@
       CRPIX(1) = 192D0
       CRPIX(2) = 640D0
 
-*     Rotate 30 degrees, just because it's Friday.
+*     Rotate 30 degrees.
       PC(1,1) =  COSD(30D0)
       PC(1,2) =  SIND(30D0)
       PC(2,1) = -SIND(30D0)
@@ -347,7 +469,7 @@
       IDENTS(1) = 'Hour angle'
       IDENTS(2) = 'Declination'
       IDENTS(3) = 'WCS polyconic projection'
- 
+
 *     Reduced size lettering.
       CALL PGSCH (0.9)
 
@@ -357,8 +479,8 @@
       TIKLEN = -2D0
       CALL PGSCI (6)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, TIKLEN, 0, 5D0, 0,
-     *   5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, TIKLEN, 0, 5D0,
+     *   0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
 *     Resetting the table index to zero causes information about the
@@ -373,9 +495,9 @@
       GRID1(1) = 0D0
       GRID2(1) = 0D0
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 1, GRID1, 1,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 1, GRID1,
+     *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     At this point the axis-crossing table will have entries for the
 *     primary meridian and equator.  Labelling was deferred in the
@@ -389,9 +511,9 @@
       GRID2(1) = -90D0
       GRID2(2) =  90D0
       CALL PGSCI (3)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 3, GRID1, 2,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 3, GRID1,
+     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     Draw the first set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
@@ -407,9 +529,9 @@
       GRID2(3) =  15D0
       GRID2(4) =  60D0
       CALL PGSCI (4)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
+     *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     Draw the second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
@@ -425,16 +547,15 @@
       GRID2(3) =  30D0
       GRID2(4) =  75D0
       CALL PGSCI (5)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
+     *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     The axis-crossing table has now accumulated information for all of
 *     the preceding meridians and parallels but no labels have been
 *     produced.  It will acquire information for the the next set of
 *     meridians and parallels before being processed by this call to
-*     PGCRVL which finally produces the labels.  It will zero the table
-*     index on return.
+*     PGCRVL which finally produces the labels.
 
 *     Draw the 45 degree meridians and parallels in grey and use colour
 *     to differentiate grid labels.
@@ -452,7 +573,7 @@
 *     Title in white.
       CALL PGSCR (16, 1.0, 1.0, 1.0)
 
-*     Tell PGCRVL what axes to label.
+*     Tell PGCRVL what edges to label.
       GRID1(1) =  45D0
       GRID1(2) = 135D0
       GRID1(3) = 225D0
@@ -460,9 +581,9 @@
       GRID2(1) = -45D0
       GRID2(2) =  45D0
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', 2333, 10, GCODE, 0D0, 4, GRID1,
-     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', 2333, 0, 10, GCODE, 0D0, 4,
+     *   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
+     *   256, IC, CROSS, IERR)
 
 *     Native grid in green (delineates boundary).
       GRID1(1) = -180D0
@@ -473,12 +594,110 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 2, GRID1, 1,
-     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 2, GRID1,
+     *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Seventh example: linear-linear plot with two types of alternative
+*     labelling.  PGCRVL uses subroutine PGCRFN.  Features:
+*        - Separable (i.e. orthogonal), linear coordinate system.
+*        - Use of function PGCRFN for separable axis types.
+*        - Alternative labelling and axis annotation.
+*        - Direct manipulation of the axis-crossing table.
+*        - Tick mark and grid line control.
+*        - User selection of what edges to label.
+*        - Automatic choice of coordinate increments.
+
+*     Function types.
+      FCODE(1) = 'Lin '
+      FCODE(2) = 'Lin '
+
+*     Reference pixel coordinates.
+      NLDPRM(1) = 0.5D0
+      NLDPRM(2) = 0.5D0
+
+*     Coordinate increments.
+      NLDPRM(3) = 0.03D0
+      NLDPRM(4) = 0.03D0
+
+*     Reference pixel values.
+      NLDPRM(5) = 20D0
+      NLDPRM(6) =  0D0
+
+*     Annotation.
+      IDENTS(1) = 'temperature of frog (\\uo\\dC)'
+      IDENTS(2) = 'distance hopped (m)'
+      IDENTS(3) = ''
+
+*     Draw tick marks at the bottom for the first coordinate, grid lines
+*     for the second.  Setting GCODE(1) = -1 inhibits information being
+*     stored for labels on top edge while GCODE(2) = 2 causes
+*     information to be stored for labels on the right edge even if
+*     those labels are not actually produced.
+      GCODE(1) = -1
+      GCODE(2) = 2
+
+*     Normal size lettering.
+      CALL PGSCH (1.0)
+
+*     Set LABCTL = 21 to label the bottom and left edges only.
+      CALL PGSCI (1)
+      IC = 0
+      CALL PGCRVL (AXEN, IDENTS, '  ', 21, 0, -1, GCODE, 2D0, 0, 0D0,
+     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     *   IC, CROSS, IERR)
+
+*     The alternative temperature scale in Fahrenheit is to be
+*     constructed with a new set of tick marks but the distance is
+*     to be rescaled to feet for the existing grid lines.
+      NLDPRM(3) = NLDPRM(3)*1.8D0
+      NLDPRM(5) = NLDPRM(5)*1.8D0 + 32D0
+
+*     Draw tick marks at the top for the first coordinate, don't redo
+*     grid lines for the second.
+      GCODE(1) = -100
+      GCODE(2) = 0
+
+*     Set LABCTL = -1 to defer labelling.
+      CALL PGCRVL (AXEN, IDENTS, '  ', -1, 0, -1, GCODE, 2D0, 0, 0D0,
+     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     *   IC, CROSS, IERR)
+
+*     Information for labels on the right edge was stored in the
+*     crossing table on the first call to PGCRVL.  We now want to
+*     manipulate it to convert metres to feet.  Note that while it's
+*     a simple matter to draw alternative sets of tick marks on opposite
+*     edges of the frame, as with the two temperature scales, we have
+*     the slightly more difficult requirement of labelling grid lines
+*     with different values at each end.
+      DO 10 J = 1, IC
+*        Look for entries associated with the right edge of the frame.
+         IF (CROSS(1,J).EQ.4D0) THEN
+*           Convert to feet, rounding to the nearest 0.1.
+            CROSS(4,J) = CROSS(4,J) * 1D3/(25.4*12D0)
+            CROSS(4,J) = AINT(CROSS(4,J)*10D0 + 0.5D0)/10D0
+         END IF
+ 10   CONTINUE
+
+*     New annotation.
+      IDENTS(1) = '(\\uo\\dF)'
+      IDENTS(2) = '(feet)'
+
+*     Set LABCTL = 12100 to label the top and right edges without
+*     redoing the ticks or grid lines.
+      CALL PGCRVL (AXEN, IDENTS, '  ', 12100, -1, -1, GCODE, 2D0, 0,
+     *   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
+     *   256, IC, CROSS, IERR)
+
+*     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
 *-----------------------------------------------------------------------
