@@ -30,11 +30,13 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel1.c,v 2.4 1999/06/16 00:04:54 mcalabre Exp $
+*   $Id: tcel1.c,v 2.5 1999/12/13 07:31:13 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "cel.h"
 
 main()
@@ -310,5 +312,5 @@ main()
 
    pgend();
 
-   exit(0);
+   return 0;
 }
