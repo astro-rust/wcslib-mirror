@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -59,7 +59,7 @@
 *                          10: Could not determine reference pixel value.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.h,v 1.3 2003/09/09 04:04:04 mcalabre Exp $
+*   $Id: wcsfix.h,v 1.4 2003/10/21 08:51:00 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CYLFIX
