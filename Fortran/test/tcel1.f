@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel1.f,v 3.5 2004/06/28 04:50:48 mcalabre Exp $
+*   $Id: tcel1.f,v 3.6 2004/08/25 06:27:51 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -50,7 +50,7 @@
       INTEGER   CEL(CELLEN)
       INTEGER   PRJ(PRJLEN)
 *-----------------------------------------------------------------------
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing WCSLIB celestial coordinate transformation ',
      :          'routines',/,
      :          '---------------------------------------------------',
@@ -115,19 +115,19 @@
 
 *              Write a descriptive title.
                TEXT = 'Bonne''s projection (BON) - 15 degree graticule'
-               WRITE (6, '(/,A)') TEXT
+               WRITE (*, '(/,A)') TEXT
                CALL PGTEXT (-180.0, -100.0, TEXT)
 
                WRITE (TEXT, 20) REF(1), REF(2)
  20            FORMAT ('centred on celestial coordinates (',F7.2,
      :                 ',', F6.2,')')
-               WRITE (6, '(A)') TEXT
+               WRITE (*, '(A)') TEXT
                CALL PGTEXT (-180.0, -110.0, TEXT)
 
                WRITE (TEXT, 30) REF(3), REF(4)
  30            FORMAT ('with north celestial pole at native ',
      :            'coordinates (',F7.2,',',F7.2,')')
-               WRITE (6, '(A)') TEXT
+               WRITE (*, '(A)') TEXT
                CALL PGTEXT (-180.0, -120.0, TEXT)
 
 
