@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs1.c,v 2.10 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: twcs1.c,v 2.11 2000/12/04 08:29:57 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -59,7 +59,7 @@ double pc[4][4] = {{ 1.1,  0.0,  0.0,  0.0},
 double cdelt[4] =  { 1.0,  1.0,  1.0, -1.0};
 double crval[4] =  {408e6, 0.0, -2e3,  0.0};
 
-main()
+int main()
 
 {
    register int j;
@@ -190,9 +190,9 @@ main()
    strncpy(&ctype[3][5], "PCO", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* GLS: Sanson-Flamsteed (global sinusoid). */
-   strncpy(&ctype[1][5], "GLS", 3);
-   strncpy(&ctype[3][5], "GLS", 3);
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* PAR: parabolic. */
@@ -282,14 +282,14 @@ struct linprm *lin;
  
          if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi1, &theta1, prj,
                           img1, lin, pix)) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
+            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
  
          if (err = wcsrev(ctype, &wcs, pix, lin, img2, prj, &phi2, &theta2,
                           crval, cel, world)) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error%3d\n",
+            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error%3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
@@ -301,19 +301,19 @@ struct linprm *lin;
          if (dlat > dlatmx) dlatmx = dlat;
  
          if (dlat > tol || (dlng > tol && abs(lat) != 90)) {
-            printf("        %3s: lng1 =%20.15lf    lat1 =%20.15lf\n"
-                   "             lng2 =%20.15lf    lat2 =%20.15lf\n",
+            printf("        %3s: lng1 =%20.15f    lat1 =%20.15f\n"
+                   "             lng2 =%20.15f    lat2 =%20.15f\n",
                wcs.pcode, lng1, lat1, world[wcs.lng], world[wcs.lat]);
-            printf("             phi1 =%20.15lf  theta1 =%20.15lf\n"
-                   "             phi2 =%20.15lf  theta2 =%20.15lf\n",
+            printf("             phi1 =%20.15f  theta1 =%20.15f\n"
+                   "             phi2 =%20.15f  theta2 =%20.15f\n",
                phi1, theta1, phi2, theta2);
-            printf("               x1 =%20.15lf      y1 =%20.15lf\n"
-                   "               x2 =%20.15lf      y2 =%20.15lf\n",
+            printf("               x1 =%20.15f      y1 =%20.15f\n"
+                   "               x2 =%20.15f      y2 =%20.15f\n",
                img1[wcs.lng], img1[wcs.lat], img2[wcs.lng], img2[wcs.lat]);
          }
       }
    }
  
-   printf("     Maximum closure residual: lng%10.3le   lat%10.3le\n",
+   printf("     Maximum closure residual: lng%10.3e   lat%10.3e\n",
       dlngmx, dlatmx);
 }

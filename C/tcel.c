@@ -30,16 +30,17 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel.c,v 2.6 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: tcel.c,v 2.7 2000/12/04 08:28:07 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <cpgplot.h>
 #include "cel.h"
 
-main()
+int main()
 
 {
    char   pcode[4], text[80];
@@ -91,21 +92,21 @@ main()
 
    /* PGPLOT initialization. */
    strcpy(text, "/xwindow");
-   pgbeg(0, text, 1, 1);
+   cpgbeg(0, text, 1, 1);
 
    /* Define pen colours. */
-   pgscr(0, 0.00, 0.00, 0.00);
-   pgscr(1, 1.00, 1.00, 0.00);
-   pgscr(2, 1.00, 1.00, 1.00);
-   pgscr(3, 0.50, 0.50, 0.80);
-   pgscr(4, 0.80, 0.50, 0.50);
-   pgscr(5, 0.80, 0.80, 0.80);
-   pgscr(6, 0.50, 0.50, 0.80);
-   pgscr(7, 0.80, 0.50, 0.50);
-   pgscr(8, 0.30, 0.50, 0.30);
+   cpgscr(0, 0.0f, 0.0f, 0.0f);
+   cpgscr(1, 1.0f, 1.0f, 0.0f);
+   cpgscr(2, 1.0f, 1.0f, 1.0f);
+   cpgscr(3, 0.5f, 0.5f, 0.8f);
+   cpgscr(4, 0.8f, 0.5f, 0.5f);
+   cpgscr(5, 0.8f, 0.8f, 0.8f);
+   cpgscr(6, 0.5f, 0.5f, 0.8f);
+   cpgscr(7, 0.8f, 0.5f, 0.5f);
+   cpgscr(8, 0.3f, 0.5f, 0.3f);
 
    /* Define PGPLOT viewport. */
-   pgenv(-180.0, 180.0, -90.0, 140.0, 1, -2);
+   cpgenv(-180.0f, 180.0f, -90.0f, 140.0f, 1, -2);
 
    /* Loop over CRVAL1, CRVAL2, LONGPOLE, and LATPOLE. */
    crval1 = -180;
@@ -139,23 +140,23 @@ main()
             /* Write a descriptive title. */
             sprintf(text, "%s projection - 15 degree graticule", pcode);
             printf("\n%s\n", text);
-            pgtext(-180.0, -100.0, text);
+            cpgtext(-180.0f, -100.0f, text);
 
             sprintf(text,
-               "centered on celestial coordinates (%7.2lf,%6.2lf)",
+               "centered on celestial coordinates (%7.2f,%6.2f)",
                celestial.ref[0], celestial.ref[1]);
             printf("%s\n", text);
-            pgtext (-180.0, -110.0, text);
+            cpgtext (-180.0f, -110.0f, text);
 
             sprintf(text,
-               "with north celestial pole at native coordinates (%7.2lf,%7.2lf)",
+               "with north celestial pole at native coordinates (%7.2f,%7.2f)",
                celestial.ref[2], celestial.ref[3]);
             printf("%s\n", text);
-            pgtext(-180.0, -120.0, text);
+            cpgtext(-180.0f, -120.0f, text);
 
 
             /* Draw the native coordinate grid faintly in the background. */
-            pgsci(8);
+            cpgsci(8);
 
             /* Draw native meridians of longitude. */
             for (ilng = -180; ilng <= 180; ilng += 15) {
@@ -165,8 +166,8 @@ main()
 
                /* Dash the longitude of the celestial pole. */
                if ((ilng-longpole)%360 == 0) {
-                  pgsls(2);
-                  pgslw(5);
+                  cpgsls(2);
+                  cpgslw(5);
                }
 
                j = 0;
@@ -183,9 +184,9 @@ main()
                   j++;
                }
 
-               pgline(j, xr, yr);
-               pgsls(1);
-               pgslw(1);
+               cpgline(j, xr, yr);
+               cpgsls(1);
+               cpgslw(1);
             }
 
             /* Draw native parallels of latitude. */
@@ -208,7 +209,7 @@ main()
                   j++;
                }
 
-               pgline(j, xr, yr);
+               cpgline(j, xr, yr);
             }
 
 
@@ -220,12 +221,12 @@ main()
                lng = (double)ilng;
 
                if (++ci > 7) ci = 2;
-               pgsci(ilng?ci:1);
+               cpgsci(ilng?ci:1);
 
                /* Dash the reference longitude. */
                if ((ilng-crval1)%360 == 0) {
-                  pgsls(2);
-                  pgslw(5);
+                  cpgsls(2);
+                  cpgslw(5);
                }
 
                j = 0;
@@ -240,7 +241,7 @@ main()
                   /* Test for discontinuities. */
                   if (j > 0) {
                      if (fabs(x+xr[j-1]) > 4.0 || fabs(y-yr[j-1]) > 4.0) {
-                        if (j > 1) pgline(j, xr, yr);
+                        if (j > 1) cpgline(j, xr, yr);
                         j = 0;
                      }
                   }
@@ -250,9 +251,9 @@ main()
                   j++;
                }
 
-               pgline(j, xr, yr);
-               pgsls(1);
-               pgslw(1);
+               cpgline(j, xr, yr);
+               cpgsls(1);
+               cpgslw(1);
             }
 
             /* Draw celestial parallels of latitude. */
@@ -261,12 +262,12 @@ main()
                lat = (double)ilat;
 
                if (++ci > 7) ci = 2;
-               pgsci(ilat?ci:1);
+               cpgsci(ilat?ci:1);
 
                /* Dash the reference latitude. */
                if (ilat == crval2) {
-                  pgsls(2);
-                  pgslw(5);
+                  cpgsls(2);
+                  cpgslw(5);
                }
 
                j = 0;
@@ -281,7 +282,7 @@ main()
                   /* Test for discontinuities. */
                   if (j > 0) {
                      if (fabs(x+xr[j-1]) > 4.0 || fabs(y-yr[j-1]) > 4.0) {
-                        if (j > 1) pgline(j, xr, yr);
+                        if (j > 1) cpgline(j, xr, yr);
                         j = 0;
                      }
                   }
@@ -291,13 +292,13 @@ main()
                   j++;
                }
 
-               pgline(j, xr, yr);
-               pgsls(1);
-               pgslw(1);
+               cpgline(j, xr, yr);
+               cpgsls(1);
+               cpgslw(1);
             }
 
             /* New page. */
-            pgpage();
+            cpgpage();
 
             /* Cycle through celestial longitudes. */
             if ((crval1 += 15) > 180) crval1 = -180;
@@ -310,7 +311,7 @@ main()
       }
    }
 
-   pgend();
+   cpgend();
 
    return 0;
 }

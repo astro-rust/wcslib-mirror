@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs1.f,v 2.7 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: twcs1.f,v 2.8 2000/12/04 05:14:00 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -128,27 +128,47 @@
       PRJ(2) = 0.8D0
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
-*     CAR: Cartesian.
-      CTYPE(2)(6:8) = 'CAR'
-      CTYPE(4)(6:8) = 'CAR'
-      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
-
 *     CEA: cylindrical equal area.
       CTYPE(2)(6:8) = 'CEA'
       CTYPE(4)(6:8) = 'CEA'
       PRJ(1) = 0.75D0
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
-*     COD: conic equidistant.
-      CTYPE(2)(6:8) = 'COD'
-      CTYPE(4)(6:8) = 'COD'
-      PRJ(1) = LATC
-      PRJ(2) = 15D0
-      CALL WCSEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
+*     CAR: Cartesian.
+      CTYPE(2)(6:8) = 'CAR'
+      CTYPE(4)(6:8) = 'CAR'
+      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+
+*     SFL: Sanson-Flamsteed.
+      CTYPE(2)(6:8) = 'SFL'
+      CTYPE(4)(6:8) = 'SFL'
+      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+
+*     PAR: parabolic.
+      CTYPE(2)(6:8) = 'PAR'
+      CTYPE(4)(6:8) = 'PAR'
+      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+
+*     MOL: Mollweide's projection.
+      CTYPE(2)(6:8) = 'MOL'
+      CTYPE(4)(6:8) = 'MOL'
+      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
+
+*     AIT: Hammer-Aitoff.
+      CTYPE(2)(6:8) = 'AIT'
+      CTYPE(4)(6:8) = 'AIT'
+      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     COE: conic equal area.
       CTYPE(2)(6:8) = 'COE'
       CTYPE(4)(6:8) = 'COE'
+      PRJ(1) = LATC
+      PRJ(2) = 15D0
+      CALL WCSEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
+
+*     COD: conic equidistant.
+      CTYPE(2)(6:8) = 'COD'
+      CTYPE(4)(6:8) = 'COD'
       PRJ(1) = LATC
       PRJ(2) = 15D0
       CALL WCSEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
@@ -164,35 +184,15 @@
       CTYPE(4)(6:8) = 'PCO'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
-*     GLS: Sanson-Flamsteed (global sinusoid).
-      CTYPE(2)(6:8) = 'GLS'
-      CTYPE(4)(6:8) = 'GLS'
-      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
-
-*     PAR: parabolic.
-      CTYPE(2)(6:8) = 'PAR'
-      CTYPE(4)(6:8) = 'PAR'
-      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
-
-*     AIT: Hammer-Aitoff.
-      CTYPE(2)(6:8) = 'AIT'
-      CTYPE(4)(6:8) = 'AIT'
-      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
-
-*     MOL: Mollweide's projection.
-      CTYPE(2)(6:8) = 'MOL'
-      CTYPE(4)(6:8) = 'MOL'
+*     TSC: tangential spherical cube.
+      CTYPE(1) = 'CUBEFACE'
+      CTYPE(2)(6:8) = 'TSC'
+      CTYPE(4)(6:8) = 'TSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     QSC: quadrilateralized spherical cube.
       CTYPE(2)(6:8) = 'QSC'
       CTYPE(4)(6:8) = 'QSC'
-      CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
-
-*     TSC: tangential spherical cube.
-      CTYPE(1) = 'CUBEFACE'
-      CTYPE(2)(6:8) = 'TSC'
-      CTYPE(4)(6:8) = 'TSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
       END

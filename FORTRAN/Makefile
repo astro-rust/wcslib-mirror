@@ -17,23 +17,17 @@
 #          SUN        Some version of SunOS.
 #          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
-#          DEC/Ultrix DEC/Ultrix.
-#          Convex     Convex/ConvexOS.
-#          SGI/32     SGI/IRIX using the 32-bit FORTRAN compiler.
-#          SGI/64     SGI/IRIX using the 64-bit FORTRAN compiler.
-#          SGI/P32    SGI/IRIX using the 32-bit Power FORTRAN compiler.
-#          SGI/P64    SGI/IRIX using the 64-bit Power FORTRAN compiler.
 #
 #       The FLAVOUR may conveniently be set as an environment variable or on
 #       the GNU make command line, e.g.
 #
-#          gmake FLAVOUR='SGI/32'
+#          gmake FLAVOUR='SUN'
 #
 #       If your requirements don't match any predefined FLAVOUR then you might
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 2.5 1999/12/13 03:36:42 mcalabre Exp $
+# $Id: Makefile,v 2.6 2000/12/06 00:51:23 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -53,15 +47,12 @@
 # plotting library available from astro.caltech.edu.
   PGPLOTLIB := -lpgplot -lX11
 
-# Extra files to clean up.
-  override EXTRA_CLEAN :=
-
 # Overrides for various combinations of
 # architecture, operating system and compiler.
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN"
-   FFLAGS  += -u
+   FFLAGS += -u
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
@@ -72,39 +63,6 @@ endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
    # Nothing.
-endif
-
-ifeq "$(FLAVOUR)" "DEC/Ultrix"
-   # Nothing.
-endif
-
-ifeq "$(FLAVOUR)" "Convex"
-   FFLAGS := -O3
-endif
-
-ifeq "$(FLAVOUR)" "SGI/32"
-   FFLAGS  += -32
-   RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
-endif
-
-ifeq "$(FLAVOUR)" "SGI/64"
-   RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-endif
-
-ifeq "$(FLAVOUR)" "SGI/P32"
-   FFLAGS  += -32 -pca keep
-   RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib -lpgplot -lX11
-endif
-
-ifeq "$(FLAVOUR)" "SGI/P64"
-   FFLAGS  += -pca keep
-   RANLIB  := @ :
-   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
-   RM      += -r
-   override EXTRA_CLEAN := *.anl *.l *.m rii_files
 endif
 
 #-----------------------------------------------------------------------------
@@ -138,7 +96,7 @@ $(LIBRARY) : $(MODULES:%=$(LIBRARY)(%))
 	$(RANLIB) $(LIBRARY)
 
 clean :
-	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
+	- $(RM) *.o *.i a.out core
 
 realclean : clean
 	- $(RM) tlin tproj1 tproj2 tsph tcel twcs1 twcs2 $(LIBRARY)
@@ -186,4 +144,3 @@ show_all :
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
-	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"

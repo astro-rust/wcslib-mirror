@@ -56,8 +56,6 @@ Manifest
    tcel.c       Plot oblique test grids (requires PGPLOT and X11).
    twcs1.c      Test closure of wcsfwd() and wcsrev().
    twcs2.c      Test closure of wcsmix() (requires PGPLOT and X11).
-   tpgc.c       C interfaces to PGPLOT used by tproj2 and tcel.
-   tpgf.f       FORTRAN interfaces to PGPLOT used by tproj2 and tcel.
 
 
 Usage caveats
@@ -182,4 +180,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.3 1999/12/14 01:06:15 mcalabre Exp $
+$Id: README,v 2.4 2000/12/04 05:21:14 mcalabre Exp $

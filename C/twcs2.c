@@ -32,12 +32,13 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 2.13 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: twcs2.c,v 2.14 2000/12/04 08:31:18 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <cpgplot.h>
 #include "sph.h"
 #include "wcs.h"
 
@@ -59,7 +60,7 @@ double pc[4][4] = {{ 1.1,  0.0,  0.0,  0.0},
 double cdelt[4] =  { 1.0,  1.0,  1.0, -1.0};
 double crval[4] =  {408e6, 0.0, -2e3,  0.0};
 
-main()
+int main()
 
 {
    void grdplt(), mixex();
@@ -104,19 +105,19 @@ main()
 
    /* PGPLOT initialization. */
    strcpy(text, "/xwindow");
-   pgbeg(0, text, 1, 1);
+   cpgbeg(0, text, 1, 1);
 
    /* Define pen colours. */
-   pgscr(0, 0.00, 0.00, 0.00);
-   pgscr(1, 1.00, 1.00, 0.00);
-   pgscr(2, 1.00, 1.00, 1.00);
-   pgscr(3, 0.50, 0.50, 0.80);
-   pgscr(4, 0.80, 0.50, 0.50);
-   pgscr(5, 0.80, 0.80, 0.80);
-   pgscr(6, 0.50, 0.50, 0.80);
-   pgscr(7, 0.80, 0.50, 0.50);
-   pgscr(8, 0.30, 0.50, 0.30);
-   pgscr(9, 1.00, 0.75, 0.00);
+   cpgscr(0, 0.00f, 0.00f, 0.00f);
+   cpgscr(1, 1.00f, 1.00f, 0.00f);
+   cpgscr(2, 1.00f, 1.00f, 1.00f);
+   cpgscr(3, 0.50f, 0.50f, 0.80f);
+   cpgscr(4, 0.80f, 0.50f, 0.50f);
+   cpgscr(5, 0.80f, 0.80f, 0.80f);
+   cpgscr(6, 0.50f, 0.50f, 0.80f);
+   cpgscr(7, 0.80f, 0.50f, 0.50f);
+   cpgscr(8, 0.30f, 0.50f, 0.30f);
+   cpgscr(9, 1.00f, 0.75f, 0.00f);
 
 
    lin.flag  = 0;
@@ -245,9 +246,9 @@ main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* GLS: Sanson-Flamsteed (global sinusoid). */
-   strncpy(&ctype[1][5], "GLS", 3);
-   strncpy(&ctype[3][5], "GLS", 3);
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
    grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
@@ -287,7 +288,7 @@ main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   pgend();
+   cpgend();
 
    return 0;
 }
@@ -323,7 +324,7 @@ struct linprm *lin;
    fimin = (float)imin;
    fjmax = (float)jmax;
    fjmin = (float)jmin;
-   pgenv(fimin, fimax, fjmin, fjmax, 1, -2);
+   cpgenv(fimin, fimax, fjmin, fjmax, 1, -2);
 
    /* Issue a dummy call to initialize data structures. */
    world[0] = crval[0];
@@ -335,7 +336,7 @@ struct linprm *lin;
 
    if (type == 5) {
       /* Some sort of quad-cube projection. */
-      pgsci(8);
+      cpgsci(8);
 
       /* Draw the map boundary. */
       img[0] = 0.0;
@@ -397,28 +398,31 @@ struct linprm *lin;
       ir[8] = pix[wcs.lng];
       jr[8] = pix[wcs.lat];
 
-      pgline(9, ir, jr);
+      cpgline(9, ir, jr);
    }
 
    /* Write a descriptive title. */
-   pgsci(1);
+   cpgsci(1);
    sprintf(text, "%s projection - 15 degree graticule", wcs.pcode);
    printf("\n%s\n", text);
-   pgtext(imin, jmin-10.0, text);
+   fjmin = jmin - 10.0;
+   cpgtext(fimin, fjmin, text);
 
-   sprintf(text, "centered on celestial coordinates (%6.2lf,%6.2lf)",
+   sprintf(text, "centered on celestial coordinates (%6.2f,%6.2f)",
       celest->ref[0], celest->ref[1]);
    printf("%s\n", text);
-   pgtext(imin, jmin-20.0, text);
+   fjmin = jmin - 20.0;
+   cpgtext(fimin, fjmin, text);
 
-   sprintf(text, "with celestial pole at native coordinates (%7.2lf,%7.2lf)",
+   sprintf(text, "with celestial pole at native coordinates (%7.2f,%7.2f)",
       celest->ref[2], celest->ref[3]);
    printf("%s\n", text);
-   pgtext(imin, jmin-30.0, text);
+   fjmin = jmin - 30.0;
+   cpgtext(fimin, fjmin, text);
 
 
    /* Draw the native coordinate grid faintly in the background. */
-   pgsci(8);
+   cpgsci(8);
 
    if (type == 4) {
       step = 10.0;
@@ -446,7 +450,7 @@ struct linprm *lin;
          if (type == 5 && k > 0) {
             if (fabs(pix[wcs.lng]-ir[k-1]) > 2.0 ||
                 fabs(pix[wcs.lat]-jr[k-1]) > 5.0) {
-               if (k > 1) pgline(k, ir, jr);
+               if (k > 1) cpgline(k, ir, jr);
                k = 0;
             }
          }
@@ -456,7 +460,7 @@ struct linprm *lin;
          k++;
       }
 
-      pgline(k, ir, jr);
+      cpgline(k, ir, jr);
    }
 
    /* Draw native parallels of latitude. */
@@ -479,7 +483,7 @@ struct linprm *lin;
          if (type == 5 && k > 0) {
             if (fabs(pix[wcs.lng]-ir[k-1]) > 2.0 ||
                 fabs(pix[wcs.lat]-jr[k-1]) > 5.0) {
-               if (k > 1) pgline(k, ir, jr);
+               if (k > 1) cpgline(k, ir, jr);
                k = 0;
             }
          }
@@ -489,7 +493,7 @@ struct linprm *lin;
          k++;
       }
 
-      pgline(k, ir, jr);
+      cpgline(k, ir, jr);
    }
 
 
@@ -501,7 +505,7 @@ struct linprm *lin;
       lng = (double)ilng;
 
       if (++ci > 7) ci = 2;
-      pgsci(ilng?ci:1);
+      cpgsci(ilng?ci:1);
 
       k = 0;
       for (ilat = -90; ilat <= 90; ilat++) {
@@ -518,7 +522,7 @@ struct linprm *lin;
          if (k > 0) {
             if (fabs(pix[wcs.lng]-ir[k-1]) > step ||
                 fabs(pix[wcs.lat]-jr[k-1]) > step) {
-               if (k > 1) pgline(k, ir, jr);
+               if (k > 1) cpgline(k, ir, jr);
                k = 0;
             }
          }
@@ -528,7 +532,7 @@ struct linprm *lin;
          k++;
       }
 
-      pgline(k, ir, jr);
+      cpgline(k, ir, jr);
    }
 
    /* Draw celestial parallels of latitude. */
@@ -537,7 +541,7 @@ struct linprm *lin;
       lat = (double)ilat;
 
       if (++ci > 7) ci = 2;
-      pgsci(ilat?ci:1);
+      cpgsci(ilat?ci:1);
 
       k = 0;
       for (ilng = -180; ilng <= 180; ilng++) {
@@ -554,7 +558,7 @@ struct linprm *lin;
          if (k > 0) {
             if (fabs(pix[wcs.lng]-ir[k-1]) > step ||
                 fabs(pix[wcs.lat]-jr[k-1]) > step) {
-               if (k > 1) pgline(k, ir, jr);
+               if (k > 1) cpgline(k, ir, jr);
                k = 0;
             }
          }
@@ -564,10 +568,10 @@ struct linprm *lin;
          k++;
       }
 
-      pgline(k, ir, jr);
+      cpgline(k, ir, jr);
    }
 
-   pgsci(2);
+   cpgsci(2);
 
    return;
 }
@@ -634,7 +638,7 @@ struct linprm *lin;
          world[wcs.lat] = lat1;
          if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta, prj,
                           img, lin, pix1)) {
-            printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
+            printf("%3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
@@ -644,7 +648,7 @@ struct linprm *lin;
 
          ipt[0] = pixlng;
          jpt[0] = pixlat;
-         pgpt(1, ipt, jpt, -1);
+         cpgpt(1, ipt, jpt, -1);
 
          lngspan[0] = lng1 - 9.3;
          if (lngspan[0] < -180.0) lngspan[0] = -180.0;
@@ -670,7 +674,7 @@ struct linprm *lin;
                    (fabs(world[wcs.lat]-lat1)  > tol ||
                     fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  A: lat2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lat],
+            printf("  A: lat2 =%20.15f    j2 =%20.15f\n", world[wcs.lat],
                pix2[wcs.lat]);
          }
 
@@ -688,7 +692,7 @@ struct linprm *lin;
                    (fabs(world[wcs.lat]-lat1)  > tol ||
                     fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  B: lat2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lat],
+            printf("  B: lat2 =%20.15f    i2 =%20.15f\n", world[wcs.lat],
                pix2[wcs.lng]);
          }
 
@@ -707,7 +711,7 @@ struct linprm *lin;
                    (fabs(world[wcs.lng]-lng1)  > tol ||
                     fabs(pix2[wcs.lat]-pixlat) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  C: lng2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lng],
+            printf("  C: lng2 =%20.15f    j2 =%20.15f\n", world[wcs.lng],
                pix2[wcs.lat]);
          }
 
@@ -725,7 +729,7 @@ struct linprm *lin;
                    (fabs(world[wcs.lng]-lng1)  > tol ||
                     fabs(pix2[wcs.lng]-pixlng) > tol)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
-            printf("  D: lng2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lng],
+            printf("  D: lng2 =%20.15f    i2 =%20.15f\n", world[wcs.lng],
                pix2[wcs.lng]);
          }
 
@@ -753,16 +757,16 @@ double lng1, lat1, pixlng, pixlat;
       /* Compute native coordinates. */
       sphfwd(lng1, lat1, cel->euler, &phi, &theta);
 
-      printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf\n", pcode, lng1, lat1);
-      printf("      phi =%20.15lf theta =%20.15lf\n", phi, theta);
-      printf("       i1 =%20.15lf    j1 =%20.15lf\n", pixlng, pixlat);
+      printf("%3s: lng1 =%20.15f  lat1 =%20.15f\n", pcode, lng1, lat1);
+      printf("      phi =%20.15f theta =%20.15f\n", phi, theta);
+      printf("       i1 =%20.15f    j1 =%20.15f\n", pixlng, pixlat);
       *doid = 0;
 
-      pgsci(9);
+      cpgsci(9);
       ipt[0] = pixlng;
       jpt[0] = pixlat;
-      pgpt(1, ipt, jpt, 21);
-      pgsci(2);
+      cpgpt(1, ipt, jpt, 21);
+      cpgsci(2);
    }
 
    return;

@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tproj1.f,v 2.7 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: tproj1.f,v 2.8 2000/12/04 05:10:16 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -43,29 +43,29 @@
 
       EXTERNAL AZPFWD, AZPREV
       EXTERNAL TANFWD, TANREV
-      EXTERNAL SINFWD, SINREV
       EXTERNAL STGFWD, STGREV
+      EXTERNAL SINFWD, SINREV
       EXTERNAL ARCFWD, ARCREV
       EXTERNAL ZPNFWD, ZPNREV
       EXTERNAL ZEAFWD, ZEAREV
       EXTERNAL AIRFWD, AIRREV
       EXTERNAL CYPFWD, CYPREV
+      EXTERNAL CEAFWD, CEAREV
       EXTERNAL CARFWD, CARREV
       EXTERNAL MERFWD, MERREV
-      EXTERNAL CEAFWD, CEAREV
+      EXTERNAL SFLFWD, SFLREV
+      EXTERNAL PARFWD, PARREV
+      EXTERNAL MOLFWD, MOLREV
+      EXTERNAL AITFWD, AITREV
       EXTERNAL COPFWD, COPREV
-      EXTERNAL CODFWD, CODREV
       EXTERNAL COEFWD, COEREV
+      EXTERNAL CODFWD, CODREV
       EXTERNAL COOFWD, COOREV
       EXTERNAL BONFWD, BONREV
       EXTERNAL PCOFWD, PCOREV
-      EXTERNAL GLSFWD, GLSREV
-      EXTERNAL PARFWD, PARREV
-      EXTERNAL AITFWD, AITREV
-      EXTERNAL MOLFWD, MOLREV
+      EXTERNAL TSCFWD, TSCREV
       EXTERNAL CSCFWD, CSCREV
       EXTERNAL QSCFWD, QSCREV
-      EXTERNAL TSCFWD, TSCREV
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -90,13 +90,13 @@
 *     TAN: gnomonic.
       CALL PROJEX ('TAN', TANFWD, TANREV, PRJ, 90, 5, TOL)
 
+*     STG: stereographic.
+      CALL PROJEX ('STG', STGFWD, STGREV, PRJ, 90, -85, TOL)
+
 *     SIN: orthographic/synthesis.
       PRJ(1) = 0.3D0
       PRJ(2) = 1.5D0
       CALL PROJEX ('SIN', SINFWD, SINREV, PRJ, 90, 60, TOL)
-
-*     STG: stereographic.
-      CALL PROJEX ('STG', STGFWD, STGREV, PRJ, 90, -85, TOL)
 
 *     ARC: zenithal/azimuthal equidistant.
       CALL PROJEX ('ARC', ARCFWD, ARCREV, PRJ, 90, -90, TOL)
@@ -126,30 +126,42 @@
       PRJ(2) = 0.8D0
       CALL PROJEX ('CYP', CYPFWD, CYPREV, PRJ, 90, -90, TOL)
 
+*     CEA: cylindrical equal area.
+      PRJ(1) = 0.75D0
+      CALL PROJEX ('CEA', CEAFWD, CEAREV, PRJ,  90, -90, TOL)
+
 *     CAR: Cartesian.
       CALL PROJEX ('CAR', CARFWD, CARREV, PRJ, 90, -90, TOL)
 
 *     MER: Mercator's.
       CALL PROJEX ('MER', MERFWD, MERREV, PRJ, 85, -85, TOL)
 
-*     CEA: cylindrical equal area.
-      PRJ(1) = 0.75D0
-      CALL PROJEX ('CEA', CEAFWD, CEAREV, PRJ,  90, -90, TOL)
+*     SFL: Sanson-Flamsteed.
+      CALL PROJEX ('SFL', SFLFWD, SFLREV, PRJ, 90, -90, TOL)
+
+*     PAR: parabolic.
+      CALL PROJEX ('PAR', PARFWD, PARREV, PRJ, 90, -90, TOL)
+
+*     MOL: Mollweide's projection.
+      CALL PROJEX ('MOL', MOLFWD, MOLREV, PRJ, 90, -90, TOL)
+
+*     AIT: Hammer-Aitoff.
+      CALL PROJEX ('AIT', AITFWD, AITREV, PRJ, 90, -90, TOL)
 
 *     COP: conic perspective.
       PRJ(1) =  60D0
       PRJ(2) =  15D0
       CALL PROJEX ('COP', COPFWD, COPREV, PRJ, 90, -25, TOL)
 
-*     COD: conic equidistant.
-      PRJ(1) = -60D0
-      PRJ(2) =  15D0
-      CALL PROJEX ('COD', CODFWD, CODREV, PRJ, 90, -90, TOL)
-
 *     COE: conic equal area.
       PRJ(1) =  60D0
       PRJ(2) = -15D0
       CALL PROJEX ('COE', COEFWD, COEREV, PRJ, 90, -90, TOL)
+
+*     COD: conic equidistant.
+      PRJ(1) = -60D0
+      PRJ(2) =  15D0
+      CALL PROJEX ('COD', CODFWD, CODREV, PRJ, 90, -90, TOL)
 
 *     COO: conic orthomorphic.
       PRJ(1) = -60D0
@@ -163,26 +175,14 @@
 *     PCO: polyconic.
       CALL PROJEX ('PCO', PCOFWD, PCOREV, PRJ, 90, -90, TOL)
 
-*     GLS: Sanson-Flamsteed (global sinusoid).
-      CALL PROJEX ('GLS', GLSFWD, GLSREV, PRJ, 90, -90, TOL)
-
-*     PAR: parabolic.
-      CALL PROJEX ('PAR', PARFWD, PARREV, PRJ, 90, -90, TOL)
-
-*     AIT: Hammer-Aitoff.
-      CALL PROJEX ('AIT', AITFWD, AITREV, PRJ, 90, -90, TOL)
-
-*     MOL: Mollweide's projection.
-      CALL PROJEX ('MOL', MOLFWD, MOLREV, PRJ, 90, -90, TOL)
+*     TSC: tangential spherical cube.
+      CALL PROJEX ('TSC', TSCFWD, TSCREV, PRJ, 90, -90, TOL)
 
 *     CSC: COBE quadrilateralized spherical cube.
       CALL PROJEX ('CSC', CSCFWD, CSCREV, PRJ, 90, -90, 4.0D-2)
 
 *     QSC: quadrilateralized spherical cube.
       CALL PROJEX ('QSC', QSCFWD, QSCREV, PRJ, 90, -90, TOL)
-
-*     TSC: tangential spherical cube.
-      CALL PROJEX ('TSC', TSCFWD, TSCREV, PRJ, 90, -90, TOL)
 
       END
 

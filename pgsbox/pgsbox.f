@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning PGCRVL may be directed to:
+*   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -27,16 +27,22 @@
 *
 *=======================================================================
 *
-*   PGCRVL draws and labels a curvilinear coordinate grid.
+*   PGSBOX draws and labels a curvilinear coordinate grid.  The caller
+*   must provide a separate external function, NLFUNC, to define the
+*   non-linear coordinate transformation.
 *
 *   Given:
-*      AXEN     I(2)     Number of pixels on each axis of the image.
-*                        Pixel coordinate (1,1) corresponds to the
-*                        centre of the pixel in the bottom left-hand
-*                        corner (BLC).  Thus pixel coordinates of the
-*                        BLC of the frame are (0.5,0.5) and the TRC
-*                        frame pixel coordinates are
-*                        (AXEN(1)+0.5,AXEN(2)+0.5).
+*      BLC      R(2)     Cartesian coordinates of the bottom left-hand
+*      TRC      R(2)     corner and top right-hand corner of the frame.
+*                        Any convenient Cartesian system may be used in
+*                        conjunction with the non-linear transformation
+*                        function, NLFUNC, described below.
+*
+*                        For example, FITS images have pixel coordinate
+*                        (1,1) at the centre of the pixel in the bottom
+*                        left-hand corner.  Thus it would be
+*                        appropriate to set BLC to (0.5,0.5) and TRC to
+*                        (NAXIS1+0.5, NAXIS2+0.5).
 *
 *      IDENTS   C(3)*(*) Identification strings:
 *                           1: Name of the first world coordinate
@@ -89,7 +95,7 @@
 *      LABCTL   I        Decimal encoded grid labelling control:
 *                             -1: Accumulate information on grid labels
 *                                 (see note 3) but do not write them.
-*                              0: Let PGCRVL decide what edges to label.
+*                              0: Let PGSBOX decide what edges to label.
 *                              1: Label bottom of frame with the first
 *                                 world coordinate.
 *                              2: Label bottom of frame with the second
@@ -109,7 +115,7 @@
 *                        coordinates.
 *
 *      LABDEN   I        Decimal encoded labelling density control for
-*                        use where PGCRVL is called upon to determine a
+*                        use where PGSBOX is called upon to determine a
 *                        suitable grid spacing (e.g. via NG1 = 0,
 *                        GRID1(0) = 0).  LABDEN = 100*D2 + D1 where
 *                        D1, and D2 are the approximate number of grid
@@ -185,7 +191,7 @@
 *                        returned by NLFUNC.
 *
 *      DOEQ     L        If NG1 = NG2 = 0, and GRID1(0) = 0D0 and/or
-*                        GRID2(0) = 0D0, then chose the same grid
+*                        GRID2(0) = 0D0, then choose the same grid
 *                        spacing for each world coordinate.
 *
 *      NLFUNC   Ext      Non-linear coordinate function, see below.
@@ -207,7 +213,7 @@
 *
 *      IC       I        Current number of entries in the CACHE table.
 *                        Should be set to -1 on the first call to
-*                        PGCRVL (see note 3).
+*                        PGSBOX (see note 3).
 *
 *      CACHE    D(4,0:NC)
 *                        Table of points where the tick marks or grid
@@ -217,7 +223,7 @@
 *                              2: left
 *                              3: top
 *                              4: right
-*                           2: X or Y-pixel coordinate.
+*                           2: X or Y-Cartesian coordinate.
 *                           3: World coordinate element (1 or 2).
 *                           4: Value.
 *
@@ -228,15 +234,16 @@
 *      IERR     I        Error status
 *                           0: Success
 *                           1: Initialization error
+*                           2: Invalid coordinate system
 *
-*   Notes on PGCRVL
+*   Notes on PGSBOX
 *   ---------------
 *
-*    1) Where a logarithmic world coordinate type is indicated PGCRVL
+*    1) Where a logarithmic world coordinate type is indicated PGSBOX
 *       chooses grid lines and labels on the basis that the value
-*       returned by NLFUNC is a base 10 logarithm.  PGCRVL does not
+*       returned by NLFUNC is a base 10 logarithm.  PGSBOX does not
 *       itself take logarithms or antilogarithms.  For example, if the
-*       range of values returned by NLFUNC were 0.9 - 2.5, then PGCRVL
+*       range of values returned by NLFUNC were 0.9 - 2.5, then PGSBOX
 *       would draw a subset of the following set of grid lines and
 *       labels:
 *
@@ -259,7 +266,7 @@
 *
 *       The subset chosen depends on the coordinate increment as
 *       specified by the caller (e.g. via NG1 = 0, GRID1(0) != 0) or as
-*       deduced by PGCRVL from the required density of grid lines
+*       deduced by PGSBOX from the required density of grid lines
 *       specified in the LABDEN argument.  The selection is made
 *       according to the following table:
 *
@@ -274,7 +281,7 @@
 *
 *       For increments greater than 1 the nearest integer is used.
 *
-*    2) PGCRVL will attempt to handle discontinuities in angle, such as
+*    2) PGSBOX will attempt to handle discontinuities in angle, such as
 *       may occur when cycling through 360 degrees, wherever the
 *       discontinuity may occur, for example
 *
@@ -292,13 +299,13 @@
 *       changed to return a normalized angle, or else a continuous
 *       sequence.
 *
-*    3) PGCRVL maintains a table of axis crossings, CACHE, in which it
+*    3) PGSBOX maintains a table of axis crossings, CACHE, in which it
 *       stores information used for axis labelling.  The caller need not
 *       normally be concerned about the use of this table other than to
 *       provide sufficient space.
 *
 *       However, a coordinate grid may be produced via multiple calls to
-*       PGCRVL with deferment of axis labelling.  This might be done to
+*       PGSBOX with deferment of axis labelling.  This might be done to
 *       change the pen colour and/or thickness for different sets of
 *       grid lines.  The table accumulates information from each
 *       successive call until the labels are produced.  The table index,
@@ -306,10 +313,10 @@
 *       information collected.
 *
 *       The extrema of the world coordinate elements are stored in
-*       CACHE(,0).  When a coordinate grid is plotted with multiple calls
-*       to PGCRVL the initial call should always have IC set to -1 to
-*       signal that PGCRVL needs to determine the extrema.  On
-*       subsequent calls with IC non-negative PGCRVL uses the extrema
+*       CACHE(,0).  When a coordinate grid is plotted with multiple
+*       calls to PGSBOX the initial call should always have IC set to -1
+*       to signal that PGSBOX needs to determine the extrema.  On
+*       subsequent calls with IC non-negative PGSBOX uses the extrema
 *       cached from the first call.  This can speed up execution
 *       considerably.
 *
@@ -320,18 +327,18 @@
 *
 *   Given:
 *      OPCODE   I        Transformation code:
-*                           +2: Compute a set of pixel coordinates which
-*                               describe a path between this and the
-*                               previous pair of world coordinates
+*                           +2: Compute a set of Cartesian coordinates
+*                               which describe a path between this and
+*                               the previous pair of world coordinates
 *                               remembered from the last call with
 *                               OPCODE = +1 or +2.  Usually only takes
 *                               a single step unless traversing a
 *                               discontinuity or some other
 *                               irregularity (see explanation below).
-*                           +1: Compute pixel coordinates from world
+*                           +1: Compute Cartesian coordinates from world
 *                               coordinates.
 *                            0: Initialize.
-*                           -1: Compute world coordinates from pixel
+*                           -1: Compute world coordinates from Cartesian
 *                               coordinates.
 *
 *      NLC      I        Number of elements in NLCPRM (must be >0).
@@ -350,15 +357,15 @@
 *      WORLD    D(2)     World coordinates.  Given if OPCODE > 0,
 *                        returned if OPCODE < 0.
 *
-*      PIXEL    D(2)     Pixel coordinates.  Given if OPCODE < 0,
+*      XY       D(2)     Cartesian coordinates.  Given if OPCODE < 0,
 *                        returned if OPCODE > 0.
 *
 *      CONTRL   I        Control flag for OPCODE = +2:
 *                           0: Normal state.
-*                           1: Force PGCRVL to flush its plotting buffer
+*                           1: Force PGSBOX to flush its plotting buffer
 *                              and call NLFUNC again with the same world
 *                              coordinates.
-*                           2: Force PGCRVL to call NLFUNC again with
+*                           2: Force PGSBOX to call NLFUNC again with
 *                              the same world coordinates (without
 *                              flushing its plotting buffer).
 *
@@ -369,14 +376,14 @@
 *                           0: Success.
 *                           1: Invalid parameters.
 *                           2: Invalid world coordinate.
-*                           3: Invalid pixel coordinate.
+*                           3: Invalid Cartesian coordinate.
 *
-*   PGCRVL passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
+*   PGSBOX passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
 *   arguments of length NLC, NLI, and NLD to NLFUNC without
 *   modification.  Comments within NLFUNC should specify the parameters
 *   it wants passed to it via these arrays.
 *
-*   PGCRVL first calls NLFUNC with OPCODE = 0 to cause it to initialize
+*   PGSBOX first calls NLFUNC with OPCODE = 0 to cause it to initialize
 *   its work arrays (if necessary).  It then uses OPCODE = -1 to
 *   determine the range of world coordinate values.  It anchors the
 *   start of each coordinate grid line with a call with OPCODE = +1, and
@@ -387,45 +394,44 @@
 *   In particular, NLFUNC can use this to detect discontinuities in the
 *   grid lines.
 *
-*   The CONTRL argument is provided so that NLFUNC can force PGCRVL to
+*   The CONTRL argument is provided so that NLFUNC can force PGSBOX to
 *   call it again with or without flushing its plotting buffer.  This
 *   may be needed when plotting a grid line through a discontinuity.
-*   PGCRVL does not modify CONTRL.
+*   PGSBOX does not modify CONTRL.
 *
 *   Notes on NLFUNC
 *   ---------------
 *    1) NLFUNC must define a single-valued function, that is, each
-*       pixel coordinate (i,j) must map to a unique world coordinate
-*       pair (x,y).
+*       Cartesian coordinate (x,y) must map to a unique world coordinate
+*       pair (xi,eta).
 *
-*    2) Notwithstanding the fact that PGCRVL declares NLCPRM, NLIPRM,
+*    2) Notwithstanding the fact that PGSBOX declares NLCPRM, NLIPRM,
 *       and NLDPRM as single dimension arrays of length NLC, NLI, and
 *       NLD, NLFUNC may treat these as higher-dimensional arrays, for
 *       example, NLDPRM(2,NLD).  (The FORTRAN standard requires that
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.19 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.5 2001/02/19 02:18:18 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
-     :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
-     :   NLCPRM, NLIPRM, NLDPRM, NC, IC, CACHE, IERR)
+      SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
+     :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
+     :   NLD, NLCPRM, NLIPRM, NLDPRM, NC, IC, CACHE, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
       LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), MAJOR, PRVIN
-      INTEGER   AXEN(2), CI(7), CI0, CJ(7), CONTRL, DENS(2), FSEG,
-     :          GCODE(2), IC, IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K,
-     :          L, LABCTL, LABDEN, LDIV(2), LTABL(6,2:6), N1, N2, NC,
-     :          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NW(2),
-     :          TCODE(2,4)
-      REAL      S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, XVP1,
-     :          XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
-      DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), D1, D2, DW(2), FACT,
+      INTEGER   CI(7), CI0, CJ(7), CONTRL, DENS(2), FSEG, GCODE(2), IC,
+     :          IERR, ISTEP, IWJ, IWK, IX, J, JX, K, L, LABCTL, LABDEN,
+     :          LDIV(2), LTABL(6,2:6), NC, NG(2), NG1, NG2, NLC, NLD,
+     :          NLI, NLIPRM(NLI), NP, NW(2), NX, NY, TCODE(2,4)
+      REAL      BLC(2), S, TRC(2), WXY(4), X1, X2, XPOINT, XR(BUFSIZ),
+     :          XSCL, XVP1, XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
+      DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), DW(2), DX, DY, FACT,
      :          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
-     :          NLDPRM(NLD), PIXEL(2), STEP, TIKLEN, TMP, VMAX(2,2),
-     :          VMIN(2,2), WMAX(2), WMIN(2), WORLD(2)
+     :          NLDPRM(NLD), STEP, TIKLEN, TMP, VMAX(2,2), VMIN(2,2),
+     :          WMAX(2), WMIN(2), WORLD(2), XY(2)
       CHARACTER IDENTS(3)*(*), NLCPRM(NLC)*1, OPT(2)*(*), TYPE(2)
 
       EXTERNAL NLFUNC
@@ -451,7 +457,7 @@
 *-----------------------------------------------------------------------
 *  Initialize.
       CALL NLFUNC (0, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, WORLD,
-     :   PIXEL, CONTRL, CONTXT, IERR)
+     :   XY, CONTRL, CONTXT, IERR)
 *     Quick return for now.
       IF (IERR.NE.0) THEN
          IERR = 1
@@ -464,14 +470,14 @@
       TYPE(1) = OPT(1)(1:1)
       TYPE(2) = OPT(2)(1:1)
 
-*     Extend the PGPLOT window and rescale it to pixels.
+*     Extend the PGPLOT window and rescale it.
       CALL PGQVP (0, XVP1, XVP2, YVP1, YVP2)
-      CALL PGQWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
+      CALL PGQWIN (WXY(1), WXY(2), WXY(3), WXY(4))
       CALL PGSVP (0.0, 1.0, 0.0, 1.0)
-      XSCL = AXEN(1)/(XVP2-XVP1)
-      YSCL = AXEN(2)/(YVP2-YVP1)
-      CALL PGSWIN (0.5-XSCL*XVP1, AXEN(1)+0.5+XSCL*(1.0-XVP2),
-     :             0.5-YSCL*YVP1, AXEN(2)+0.5+YSCL*(1.0-YVP2))
+      XSCL = (TRC(1)-BLC(1))/(XVP2-XVP1)
+      YSCL = (TRC(2)-BLC(2))/(YVP2-YVP1)
+      CALL PGSWIN (BLC(1)-XSCL*XVP1, TRC(1)+XSCL*(1.0-XVP2),
+     :             BLC(2)-YSCL*YVP1, TRC(2)+YSCL*(1.0-YVP2))
 
 *     Labels only?
       IF (LABCTL.GE.10000) GO TO 120
@@ -503,57 +509,66 @@
          VMAX(2,1) = -1D99
          VMAX(2,2) = -1D99
 
-*        Decimate the image.
-         N1 = AXEN(1)/10 + 1
-         N2 = AXEN(2)/10 + 1
-         D1 = DBLE(AXEN(1))/N1
-         D2 = DBLE(AXEN(2))/N2
+*        Sample coordinates on a 50 x 50 grid.
+         NX = 50
+         NY = 50
+         DX = DBLE(TRC(1)-BLC(1))/NX
+         DY = DBLE(TRC(2)-BLC(2))/NY
 
-         PIXEL(1) = 0.5D0
-         DO 20 IPIX = 0, N1
+         K = 0
+         XY(1) = BLC(1)
+         DO 20 IX = 0, NX
 
-            PIXEL(2) = 0.5D0
-            DO 10 JPIX = 0, N2
+            XY(2) = BLC(2)
+            DO 10 JX = 0, NY
                CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :            WORLD, PIXEL, CONTRL, CONTXT, IERR)
-               IF (IERR.NE.0) GO TO 10
+     :            WORLD, XY, CONTRL, CONTXT, IERR)
 
-               IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
-               IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
-               IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
-               IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
+               IF (IERR.EQ.0) THEN
+                  K = K + 1
+                  IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
+                  IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
+                  IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
+                  IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
 
-               IF (ISANGL(1)) THEN
-*                 Normalize to the range [0,360).
-                  WORLD(1) = MOD(WORLD(1), 360D0)
-                  IF (WORLD(1).LT.0D0) WORLD(1) = WORLD(1) + 360D0
-                  IF (WORLD(1).LT.VMIN(1,1)) VMIN(1,1) = WORLD(1)
-                  IF (WORLD(1).GT.VMAX(1,1)) VMAX(1,1) = WORLD(1)
+                  IF (ISANGL(1)) THEN
+*                    Normalize to the range [0,360).
+                     WORLD(1) = MOD(WORLD(1), 360D0)
+                     IF (WORLD(1).LT.0D0) WORLD(1) = WORLD(1) + 360D0
+                     IF (WORLD(1).LT.VMIN(1,1)) VMIN(1,1) = WORLD(1)
+                     IF (WORLD(1).GT.VMAX(1,1)) VMAX(1,1) = WORLD(1)
 
-*                 Normalize to the range (-180,180].
-                  IF (WORLD(1).GT.180D0) WORLD(1) = WORLD(1) - 360D0
-                  IF (WORLD(1).LT.VMIN(1,2)) VMIN(1,2) = WORLD(1)
-                  IF (WORLD(1).GT.VMAX(1,2)) VMAX(1,2) = WORLD(1)
+*                    Normalize to the range (-180,180].
+                     IF (WORLD(1).GT.180D0) WORLD(1) = WORLD(1) - 360D0
+                     IF (WORLD(1).LT.VMIN(1,2)) VMIN(1,2) = WORLD(1)
+                     IF (WORLD(1).GT.VMAX(1,2)) VMAX(1,2) = WORLD(1)
+                  END IF
+
+                  IF (ISANGL(2)) THEN
+*                    Normalize to the range [0,360).
+                     WORLD(2) = MOD(WORLD(2), 360D0)
+                     IF (WORLD(2).LT.0D0) WORLD(2) = WORLD(2) + 360D0
+                     IF (WORLD(2).LT.VMIN(2,1)) VMIN(2,1) = WORLD(2)
+                     IF (WORLD(2).GT.VMAX(2,1)) VMAX(2,1) = WORLD(2)
+
+*                    Normalize to the range (-180,180].
+                     IF (WORLD(2).GT.180D0) WORLD(2) = WORLD(2) - 360D0
+                     IF (WORLD(2).LT.VMIN(2,2)) VMIN(2,2) = WORLD(2)
+                     IF (WORLD(2).GT.VMAX(2,2)) VMAX(2,2) = WORLD(2)
+                  END IF
                END IF
 
-               IF (ISANGL(2)) THEN
-*                 Normalize to the range [0,360).
-                  WORLD(2) = MOD(WORLD(2), 360D0)
-                  IF (WORLD(2).LT.0D0) WORLD(2) = WORLD(2) + 360D0
-                  IF (WORLD(2).LT.VMIN(2,1)) VMIN(2,1) = WORLD(2)
-                  IF (WORLD(2).GT.VMAX(2,1)) VMAX(2,1) = WORLD(2)
-
-*                 Normalize to the range (-180,180].
-                  IF (WORLD(2).GT.180D0) WORLD(2) = WORLD(2) - 360D0
-                  IF (WORLD(2).LT.VMIN(2,2)) VMIN(2,2) = WORLD(2)
-                  IF (WORLD(2).GT.VMAX(2,2)) VMAX(2,2) = WORLD(2)
-               END IF
-
-               PIXEL(2) = PIXEL(2) + D2
+               XY(2) = XY(2) + DY
  10         CONTINUE
 
-            PIXEL(1) = PIXEL(1) + D1
+            XY(1) = XY(1) + DX
  20      CONTINUE
+
+         IF (K.EQ.0) THEN
+*           No valid coordinates found within the frame.
+            IERR = 2
+            RETURN
+         END IF
 
 *        Check for cycles in angle.
          DO 30 J = 1, 2
@@ -840,8 +855,8 @@
 *  Draw the grid.
 *     Get absolute scale for tick marks.
       CALL PGQVP (2, X1, X2, Y1, Y2)
-      XSCL = (X2-X1)/AXEN(1)
-      YSCL = (Y2-Y1)/AXEN(2)
+      XSCL = (X2-X1)/(TRC(1)-BLC(1))
+      YSCL = (Y2-Y1)/(TRC(2)-BLC(2))
 
 *     Decode tick mark control.
       DO 60 J = 1, 2
@@ -940,12 +955,12 @@
                IF (GETEND) THEN
 *                 Get end-point context.
                   CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :               WORLD, PIXEL, CONTRL, CONTXT, IERR)
+     :               WORLD, XY, CONTRL, CONTXT, IERR)
                   IF (IERR.EQ.0) THEN
-                     X1 = REAL(PIXEL(1))
-                     Y1 = REAL(PIXEL(2))
-                     INSIDE = X1.GT.0.5 .AND. X1.LT.AXEN(1)+0.5 .AND.
-     :                        Y1.GT.0.5 .AND. Y1.LT.AXEN(2)+0.5
+                     X1 = REAL(XY(1))
+                     Y1 = REAL(XY(2))
+                     INSIDE = X1.GT.BLC(1) .AND. X1.LT.TRC(1) .AND.
+     :                        Y1.GT.BLC(2) .AND. Y1.LT.TRC(2)
 
                      NP = 1
                      XR(1) = X1
@@ -959,7 +974,7 @@
 
                DO 80 ISTEP = 1, 1000
                   CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :               WORLD, PIXEL, CONTRL, CONTXT, IERR)
+     :               WORLD, XY, CONTRL, CONTXT, IERR)
                   IF (IERR.NE.0) THEN
 *                    Flush buffer.
                      IF (NP.GT.0) CALL PGLINE(NP, XR, YR)
@@ -974,10 +989,10 @@
                      NP = 1
                   END IF
 
-                  X2 = REAL(PIXEL(1))
-                  Y2 = REAL(PIXEL(2))
-                  INSIDE = X2.GT.0.5 .AND. X2.LT.AXEN(1)+0.5 .AND.
-     :                     Y2.GT.0.5 .AND. Y2.LT.AXEN(2)+0.5
+                  X2 = REAL(XY(1))
+                  Y2 = REAL(XY(2))
+                  INSIDE = X2.GT.BLC(1) .AND. X2.LT.TRC(1) .AND.
+     :                     Y2.GT.BLC(2) .AND. Y2.LT.TRC(2)
 
                   IF (NP.EQ.0) THEN
                      NP = 1
@@ -993,14 +1008,14 @@
 
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
-                              IF (XR(NP).LE.0.5) THEN
+                              IF (XR(NP).LE.BLC(1)) THEN
                                  FSEG = 2
-                                 XR(NP) = 0.5
+                                 XR(NP) = BLC(1)
                                  XPOINT = Y1 + (XR(NP) - X1)*S
                                  YR(NP) = XPOINT
-                              ELSE IF (XR(NP).GE.AXEN(1)+0.5) THEN
+                              ELSE IF (XR(NP).GE.TRC(1)) THEN
                                  FSEG = 4
-                                 XR(NP) = AXEN(1) + 0.5
+                                 XR(NP) = TRC(1)
                                  XPOINT = Y1 + (XR(NP) - X1)*S
                                  YR(NP) = XPOINT
                               END IF
@@ -1008,14 +1023,14 @@
 
                            IF (Y2.NE.Y1) THEN
                               S = (X2-X1)/(Y2-Y1)
-                              IF (YR(NP).LE.0.5) THEN
+                              IF (YR(NP).LE.BLC(2)) THEN
                                  FSEG = 1
-                                 YR(NP) = 0.5
+                                 YR(NP) = BLC(2)
                                  XPOINT = X1 + (YR(NP) - Y1)*S
                                  XR(NP) = XPOINT
-                              ELSE IF (YR(NP).GE.AXEN(2)+0.5) THEN
+                              ELSE IF (YR(NP).GE.TRC(2)) THEN
                                  FSEG = 3
-                                 YR(NP) = AXEN(2) + 0.5
+                                 YR(NP) = TRC(2)
                                  XPOINT = X1 + (YR(NP) - Y1)*S
                                  XR(NP) = XPOINT
                               END IF
@@ -1066,14 +1081,14 @@
                            YR(NP) = Y2
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
-                              IF (XR(NP).LE.0.5) THEN
+                              IF (XR(NP).LE.BLC(1)) THEN
                                  FSEG = 2
-                                 XR(NP) = 0.5
+                                 XR(NP) = BLC(1)
                                  XPOINT = Y1 + (XR(NP) - X1)*S
                                  YR(NP) = XPOINT
-                              ELSE IF (XR(NP).GE.AXEN(1)+0.5) THEN
+                              ELSE IF (XR(NP).GE.TRC(1)) THEN
                                  FSEG = 4
-                                 XR(NP) = AXEN(1)+0.5
+                                 XR(NP) = TRC(1)
                                  XPOINT = Y1 + (XR(NP) - X1)*S
                                  YR(NP) = XPOINT
                               END IF
@@ -1081,14 +1096,14 @@
 
                            IF (Y2.NE.Y1) THEN
                               S = (X2-X1)/(Y2-Y1)
-                              IF (YR(NP).LE.0.5) THEN
+                              IF (YR(NP).LE.BLC(2)) THEN
                                  FSEG = 1
-                                 YR(NP) = 0.5
+                                 YR(NP) = BLC(2)
                                  XPOINT = X1 + (YR(NP) - Y1)*S
                                  XR(NP) = XPOINT
-                              ELSE IF (YR(NP).GE.AXEN(2)+0.5) THEN
+                              ELSE IF (YR(NP).GE.TRC(2)) THEN
                                  FSEG = 3
-                                 YR(NP) = AXEN(2)+0.5
+                                 YR(NP) = TRC(2)
                                  XPOINT = X1 + (YR(NP) - Y1)*S
                                  XR(NP) = XPOINT
                               END IF
@@ -1149,14 +1164,14 @@
 
 
 *  Produce axis labels.
- 120  IF (LABCTL.NE.-1) CALL PGCRLB (AXEN, IDENTS, TYPE, LABCTL, CJ, NC,
-     :   IC, CACHE)
+ 120  IF (LABCTL.NE.-1) CALL PGCRLB (BLC, TRC, IDENTS, TYPE, LABCTL, CJ,
+     :   NC, IC, CACHE)
 
 
 *  Clean up.
 *     Restore the original viewport, window and pen colour.
       CALL PGSVP (XVP1, XVP2, YVP1, YVP2)
-      CALL PGSWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
+      CALL PGSWIN (WXY(1), WXY(2), WXY(3), WXY(4))
       CALL PGSCI (CI0)
 
       RETURN
@@ -1166,22 +1181,25 @@
 
 *=======================================================================
 *
-*   PGCRLB is a helper routine for PGCRVL, not meant to be called
+*   PGCRLB is a helper routine for PGSBOX, not meant to be called
 *   directly since it expects the viewport and window to be scaled to
 *   the full extent; it labels a curvilinear coordinate grid.
 *
 *   Given:
-*      AXEN     I(2)     Number of pixels on each axis of the image.
+*      BLC      R(2)     Cartesian coordinates of the bottom left-hand
+*                        corner.
+*      TRC      R(2)     Cartesian coordinates of the top right-hand
+*                        corner.
 *
-*      IDENTS   C(3)**   Identification strings (see PGCRVL).
+*      IDENTS   C(3)**   Identification strings (see PGSBOX).
 *
 *      TYPE     C(2)*1   Axis types, used for axis labelling (see
-*                        PGCRVL).
+*                        PGSBOX).
 *
 *      LABCTL   I        Decimal encoded grid labelling control (see
-*                        PGCRVL).
+*                        PGSBOX).
 *
-*      CI       I(7)     Colour table (see PGCRVL).
+*      CI       I(7)     Colour table (see PGSBOX).
 *
 *   Given and/or returned:
 *      NC       I        Upper array index for CACHE.
@@ -1190,22 +1208,26 @@
 *
 *      CACHE    D(4,0:NC)
 *                        Table of points where the tick marks or grid
-*                        lines cross the frame (see PGCRVL).
+*                        lines cross the frame (see PGSBOX).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *=======================================================================
-      SUBROUTINE PGCRLB (AXEN, IDENTS, TYPE, LABCTL, CI, NC, IC, CACHE)
+      SUBROUTINE PGCRLB (BLC, TRC, IDENTS, TYPE, LABCTL, CI, NC, IC,
+     :                   CACHE)
 *-----------------------------------------------------------------------
       LOGICAL   ANGLE, LFORCE, TICKIT
-      INTEGER   AXEN(2), CI(7), EDGE, IC, IMAG(2), ITER, IWRLD, J, JC,
-     :          K, K1, K2, L, LABCTL, LD, LM, LMAG(2), LS, LV, M, M1,
-     :          M2, MM, NC, NCH, NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2),
-     :          PRVM(2), PRVEDG, SKIP(4), SKOP(4)
-      REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4),
-     :          XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
+      INTEGER   CI(7), EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K, K1, K2,
+     :          L, LABCTL, LD, LM, LMAG(2), LS, LV, M, M1, M2, MM, NC,
+     :          NCH, NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2), PRVM(2),
+     :          PRVEDG, SKIP(4), SKOP(4)
+      REAL      ANGL, BLC(2), FJUST, BNDRY(4), OMAG(2), SI(2), TRC(2),
+     :          X, XBOX(4), XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1,
+     :          YW2, Z
       DOUBLE PRECISION CACHE(4,0:NC), TMP
-      CHARACTER EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80, TYPE(2)*1,
-     :          TXT(2)*40
+      CHARACTER ESCAPE*1, EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80,
+     :          TYPE(2)*1, TXT(2)*40
+
+      DATA ESCAPE /'\\'/
 *-----------------------------------------------------------------------
 *  Normalize angular table entries.
       IF (INDEX('ABDEGH',TYPE(1)).NE.0 .OR.
@@ -1531,8 +1553,9 @@
             IF (INDEX('DEFGHIT', TYPE(IWRLD)).EQ.0) GO TO 150
 
 *           Defeat rounding errors.
-            LS = INT(ABS(CACHE(4,J)*3600D0) + 0.5D-6)
-            LV = NINT(MOD(ABS(CACHE(4,J)*3600D0), 1D0)*1D6)
+            TMP = ABS(CACHE(4,J)*3600D0) + 0.5D-6
+            LS = INT(TMP)
+            LV = INT(MOD(TMP, 1D0)*1D6)
             IF (LV.NE.0) THEN
 *              Sub-arcsec/second resolution.
                M = 1
@@ -1555,10 +1578,10 @@
 
 
 *  Produce labels.
-      XW1 = 0.5
-      XW2 = AXEN(1) + 0.5
-      YW1 = 0.5
-      YW2 = AXEN(2) + 0.5
+      XW1 = BLC(1)
+      XW2 = TRC(1)
+      YW1 = BLC(2)
+      YW2 = TRC(2)
 
 *     These will define a box which just contains the labels.
       BNDRY(1) = YW1
@@ -1572,7 +1595,7 @@
       SKOP(3) = 0
       SKOP(4) = 0
 
-*     Character height, in pixels.
+*     Character height.
       CALL PGQCS (4, XCH, YCH)
       PRVEDG = 0
 
@@ -1662,7 +1685,7 @@
 
             CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
             K = K + NCH
-            TEXT(K:) = '\\uo\\d'
+            TEXT(K:) = ESCAPE // 'uo' // ESCAPE // 'd'
             K = K + 4
 
             LV = INT(MOD(TMP,1D0)*1D6)
@@ -1694,7 +1717,7 @@
 *                 Angle.
                   CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
                   K = K + NCH
-                  TEXT(K:) = '\\uo\\d'
+                  TEXT(K:) = ESCAPE // 'uo' // ESCAPE // 'd'
                   K = K + 5
                ELSE
 *                 Time.
@@ -1706,7 +1729,7 @@
                      CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
                      K = K + NCH
                   END IF
-                  TEXT(K:) = '\\uh\\d'
+                  TEXT(K:) = ESCAPE // 'uh' // ESCAPE // 'd'
                   K = K + 5
                END IF
 
@@ -1722,7 +1745,8 @@
                      WRITE (TEXT(K:), '(I2.2,A)') LM, ''''
                      K = K + 3
                   ELSE
-                     WRITE (TEXT(K:), '(I2.2,A)') LM, '\\um\\d'
+                     WRITE (TEXT(K:), '(I2.2,A)') LM,
+     :                  ESCAPE // 'um' // ESCAPE // 'd'
                      K = K + 7
                   END IF
                END IF
@@ -1735,7 +1759,8 @@
                      WRITE (TEXT(K:), '(I2.2,A)') LS, '"'
                      K = K + 3
                   ELSE
-                     WRITE (TEXT(K:), '(I2.2,A)') LS,'\\us\\d'
+                     WRITE (TEXT(K:), '(I2.2,A)') LS,
+     :                  ESCAPE // 'us' // ESCAPE // 'd'
                      K = K + 7
                   END IF
 
@@ -1768,7 +1793,7 @@
                DO 160 K = 1, 8
                   IF (TEXT(K:K).NE.' ') GO TO 170
  160           CONTINUE
- 170           TEXT = '10\\u' // TEXT(K:8)
+ 170           TEXT = '10' // ESCAPE // 'u' // TEXT(K:8)
 
                LFORCE = .TRUE.
             END IF
@@ -1890,7 +1915,7 @@
 
 *              Add scaling information.
  220           CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
-               TXT(IWRLD)(K+1:) = '  x10\\u' // EXPONT
+               TXT(IWRLD)(K+1:) = '  x10' // ESCAPE // 'u' // EXPONT
             END IF
 
  230     CONTINUE

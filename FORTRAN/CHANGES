@@ -1,3 +1,22 @@
+WCSLIB version 2.7 (2001/02/19)
+-------------------------------
+
+* Added generic driver routines PRJSET, PRJFWD and PRJREV.  These are keyed to
+  specific projection routines via the value of PRJ(11) which now differs for
+  each projection.
+
+* The projection code for the Sanson-Flamsteed projection is now SFL.  The
+  upper-level routines, WCSSET, WCSFWD, and WCSREV, recognize GLS as an alias
+  for this.
+
+* WCSSET now recognizes 'xyLN/xyLT' axis pairs.
+
+* A bug in the translation from NCP to SIN in WCSFWD and WCSREV was fixed;
+  they did not honour PRJ(11) set to -1 to disable strict bounds checking.
+
+* A bug in WCSMIX was fixed - it was relying on the WCS array to have
+  been initialized beforehand.
+
 WCSLIB version 2.6 (2000/05/10)
 -------------------------------
 
@@ -132,4 +151,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.8 2000/05/10 04:49:11 mcalabre Exp $
+$Id: CHANGES,v 2.9 2001/02/19 00:42:07 mcalabre Exp $

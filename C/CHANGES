@@ -1,3 +1,29 @@
+WCSLIB version 2.7 (2001/02/19)
+-------------------------------
+
+* Added generic driver routines prjset(), prjfwd() and prjrev().  These invoke
+  specific projection routines via the pointer-to-function elements, prjfwd
+  and prjrev, transferred to the prjprm struct from celprm.
+
+* Added code (3-letter projection code) and theta0 (reference latitude)
+  elements to prjprm.
+
+* The projection code for the Sanson-Flamsteed projection is now SFL.  The
+  upper-level routines, wcsset(), wcsfwd(), and wcsrev(), recognize GLS as an
+  alias for this.
+
+* wcsset() now recognizes 'xyLN/xyLT' axis pairs.
+
+* Two bugs in the translation from NCP to SIN in wcsfwd() and wcsrev() were
+  fixed: (1) the projection parameter was computed incorrectly and (2) they
+  did not honour prj->flag set to -1 to disable strict bounds checking.
+
+* A bug in wcsmix() was fixed - it was relying on the wcsprm struct to have
+  been initialized beforehand.
+
+* The test programs now use the cpgplot interface to PGPLOT, the old tpgc.c
+  and tpgf.f wrappers have been removed.
+
 WCSLIB version 2.6 (2000/05/10)
 -------------------------------
 
@@ -152,4 +178,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.8 2000/05/10 04:42:09 mcalabre Exp $
+$Id: CHANGES,v 2.9 2001/02/19 00:39:06 mcalabre Exp $

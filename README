@@ -1,13 +1,12 @@
 WCSLIB consists of independent C and FORTRAN implementations of the spherical
 projection equations defined in the World Coordinate System (WCS) proposal for
-FITS (Flexible Image Transport System).
+FITS (Flexible Image Transport System):
+
+   http://www.atnf.csiro.au/~mcalabre
 
 The separate C and FORTRAN implementations are provided for programming
 convenience, usually only one or the other need be compiled.  Which to use
 depends on what language is used for the applications which use WCSLIB.
-
-A java translation of the C library by Ray Plante, NCSA, is also included in a
-separate directory.
 
 Further detailed information is provided in the C, FORTRAN, and java
 subdirectories.

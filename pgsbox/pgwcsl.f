@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning PGCRVL may be directed to:
+*   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -27,7 +27,7 @@
 *
 *=======================================================================
 *
-*   PGWCSL defines curvilinear celestial coordinate systems for PGCRVL
+*   PGWCSL defines curvilinear celestial coordinate systems for PGSBOX
 *   using WCSLIB.
 *
 *   Given:
@@ -69,7 +69,7 @@
 *      CONTRL   I        Control flag for OPCODE = +2:
 *                           0: Normal state
 *                           1: A discontinuity has been encountered;
-*                              force PGCRVL to flush its plotting buffer
+*                              force PGSBOX to flush its plotting buffer
 *                              and call PGWCSL again with the same world
 *                              coordinates.
 *                           2: Call PGWCSL again with the same world
@@ -168,16 +168,19 @@
 *       WCSLIB.  NLDPRM must not be disturbed by the caller after
 *       initialization with OPCODE=0.
 *
+*    2) PGWCSL doesn't properly handle discontinuities between the faces
+*       of the quadcube projections.
+*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgwcsl.f,v 1.9 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: pgwcsl.f,v 1.12 2001/02/19 02:18:18 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGWCSL (OPCODE, NLC, NLI, NLD, CTYPE, WCS, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   CONTRL, IERR, NLC, NLD, NLI, OPCODE, WCS(NLI)
       DOUBLE PRECISION CONTXT(20), DP, DUMMY(2), IMGCRD(2), LAT, LNG,
-     :          NLDPRM(NLD), PH, PHI, PIXEL(2), TH, THETA, WORLD(2),
-     :          WRLD(2)
+     :          NLDPRM(NLD), PH, PHI, PIXEL(2), SDUMMY, TH, THETA,
+     :          WORLD(2), WRLD(2)
       CHARACTER CTYPE(NLC)*1
 *-----------------------------------------------------------------------
       IERR = 0
@@ -237,7 +240,7 @@
 *                 We are following a parallel of latitude.
                   LAT = WRLD(2)
                END IF
-               CALL SPHFWD (LNG, LAT, NLDPRM(25), DUMMY, TH, IERR)
+               CALL SPHFWD (LNG, LAT, NLDPRM(25), SDUMMY, TH, IERR)
 
                CONTXT(1) = WRLD(1)
                CONTXT(2) = WRLD(2)
@@ -355,6 +358,12 @@
 
          WORLD(1) = WRLD(WCS(2))
          WORLD(2) = WRLD(WCS(3))
+
+         IF (PHI.LT.-180D0 .OR. PHI.GT.180D0) THEN
+*           Pixel lies outside the principle range of native longitude.
+            IERR = 3
+            RETURN
+         END IF
 
       ELSE
          IERR = 1

@@ -39,37 +39,68 @@
 *   projection parameters but need not be called explicitly - see the
 *   explanation of PRJ(11) below.
 *
+*      PRJSET PRJFWD PRJREV   Driver routines (see below).
+*
 *      AZPSET AZPFWD AZPREV   AZP: zenithal/azimuthal perspective
 *      TANSET TANFWD TANREV   TAN: gnomonic
-*      SINSET SINFWD SINREV   SIN: orthographic/synthesis
 *      STGSET STGFWD STGREV   STG: stereographic
+*      SINSET SINFWD SINREV   SIN: orthographic/synthesis
 *      ARCSET ARCFWD ARCREV   ARC: zenithal/azimuthal equidistant
 *      ZPNSET ZPNFWD ZPNREV   ZPN: zenithal/azimuthal polynomial
 *      ZEASET ZEAFWD ZEAREV   ZEA: zenithal/azimuthal equal area
 *      AIRSET AIRFWD AIRREV   AIR: Airy
 *      CYPSET CYPFWD CYPREV   CYP: cylindrical perspective
+*      CEASET CEAFWD CEAREV   CEA: cylindrical equal area
 *      CARSET CARFWD CARREV   CAR: Cartesian
 *      MERSET MERFWD MERREV   MER: Mercator
-*      CEASET CEAFWD CEAREV   CEA: cylindrical equal area
+*      SFLSET SFLFWD SFLREV   SFL: Sanson-Flamsteed
+*      PARSET PARFWD PARREV   PAR: parabolic
+*      MOLSET MOLFWD MOLREV   MOL: Molweide
+*      AITSET AITFWD AITREV   AIT: Hammer-Aitoff
 *      COPSET COPFWD COPREV   COP: conic perspective
 *      CODSET CODFWD CODREV   COD: conic equidistant
 *      COESET COEFWD COEREV   COE: conic equal area
 *      COOSET COOFWD COOREV   COO: conic orthomorphic
 *      BONSET BONFWD BONREV   BON: Bonne
 *      PCOSET PCOFWD PCOREV   PCO: polyconic
-*      GLSSET GLSFWD GLSREV   GLS: Sanson-Flamsteed (global sinusoidal)
-*      PARSET PARFWD PARREV   PAR: parabolic
-*      AITSET AITFWD AITREV   AIT: Hammer-Aitoff
-*      MOLSET MOLFWD MOLREV   MOL: Molweide
+*      TSCSET TSCFWD TSCREV   TSC: tangential spherical cube
 *      CSCSET CSCFWD CSCREV   CSC: COBE quadrilateralized spherical cube
 *      QSCSET QSCFWD QSCREV   QSC: quadrilateralized spherical cube
-*      TSCSET TSCFWD TSCREV   TSC: tangential spherical cube
+*
+*
+*   Driver routines; PRJSET, PRJFWD & PRJREV
+*   ----------------------------------------
+*   A set of driver routines are available for use as a generic
+*   interface to the specific projection routines.  The interfaces to
+*   PRJFWD and PRJREV are the same as those of the forward and reverse
+*   transformation routines for the specific projections.  They use the
+*   value of PRJ(11) to identify the projection.
+*
+*   The interface to PRJSET differs from that of the initialization
+*   routines for the specific projections and unlike them it must be
+*   invoked explicitly to use PRJFWD and PRJREV.
+*
+*   Given and/or returned:
+*      PCODE    C*3      WCS projection code.
+*
+*   Given and/or returned:
+*      PRJ      D(0:20)  Projection parameters (see below).
+*
+*   Returned:
+*      THETA0   D        Native latitude of the reference point, in
+*                        degrees.
+*
+*      IERR     I        Error status
+*                           0: Success.
+*                           1: Invalid projection parameters.
+*
 *
 *   Initialization routine; *SET
 *   ----------------------------
 *   Initializes elements of a PRJ array which hold intermediate values.
 *   Note that this routine need not be called directly; it will be
-*   invoked by PRJFWD and PRJREV if PRJ(11) is zero.
+*   invoked by the forward or reverse projection routine if PRJ(11) is
+*   zero.
 *
 *   Given and/or returned:
 *      PRJ      D(0:20)  Projection parameters (see below).
@@ -136,7 +167,8 @@
 *         changed.  This signals the initialization routines to
 *         recompute intermediaries.  PRJ(11) may also be set to -1 to
 *         disable strict bounds checking for the AZP, TAN, SIN, ZPN, and
-*         COP projections.
+*         COP projections.  The initialization routine for each
+*         projection resets PRJ(11) to a code unique to the projection.
 *
 *   The remaining elements of the PRJ array are maintained by the
 *   initialization routines and should not be modified.  This is done
@@ -185,7 +217,426 @@
 *   of any latitude where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.f,v 2.13 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: proj.f,v 2.15 2000/12/06 23:53:57 mcalabre Exp $
+*=======================================================================
+      SUBROUTINE PRJSET (PCODE, PRJ, THETA0, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR, IREF(25), NDX
+      DOUBLE PRECISION PRJ(0:20), THETA0
+      CHARACTER PCODES*99, PCODE*3
+
+      DATA PCODES(01:40) /'AZP TAN STG SIN ARC ZPN ZEA AIR CYP CEA '/
+      DATA PCODES(41:80) /'CAR MER SFL PAR MOL AIT COP COE COD COO '/
+      DATA PCODES(81:99) /'BON PCO TSC CSC QSC'/
+      DATA IREF /2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0/
+*-----------------------------------------------------------------------
+*     Determine the projection type.
+      NDX = (INDEX(PCODES,PCODE) - 1)/4 + 1
+      IF (NDX.EQ.0) THEN
+*        Unrecognized projection code.
+         IERR = 1
+         RETURN
+      END IF
+
+*     Native latitude of the reference point.
+      IF (IREF(NDX).EQ.0) THEN
+         THETA0 = 0D0
+      ELSE IF (IREF(NDX).EQ.1) THEN
+         THETA0 = PRJ(1)
+      ELSE IF (IREF(NDX).EQ.2) THEN
+         THETA0 = 90D0
+      ELSE
+         IERR = 1
+         RETURN
+      END IF
+
+*     The computed GOTO is used instead of an IF-block for efficiency.
+      GO TO (101, 102, 103, 104, 105, 106, 107, 108,
+     *       201, 202, 203, 204,
+     *       301, 302, 303,
+     *       401,
+     *       501, 502, 503, 504,
+     *       601, 602,
+     *       701, 702, 703) NDX
+
+*     AZP: zenithal/azimuthal perspective.
+ 101  CALL AZPSET (PRJ, IERR)
+      RETURN
+
+*     TAN: gnomonic (tan).
+ 102  CALL TANSET (PRJ, IERR)
+      RETURN
+
+*     SIN: orthographic (sine).
+ 103  CALL STGSET (PRJ, IERR)
+      RETURN
+
+*     STG: stereographic.
+ 104  CALL SINSET (PRJ, IERR)
+      RETURN
+
+*     ARC: zenithal/azimuthal equidistant.
+ 105  CALL ARCSET (PRJ, IERR)
+      RETURN
+
+*     ZPN: zenithal/azimuthal polynomial.
+ 106  CALL ZPNSET (PRJ, IERR)
+      RETURN
+
+*     ZEA: zenithal/azimuthal equal area.
+ 107  CALL ZEASET (PRJ, IERR)
+      RETURN
+
+*     AIR: Airy's zenithal projection.
+ 108  CALL AIRSET (PRJ, IERR)
+      RETURN
+
+*     CYP: cylindrical perspective.
+ 201  CALL CYPSET (PRJ, IERR)
+      RETURN
+
+*     CAR: Cartesian.
+ 202  CALL CEASET (PRJ, IERR)
+      RETURN
+
+*     MER: Mercator's.
+ 203  CALL CARSET (PRJ, IERR)
+      RETURN
+
+*     CEA: cylindrical equal area.
+ 204  CALL MERSET (PRJ, IERR)
+      RETURN
+
+*     SFL: Sanson-Flamsteed.
+ 301  CALL SFLSET (PRJ, IERR)
+      RETURN
+
+*     PAR: parabolic.
+ 302  CALL PARSET (PRJ, IERR)
+      RETURN
+
+*     MOL: Mollweide's projection.
+ 303  CALL MOLSET (PRJ, IERR)
+      RETURN
+
+*     AIT: Hammer-Aitoff.
+ 401  CALL AITSET (PRJ, IERR)
+      RETURN
+
+*     COP: conic perspective.
+ 501  CALL COPSET (PRJ, IERR)
+      RETURN
+
+*     COE: conic equal area.
+ 502  CALL COESET (PRJ, IERR)
+      RETURN
+
+*     COD: conic equidistant.
+ 503  CALL CODSET (PRJ, IERR)
+      RETURN
+
+*     COO: conic orthomorphic.
+ 504  CALL COOSET (PRJ, IERR)
+      RETURN
+
+*     BON: Bonne's projection.
+ 601  CALL BONSET (PRJ, IERR)
+      RETURN
+
+*     PCO: polyconic.
+ 602  CALL PCOSET (PRJ, IERR)
+      RETURN
+
+*     TSC: tangential spherical cube.
+ 701  CALL TSCSET (PRJ, IERR)
+      RETURN
+
+*     CSC: COBE quadrilateralized spherical cube.
+ 702  CALL CSCSET (PRJ, IERR)
+      RETURN
+
+*     QSC: quadrilateralized spherical cube.
+ 703  CALL QSCSET (PRJ, IERR)
+      RETURN
+
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE PRJFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   I, IERR, J, K, NDX(7,8)
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+
+      DATA (NDX(1,J),J=1,8) / 1,  2,  3,  4,  5,  6,  7,  8/
+      DATA (NDX(2,J),J=1,8) / 9, 10, 11, 12,  0,  0,  0,  0/
+      DATA (NDX(3,J),J=1,8) /13, 14, 15,  0,  0,  0,  0,  0/
+      DATA (NDX(4,J),J=1,8) /16,  0,  0,  0,  0,  0,  0,  0/
+      DATA (NDX(5,J),J=1,8) /17, 18, 19, 20,  0,  0,  0,  0/
+      DATA (NDX(6,J),J=1,8) /21, 22,  0,  0,  0,  0,  0,  0/
+      DATA (NDX(7,J),J=1,8) /23, 24, 25,  0,  0,  0,  0,  0/
+*-----------------------------------------------------------------------
+      K = NINT(ABS(PRJ(11)))
+      I = K/100
+      J = MOD(K, 100)
+
+      IF (I.LT.1 .OR. I.GT.7 .OR. J.LT.1 .OR. J.GT.8) THEN
+         IERR = 1
+         RETURN
+      END IF
+
+
+*     The computed GOTO is used instead of an IF-block for efficiency.
+      GO TO (101, 102, 103, 104, 105, 106, 107, 108,
+     *       201, 202, 203, 204,
+     *       301, 302, 303,
+     *       401,
+     *       501, 502, 503, 504,
+     *       601, 602,
+     *       701, 702, 703) NDX(I,J)
+
+      IERR = 1
+      RETURN
+
+*     AZP: zenithal/azimuthal perspective.
+ 101  CALL AZPFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     TAN: gnomonic.
+ 102  CALL TANFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     STG: stereographic.
+ 103  CALL STGFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     SIN: orthographic.
+ 104  CALL SINFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     ARC: zenithal/azimuthal equidistant.
+ 105  CALL ARCFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     ZPN: zenithal/azimuthal polynomial.
+ 106  CALL ZPNFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     ZEA: zenithal/azimuthal equal area.
+ 107  CALL ZEAFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     AIR: Airy's zenithal projection.
+ 108  CALL AIRFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     CYP: cylindrical perspective.
+ 201  CALL CYPFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     CEA: cylindrical equal area.
+ 202  CALL CEAFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     CAR: Cartesian.
+ 203  CALL CARFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     MER: Mercator's.
+ 204  CALL MERFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     SFL: Sanson-Flamsteed.
+ 301  CALL SFLFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     PAR: parabolic.
+ 302  CALL PARFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     MOL: Mollweide's projection.
+ 303  CALL MOLFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     AIT: Hammer-Aitoff.
+ 401  CALL AITFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     COP: conic perspective.
+ 501  CALL COPFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     COE: conic equal area.
+ 502  CALL COEFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     COD: conic equidistant.
+ 503  CALL CODFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     COO: conic orthomorphic.
+ 504  CALL COOFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     BON: Bonne's projection.
+ 601  CALL BONFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     PCO: polyconic.
+ 602  CALL PCOFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     TSC: tangential spherical cube.
+ 701  CALL TSCFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     CSC: COBE quadrilateralized spherical cube.
+ 702  CALL CSCFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+*     QSC: quadrilateralized spherical cube.
+ 703  CALL QSCFWD (PHI, THETA, PRJ, X, Y, IERR)
+      RETURN
+
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE PRJREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   I, IERR, J, K, NDX(7,8)
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+
+      DATA (NDX(1,J),J=1,8) / 1,  2,  3,  4,  5,  6,  7,  8/
+      DATA (NDX(2,J),J=1,8) / 9, 10, 11, 12,  0,  0,  0,  0/
+      DATA (NDX(3,J),J=1,8) /13, 14, 15,  0,  0,  0,  0,  0/
+      DATA (NDX(4,J),J=1,8) /16,  0,  0,  0,  0,  0,  0,  0/
+      DATA (NDX(5,J),J=1,8) /17, 18, 19, 20,  0,  0,  0,  0/
+      DATA (NDX(6,J),J=1,8) /21, 22,  0,  0,  0,  0,  0,  0/
+      DATA (NDX(7,J),J=1,8) /23, 24, 25,  0,  0,  0,  0,  0/
+*-----------------------------------------------------------------------
+      K = NINT(ABS(PRJ(11)))
+      I = K/100
+      J = MOD(K, 100)
+
+      IF (I.LT.1 .OR. I.GT.7 .OR. J.LT.1 .OR. J.GT.8) THEN
+         IERR = 1
+         RETURN
+      END IF
+
+
+*     The computed GOTO is used instead of an IF-block for efficiency.
+      GO TO (101, 102, 103, 104, 105, 106, 107, 108,
+     *       201, 202, 203, 204,
+     *       301, 302, 303,
+     *       401,
+     *       501, 502, 503, 504,
+     *       601, 602,
+     *       701, 702, 703) NDX(I,J)
+
+      IERR = 1
+      RETURN
+
+*     AZP: zenithal/azimuthal perspective.
+ 101  CALL AZPREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     TAN: gnomonic.
+ 102  CALL TANREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     STG: stereographic.
+ 103  CALL STGREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     SIN: orthographic.
+ 104  CALL SINREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     ARC: zenithal/azimuthal equidistant.
+ 105  CALL ARCREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     ZPN: zenithal/azimuthal polynomial.
+ 106  CALL ZPNREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     ZEA: zenithal/azimuthal equal area.
+ 107  CALL ZEAREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     AIR: Airy's zenithal projection.
+ 108  CALL AIRREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     CYP: cylindrical perspective.
+ 201  CALL CYPREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     CEA: cylindrical equal area.
+ 202  CALL CEAREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     CAR: Cartesian.
+ 203  CALL CARREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     MER: Mercator's.
+ 204  CALL MERREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     SFL: Sanson-Flamsteed.
+ 301  CALL SFLREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     PAR: parabolic.
+ 302  CALL PARREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     MOL: Mollweide's projection.
+ 303  CALL MOLREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     AIT: Hammer-Aitoff.
+ 401  CALL AITREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     COP: conic perspective.
+ 501  CALL COPREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     COE: conic equal area.
+ 502  CALL COEREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     COD: conic equidistant.
+ 503  CALL CODREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     COO: conic orthomorphic.
+ 504  CALL COOREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     BON: Bonne's projection.
+ 601  CALL BONREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     PCO: polyconic.
+ 602  CALL PCOREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     TSC: tangential spherical cube.
+ 701  CALL TSCREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     CSC: COBE quadrilateralized spherical cube.
+ 702  CALL CSCREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+*     QSC: quadrilateralized spherical cube.
+ 703  CALL QSCREV (X, Y, PRJ, PHI, THETA, IERR)
+      RETURN
+
+      END
+
 *=======================================================================
 *   AZP: zenithal/azimuthal perspective projection.
 *
@@ -225,9 +676,9 @@
       END IF
 
       IF (PRJ(11).EQ.-1D0) THEN
-         PRJ(11) = -137D0
+         PRJ(11) = -101D0
       ELSE
-         PRJ(11) = 137D0
+         PRJ(11) =  101D0
       END IF
 
       IERR = 0
@@ -242,7 +693,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.101D0) THEN
          CALL AZPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -258,7 +709,7 @@
       X =  R*SIND(PHI)
       Y = -R*COSD(PHI)
 
-      IF (PRJ(11).EQ.137D0 .AND. STHE.LT.PRJ(14)) THEN
+      IF (PRJ(11).GT.0D0 .AND. STHE.LT.PRJ(14)) THEN
          IERR = 2
          RETURN
       END IF
@@ -277,7 +728,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.101D0) THEN
          CALL AZPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -324,9 +775,9 @@
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
       IF (PRJ(11).EQ.-1D0) THEN
-         PRJ(11) = -137D0
+         PRJ(11) = -102D0
       ELSE
-         PRJ(11) = 137D0
+         PRJ(11) =  102D0
       END IF
 
       IERR = 0
@@ -341,7 +792,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.102D0) THEN
          CALL TANSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -356,7 +807,7 @@
       X =  R*SIND(PHI)
       Y = -R*COSD(PHI)
 
-      IF (PRJ(11).EQ.137D0 .AND. S.LT.0D0) THEN
+      IF (PRJ(11).GT.0D0 .AND. S.LT.0D0) THEN
          IERR = 2
          RETURN
       END IF
@@ -373,7 +824,7 @@
 
       DOUBLE PRECISION ATAN2D
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.102D0) THEN
          CALL TANSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -385,6 +836,91 @@
          PHI = ATAN2D(X, -Y)
       END IF
       THETA = ATAN2D(PRJ(10), R)
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   STG: stereographic projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   2*r0
+*      PRJ(13)   1/(2*r0)
+*=======================================================================
+      SUBROUTINE STGSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) THEN
+         PRJ(10) = R2D
+         PRJ(12) = 360D0/PI
+         PRJ(13) = PI/360D0
+      ELSE
+         PRJ(12) = 2D0*PRJ(10)
+         PRJ(13) = 1D0/PRJ(12)
+      END IF
+
+      PRJ(11) = 103D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE STGFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), R, S, THETA, X, Y
+
+      DOUBLE PRECISION COSD, SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.103D0) THEN
+         CALL STGSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      S = 1D0 + SIND(THETA)
+      IF (S.EQ.0D0) THEN
+         IERR = 2
+         RETURN
+      END IF
+
+      R =  PRJ(12)*COSD(THETA)/S
+      X =  R*SIND(PHI)
+      Y = -R*COSD(PHI)
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE STGREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), R, THETA, X, Y
+
+      DOUBLE PRECISION ATAN2D, ATAND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.103D0) THEN
+         CALL STGSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      R = SQRT(X*X + Y*Y)
+      IF (R.EQ.0D0) THEN
+         PHI = 0D0
+      ELSE
+         PHI = ATAN2D(X, -Y)
+      END IF
+      THETA = 90D0 - 2D0*ATAND(R*PRJ(13))
 
       IERR = 0
       RETURN
@@ -423,9 +959,9 @@
       PRJ(16) = PRJ(13) - 1D0
 
       IF (PRJ(11).EQ.-1D0) THEN
-         PRJ(11) = -137D0
+         PRJ(11) = -104D0
       ELSE
-         PRJ(11) = 137D0
+         PRJ(11) =  104D0
       END IF
 
       IERR = 0
@@ -445,7 +981,7 @@
 
       DOUBLE PRECISION ATAND, COSD, SIND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.104D0) THEN
          CALL SINSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -469,7 +1005,7 @@
       Y = -PRJ(10)*(CTHE*CPHI + PRJ(2)*Z)
 
 *     Validate this solution.
-      IF (PRJ(11).EQ.137D0) THEN
+      IF (PRJ(11).GT.0D0) THEN
          IF (PRJ(13).EQ.0D0) THEN
 *           Orthographic projection.
             IF (THETA.LT.0D0) THEN
@@ -505,7 +1041,7 @@
 
       DOUBLE PRECISION ACOSD, ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.104D0) THEN
          CALL SINSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -591,91 +1127,6 @@
       END
 
 *=======================================================================
-*   STG: stereographic projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   2*r0
-*      PRJ(13)   1/(2*r0)
-*=======================================================================
-      SUBROUTINE STGSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) THEN
-         PRJ(10) = R2D
-         PRJ(12) = 360D0/PI
-         PRJ(13) = PI/360D0
-      ELSE
-         PRJ(12) = 2D0*PRJ(10)
-         PRJ(13) = 1D0/PRJ(12)
-      END IF
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE STGFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), R, S, THETA, X, Y
-
-      DOUBLE PRECISION COSD, SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL STGSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      S = 1D0 + SIND(THETA)
-      IF (S.EQ.0D0) THEN
-         IERR = 2
-         RETURN
-      END IF
-
-      R =  PRJ(12)*COSD(THETA)/S
-      X =  R*SIND(PHI)
-      Y = -R*COSD(PHI)
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE STGREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), R, THETA, X, Y
-
-      DOUBLE PRECISION ATAN2D, ATAND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL STGSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      R = SQRT(X*X + Y*Y)
-      IF (R.EQ.0D0) THEN
-         PHI = 0D0
-      ELSE
-         PHI = ATAN2D(X, -Y)
-      END IF
-      THETA = 90D0 - 2D0*ATAND(R*PRJ(13))
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
 *   ARC: zenithal/azimuthal equidistant projection.
 *
 *   Given and/or returned:
@@ -702,7 +1153,7 @@
          PRJ(13) = 1D0/PRJ(12)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 105D0
 
       IERR = 0
       RETURN
@@ -716,7 +1167,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.105D0) THEN
          CALL ARCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -737,7 +1188,7 @@
 
       DOUBLE PRECISION ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.105D0) THEN
          CALL ARCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -844,9 +1295,9 @@
       END IF
 
       IF (PRJ(11).EQ.-1D0) THEN
-         PRJ(11) = -137D0
+         PRJ(11) = -106D0
       ELSE
-         PRJ(11) = 137D0
+         PRJ(11) =  106D0
       END IF
 
       IERR = 0
@@ -865,7 +1316,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.106D0) THEN
          CALL ZPNSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -881,7 +1332,7 @@
       X =  R*SIND(PHI)
       Y = -R*COSD(PHI)
 
-      IF (PRJ(11).EQ.137D0 .AND. S.GT.PRJ(13)) THEN
+      IF (PRJ(11).GT.0D0 .AND. S.GT.PRJ(13)) THEN
          IERR = 2
          RETURN
       END IF
@@ -905,7 +1356,7 @@
 
       DOUBLE PRECISION ATAN2D
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.106D0) THEN
          CALL ZPNSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1043,7 +1494,7 @@
          PRJ(13) = 1D0/PRJ(12)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 107D0
 
       IERR = 0
       RETURN
@@ -1057,7 +1508,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.107D0) THEN
          CALL ZEASET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1080,7 +1531,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.107D0) THEN
          CALL ZEASET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1160,7 +1611,7 @@
       PRJ(17) = PRJ(14)*TOL
       PRJ(18) = R2D/PRJ(14)
 
-      PRJ(11) = 137D0
+      PRJ(11) = 108D0
 
       IERR = 0
       RETURN
@@ -1178,7 +1629,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.108D0) THEN
          CALL AIRSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1221,7 +1672,7 @@
 
       DOUBLE PRECISION ACOSD, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.108D0) THEN
          CALL AIRSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1350,7 +1801,7 @@
          PRJ(15) = 1D0/PRJ(14)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 201D0
 
       IERR = 0
       RETURN
@@ -1364,7 +1815,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.201D0) THEN
          CALL CYPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1390,7 +1841,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.201D0) THEN
          CALL CYPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1398,153 +1849,6 @@
       PHI   = X*PRJ(13)
       ETA   = Y*PRJ(15)
       THETA = ATAN2D(ETA,1D0) + ASIND(ETA*PRJ(1)/SQRT(ETA*ETA+1D0))
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   CAR: Cartesian projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   r0*(pi/180)
-*      PRJ(13)   (180/pi)/r0
-*=======================================================================
-      SUBROUTINE CARSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) THEN
-         PRJ(10) = R2D
-         PRJ(12) = 1D0
-         PRJ(13) = 1D0
-      ELSE
-         PRJ(12) = PRJ(10)*D2R
-         PRJ(13) = 1D0/PRJ(12)
-      END IF
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE CARFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL CARSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      X = PRJ(12)*PHI
-      Y = PRJ(12)*THETA
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE CARREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL CARSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      PHI   = PRJ(13)*X
-      THETA = PRJ(13)*Y
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   MER: Mercator's projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   r0*(pi/180)
-*      PRJ(13)   (180/pi)/r0
-*=======================================================================
-      SUBROUTINE MERSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) THEN
-         PRJ(10) = R2D
-         PRJ(12) = 1D0
-         PRJ(13) = 1D0
-      ELSE
-         PRJ(12) = PRJ(10)*D2R
-         PRJ(13) = 1D0/PRJ(12)
-      END IF
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE MERFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
-
-      DOUBLE PRECISION TAND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL MERSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      IF (THETA.LE.-90D0 .OR. THETA.GE.90D0) THEN
-         IERR = 2
-         RETURN
-      END IF
-
-      X = PRJ(12)*PHI
-      Y = PRJ(10)*LOG(TAND((90D0+THETA)/2D0))
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE MERREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
-
-      DOUBLE PRECISION ATAND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL MERSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      PHI   = X*PRJ(13)
-      THETA = 2D0*ATAND(EXP(Y/PRJ(10))) - 90D0
 
       IERR = 0
       RETURN
@@ -1595,7 +1899,7 @@
          PRJ(15) = PRJ(1)/PRJ(10)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 202D0
 
       IERR = 0
       RETURN
@@ -1609,7 +1913,7 @@
 
       DOUBLE PRECISION SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.202D0) THEN
          CALL CEASET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1631,7 +1935,7 @@
 
       DOUBLE PRECISION ASIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.202D0) THEN
          CALL CEASET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1647,6 +1951,583 @@
       END IF
 
       PHI   = X*PRJ(13)
+      THETA = ASIND(S)
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   CAR: Cartesian projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   r0*(pi/180)
+*      PRJ(13)   (180/pi)/r0
+*=======================================================================
+      SUBROUTINE CARSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) THEN
+         PRJ(10) = R2D
+         PRJ(12) = 1D0
+         PRJ(13) = 1D0
+      ELSE
+         PRJ(12) = PRJ(10)*D2R
+         PRJ(13) = 1D0/PRJ(12)
+      END IF
+
+      PRJ(11) = 203D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE CARFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.203D0) THEN
+         CALL CARSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      X = PRJ(12)*PHI
+      Y = PRJ(12)*THETA
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE CARREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.203D0) THEN
+         CALL CARSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      PHI   = PRJ(13)*X
+      THETA = PRJ(13)*Y
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   MER: Mercator's projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   r0*(pi/180)
+*      PRJ(13)   (180/pi)/r0
+*=======================================================================
+      SUBROUTINE MERSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) THEN
+         PRJ(10) = R2D
+         PRJ(12) = 1D0
+         PRJ(13) = 1D0
+      ELSE
+         PRJ(12) = PRJ(10)*D2R
+         PRJ(13) = 1D0/PRJ(12)
+      END IF
+
+      PRJ(11) = 204D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE MERFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+
+      DOUBLE PRECISION TAND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.204D0) THEN
+         CALL MERSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      IF (THETA.LE.-90D0 .OR. THETA.GE.90D0) THEN
+         IERR = 2
+         RETURN
+      END IF
+
+      X = PRJ(12)*PHI
+      Y = PRJ(10)*LOG(TAND((90D0+THETA)/2D0))
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE MERREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+
+      DOUBLE PRECISION ATAND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.204D0) THEN
+         CALL MERSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      PHI   = X*PRJ(13)
+      THETA = 2D0*ATAND(EXP(Y/PRJ(10))) - 90D0
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   SFL: Sanson-Flamsteed ("global sinusoid") projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   r0*(pi/180)
+*      PRJ(13)   (180/pi)/r0
+*=======================================================================
+      SUBROUTINE SFLSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) THEN
+         PRJ(10) = R2D
+         PRJ(12) = 1D0
+         PRJ(13) = 1D0
+      ELSE
+         PRJ(12) = PRJ(10)*D2R
+         PRJ(13) = 1D0/PRJ(12)
+      END IF
+
+      PRJ(11) = 301D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE SFLFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+
+      DOUBLE PRECISION COSD
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.301D0) THEN
+         CALL SFLSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      X = PRJ(12)*PHI*COSD(THETA)
+      Y = PRJ(12)*THETA
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE SFLREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), THETA, W, X, Y
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.301D0) THEN
+         CALL SFLSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      W = COS(Y/PRJ(10))
+      IF (W.EQ.0D0) THEN
+         PHI = 0D0
+      ELSE
+         PHI = X*PRJ(13)/COS(Y/PRJ(10))
+      END IF
+      THETA = Y*PRJ(13)
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   PAR: parabolic projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   r0*(pi/180)
+*      PRJ(13)   (180/pi)/r0
+*      PRJ(14)   pi*r0
+*      PRJ(15)   1/(pi*r0)
+*=======================================================================
+      SUBROUTINE PARSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) THEN
+         PRJ(10) = R2D
+         PRJ(12) = 1D0
+         PRJ(13) = 1D0
+         PRJ(14) = 180D0
+         PRJ(15) = 1D0/PRJ(14)
+      ELSE
+         PRJ(12) = PRJ(10)*D2R
+         PRJ(13) = 1D0/PRJ(12)
+         PRJ(14) = PI*PRJ(10)
+         PRJ(15) = 1D0/PRJ(14)
+      END IF
+
+      PRJ(11) = 302D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE PARFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, X, Y
+
+      DOUBLE PRECISION SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.302D0) THEN
+         CALL PARSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      S = SIND(THETA/3D0)
+      X = PRJ(12)*PHI*(1D0 - 4D0*S*S)
+      Y = PRJ(14)*S
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE PARREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), S, T, THETA, X, Y
+
+      DOUBLE PRECISION ASIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.302D0) THEN
+         CALL PARSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      S = Y*PRJ(15)
+      IF (S.GT.1D0 .OR. S.LT.-1D0) THEN
+         IERR = 2
+         RETURN
+      END IF
+
+      T = 1D0 - 4D0*S*S
+      IF (T.EQ.0D0) THEN
+         IF (X.EQ.0D0) THEN
+            PHI = 0D0
+         ELSE
+            IERR = 2
+            RETURN
+         END IF
+      ELSE
+         PHI = PRJ(13)*X/T
+      END IF
+
+      THETA = 3D0*ASIND(S)
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   MOL: Mollweide's projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   sqrt(2)*r0
+*      PRJ(13)   sqrt(2)*r0/90
+*      PRJ(14)   1/(sqrt(2)*r0)
+*      PRJ(15)   90/r0
+*      PRJ(16)   2/pi
+*=======================================================================
+      SUBROUTINE MOLSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      DOUBLE PRECISION SQRT2
+      PARAMETER (SQRT2 = 1.4142135623730950488D0)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
+
+      PRJ(12) = SQRT2*PRJ(10)
+      PRJ(13) = PRJ(12)/90D0
+      PRJ(14) = 1D0/PRJ(12)
+      PRJ(15) = 90D0/PRJ(10)
+      PRJ(16) = 2D0/PI
+
+      PRJ(11) = 303D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE MOLFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR, J
+      DOUBLE PRECISION ALPHA, PHI, PRJ(0:20), RESID, THETA, TOL, U,
+     *          V, V0, V1, X, Y
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-13)
+
+      DOUBLE PRECISION SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.303D0) THEN
+         CALL MOLSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      IF (ABS(THETA).EQ.90D0) THEN
+         X = 0D0
+         Y = SIGN(PRJ(12),THETA)
+      ELSE IF (THETA.EQ.0D0) THEN
+         X = PRJ(13)*PHI
+         Y = 0D0
+      ELSE
+         U  = PI*SIND(THETA)
+         V0 = -PI
+         V1 = +PI
+         V  = U
+         DO 10 J = 1, 100
+            RESID = (V - U) + SIN(V)
+            IF (RESID.LT.0D0) THEN
+               IF (RESID.GT.-TOL) GO TO 20
+               V0 = V
+            ELSE
+               IF (RESID.LT.TOL) GO TO 20
+               V1 = V
+            END IF
+            V = (V0 + V1)/2D0
+ 10      CONTINUE
+
+ 20      ALPHA = V/2D0
+         X = PRJ(13)*PHI*COS(ALPHA)
+         Y = PRJ(12)*SIN(ALPHA)
+      END IF
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE MOLREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, TOL, X, Y, Y0, Z
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      PARAMETER (TOL = 1D-12)
+
+      DOUBLE PRECISION ASIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.303D0) THEN
+         CALL MOLSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      Y0 = Y/PRJ(10)
+      S  = 2D0 - Y0*Y0
+      IF (S.LE.TOL) THEN
+         IF (S.LT.-TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         S = 0D0
+
+         IF (ABS(X).GT.TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         PHI = 0D0
+      ELSE
+         S = SQRT(S)
+         PHI = PRJ(15)*X/S
+      END IF
+
+      Z = Y*PRJ(14)
+      IF (ABS(Z).GT.1D0) THEN
+         IF (ABS(Z).GT.1D0+TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         Z = SIGN(1D0,Z) + Y0*S/PI
+      ELSE
+         Z = ASIN(Z)*PRJ(16) + Y0*S/PI
+      END IF
+
+      IF (ABS(Z).GT.1D0) THEN
+         IF (ABS(Z).GT.1D0+TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         Z = SIGN(1D0,Z)
+      END IF
+
+      THETA = ASIND(Z)
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   AIT: Hammer-Aitoff projection.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   2*r0**2
+*      PRJ(13)   1/(2*r0)**2
+*      PRJ(14)   1/(4*r0)**2
+*      PRJ(15)   1/(2*r0)
+*=======================================================================
+      SUBROUTINE AITSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
+
+      PRJ(12) = 2D0*PRJ(10)*PRJ(10)
+      PRJ(13) = 1D0/(2D0*PRJ(12))
+      PRJ(14) = PRJ(13)/4D0
+      PRJ(15) = 1D0/(2D0*PRJ(10))
+
+      PRJ(11) = 401D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE AITFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION COSTHE, PHI, PRJ(0:20), THETA, W, X, Y
+
+      DOUBLE PRECISION COSD, SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.401D0) THEN
+         CALL AITSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      COSTHE = COSD(THETA)
+      W = SQRT(PRJ(12)/(1D0 + COSTHE*COSD(PHI/2D0)))
+      X = 2D0*W*COSTHE*SIND(PHI/2D0)
+      Y = W*SIND(THETA)
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE AITREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, TOL, U, X, XP, Y, YP, Z
+
+      PARAMETER (TOL = 1D-13)
+
+      DOUBLE PRECISION ASIND, ATAN2D
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.401D0) THEN
+         CALL AITSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      U = 1D0 - X*X*PRJ(14) - Y*Y*PRJ(13)
+      IF (U.LT.0D0) THEN
+         IF (U.LT.-TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+
+         U = 0D0
+      END IF
+
+      Z = SQRT(U)
+      S = Z*Y/PRJ(10)
+      IF (ABS(S).GT.1D0) THEN
+         IF (ABS(S).GT.1D0+TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+
+         S = SIGN(1D0,S)
+      END IF
+
+      XP = 2D0*Z*Z - 1D0
+      YP = Z*X*PRJ(15)
+      IF (XP.EQ.0D0 .AND. YP.EQ.0D0) THEN
+         PHI = 0D0
+      ELSE
+         PHI = 2D0*ATAN2D(YP, XP)
+      END IF
       THETA = ASIND(S)
 
       IERR = 0
@@ -1704,9 +2585,9 @@
       PRJ(14) = PRJ(15)*PRJ(17)
 
       IF (PRJ(11).EQ.-1D0) THEN
-         PRJ(11) = -137D0
+         PRJ(11) = -501D0
       ELSE
-         PRJ(11) = 137D0
+         PRJ(11) =  501D0
       END IF
 
       IERR = 0
@@ -1721,7 +2602,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.501D0) THEN
          CALL COPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1739,7 +2620,7 @@
       X =           R*SIND(A)
       Y = PRJ(14) - R*COSD(A)
 
-      IF (PRJ(11).EQ.137D0 .AND. R*PRJ(12).LT.0D0) THEN
+      IF (PRJ(11).GT.0D0 .AND. R*PRJ(12).LT.0D0) THEN
          IERR = 2
          RETURN
       END IF
@@ -1756,7 +2637,7 @@
 
       DOUBLE PRECISION ATAN2D, ATAND
 *-----------------------------------------------------------------------
-      IF (ABS(PRJ(11)).NE.137D0) THEN
+      IF (ABS(PRJ(11)).NE.501D0) THEN
          CALL COPSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1773,109 +2654,6 @@
 
       PHI   = A*PRJ(13)
       THETA = PRJ(1) + ATAND(PRJ(17) - R*PRJ(16))
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   COD: conic equidistant projection.
-*
-*   Given:
-*      PRJ(1)    sigma = (theta2+theta1)/2
-*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
-*                the latitudes of the standard parallels, in degrees.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   C = r0*sin(sigma)*sin(delta)/delta
-*      PRJ(13)   1/C
-*      PRJ(14)   Y0 = delta*cot(delta)*cot(sigma)
-*      PRJ(15)   Y0 + sigma
-*=======================================================================
-      SUBROUTINE CODSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-
-      DOUBLE PRECISION COSD, SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
-
-      IF (PRJ(2).EQ.0D0) THEN
-         PRJ(12) = PRJ(10)*SIND(PRJ(1))*D2R
-      ELSE
-         PRJ(12) = PRJ(10)*SIND(PRJ(1))*SIND(PRJ(2))/PRJ(2)
-      END IF
-
-      IF (PRJ(12).EQ.0D0) THEN
-         IERR = 1
-         RETURN
-      END IF
-
-      PRJ(13) = 1D0/PRJ(12)
-      PRJ(14) = PRJ(10)*COSD(PRJ(2))*COSD(PRJ(1))/PRJ(12)
-      PRJ(15) = PRJ(14) + PRJ(1)
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE CODFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION A, PHI, PRJ(0:20), R, THETA, X, Y
-
-      DOUBLE PRECISION COSD, SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL CODSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      A = PRJ(12)*PHI
-      R = PRJ(15) - THETA
-
-      X =           R*SIND(A)
-      Y = PRJ(14) - R*COSD(A)
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE CODREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION A, DY, PHI, PRJ(0:20), R, THETA, X, Y
-
-      DOUBLE PRECISION ATAN2D
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL CODSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      DY = PRJ(14) - Y
-      R  = SQRT(X*X + DY*DY)
-      IF (PRJ(1).LT.0D0) R = -R
-
-      IF (R.EQ.0D0) THEN
-         A = 0D0
-      ELSE
-         A = ATAN2D(X/R, DY/R)
-      END IF
-
-      PHI   = A*PRJ(13)
-      THETA = PRJ(15) - R
 
       IERR = 0
       RETURN
@@ -1935,7 +2713,7 @@
 
       PRJ(14) = PRJ(15)*SQRT(PRJ(16) - PRJ(17)*SIND(PRJ(1)))
 
-      PRJ(11) = 137D0
+      PRJ(11) = 502D0
 
       IERR = 0
       RETURN
@@ -1949,7 +2727,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.502D0) THEN
          CALL COESET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -1978,7 +2756,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.502D0) THEN
          CALL COESET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2011,6 +2789,109 @@
             THETA = ASIND(W)
          END IF
       END IF
+
+      IERR = 0
+      RETURN
+      END
+
+*=======================================================================
+*   COD: conic equidistant projection.
+*
+*   Given:
+*      PRJ(1)    sigma = (theta2+theta1)/2
+*      PRJ(2)    delta = (theta2-theta1)/2, where theta1 and theta2 are
+*                the latitudes of the standard parallels, in degrees.
+*
+*   Given and/or returned:
+*      PRJ(10)   r0; reset to 180/pi if 0.
+*      PRJ(11)   State flag.
+*      PRJ(12)   C = r0*sin(sigma)*sin(delta)/delta
+*      PRJ(13)   1/C
+*      PRJ(14)   Y0 = delta*cot(delta)*cot(sigma)
+*      PRJ(15)   Y0 + sigma
+*=======================================================================
+      SUBROUTINE CODSET (PRJ, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION PRJ(0:20)
+
+      DOUBLE PRECISION D2R, PI, R2D
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
+
+      DOUBLE PRECISION COSD, SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
+
+      IF (PRJ(2).EQ.0D0) THEN
+         PRJ(12) = PRJ(10)*SIND(PRJ(1))*D2R
+      ELSE
+         PRJ(12) = PRJ(10)*SIND(PRJ(1))*SIND(PRJ(2))/PRJ(2)
+      END IF
+
+      IF (PRJ(12).EQ.0D0) THEN
+         IERR = 1
+         RETURN
+      END IF
+
+      PRJ(13) = 1D0/PRJ(12)
+      PRJ(14) = PRJ(10)*COSD(PRJ(2))*COSD(PRJ(1))/PRJ(12)
+      PRJ(15) = PRJ(14) + PRJ(1)
+
+      PRJ(11) = 503D0
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE CODFWD (PHI, THETA, PRJ, X, Y, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION A, PHI, PRJ(0:20), R, THETA, X, Y
+
+      DOUBLE PRECISION COSD, SIND
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.503D0) THEN
+         CALL CODSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      A = PRJ(12)*PHI
+      R = PRJ(15) - THETA
+
+      X =           R*SIND(A)
+      Y = PRJ(14) - R*COSD(A)
+
+      IERR = 0
+      RETURN
+      END
+
+*-----------------------------------------------------------------------
+      SUBROUTINE CODREV (X, Y, PRJ, PHI, THETA, IERR)
+*-----------------------------------------------------------------------
+      INTEGER   IERR
+      DOUBLE PRECISION A, DY, PHI, PRJ(0:20), R, THETA, X, Y
+
+      DOUBLE PRECISION ATAN2D
+*-----------------------------------------------------------------------
+      IF (PRJ(11).NE.503D0) THEN
+         CALL CODSET (PRJ, IERR)
+         IF (IERR.NE.0) RETURN
+      END IF
+
+      DY = PRJ(14) - Y
+      R  = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
+      IF (R.EQ.0D0) THEN
+         A = 0D0
+      ELSE
+         A = ATAN2D(X/R, DY/R)
+      END IF
+
+      PHI   = A*PRJ(13)
+      THETA = PRJ(15) - R
 
       IERR = 0
       RETURN
@@ -2076,7 +2957,7 @@
       PRJ(16) = 1D0/PRJ(15)
       PRJ(14) = PRJ(15)*TAND((90D0-PRJ(1))/2D0)**PRJ(12)
 
-      PRJ(11) = 137D0
+      PRJ(11) = 504D0
 
       IERR = 0
       RETURN
@@ -2090,7 +2971,7 @@
 
       DOUBLE PRECISION COSD, SIND, TAND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.504D0) THEN
          CALL COOSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2122,7 +3003,7 @@
 
       DOUBLE PRECISION ATAN2D, ATAND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.504D0) THEN
          CALL COOSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2184,7 +3065,7 @@
          PRJ(13) = PRJ(10)*(COSD(PRJ(1))/SIND(PRJ(1)) + PRJ(1)*D2R)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 601D0
 
       IERR = 0
       RETURN
@@ -2200,11 +3081,11 @@
 *-----------------------------------------------------------------------
       IF (PRJ(1).EQ.0D0) THEN
 *        Sanson-Flamsteed.
-         CALL GLSFWD (PHI, THETA, PRJ, X, Y, IERR)
+         CALL SFLFWD (PHI, THETA, PRJ, X, Y, IERR)
          RETURN
       END IF
 
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.601D0) THEN
          CALL BONSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2229,11 +3110,11 @@
 *-----------------------------------------------------------------------
       IF (PRJ(1).EQ.0D0) THEN
 *        Sanson-Flamsteed.
-         CALL GLSREV (X, Y, PRJ, PHI, THETA, IERR)
+         CALL SFLREV (X, Y, PRJ, PHI, THETA, IERR)
          RETURN
       END IF
 
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.601D0) THEN
          CALL BONSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2290,7 +3171,7 @@
          PRJ(14) = 2D0*PRJ(10)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 602D0
 
       IERR = 0
       RETURN
@@ -2309,7 +3190,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.602D0) THEN
          CALL PCOSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2342,7 +3223,7 @@
 
       DOUBLE PRECISION ATAN2D, SIND, TAND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.602D0) THEN
          CALL PCOSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -2416,15 +3297,15 @@
       END
 
 *=======================================================================
-*   GLS: Sanson-Flamsteed ("global sinusoid") projection.
+*   TSC: tangential spherical cube projection.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
 *      PRJ(11)   State flag.
-*      PRJ(12)   r0*(pi/180)
-*      PRJ(13)   (180/pi)/r0
+*      PRJ(12)   r0*(pi/4)
+*      PRJ(13)   (4/pi)/r0
 *=======================================================================
-      SUBROUTINE GLSSET (PRJ, IERR)
+      SUBROUTINE TSCSET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
       DOUBLE PRECISION PRJ(0:20)
@@ -2435,411 +3316,193 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) THEN
          PRJ(10) = R2D
-         PRJ(12) = 1D0
-         PRJ(13) = 1D0
+         PRJ(12) = 45D0
+         PRJ(13) = 1D0/45D0
       ELSE
-         PRJ(12) = PRJ(10)*D2R
+         PRJ(12) = PRJ(10)*PI/4D0
          PRJ(13) = 1D0/PRJ(12)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 701D0
 
       IERR = 0
       RETURN
       END
 
 *-----------------------------------------------------------------------
-      SUBROUTINE GLSFWD (PHI, THETA, PRJ, X, Y, IERR)
+      SUBROUTINE TSCFWD (PHI, THETA, PRJ, X, Y, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, X, Y
+      INTEGER   FACE, IERR
+      DOUBLE PRECISION COSTHE, L, M, N, PHI, PRJ(0:20), RHO, THETA, TOL,
+     *          X, X0, XF, Y, Y0, YF
 
-      DOUBLE PRECISION COSD
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL GLSSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      X = PRJ(12)*PHI*COSD(THETA)
-      Y = PRJ(12)*THETA
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE GLSREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), THETA, W, X, Y
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL GLSSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      W = COS(Y/PRJ(10))
-      IF (W.EQ.0D0) THEN
-         PHI = 0D0
-      ELSE
-         PHI = X*PRJ(13)/COS(Y/PRJ(10))
-      END IF
-      THETA = Y*PRJ(13)
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   PAR: parabolic projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   r0*(pi/180)
-*      PRJ(13)   (180/pi)/r0
-*      PRJ(14)   pi*r0
-*      PRJ(15)   1/(pi*r0)
-*=======================================================================
-      SUBROUTINE PARSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) THEN
-         PRJ(10) = R2D
-         PRJ(12) = 1D0
-         PRJ(13) = 1D0
-         PRJ(14) = 180D0
-         PRJ(15) = 1D0/PRJ(14)
-      ELSE
-         PRJ(12) = PRJ(10)*D2R
-         PRJ(13) = 1D0/PRJ(12)
-         PRJ(14) = PI*PRJ(10)
-         PRJ(15) = 1D0/PRJ(14)
-      END IF
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE PARFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, X, Y
-
-      DOUBLE PRECISION SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL PARSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      S = SIND(THETA/3D0)
-      X = PRJ(12)*PHI*(1D0 - 4D0*S*S)
-      Y = PRJ(14)*S
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE PARREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), S, T, THETA, X, Y
-
-      DOUBLE PRECISION ASIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL PARSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      S = Y*PRJ(15)
-      IF (S.GT.1D0 .OR. S.LT.-1D0) THEN
-         IERR = 2
-         RETURN
-      END IF
-
-      T = 1D0 - 4D0*S*S
-      IF (T.EQ.0D0) THEN
-         IF (X.EQ.0D0) THEN
-            PHI = 0D0
-         ELSE
-            IERR = 2
-            RETURN
-         END IF
-      ELSE
-         PHI = PRJ(13)*X/T
-      END IF
-
-      THETA = 3D0*ASIND(S)
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   AIT: Hammer-Aitoff projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   2*r0**2
-*      PRJ(13)   1/(2*r0)**2
-*      PRJ(14)   1/(4*r0)**2
-*      PRJ(15)   1/(2*r0)
-*=======================================================================
-      SUBROUTINE AITSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
-
-      PRJ(12) = 2D0*PRJ(10)*PRJ(10)
-      PRJ(13) = 1D0/(2D0*PRJ(12))
-      PRJ(14) = PRJ(13)/4D0
-      PRJ(15) = 1D0/(2D0*PRJ(10))
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE AITFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION COSTHE, PHI, PRJ(0:20), THETA, W, X, Y
+      PARAMETER (TOL = 1D-12)
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL AITSET (PRJ, IERR)
+      IF (PRJ(11).NE.701D0) THEN
+         CALL TSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
       COSTHE = COSD(THETA)
-      W = SQRT(PRJ(12)/(1D0 + COSTHE*COSD(PHI/2D0)))
-      X = 2D0*W*COSTHE*SIND(PHI/2D0)
-      Y = W*SIND(THETA)
+      L = COSTHE*COSD(PHI)
+      M = COSTHE*SIND(PHI)
+      N = SIND(THETA)
+
+      FACE = 0
+      RHO  = N
+      IF (L.GT.RHO) THEN
+         FACE = 1
+         RHO  = L
+      END IF
+      IF (M.GT.RHO) THEN
+         FACE = 2
+         RHO  = M
+      END IF
+      IF (-L.GT.RHO) THEN
+         FACE = 3
+         RHO  = -L
+      END IF
+      IF (-M.GT.RHO) THEN
+         FACE = 4
+         RHO  = -M
+      END IF
+      IF (-N.GT.RHO) THEN
+         FACE = 5
+         RHO  = -N
+      END IF
+
+      IF (FACE.EQ.0) THEN
+         XF =  M/RHO
+         YF = -L/RHO
+         X0 =  0D0
+         Y0 =  2D0
+      ELSE IF (FACE.EQ.1) THEN
+         XF =  M/RHO
+         YF =  N/RHO
+         X0 =  0D0
+         Y0 =  0D0
+      ELSE IF (FACE.EQ.2) THEN
+         XF = -L/RHO
+         YF =  N/RHO
+         X0 =  2D0
+         Y0 =  0D0
+      ELSE IF (FACE.EQ.3) THEN
+         XF = -M/RHO
+         YF =  N/RHO
+         X0 =  4D0
+         Y0 =  0D0
+      ELSE IF (FACE.EQ.4) THEN
+         XF =  L/RHO
+         YF =  N/RHO
+         X0 =  6D0
+         Y0 =  0D0
+      ELSE IF (FACE.EQ.5) THEN
+         XF =  M/RHO
+         YF =  L/RHO
+         X0 =  0D0
+         Y0 = -2D0
+      END IF
+
+      IF (ABS(XF).GT.1D0) THEN
+         IF (ABS(XF).GT.1D0+TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         XF = SIGN(1D0,XF)
+      END IF
+      IF (ABS(YF).GT.1D0) THEN
+         IF (ABS(YF).GT.1D0+TOL) THEN
+            IERR = 2
+            RETURN
+         END IF
+         YF = SIGN(1D0,YF)
+      END IF
+
+      X = PRJ(12)*(XF + X0)
+      Y = PRJ(12)*(YF + Y0)
 
       IERR = 0
       RETURN
       END
 
 *-----------------------------------------------------------------------
-      SUBROUTINE AITREV (X, Y, PRJ, PHI, THETA, IERR)
+      SUBROUTINE TSCREV (X, Y, PRJ, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, TOL, U, X, XP, Y, YP, Z
-
-      PARAMETER (TOL = 1D-13)
+      DOUBLE PRECISION L, M, N, PHI, PRJ(0:20), THETA, X, XF, Y, YF
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL AITSET (PRJ, IERR)
+      IF (PRJ(11).NE.701D0) THEN
+         CALL TSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
-      U = 1D0 - X*X*PRJ(14) - Y*Y*PRJ(13)
-      IF (U.LT.0D0) THEN
-         IF (U.LT.-TOL) THEN
+      XF = X*PRJ(13)
+      YF = Y*PRJ(13)
+
+*     Check bounds.
+      IF (ABS(XF).LE.1D0) THEN
+         IF (ABS(YF).GT.3D0) THEN
             IERR = 2
             RETURN
          END IF
-
-         U = 0D0
-      END IF
-
-      Z = SQRT(U)
-      S = Z*Y/PRJ(10)
-      IF (ABS(S).GT.1D0) THEN
-         IF (ABS(S).GT.1D0+TOL) THEN
+      ELSE
+         IF (ABS(XF).GT.7D0 .OR. ABS(YF).GT.1D0) THEN
             IERR = 2
             RETURN
          END IF
-
-         S = SIGN(1D0,S)
       END IF
 
-      XP = 2D0*Z*Z - 1D0
-      YP = Z*X*PRJ(15)
-      IF (XP.EQ.0D0 .AND. YP.EQ.0D0) THEN
+*     Map negative faces to the other side.
+      IF (XF.LT.-1D0) XF = XF + 8D0
+
+*     Determine the face.
+      IF (XF.GT.5D0) THEN
+*        FACE = 4
+         XF = XF - 6D0
+         M  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
+         L  = -M*XF
+         N  = -M*YF
+      ELSE IF (XF.GT.3D0) THEN
+*        FACE = 3
+         XF = XF - 4D0
+         L  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
+         M  =  L*XF
+         N  = -L*YF
+      ELSE IF (XF.GT.1D0) THEN
+*        FACE = 2
+         XF = XF - 2D0
+         M  =  1D0/SQRT(1D0 + XF*XF + YF*YF)
+         L  = -M*XF
+         N  =  M*YF
+      ELSE IF (YF.GT.1D0) THEN
+*        FACE = 0
+         YF = YF - 2D0
+         N  = 1D0/SQRT(1D0 + XF*XF + YF*YF)
+         L  = -N*YF
+         M  =  N*XF
+      ELSE IF (YF.LT.-1D0) THEN
+*        FACE = 5
+         YF = YF + 2D0
+         N  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
+         L  = -N*YF
+         M  = -N*XF
+      ELSE
+*        FACE = 1
+         L  =  1D0/SQRT(1D0 + XF*XF + YF*YF)
+         M  =  L*XF
+         N  =  L*YF
+      END IF
+
+      IF (L.EQ.0D0 .AND. M.EQ.0D0) THEN
          PHI = 0D0
       ELSE
-         PHI = 2D0*ATAN2D(YP, XP)
+         PHI = ATAN2D(M, L)
       END IF
-      THETA = ASIND(S)
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   MOL: Mollweide's projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   sqrt(2)*r0
-*      PRJ(13)   sqrt(2)*r0/90
-*      PRJ(14)   1/(sqrt(2)*r0)
-*      PRJ(15)   90/r0
-*      PRJ(16)   2/pi
-*=======================================================================
-      SUBROUTINE MOLSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-
-      DOUBLE PRECISION SQRT2
-      PARAMETER (SQRT2 = 1.4142135623730950488D0)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
-
-      PRJ(12) = SQRT2*PRJ(10)
-      PRJ(13) = PRJ(12)/90D0
-      PRJ(14) = 1D0/PRJ(12)
-      PRJ(15) = 90D0/PRJ(10)
-      PRJ(16) = 2D0/PI
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE MOLFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR, J
-      DOUBLE PRECISION ALPHA, PHI, PRJ(0:20), RESID, THETA, TOL, U,
-     *          V, V0, V1, X, Y
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-
-      PARAMETER (TOL = 1D-13)
-
-      DOUBLE PRECISION SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL MOLSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      IF (ABS(THETA).EQ.90D0) THEN
-         X = 0D0
-         Y = SIGN(PRJ(12),THETA)
-      ELSE IF (THETA.EQ.0D0) THEN
-         X = PRJ(13)*PHI
-         Y = 0D0
-      ELSE
-         U  = PI*SIND(THETA)
-         V0 = -PI
-         V1 = +PI
-         V  = U
-         DO 10 J = 1, 100
-            RESID = (V - U) + SIN(V)
-            IF (RESID.LT.0D0) THEN
-               IF (RESID.GT.-TOL) GO TO 20
-               V0 = V
-            ELSE
-               IF (RESID.LT.TOL) GO TO 20
-               V1 = V
-            END IF
-            V = (V0 + V1)/2D0
- 10      CONTINUE
-
- 20      ALPHA = V/2D0
-         X = PRJ(13)*PHI*COS(ALPHA)
-         Y = PRJ(12)*SIN(ALPHA)
-      END IF
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE MOLREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PHI, PRJ(0:20), S, THETA, TOL, X, Y, Y0, Z
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-
-      PARAMETER (TOL = 1D-12)
-
-      DOUBLE PRECISION ASIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL MOLSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      Y0 = Y/PRJ(10)
-      S  = 2D0 - Y0*Y0
-      IF (S.LE.TOL) THEN
-         IF (S.LT.-TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         S = 0D0
-
-         IF (ABS(X).GT.TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         PHI = 0D0
-      ELSE
-         S = SQRT(S)
-         PHI = PRJ(15)*X/S
-      END IF
-
-      Z = Y*PRJ(14)
-      IF (ABS(Z).GT.1D0) THEN
-         IF (ABS(Z).GT.1D0+TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         Z = SIGN(1D0,Z) + Y0*S/PI
-      ELSE
-         Z = ASIN(Z)*PRJ(16) + Y0*S/PI
-      END IF
-
-      IF (ABS(Z).GT.1D0) THEN
-         IF (ABS(Z).GT.1D0+TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         Z = SIGN(1D0,Z)
-      END IF
-
-      THETA = ASIND(Z)
+      THETA = ASIND(N)
 
       IERR = 0
       RETURN
@@ -2872,7 +3535,7 @@
          PRJ(13) = 1D0/PRJ(12)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 702D0
 
       IERR = 0
       RETURN
@@ -2906,7 +3569,7 @@
 
       DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.702D0) THEN
          CALL CSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -3058,7 +3721,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.702D0) THEN
          CALL CSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -3187,7 +3850,7 @@
          PRJ(13) = 1D0/PRJ(12)
       END IF
 
-      PRJ(11) = 137D0
+      PRJ(11) = 703D0
 
       IERR = 0
       RETURN
@@ -3208,7 +3871,7 @@
 
       DOUBLE PRECISION ASIND, ATAND, COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.703D0) THEN
          CALL QSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -3388,7 +4051,7 @@
 
       DOUBLE PRECISION ASIND, ATAN2D, COSD, SIND
 *-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
+      IF (PRJ(11).NE.703D0) THEN
          CALL QSCSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
@@ -3540,218 +4203,6 @@
             IF (YF.LT.0D0) L = -L
             M = L*PSI
          END IF
-      END IF
-
-      IF (L.EQ.0D0 .AND. M.EQ.0D0) THEN
-         PHI = 0D0
-      ELSE
-         PHI = ATAN2D(M, L)
-      END IF
-      THETA = ASIND(N)
-
-      IERR = 0
-      RETURN
-      END
-
-*=======================================================================
-*   TSC: tangential spherical cube projection.
-*
-*   Given and/or returned:
-*      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   State flag.
-*      PRJ(12)   r0*(pi/4)
-*      PRJ(13)   (4/pi)/r0
-*=======================================================================
-      SUBROUTINE TSCSET (PRJ, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20)
-
-      DOUBLE PRECISION D2R, PI, R2D
-      PARAMETER (PI = 3.141592653589793238462643D0)
-      PARAMETER (D2R = PI/180D0, R2D = 180D0/PI)
-*-----------------------------------------------------------------------
-      IF (PRJ(10).EQ.0D0) THEN
-         PRJ(10) = R2D
-         PRJ(12) = 45D0
-         PRJ(13) = 1D0/45D0
-      ELSE
-         PRJ(12) = PRJ(10)*PI/4D0
-         PRJ(13) = 1D0/PRJ(12)
-      END IF
-
-      PRJ(11) = 137D0
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE TSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   FACE, IERR
-      DOUBLE PRECISION COSTHE, L, M, N, PHI, PRJ(0:20), RHO, THETA, TOL,
-     *          X, X0, XF, Y, Y0, YF
-
-      PARAMETER (TOL = 1D-12)
-
-      DOUBLE PRECISION COSD, SIND
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL TSCSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      COSTHE = COSD(THETA)
-      L = COSTHE*COSD(PHI)
-      M = COSTHE*SIND(PHI)
-      N = SIND(THETA)
-
-      FACE = 0
-      RHO  = N
-      IF (L.GT.RHO) THEN
-         FACE = 1
-         RHO  = L
-      END IF
-      IF (M.GT.RHO) THEN
-         FACE = 2
-         RHO  = M
-      END IF
-      IF (-L.GT.RHO) THEN
-         FACE = 3
-         RHO  = -L
-      END IF
-      IF (-M.GT.RHO) THEN
-         FACE = 4
-         RHO  = -M
-      END IF
-      IF (-N.GT.RHO) THEN
-         FACE = 5
-         RHO  = -N
-      END IF
-
-      IF (FACE.EQ.0) THEN
-         XF =  M/RHO
-         YF = -L/RHO
-         X0 =  0D0
-         Y0 =  2D0
-      ELSE IF (FACE.EQ.1) THEN
-         XF =  M/RHO
-         YF =  N/RHO
-         X0 =  0D0
-         Y0 =  0D0
-      ELSE IF (FACE.EQ.2) THEN
-         XF = -L/RHO
-         YF =  N/RHO
-         X0 =  2D0
-         Y0 =  0D0
-      ELSE IF (FACE.EQ.3) THEN
-         XF = -M/RHO
-         YF =  N/RHO
-         X0 =  4D0
-         Y0 =  0D0
-      ELSE IF (FACE.EQ.4) THEN
-         XF =  L/RHO
-         YF =  N/RHO
-         X0 =  6D0
-         Y0 =  0D0
-      ELSE IF (FACE.EQ.5) THEN
-         XF =  M/RHO
-         YF =  L/RHO
-         X0 =  0D0
-         Y0 = -2D0
-      END IF
-
-      IF (ABS(XF).GT.1D0) THEN
-         IF (ABS(XF).GT.1D0+TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         XF = SIGN(1D0,XF)
-      END IF
-      IF (ABS(YF).GT.1D0) THEN
-         IF (ABS(YF).GT.1D0+TOL) THEN
-            IERR = 2
-            RETURN
-         END IF
-         YF = SIGN(1D0,YF)
-      END IF
-
-      X = PRJ(12)*(XF + X0)
-      Y = PRJ(12)*(YF + Y0)
-
-      IERR = 0
-      RETURN
-      END
-
-*-----------------------------------------------------------------------
-      SUBROUTINE TSCREV (X, Y, PRJ, PHI, THETA, IERR)
-*-----------------------------------------------------------------------
-      INTEGER   IERR
-      DOUBLE PRECISION L, M, N, PHI, PRJ(0:20), THETA, X, XF, Y, YF
-
-      DOUBLE PRECISION ASIND, ATAN2D
-*-----------------------------------------------------------------------
-      IF (PRJ(11).NE.137D0) THEN
-         CALL TSCSET (PRJ, IERR)
-         IF (IERR.NE.0) RETURN
-      END IF
-
-      XF = X*PRJ(13)
-      YF = Y*PRJ(13)
-
-*     Check bounds.
-      IF (ABS(XF).LE.1D0) THEN
-         IF (ABS(YF).GT.3D0) THEN
-            IERR = 2
-            RETURN
-         END IF
-      ELSE
-         IF (ABS(XF).GT.7D0 .OR. ABS(YF).GT.1D0) THEN
-            IERR = 2
-            RETURN
-         END IF
-      END IF
-
-*     Map negative faces to the other side.
-      IF (XF.LT.-1D0) XF = XF + 8D0
-
-*     Determine the face.
-      IF (XF.GT.5D0) THEN
-*        FACE = 4
-         XF = XF - 6D0
-         M  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
-         L  = -M*XF
-         N  = -M*YF
-      ELSE IF (XF.GT.3D0) THEN
-*        FACE = 3
-         XF = XF - 4D0
-         L  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
-         M  =  L*XF
-         N  = -L*YF
-      ELSE IF (XF.GT.1D0) THEN
-*        FACE = 2
-         XF = XF - 2D0
-         M  =  1D0/SQRT(1D0 + XF*XF + YF*YF)
-         L  = -M*XF
-         N  =  M*YF
-      ELSE IF (YF.GT.1D0) THEN
-*        FACE = 0
-         YF = YF - 2D0
-         N  = 1D0/SQRT(1D0 + XF*XF + YF*YF)
-         L  = -N*YF
-         M  =  N*XF
-      ELSE IF (YF.LT.-1D0) THEN
-*        FACE = 5
-         YF = YF + 2D0
-         N  = -1D0/SQRT(1D0 + XF*XF + YF*YF)
-         L  = -N*YF
-         M  = -N*XF
-      ELSE
-*        FACE = 1
-         L  =  1D0/SQRT(1D0 + XF*XF + YF*YF)
-         M  =  L*XF
-         N  =  L*YF
       END IF
 
       IF (L.EQ.0D0 .AND. M.EQ.0D0) THEN

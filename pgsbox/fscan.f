@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning PGCRVL may be directed to:
+*   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -27,7 +27,7 @@
 *
 *=======================================================================
 *
-*   FSCAN defines an azimuth/frequency coordinate system for PGCRVL.
+*   FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
 *
 *   Given:
 *      OPCODE   I        Transformation code:
@@ -89,7 +89,7 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.f,v 1.6 2000/05/10 04:54:48 mcalabre Exp $
+*   $Id: fscan.f,v 1.7 2001/02/19 02:18:18 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)

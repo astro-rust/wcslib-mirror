@@ -134,7 +134,8 @@
 *      CEL(1:4)
 *         The first pair of values should be set to the celestial
 *         longitude and latitude (usually right ascension and
-*         declination) of the reference point of the projection.
+*         declination) of the reference point of the projection.  These
+*         are given by the CRVALn keywords in FITS.
 *
 *         The second pair of values are the native longitude and
 *         latitude of the pole of the celestial coordinate system which
@@ -162,12 +163,10 @@
 *         reference values and LATPOLE specifies it completely.
 *
 *      CEL(5)
-*         This stores an index for fast lookup to the projection routine
-*         indicated by PCODE; once it is set PCODE is ignored.  If any
-*         of CEL(1:4) are set or changed or if PCODE is changed then
-*         CEL(5) must be set to zero.  This signals the initialization
-*         routine, CELSET, to recompute the index and other
-*         intermediaries.
+*         If any of CEL(1:4) are set or changed or if PCODE is changed
+*         then CEL(5) must be set to zero.  This signals the
+*         initialization routine, CELSET, to recompute the index and
+*         other intermediaries.  Once it is set PCODE is ignored.  
 *
 *   The remaining elements of the CEL array are maintained by the
 *   initialization routines and should not be modified.  This is done
@@ -184,8 +183,8 @@
 *   Zenithals/azimuthals:
 *      AZP: zenithal/azimuthal perspective
 *      TAN: gnomonic
-*      SIN: synthesis (generalized orthographic)
 *      STG: stereographic
+*      SIN: synthesis (generalized orthographic)
 *      ARC: zenithal/azimuthal equidistant
 *      ZPN: zenithal/azimuthal polynomial
 *      ZEA: zenithal/azimuthal equal area
@@ -193,9 +192,17 @@
 *
 *   Cylindricals:
 *      CYP: cylindrical perspective
+*      CEA: cylindrical equal area
 *      CAR: Cartesian
 *      MER: Mercator
-*      CEA: cylindrical equal area
+*
+*   Pseudo-cylindricals:
+*      SFL: Sanson-Flamsteed
+*      PAR: parabolic
+*      MOL: Mollweide
+*
+*   Conventional:
+*      AIT: Hammer-Aitoff
 *
 *   Conics:
 *      COP: conic perspective
@@ -207,65 +214,39 @@
 *      BON: Bonne
 *      PCO: polyconic
 *
-*   Pseudo-cylindricals:
-*      GLS: Sanson-Flamsteed (global sinusoidal)
-*      PAR: parabolic
-*      MOL: Mollweide
-*
-*   Conventional:
-*      AIT: Hammer-Aitoff
-*
 *   Quad-cubes:
+*      TSC: tangential spherical cube
 *      CSC: COBE quadrilateralized spherical cube
 *      QSC: quadrilateralized spherical cube
-*      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.f,v 2.4 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: cel.f,v 2.6 2000/12/17 23:22:30 mcalabre Exp $
 *=======================================================================
       SUBROUTINE CELSET (PCODE, CEL, PRJ, IERR)
 *-----------------------------------------------------------------------
       LOGICAL   DOPHIP
-      INTEGER   IERR, IREF(25), NDX
+      INTEGER   IERR
       DOUBLE PRECISION CLAT0, CPHIP, CTHE0, LATP, LATP1, LATP2,
      *          PRJ(0:20), SLAT0, SPHIP, STHE0, THETA0, CEL(10), TOL, U,
      *          V, X, Y, Z
-      CHARACTER PCODES*99, PCODE*3
+      CHARACTER PCODE*3
 
       DOUBLE PRECISION ACOSD, ATAN2D, COSD, SIND
 
       PARAMETER (TOL = 1D-10)
-
-      DATA PCODES(01:40) /'AZP TAN SIN STG ARC ZPN ZEA AIR CYP CAR '/
-      DATA PCODES(41:80) /'MER CEA COP COD COE COO BON PCO GLS PAR '/
-      DATA PCODES(81:99) /'AIT MOL CSC QSC TSC'/
-      DATA IREF /2,2,2,2,2,2,2,2,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0/
 *-----------------------------------------------------------------------
-*     Determine the projection type.
-      NDX = (INDEX(PCODES,PCODE) - 1)/4 + 1
-      IF (NDX.EQ.0) THEN
-*        Unrecognized projection code.
-         IERR = 1
+*     Initialize the projection driver routines.
+      CALL PRJSET (PCODE, PRJ, THETA0, IERR)
+      IF (IERR.NE.0) THEN
          RETURN
       END IF
-
-*     Native latitude of the reference point.
-      IF (IREF(NDX).EQ.0) THEN
-         THETA0 = 0D0
-      ELSE IF (IREF(NDX).EQ.1) THEN
-         THETA0 = PRJ(1)
-      ELSE IF (IREF(NDX).EQ.2) THEN
-         THETA0 = 90D0
-      ELSE
-         IERR = 1
-         RETURN
-      END IF
+      CEL(5) = PRJ(11)
 
 *     Set default for native longitude of the celestial pole?
       DOPHIP = CEL(3).EQ.999D0
 
 *     Compute celestial coordinates of the native pole.
-      IF (IREF(NDX).EQ.2) THEN
+      IF (THETA0.EQ.90D0) THEN
 *        Reference point is at the native pole.
          IF (DOPHIP) THEN
 *           Set default for longitude of the celestial pole.
@@ -387,7 +368,6 @@
       CEL(8)  = CEL(3)
       CEL(9)  = COSD(CEL(7))
       CEL(10) = SIND(CEL(7))
-      CEL(5)  = DBLE(NDX)
 
 *     Check for ill-conditioned parameters.
       IF (ABS(LATP).GT.90D0+TOL) THEN
@@ -415,113 +395,9 @@
 *     Compute native coordinates.
       CALL SPHFWD (LNG, LAT, CEL(6), PHI, THETA, IERR)
 
-*     The computed GOTO is used instead of an IF-block for efficiency.
-      GO TO ( 10,  20,  30,  40,  50,  60,  70,  80,
-     *       110, 120, 130, 140,
-     *       210, 220, 230, 240,
-     *       310, 320, 330, 340, 350, 360, 370, 380, 390) NINT(CEL(5))
-
-*     AZP: zenithal/azimuthal perspective.
- 10   CALL AZPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     TAN: gnomonic (tan).
- 20   CALL TANFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     SIN: orthographic (sine).
- 30   CALL SINFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     STG: stereographic.
- 40   CALL STGFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ARC: zenithal/azimuthal equidistant.
- 50   CALL ARCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ZPN: zenithal/azimuthal polynomial.
- 60   CALL ZPNFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     ZEA: zenithal/azimuthal equal area.
- 70   CALL ZEAFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     AIR: Airy's zenithal projection.
- 80   CALL AIRFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CYP: cylindrical perspective.
- 110  CALL CYPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CAR: Cartesian.
- 120  CALL CARFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     MER: Mercator's.
- 130  CALL MERFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CEA: cylindrical equal area.
- 140  CALL CEAFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COP: conic perspective.
- 210  CALL COPFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COD: conic equidistant.
- 220  CALL CODFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COE: conic equal area.
- 230  CALL COEFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     COO: conic orthomorphic.
- 240  CALL COOFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     BON: Bonne's projection.
- 310  CALL BONFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     PCO: polyconic.
- 320  CALL PCOFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     GLS: Sanson-Flamsteed (global sinusoid).
- 330  CALL GLSFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     PAR: parabolic.
- 340  CALL PARFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     AIT: Hammer-Aitoff.
- 350  CALL AITFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     MOL: Mollweide's projection.
- 360  CALL MOLFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     CSC: COBE quadrilateralized spherical cube.
- 370  CALL CSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     QSC: quadrilateralized spherical cube.
- 380  CALL QSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
-*     TSC: tangential spherical cube.
- 390  CALL TSCFWD (PHI, THETA, PRJ, X, Y, IERR)
-      GO TO 400
-
- 400  IF (IERR.EQ.1) THEN
+*     Apply projection formulae.
+      CALL PRJFWD (PHI, THETA, PRJ, X, Y, IERR)
+      IF (IERR.EQ.1) THEN
          IERR = 2
       ELSE IF (IERR.EQ.2) THEN
          IERR = 3
@@ -543,120 +419,18 @@
          IF (IERR.NE.0) RETURN
       END IF
 
-*     The computed GOTO is used instead of an IF-block for efficiency.
-      GO TO ( 10,  20,  30,  40,  50,  60,  70,  80,
-     *       110, 120, 130, 140,
-     *       210, 220, 230, 240,
-     *       310, 320, 330, 340, 350, 360, 370, 380, 390) NINT(CEL(5))
-
-*     AZP: zenithal/azimuthal perspective.
- 10   CALL AZPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     TAN: gnomonic (tan).
- 20   CALL TANREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     SIN: orthographic (sine).
- 30   CALL SINREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     STG: stereographic.
- 40   CALL STGREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ARC: zenithal/azimuthal equidistant.
- 50   CALL ARCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ZPN: zenithal/azimuthal polynomial.
- 60   CALL ZPNREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     ZEA: zenithal/azimuthal equal area.
- 70   CALL ZEAREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     AIR: Airy's zenithal projection.
- 80   CALL AIRREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CYP: cylindrical perspective.
- 110  CALL CYPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CAR: Cartesian.
- 120  CALL CARREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     MER: Mercator's.
- 130  CALL MERREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CEA: cylindrical equal area.
- 140  CALL CEAREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COP: conic perspective.
- 210  CALL COPREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COD: conic equidistant.
- 220  CALL CODREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COE: conic equal area.
- 230  CALL COEREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     COO: conic orthomorphic.
- 240  CALL COOREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     BON: Bonne's projection.
- 310  CALL BONREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     PCO: polyconic.
- 320  CALL PCOREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     GLS: Sanson-Flamsteed (global sinusoid).
- 330  CALL GLSREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     PAR: parabolic.
- 340  CALL PARREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     AIT: Hammer-Aitoff.
- 350  CALL AITREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     MOL: Mollweide's projection.
- 360  CALL MOLREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     CSC: COBE quadrilateralized spherical cube.
- 370  CALL CSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     QSC: quadrilateralized spherical cube.
- 380  CALL QSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     TSC: tangential spherical cube.
- 390  CALL TSCREV (X, Y, PRJ, PHI, THETA, IERR)
-      GO TO 400
-
-*     Compute native coordinates.
- 400  IF (IERR.EQ.1) THEN
-         IERR = 2
-      ELSE IF (IERR.EQ.2) THEN
-         IERR = 3
+*     Apply deprojection formulae.
+      CALL PRJREV (X, Y, PRJ, PHI, THETA, IERR)
+      IF (IERR.NE.0) THEN
+         IF (IERR.EQ.1) THEN
+            IERR = 2
+         ELSE IF (IERR.EQ.2) THEN
+            IERR = 3
+         END IF
+         RETURN
       END IF
-      IF (IERR.NE.0) RETURN
 
+*     Compute celestial coordinates.
       CALL SPHREV (PHI, THETA, CEL(6), LNG, LAT, IERR)
 
       RETURN

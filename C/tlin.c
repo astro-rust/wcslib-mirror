@@ -29,7 +29,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.c,v 2.6 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: tlin.c,v 2.7 2000/12/04 06:48:34 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -46,7 +46,7 @@ double cdelt[5] =  {  1.2,   2.3,   3.4,   4.5,   5.6};
 double pix[5] =    {303.0, 265.0, 112.4, 144.5,  28.2};
 double img[5];
 
-main()
+int main()
 
 {
    int err, j;
