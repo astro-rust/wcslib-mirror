@@ -347,8 +347,10 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.3 1996/05/07 20:10:15 mcalabre Exp $
+*   $Id: wcs.c,v 2.4 1996/05/24 07:25:36 mcalabre Exp $
 *===========================================================================*/
+
+#include "wcs.h"
 
 /* Map error number to error message for each function. */
 const char *wcsset_errmsg[] = {
@@ -377,15 +379,6 @@ const char *wcsmix_errmsg[] = {
    "Invalid linear transformation parameters",
    "No solution found in the specified interval"};
 
-
-#include "wcs.h"
-
-
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 #ifdef SIGNBIT
 #define signbit(X) ((X) < 0.0 ? 0 : 1)
