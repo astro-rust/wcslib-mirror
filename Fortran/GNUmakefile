@@ -1,11 +1,11 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building the WCSLIB 3.6 FORTRAN wrappers.
+#   GNU makefile for building the WCSLIB 4.0 FORTRAN wrappers.
 #
 #   Summary of the main targets
 #   ---------------------------
 #      all:       Build the library
 #      clean:     Delete intermediate object files.
-#        cleaner:   clean, and also delete the test executables.
+#      cleaner:   clean, and also delete the test executables.
 #      cleanest:  cleaner, and also delete the object library.
 #      test:      Compile and run the test programs.
 #      show_all:  Print the values of all variables used.
@@ -15,7 +15,7 @@
 #         change some of them depending on the value of the FLAVOUR variable.
 #         The following FLAVOURs are available:
 #
-#            SUN/GNU    GNU  C compiler running under some version of SunOS.
+#            SUN/GNU    GNU C compiler running under some version of SunOS.
 #            SUN/GNUp   As above with profiling options.
 #            SUN/Pure   SUN/GNU with "Purify" and "PureCoverage".
 #            SUN/Quant  SUN/GNU with "Quantify".
@@ -36,7 +36,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 3.6 2004/08/25 06:24:52 cal103 Exp $
+#   $Id: GNUmakefile,v 4.0 2005/02/04 12:32:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc -ansi
@@ -55,14 +55,15 @@
 # Extra required libraries.
   LIBS := -lm
 
-# The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tcel1, tspc, and twcsmix) that use PGPLOT to plot test grids.  You can
-# circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting
-# library with separate C interface available from astro.caltech.edu.
-
-# PGPLOT link list; unset this to defeat compilation of test programs that
-# plot test grids.
+# PGPLOT is only required for the test programs that plot test grids (tprj2,
+# tcel1, tspc, twcsmix, and tpih2).  You can circumvent this by setting
+# DO_PLOTS to blank.  PGPLOT is Tim Pearson's FORTRAN plotting library with
+# separate C interface available from astro.caltech.edu.
+  DO_PLOTS  := 1
   PGPLOTLIB := -lpgplot -lpng -lz -lX11
+
+# Installation utilities.
+  INSTALL := install
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -141,7 +142,10 @@ endif
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
-WCSLIB  := ../C/libwcs.a
+# Version.
+V := 4.0
+
+WCSLIB  := ../C/libwcs-$V.a
 MODULES := cylfix_f.o \
            wcshdr_f.o \
            wcs_f.o \
@@ -152,7 +156,7 @@ MODULES := cylfix_f.o \
            prj_f.o \
            lin_f.o
 
-ifneq "$(PGPLOTLIB)" ""
+ifneq "$(DO_PLOTS)" ""
   TPRJ2   := tprj2
   TCEL    := tcel1
   TSPC    := tspc
@@ -189,7 +193,7 @@ vpath %.h ../C
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all clean cleaner cleanest lib realclean test
+.PHONY : all clean cleaner cleanest install lib realclean test
 
 all : show_all lib
 
@@ -201,6 +205,12 @@ $(WCSLIB) ::
 
 $(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
 	$(RANLIB) $(WCSLIB)
+
+install : lib
+	$(MAKE) -C ../C install
+	$(INSTALL) -m 444 CHANGES /usr/local/include/wcslib/CHANGES_FORTRAN
+	$(INSTALL) -m 444 README  /usr/local/include/wcslib/README_FORTRAN
+	$(INSTALL) -m 444 *.inc /usr/local/include/wcslib
 
 clean :
 	- $(RM) *.o *.i a.out core fort.* $(EXTRA_CLEAN)
@@ -255,17 +265,17 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
 
 tlin tprj1 tsph tspx twcs twcssub tpih1 : % : test/%.f $(WCSLIB)
 	-@ echo ""
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
 
 tprj2 tcel1 tspc twcsmix : % : test/%.f $(WCSLIB)
 	-@ echo ""
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(PGPLOTLIB) $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
 tpih2 : % : test/%.f $(WCSLIB) $(PGSBOX) $(WCSLIB)(pgwcsl.o)
 	-@ echo ""
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOX) -L../C -lwcs $(PGPLOTLIB) $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOX) $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
 $(PGSBOX) $(WCSLIB)(pgwcsl.o) :
@@ -287,8 +297,10 @@ show_all :
 	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
+	-@ echo "DO_PLOTS  := $(DO_PLOTS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "LIBS      := $(LIBS)"
+	-@ echo "INSTALL   := $(INSTALL)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 	-@ echo ""
 
