@@ -30,7 +30,7 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel1.c,v 2.7 2000/12/04 08:28:07 mcalabre Exp $
+*   $Id: tcel1.c,v 2.8 2001/10/18 04:51:35 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -117,8 +117,8 @@ int main()
              * reference point of the projection (which for Bonne's projection
              * is at the intersection of the native equator and prime
              * meridian), the native longitude of the celestial pole, and
-             * extra information needed to determine the native latitude of
-             * the celestial pole.  These correspond to FITS keywords CRVAL1,
+             * extra information needed to determine the celestial latitude of
+             * the native pole.  These correspond to FITS keywords CRVAL1,
              * CRVAL2, LONGPOLE, and LATPOLE.
              */
             celestial.ref[0] = (double)crval1;

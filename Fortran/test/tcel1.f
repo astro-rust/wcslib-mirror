@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate grids for Bonne's
 *   projection.
 *
-*   $Id: tcel1.f,v 2.4 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: tcel1.f,v 2.5 2001/10/18 04:50:52 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, IERR, ILAT, ILNG, J, LATPOL, LNGPOL
       REAL      XR(512), YR(512)
@@ -89,7 +89,7 @@
 *              projection is at the intersection of the native equator
 *              and prime meridian), the native longitude of the
 *              celestial pole, and extra information needed to determine
-*              the native latitude of the celestial pole.  These
+*              the celestial latitude of the native pole.  These
 *              correspond to FITS keywords CRVAL1, CRVAL2, LONGPOLE, and
 *              LATPOLE.
                CELEST(1) = DBLE(CRVAL1)
