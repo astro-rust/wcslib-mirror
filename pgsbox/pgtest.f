@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   PGCRVL - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-1999, Mark Calabretta
+*   Copyright (C) 1997-2000, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -25,6 +25,8 @@
 *                      Epping, NSW, 2121,
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   $Id: pgtest.f,v 1.16 2000/05/10 04:54:48 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================

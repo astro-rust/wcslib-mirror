@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.9 2000/01/31 07:02:47 mcalabre Exp $
+*   $Id: tprj1.c,v 2.10 2000/05/10 04:44:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>

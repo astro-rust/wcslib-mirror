@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1999, Mark Calabretta
+*   Copyright (C) 1995-2000, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@
 *
 *   TLIN tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.f,v 2.6 1999/12/14 01:07:58 mcalabre Exp $
+*   $Id: tlin.f,v 2.7 2000/05/10 04:51:30 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
