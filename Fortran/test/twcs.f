@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSS2P and WCSP2S for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
-*   $Id: twcs.f,v 3.2 2003/09/09 05:38:38 mcalabre Exp $
+*   $Id: twcs.f,v 3.3 2003/10/21 08:36:48 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N
@@ -51,7 +51,7 @@
       COMMON /HEADCH/ CTYPE
 
       DATA NAXIS   /N/
-      DATA (CRPIX(I), I=1,N)
+      DATA (CRPIX(J), J=1,N)
      :             /513D0,   0D0,   0D0,   0D0/
       DATA ((PC(I,J),J=1,N),I=1,N)
      :             /1.1D0,   0D0,   0D0,   0D0,
@@ -124,7 +124,7 @@
       PV(3) = 0.75D0
       CALL WCSEX (TOL)
 
-*     CAR: Cartesian.
+*     CAR: plate carree.
       CTYPE(2)(6:8) = 'CAR'
       CTYPE(4)(6:8) = 'CAR'
       NPV = 2
@@ -368,6 +368,10 @@
 
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
+      IF (STATUS.NE.0) THEN
+         WRITE (6, 40) STATUS
+ 40      FORMAT ('WCSSET error',I3)
+      END IF
 
       RETURN
       END
