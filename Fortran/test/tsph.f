@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tsph.f,v 3.5 2004/06/28 04:52:01 mcalabre Exp $
+*   $Id: tsph.f,v 3.6 2004/08/25 06:34:03 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPH
@@ -53,7 +53,7 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 5)
+      WRITE (*, 5)
  5    FORMAT (/,'Testing closure of WCSLIB coordinate transformation ',
      :          'routines',/,
      :          '----------------------------------------------------',
@@ -63,7 +63,7 @@
       EUL(1) =  90D0
       EUL(2) =  30D0
       EUL(3) = -90D0
-      WRITE (6, 10) (EUL(J),J=1,3)
+      WRITE (*, 10) (EUL(J),J=1,3)
  10   FORMAT (/,'Celestial longitude and latitude of the native pole, ',
      :        'and native',/,'longitude of the celestial pole ',
      :        '(degrees):',3F10.4)
@@ -71,7 +71,7 @@
       EUL(4) = COS(EUL(2)*D2R)
       EUL(5) = SIN(EUL(2)*D2R)
 
-      WRITE (6, 20) TOL
+      WRITE (*, 20) TOL
  20   FORMAT ('Reporting tolerance:',1PG8.1,' degrees of arc.')
 
       DO 70 LAT = 90, -90, -1
@@ -91,7 +91,7 @@
             IF (ABS(LAT2(J)-LAT1).GT.TOL .OR.
      :         (ABS(LNG2(J)-LNG1(J))*COSLAT.GT.TOL .AND.
      :          ABS(ABS(LNG2(J)-LNG1(J))-360D0)*COSLAT.GT.TOL)) THEN
-               WRITE (6, 50) LNG1(J), LAT1, PHI(J), THETA(J), LNG2(J),
+               WRITE (*, 50) LNG1(J), LAT1, PHI(J), THETA(J), LNG2(J),
      :                       LAT2(J)
  50            FORMAT ('Unclosed: LNG1 =',F20.15,'  LAT1 =',F20.15,/,
      :                 '           PHI =',F20.15,' THETA =',F20.15,/,
@@ -115,7 +115,7 @@
             IF (ABS(LAT2(1)-LAT1).GT.TOL .OR.
      :         (ABS(LNG2(1)-LNG1(1))*COSLAT.GT.TOL .AND.
      :          ABS(ABS(LNG2(1)-LNG1(1))-360D0)*COSLAT.GT.TOL)) THEN
-               WRITE (6, 50) LNG1(1), LAT1, PHI(1), THETA(1), LNG2(1),
+               WRITE (*, 50) LNG1(1), LAT1, PHI(1), THETA(1), LNG2(1),
      :                       LAT2(1)
             END IF
 
