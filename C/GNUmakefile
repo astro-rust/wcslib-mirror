@@ -16,6 +16,8 @@
 #
 #          SUN/GNU    GNU  C compiler running under some version of SunOS.
 #          SUN/ANSI   ANSI C compiler running under some version of SunOS.
+#          SUN/Pure   SUN/ANSI with "Purify" and "PureCoverage".
+#          SUN/Quant  SUN/ANSI with "Quantify".
 #          SUN/K&R    K&R  C compiler running under some version of SunOS.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
@@ -40,7 +42,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.6 1997/01/02 22:12:53 mcalabre Exp $
+# $Id: GNUmakefile,v 2.7 1998/01/30 00:14:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -101,6 +103,26 @@ endif
 ifeq "$(FLAVOUR)" "SUN/K&R"
    CC      := /usr/ucb/cc
    CFLAGS  += -DSIGNBIT
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Pure"
+   CC      := purify purecov cc
+   CFLAGS  := -g
+   LIBS    := -lsunmath -lm
+   TRIGD   := sunmath.h
+   FC      := purify purecov f77
+   FFLAGS  += -u
+   override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
+endif
+
+ifeq "$(FLAVOUR)" "SUN/Quant"
+   CC      := quantify cc
+   CFLAGS  := -g
+   LIBS    := -lsunmath -lm
+   TRIGD   := sunmath.h
+   FC      := quantify f77
+   FFLAGS  += -u
+   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
