@@ -1,0 +1,245 @@
+      PROGRAM PGTEST
+*=======================================================================
+      INTEGER   AXEN(2), IERR, WCS(4)
+      DOUBLE PRECISION CDELT(2), CRPIX(2), CRVAL(2), GRID1(0:10),
+     *          GRID2(0:10), LATPOL, LIN(19), LNGPOL, NLDPRM(50),
+     *          PC(2,2), PROJP(0:9)
+      CHARACTER CTYPE(2)*8
+
+*     From the prologue of PGWCSL.
+      EQUIVALENCE (LIN(4),  CRPIX)
+      EQUIVALENCE (LIN(6),  PC)
+      EQUIVALENCE (LIN(10), CDELT)
+      EQUIVALENCE (NLDPRM(1),  LIN)
+      EQUIVALENCE (NLDPRM(20), PROJP)
+      EQUIVALENCE (NLDPRM(41), CRVAL)
+      EQUIVALENCE (NLDPRM(43), LNGPOL)
+      EQUIVALENCE (NLDPRM(44), LATPOL)
+
+      EXTERNAL PGWCSL
+      EXTERNAL LNGVEL
+*-----------------------------------------------------------------------
+*     Setup.
+      AXEN(1) = 512
+      AXEN(2) = 512
+
+      CALL PGBEG (0, '/xwindow', 1, 1)
+      CALL PGSCR (0, 0.00, 0.00, 0.00)
+      CALL PGSCR (1, 1.00, 1.00, 1.00)
+      CALL PGSCR (2, 1.00, 1.00, 0.00)
+      CALL PGSCR (3, 1.00, 1.00, 1.00)
+      CALL PGSCR (4, 0.50, 0.50, 0.80)
+      CALL PGSCR (5, 0.80, 0.50, 0.50)
+      CALL PGSCR (6, 0.70, 0.70, 0.70)
+      CALL PGSCR (7, 0.30, 0.50, 0.30)
+
+      CALL PGASK (.TRUE.)
+      CALL PGVSTD ()
+      CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     First example: longitude-velocity map.  The y-axis is regularly
+*     spaced in frequency but is to be labelled as a true relativistic
+*     velocity.  Uses subroutine LNGVEL.
+
+*     Reference pixel coordinates.
+      NLDPRM(1) = 256D0
+      NLDPRM(2) = 256D0
+
+*     Reference pixel values.
+      NLDPRM(3) = 180D0
+      NLDPRM(4) = 1.420D9
+
+*     Coordinate increments.
+      NLDPRM(5) = 360D0/AXEN(1)
+      NLDPRM(6) = 4D6
+
+*     Rest frequency.
+      NLDPRM(7) = 1.420D9
+
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+      CALL PGLAB ('longitude (deg)', 'velocity (m/s)', 'HI line')
+
+      CALL PGSCI (1)
+      GRID1(1) = 180D0
+      GRID2(1) = 0D0
+      CALL PGCRVL (AXEN, 'A ', 0, 1, GRID1, 1, GRID2, .FALSE., 
+     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
+
+      CALL PGSCI (2)
+      CALL PGCRVL (AXEN, 'A ', 2, 0, 0D0, 0, 0D0, .FALSE.,
+     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Second example: Conic equal area.  Uses PGWCSL and WCSLIB.
+*     This demonstrates some of the nasty things that can happen with
+*     general curvilinear coordinate systems.
+      CTYPE(1) = 'RA---COE'
+      CTYPE(2) = 'DEC--COE'
+ 
+      CRPIX(1) = 256D0
+      CRPIX(2) = 256D0
+ 
+      PC(1,1) = 1D0
+      PC(1,2) = 0D0
+      PC(2,1) = 0D0
+      PC(2,2) = 1D0
+ 
+      CDELT(1) = -1D0/3D0
+      CDELT(2) =  1D0/3D0
+ 
+*     Middle latitude and offset from standard parallels.
+      PROJP(1)  = 60D0
+      PROJP(2)  = 15D0
+
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+      CALL PGLAB ('', '', 'WCS conic equal area projection')
+
+*     Draw celestial grid letting PGCRVL choose the increments.
+      CRVAL(1) = 90D0
+      CRVAL(2) = 30D0
+      LNGPOL = 150D0
+      LATPOL = 999D0
+ 
+      CALL PGSCI (2)
+      CALL PGCRVL (AXEN, 'AA', 0, 0, 0D0, 0, 0D0, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     Native grid in green (defines boundary).
+      CRVAL(1) =  0D0
+      CRVAL(2) = 60D0
+      LNGPOL = 999D0
+      LATPOL = 999D0
+ 
+      GRID1(1) = -180D0
+      GRID1(2) =  180D0
+      GRID2(1) =  -90D0
+      GRID2(2) =   90D0
+      CALL PGSCI (7)
+      CALL PGCRVL (AXEN, 'AA', 0, 2, GRID1, 2, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+ 
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Third example: Polyconic with colour-coded grid.  Uses PGWCSL and
+*     WCSLIB for a virtuoso performance.
+      CTYPE(1) = 'RA---PCO'
+      CTYPE(2) = 'DEC--PCO'
+
+      CRPIX(1) = 192D0
+      CRPIX(2) = 640D0
+
+*     Rotate 30 degrees, just because it's Friday.
+      PC(1,1) =  COSD(30D0)
+      PC(1,2) =  SIND(30D0)
+      PC(2,1) = -SIND(30D0)
+      PC(2,2) =  COSD(30D0)
+
+      CDELT(1) = -1D0/5D0
+      CDELT(2) =  1D0/5D0
+
+*     These axis labels are contentious.
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+      CALL PGLAB ('longitude', 'latitude', 'WCS polyconic projection')
+
+*     Draw celestial grid.
+      CRVAL(1) = -30D0
+      CRVAL(2) =  40D0
+      LNGPOL = -30D0
+      LATPOL = 999D0
+
+*     Tick marks every 5 degrees.
+      CALL PGSCI (6)
+      CALL PGCRVL (AXEN, 'AA', 2, 0, 5D0, 0, 5D0, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     Primary meridian and equator in yellow.
+      GRID1(1) = 0D0
+      GRID2(1) = 0D0
+      CALL PGSCI (2)
+      CALL PGCRVL (AXEN, 'AA', 0, 1, GRID1, 1, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     90 degree meridians and poles in white.
+      GRID1(1) =  90D0
+      GRID1(2) = 180D0
+      GRID1(3) = 270D0
+      GRID2(1) = -90D0
+      GRID2(2) =  90D0
+      CALL PGSCI (3)
+      CALL PGCRVL (AXEN, 'AA', 0, 3, GRID1, 2, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     First set of 15 degree meridians and parallels in blue.
+      GRID1(1) =  15D0
+      GRID1(2) =  60D0
+      GRID1(3) = 105D0
+      GRID1(4) = 150D0
+      GRID1(5) = 195D0
+      GRID1(6) = 240D0
+      GRID1(7) = 285D0
+      GRID1(8) = 330D0
+      GRID2(1) = -75D0
+      GRID2(2) = -30D0
+      GRID2(3) =  15D0
+      GRID2(4) =  60D0
+      CALL PGSCI (4)
+      CALL PGCRVL (AXEN, 'AA', 0, 8, GRID1, 4, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     Second set of 15 degree meridians and parallels in red.
+      GRID1(1) =  30D0
+      GRID1(2) =  75D0
+      GRID1(3) = 120D0
+      GRID1(4) = 165D0
+      GRID1(5) = 210D0
+      GRID1(6) = 255D0
+      GRID1(7) = 300D0
+      GRID1(8) = 345D0
+      GRID2(1) = -60D0
+      GRID2(2) = -15D0
+      GRID2(3) =  30D0
+      GRID2(4) =  75D0
+      CALL PGSCI (5)
+      CALL PGCRVL (AXEN, 'AA', 0, 8, GRID1, 4, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     45 degree meridians and parallels in grey.
+      GRID1(1) =  45D0
+      GRID1(2) = 135D0
+      GRID1(3) = 225D0
+      GRID1(4) = 315D0
+      GRID2(1) = -45D0
+      GRID2(2) =  45D0
+      CALL PGSCI (6)
+      CALL PGCRVL (AXEN, 'AA', 0, 4, GRID1, 2, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*     Native grid in green (defines boundary).
+      GRID1(1) = -180D0
+      GRID1(2) =  180D0
+      GRID2(1) = -999D0
+      CRVAL(1) = 0D0
+      CRVAL(2) = 0D0
+      LNGPOL = 999D0
+      LATPOL = 999D0
+      CALL PGSCI (7)
+      CALL PGCRVL (AXEN, 'AA', 0, 2, GRID1, 1, GRID2, .TRUE.,
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+
+*-----------------------------------------------------------------------
+
+      CALL PGEND ()
+
+
+      END
