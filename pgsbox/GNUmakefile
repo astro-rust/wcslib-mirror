@@ -1,28 +1,35 @@
 FC := g77
-FFLAGS := -g -Wimplicit
+FFLAGS := -O -Wimplicit -Wno-globals
 
 CC := gcc
-CFLAGS := -g -I/usr/local/include/wcslib
+CFLAGS := -O -Wall -Wno-parentheses
 
-LIBS := -L/usr/local/lib -lwcs_f -lwcs_c -lpgplot_g77 -lpng
-LIBS += -L/usr/local/X11/lib -lX11 -L/opt/SUNWspro/lib -lsunmath
+LD := f77
+LDFLAGS := -s
+
+LIBS := -L../C -lwcs -lcpgplot -lpgplot_g77 -lpng
+LIBS += -L/usr/local/X11/lib -lX11
 
 %.o : %.c
-	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -c -o $@ $<
 
 %.o : %.F
-	$(FC) $(FFLAGS) -c -o $@ $<
+	$(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
 
 %.o : %.f
-	$(FC) $(FFLAGS) -c -o $@ $<
+	$(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
 
 .PHONY : all clean realclean
 
-all : pgtest
+all : pgtest cpgtest
 
 clean realclean :
-	$(RM) *.o pgtest
+	$(RM) *.o pgtest cpgtest
 
-pgtest : pgtest.o pgsbox.o pgcrvl.o pgcrfn.o lngvel.o fscan.o pgwcsl.o cylfix.o
+pgtest : pgtest.o pgsbox.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
 	-@ rm -f $@
-	$(FC) $(FFLAGS) -o $@ $^ $(LIBS)
+	$(LD) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+cpgtest : cpgtest.o cpgsbox.o pgsbox.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
+	-@ rm -f $@
+	$(LD) $(LDFLAGS) -o $@ $^ $(LIBS)
