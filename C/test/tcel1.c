@@ -30,7 +30,7 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel1.c,v 2.9 2001/11/15 03:42:24 mcalabre Exp $
+*   $Id: tcel1.c,v 2.10 2002/04/03 00:08:13 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -136,6 +136,10 @@ int main()
             if (latpole == 1 && fabs(celestial.ref[3]) < 0.1) {
                continue;
             }
+
+            /* Buffer PGPLOT output. */
+            cpgbbuf();
+            cpgeras();
 
             /* Write a descriptive title. */
             sprintf(text, "%s projection - 15 degree graticule", pcode);
@@ -297,8 +301,8 @@ int main()
                cpgslw(1);
             }
 
-            /* New page. */
-            cpgpage();
+            /* Flush PGPLOT buffer. */
+            cpgebuf();
 
             /* Cycle through celestial longitudes. */
             if ((crval1 += 15) > 180) crval1 = -180;
@@ -311,6 +315,7 @@ int main()
       }
    }
 
+   cpgask(0);
    cpgend();
 
    return 0;
