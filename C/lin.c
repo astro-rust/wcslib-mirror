@@ -138,8 +138,11 @@
 *   leak will result.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.c,v 2.2 1996/05/07 20:18:03 mcalabre Exp $
+*   $Id: lin.c,v 2.3 1996/05/24 07:25:36 mcalabre Exp $
 *===========================================================================*/
+
+#include <math.h>
+#include "lin.h"
 
 /* Map error number to error message for each function. */
 const char *linset_errmsg[] = {
@@ -163,9 +166,6 @@ const char *linrev_errmsg[] = {
 #else
 #include <malloc.h>
 #endif
-
-#include <math.h>
-#include "lin.h"
 
 int linset(lin)
 
