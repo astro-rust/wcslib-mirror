@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.17 2000/05/24 05:24:06 mcalabre Exp $
+*   $Id: pgtest.f,v 1.18 2000/12/07 00:04:49 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -374,7 +374,6 @@
 *        - Discovery of grid lines which do not cross any axis.
 *        - Colour control for grid and labelling.
 *        - Reduced size lettering.
-*        - Discovery of grid lines which do not cross any axis.
 *        - Automatic choice of what edges to label; results in labelling
 *          all sides of the plot.
 *        - Automatic choice of coordinate increments.
@@ -684,7 +683,147 @@
 
 *-----------------------------------------------------------------------
 
-*     Seventh example: linear-linear plot with two types of alternative
+*     Seventh example: Plate Carree projection.  PGCRVL uses subroutine
+*     PGWCSL to interface to WCSLIB.  Features:
+*        - Rectangular image.
+*        - Dual coordinate grids.
+*        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
+*          system.
+*        - Use of equivalences to define parameters for PGWCSL.
+*        - Discontinuous grid lines handled by PGWCSL.
+*        - Colour coding of grid and labelling.
+*        - Reduced size lettering.
+*        - Manual labelling control.
+*        - Manual and automatic choice of coordinate increments.
+*        - Cyclic coordinates.  PGWCSL returns the longitude in the
+*          range -180 to +180 degrees, i.e. with a discontinuity at
+*          +/- 180 degrees.
+*        - Suppression of labels which would overlap one another.
+
+      AXEN(1) = 181
+      AXEN(2) =  91
+
+*     Reset viewport for rectangular image.
+      CALL PGVSTD
+      CALL PGWNAD (0.0, 1.0, 0.0, REAL(AXEN(2))/REAL(AXEN(1)))
+
+*     Set projection type to plate carree.
+      CTYPE(1) = 'GLON-CAR'
+      CTYPE(2) = 'GLAT-CAR'
+
+*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
+      CRPIX(1) = 226.0D0
+      CRPIX(2) =  46.0D0
+
+      crpix(1) =  crpix(1) - 180d0
+
+*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
+      PC(1,1) = 1D0
+      PC(1,2) = 0D0
+      PC(2,1) = 0D0
+      PC(2,2) = 1D0
+
+*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
+      CDELT(1) = -1.0D0
+      CDELT(2) =  1.0D0
+
+*     Set parameters to draw the native grid.
+      CRVAL(1) = 0D0
+      CRVAL(2) = 0D0
+      LNGPOL = 999D0
+      LATPOL = 999D0
+
+      crval(1) =  crval(1) + 180d0
+      crval(2) = -crval(2)
+
+*     Annotation.
+      IDENTS(1) = ''
+      IDENTS(2) = ''
+      IDENTS(3) = 'WCS plate caree projection'
+
+      OPT(1) = 'C'
+      OPT(2) = 'C'
+
+*     Draw full grid lines.
+      GCODE(1) = 2
+      GCODE(2) = 2
+
+*     Reduced size lettering.
+      CALL PGSCH (0.8)
+
+*     Draw native grid in green.
+      CALL PGSCR (16, 0.0, 0.2, 0.0)
+*     Title in cyan.
+      CALL PGSCR (17, 0.3, 1.0, 1.0)
+
+      CI(1) = 16
+      CI(2) = 16
+      CI(3) =  7
+      CI(4) =  7
+      CI(5) = -1
+      CI(6) = -1
+      CI(7) = 17
+
+      IC = -1
+      CALL PGCRVL (AXEN, IDENTS, OPT, 2100, 0, CI, GCODE, 0D0, 0, 15D0,
+     :   0, 15D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
+
+
+*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
+      CRVAL(1) = 30D0
+      CRVAL(2) = 35D0
+      LNGPOL = 999D0
+      LATPOL = 999D0
+
+      crval(1) =  crval(1) + 180d0
+      crval(2) = -crval(2)
+
+*     Annotation.
+      IDENTS(1) = 'longitude'
+      IDENTS(2) = 'latitude'
+      IDENTS(3) = ''
+
+      OPT(1) = 'E'
+      OPT(2) = 'E'
+
+*     Use colour to associate grid lines and labels.
+*     Meridians in red.
+      CALL PGSCR (10, 0.5, 0.0, 0.0)
+*     Parallels in blue.
+      CALL PGSCR (11, 0.0, 0.2, 0.5)
+*     Longitudes in red.
+      CALL PGSCR (12, 0.8, 0.3, 0.0)
+*     Latitudes in blue.
+      CALL PGSCR (13, 0.0, 0.4, 0.7)
+*     Longitude labels in red.
+      CALL PGSCR (14, 0.8, 0.3, 0.0)
+*     Latitude labels in blue.
+      CALL PGSCR (15, 0.0, 0.4, 0.7)
+
+      CI(1) = 10
+      CI(2) = 11
+      CI(3) = 12
+      CI(4) = 13
+      CI(5) = 14
+      CI(6) = 15
+      CI(7) = -1
+
+*     Draw the celestial grid letting PGCRVL choose the increments.
+      IC = -1
+      CALL PGCRVL (AXEN, IDENTS, OPT, 21, 0, CI, GCODE, 0D0, 0, 0D0, 0,
+     :   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+     :   CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Eighth example: linear-linear plot with two types of alternative
 *     labelling.  PGCRVL uses subroutine PGCRFN.  Features:
 *        - Separable (i.e. orthogonal), linear coordinate system.
 *        - Use of function PGCRFN for separable axis types.
@@ -693,6 +832,12 @@
 *        - Tick mark and grid line control.
 *        - User selection of what edges to label.
 *        - Automatic choice of coordinate increments.
+
+      CALL PGVSTD
+      CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
+
+      AXEN(1) = 512
+      AXEN(2) = 512
 
 *     Function types.
       FCODE(1) = 'Lin '
@@ -711,7 +856,6 @@
       NLDPRM(6) =  0D0
 
 *     Annotation.
-*-----------------------------------------------------------------------
       IDENTS(1) = 'temperature of frog (' // ESCAPE // 'uo' //
      :            ESCAPE // 'dC)'
       IDENTS(2) = 'distance hopped (m)'
