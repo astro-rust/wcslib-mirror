@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 2.7 2000/05/10 04:51:30 mcalabre Exp $
+*   $Id: tprj2.f,v 2.8 2000/12/04 05:10:36 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -41,29 +41,29 @@
 
       EXTERNAL AZPFWD
       EXTERNAL TANFWD
-      EXTERNAL SINFWD
       EXTERNAL STGFWD
+      EXTERNAL SINFWD
       EXTERNAL ARCFWD
       EXTERNAL ZPNFWD
       EXTERNAL ZEAFWD
       EXTERNAL AIRFWD
       EXTERNAL CYPFWD
+      EXTERNAL CEAFWD
       EXTERNAL CARFWD
       EXTERNAL MERFWD
-      EXTERNAL CEAFWD
+      EXTERNAL SFLFWD
+      EXTERNAL PARFWD
+      EXTERNAL MOLFWD
+      EXTERNAL AITFWD
       EXTERNAL COPFWD
-      EXTERNAL CODFWD
       EXTERNAL COEFWD
+      EXTERNAL CODFWD
       EXTERNAL COOFWD
       EXTERNAL BONFWD
       EXTERNAL PCOFWD
-      EXTERNAL GLSFWD
-      EXTERNAL PARFWD
-      EXTERNAL AITFWD
-      EXTERNAL MOLFWD
+      EXTERNAL TSCFWD
       EXTERNAL CSCFWD
       EXTERNAL QSCFWD
-      EXTERNAL TSCFWD
 *-----------------------------------------------------------------------
       WRITE (6, 5)
  5    FORMAT ('Testing WCSLIB spherical projection routines',/,
@@ -99,15 +99,15 @@
       WRITE (6, 20) 'Gnomonic'
       CALL PRJPLT ('TAN', TANFWD, PRJ, 90, 5, 1)
 
+*     STG: stereographic.
+      WRITE (6, 20) 'Stereographic'
+      CALL PRJPLT ('STG', STGFWD, PRJ, 90, -85, 1)
+
 *     SIN: orthographic.
       PRJ(1) = 0.3D0
       PRJ(2) = 0.5D0
       WRITE (6, 30) 'Orthographic/synthesis', (PRJ(J), J=1,2)
       CALL PRJPLT ('SIN', SINFWD, PRJ, 90, -90, 1)
-
-*     STG: stereographic.
-      WRITE (6, 20) 'Stereographic'
-      CALL PRJPLT ('STG', STGFWD, PRJ, 90, -85, 1)
 
 *     ARC: zenithal/azimuthal equidistant.
       WRITE (6, 20) 'Zenithal/azimuthal equidistant'
@@ -142,6 +142,11 @@
       WRITE (6, 30) 'Cylindrical perspective', (PRJ(J), J=1,2)
       CALL PRJPLT ('CYP', CYPFWD, PRJ, 90, -90, 2)
 
+*     CEA: cylindrical equal area.
+      PRJ(1) = 0.75D0
+      WRITE (6, 30) 'Cylindrical equal area', PRJ(1)
+      CALL PRJPLT ('CEA', CEAFWD, PRJ, 90, -90, 2)
+
 *     CAR: Cartesian.
       WRITE (6, 20) 'Cartesian'
       CALL PRJPLT ('CAR', CARFWD, PRJ, 90, -90, 2)
@@ -150,10 +155,21 @@
       WRITE (6, 20) 'Mercator''s'
       CALL PRJPLT ('MER', MERFWD, PRJ, 85, -85, 2)
 
-*     CEA: cylindrical equal area.
-      PRJ(1) = 0.75D0
-      WRITE (6, 30) 'Cylindrical equal area', PRJ(1)
-      CALL PRJPLT ('CEA', CEAFWD, PRJ, 90, -90, 2)
+*     SFL: Sanson-Flamsteed.
+      WRITE (6, 20) 'Sanson-Flamsteed (global sinusoid)'
+      CALL PRJPLT ('SFL', SFLFWD, PRJ, 90, -90, 4)
+
+*     PAR: parabolic.
+      WRITE (6, 20) 'Parabolic'
+      CALL PRJPLT ('PAR', PARFWD, PRJ, 90, -90, 4)
+
+*     MOL: Mollweide's projection.
+      WRITE (6, 20) 'Mollweide''s'
+      CALL PRJPLT ('MOL', MOLFWD, PRJ, 90, -90, 4)
+
+*     AIT: Hammer-Aitoff.
+      WRITE (6, 20) 'Hammer-Aitoff'
+      CALL PRJPLT ('AIT', AITFWD, PRJ, 90, -90, 4)
 
 *     COP: conic perspective.
       PRJ(1) =  60D0
@@ -161,17 +177,17 @@
       WRITE (6, 30) 'Conic perspective', (PRJ(J), J=1,2)
       CALL PRJPLT ('COP', COPFWD, PRJ, 90, -25, 3)
 
-*     COD: conic equidistant.
-      PRJ(1) = -60D0
-      PRJ(2) =  15D0
-      WRITE (6, 30) 'Conic equidistant', (PRJ(J), J=1,2)
-      CALL PRJPLT ('COD', CODFWD, PRJ, 90, -90, 3)
-
 *     COE: conic equal area.
       PRJ(1) =  60D0
       PRJ(2) = -15D0
       WRITE (6, 30) 'Conic equal area', (PRJ(J), J=1,2)
       CALL PRJPLT ('COE', COEFWD, PRJ, 90, -90, 3)
+
+*     COD: conic equidistant.
+      PRJ(1) = -60D0
+      PRJ(2) =  15D0
+      WRITE (6, 30) 'Conic equidistant', (PRJ(J), J=1,2)
+      CALL PRJPLT ('COD', CODFWD, PRJ, 90, -90, 3)
 
 *     COO: conic orthomorphic.
       PRJ(1) = -60D0
@@ -188,21 +204,9 @@
       WRITE (6, 20) 'Polyconic'
       CALL PRJPLT ('PCO', PCOFWD, PRJ, 90, -90, 4)
 
-*     GLS: Sanson-Flamsteed (global sinusoid).
-      WRITE (6, 20) 'Sanson-Flamsteed (global sinusoid)'
-      CALL PRJPLT ('GLS', GLSFWD, PRJ, 90, -90, 4)
-
-*     PAR: parabolic.
-      WRITE (6, 20) 'Parabolic'
-      CALL PRJPLT ('PAR', PARFWD, PRJ, 90, -90, 4)
-
-*     AIT: Hammer-Aitoff.
-      WRITE (6, 20) 'Hammer-Aitoff'
-      CALL PRJPLT ('AIT', AITFWD, PRJ, 90, -90, 4)
-
-*     MOL: Mollweide's projection.
-      WRITE (6, 20) 'Mollweide''s'
-      CALL PRJPLT ('MOL', MOLFWD, PRJ, 90, -90, 4)
+*     TSC: tangential spherical cube.
+      WRITE (6, 20) 'Tangential spherical cube'
+      CALL PRJPLT ('TSC', TSCFWD, PRJ, 90, -90, 5)
 
 *     CSC: COBE quadrilateralized spherical cube.
       WRITE (6, 20) 'COBE quadrilateralized spherical cube'
@@ -211,10 +215,6 @@
 *     QSC: quadrilateralized spherical cube.
       WRITE (6, 20) 'Quadrilateralized spherical cube'
       CALL PRJPLT ('QSC', QSCFWD, PRJ, 90, -90, 5)
-
-*     TSC: tangential spherical cube.
-      WRITE (6, 20) 'Tangential spherical cube'
-      CALL PRJPLT ('TSC', TSCFWD, PRJ, 90, -90, 5)
 
       CALL PGEND
 
