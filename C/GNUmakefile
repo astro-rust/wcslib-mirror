@@ -10,25 +10,42 @@
 #    show_all:  Print the values of all variables used.
 #
 # Notes:
-#    1) The native Convex C compiler does not have the IEEE copysign()
+#    1) The makefile sets certain variables to default values and may then
+#       change some of them depending on the value of the FLAVOUR variable.
+#       The following FLAVOURs are available:
+#
+#          SUN/GNU    GNU  C compiler running under some version of SunOS.
+#          SUN/ANSI   ANSI C compiler running under some version of SunOS.
+#          SUN/K&R    K&R  C compiler running under some version of SunOS.
+#          DEC/Ultrix DEC/Ultrix.
+#          Convex     Convex/ConvexOS.
+#          SGI/32     SGI/IRIX using the 32-bit C and FORTRAN compilers.
+#          SGI/64     SGI/IRIX using the 64-bit C and FORTRAN compilers.
+#
+#       The FLAVOUR may conveniently be set as an environment variable or on
+#       the GNU make command line, e.g.
+#
+#          gmake FLAVOUR='SUN/K&R'
+#
+#       If your requirements don't match any predefined FLAVOUR then you might
+#       be able to modify an existing one, add a new one, or simply modify the
+#       defaults.
+#
+#    2) The native Convex C compiler does not have the IEEE copysign()
 #       function, and some versions of Ultrix have a version which returns
 #       garbage.  In such cases a preprocessor macro replacement for
 #       copysign() is available by defining the COPYSIGN preprocessor macro.
 #
-# $Id: GNUmakefile,v 1.1 1995/01/31 03:09:08 mcalabre Exp $
+#       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
+#
+# $Id: GNUmakefile,v 1.2 1995/09/11 03:46:59 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
-#
-#              CC       CFLAGS     LIBS
-#             ---  --------------  ----
-# GNU         gcc  -O              -lm
-# SUN/ANSI    acc  -O
-# SUN/K&R      cc  -O              -lm
-# DEC          cc  -O  -DCOPYSIGN  -lm
-# Convex       cc  -O3 -DCOPYSIGN
+  CC := cc
+  CFLAGS := -O
 
-  CC := gcc
-  CFLAGS  := -O
+# Reset this to ":" if ranlib is not needed.
+  RANLIB := ranlib
 
 # Linker options.
   LDFLAGS := -s
@@ -36,35 +53,82 @@
 # Extra required libraries.
   LIBS := -lm
 
-# The remaining options are only required for compiling those test programs
-# (tproj2 and tsph) which use PGPLOT to plot test grids.  You can circumvent
-# this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting library
-# available from astro.caltech.edu.  
+# The FC, FFLAGS, and PGPLOTLIB options are only required for compiling test
+# programs (tproj2, tcel, and twcs) which use PGPLOT to plot test grids.
+# You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
+# plotting library available from astro.caltech.edu.
 
-# FORTRAN compiler (for linking test programs to PGPLOT).
+# FORTRAN compiler (used only for linking test programs to PGPLOT).
   FC     := f77
   FFLAGS := -O
 
-# Although written in C the plotting programs are linked to PGPLOT using the
-# FORTRAN compiler since it passes the correct FORTRAN libraries to 'ld'.
-# However, if you've compiled the C objects with gcc then the GNU C library
-# must be added explicitly to resolve certain symbols specific to gcc.
-  GCCLIB := -L/usr/local/gnu/lib/gcc-lib/sparc-sun-sunos4.1.3/2.6.0 -lgcc
+# PGPLOT link list; unset this to defeat compilation of test programs which
+# plot test grids.
+  PGPLOTLIB = -lpgplot -lX11
 
-# PGPLOT link list.
-  PGPLOTLIB := -lpgplot -lX11 $(GCCLIB)
+# Overrides for various combinations of
+# architecture, operating system and compiler.
+#---------------------------------------------
+
+ifeq "$(FLAVOUR)" "SUN/GNU"
+   CC := gcc
+
+   # Although written in C the plotting programs are linked to PGPLOT using
+   # the FORTRAN compiler since it passes the correct FORTRAN libraries to
+   # 'ld'.  However, the GNU C library must then be added explicitly to the
+   # link list to resolve certain symbols specific to gcc.  The following
+   # definition is very specific to OS/compiler version numbers.
+   PGPLOTLIB += -L/usr/local/gnu/lib/gcc-lib/sparc-sun-sunos4.1.3/2.6.0 -lgcc
+endif
+
+ifeq "$(FLAVOUR)" "SUN/ANSI"
+   CC     := acc
+   LIBS   :=
+   FFLAGS += -u
+endif
+
+ifeq "$(FLAVOUR)" "SUN/K&R"
+   CC     := /usr/ucb/cc
+endif
+
+ifeq "$(FLAVOUR)" "DEC/Ultrix"
+   CFLAGS += -DCOPYSIGN -DSIGNBIT
+endif
+
+ifeq "$(FLAVOUR)" "Convex"
+   CFLAGS := -O3 -DCOPYSIGN -DSIGNBIT
+   FFLAGS := -O3
+endif
+
+ifeq "$(FLAVOUR)" "SGI/32"
+   CFLAGS  += -32 -DSIGNBIT
+   RANLIB  := @ :
+   LDFLAGS += -32
+   FFLAGS  += -32
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/64"
+   CFLAGS  += -64 -DSIGNBIT
+   FFLAGS  += -64
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+endif
 
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
 LIBRARY := libwcs_c.a
-MODULES := proj.o \
-           wcs.o  \
+MODULES := wcstrig.o \
+           lin.o  \
+           proj.o \
            sph.o  \
-           wcstrig.o
+           cel.o  \
+           wcs.o
 
 ifneq "$(PGPLOTLIB)" ""
    TPROJ2 := tproj2
+   TCEL   := tcel
    TWCS   := twcs
 endif
 
@@ -78,22 +142,25 @@ endif
 
 .PHONY : all clean lib realclean test
 
-all : lib
+all : show_all lib
 
 lib : $(LIBRARY)
 
 $(LIBRARY) : $(MODULES:%=$(LIBRARY)(%))
-	ranlib $(LIBRARY)
+	$(RANLIB) $(LIBRARY)
 
 clean :
 	- $(RM) *.o *.i a.out core
 
 realclean : clean
-	- $(RM) tproj1 tproj2 tsph twcs $(LIBRARY)
+	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
 
-test : tproj1 $(TPROJ2) tsph $(TWCS)
+test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
+	-@ echo ""
+	-@ tlin
+	-@ echo ""
 	-@ tproj1
         ifdef TPROJ2
 	   -@ echo ""
@@ -101,40 +168,50 @@ test : tproj1 $(TPROJ2) tsph $(TWCS)
         endif
 	-@ echo ""
 	-@ tsph
+        ifdef TCEL
+	   -@ echo ""
+	   -@ tcel < /dev/null
+        endif
         ifdef TWCS
 	   -@ echo ""
-	   -@ twcs
+	   -@ twcs < /dev/null
         endif
 
-tproj1 tsph : % : %.c $(LIBRARY)
+tlin tproj1 tsph : % : %.c $(LIBRARY)
 	-@ echo ""
 	   $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS)
 	   $(RM) $@.o
 
-tproj2 twcs : % : %.o tpgc.o tpgf.o $(LIBRARY)
+tproj2 tcel twcs : % : %.o tpgc.o tpgf.o $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(PGPLOTLIB)
 
 show_all :
+	-@ echo ""
+	-@ echo "FLAVOUR   := $(FLAVOUR)"
 	-@ echo "CC        := $(CC)"
 	-@ echo "CFLAGS    := $(CFLAGS)"
+	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
 	-@ echo "LIBS      := $(LIBS)"
+	-@ echo "FC        := $(FC)"
+	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
-	-@ echo "LIBRARY   := $(LIBRARY)"
-	-@ echo "MODULES   := $(MODULES)"
-	-@ echo "TPROJ2    := $(TPROJ2)"
-	-@ echo "TWCS      := $(TWCS)"
 
+wcstrig.o : wcstrig.h
+lin.o  : lin.h
 proj.o : proj.h
 sph.o  : wcstrig.h
+cel.o  : cel.h
 wcs.o  : wcs.h
-wcstrig.o : wcstrig.h
 
+tlin   : lin.h
 tproj1 : proj.h
 tproj2 : proj.h
 tsph   : wcstrig.h
+tcel   : cel.h
 twcs   : wcs.h
 
 proj.h : wcstrig.h
-wcs.h  : proj.h
+cel.h  : proj.h
+wcs.h  : cel.h lin.h
