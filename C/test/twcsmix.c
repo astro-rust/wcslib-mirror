@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.6 1998/01/30 00:18:21 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.7 1998/02/25 06:37:56 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -171,12 +171,6 @@ main()
    /* Routines GRDPLT and MIXEX will each force these to be initialized on */
    /* every invokation since PCODE will differ each time. */
 
-   printf("\n\nNote: Expect to see a few occurrences of wcsmix error 5 (no ");
-   printf("solution) at\n");
-   printf("points corresponding to the native poles for those projections ");
-   printf("where the\n");
-   printf("pole is represented as a finite interval.\n");
-
    /* ARC: zenithal/azimuthal equidistant. */
    strncpy(&ctype[1][5], "ARC", 3);
    strncpy(&ctype[3][5], "ARC", 3);
@@ -220,7 +214,7 @@ main()
    strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -200.0, 200.0, -190.0, 210.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -229,7 +223,7 @@ main()
    strncpy(&ctype[3][5], "COE", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt(3, -140.0, 140.0, -130.0, 150.0, ctype, crval, &ntvc, &celc,
+   grdplt(3, -140.0, 140.0, -120.0, 160.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -661,7 +655,7 @@ struct linprm *lin;
          doid = 1;
 
          pix2[wcs.lng] = pixlng;
-         if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  1: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
@@ -677,7 +671,7 @@ struct linprm *lin;
 
 
          pix2[wcs.lat] = pixlat;
-         if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  2: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
@@ -694,7 +688,7 @@ struct linprm *lin;
          world[wcs.lat] = lat1;
 
          pix2[wcs.lng] = pixlng;
-         if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  3: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
@@ -710,7 +704,7 @@ struct linprm *lin;
 
 
          pix2[wcs.lat] = pixlat;
-         if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 2, world,
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 0, world,
                crval, cel, &phi, &theta, prj, img, lin, pix2)) {
             id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  4: wcsmix error %d, %s.\n", err, wcsmix_errmsg[err]);
