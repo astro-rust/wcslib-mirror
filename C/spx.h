@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.1 - C routines that implement the spectral coordinate systems
+*   WCSLIB 3.2 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -117,7 +117,7 @@
 *                        computed without knowledge of the rest frequency.
 *                        Likewise, VRAD, VOPT, ZOPT, VELO, and BETA.
 *
-*   Returned:
+*   Given and returned:
 *      specs    struct spxprm*
 *                        Data structure defined below containing all spectral
 *                        variables and their derivatives, in SI units.
@@ -125,8 +125,9 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid spectral parameters.
-*                           2: Invalid spectral variable.
+*                           1: Null spxprm pointer passed.
+*                           2: Invalid spectral parameters.
+*                           3: Invalid spectral variable.
 *
 *
 *   Logarithmic conversions (vector); speclog(), logspec()
@@ -145,13 +146,14 @@
 *      outspec  double[] Output spectral variables, in SI units.
 *      stat     int[]    Error status for each vector element:
 *                           0: Success.
-*                           1: Invalid spectral variable.
+*                           1: Invalid value of inspec.
 *
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid spectral parameters.
-*                           2: One or more invalid spectral variables.
+*                           2: Invalid spectral parameters.
+*                           4: One or more of the inspec coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   Spectral conversions (vector); freqwave(), wavefreq(), etc.
@@ -192,13 +194,14 @@
 *      outspec  double[] Output spectral variables, in SI units.
 *      stat     int[]    Error status for each vector element:
 *                           0: Success.
-*                           1: Invalid spectral variable.
+*                           1: Invalid value of inspec.
 *
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid spectral parameters.
-*                           2: One or more invalid spectral variables.
+*                           2: Invalid spectral parameters.
+*                           4: One or more of the inspec coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   Vector length and strides
@@ -250,7 +253,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: spx.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: spx.h,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_SPEC

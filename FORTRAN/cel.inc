@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.inc,v 3.1 2003/04/28 08:06:22 mcalabre Exp $
+*   $Id: cel.inc,v 3.2 2003/09/09 03:56:19 mcalabre Exp $
 *=======================================================================
 
 *     Functions.

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   tspc tests the spectral transformation driver routines for closure.
 *
-*   $Id: tspc.c,v 3.1 2003/04/29 01:54:34 mcalabre Exp $
+*   $Id: tspc.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -78,19 +78,9 @@ int main()
    printf("----------------------------------------------------------\n");
 
    /* List error messages. */
-   printf("\nList of spcset error codes:\n");
-   for (j = 1; j <= 1 ; j++) {
-      printf("   %d: %s.\n", j, spcset_errmsg[j]);
-   }
-
-   printf("\nList of spcx2s error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, spcx2s_errmsg[j]);
-   }
-
-   printf("\nList of spcs2x error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, spcs2x_errmsg[j]);
+   printf("\nList of spc error codes:\n");
+   for (j = 1; j <= 4 ; j++) {
+      printf("   %d: %s.\n", j, spc_errmsg[j]);
    }
 
 

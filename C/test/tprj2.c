@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
-*   $Id: tprj2.c,v 3.1 2003/04/28 04:27:07 mcalabre Exp $
+*   $Id: tprj2.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -54,19 +54,9 @@ int main()
    printf("--------------------------------------------\n");
 
    /* List error messages. */
-   printf("\nList of prjset error codes:\n");
-   for (j = 1; j <= 1 ; j++) {
-      printf("   %d: %s.\n", j, prjset_errmsg[j]);
-   }
-
-   printf("\nList of prjx2s error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, prjx2s_errmsg[j]);
-   }
-
-   printf("\nList of prjs2x error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, prjs2x_errmsg[j]);
+   printf("\nList of prj error codes:\n");
+   for (j = 1; j <= 4 ; j++) {
+      printf("   %d: %s.\n", j, prj_errmsg[j]);
    }
 
    printf("\n");

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: lin.c,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -36,36 +36,9 @@
 const int LINSET = 137;
 
 /* Map error number to error message for each function. */
-const char *linini_errmsg[] = {
+const char *lin_errmsg[] = {
    0,
-   "Memory allocation error"};
-
-const char *lincpy_errmsg[] = {
-   0,
-   "Memory allocation error"};
-
-const char *linset_errmsg[] = {
-   0,
-   "Memory allocation error",
-   "PC matrix is singular"};
-
-const char *linp2x_errmsg[] = {
-   0,
-   "Memory allocation error",
-   "PC matrix is singular"};
-
-const char *linx2p_errmsg[] = {
-   0,
-   "Memory allocation error",
-   "PC matrix is singular"};
-
-const char *linrev_errmsg[] = {
-   0,
-   "Memory allocation error",
-   "PC matrix is singular"};
-
-const char *linfwd_errmsg[] = {
-   0,
+   "Null linprm pointer passed",
    "Memory allocation error",
    "PC matrix is singular"};
 
@@ -87,11 +60,12 @@ struct linprm *lin;
    int i, j, mem;
    double *pc;
 
+   if (lin == 0) return 1;
    if (naxis <= 0) {
-      return 1;
+      return 2;
    }
 
-   if (lin->m_flag != LINSET) {
+   if (lin->flag == -1 || lin->m_flag != LINSET) {
       lin->m_flag  = 0;
       lin->m_naxis = 0;
       lin->m_crpix = 0;
@@ -120,7 +94,7 @@ struct linprm *lin;
          } else {
             mem = naxis * sizeof(double);
             if ((lin->crpix = (double *)malloc(mem)) == (double *)0) {
-               return 1;
+               return 2;
             }
 
             lin->m_flag  = LINSET;
@@ -138,7 +112,7 @@ struct linprm *lin;
             mem = naxis * naxis * sizeof(double);
             if ((lin->pc = (double *)malloc(mem)) == (double *)0) {
                linfree(lin);
-               return 1;
+               return 2;
             }
 
             lin->m_flag  = LINSET;
@@ -156,7 +130,7 @@ struct linprm *lin;
             mem = naxis * sizeof(double);
             if ((lin->cdelt = (double *)malloc(mem)) == (double *)0) {
                linfree(lin);
-               return 1;
+               return 2;
             }
 
             lin->m_flag  = LINSET;
@@ -222,9 +196,11 @@ struct linprm *lindst;
    const double *srcp;
    double *dstp;
 
+   if (linsrc == 0) return 1;
+
    naxis = linsrc->naxis;
    if (naxis <= 0) {
-      return 1;
+      return 2;
    }
 
    if (status = linini(alloc, naxis, lindst)) {
@@ -261,6 +237,8 @@ int linfree(lin)
 struct linprm *lin;
 
 {
+   if (lin == 0) return 1;
+
    /* Free memory allocated by linini(). */
    if (lin->m_flag == LINSET) {
       if (lin->crpix == lin->m_crpix) lin->crpix = 0;
@@ -288,6 +266,8 @@ struct linprm *lin;
    lin->piximg = 0;
    lin->imgpix = 0;
    lin->i_naxis = 0;
+
+   lin->flag = 0;
 
    return 0;
 }
@@ -379,8 +359,10 @@ int linset(lin)
 struct linprm *lin;
 
 {
-   int i, j, mem, n;
+   int i, j, mem, n, status;
    double *pc, *piximg;
+
+   if (lin == 0) return 1;
 
    n = lin->naxis;
 
@@ -426,12 +408,12 @@ struct linprm *lin;
          /* Allocate memory for internal arrays. */
          mem = n * n * sizeof(double);
          if ((lin->piximg = (double*)malloc(mem)) == (double*)0) {
-            return 1;
+            return 2;
          }
 
          if ((lin->imgpix = (double*)malloc(mem)) == (double*)0) {
             free(lin->piximg);
-            return 1;
+            return 2;
          }
 
          lin->i_naxis = n;
@@ -447,7 +429,7 @@ struct linprm *lin;
       }
 
       /* Compute the image-to-pixel transformation matrix. */
-      if (matinv(n, lin->piximg, lin->imgpix)) return 2;
+      if (status = matinv(n, lin->piximg, lin->imgpix)) return status;
    }
 
 
@@ -466,15 +448,18 @@ const double pixcrd[];
 double imgcrd[];
 
 {
-   int err, i, j, k, n;
+   int i, j, k, n, status;
    double temp;
    register double *img, *pix, *piximg;
 
-   n = lin->naxis;
 
+   /* Initialize. */
+   if (lin == 0) return 1;
    if (lin->flag != LINSET) {
-      if (err = linset(lin)) return err;
+      if (status = linset(lin)) return status;
    }
+
+   n = lin->naxis;
 
 
    /* Convert pixel coordinates to intermediate world coordinates. */
@@ -525,14 +510,17 @@ const double imgcrd[];
 double pixcrd[];
 
 {
-   int err, i, j, k, n;
+   int i, j, k, n, status;
    register double *img, *imgpix, *pix;
 
-   n = lin->naxis;
 
+   /* Initialize. */
+   if (lin == 0) return 1;
    if (lin->flag != LINSET) {
-      if (err = linset(lin)) return err;
+      if (status = linset(lin)) return status;
    }
+
+   n = lin->naxis;
 
 
    /* Convert intermediate world coordinates to pixel coordinates. */
@@ -587,17 +575,17 @@ double inv[];
 
    /* Allocate memory for internal arrays. */
    mem = n * sizeof(int);
-   if ((mxl = (int*)malloc(mem)) == (int*)0) return 1;
+   if ((mxl = (int*)malloc(mem)) == (int*)0) return 2;
    if ((lxm = (int*)malloc(mem)) == (int*)0) {
       free(mxl);
-      return 1;
+      return 2;
    }
 
    mem = n * sizeof(double);
    if ((rowmax = (double*)malloc(mem)) == (double*)0) {
       free(mxl);
       free(lxm);
-      return 1;
+      return 2;
    }
 
    mem *= n;
@@ -605,7 +593,7 @@ double inv[];
       free(mxl);
       free(lxm);
       free(rowmax);
-      return 1;
+      return 2;
    }
 
 
@@ -629,7 +617,7 @@ double inv[];
          free(lxm);
          free(rowmax);
          free(lu);
-         return 2;
+         return 3;
       }
    }
 

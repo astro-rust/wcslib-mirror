@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -31,7 +31,7 @@
 *
 *   TLIN tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
+*   $Id: tlin.f,v 3.2 2003/09/09 05:38:38 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   NAXIS, NELEM
       PARAMETER (NAXIS = 5)
@@ -68,6 +68,7 @@
  10   FORMAT (/,'Testing WCSLIB linear transformation routines',/,
      :          '---------------------------------------------')
 
+      STATUS = LINPUT (LIN, LIN_FLAG, -1, 0, 0)
       STATUS = LININI (NAXIS, LIN)
 
       DO 30 I = 1, NAXIS

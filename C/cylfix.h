@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -44,20 +44,22 @@
 *               int      Error status
 *                          -1: No change required (not an error).
 *                           0: Success.
-*                           1: Memory allocation error.
-*                           2: Singular linear transformation matrix.
-*                           3: Inconsistent or unrecognized coordinate axis
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
+*                           3: Linear transformation matrix is singular.
+*                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
-*                           4: Invalid parameter value.
-*                           5: Invalid coordinate transformation parameters.
-*                           6: Ill-conditioned coordinate transformation
+*                           5: Invalid parameter value.
+*                           6: Invalid coordinate transformation parameters.
+*                           7: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           7: Invalid pixel coordinate.
-*                           8: Could not determine reference pixel coordinate.
-*                           9: Could not determine reference pixel value.
+*                           8: All of the corner pixel coordinates are
+*                              invalid.
+*                           9: Could not determine reference pixel coordinate.
+*                          10: Could not determine reference pixel value.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cylfix.h,v 1.2 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: cylfix.h,v 1.3 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CYLFIX
@@ -68,6 +70,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern const char *cylfix_errmsg[];
+
 
 #if __STDC__ || defined(__cplusplus)
    int cylfix (const int [], struct wcsprm *);

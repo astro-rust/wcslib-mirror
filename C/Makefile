@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB.
+# GNU makefile for building WCSLIB 3.2.
 #
 # Summary of the main targets
 # ---------------------------
@@ -35,7 +35,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 3.1 2003/04/28 08:25:21 mcalabre Exp $
+# $Id: Makefile,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -90,14 +90,14 @@ ifeq "$(FLAVOUR)" "SUN/GNU"
   CFLAGS  += -Wall -Wno-parentheses
   LD      := g77
   LIBS    := -L/opt/SUNWspro/lib -lm
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
   CC      := gcc-3.1.1
   CFLAGS  += -Wall -Wno-parentheses
   LD      := g77-3.1.1
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
@@ -106,7 +106,7 @@ ifeq "$(FLAVOUR)" "SUN/GNUp"
   LD      := g77
   LDFLAGS := -pg -a -g
   LIBS    := -L/opt/SUNWspro/SC5.0/lib/libp -lm
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
@@ -190,6 +190,15 @@ endif
 	-@ echo ""
 	$(CC) $(CFLAGS) -c $<
 
+%.i : %.c
+	-@ echo ""
+	$(CC) $(CFLAGS) -E -o $@ $<
+
+%.d : %.c
+	-@ $(CC) $(CFLAGS) -I. -E $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sort -u
+
 .PHONY : all clean cleaner cleanest lib realclean test test_s
 
 all : show_all lib
@@ -204,10 +213,10 @@ clean :
 
 realclean cleaner cleanest : clean
 	- $(RM) tlin tlin_s tprj1 tprj1_s tprj2 tprj2_s tsph tsph_s tcel \
-                tspx tspc twcs1 twcs2 twcsprt $(WCSLIB)
+                tspx tspc twcsprt twcs1 twcs2 $(WCSLIB)
 
-test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx tspc twcs1 $(TWCS2) \
-       twcsprt
+test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx twcsprt tspc twcs1 \
+       $(TWCS2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
 	-@ echo ""
@@ -228,13 +237,13 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx tspc twcs1 $(TWCS2) \
 	-@ tspx
 	-@ tspc < /dev/null
 	-@ echo ""
+	-@ twcsprt
+	-@ echo ""
 	-@ twcs1
         ifdef TWCS2
 	   -@ echo ""
 	   -@ twcs2 < /dev/null
         endif
-	-@ echo ""
-	-@ twcsprt
 
 test_s : show_all tlin_s tprj1_s $(TPRJ2_S) tsph_s
 	-@ echo ""
@@ -250,7 +259,7 @@ test_s : show_all tlin_s tprj1_s $(TPRJ2_S) tsph_s
 	-@ echo ""
 	-@ tsph_s
 
-tlin tprj1 tsph tspx twcs1 twcsprt : % : test/%.c $(WCSLIB)
+tlin tprj1 tsph tspx twcsprt twcs1 : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
@@ -284,28 +293,28 @@ show_all :
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 
-$(WCSLIB)(wcstrig.o) : wcsmath.h wcstrig.h
+$(WCSLIB)(cel.o) : cel.h prj.h sph.h wcstrig.h
+$(WCSLIB)(cylfix.o) : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h
 $(WCSLIB)(lin.o) : lin.h
 $(WCSLIB)(prj.o) : prj.h wcsmath.h wcstrig.h
-$(WCSLIB)(sph.o) : sph.h wcstrig.h
-$(WCSLIB)(cel.o) : cel.h prj.h wcstrig.h
-$(WCSLIB)(spx.o) : spx.h
 $(WCSLIB)(spc.o) : spc.h spx.h wcstrig.h
-$(WCSLIB)(wcs.o) : wcs.h lin.h cel.h prj.h spc.h spx.h wcsmath.h wcstrig.h
-$(WCSLIB)(cylfix.o) : cylfix.h wcs.h lin.h cel.h prj.h sph.h spc.h spx.h \
-                      wcsmath.h wcstrig.h
+$(WCSLIB)(sph.o) : sph.h wcstrig.h
+$(WCSLIB)(spx.o) : spx.h
+$(WCSLIB)(wcs.o) : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h wcsmath.h \
+                   wcstrig.h
+$(WCSLIB)(wcstrig.o) : wcsmath.h wcstrig.h
 
 tlin    : lin.h
 tlin_s  : lin.h
+tcel    : cel.h prj.h
 tprj1   : prj.h wcstrig.h
 tprj1_s : prj.h wcstrig.h
 tprj2   : prj.h
 tprj2_s : prj.h
+tspc    : spc.h spx.h wcstrig.h
 tsph    : sph.h wcstrig.h
 tsph_s  : sph.h wcstrig.h
-tcel    : cel.h prj.h
 tspx    : spx.h
-tspc    : spc.h spx.h wcstrig.h
-twcs1   : wcs.h lin.h cel.h prj.h sph.h spx.h spc.h
-twcs2   : wcs.h lin.h cel.h prj.h spc.h spx.h
-twcsprt : wcs.h lin.h cel.h prj.h spc.h spx.h
+twcsprt : cel.h lin.h prj.h spc.h spx.h wcs.h
+twcs1   : cel.h lin.h prj.h spc.h spx.h wcs.h
+twcs2   : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h

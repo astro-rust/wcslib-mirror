@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.1 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 3.2 - C routines that implement the FITS World Coordinate System
 *   (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -54,13 +54,13 @@
 *   array but need not be called explicitly - see the explanation of
 *   wcs.flag below.
 *
-*   Three service routines, wcsini(), wcscpy(), and wcsfree() are provided to
+*   Three service routines, wcsini(), wcscopy(), and wcsfree() are provided to
 *   manage the wcsprm struct.  A third, wcsprt(), prints its contents.  See
 *   "Coordinate transformation parameters" below for an explanation of the
 *   anticipated usage of these routines.
 *
 *
-*   Service routines for the wcsprm struct; wcsini(), wcscpy(), & wcsfree()
+*   Service routines for the wcsprm struct; wcsini(), wcscopy(), & wcsfree()
 *   -----------------------------------------------------------------------
 *   These service routines are provided to manage the wcsprm struct (see also
 *   "Memory allocation and deallocation" below).
@@ -76,23 +76,29 @@
 *                        assumed that pointers to these arrays have been set
 *                        by the caller except if they are null pointers in
 *                        which case memory will be allocated for them
-*                        regardless.
+*                        regardless.  (In other words, setting alloc true
+*                        saves having to initalize these pointers to zero.) 
 *      naxis    int      The number of world coordinate axes.  This is used to
 *                        determine the length of the various wcsprm vectors
 *                        and matrices and therefore the amount of memory to
 *                        allocate for them.
 *
-*   Returned:
+*   Given and returned:
 *      wcs      struct wcsprm*
 *                        Coordinate transformation parameters (see below).
+*                        Note that, in order to initialize memory management
+*                        wcs->flag should be set to -1 when wcs is initialized
+*                        for the first time (memory leaks may result if it had
+*                        already been initialized).
 *
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
 *
 *
-*   wcscpy() does a deep copy of one wcsprm struct to another, using wcsini()
+*   wcscopy() does a deep copy of one wcsprm struct to another, using wcsini()
 *   to allocate memory for its arrays if required.  Only the "information to
 *   be provided" part of the struct is copied; a call to wcsset() is required
 *   to initialize the remainder.
@@ -107,14 +113,17 @@
 *      wcsfrom  const struct wcsprm*
 *                        Struct to copy from.
 *
-*   Returned:
+*   Given and returned:
 *      wcsto    struct wcsprm*
-*                        Struct to copy to.
+*                        Struct to copy to.  wscto->flag should be set to -1
+*                        if wcsto was not previously initialized (memory
+*                        leaks may result if it was previously initialized).
 *
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
 *
 *
 *   wcsfree() frees memory allocated for the wcsprm arrays by wcsini() and/or
@@ -128,6 +137,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null wcsprm pointer passed.
 *
 *
 *   Print routine for the wcsprm struct; wcsprt()
@@ -141,6 +151,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null wcsprm pointer passed.
 *
 *
 *   Initialization routine; wcsset()
@@ -162,13 +173,14 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
-*                           2: Singular linear transformation matrix.
-*                           3: Inconsistent or unrecognized coordinate axis
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
+*                           3: Linear transformation matrix is singular.
+*                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
-*                           4: Invalid parameter value.
-*                           5: Invalid coordinate transformation parameters.
-*                           6: Ill-conditioned coordinate transformation
+*                           5: Invalid parameter value.
+*                           6: Invalid coordinate transformation parameters.
+*                           7: Ill-conditioned coordinate transformation
 *                              parameters.
 *
 *
@@ -214,15 +226,17 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
-*                           2: Singular linear transformation matrix.
-*                           3: Inconsistent or unrecognized coordinate axis
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
+*                           3: Linear transformation matrix is singular.
+*                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
-*                           4: Invalid parameter value.
-*                           5: Invalid coordinate transformation parameters.
-*                           6: Ill-conditioned coordinate transformation
+*                           5: Invalid parameter value.
+*                           6: Invalid coordinate transformation parameters.
+*                           7: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           7: Invalid pixel coordinate.
+*                           8: One or more of the pixel coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   World-to-pixel transformation; wcss2p()
@@ -268,15 +282,17 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
-*                           2: Singular linear transformation matrix.
-*                           3: Inconsistent or unrecognized coordinate axis
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
+*                           3: Linear transformation matrix is singular.
+*                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
-*                           4: Invalid parameter value.
-*                           5: Invalid coordinate transformation parameters.
-*                           6: Ill-conditioned coordinate transformation
+*                           5: Invalid parameter value.
+*                           6: Invalid coordinate transformation parameters.
+*                           7: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           7: Invalid world coordinate.
+*                           9: One or more of the world coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   Hybrid transformation; wcsmix()
@@ -343,16 +359,17 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Memory allocation error.
-*                           2: Singular linear transformation matrix.
-*                           3: Inconsistent or unrecognized coordinate axis
+*                           1: Null wcsprm pointer passed.
+*                           2: Memory allocation error.
+*                           3: Linear transformation matrix is singular.
+*                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
-*                           4: Invalid parameter value.
-*                           5: Invalid coordinate transformation parameters.
-*                           6: Ill-conditioned coordinate transformation
+*                           5: Invalid parameter value.
+*                           6: Invalid coordinate transformation parameters.
+*                           7: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           7: Invalid world coordinate.
-*                           8: No solution found in the specified interval.
+*                          10: Invalid world coordinate.
+*                          11: No solution found in the specified interval.
 *
 *
 *   Notes
@@ -399,8 +416,13 @@
 *
 *      int flag
 *         This flag must be set to zero whenever any of the following members
-*         are set or modified.  This signals the initialization routine,
-*         wcsset(), to recompute intermediaries.
+*         of the wcsprm struct are set or modified.  This signals the
+*         initialization routine, wcsset(), to recompute intermediaries.
+*
+*         flag should be set to -1 when wcsini() is called for the first time
+*         for a wcsprm struct in order to initialize memory management.  It
+*         must ONLY be used on the first initialization otherwise memory leaks
+*         may result.
 *
 *      int naxis
 *         Number of pixel and world coordinate elements, given by NAXIS or
@@ -628,15 +650,13 @@
 *   Beware of making a shallow copy of a wcsprm struct by assignment; any
 *   changes made to allocated memory in one would be reflected in the other,
 *   and if the memory allocated for one was free'd the other would reference
-*   unallocated memory.  Use wcscpy() instead to make a deep copy.
+*   unallocated memory.  Use wcscopy() instead to make a deep copy.
 *
 *
 *   Error codes
 *   -----------
-*   Error messages to match the error codes for wcsini(), wcscpy(), wcsset(),
-*   wcsp2s(), wcss2p(), and wcsmix() are encoded in the wcsini_errmsg,
-*   wcscpy_errmsg, wcsset_errmsg, wcsp2s_errmsg, and wcss2p_errmsg character
-*   arrays.
+*   Error messages to match the error codes returned from each function are
+*   encoded in the wcs_errmsg character array.
 *
 *
 *   wcsmix() algorithm
@@ -669,7 +689,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: wcs.h,v 3.2 2003/09/09 04:37:19 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_WCS
@@ -690,12 +710,15 @@ extern "C" {
 #endif
 
 
-extern const char *wcsini_errmsg[];
-extern const char *wcscpy_errmsg[];
-extern const char *wcsset_errmsg[];
-extern const char *wcsp2s_errmsg[];
-extern const char *wcss2p_errmsg[];
-extern const char *wcsmix_errmsg[];
+extern const char *wcs_errmsg[];
+#define wcsini_errmsg wcs_errmsg
+#define wcscopy_errmsg wcs_errmsg
+#define wcsfree_errmsg wcs_errmsg
+#define wcsprt_errmsg wcs_errmsg
+#define wcsset_errmsg wcs_errmsg
+#define wcsp2s_errmsg wcs_errmsg
+#define wcss2p_errmsg wcs_errmsg
+#define wcsmix_errmsg wcs_errmsg
 
 #define NPVMAX 64		/* Maximum number of PVi_m cards.           */
 
@@ -764,7 +787,7 @@ struct wcsprm {
 #if __STDC__ || defined(__cplusplus)
    int wcsini(int, int, struct wcsprm *);
 
-   int wcscpy(int, const struct wcsprm *, struct wcsprm *);
+   int wcscopy(int, const struct wcsprm *, struct wcsprm *);
 
    int wcsfree(struct wcsprm *);
 
@@ -785,7 +808,7 @@ struct wcsprm {
    void wcs_setAll(int, int, double *);
    void wcs_setAli(int, int, int *);
 #else
-   int wcsini(), wcscpy(), wcsfree(), wcsprt(), wcsset(), wcsp2s(), wcss2p(),
+   int wcsini(), wcscopy(), wcsfree(), wcsprt(), wcsset(), wcsp2s(), wcss2p(),
        wcsmix();
    int wcs_allEq();
    void wcs_setAll(), wcs_setAli();

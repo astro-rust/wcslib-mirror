@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -32,7 +32,7 @@
 *   TWCSPRT tests WCSPRT which prints the contents of a WCSPRM data
 *   structure.
 *
-*   $Id: twcsprt.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
+*   $Id: twcsprt.f,v 3.2 2003/09/09 05:38:38 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes and PV cards.
       INTEGER   NAXIS, NPV
@@ -71,6 +71,7 @@
      :              2, 2, 210D0,
      :              2, 3,  60D0/
 *-----------------------------------------------------------------------
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS

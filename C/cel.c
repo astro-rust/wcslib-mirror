@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: cel.c,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -39,25 +39,14 @@
 const int CELSET = 137;
 
 /* Map error number to error message for each function. */
-const char *celset_errmsg[] = {
+const char *cel_errmsg[] = {
    0,
-   "Invalid projection parameters",
-   "Invalid coordinate transformation parameters",
-   "Ill-conditioned coordinate transformation parameters"};
-
-const char *celx2s_errmsg[] = {
-   0,
+   "Null celprm pointer passed",
    "Invalid projection parameters",
    "Invalid coordinate transformation parameters",
    "Ill-conditioned coordinate transformation parameters",
-   "Invalid value(s) of (x,y)"};
-
-const char *cels2x_errmsg[] = {
-   0,
-   "Invalid projection parameters",
-   "Invalid coordinate transformation parameters",
-   "Ill-conditioned coordinate transformation parameters",
-   "Invalid value(s) of (lng,lat)"};
+   "One or more of the (x,y) coordinates were invalid",
+   "One or more of the (lng,lat) coordinates were invalid"};
 
 #define UNDEFINED 987654321.0e99
 #define undefined(value) (value == UNDEFINED)
@@ -70,6 +59,8 @@ struct celprm *cel;
 
 {
    register int k;
+
+   if (cel == 0) return 1;
 
    cel->flag = 0;
 
@@ -136,12 +127,14 @@ int celset(cel)
 struct celprm *cel;
 
 {
-   int dophip;
+   int dophip, status;
    const double tol = 1.0e-10;
    double clat0, cphip, cthe0, slat0, sphip, sthe0;
    double latp, latp1, latp2;
    double u, v, x, y, z;
    struct prjprm *celprj;
+
+   if (cel == 0) return 1;
 
    /* Initialize the projection driver routines. */
    celprj = &(cel->prj);
@@ -154,8 +147,8 @@ struct celprm *cel;
       celprj->theta0 = UNDEFINED;
    }
 
-   if (prjset(celprj)) {
-      return 1;
+   if (status = prjset(celprj)) {
+      return status;
    }
 
    /* Defaults set by the projection routines. */
@@ -205,14 +198,14 @@ struct celprm *cel;
       z = sqrt(x*x + y*y);
       if (z == 0.0) {
          if (slat0 != 0.0) {
-            return 2;
+            return 3;
          }
 
          /* latp determined by LATPOLE in this case. */
          latp = cel->ref[3];
       } else {
          if (fabs(slat0/z) > 1.0) {
-            return 2;
+            return 3;
          }
 
          u = atan2d(y,x);
@@ -270,7 +263,7 @@ struct celprm *cel;
          x = (sthe0 - sind(latp)*slat0)/z;
          y =  sphip*cthe0/clat0;
          if (x == 0.0 && y == 0.0) {
-            return 2;
+            return 3;
          }
          cel->euler[0] = cel->ref[0] - atan2d(y,x);
       }
@@ -291,7 +284,7 @@ struct celprm *cel;
 
    /* Check for ill-conditioned parameters. */
    if (fabs(latp) > 90.0+tol) {
-      return 3;
+      return 4;
    }
 
    return 0;
@@ -309,17 +302,25 @@ double lng[], lat[];
 int stat[];
 
 {
-   int    err, nphi;
+   int    nphi, status;
    struct prjprm *celprj;
 
+
+   /* Initialize. */
+   if (cel == 0) return 1;
    if (cel->flag != CELSET) {
-      if (err = celset(cel)) return err;
+      if (status = celset(cel)) return status;
    }
 
    /* Apply spherical deprojection. */
    celprj = &(cel->prj);
-   if (err = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta, stat)) {
-      return err == 1 ? 1 : 4;
+   if (status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
+                               stat)) {
+      if (status == 3) {
+         status = 5;
+      } else {
+         return status;
+      }
    }
 
    nphi = (ny > 0) ? (nx*ny) : nx;
@@ -327,7 +328,7 @@ int stat[];
    /* Compute native coordinates. */
    sphx2s(cel->euler, nphi, 0, 1, sll, phi, theta, lng, lat);
 
-   return 0;
+   return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -342,11 +343,14 @@ double x[], y[];
 int stat[];
 
 {
-   int    err, nphi, ntheta;
+   int    nphi, ntheta, status;
    struct prjprm *celprj;
 
+
+   /* Initialize. */
+   if (cel == 0) return 1;
    if (cel->flag != CELSET) {
-      if (err = celset(cel)) return err;
+      if (status = celset(cel)) return status;
    }
 
    /* Compute native coordinates. */
@@ -363,9 +367,9 @@ int stat[];
 
    /* Apply the spherical projection. */
    celprj = &(cel->prj);
-   if (err = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x, y,
-                            stat)) {
-      return err == 1 ? 1 : 4;
+   if (status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x, y,
+                               stat)) {
+      return status == 2 ? 2 : 6;
    }
 
    return 0;

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.c,v 3.1 2003/04/28 04:27:07 mcalabre Exp $
+*   $Id: tlin.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -65,31 +65,13 @@ int main()
    printf("---------------------------------------------\n");
 
    /* List error messages. */
-   printf("\nList of linini error codes:\n");
-   for (j = 1; j <= 1 ; j++) {
-      printf("   %d: %s.\n", j, linini_errmsg[j]);
+   printf("\nList of lin error codes:\n");
+   for (j = 1; j <= 3 ; j++) {
+      printf("   %d: %s.\n", j, lin_errmsg[j]);
    }
 
-   printf("\nList of lincpy error codes:\n");
-   for (j = 1; j <= 1 ; j++) {
-      printf("   %d: %s.\n", j, lincpy_errmsg[j]);
-   }
 
-   printf("\nList of linset error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, linset_errmsg[j]);
-   }
-
-   printf("\nList of linp2x error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, linp2x_errmsg[j]);
-   }
-
-   printf("\nList of linx2p error codes:\n");
-   for (j = 1; j <= 2 ; j++) {
-      printf("   %d: %s.\n", j, linx2p_errmsg[j]);
-   }
-
+   lin.flag = -1;
    linini(1, NAXIS, &lin);
 
    for (j = 0; j < lin.naxis; j++) {

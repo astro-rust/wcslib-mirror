@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   twcsprt tests wcsprt() which prints the contents of a wcsprm struct.
 *
-*   $Id: twcsprt.c,v 3.1 2003/04/28 04:27:07 mcalabre Exp $
+*   $Id: twcsprt.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -87,6 +87,7 @@ int main()
 
    NPV = 3;
 
+   wcs.flag = -1;
    wcsini(1, NAXIS, &wcs);
 
    for (j = 0; j < NAXIS; j++) {

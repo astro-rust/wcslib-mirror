@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -31,7 +31,7 @@
 *
 *   TSPEC tests the spectral transformation routines for closure.
 *
-*   $Id: tspx.f,v 3.1 2003/04/29 02:07:27 mcalabre Exp $
+*   $Id: tspx.f,v 3.2 2003/09/09 03:54:37 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Length of spectral axis - see CLOSURE.
       INTEGER   NSPEC

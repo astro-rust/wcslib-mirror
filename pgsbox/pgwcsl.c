@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -111,7 +111,7 @@
 *       of the quadcube projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgwcsl.c,v 3.1 2003/04/28 05:24:34 mcalabre Exp $
+*   $Id: pgwcsl.c,v 3.2 2003/09/09 08:04:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: spx.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: spx.c,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -39,8 +39,10 @@
 /* Map error number to error message for each function. */
 const char *spx_errmsg[] = {
    0,
+   "Null spxprm pointer passed",
    "Invalid spectral parameters",
-   "Invalid spectral coordinate"};
+   "Invalid spectral variable",
+   "One or more of the inspec coordinates were invalid"};
 
 
 #define C 2.99792458e8
@@ -63,6 +65,8 @@ struct spxprm *spx;
    int haverest;
    double beta, dwaveawav, gamma, n, s, t, u;
 
+   if (spx == 0) return 1;
+
    haverest = 1;
    if (restfrq == 0.0) {
       if (restwav == 0.0) {
@@ -80,22 +84,22 @@ struct spxprm *spx;
    spx->wavetype = 0;
    spx->velotype = 0;
    if (strcmp(type, "FREQ") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       spx->freq = spec;
       spx->wavetype = 1;
 
    } else if (strcmp(type, "AFRQ") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       spx->freq = spec/360.0;
       spx->wavetype = 1;
 
    } else if (strcmp(type, "ENER") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       spx->freq = spec/h;
       spx->wavetype = 1;
 
    } else if (strcmp(type, "WAVN") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       spx->freq = spec*C;
       spx->wavetype = 1;
 
@@ -104,24 +108,24 @@ struct spxprm *spx;
       spx->velotype = 1;
 
    } else if (strcmp(type, "WAVE") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       spx->freq = C/spec;
       spx->wavetype = 1;
 
    } else if (strcmp(type, "VOPT") == 0) {
       s = 1.0 + spec/C;
-      if (s == 0.0) return 2;
+      if (s == 0.0) return 3;
       spx->freq = spx->restfrq/s;
       spx->velotype = 1;
 
    } else if (strcmp(type, "ZOPT") == 0) {
       s = 1.0 + spec;
-      if (s == 0.0) return 2;
+      if (s == 0.0) return 3;
       spx->freq = spx->restfrq/s;
       spx->velotype = 1;
 
    } else if (strcmp(type, "AWAV") == 0) {
-      if (spec == 0.0) return 2;
+      if (spec == 0.0) return 3;
       s = 1.0/spec;
       s *= s;
       n  =   2.554e8 / (0.41e14 - s);
@@ -132,18 +136,18 @@ struct spxprm *spx;
 
    } else if (strcmp(type, "VELO") == 0) {
       beta = spec/C;
-      if (fabs(beta) == 1.0) return 2;
+      if (fabs(beta) == 1.0) return 3;
       spx->freq = spx->restfrq*(1.0 - beta)/sqrt(1.0 - beta*beta);
       spx->velotype = 1;
 
    } else if (strcmp(type, "BETA") == 0) {
-      if (fabs(spec) == 1.0) return 2;
+      if (fabs(spec) == 1.0) return 3;
       spx->freq = spx->restfrq*(1.0 - spec)/sqrt(1.0 - spec*spec);
       spx->velotype = 1;
 
    } else {
       /* Unrecognized type. */
-      return 1;
+      return 2;
    }
 
 
@@ -300,7 +304,7 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       specp += sspec;
@@ -321,7 +325,6 @@ double spec[];
 int stat[];
 
 {
-   int status = 0;
    register int iloge, *statp;
    register const double *logep;
    register double *specp;
@@ -337,7 +340,7 @@ int stat[];
       specp += sspec;
    }
 
-   return status;
+   return 0;
 }
 
 
@@ -368,7 +371,7 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       freqp += sfreq;
@@ -403,7 +406,7 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       wavep += swave;
@@ -429,7 +432,7 @@ int stat[];
    int status;
 
    if (status = freqwave(dummy, nfreq, sfreq, sawav, freq, awav, stat)) {
-     return status;
+      return status;
    }
 
    return waveawav(dummy, nfreq, sawav, sawav, awav, awav, stat);
@@ -449,7 +452,7 @@ int stat[];
    int status;
 
    if (status = awavwave(dummy, nawav, sawav, sfreq, awav, freq, stat)) {
-     return status;
+      return status;
    }
 
    return wavefreq(dummy, nawav, sfreq, sfreq, freq, freq, stat);
@@ -517,7 +520,7 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       velop += svelo;
@@ -540,7 +543,7 @@ double awav[];
 int stat[];
 
 {
-   int status;
+   int status = 0;
    double n, s;
    register int iwave, k, *statp;
    register const double *wavep;
@@ -564,14 +567,14 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       wavep += swave;
       awavp += sawav;
    }
 
-   return 0;
+   return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -585,7 +588,7 @@ double wave[];
 int stat[];
 
 {
-   int status;
+   int status = 0;
    double n, s;
    register int iawav, *statp;
    register const double *awavp;
@@ -605,14 +608,14 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       awavp += sawav;
       wavep += swave;
    }
 
-   return 0;
+   return status;
 }
 
 /*============================================================================
@@ -677,7 +680,7 @@ int stat[];
          *(statp++) = 0;
       } else {
          *(statp++) = 1;
-         status = 2;
+         status = 4;
       }
 
       velop += svelo;
@@ -703,7 +706,7 @@ int stat[];
    int status;
 
    if (status = awavwave(dummy, nawav, sawav, svelo, awav, velo, stat)) {
-     return status;
+      return status;
    }
 
    return wavevelo(dummy, nawav, svelo, svelo, velo, velo, stat);
@@ -723,7 +726,7 @@ int stat[];
    int status;
 
    if (status = velowave(dummy, nvelo, svelo, sawav, velo, awav, stat)) {
-     return status;
+      return status;
    }
 
    return waveawav(dummy, nvelo, sawav, sawav, awav, awav, stat);
@@ -742,7 +745,6 @@ double afrq[];
 int stat[];
 
 {
-   int status = 0;
    register int ifreq, *statp;
    register const double *freqp;
    register double *afrqp;
@@ -758,7 +760,7 @@ int stat[];
       afrqp += safrq;
    }
 
-   return status;
+   return 0;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -772,7 +774,6 @@ double freq[];
 int stat[];
 
 {
-   int status = 0;
    register int iafrq, *statp;
    register const double *afrqp;
    register double *freqp;
@@ -788,7 +789,7 @@ int stat[];
       freqp += sfreq;
    }
 
-   return status;
+   return 0;
 }
 
 /*============================================================================
@@ -804,7 +805,6 @@ double ener[];
 int stat[];
 
 {
-   int status = 0;
    register int ifreq, *statp;
    register const double *freqp;
    register double *enerp;
@@ -820,7 +820,7 @@ int stat[];
       enerp += sener;
    }
 
-   return status;
+   return 0;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -834,7 +834,6 @@ double freq[];
 int stat[];
 
 {
-   int status = 0;
    register int iener, *statp;
    register const double *enerp;
    register double *freqp;
@@ -850,7 +849,7 @@ int stat[];
       freqp += sfreq;
    }
 
-   return status;
+   return 0;
 }
 
 /*============================================================================
@@ -866,7 +865,6 @@ double wavn[];
 int stat[];
 
 {
-   int status = 0;
    register int ifreq, *statp;
    register const double *freqp;
    register double *wavnp;
@@ -882,7 +880,7 @@ int stat[];
       wavnp += swavn;
    }
 
-   return status;
+   return 0;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -896,7 +894,6 @@ double freq[];
 int stat[];
 
 {
-   int status = 0;
    register int iwavn, *statp;
    register const double *wavnp;
    register double *freqp;
@@ -912,7 +909,7 @@ int stat[];
       freqp += sfreq;
    }
 
-   return status;
+   return 0;
 }
 
 /*============================================================================
@@ -934,7 +931,7 @@ int stat[];
    register double *vradp;
 
    if (restfrq == 0.0) {
-      return 1;
+      return 2;
    }
    r = C/restfrq;
 
@@ -1002,7 +999,7 @@ int stat[];
    register double *voptp;
 
    if (restwav == 0.0) {
-      return 1;
+      return 2;
    }
    r = C/restwav;
 
@@ -1069,7 +1066,7 @@ int stat[];
    register double *zoptp;
 
    if (restwav == 0.0) {
-      return 1;
+      return 2;
    }
    r = 1.0/restwav;
 
@@ -1127,7 +1124,6 @@ double beta[];
 int stat[];
 
 {
-   int status = 0;
    register int ivelo, *statp;
    register const double *velop;
    register double *betap;
@@ -1143,7 +1139,7 @@ int stat[];
       betap += sbeta;
    }
 
-   return status;
+   return 0;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1157,7 +1153,6 @@ double velo[];
 int stat[];
 
 {
-   int status = 0;
    register int ibeta, *statp;
    register const double *betap;
    register double *velop;
@@ -1173,5 +1168,5 @@ int stat[];
       velop += svelo;
    }
 
-   return status;
+   return 0;
 }

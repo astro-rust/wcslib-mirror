@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cpgsbox.c,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
+*   $Id: cpgsbox.c,v 3.2 2003/09/09 07:52:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -40,6 +40,12 @@ void pgsbok_(const float blc[2], const float trc[2], char idents[3][80],
              const int *nlc, const int *nli, const int *nld, char *nlcprm,
              int *nliprm, double *nldprm, const int *nc, int *ic,
              double cache[][4], int *ierr);
+
+void pglbok_(char idents[3][80], const char opt[2], const int *labctl,
+             const int *labden, const int ci[7], const int gcode[2],
+             const double *tiklen, const int *ng1, const double *grid1,
+             const int *ng2, const double *grid2, const int *doeq,
+             const int *nc, int *ic, double cache[][4], int *ierr);
 
 void cpgsbox(
   const float blc[2],
@@ -88,5 +94,47 @@ void cpgsbox(
   pgsbok_(blc, trc, ids, opt, &labctl, &labden, ci, gcode, &tiklen, &ng1,
           grid1, &ng2, grid2, &doeq, nlfunc, &nlc, &nli, &nld, nlcprm, nliprm,
           nldprm, &nc, ic, cache, ierr);
+  return;
+}
+
+/*==========================================================================*/
+
+void cpglbox(
+  char (*idents)[80],
+  const char opt[2],
+  int labctl,
+  int labden,
+  const int ci[7],
+  const int gcode[2],
+  double tiklen,
+  int ng1,
+  const double *grid1,
+  int ng2,
+  const double *grid2,
+  int doeq,
+  int nc,
+  int *ic,
+  double cache[][4],
+  int *ierr)
+
+{
+  char ids[3][80];
+  int j, k;
+
+  /* Convert variable length strings to fixed-length char arrays. */
+  k = 0;
+  for (j = 0; j < 3; j++) {
+    if (strlen(idents[j]) > 80) {
+       strncpy(ids[j], idents[j], 80);
+    } else {
+       strcpy(ids[j], idents[j]);
+       for (k = strlen(idents[j]); k < 80; k++) {
+          ids[j][k] = ' ';
+       }
+    }
+  }
+
+  pglbok_(ids, opt, &labctl, &labden, ci, gcode, &tiklen, &ng1, grid1, &ng2,
+          grid2, &doeq, &nc, ic, cache, ierr);
   return;
 }

@@ -1,3 +1,29 @@
+WCSLIB version 3.2 (2003/09/09)
+-------------------------------
+
+* Added the facility of setting the flag member of a wcsprm struct to -1
+  before calling wcsini() for the first time in order to initialize memory
+  management.  Likewise for linprm and linini().
+
+* Renamed wcscpy() to wcscopy() to avoid a conflict with the Posix "wide
+  character string" function of the same name (wchar.h).  In particular, this
+  is used by the GNU C++ string class.
+
+* The higher level functions (wcs, cel, spc) no longer return prematurely if
+  some of the input coordinate values are invalid.
+
+* All functions now test whether a null pointer for the particular struct
+  (wcsprm, celprm, etc.) has been passed to them.
+
+* Function return codes have been rationalized into a consistent set within
+  each of the wcs, cel, lin, prj, spc, and spx suites of functions.  Error
+  messages to match these error codes are now encoded in a single character
+  array, e.g. wcs_errmsg and prj_errmsg, instead of a separate array for each
+  function.  Macro definitions for the older character arrays (e.g.
+  wcsini_errmsg) have been provided for backward compatibility.
+
+* Declared prj_stat as extern in prj.h.
+
 WCSLIB version 3.1 (2003/04/29)
 -------------------------------
 
@@ -245,4 +271,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.1 2003/04/28 07:11:39 mcalabre Exp $
+$Id: CHANGES,v 3.2 2003/09/09 04:04:04 mcalabre Exp $

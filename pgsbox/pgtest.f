@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 3.1 2003/04/28 08:53:24 mcalabre Exp $
+*   $Id: pgtest.f,v 3.2 2003/09/09 08:04:14 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -327,6 +327,7 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (2, WCS)
 
 *     Set projection type to SIN.
@@ -985,31 +986,17 @@
 
 *-----------------------------------------------------------------------
 
-*     Ninth example: Calendar axes.  PGSBOX uses subroutine PGCRFN.
+*     Ninth example: Calendar axes using subroutine PGLBOX.
 *     Features:
 *        - Separable (i.e. orthogonal), linear coordinate system.
-*        - Use of function PGCRFN for separable axis types.
+*        - Use of PGLBOX for simple linear axis types.
 *        - Automatic choice of what edges to label; results in labelling
 *          the bottom and left sides of the plot.
 *        - Automatic choice of coordinate increments.
 *        - Calendar date axis labelling.
 *        - Single-character annotation on a vertical axis is upright.
 
-*     Function types.
-      FCODE(1) = 'Lin '
-      FCODE(2) = 'Lin '
-
-*     Reference pixel coordinates.
-      NLDPRM(1) = 0.5D0
-      NLDPRM(2) = 0.5D0
-
-*     Coordinate increments.
-      NLDPRM(3) = 1.0D0
-      NLDPRM(4) = 10.0D0
-
-*     Reference pixel values.
-      NLDPRM(5) = 51900D0
-      NLDPRM(6) = 51900D0
+      CALL PGSWIN (51900.0, 52412.0, 51900.0, 57020.0)
 
 *     Annotation.
       IDENTS(1) = 'Date started'
@@ -1028,9 +1015,8 @@
       GCODE(2) = 1
 
       IC = -1
-      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0,
-     :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     :   IC, CACHE, IERR)
+      CALL PGLBOX (IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0, 0, 0D0,
+     :   .FALSE., 256, IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
