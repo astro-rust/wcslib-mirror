@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.10 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: tprj1.c,v 2.11 2000/12/04 06:45:52 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -45,7 +45,7 @@
 #endif
 
 
-main()
+int main()
 
 {
    void projex();
@@ -90,13 +90,13 @@ main()
    /* TAN: gnomonic. */
    projex("TAN", tanfwd, tanrev, &prj, 90, 5, tol);
 
+   /* STG: stereographic. */
+   projex("STG", stgfwd, stgrev, &prj, 90, -85, tol);
+
    /* SIN: orthographic/synthesis. */
    prj.p[1] = 0.3;
    prj.p[2] = 1.5;
    projex("SIN", sinfwd, sinrev, &prj, 90, 60, tol);
-
-   /* STG: stereographic. */
-   projex("STG", stgfwd, stgrev, &prj, 90, -85, tol);
 
    /* ARC: zenithal/azimuthal equidistant. */
    projex("ARC", arcfwd, arcrev, &prj, 90, -90, tol);
@@ -126,30 +126,42 @@ main()
    prj.p[2] = 0.8;
    projex("CYP", cypfwd, cyprev, &prj, 90, -90, tol);
 
+   /* CEA: cylindrical equal area. */
+   prj.p[1] = 0.75;
+   projex("CEA", ceafwd, cearev, &prj, 90, -90, tol);
+
    /* CAR: Cartesian. */
    projex("CAR", carfwd, carrev, &prj, 90, -90, tol);
 
    /* MER: Mercator's. */
    projex("MER", merfwd, merrev, &prj, 85, -85, tol);
 
-   /* CEA: cylindrical equal area. */
-   prj.p[1] = 0.75;
-   projex("CEA", ceafwd, cearev, &prj, 90, -90, tol);
+   /* SFL: Sanson-Flamsteed. */
+   projex("SFL", sflfwd, sflrev, &prj, 90, -90, tol);
+
+   /* PAR: parabolic. */
+   projex("PAR", parfwd, parrev, &prj, 90, -90, tol);
+
+   /* MOL: Mollweide's projection. */
+   projex("MOL", molfwd, molrev, &prj, 90, -90, tol);
+
+   /* AIT: Hammer-Aitoff. */
+   projex("AIT", aitfwd, aitrev, &prj, 90, -90, tol);
 
    /* COP: conic perspective. */
    prj.p[1] =  60.0;
    prj.p[2] =  15.0;
    projex("COP", copfwd, coprev, &prj, 90, -25, tol);
 
-   /* COD: conic equidistant. */
-   prj.p[1] = -60.0;
-   prj.p[2] =  15.0;
-   projex("COD", codfwd, codrev, &prj, 90, -90, tol);
-
    /* COE: conic equal area. */
    prj.p[1] =  60.0;
    prj.p[2] = -15.0;
    projex("COE", coefwd, coerev, &prj, 90, -90, tol);
+
+   /* COD: conic equidistant. */
+   prj.p[1] = -60.0;
+   prj.p[2] =  15.0;
+   projex("COD", codfwd, codrev, &prj, 90, -90, tol);
 
    /* COO: conic orthomorphic. */
    prj.p[1] = -60.0;
@@ -163,26 +175,14 @@ main()
    /* PCO: polyconic. */
    projex("PCO", pcofwd, pcorev, &prj, 90, -90, tol);
 
-   /* GLS: Sanson-Flamsteed (global sinusoid). */
-   projex("GLS", glsfwd, glsrev, &prj, 90, -90, tol);
-
-   /* PAR: parabolic. */
-   projex("PAR", parfwd, parrev, &prj, 90, -90, tol);
-
-   /* AIT: Hammer-Aitoff. */
-   projex("AIT", aitfwd, aitrev, &prj, 90, -90, tol);
-
-   /* MOL: Mollweide's projection. */
-   projex("MOL", molfwd, molrev, &prj, 90, -90, tol);
+   /* TSC: tangential spherical cube. */
+   projex("TSC", tscfwd, tscrev, &prj, 90, -90, tol);
 
    /* CSC: COBE quadrilateralized spherical cube. */
    projex("CSC", cscfwd, cscrev, &prj, 90, -90, 4.0e-2);
 
    /* QSC: quadrilateralized spherical cube. */
    projex("QSC", qscfwd, qscrev, &prj, 90, -90, tol);
-
-   /* TSC: tangential spherical cube. */
-   projex("TSC", tscfwd, tscrev, &prj, 90, -90, tol);
 
    return 0;
 }
@@ -236,15 +236,15 @@ struct prjprm *prj;
          lng1 = (double)lng;
 
          if (err = prjfwd(lng1, lat1, prj, &x, &y)) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
+            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
                pcode, lng1, lat1, err);
             continue;
          }
 
          if (err = prjrev(x, y, prj, &lng2, &lat2)) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
                pcode, lng1, lat1);
-            printf("                x =%20.15lf     y =%20.15lf  error%3d\n",
+            printf("                x =%20.15f     y =%20.15f  error%3d\n",
                x, y, err);
             continue;
          }
@@ -256,24 +256,24 @@ struct prjprm *prj;
          if (dlat > dlatmx) dlatmx = dlat;
 
          if (dlat > tol) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
                pcode, lng1, lat1);
-            printf("                x =%20.15lf     y =%20.15lf\n", x, y);
-            printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
+            printf("                x =%20.15f     y =%20.15f\n", x, y);
+            printf("             lng2 =%20.15f  lat2 =%20.15f\n",
                lng2, lat2);
          } else if (abs(lat) != 90) {
             if (dlng > tol) {
-               printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+               printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
                   pcode, lng1, lat1);
-               printf("                x =%20.15lf     y =%20.15lf\n", x, y);
-               printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
+               printf("                x =%20.15f     y =%20.15f\n", x, y);
+               printf("             lng2 =%20.15f  lat2 =%20.15f\n",
                   lng2, lat2);
             }
          }
       }
    }
 
-   printf("             Maximum residual (sky): lng%10.3le   lat%10.3le\n",
+   printf("             Maximum residual (sky): lng%10.3e   lat%10.3e\n",
       dlngmx, dlatmx);
 
 
@@ -288,24 +288,24 @@ struct prjprm *prj;
       y1 = r*sind(theta);
 
       if (err = prjrev(x1, y1, prj, &lng1, &lat1)) {
-         printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf  error%3d\n",
+         printf("        %3s:   x1 =%20.15f    y1 =%20.15f  error%3d\n",
             pcode, x1, y1, err);
 
       } else if (err = prjfwd(lng1, lat1, prj, &x2, &y2)) {
-         printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf\n",
+         printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
             pcode, x1, y1);
-         printf("              lng =%20.15lf   lat =%20.15lf  error%3d\n",
+         printf("              lng =%20.15f   lat =%20.15f  error%3d\n",
             lng1, lat1, err);
 
       } else {
          dr = sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1));
          if (dr > drmax) drmax = dr;
          if (dr > tol) {
-            printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf\n",
+            printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
                pcode, x1, y1);
-            printf("              lng =%20.15lf   lat =%20.15lf\n",
+            printf("              lng =%20.15f   lat =%20.15f\n",
                lng1, lat1);
-            printf("               x2 =%20.15lf    y2 =%20.15lf\n",
+            printf("               x2 =%20.15f    y2 =%20.15f\n",
                x2, y2);
          }
       }
@@ -314,7 +314,7 @@ struct prjprm *prj;
       theta += 15.0;
    }
 
-   printf("             Maximum residual (ref):  dR%10.3le\n", drmax);
+   printf("             Maximum residual (ref):  dR%10.3e\n", drmax);
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
 
