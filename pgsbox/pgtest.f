@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -26,7 +26,8 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: pgtest.f,v 3.5 2004/06/28 05:37:31 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -35,7 +36,7 @@
      :          NLIPRM(2), STATUS
       REAL      BLC(2), SCL, TRC(2)
       DOUBLE PRECISION CACHE(4,0:256), DEC0, GRID1(0:8), GRID2(0:8),
-     :           NLDPRM(8), ROTN, TIKLEN
+     :          NLDPRM(8), ROTN, TIKLEN
       CHARACTER CTYPE(2)*72, DEVTYP*16, ESCAPE*1, FCODE(2)*4,
      :          IDENTS(3)*80, NLCPRM(1)*1, OPT(2)*1
 
@@ -135,6 +136,8 @@
 *        - Suppression of zero arcmin and arcsec fields in sexagesimal
 *          degree format.
 
+      WRITE (6, '(/,A)') 'Longitude-velocity map'
+
 *     Reference pixel coordinates.
       NLDPRM(1) =   1D0
       NLDPRM(2) = 256D0
@@ -208,6 +211,8 @@
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
 
+      WRITE (6, '(/,A)') 'Azimuth-frequency scan'
+
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
       NLDPRM(2) = 0.5D0
@@ -262,6 +267,8 @@
 *        - Automatic choice of coordinate increments.
 *        - Logarithmic labelling over many orders of magnitude.
 *        - Single-character annotation on a vertical axis is upright.
+
+      WRITE (6, '(/,A)') 'Z versus time plot'
 
 *     Function types.
       FCODE(1) = 'Lin '
@@ -327,6 +334,8 @@
 *          precision.
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
+
+      WRITE (6, '(/,A)') 'Simple SIN projection'
 
       STATUS = WCSINI (2, WCS)
 
@@ -403,6 +412,8 @@
 *        - Suppression of labels which would overlap one another.
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
+
+      WRITE (6, '(/,A)') 'Conic equal area projection'
 
       STATUS = WCSINI (2, WCS)
 
@@ -522,6 +533,8 @@
 *        - Labelling of degrees as time in the range -12 - +12h.
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
+
+      WRITE (6, '(/,A)') 'Polyconic projection with colour-coded grid'
 
       STATUS = WCSINI (2, WCS)
 
@@ -724,6 +737,8 @@
 *          +/- 180 degrees.
 *        - Suppression of labels which would overlap one another.
 
+      WRITE (6, '(/,A)') 'Plate Carree projection'
+
       NAXIS(1) = 181
       NAXIS(2) =  91
 
@@ -874,6 +889,8 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
+      WRITE (6, '(/,A)') 'Plate Carree projection'
+
       BLC(1) = -180.0
       BLC(2) =  -90.0
       TRC(1) =  180.0
@@ -946,6 +963,8 @@
 *        - Tick mark and grid line control.
 *        - User selection of what edges to label.
 *        - Automatic choice of coordinate increments.
+
+      WRITE (6, '(/,A)') 'Linear plot with alternative labelling'
 
       IF (LARGE) THEN
          CALL PGVSTD ()
@@ -1068,12 +1087,14 @@
 *        - Calendar date axis labelling.
 *        - Single-character annotation on a vertical axis is upright.
 
+      WRITE (6, '(/,A)') 'Calendar axes using subroutine PGLBOX'
+
       CALL PGSWIN (51900.0, 52412.0, 51900.0, 57020.0)
 
 *     Annotation.
       IDENTS(1) = 'Date started'
       IDENTS(2) = 'Date finished'
-      IDENTS(3) = ' '
+      IDENTS(3) = 'Calendar axes using subroutine PGLBOX'
 
       OPT(1) = 'Y'
       OPT(2) = 'Y'
@@ -1097,14 +1118,15 @@
 
 *-----------------------------------------------------------------------
 
-*     Simple linear axes.
-*        - Simple linear axes handled by PGWCSL.
+*     Simple linear axes handled by PGWCSL.
 *        - Separable (i.e. orthogonal), linear coordinate system.
 *        - Automatic choice of what edges to label; results in labelling
 *          the bottom and left sides of the plot.
 *        - Automatic choice of coordinate increments.
 *        - Tick marks and labels at the edges of the frame.
 *        - Single-character annotation on a vertical axis is upright.
+
+      WRITE (6, '(/,A)') 'Simple linear axes handled by pgwcsl()'
 
       NAXIS(1) = 3
       NAXIS(2) = 3
@@ -1136,7 +1158,7 @@
 *     Annotation.
       IDENTS(1) = 'X'
       IDENTS(2) = 'Y'
-      IDENTS(3) = ' '
+      IDENTS(3) = 'Simple linear axes handled by pgwcsl()'
 
       OPT(1) = ' '
       OPT(2) = ' '
