@@ -29,9 +29,10 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 1.1 1995/01/31 03:13:15 mcalabre Exp $
+*   $Id: tprj1.c,v 1.2 1995/09/12 06:31:36 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdio.h>
 #include "proj.h"
 
 #ifndef __STDC__
@@ -77,7 +78,7 @@ main()
    projex("ARC", arcfwd, arcrev, &prj, 90, -90, tol);
 
    /* ZPN: zenithal/azimuthal polynomial. */
-   prj.p[0] =  0.05000;
+   prj.p[0] =  0.00000;
    prj.p[1] =  0.95000;
    prj.p[2] = -0.02500;
    prj.p[3] = -0.15833;
@@ -112,23 +113,23 @@ main()
    projex("CEA", ceafwd, cearev, &prj, 90, -90, tol);
 
    /* COP: conic perspective. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    projex("COP", copfwd, coprev, &prj, 90, -25, tol);
 
    /* COD: conic equidistant. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    projex("COD", codfwd, codrev, &prj, 90, -90, tol);
 
    /* COE: conic equal area. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    projex("COE", coefwd, coerev, &prj, 90, -90, tol);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = 45.0;
-   prj.p[2] = 75.0;
+   prj.p[1] = 60.0;
+   prj.p[2] = 15.0;
    projex("COO", coofwd, coorev, &prj, 90, -85, tol);
 
    /* BON: Bonne's projection. */
@@ -188,13 +189,17 @@ struct prjprm *prj;
 {
    int    err, lat, lng;
    register int j;
-   double lng1, lng2, lat1, lat2, x, y;
+   double dlat, dlatmx, dlng, dlngmx, dr, drmax, lat1, lat2, lng1, lng2;
+   double r, theta, x, x1, x2, y, y1, y2;
 
    printf("Testing %s; latitudes %3d to %4d, closure tolerance %8.1g deg.\n",
       pcode, north, south, tol);
 
    prj->flag = 0;
    prj->r0 = 0.0;
+
+   dlngmx = 0.0;
+   dlatmx = 0.0;
 
    /* Uncomment the next line to test alternative initializations of */
    /* projection parameters.                                         */
@@ -207,36 +212,85 @@ struct prjprm *prj;
          lng1 = (double)lng;
 
          if (err = prjfwd(lng1, lat1, prj, &x, &y)) {
-            printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
+            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
                pcode, lng1, lat1, err);
             continue;
          }
 
-         if (err = prjrev (x, y, prj, &lng2, &lat2)) {
-            printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+         if (err = prjrev(x, y, prj, &lng2, &lat2)) {
+            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
                pcode, lng1, lat1);
-            printf("        x =%20.15lf     y =%20.15lf  error%3d\n",
+            printf("                x =%20.15lf     y =%20.15lf  error%3d\n",
                x, y, err);
             continue;
          }
 
-         if (fabs(lat2-lat1) > tol) {
-            printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+         dlng = fabs(lng2-lng1);
+         if (dlng > 180.0) dlng = fabs(dlng-360.0);
+         if (abs(lat) != 90 && dlng > dlngmx) dlngmx = dlng;
+         dlat = fabs(lat2-lat1);
+         if (dlat > dlatmx) dlatmx = dlat;
+
+         if (dlat > tol) {
+            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
                pcode, lng1, lat1);
-            printf("        x =%20.15lf     y =%20.15lf\n", x, y);
-            printf("     lng2 =%20.15lf  lat2 =%20.15lf\n", lng2, lat2);
+            printf("                x =%20.15lf     y =%20.15lf\n", x, y);
+            printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
+               lng2, lat2);
          } else if (abs(lat) != 90) {
-            if (fabs(lng2-lng1) > tol) {
-               if (fabs(fabs(lng2-lng1)-360.0) > tol) {
-                  printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
-                     pcode, lng1, lat1);
-                  printf("        x =%20.15lf     y =%20.15lf\n", x, y);
-                  printf("     lng2 =%20.15lf  lat2 =%20.15lf\n", lng2, lat2);
-               }
+            if (dlng > tol) {
+               printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
+                  pcode, lng1, lat1);
+               printf("                x =%20.15lf     y =%20.15lf\n", x, y);
+               printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
+                  lng2, lat2);
             }
          }
       }
    }
+
+   printf("             Maximum residual (sky): lng%10.3le   lat%10.3le\n",
+      dlngmx, dlatmx);
+
+
+   /* Test closure at a point close to the reference point. */
+   r = 1.0;
+   theta = -180.0;
+
+   drmax = 0.0;
+
+   for (j = 1; j <= 12; j++) {
+      x1 = r*cosd(theta);
+      y1 = r*sind(theta);
+
+      if (err = prjrev(x1, y1, prj, &lng1, &lat1)) {
+         printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf  error%3d\n",
+            pcode, x1, y1, err);
+
+      } else if (err = prjfwd(lng1, lat1, prj, &x2, &y2)) {
+         printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf\n",
+            pcode, x1, y1);
+         printf("              lng =%20.15lf   lat =%20.15lf  error%3d\n",
+            lng1, lat1, err);
+
+      } else {
+         dr = sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1));
+         if (dr > drmax) drmax = dr;
+         if (dr > tol) {
+            printf("        %3s:   x1 =%20.15lf    y1 =%20.15lf\n",
+               pcode, x1, y1);
+            printf("              lng =%20.15lf   lat =%20.15lf\n",
+               lng1, lat1);
+            printf("               x2 =%20.15lf    y2 =%20.15lf\n",
+               x2, y2);
+         }
+      }
+
+      r /= 10.0;
+      theta += 15.0;
+   }
+
+   printf("             Maximum residual (map):  dR%10.3le\n", drmax);
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
 
