@@ -6,9 +6,11 @@ FFLAGS := -u -O
 %.o : %.f
 	f77 $(FFLAGS) -c -o $@ $<
 
+.PHONY : all clean realclean
+
 all : pgtest
 
-clean :
+clean realclean :
 	$(RM) *.o pgtest
 
 pgtest : pgtest.o pgcrvl.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
