@@ -107,11 +107,11 @@
 *                          6    axis annotation     2
 *                          7        title           -
 *
-*                        For example, if CI(3) is used for numeric
-*                        labels for the first world coordinate.
+*                        For example, CI(3) is used for numeric labels
+*                        for the first world coordinate.
 *
 *                        Colour selection is disabled for component J
-*                        if CI(J) <= 0.
+*                        if CI(J) < 0.
 *
 *      GCODE(2) I        Code for the type of grid to draw for each
 *                        world coordinate:
@@ -378,7 +378,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.13 1997/04/11 02:15:17 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.14 1997/04/14 23:31:10 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      *   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -845,7 +845,7 @@
 *     Determine initial colour.
       CALL PGQCI (CI0)
       DO 70 J = 1, 7
-         IF (CI(J).GT.0) THEN
+         IF (CI(J).GE.0) THEN
             CJ(J) = CI(J)
          ELSE
             CJ(J) = CI0
@@ -1928,7 +1928,7 @@
             END IF
          END IF
 
-         IF (K.EQ.0 .OR. CI(6).LE.0) THEN
+         IF (K.EQ.0) THEN
             CALL PGPTXT (X, Y, ANGL, 0.5, TEXT)
          ELSE
 *           Two-colour annotation.
