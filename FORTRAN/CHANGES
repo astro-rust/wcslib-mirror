@@ -1,3 +1,11 @@
+WCSLIB version 2.3
+------------------
+ 
+* Implemented the CUBEFACE axis for quadcube projections.
+
+* Added a new test program, TWCS1, to verify closure of WCSFWD and WCSREV.
+  The old TWCS test program is now called TWCS2.
+
 WCSLIB version 2.2
 ------------------
 
@@ -69,4 +77,4 @@ for WCSFWD and WCSREV as described below.
   been validated on an SGI machine using both 32-bit and 64-bit compilers.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.5 1995/12/22 03:01:32 mcalabre Exp $
+$Id: CHANGES,v 2.5 1996/05/07 21:16:39 mcalabre Exp $

@@ -39,7 +39,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.3 1995/11/16 06:18:42 mcalabre Exp $
+# $Id: Makefile,v 2.4 1996/05/07 20:55:27 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -54,8 +54,13 @@
 # Extra required libraries.
   LIBS := -lm
 
+# If your mathematics library has cosd(), sind(), tand(), acosd(), asind(),
+# atand(), and atan2d() and you want to use them then declare the required
+# header file here.
+  TRIGD :=
+
 # The FC, FFLAGS, and PGPLOTLIB options are only required for compiling test
-# programs (tproj2, tcel, and twcs) which use PGPLOT to plot test grids.
+# programs (tproj2, tcel, and twcs2) which use PGPLOT to plot test grids.
 # You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
 # plotting library available from astro.caltech.edu.
 
@@ -86,8 +91,9 @@ ifeq "$(FLAVOUR)" "SUN/GNU"
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
-   CC     := acc
-   LIBS   :=
+   CC     := cc
+   LIBS   := -lsunmath -lm
+   TRIGD  := sunmath.h
    FFLAGS += -u
 endif
 
@@ -131,8 +137,12 @@ endif
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 
+ifeq "$(TRIGD)" ""
+   WCSTRIG := wcstrig.o
+endif
+
 LIBRARY := libwcs_c.a
-MODULES := wcstrig.o \
+MODULES := $(WCSTRIG) \
            lin.o  \
            proj.o \
            sph.o  \
@@ -142,7 +152,7 @@ MODULES := wcstrig.o \
 ifneq "$(PGPLOTLIB)" ""
    TPROJ2 := tproj2
    TCEL   := tcel
-   TWCS   := twcs
+   TWCS2  := twcs2
 endif
 
 %.o : %.c
@@ -166,9 +176,9 @@ clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean : clean
-	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
+	- $(RM) tlin tproj1 tproj2 tsph tcel twcs1 twcs2 $(LIBRARY)
 
-test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
+test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) twcs1 $(TWCS2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
 	-@ echo ""
@@ -185,17 +195,19 @@ test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
 	   -@ echo ""
 	   -@ tcel < /dev/null
         endif
-        ifdef TWCS
+	-@ echo ""
+	-@ twcs1
+        ifdef TWCS2
 	   -@ echo ""
-	   -@ twcs < /dev/null
+	   -@ twcs2 < /dev/null
         endif
 
-tlin tproj1 tsph : % : %.c $(LIBRARY)
+tlin tproj1 tsph twcs1 : % : %.c $(LIBRARY)
 	-@ echo ""
 	   $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS)
 	   $(RM) $@.o
 
-tproj2 tcel twcs : % : %.o tpgc.o tpgf.o $(LIBRARY)
+tproj2 tcel twcs2 : % : %.o tpgc.o tpgf.o $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(LIBS) $(PGPLOTLIB)
 
@@ -207,6 +219,8 @@ show_all :
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
 	-@ echo "LIBS      := $(LIBS)"
+	-@ echo "TRIGD     := $(TRIGD)"
+	-@ echo "WCSTRIG   := $(WCSTRIG)"
 	-@ echo "FC        := $(FC)"
 	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
@@ -224,7 +238,8 @@ tproj1 : proj.h
 tproj2 : proj.h
 tsph   : wcstrig.h
 tcel   : cel.h
-twcs   : wcs.h
+twcs1  : wcs.h
+twcs2  : wcs.h
 
 proj.h : wcstrig.h
 cel.h  : proj.h

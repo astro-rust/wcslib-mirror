@@ -3,6 +3,10 @@
 
 #include "wcstrig.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct prjprm {
    int flag;
    int n;
@@ -11,83 +15,83 @@ struct prjprm {
    double w[10];
 };
 
-#if __STDC__
+#if __STDC__ || defined(__cplusplus)
    int azpset(struct prjprm *);
-   int azpfwd(double, double, struct prjprm *, double *, double *);
-   int azprev(double, double, struct prjprm *, double *, double *);
+   int azpfwd(const double, const double, struct prjprm *, double *, double *);
+   int azprev(const double, const double, struct prjprm *, double *, double *);
    int tanset(struct prjprm *);
-   int tanfwd(double, double, struct prjprm *, double *, double *);
-   int tanrev(double, double, struct prjprm *, double *, double *);
+   int tanfwd(const double, const double, struct prjprm *, double *, double *);
+   int tanrev(const double, const double, struct prjprm *, double *, double *);
    int sinset(struct prjprm *);
-   int sinfwd(double, double, struct prjprm *, double *, double *);
-   int sinrev(double, double, struct prjprm *, double *, double *);
+   int sinfwd(const double, const double, struct prjprm *, double *, double *);
+   int sinrev(const double, const double, struct prjprm *, double *, double *);
    int stgset(struct prjprm *);
-   int stgfwd(double, double, struct prjprm *, double *, double *);
-   int stgrev(double, double, struct prjprm *, double *, double *);
+   int stgfwd(const double, const double, struct prjprm *, double *, double *);
+   int stgrev(const double, const double, struct prjprm *, double *, double *);
    int arcset(struct prjprm *);
-   int arcfwd(double, double, struct prjprm *, double *, double *);
-   int arcrev(double, double, struct prjprm *, double *, double *);
+   int arcfwd(const double, const double, struct prjprm *, double *, double *);
+   int arcrev(const double, const double, struct prjprm *, double *, double *);
    int zpnset(struct prjprm *);
-   int zpnfwd(double, double, struct prjprm *, double *, double *);
-   int zpnrev(double, double, struct prjprm *, double *, double *);
+   int zpnfwd(const double, const double, struct prjprm *, double *, double *);
+   int zpnrev(const double, const double, struct prjprm *, double *, double *);
    int zeaset(struct prjprm *);
-   int zeafwd(double, double, struct prjprm *, double *, double *);
-   int zearev(double, double, struct prjprm *, double *, double *);
+   int zeafwd(const double, const double, struct prjprm *, double *, double *);
+   int zearev(const double, const double, struct prjprm *, double *, double *);
    int airset(struct prjprm *);
-   int airfwd(double, double, struct prjprm *, double *, double *);
-   int airrev(double, double, struct prjprm *, double *, double *);
+   int airfwd(const double, const double, struct prjprm *, double *, double *);
+   int airrev(const double, const double, struct prjprm *, double *, double *);
    int cypset(struct prjprm *);
-   int cypfwd(double, double, struct prjprm *, double *, double *);
-   int cyprev(double, double, struct prjprm *, double *, double *);
+   int cypfwd(const double, const double, struct prjprm *, double *, double *);
+   int cyprev(const double, const double, struct prjprm *, double *, double *);
    int carset(struct prjprm *);
-   int carfwd(double, double, struct prjprm *, double *, double *);
-   int carrev(double, double, struct prjprm *, double *, double *);
+   int carfwd(const double, const double, struct prjprm *, double *, double *);
+   int carrev(const double, const double, struct prjprm *, double *, double *);
    int merset(struct prjprm *);
-   int merfwd(double, double, struct prjprm *, double *, double *);
-   int merrev(double, double, struct prjprm *, double *, double *);
+   int merfwd(const double, const double, struct prjprm *, double *, double *);
+   int merrev(const double, const double, struct prjprm *, double *, double *);
    int ceaset(struct prjprm *);
-   int ceafwd(double, double, struct prjprm *, double *, double *);
-   int cearev(double, double, struct prjprm *, double *, double *);
+   int ceafwd(const double, const double, struct prjprm *, double *, double *);
+   int cearev(const double, const double, struct prjprm *, double *, double *);
    int copset(struct prjprm *);
-   int copfwd(double, double, struct prjprm *, double *, double *);
-   int coprev(double, double, struct prjprm *, double *, double *);
+   int copfwd(const double, const double, struct prjprm *, double *, double *);
+   int coprev(const double, const double, struct prjprm *, double *, double *);
    int codset(struct prjprm *);
-   int codfwd(double, double, struct prjprm *, double *, double *);
-   int codrev(double, double, struct prjprm *, double *, double *);
+   int codfwd(const double, const double, struct prjprm *, double *, double *);
+   int codrev(const double, const double, struct prjprm *, double *, double *);
    int coeset(struct prjprm *);
-   int coefwd(double, double, struct prjprm *, double *, double *);
-   int coerev(double, double, struct prjprm *, double *, double *);
+   int coefwd(const double, const double, struct prjprm *, double *, double *);
+   int coerev(const double, const double, struct prjprm *, double *, double *);
    int cooset(struct prjprm *);
-   int coofwd(double, double, struct prjprm *, double *, double *);
-   int coorev(double, double, struct prjprm *, double *, double *);
+   int coofwd(const double, const double, struct prjprm *, double *, double *);
+   int coorev(const double, const double, struct prjprm *, double *, double *);
    int bonset(struct prjprm *);
-   int bonfwd(double, double, struct prjprm *, double *, double *);
-   int bonrev(double, double, struct prjprm *, double *, double *);
+   int bonfwd(const double, const double, struct prjprm *, double *, double *);
+   int bonrev(const double, const double, struct prjprm *, double *, double *);
    int pcoset(struct prjprm *);
-   int pcofwd(double, double, struct prjprm *, double *, double *);
-   int pcorev(double, double, struct prjprm *, double *, double *);
+   int pcofwd(const double, const double, struct prjprm *, double *, double *);
+   int pcorev(const double, const double, struct prjprm *, double *, double *);
    int glsset(struct prjprm *);
-   int glsfwd(double, double, struct prjprm *, double *, double *);
-   int glsrev(double, double, struct prjprm *, double *, double *);
+   int glsfwd(const double, const double, struct prjprm *, double *, double *);
+   int glsrev(const double, const double, struct prjprm *, double *, double *);
    int parset(struct prjprm *);
-   int parfwd(double, double, struct prjprm *, double *, double *);
-   int parrev(double, double, struct prjprm *, double *, double *);
+   int parfwd(const double, const double, struct prjprm *, double *, double *);
+   int parrev(const double, const double, struct prjprm *, double *, double *);
    int aitset(struct prjprm *);
-   int aitfwd(double, double, struct prjprm *, double *, double *);
-   int aitrev(double, double, struct prjprm *, double *, double *);
+   int aitfwd(const double, const double, struct prjprm *, double *, double *);
+   int aitrev(const double, const double, struct prjprm *, double *, double *);
    int molset(struct prjprm *);
-   int molfwd(double, double, struct prjprm *, double *, double *);
-   int molrev(double, double, struct prjprm *, double *, double *);
+   int molfwd(const double, const double, struct prjprm *, double *, double *);
+   int molrev(const double, const double, struct prjprm *, double *, double *);
    int cscset(struct prjprm *);
-   int cscfwd(double, double, struct prjprm *, double *, double *);
-   int cscrev(double, double, struct prjprm *, double *, double *);
+   int cscfwd(const double, const double, struct prjprm *, double *, double *);
+   int cscrev(const double, const double, struct prjprm *, double *, double *);
    int qscset(struct prjprm *);
-   int qscfwd(double, double, struct prjprm *, double *, double *);
-   int qscrev(double, double, struct prjprm *, double *, double *);
+   int qscfwd(const double, const double, struct prjprm *, double *, double *);
+   int qscrev(const double, const double, struct prjprm *, double *, double *);
    int tscset(struct prjprm *);
-   int tscfwd(double, double, struct prjprm *, double *, double *);
-   int tscrev(double, double, struct prjprm *, double *, double *);
-#else /* not __STDC__ */
+   int tscfwd(const double, const double, struct prjprm *, double *, double *);
+   int tscrev(const double, const double, struct prjprm *, double *, double *);
+#else
    int azpset(), azpfwd(), azprev();
    int tanset(), tanfwd(), tanrev();
    int sinset(), sinfwd(), sinrev();
@@ -113,7 +117,11 @@ struct prjprm {
    int cscset(), cscfwd(), cscrev();
    int qscset(), qscfwd(), qscrev();
    int tscset(), tscfwd(), tscrev();
-#endif /* __STDC__ */
+#endif
+
+extern const char *prjset_errmsg[];
+extern const char *prjfwd_errmsg[];
+extern const char *prjrev_errmsg[];
 
 #define PI 3.141592653589793238462643
 #define D2R PI/180.0
@@ -122,5 +130,9 @@ struct prjprm {
 #define SQRT2INV 1.0/SQRT2
 
 #define PRJSET 137
+
+#ifdef __cplusplus
+};
+#endif
 
 #endif /* PROJ */

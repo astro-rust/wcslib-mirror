@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 2.1 1995/12/22 02:40:38 mcalabre Exp $
+*   $Id: tproj2.f,v 2.2 1996/05/07 21:11:46 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -65,6 +65,10 @@
       EXTERNAL QSCFWD
       EXTERNAL TSCFWD
 *-----------------------------------------------------------------------
+      WRITE (6, 5)
+ 5    FORMAT ('Testing WCSLIB spherical projection routines',/,
+     *        '--------------------------------------------')
+
       DO 10 J = 1, 20
          PRJ(J) = 0D0
  10   CONTINUE
@@ -219,7 +223,7 @@
 
       SUBROUTINE PRJPLT (PCODE, PRJFWD, PRJ, NORTH, SOUTH, TYPE)
 *-----------------------------------------------------------------------
-*   PROJEX exercises the spherical projection routines.
+*   PRJPLT draws a 15 degree coordinate grid.
 *
 *   Given:
 *      PCODE    C*3      Projection code.

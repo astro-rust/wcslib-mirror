@@ -1,3 +1,34 @@
+WCSLIB version 2.3
+------------------
+
+* Fixed two bugs in zpnset() reported by David Berry (dsb@ast.man.ac.uk).  The
+  first led to an incorrect determination of the degree of the polynomial and
+  would mainly have affected the efficiency of zpnrev().  The second affected
+  the determination of the boundary of the projection but would only have been
+  significant for projections with a point of inflection between 9 and 10
+  degrees of the pole.
+
+* Replaced usage of alloca() in lin.c with malloc() and free() for portability
+  as suggested by Klaus Banse, ESO (kbanse@eso.org).
+
+* Allow for C implementations which provide their own versions of cosd(),
+  sind(), tand(), acosd(), asind(), atand(), and atan2d().  From Klaus Banse,
+  ESO (kbanse@eso.org).  
+
+* Implemented the CUBEFACE axis for quadcube projections.
+
+* Made all function prototypes const-correct.
+
+* Adapted the header files to C++ usage.
+
+* Added a new test program, twcs1, to verify closure of wcsfwd() and
+  wcsrev().  The old twcs test program is now called twcs2.
+
+* Added external arrays of error messages indexed by function return value.
+  For example, extern const char *wcsmix_errmsg[] for wcsmix().  Messages for
+  the many proj.c functions are in prjfwd_errmsg[], etc.
+ 
+
 WCSLIB version 2.2
 ------------------
 
@@ -63,4 +94,4 @@ for wcsfwd() and wcsrev() as described below.
   been validated on an SGI machine using both 32-bit and 64-bit compilers.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.5 1995/12/22 03:01:59 mcalabre Exp $
+$Id: CHANGES,v 2.5 1996/05/07 20:53:54 mcalabre Exp $

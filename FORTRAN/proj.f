@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -123,7 +123,10 @@
 *
 *      PRJ(0:9)
 *         The first 10 elements contain projection parameters which
-*         correspond to the PROJPn keywords in FITS.
+*         correspond to the PROJPn keywords in FITS, so PRJ(0) is
+*         PROJP0, and PRJ(9) is PROJP9.  Many projections use PRJ(1)
+*         PROJP1 and some also use PRJ(2) (PROJP2 ).  ZPN is the only
+*         projection which uses any of the others.
 *      PRJ(10)
 *         r0; The radius of the generating sphere for the projection, a
 *         linear scaling parameter.  If this is zero, it will be reset
@@ -180,7 +183,7 @@
 *   warranty of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.f,v 2.2 1995/12/22 02:40:14 mcalabre Exp $
+*   $Id: proj.f,v 2.3 1996/05/07 21:06:38 mcalabre Exp $
 *=======================================================================
 *   AZP: zenithal/azimuthal perspective projection.
 *
@@ -683,6 +686,9 @@
 
 *=======================================================================
 *   ZPN: zenithal/azimuthal polynomial projection.
+*
+*   Given:
+*      PRJ(0:9)  Polynomial coefficients.
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.

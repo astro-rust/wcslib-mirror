@@ -26,7 +26,8 @@ Manifest
    tsph.f       Test closure of the WCS spherical coordinate
                 transformation routines.
    tcel.f       Plot oblique test grids (requires PGPLOT and X11).
-   twcs.f       Test WCS routines (requires PGPLOT and X11).
+   twcs1.f      Test closure of wcsfwd() and wcsrev().
+   twcs2.f      Test closure of wcsmix() (requires PGPLOT and X11).
 
 
 Usage caveats
@@ -35,7 +36,7 @@ Usage of the routines is described in the prologue comments in wcs.f, cel.f,
 sph.f, proj.f and lin.f.  The main interface is via the high level WCSFWD,
 WCSREV, and WCSMIX driver routines, although direct calls may sometimes be
 useful to CELFWD and CELREV described in cel.f, and LINFWD and LINREV
-described in lin.f.  The twcs.f, tcel.f and tlin.f test programs may be taken
+described in lin.f.  The twcs1.f, tcel.f and tlin.f test programs may be taken
 as programming templates.
 
 The routines use a simple mechanism to store intermediate values and thereby
@@ -127,10 +128,10 @@ addressed by TPROJ2 and TCEL which plot test grids for visual inspection of
 scaling, orientation, and other macroscopic characteristics of the
 projections.
 
-The TWCS test program verifies WCSMIX on the 1 degree grid of celestial
-longitude and latitude for a number of selected projections.  It plots a test
-grid for each projection and indicates the location of successful and failed
-solutions.
+TWCS1 tests closure of WCSFWD and WCSREV for a number of selected projections.  
+TWCS2 verifies WCSMIX on the 1 degree grid of celestial longitude and latitude
+for a number of selected projections.  It plots a test grid for each
+projection and indicates the location of successful and failed solutions.
 
 
 Trigonometric functions
@@ -161,4 +162,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.2 1995/11/16 06:54:18 mcalabre Exp $
+$Id: README,v 2.3 1996/05/07 21:15:51 mcalabre Exp $

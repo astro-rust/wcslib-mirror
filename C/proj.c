@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -60,7 +60,7 @@
 *      glsset glsfwd glsrev   GLS: Sanson-Flamsteed (global sinusoidal)
 *      parset parfwd parrev   PAR: parabolic
 *      aitset aitfwd aitrev   AIT: Hammer-Aitoff
-*      molset molfwd molrev   MOL: Molweide
+*      molset molfwd molrev   MOL: Mollweide
 *      cscset cscfwd cscrev   CSC: COBE quadrilateralized spherical cube
 *      qscset qscfwd qscrev   QSC: quadrilateralized spherical cube
 *      tscset tscfwd tscrev   TSC: tangential spherical cube
@@ -87,8 +87,9 @@
 *   coordinates (phi,theta).
 *
 *   Given:
-*      phi,     double   Longitude and latitude of the projected point in
-*      theta             native spherical coordinates, in degrees.
+*      phi,     const double
+*      theta             Longitude and latitude of the projected point in
+*                        native spherical coordinates, in degrees.
 *
 *   Given and returned:
 *      prj      prjprm*  Projection parameters (see below).
@@ -108,7 +109,8 @@
 *   the plane of projection.
 *
 *   Given:
-*      x,y      double   Projected coordinates.
+*      x,y      const double
+*                        Projected coordinates.
 *
 *   Given and returned:
 *      prj      prjprm*  Projection parameters (see below).
@@ -137,7 +139,9 @@
 *         value of 180/pi (the value for FITS WCS).
 *      double p[10]
 *         The first 10 elements contain projection parameters which correspond
-*         to the PROJPn keywords in FITS.
+*         to the PROJPn keywords in FITS, so p[0] is PROJP0, and p[9] is
+*         PROJP9.  Many projections use p[1] (PROJP1) and some also use p[2]
+*         (PROJP2).  ZPN is the only projection which uses any of the others.
 *
 *   The remaining members of the prjprm struct are maintained by the
 *   initialization routines and should not be modified.  This is done for the
@@ -186,16 +190,26 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.2 1995/12/22 02:38:33 mcalabre Exp $
+*   $Id: proj.c,v 2.4 1996/05/24 07:25:36 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
 
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
+/* Map error number to error message for each function. */
+const char *prjset_errmsg[] = {
+   0,
+   "Invalid projection parameters"};
+
+const char *prjfwd_errmsg[] = {
+   0,
+   "Invalid projection parameters",
+   "Invalid value of (phi,theta)"};
+
+const char *prjrev_errmsg[] = {
+   0,
+   "Invalid projection parameters",
+   "Invalid value of (x,y)"};
+
 
 #ifdef COPYSIGN
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
@@ -236,8 +250,9 @@ struct prjprm *prj;
 
 int azpfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double r, s;
@@ -262,8 +277,9 @@ struct prjprm *prj;
 
 int azprev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double r, rho, s;
@@ -316,8 +332,9 @@ struct prjprm *prj;
 
 int tanfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double r, s;
@@ -340,8 +357,9 @@ struct prjprm *prj;
 
 int tanrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double r;
@@ -397,8 +415,9 @@ struct prjprm *prj;
 
 int sinfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double cthe, t, z;
@@ -430,8 +449,9 @@ struct prjprm *prj;
 
 int sinrev (x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    const double tol = 1.0e-13;
@@ -542,8 +562,9 @@ struct prjprm *prj;
 
 int stgfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double r, s;
@@ -568,8 +589,9 @@ struct prjprm *prj;
 
 int stgrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double r;
@@ -620,8 +642,9 @@ struct prjprm *prj;
 
 int arcfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double r;
@@ -641,8 +664,9 @@ struct prjprm *prj;
 
 int arcrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double r;
@@ -665,6 +689,9 @@ struct prjprm *prj;
 /*============================================================================
 *   ZPN: zenithal/azimuthal polynomial projection.
 *
+*   Given:
+*      prj->p[0:9] Polynomial coefficients.
+*
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->n      Degree of the polynomial, N.
@@ -684,7 +711,7 @@ struct prjprm *prj;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
    /* Find the highest non-zero coefficient. */
-   for (k = 9; k >= 0 && prj->p[k] != 0.0; k--);
+   for (k = 9; k >= 0 && prj->p[k] == 0.0; k--);
    if (k < 0) return 1;
 
    prj->n = k;
@@ -710,7 +737,7 @@ struct prjprm *prj;
          d1  = d2;
       }
 
-      if (i == 10) {
+      if (i == 180) {
          /* No negative derivative -> no point of inflection. */
          zd = PI;
       } else {
@@ -751,8 +778,9 @@ struct prjprm *prj;
 
 int zpnfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    int   j;
@@ -779,8 +807,9 @@ struct prjprm *prj;
 
 int zpnrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    int   i, j, k;
@@ -919,8 +948,9 @@ struct prjprm *prj;
 
 int zeafwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double r;
@@ -940,8 +970,9 @@ struct prjprm *prj;
 
 int zearev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double r;
@@ -1019,8 +1050,9 @@ struct prjprm *prj;
 
 int airfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double cxi, r, txi, xi;
@@ -1054,8 +1086,9 @@ struct prjprm *prj;
 
 int airrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    int   j;
@@ -1187,8 +1220,9 @@ struct prjprm *prj;
 
 int cypfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double s;
@@ -1212,8 +1246,9 @@ struct prjprm *prj;
 
 int cyprev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double eta;
@@ -1261,8 +1296,9 @@ struct prjprm *prj;
 
 int carfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    if (prj->flag != PRJSET) {
@@ -1279,8 +1315,9 @@ struct prjprm *prj;
 
 int carrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    if (prj->flag != PRJSET) {
@@ -1324,8 +1361,9 @@ struct prjprm *prj;
 
 int merfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    if (prj->flag != PRJSET) {
@@ -1346,8 +1384,9 @@ struct prjprm *prj;
 
 int merrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    if (prj->flag != PRJSET) {
@@ -1407,8 +1446,9 @@ struct prjprm *prj;
 
 int ceafwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    if (prj->flag != PRJSET) {
@@ -1425,8 +1465,9 @@ struct prjprm *prj;
 
 int cearev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double s;
@@ -1496,8 +1537,9 @@ struct prjprm *prj;
 
 int copfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, r;
@@ -1519,8 +1561,9 @@ struct prjprm *prj;
 
 int coprev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double a, dy, r;
@@ -1590,8 +1633,9 @@ struct prjprm *prj;
 
 int codfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, r;
@@ -1613,8 +1657,9 @@ struct prjprm *prj;
 
 int codrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double a, dy, r;
@@ -1696,8 +1741,9 @@ struct prjprm *prj;
 
 int coefwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, r;
@@ -1723,8 +1769,9 @@ struct prjprm *prj;
 
 int coerev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double a, dy, r, w;
@@ -1827,8 +1874,9 @@ struct prjprm *prj;
 
 int coofwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, r;
@@ -1858,8 +1906,9 @@ struct prjprm *prj;
 
 int coorev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double a, dy, r;
@@ -1926,8 +1975,9 @@ struct prjprm *prj;
 
 int bonfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, r;
@@ -1954,8 +2004,9 @@ struct prjprm *prj;
 
 int bonrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double a, dy, costhe, r;
@@ -2024,8 +2075,9 @@ struct prjprm *prj;
 
 int pcofwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double a, costhe, cotthe, sinthe;
@@ -2054,8 +2106,9 @@ struct prjprm *prj;
 
 int pcorev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    int   j;
@@ -2164,8 +2217,9 @@ struct prjprm *prj;
 
 int glsfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    if (prj->flag != PRJSET) {
@@ -2182,8 +2236,9 @@ struct prjprm *prj;
 
 int glsrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double w;
@@ -2240,8 +2295,9 @@ struct prjprm *prj;
 
 int parfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double s;
@@ -2261,8 +2317,9 @@ struct prjprm *prj;
 
 int parrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double s, t;
@@ -2323,8 +2380,9 @@ struct prjprm *prj;
 
 int aitfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    double costhe, w;
@@ -2345,8 +2403,9 @@ struct prjprm *prj;
 
 int aitrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double s, u, xp, yp, z;
@@ -2409,8 +2468,9 @@ struct prjprm *prj;
 
 int molfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    int   j;
@@ -2456,8 +2516,9 @@ struct prjprm *prj;
 
 int molrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double s, y0, z;
@@ -2537,8 +2598,9 @@ struct prjprm *prj;
 
 int cscfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    int   face;
@@ -2667,8 +2729,9 @@ struct prjprm *prj;
 
 int cscrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    int   face;
@@ -2822,8 +2885,9 @@ struct prjprm *prj;
 
 int qscfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    int   face;
@@ -2994,8 +3058,9 @@ struct prjprm *prj;
 
 int qscrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    int   direct, face;
@@ -3178,8 +3243,9 @@ struct prjprm *prj;
 
 int tscfwd(phi, theta, prj, x, y)
 
-double phi, theta, *x, *y;
+const double phi, theta;
 struct prjprm *prj;
+double *x, *y;
 
 {
    int   face;
@@ -3273,8 +3339,9 @@ struct prjprm *prj;
 
 int tscrev(x, y, prj, phi, theta)
 
-double x, y, *phi, *theta;
+const double x, y;
 struct prjprm *prj;
+double *phi, *theta;
 
 {
    double l, m, n, xf, yf;

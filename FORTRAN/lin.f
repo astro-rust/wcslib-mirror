@@ -56,6 +56,7 @@
 *   Returned:
 *      IERR     I        Error status
 *                           0: Success.
+*                           1: Number of image axes exceeds maximum.
 *                           2: PC matrix is singular.
 *
 *   Forward transformation; LINFWD
@@ -75,7 +76,8 @@
 *      PIXCRD   D()      Pixel coordinate.
 *      IERR     I        Error status
 *                           0: Success.
-*                           1: The transformation is not invertible.
+*                           1: Number of image axes exceeds maximum.
+*                           2: PC matrix is singular.
 *
 *   Reverse transformation; LINREV
 *   ------------------------------
@@ -94,7 +96,8 @@
 *      IMGCRD   D()      Image coordinate.
 *      IERR     I        Error status
 *                           0: Success.
-*                           1: Error.
+*                           1: Number of image axes exceeds maximum.
+*                           2: PC matrix is singular.
 *
 *   Linear transformation parameters
 *   --------------------------------
@@ -140,7 +143,7 @@
 *   separately declared arrarys aligned by means of a COMMON block.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.f,v 2.2 1995/11/09 03:10:40 mcalabre Exp $
+*   $Id: lin.f,v 2.2 1996/05/07 21:05:07 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LINSET (LIN, IERR)
 *-----------------------------------------------------------------------
@@ -206,10 +209,7 @@
 
       IF (LIN(1).NE.1D0) THEN
          CALL LINSET (LIN, IERR)
-         IF (IERR.NE.0) THEN
-            IERR = 1
-            RETURN
-         END IF
+         IF (IERR.NE.0) RETURN
       END IF
 
       DO 10 I = 1, N
@@ -249,10 +249,7 @@
 
       IF (LIN(1).NE.1D0) THEN
          CALL LINSET (LIN, IERR)
-         IF (IERR.NE.0) THEN
-            IERR = 1
-            RETURN
-         END IF
+         IF (IERR.NE.0) RETURN
       END IF
 
       DO 10 I = 1, N

@@ -30,7 +30,7 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 2.0 1995/09/12 06:42:37 mcalabre Exp $
+*   $Id: tsph.c,v 2.1 1996/05/07 20:31:11 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -49,13 +49,17 @@ main()
    int   err, j, lat, lng;
    double coslat, lng1, lng2, eul[5], lat1, lat2, phi, theta, zeta;
    const double tol = 1.0e-12;
+ 
+ 
+   printf("\nTesting closure of WCSLIB coordinate transformation routines\n");
+   printf("------------------------------------------------------------\n");
+
 
    /* Set reference angles. */
    eul[0] =  90.0;
    eul[1] =  30.0;
    eul[2] = -90.0;
-   printf("\n%s\n%s\n%s%10.4lf%10.4lf%10.4lf\n",
-      "Testing closure of the spherical coordinate transformation routines.",
+   printf("\n%s\n%s%10.4lf%10.4lf%10.4lf\n",
       "Celestial longitude and latitude of the native pole, and native",
       "longitude of the celestial pole (degrees):", eul[0], eul[1], eul[2]);
 

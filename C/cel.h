@@ -3,42 +3,57 @@
 
 #include "proj.h"
 
-static int  npcode = 25;
-static char pcodes[25][4] =
-      {"AZP", "TAN", "SIN", "STG", "ARC", "ZPN", "ZEA", "AIR", "CYP", "CAR",
-       "MER", "CEA", "COP", "COD", "COE", "COO", "BON", "PCO", "GLS", "PAR",
-       "AIT", "MOL", "CSC", "QSC", "TSC"};
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern int npcode;
+extern char pcodes[25][4];
 
 struct celprm {
    int flag;
    double ref[4];
    double euler[5];
 
-#if __STDC__
-   int (*prjfwd)(double, double, struct prjprm *, double *, double *);
-   int (*prjrev)(double, double, struct prjprm *, double *, double *);
+#if __STDC__  || defined(__cplusplus)
+   int (*prjfwd)(const double, const double,
+                 struct prjprm *,
+                 double *, double *);
+   int (*prjrev)(const double, const double,
+                 struct prjprm *,
+                 double *, double *);
 #else
    int (*prjfwd)();
    int (*prjrev)();
 #endif
 };
 
-#if __STDC__
-   int celset(char *, struct celprm *, struct prjprm *);
-   int celfwd(char *, double, double,
+#if __STDC__  || defined(__cplusplus)
+   int celset(const char *, struct celprm *, struct prjprm *);
+   int celfwd(const char *,
+              const double, const double,
               struct celprm *,
               double *, double *,
               struct prjprm *,
               double *, double *);
-   int celrev(char *, double, double,
+   int celrev(const char *,
+              const double, const double,
               struct prjprm *,
               double *, double *,
               struct celprm *,
               double *, double *);
-#else /* not __STDC__ */
+#else
    int celset(), celfwd(), celrev();
-#endif /* __STDC__ */
+#endif
+
+extern const char *celset_errmsg[];
+extern const char *celfwd_errmsg[];
+extern const char *celrev_errmsg[];
 
 #define CELSET 137
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* CEL */

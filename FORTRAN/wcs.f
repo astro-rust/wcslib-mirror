@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -102,7 +102,9 @@
 *   Returned:
 *      IMGCRD   D()      Image coordinate.  IMGCRD(WCS(1)) and
 *                        IMGCRD(WCS(2)) are the projected x-, and
-*                        y-coordinates, in "degrees".
+*                        y-coordinates, in "degrees".  For quadcube
+*                        projections with a CUBEFACE axis the face
+*                        number is also returned in IMGCRD(WCS(3)).
 *
 *   Given and returned:
 *      LIN      D()      Linear transformation parameters (usage is
@@ -284,6 +286,11 @@
 *         and latitude axes in the PIXCRD array provided that the PC
 *         matrix does not transpose axes.
 *
+*      WCS(3)
+*         Index into the PIXCRD array for the CUBEFACE axis.  This is
+*         optionally used for the quadcube projections where each cube
+*         face is stored on a separate axis.
+*
 *
 *   WCSMIX algorithm
 *   ----------------
@@ -319,7 +326,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.3 1995/12/22 02:46:09 mcalabre Exp $
+*   $Id: wcs.f,v 2.4 1996/05/07 21:07:46 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
@@ -334,12 +341,25 @@
       REQUIR = ''
       WCS(1) = 0
       WCS(2) = 0
+      WCS(3) = 0
 
       DO 10 J = 1, NAXIS
          IF (CTYPE(J)(5:5).NE.'-') GO TO 10
 
 *        Got an axis qualifier, is it a recognized WCS projection?
-         IF (INDEX(PCODES,CTYPE(J)(6:8)).EQ.0) GO TO 10
+         IF (INDEX(PCODES,CTYPE(J)(6:8)).EQ.0) THEN
+            IF (CTYPE(J).EQ.'CUBEFACE') THEN
+               IF (WCS(3).EQ.0) THEN
+                  WCS(3) = J
+               ELSE
+*                 Multiple CUBEFACE axes!
+                  IERR = 1
+                  RETURN
+               END IF
+            END IF
+
+            GO TO 10
+         END IF
 
 *        Parse the celestial axis type.
          IF (PCODE.EQ.'') THEN
@@ -401,8 +421,11 @@
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, NAXIS, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LAT, LIN(*), LNG,
-     *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
+     *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+
+      DOUBLE PRECISION PI
+      PARAMETER (PI = 3.141592653589793238462643D0)
 
       DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
      *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
@@ -437,6 +460,36 @@
 
          IMGCRD(WCS(1)) = X
          IMGCRD(WCS(2)) = Y
+
+*        Do we have a CUBEFACE axis?
+         IF (WCS(3).NE.0) THEN
+*           Separation between faces.
+            IF (PRJ(10).EQ.0D0) THEN
+               OFFSET = 45D0
+            ELSE
+               OFFSET = PRJ(10)*PI/4D0
+            END IF
+   
+*           Stack faces in a cube.
+            IF (IMGCRD(WCS(2)).LT.OFFSET) THEN
+               IMGCRD(WCS(2)) = IMGCRD(WCS(2)) + OFFSET
+               IMGCRD(WCS(3)) = 5D0
+            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET*3) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*3
+               IMGCRD(WCS(3)) = 4D0
+            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET*2) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET*2
+               IMGCRD(WCS(3)) = 3D0
+            ELSE IF (IMGCRD(WCS(1)).LT.OFFSET) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) + OFFSET
+               IMGCRD(WCS(3)) = 2D0
+            ELSE IF (IMGCRD(WCS(2)).GT.OFFSET) THEN
+               IMGCRD(WCS(2)) = IMGCRD(WCS(2)) - OFFSET
+               IMGCRD(WCS(3)) = 0D0
+            ELSE
+               IMGCRD(WCS(3)) = 1D0
+            END IF
+         END IF
       END IF
 
 *     Apply forward linear transformation.
@@ -453,10 +506,14 @@
       SUBROUTINE WCSREV (CTYPE, WCS, PIXCRD, LIN, IMGCRD, PRJ, PHI,
      *   THETA, CRVAL, CEL, WORLD, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR, J, WCS(0:3)
+      INTEGER   IERR, FACE, J, NAXIS, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LIN(*), LAT, LNG,
-     *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*)
+     *          OFFSET, PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X,
+     *          Y
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
+
+      DOUBLE PRECISION PI
+      PARAMETER (PI = 3.141592653589793238462643D0)
 
       DATA PCODES /'AZP', 'TAN', 'SIN', 'STG', 'ARC',
      *             'ZPN', 'ZEA', 'AIR', 'CYP', 'CAR',
@@ -488,6 +545,40 @@
  10   CONTINUE
 
       IF (WCS(0).NE.999) THEN
+*        Do we have a CUBEFACE axis?
+         IF (WCS(3).NE.0) THEN
+            FACE = NINT(IMGCRD(WCS(3)))
+            IF (ABS(IMGCRD(WCS(3))-FACE).GT.1D-10) THEN
+               IERR = 3
+               RETURN
+            END IF
+
+*           Separation between faces.
+            IF (PRJ(10).EQ.0D0) THEN
+               OFFSET = 45D0
+            ELSE
+               OFFSET = PRJ(10)*PI/4D0
+            END IF
+
+*           Lay out faces in a plane.
+            IF (FACE.EQ.0) THEN
+               IMGCRD(WCS(2)) = IMGCRD(WCS(2)) + OFFSET
+            ELSE IF (FACE.EQ.1) THEN
+*              Nothing.
+            ELSE IF (FACE.EQ.2) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET
+            ELSE IF (FACE.EQ.3) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET*2
+            ELSE IF (FACE.EQ.4) THEN
+               IMGCRD(WCS(1)) = IMGCRD(WCS(1)) - OFFSET*3
+            ELSE IF (FACE.EQ.5) THEN
+               IMGCRD(WCS(2)) = IMGCRD(WCS(2)) - OFFSET
+            ELSE
+               IERR = 3
+               RETURN
+            END IF
+         END IF
+
 *        Compute celestial coordinates.
          X = IMGCRD(WCS(1))
          Y = IMGCRD(WCS(2))

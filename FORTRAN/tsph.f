@@ -31,7 +31,7 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 2.0 1995/09/12 06:43:44 mcalabre Exp $
+*   $Id: tsph.f,v 2.1 1996/05/07 21:12:11 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG
       DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(5), LAT1, LAT2, PHI,
@@ -47,15 +47,20 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
+      WRITE (6, 5)
+ 5    FORMAT (/,'Testing closure of WCSLIB coordinate transformation ',
+     *          'routines',/,
+     *          '----------------------------------------------------',
+     *          '--------')
+
 *     Set reference angles.
       EUL(1) =  90D0
       EUL(2) =  30D0
       EUL(3) = -90D0
       WRITE (6, 10) (EUL(J),J=1,3)
- 10   FORMAT (/,'Testing closure of the spherical coordinate ',
-     *        'transformation routines.',/,'Celestial longitude and ',
-     *        'latitude of the native pole, and native',/,'longitude ',
-     *        'of the celestial pole (degrees):',3F10.4)
+ 10   FORMAT (/,'Celestial longitude and latitude of the native pole, ',
+     *        'and native',/,'longitude of the celestial pole ',
+     *        '(degrees):',3F10.4)
 
       EUL(4) = COSD(EUL(2))
       EUL(5) = SIND(EUL(2))

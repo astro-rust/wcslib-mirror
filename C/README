@@ -34,7 +34,8 @@ Manifest
    tsph.c       Test closure of the WCS spherical coordinate transformation
                 routines.
    tcel.c       Plot oblique test grids (requires PGPLOT and X11).
-   twcs.c       Test WCS routines (requires PGPLOT and X11).
+   twcs1.c      Test closure of wcsfwd() and wcsrev().
+   twcs2.c      Test closure of wcsmix() (requires PGPLOT and X11).
    tpgc.c       C interfaces to PGPLOT used by tproj2 and tcel.
    tpgf.f       FORTRAN interfaces to PGPLOT used by tproj2 and tcel.
 
@@ -45,8 +46,8 @@ Usage of the routines is described in the prologue comments in wcs.c, cel.c,
 sph.c, proj.c, and lin.c.  The main interface is via the high level wcsfwd(),
 wcsrev(), and wcsmix() driver routines, although direct calls may sometimes be
 useful to celfwd() and celrev() described in cel.c, and linfwd() and linrev()
-described in lin.c.  The twcs.c, tcel.c and tlin test programs may be taken as
-programming templates.
+described in lin.c.  The twcs1.c, tcel.c and tlin test programs may be taken
+as programming templates.
 
 The routines use a simple mechanism to store intermediate values and thereby
 save recomputing them on every call.  The structs which contain coordinate
@@ -134,10 +135,26 @@ addressed by tproj2 and tcel which plot test grids for visual inspection of
 scaling, orientation, and other macroscopic characteristics of the
 projections.
 
-The twcs test program verifies wcsmix() on the 1 degree grid of celestial
+twcs1 tests closure of wcsfwd() and wcsrev() for a number of selected
+projections.  twcs2 verifies wcsmix() on the 1 degree grid of celestial
 longitude and latitude for a number of selected projections.  It plots a test
 grid for each projection and indicates the location of successful and failed
 solutions.
+
+
+Trigonometric functions
+-----------------------
+The WCSLIB routines use the following trigonometric functions which take or
+return angular arguments in degrees:
+ 
+   cosd() sind() tand() acosd() asind() atand() atan2d()
+ 
+These routines explicitly handle angles which are a multiple of 90 degrees
+returning an exact result.
+
+These functions are provided in wcstrig.c.  However, some C implementations
+also provide them as part of a system library and in such cases it is usually
+preferable to use the native versions.
 
 
 Author
@@ -145,4 +162,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 2.1 1995/11/16 06:53:28 mcalabre Exp $
+$Id: README,v 2.2 1996/05/07 20:25:24 mcalabre Exp $

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,7 +30,7 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel1.c,v 2.0 1995/09/12 06:29:46 mcalabre Exp $
+*   $Id: tcel.c,v 2.1 1996/05/07 20:29:03 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -46,6 +46,29 @@ main()
    double lat, lng, phi, theta, x, y;
    struct celprm native, celestial;
    struct prjprm prj;
+
+
+   printf("\nTesting WCSLIB celestial coordinate transformation routines\n");
+   printf("-----------------------------------------------------------\n");
+ 
+   /* List error messages. */
+   printf("\nList of celset error codes:\n");
+   for (j = 1; j <=2 ; j++) {
+      printf("   %d: %s.\n", j, celset_errmsg[j]);
+   }
+ 
+   printf("\nList of celfwd error codes:\n");
+   for (j = 1; j <=3 ; j++) {
+      printf("   %d: %s.\n", j, celfwd_errmsg[j]);
+   }
+ 
+   printf("\nList of celrev error codes:\n");
+   for (j = 1; j <=3 ; j++) {
+      printf("   %d: %s.\n", j, celrev_errmsg[j]);
+   }
+
+   printf("\n");
+
 
    /* Set up Bonne's projection with conformal latitude at +35. */
    strcpy(pcode, "BON");
@@ -112,7 +135,7 @@ main()
 
             /* Write a descriptive title. */
             sprintf(text, "%s projection - 15 degree graticule", pcode);
-            printf("%s\n", text);
+            printf("\n%s\n", text);
             pgtext(-180.0, -100.0, text);
 
             sprintf(text,
