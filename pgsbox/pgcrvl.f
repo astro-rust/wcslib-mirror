@@ -58,6 +58,26 @@
 *                        GRID2(0) = 0D0, then chose the same grid
 *                        spacing for each world coordinate.
 *
+*      LABCTL   I        Decimal encoded grid labelling control:
+*                             -1: No grid labels.
+*                              1: Label bottom of frame with the first
+*                                 world coordinate.
+*                              2: Label bottom of frame with the second
+*                                 world coordinate.
+*                              3: Label bottom of frame with both
+*                                 world coordinates.
+*                             10: ... left side of frame.
+*                             20: ... left side of frame.
+*                             30: ... left side of frame.
+*                            100: ... top of frame.
+*                            200: ... top of frame.
+*                            300: ... top of frame.
+*                           1000: ... right side of frame.
+*                           2000: ... right side of frame.
+*                           3000: ... right side of frame.
+*
+*                        LABCTL = 21 usually gets what you want.
+*
 *      NLFUNC   Ext      Non-linear coordinate function, see below.
 *
 *      NLC      I        Number of elements in NLCPRM.
@@ -171,24 +191,25 @@
 *   -----
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.4 1997/02/18 03:39:34 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.5 1997/02/19 06:58:56 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, TYPE, GCODE, TIKLEN, NG1, GRID1, NG2,
-     *   GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     *   NC, IC, CROSS, IERR)
+     *   GRID2, DOEQ, LABCTL, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     *   NLDPRM, NC, IC, CROSS, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
       LOGICAL   DOEQ, GETEND, INSIDE, PRVIN
       INTEGER   AXEN(2), CONTRL, FSEG, GCODE(2), IC, IERR, IPIX, ISTEP,
-     *          IWJ, IWK, J, JPIX, K, NC, NG(2), NG1, NG2, NLC, NLD,
-     *          NLI, NLIPRM(NLI), NP, NSUB, NW(2)
+     *          IWJ, IWK, J, JPIX, K, LABCTL, N1, N2, NC, NG(2), NG1,
+     *          NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NSUB, NW(2)
       REAL      PGRND, S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, Y1,
      *          Y2, YR(BUFSIZ), YSCL
-      DOUBLE PRECISION CONTXT(20), CROSS(4,NC), DW(2), FACT, G0(2),
-     *          GSTEP(2), GRID1(0:NG1), GRID2(0:NG2), NLDPRM(NLD),
-     *          PIXEL(2), STEP, TIKLEN, TMP, WMAX(2), WMIN(2), WORLD(2)
+      DOUBLE PRECISION CONTXT(20), CROSS(4,NC), D1, D2, DW(2), FACT,
+     *          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
+     *          NLDPRM(NLD), PIXEL(2), STEP, TIKLEN, TMP, WMAX(2),
+     *          WMIN(2), WORLD(2)
       CHARACTER NLCPRM(NLC)*1, TYPE(2)*1
 
       EXTERNAL NLFUNC
@@ -223,10 +244,16 @@
       WMAX(2) = -1D99
 
 *     Decimate the image.
-      DO 20 IPIX = 1, AXEN(1), 10
-         PIXEL(1) = DBLE(IPIX)
-         DO 10 JPIX = 1, AXEN(2), 10
-            PIXEL(2) = DBLE(JPIX)
+      N1 = AXEN(1)/10 + 1
+      N2 = AXEN(2)/10 + 1
+      D1 = DBLE(AXEN(1)+1)/N1
+      D2 = DBLE(AXEN(2)+1)/N2
+
+      PIXEL(1) = 0.5D0
+      DO 20 IPIX = 0, N1
+
+         PIXEL(2) = 0.5D0
+         DO 10 JPIX = 0, N2
             CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *         WORLD, PIXEL, CONTRL, CONTXT, IERR)
             IF (IERR.NE.0) GO TO 10
@@ -235,7 +262,11 @@
             IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
             IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
             IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
+
+            PIXEL(2) = PIXEL(2) + D2
  10      CONTINUE
+
+         PIXEL(1) = PIXEL(1) + D1
  20   CONTINUE
 
 *     Choose an appropriate grid spacing.
@@ -393,17 +424,17 @@
 *     Fine tune the end points.
       TMP = AINT(WMIN(1)/GSTEP(1))*GSTEP(1)
       IF (TMP.GT.WMIN(1)) TMP = TMP - GSTEP(1)
-      WMIN(1) = TMP - GSTEP(1)
+      WMIN(1) = TMP
       TMP = AINT(WMAX(1)/GSTEP(1))*GSTEP(1)
       IF (TMP.LT.WMAX(1)) TMP = TMP + GSTEP(1)
-      WMAX(1) = TMP + GSTEP(1)
+      WMAX(1) = TMP
 
       TMP = AINT(WMIN(2)/GSTEP(2))*GSTEP(2)
       IF (TMP.GT.WMIN(2)) TMP = TMP - GSTEP(2)
-      WMIN(2) = TMP - GSTEP(2)
+      WMIN(2) = TMP
       TMP = AINT(WMAX(2)/GSTEP(2))*GSTEP(2)
       IF (TMP.LT.WMAX(2)) TMP = TMP + GSTEP(2)
-      WMAX(2) = TMP + GSTEP(2)
+      WMAX(2) = TMP
 
       DW(1) = WMAX(1) - WMIN(1)
       DW(2) = WMAX(2) - WMIN(2)
@@ -453,7 +484,21 @@
 *                 Get end-point context.
                   CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *               WORLD, PIXEL, CONTRL, CONTXT, IERR)
-                  IF (IERR.EQ.0) GETEND = .FALSE.
+                  IF (IERR.EQ.0) THEN
+                     INSIDE = PIXEL(1).GE.0.5 .AND.
+     *                        PIXEL(1).LE.AXEN(1)+0.5 .AND.
+     *                        PIXEL(2).GE.0.5 .AND.
+     *                        PIXEL(2).LE.AXEN(2)+0.5
+
+                     IF (INSIDE) THEN
+                        NP = 1
+                        XR(1) = PIXEL(1)
+                        YR(1) = PIXEL(2)
+                     END IF
+
+                     PRVIN  = INSIDE
+                     GETEND = .FALSE.
+                  END IF
                   GO TO 50
                END IF
 
@@ -526,10 +571,10 @@
 *                          Record this crossing point.
                            IF (IC.LT.NC) THEN
                               IC = IC + 1
-                              CROSS(1,IC) = WORLD(J)
-                              CROSS(2,IC) = J
-                              CROSS(3,IC) = FSEG
-                              CROSS(4,IC) = XPOINT
+                              CROSS(1,IC) = FSEG
+                              CROSS(2,IC) = XPOINT
+                              CROSS(3,IC) = J
+                              CROSS(4,IC) = WORLD(J)
                            END IF
 
                            IF (GCODE(J).EQ.1) THEN
@@ -598,10 +643,10 @@
 *                          Record this crossing point.
                            IF (IC.LT.NC) THEN
                               IC = IC + 1
-                              CROSS(1,IC) = WORLD(J)
-                              CROSS(2,IC) = J
-                              CROSS(3,IC) = FSEG
-                              CROSS(4,IC) = XPOINT
+                              CROSS(1,IC) = FSEG
+                              CROSS(2,IC) = XPOINT
+                              CROSS(3,IC) = J
+                              CROSS(4,IC) = WORLD(J)
                            END IF
 
                            IF (GCODE(J).EQ.1) THEN
@@ -645,7 +690,8 @@
 
 
 *  Produce axis labels.
-      CALL PGLBLR (AXEN, TYPE, NC, IC, CROSS)
+      IF (LABCTL.GE.0) CALL PGLBLR (AXEN, TYPE, LABCTL, GSTEP, NC, IC,
+     *   CROSS)
 
 
 *  Clean up.
@@ -669,6 +715,28 @@
 *
 *      TYPE     C*1(2)   Axis types, used for axis labelling.
 *
+*      LABCTL   I        Decimal encoded grid labelling control:
+*                             -1: No grid labels.
+*                              1: Label bottom of frame with the first
+*                                 world coordinate.
+*                              2: Label bottom of frame with the second
+*                                 world coordinate.
+*                              3: Label bottom of frame with both
+*                                 world coordinates.
+*                             10: ... left side of frame.
+*                             20: ... left side of frame.
+*                             30: ... left side of frame.
+*                            100: ... top of frame.
+*                            200: ... top of frame.
+*                            300: ... top of frame.
+*                           1000: ... right side of frame.
+*                           2000: ... right side of frame.
+*                           3000: ... right side of frame.
+*
+*                        LABCTL = 21 usually gets what you want.
+*
+*      GSTEP    D(2)     Grid step size.
+*
 *   Given and/or returned:
 *      NC       I        Total number of locations in the CROSS table.
 *
@@ -678,41 +746,166 @@
 *                        lines cross the frame.
 *                           1: Value.
 *                           2: Axis (1 or 2).
-*                           3: X-pixel coordinate.
-*                           4: Y-pixel coordinate.
+*                           3: Frame segment
+*                              1: bottom
+*                              2: left
+*                              3: top
+*                              4: right
+*                           4: X or Y-pixel coordinate.
 *
 *   Notes
 *   -----
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *=======================================================================
-      SUBROUTINE PGLBLR (AXEN, TYPE, NC, IC, CROSS)
+      SUBROUTINE PGLBLR (AXEN, TYPE, LABCTL, GSTEP, NC, IC, CROSS)
 *-----------------------------------------------------------------------
-      INTEGER   AXEN(2), IC, ITER, J, JC, K, NC, NSWAP
-      DOUBLE PRECISION CROSS(4,NC), TMP
-      CHARACTER TYPE(2)*1
+      INTEGER   AXEN(2), IC, ITER, IWRLD, J, JC, K, LABCTL, M, NC,
+     *          NI(2), NSWAP, SKIP(4)
+      REAL      CH, FJUST, X, Y
+      DOUBLE PRECISION CROSS(4,NC), GSTEP(2), SI(2), TMP
+      CHARACTER TEXT*80, TYPE(2)*1
 *-----------------------------------------------------------------------
 *  Reorganize the table entries.
 *     Sort crossings for each of the four frame segments.
-      JC = 0
       DO 30 ITER = 1, IC
          NSWAP = 0
          DO 20 J = 1, IC-1
-            IF (CROSS(3,J).LT.CROSS(3,J+1)) GO TO 20
-            IF (CROSS(3,J).EQ.CROSS(3,J+1) .AND.
-     *          CROSS(4,J).LE.CROSS(4,J+1)) GO TO 20
+            IF (CROSS(1,J).LT.CROSS(1,J+1)) GO TO 20
+            IF (CROSS(1,J).EQ.CROSS(1,J+1) .AND.
+     *          CROSS(2,J).LE.CROSS(2,J+1)) GO TO 20
 
             NSWAP = NSWAP + 1
-            DO 10 K = 1, 4
-               TMP = CROSS(K,J)
-               CROSS(K,J) = CROSS(K,J+1)
-               CROSS(K,J+1) = TMP
+            DO 10 M = 1, 4
+               TMP = CROSS(M,J)
+               CROSS(M,J) = CROSS(M,J+1)
+               CROSS(M,J+1) = TMP
  10         CONTINUE
  20      CONTINUE
          IF (NSWAP.EQ.0) GO TO 40
  30   CONTINUE
 
- 40   CONTINUE
+*     Squeeze out duplicates.
+ 40   JC = IC
+      DO 80 J = 2, IC
+         IF (J.GT.JC) GO TO 90
+
+         DO 50 M = 1, 4
+            IF (CROSS(M,J).NE.CROSS(M,J-1)) GO TO 80
+ 50      CONTINUE
+
+*        This entry is the same as the previous one.
+         JC = JC - 1
+         DO 70 K = J, JC
+            DO 60 M = 1, 4
+               CROSS(M,K) = CROSS(M,K+1)
+ 60         CONTINUE
+ 70      CONTINUE
+ 80   CONTINUE
+
+ 90   IC = JC
+
+
+*  Determine separability indices (informational only).
+      NI(1) = 0
+      NI(2) = 0
+      SI(1) = 0D0
+      SI(2) = 0D0
+      DO 100 J = 1, IC
+         IF (CROSS(3,J).EQ.1D0) THEN
+            NI(1) = NI(1) + 1
+            IF (CROSS(1,J).EQ.1D0 .OR. CROSS(1,J).EQ.3D0)
+     *         SI(1) = SI(1) + 1D0
+         ELSE
+            NI(2) = NI(2) + 1
+            IF (CROSS(1,J).EQ.1D0 .OR. CROSS(1,J).EQ.3D0)
+     *         SI(2) = SI(2) + 1D0
+         END IF
+ 100  CONTINUE
+
+      IF (IC.LT.NC) THEN
+         IF (NI(1).GT.0) CROSS(1,IC+1) = 2D0*(SI(1)/NI(1) - 0.5D0)
+         IF (NI(2).GT.0) CROSS(2,IC+1) = 2D0*(SI(2)/NI(2) - 0.5D0)
+      END IF
+
+
+*  Produce labels.
+      SKIP(1) = MOD(LABCTL,10)
+      SKIP(2) = MOD(LABCTL/10,10)
+      SKIP(3) = MOD(LABCTL/100,10)
+      SKIP(4) = MOD(LABCTL/1000,10)
+
+*     Character height, in pixels.
+      CALL PGQCH (CH)
+      CH = CH*(AXEN(2) + 1.0)/40.0
+
+      DO 130 J = 1, IC
+         IF (CROSS(3,J).EQ.1D0) THEN
+            IWRLD = 1
+         ELSE
+            IWRLD = 2
+         END IF
+
+         IF (CROSS(1,J).EQ.1D0) THEN
+*           Bottom.
+            IF (IWRLD.EQ.1) THEN
+               IF (MOD(SKIP(1),2).NE.1) GO TO 130
+            ELSE
+               IF (MOD(SKIP(1)/2,2).NE.1) GO TO 130
+            END IF
+
+            FJUST = 0.5
+            X = CROSS(2,J)
+            Y = 0.5 - 1.5*CH
+         ELSE IF (CROSS(1,J).EQ.2D0) THEN
+*           Left.
+            IF (IWRLD.EQ.1) THEN
+               IF (MOD(SKIP(2),2).NE.1) GO TO 130
+            ELSE
+               IF (MOD(SKIP(2)/2,2).NE.1) GO TO 130
+            END IF
+
+            FJUST = 1.0
+            X = 0.5 - 0.5*CH
+            Y = CROSS(2,J) - CH/2.0
+         ELSE IF (CROSS(1,J).EQ.3D0) THEN
+*           Top.
+            IF (IWRLD.EQ.1) THEN
+               IF (MOD(SKIP(3),2).NE.1) GO TO 130
+            ELSE
+               IF (MOD(SKIP(3)/2,2).NE.1) GO TO 130
+            END IF
+
+            FJUST = 0.5
+            X = CROSS(2,J)
+            Y = AXEN(2) + 0.5 + 0.5*CH
+         ELSE IF (CROSS(1,J).EQ.4D0) THEN
+*           Right.
+            IF (IWRLD.EQ.1) THEN
+               IF (MOD(SKIP(4),2).NE.1) GO TO 130
+            ELSE
+               IF (MOD(SKIP(4)/2,2).NE.1) GO TO 130
+            END IF
+
+            FJUST = 0.0
+            X = AXEN(2) + 0.5 + 0.5*CH
+            Y = CROSS(2,J) - CH/2.0
+         END IF
+
+*        To be expanded (using PGNUMB)...
+         TEXT = ' '
+         WRITE (TEXT, '(F15.0)') CROSS(4,J)
+
+*        Squeeze out leading blanks.
+         DO 110 K = 1, 80
+            IF (TEXT(K:K).NE.' ') THEN
+               TEXT = TEXT(K:14)
+               GO TO 120
+            END IF
+ 110     CONTINUE
+
+ 120     CALL PGPTXT (X, Y, 0.0, FJUST, TEXT)
+ 130  CONTINUE
 
       RETURN
       END

@@ -51,20 +51,21 @@
 *     velocity.  Uses subroutine LNGVEL.
 
 *     Reference pixel coordinates.
-      NLDPRM(1) = 256D0
+      NLDPRM(1) = 1D0
       NLDPRM(2) = 256D0
 
 *     Reference pixel values.
-      NLDPRM(3) = 180D0
+      NLDPRM(3) = 0D0
       NLDPRM(4) = 1.420D9
 
 *     Coordinate increments.
-      NLDPRM(5) = 360D0/AXEN(1)
+      NLDPRM(5) = 360D0/(AXEN(1)-1)
       NLDPRM(6) = 4D6
 
 *     Rest frequency.
       NLDPRM(7) = 1.420D9
 
+      CALL PGSCH (1.0)
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
       CALL PGLAB ('longitude (deg)', 'velocity (m/s)', 'HI line')
@@ -76,16 +77,18 @@
       GCODE(2) = 2
       IC = 0
       CALL PGCRVL (AXEN, 'A ', GCODE, 0D0, 1, GRID1, 1, GRID2, .FALSE., 
-     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
 
       CALL PGSCI (2)
       GCODE(1) = 1
       GCODE(2) = 2
       CALL PGCRVL (AXEN, 'A ', GCODE, 2D0, 0, 0D0, 0, 0D0, .FALSE.,
-     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
+     *   21, LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
 
       write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
- 10   format (1p,g12.5,0p,f5.1,2f12.5)
+ 10   format (f5.1,f12.5,f5.1,1p,g15.5,0p)
+      write (6, 20) cross(1,ic+1), cross(2,ic+1)
+ 20   format ('Separability indices: ',2f10.4)
 
       CALL PGPAGE ()
 
@@ -112,6 +115,7 @@
       PROJP(1)  = 60D0
       PROJP(2)  = 15D0
 
+      CALL PGSCH (1.0)
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
       CALL PGLAB ('', '', 'WCS conic equal area projection')
@@ -126,13 +130,16 @@
       LATPOL = 999D0
  
       CALL PGSCI (2)
+      CALL PGSCH (0.5)
       IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 0, 0D0, 0, 0D0, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   1221, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
       write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
+      write (6, 20) cross(1,ic+1), cross(2,ic+1)
 
-*     Native grid in green (defines boundary).
+*     Native grid in green (delineates boundary).
       CRVAL(1) =  0D0
       CRVAL(2) = 60D0
       LNGPOL = 999D0
@@ -143,8 +150,10 @@
       GRID2(1) =  -90D0
       GRID2(2) =   90D0
       CALL PGSCI (7)
+      IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
  
       CALL PGPAGE ()
 
@@ -168,12 +177,13 @@
       CDELT(2) =  1D0/5D0
 
 *     These axis labels are contentious.
+      CALL PGSCH (1.0)
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
       CALL PGLAB ('longitude', 'latitude', 'WCS polyconic projection')
 
 *     Draw celestial grid.
-      CRVAL(1) = -30D0
+      CRVAL(1) = -28D0
       CRVAL(2) =  40D0
       LNGPOL = -30D0
       LATPOL = 999D0
@@ -184,7 +194,8 @@
       GCODE(2) = 1
       IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 2D0, 0, 5D0, 0, 5D0, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *     Primary meridian and equator in yellow.
       GRID1(1) = 0D0
@@ -194,7 +205,8 @@
       GCODE(2) = 2
       IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 1, GRID1, 1, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *     90 degree meridians and poles in white.
       GRID1(1) =  90D0
@@ -204,7 +216,8 @@
       GRID2(2) =  90D0
       CALL PGSCI (3)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 3, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *     First set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
@@ -221,7 +234,8 @@
       GRID2(4) =  60D0
       CALL PGSCI (4)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *     Second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
@@ -236,9 +250,11 @@
       GRID2(2) = -15D0
       GRID2(3) =  30D0
       GRID2(4) =  75D0
+      CALL PGSCH (0.7)
       CALL PGSCI (5)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *     45 degree meridians and parallels in grey.
       GRID1(1) =  45D0
@@ -249,11 +265,13 @@
       GRID2(2) =  45D0
       CALL PGSCI (6)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 4, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   2121, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
       write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
+      write (6, 20) cross(1,ic+1), cross(2,ic+1)
 
-*     Native grid in green (defines boundary).
+*     Native grid in green (delineates boundary).
       GRID1(1) = -180D0
       GRID1(2) =  180D0
       GRID2(1) = -999D0
@@ -262,8 +280,10 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
+      IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 1, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+     *   -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS,
+     *   IERR)
 
 *-----------------------------------------------------------------------
 
