@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspc.f,v 3.5 2004/06/28 04:51:50 mcalabre Exp $
+*   $Id: tspc.f,v 3.6 2004/08/25 06:33:14 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -57,7 +57,7 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing closure of WCSLIB spectral transformation ',
      :        'routines',/'----------------------------------------',
      :        '------------------')
@@ -76,7 +76,7 @@
       X2 = 2D9
       CDELTX = (X2 - X1)/(NAXISJ - 1)
       CRVALX = X1 + (CRPIXJ - 1.0)*CDELTX
-      WRITE (6, 20) X1*1D-9, X2*1D-9, CDELTX*1D-3
+      WRITE (*, 20) X1*1D-9, X2*1D-9, CDELTX*1D-3
  20   FORMAT (/,'Linear frequency axis, span:',F4.1,' to',F4.1,
      :        ' (GHz), step:',F8.3,' (kHz)',/,'---------------------',
      :        '-----------------------------------------------------')
@@ -100,7 +100,7 @@
       X2 = 900D-9
       CDELTX = (X2 - X1)/(NAXISJ - 1)
       CRVALX = X1 + (CRPIXJ - 1D0)*CDELTX
-      WRITE (6, 30) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
+      WRITE (*, 30) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
  30   FORMAT (/,'Linear vacuum wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
@@ -122,7 +122,7 @@
      :             CRVALX)
 
 
-      WRITE (6, 40) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
+      WRITE (*, 40) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
  40   FORMAT (/,'Linear air wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
@@ -154,7 +154,7 @@
       X2 =  0.96D0*C
       CDELTX = (X2 - X1)/(NAXISJ - 1)
       CRVALX = X1 + (CRPIXJ - 1D0)*CDELTX
-      WRITE (6, 50) INT(X1), INT(X2), INT(CDELTX)
+      WRITE (*, 50) INT(X1), INT(X2), INT(CDELTX)
  50   FORMAT (/,'Linear velocity axis, span:',I11,' to',I10,
      :        ' m/s, step:',I6,' (m/s)',/,'-----------------------',
      :        '---------------------------------------------------')
@@ -184,7 +184,7 @@
       X2 = 1000D-9
       CDELTX = (X2 - X1)/(NAXISJ - 1)
       CRVALX = X1 + (CRPIXJ - 1D0)*CDELTX
-      WRITE (6, 60) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
+      WRITE (*, 60) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
  60   FORMAT (/,'Vacuum wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
@@ -223,7 +223,7 @@
       X2 = CRVALX + (NAXISJ - CRPIXJ)*CDELTX
       MARS(5) = 0D0
       MARS(6) = 0D0
-      WRITE (6, 70) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
+      WRITE (*, 70) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
  70   FORMAT (/,'Air wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
@@ -411,7 +411,7 @@
          SPEC1(J) = (J - CRPIXJ)*CDELTS
  10   CONTINUE
 
-      WRITE (6, 20) CTYPES, CRVALS+SPEC1(1), CRVALS+SPEC1(NAXISJ),
+      WRITE (*, 20) CTYPES, CRVALS+SPEC1(1), CRVALS+SPEC1(NAXISJ),
      :              CDELTS
  20   FORMAT (A,' (CRVALk+w) range: ',1PE13.6,' to ',1PE13.6,', step: ',
      :        1PE13.6)
@@ -428,16 +428,16 @@
 *     Convert the first to the second.
       STATUS = SPCX2S(SPC, NAXISJ, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 30) STATUS
- 30      FORMAT ('SPCX2S: Error',I2,'.')
+         WRITE (*, 30) STATUS
+ 30      FORMAT ('SPCX2S: ERROR',I2,'.')
          RETURN
       END IF
 
 *     Convert the second back to the first.
       STATUS = SPCS2X(SPC, NAXISJ, 1, 1, SPEC2, CLOS, STAT2)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 40) STATUS
- 40      FORMAT ('SPCS2X: Error',I2,'.')
+         WRITE (*, 40) STATUS
+ 40      FORMAT ('SPCS2X: ERROR',I2,'.')
          RETURN
       END IF
 
@@ -446,13 +446,13 @@
 *     Test closure.
       DO 80 J = 1, NAXISJ
          IF (STAT1(J).NE.0) THEN
-            WRITE (6, 50) CTYPE, SPEC1(J), CTYPES, STAT1(J)
+            WRITE (*, 50) CTYPE, SPEC1(J), CTYPES, STAT1(J)
  50         FORMAT (A,': w =',1PE20.12,' -> ',A,' = ???, stat = ',I2)
             GO TO 80
          END IF
 
          IF (STAT2(J).NE.0) THEN
-            WRITE (6, 60) CTYPE, SPEC1(J), CTYPES, SPEC2(J), STAT2(J)
+            WRITE (*, 60) CTYPE, SPEC1(J), CTYPES, SPEC2(J), STAT2(J)
  60         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,
      :              ' -> w = ???, stat = ',I2)
             GO TO 80
@@ -462,14 +462,14 @@
          IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
 
          IF (RESID.GT.TOL) THEN
-            WRITE (6, 70) CTYPE, SPEC1(J), CTYPES, SPEC2(J), CLOS(J),
+            WRITE (*, 70) CTYPE, SPEC1(J), CTYPES, SPEC2(J), CLOS(J),
      :                    RESID
  70         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,' ->',/,
      :             '          w =',1PE20.12,',  resid =',1PE20.12)
          END IF
  80   CONTINUE
 
-      WRITE (6, 90) CTYPE, RESIDMAX
+      WRITE (*, 90) CTYPE, RESIDMAX
  90   FORMAT (A,': Maximum closure residual =',1PE19.12,' pixel')
 
 
@@ -521,9 +521,9 @@
       CALL PGPT1(REAL(CRPIXJ), 0.0, 24)
       CALL PGEBUF()
 
-      WRITE (6, '($,A)') 'Type <RETURN> for next page: '
+      WRITE (*, '($,A)') 'Type <RETURN> for next page: '
       READ (5, *, END=130)
- 130  WRITE (6, *)
+ 130  WRITE (*, *)
 
       RETURN
       END
