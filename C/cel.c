@@ -148,23 +148,28 @@
 *         reference point of the projection.
 *
 *         The second pair of values are the native longitude and latitude of
-*         the pole of the celestial coordinate system which correspond to the
+*         the pole of the celestial coordinate system and correspond to the
 *         FITS keywords LONGPOLE and LATPOLE.
 *
 *         LONGPOLE defaults to 0 degrees if the celestial latitude of the
 *         reference point of the projection is greater than the native
-*         latitude, otherwise 180 degrees.  cel.ref[2] may be set to 999.0 to
+*         latitude, otherwise 180 degrees.  (This is the condition for the
+*         celestial latitude to increase in the same direction as the native
+*         latitude at the reference point.)  ref[2] may be set to 999.0 to
 *         indicate that the correct default should be substituted.
 *
-*         The latitude of the native pole is usually determined by the first
-*         three values to within a sign and the sign of LATPOLE is used to
-*         disambiguate such cases - the more northerly solution is chosen if
-*         LATPOLE is non-negative).  The computed value is set in cel.ref[3].
-*         For the special case where the reference point of the projection is
-*         at native latitude zero, its celestial latitude is zero, and
+*         In some circumstances the latitude of the native pole may be
+*         determined by the first three values only to within a sign and
+*         LATPOLE is used to choose between the two solutions.  LATPOLE is
+*         set in ref[3] and the solution closest to this value is used to
+*         reset ref[3].  It is therefore legitimate, for example, to set
+*         ref[3] to 999.0 to choose the more northerly solution - the default
+*         if the LATPOLE card is omitted from the FITS header.  For the
+*         special case where the reference point of the projection is at
+*         native latitude zero, its celestial latitude is zero, and
 *         LONGPOLE = +/- 90 then the native latitude of the pole is not
-*         determined by the first three reference values and LATPOLE specifies
-*         it completely.
+*         determined by the first three reference values and LATPOLE
+*         specifies it completely.
 *
 *   The remaining members of the celprm struct are maintained by the
 *   initialization routines and should not be modified.  This is done for the
@@ -221,7 +226,7 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 1.1 1995/09/11 04:38:08 mcalabre Exp $
+*   $Id: cel.c,v 1.2 1995/09/12 09:36:36 mcalabre Exp $
 *===========================================================================*/
 
 #include "cel.h"
