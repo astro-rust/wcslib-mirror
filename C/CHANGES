@@ -1,3 +1,47 @@
+WCSLIB version 3.4 (2004/02/11)
+-------------------------------
+
+* In aitx2s(), apply the boundary condition 0.5 <= Z^2 <= 1 given after
+  Eq. (109) in WCS Paper II to detect outlying pixels.
+
+* Fixed several special-case bugs in celset():
+
+  1) For theta_0 = 90, in substituting the default value for phi_p (LONPOLE),
+
+     a) for the special case when delta_0 = 90, celset() provided the wrong
+        value (180 instead of 0),
+
+     b) celset() neglected to add phi_0 (normally 0).
+
+  2) For theta_0 != 90,
+
+     a) for the special case when delta_0 = -90, celset() incorrectly computed
+        delta_p (as theta_0 instead of -theta_0),
+
+     b) for the special case when delta_p = +90 (or -90), celset() neglected
+        to subtract (or add) phi_0 (normally 0).
+
+  3) For |delta_0| = 90, celset() incorrectly allowed the particular, invalid,
+     value of phi_p (LONPOLE) that put the other pole at the fiducial point.
+
+  4) For theta_0 = 0, delta_0 = 0 LATPOLE determines delta_p completely.  For
+     LATPOLE > 90 celset() now sets delta_p to 90, and for LATPOLE < -90 it
+     sets it to -90.
+
+* Additional refinements in celset():
+
+  1) cel->ref[2] is normalized in the range [-180,180].
+
+  2) Account for rounding error in the computation of delta_p.
+
+* sphx2s() and sphs2x() incorrectly handled the "change in the origin of
+  longitude" special case that arises when delta_p = -90, in the even more
+  restrictive case where |theta| = 90 also; it applied Eq. (3) instead of
+  Eq. (4) of Paper II.
+
+* Added a new test program, tcel2.c, to exercise celset() more thoroughly.
+  Renamed the original tcel.c to tcel1.c and modified the Makefile to suit.
+
 WCSLIB version 3.3 (2003/10/21)
 -------------------------------
 
@@ -102,7 +146,7 @@ WCSLIB version 2.8 (2001/11/16)
 * Added phi0 to the prjprm struct, this is set by the projection
   initialization routines along with theta0.
 
-* Fixed a problem in wcsmix() caused by numerical imprecision which could
+* Fixed a problem in wcsmix() caused by numerical imprecision that could
   cause it not to recognize when convergence was reached; break out of the
   loop early if a discontinuity is detected.
 
@@ -208,7 +252,7 @@ WCSLIB version 2.3 (1996/06/24)
 * Replaced usage of alloca() in lin.c with malloc() and free() for portability
   as suggested by Klaus Banse, ESO (kbanse@eso.org).
 
-* Allow for C implementations which provide their own versions of cosd(),
+* Allow for C implementations that provide their own versions of cosd(),
   sind(), tand(), acosd(), asind(), atand(), and atan2d().  From Klaus Banse,
   ESO (kbanse@eso.org).
 
@@ -266,12 +310,12 @@ for wcsfwd() and wcsrev() as described below.
   parallels; previously they gave the latitudes of the standard parallels
   themselves.  The change is reflected in this release of WCSLIB.
 
-* A bug in celset() (formerly wcsset()) which misapplied WCS draft equations
+* A bug in celset() (formerly wcsset()) that misapplied WCS draft equations
   7 has been fixed (thanks to Rick Ebert IPAC/JPL and Lindsey Davis, NOAO for
   reporting this).  This affected the computation of Euler angles for the
-  celestial coordinate transformation for those projections which have their
+  celestial coordinate transformation for those projections that have their
   reference point away from the native pole.  In investigating this a
-  deficiency with the formalism was discovered which led to the introduction
+  deficiency with the formalism was discovered that led to the introduction
   of a LATPOLE FITS header card which may be used to disambiguate where
   CRVAL1, CRVAL2, and LONGPOLE do not uniquely determine the latitude of the
   native pole.  The celprm struct (formerly wcsprm) has been extended to
@@ -296,4 +340,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.3 2003/10/22 07:29:26 mcalabre Exp $
+$Id: CHANGES,v 3.4 2004/02/11 00:11:52 mcalabre Exp $

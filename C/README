@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.3
+                                  WCSLIB 3.4
 ------------------------------------------------------------------------------
 WCSLIB is a C library which implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).
@@ -87,7 +87,8 @@ C/test/
    tprj2.c      Plot test grids for each projection (requires PGPLOT and X11).
    tsph.c       Test closure of the WCS spherical coordinate transformation
                 routines.
-   tcel.c       Plot oblique test grids (requires PGPLOT and X11).
+   tcel1.c      Plot oblique test grids (requires PGPLOT and X11).
+   tcel2.c      Plot oblique test grids (requires PGPLOT and X11).
    tspx.c       Test closure of the spectral transformation routines.
    tspc.c       Test closure of the spectral transformation driver routines
                 (requires PGPLOT and X11).
@@ -175,9 +176,9 @@ approximation and its closure tolerance is intrinsically poor.
 
 Although tests for closure help to verify the internal consistency of the
 routines they do not verify them in an absolute sense.  This is partly
-addressed by tprj2 and tcel which plot test grids for visual inspection of
-scaling, orientation, and other macroscopic characteristics of the
-projections.
+addressed by tprj2, tcel1, and tcel2 which plot test grids for visual
+inspection of scaling, orientation, and other macroscopic characteristics of
+the projections.
 
 twcs1 tests closure of wcss2p() and wcsp2s() for a number of selected
 projections.  twcs2 verifies wcsmix() on the 1 degree grid of celestial
@@ -221,4 +222,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.3 2003/10/22 07:27:10 mcalabre Exp $
+$Id: README,v 3.4 2004/02/11 00:11:52 mcalabre Exp $

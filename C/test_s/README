@@ -1,7 +1,7 @@
-WCSLIB 3.3 scalar test routines
+WCSLIB 3.4 scalar test routines
 -------------------------------
 
-WCSLIB 3.3 provides a set of C preprocessor macros for the lin.c, prj.c, and
+WCSLIB 3.4 provides a set of C preprocessor macros for the lin.c, prj.c, and
 sph.c routines which map their vector function interfaces to the scalar
 interfaces of WCSLIB 2.x.  For example, the scalar routine azpfwd() is mapped
 to vector routine azps2x().

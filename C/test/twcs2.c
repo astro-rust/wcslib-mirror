@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2003, Mark Calabretta
+*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 3.3 2003/10/21 08:33:51 mcalabre Exp $
+*   $Id: twcs2.c,v 3.4 2004/02/11 00:23:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -557,7 +557,7 @@ double imax, imin, jmax, jmin;
    (void)wcscopy(1, wcs, &native);
    native.crval[wcs->lng] =  0.0;
    native.crval[wcs->lat] = 90.0;
-   native.lonpole = 999.0;
+   native.lonpole = 180.0;
    (void)wcsset(&native);
 
    cpgsci(8);

@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  PGSBOX 3.3
+                                  PGSBOX 3.4
 ------------------------------------------------------------------------------
 PGSBOX is a PGPLOT routine (FORTRAN) which draws and labels curvilinear
 coordinate grids.  Example PGSBOX grids can be seen at
@@ -92,4 +92,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.3 2003/10/22 08:44:20 mcalabre Exp $
+$Id: README,v 3.4 2004/02/10 23:56:37 mcalabre Exp $

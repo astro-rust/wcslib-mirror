@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.3
+                                  WCSLIB 3.4
 ------------------------------------------------------------------------------
 WCSLIB is a C library which implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
@@ -41,7 +41,7 @@ test/
    tprj1.f      FORTRAN analogue of tprj1.c.
    tprj2.f      FORTRAN analogue of tprj2.c.
    tsph.f       FORTRAN analogue of tsph.c.
-   tcel.f       FORTRAN analogue of tcel.c.
+   tcel1.f      FORTRAN analogue of tcel1.c.
    tspx.f       FORTRAN analogue of tspx.c.
    tspc.f       FORTRAN analogue of tspc.c.
    twcs1.f      FORTRAN analogue of twcs1.c.
@@ -166,4 +166,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.3 2003/10/21 08:43:33 mcalabre Exp $
+$Id: README,v 3.4 2004/02/11 00:01:47 mcalabre Exp $

@@ -1,4 +1,4 @@
-WCSLIB is a C library which implements the "World Coordinate System" (WCS)
+WCSLIB is a C library that implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  See
 
    http://www.atnf.csiro.au/~mcalabre

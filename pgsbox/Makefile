@@ -1,21 +1,21 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 3.3.
+# GNU makefile for building PGSBOX 3.4.
 #
 # This makefile assumes that you will be compiling with g77 and gcc, that
-# WCSLIB 3.3 has already been built in ../C, and that the FORTRAN and C
+# WCSLIB 3.4 has already been built in ../C, and that the FORTRAN and C
 # include files reside in ../FORTRAN and ../C (as in the distribution kit).
 #
 # It's quite likely that you will to modify it for your own purposes.
 #
-# $Id: Makefile,v 3.3 2003/10/22 08:38:10 mcalabre Exp $
+# $Id: Makefile,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
 FC := g77
-FFLAGS := -O -Wimplicit -Wno-globals
+FFLAGS := -O -fPIC -Wimplicit -Wno-globals
 
 # C compiler and options.
 CC := gcc
-CFLAGS := -O -Wall -Wno-parentheses
+CFLAGS := -O -fPIC -Wall -Wno-parentheses
 
 # Linker options.
 LD := g77

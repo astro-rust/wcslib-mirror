@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2003, Mark Calabretta
+*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
-*   $Id: tprj2.c,v 3.3 2003/10/21 08:10:05 mcalabre Exp $
+*   $Id: tprj2.c,v 3.4 2004/02/11 00:23:05 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
