@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning WCSLIB may be directed to:
+*   Correspondence concerning PGCRVL may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -29,10 +29,10 @@
       PROGRAM PGTEST
 *=======================================================================
       INTEGER   AXEN(2), C0(7), CI(7), GCODE(2), IC, IERR, J, NLIPRM(2),
-     *          WCS(4)
+     :          WCS(4)
       DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
-     *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
-     *          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
+     :          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
+     :          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
       CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80, OPT(2)*1
 
 *     From the prologue of PGWCSL.
@@ -141,8 +141,8 @@
       GCODE(2) = 2
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 2D0, 0, 0D0, 0,
-     *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
-     *   CACHE, IERR)
+     :   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
+     :   CACHE, IERR)
 
 *     Draw fiducial grid lines in white and do labelling.
       CALL PGSCI (1)
@@ -151,8 +151,8 @@
       GRID1(1) = 180D0
       GRID2(1) = 0D0
       CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, C0, GCODE, 0D0, 1, GRID1,
-     *   1, GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
-     *   CACHE, IERR)
+     :   1, GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
+     :   CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -215,8 +215,8 @@
       CALL PGSCI (1)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 0, 9900, C0, GCODE, 2D0, 0, 0D0,
-     *   0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
-     *   CACHE, IERR)
+     :   0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
+     :   CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -269,8 +269,8 @@
       CALL PGSCI (1)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0,
-     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -349,8 +349,8 @@
       CALL PGSCI (1)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0, 0D0,
-     *   0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -450,8 +450,8 @@
 *     Draw the celestial grid letting PGCRVL choose the increments.
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, CI, GCODE, 0D0, 0, 0D0, 0,
-     *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CACHE, IERR)
+     :   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+     :   CACHE, IERR)
 
 *     Set parameters to draw the native grid.
       CRVAL(1) = 0D0
@@ -467,8 +467,8 @@
       CALL PGSCI (7)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2, GRID1,
-     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -544,8 +544,8 @@
       CALL PGSCI (6)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, TIKLEN, 0, 5D0,
-     *   0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CACHE, IERR)
+     :   0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+     :   CACHE, IERR)
 
 *     Resetting the table index to zero causes information about the
 *     tick marks to be discarded.
@@ -560,8 +560,8 @@
       GRID2(1) = 0D0
       CALL PGSCI (2)
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 1, GRID1,
-     *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     At this point the axis-crossing table will have entries for the
 *     primary meridian and equator.  Labelling was deferred in the
@@ -576,8 +576,8 @@
       GRID2(2) =  90D0
       CALL PGSCI (3)
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 3, GRID1,
-     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the first set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
@@ -594,8 +594,8 @@
       GRID2(4) =  60D0
       CALL PGSCI (4)
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8, GRID1,
-     *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
@@ -612,8 +612,8 @@
       GRID2(4) =  75D0
       CALL PGSCI (5)
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8, GRID1,
-     *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     The axis-crossing table has now accumulated information for all of
 *     the preceding meridians and parallels but no labels have been
@@ -654,8 +654,8 @@
       GRID2(2) =  45D0
       CALL PGSCI (6)
       CALL PGCRVL (AXEN, IDENTS, OPT, 2333, 0, CI, GCODE, 0D0, 4,
-     *   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     *   256, IC, CACHE, IERR)
+     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
+     :   256, IC, CACHE, IERR)
 
 *     Native grid in green (delineates boundary).
       GRID1(1) = -180D0
@@ -668,8 +668,8 @@
       CALL PGSCI (7)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2, GRID1,
-     *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -728,8 +728,8 @@
       CALL PGSCI (1)
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 21, 0, C0, GCODE, 2D0, 0, 0D0,
-     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Information for labels on the right edge was stored in the
 *     crossing table on the first call to PGCRVL.  We now want to
@@ -754,8 +754,8 @@
 *     Set LABCTL = 12000 to label the right edge with the second
 *     coordinate without redrawing the grid lines.
       CALL PGCRVL (AXEN, IDENTS, OPT, 12000, 0, C0, GCODE, 2D0, 0,
-     *   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
-     *   256, IC, CACHE, IERR)
+     :   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
+     :   256, IC, CACHE, IERR)
 
 *     The alternative temperature scale in Fahrenheit is to be
 *     constructed with a new set of tick marks.
@@ -775,8 +775,8 @@
 *     the coordinate extrema.
       IC = -1
       CALL PGCRVL (AXEN, IDENTS, OPT, 100, 0, C0, GCODE, 2D0, 0, 0D0,
-     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CACHE, IERR)
+     :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)

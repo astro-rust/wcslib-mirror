@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning WCSLIB may be directed to:
+*   Correspondence concerning PGCRVL may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -98,10 +98,10 @@
 *       Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrfn.F,v 1.2 1999/07/22 02:03:47 mcalabre Exp $
+*   $Id: pgcrfn.F,v 1.3 1999/12/01 04:10:07 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
-     *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
+     :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   CONTRL, IERR, J, NLC, NLD, NLI, OPCODE, NLIPRM(NLI)
       DOUBLE PRECISION CONTXT(20), NLDPRM(2,NLD), PIXEL(2), S, WORLD(2)

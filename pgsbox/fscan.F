@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning WCSLIB may be directed to:
+*   Correspondence concerning PGCRVL may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -89,10 +89,10 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.F,v 1.4 1999/07/22 02:02:49 mcalabre Exp $
+*   $Id: fscan.F,v 1.5 1999/12/01 04:11:01 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
+     :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   CONTRL, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
       DOUBLE PRECISION CONTXT(20), NLDPRM(NLD), PIXEL(2), S, WORLD(2)
@@ -121,7 +121,7 @@
 *        Compute world coordinates from pixel coordinates.
          WORLD(1) = NLDPRM(3) + NLDPRM(5)*(PIXEL(1) - NLDPRM(1))
          WORLD(2) = NLDPRM(4) + NLDPRM(6)*(PIXEL(2) - NLDPRM(2)) +
-     *                 PIXEL(1)*NLDPRM(7)
+     :                 PIXEL(1)*NLDPRM(7)
 
       ELSE
          IERR = 1

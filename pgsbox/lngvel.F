@@ -17,7 +17,7 @@
 *   License along with this library; if not, write to the Free
 *   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
-*   Correspondence concerning WCSLIB may be directed to:
+*   Correspondence concerning PGCRVL may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
 *      Postal address: Dr. Mark Calabretta,
 *                      Australia Telescope National Facility,
@@ -91,14 +91,14 @@
 *         (7)   Rest frequency (Hz)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lngvel.F,v 1.2 1999/07/22 02:03:15 mcalabre Exp $
+*   $Id: lngvel.F,v 1.3 1999/12/01 04:09:21 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
+     :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
       INTEGER   CONTRL, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
       DOUBLE PRECISION CONTXT(20), CVEL, FREQ, NLDPRM(NLD), PIXEL(2), S,
-     *          WORLD(2)
+     :          WORLD(2)
       CHARACTER NLCPRM(NLC)*1
 
       PARAMETER (CVEL = 2.9979D8)
