@@ -34,29 +34,35 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.2 1995/11/09 03:22:28 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.3 1995/11/16 04:52:52 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
       PARAMETER (M = 10, N = 4)
 
       INTEGER   I, IERR, J
-      DOUBLE PRECISION CDELT(M), CRPIX(M), CEL0(10), CELC(10), CELP(10),
-     *          IMGPIX(M,M), LATC, LIN, MAXIS, NAXIS, NTV0(10),
-     *          NTVC(10), NTVP(10), PC(M,M), PIXIMG(M,M), PRJ(0:20)
+      DOUBLE PRECISION CDELT(M), CRPIX(M), CRVAL(M), CEL0(10), CELC(10),
+     *          CELP(10), IMGPIX(M,M), LATC, LIN, MAXIS, NAXIS,
+     *          NTV0(10), NTVC(10), NTVP(10), PC(M,M), PIXIMG(M,M),
+     *          PRJ(0:20)
+      CHARACTER CTYPE(M)*8
 
       DOUBLE PRECISION TOL
       PARAMETER (TOL = 1.0D-10)
 
+      DATA (CTYPE(I), I=1,N)
+     *           /'FREQ    ', 'XLAT--xxx', 'TIME    ', 'XLON--xxx'/
       DATA (CRPIX(I), I=1,N)
      *           / 0.0D0,  0.0D0,  0.0D0,  0.0D0/
       DATA ((PC(I,J),I=1,N),J=1,N)
-     *           / 1.1D0,  0.1D0,  .02D0,  .01D0,
-     *             0.2D0,  1.0D0,  .01D0,  .01D0,
-     *             .05D0,  .03D0,  1.0D0,  0.0D0,
-     *             .01D0,  .04D0,  .03D0,  1.0D0/
+     *           / 1.1D0,    0D0,    0D0,    0D0,
+     *               0D0,  1.0D0,    0D0,  0.1D0,
+     *               0D0,    0D0,  1.0D0,    0D0,
+     *               0D0,  0.2D0,    0D0,  1.0D0/
       DATA (CDELT(I), I=1,N)
-     *           /-1.0D0,  1.0D0,  1.0D0,  1.0D0/
+     *           / 1.0D0,  1.0D0,  1.0D0, -1.0D0/
+      DATA (CRVAL(I), I=1,N)
+     *           / 408D6,  0.0D0,   -2D3,  0.0D0/
 
 *     Force alignment.
       COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
@@ -144,87 +150,117 @@
      *   'pole is represented as a finite interval.',/)
 
 *     ARC: zenithal/azimuthal equidistant.
-      CALL GRDPLT ('ARC', 1, -190.0, 190.0, -190.0, 190.0, NTVP, CELP,
-     *   PRJ, LIN)
-      CALL MIXEX ('ARC', TOL, CELP, PRJ, LIN)
+      CTYPE(2)(6:8) = 'ARC'
+      CTYPE(4)(6:8) = 'ARC'
+      CALL GRDPLT (1, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTVP,
+     *   CELP, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CELP, PRJ, LIN)
 
 *     ZEA: zenithal/azimuthal equal area.
-      CALL GRDPLT ('ZEA', 1, -120.0, 120.0, -120.0, 120.0, NTVP, CELP,
-     *   PRJ, LIN)
-      CALL MIXEX ('ZEA', TOL, CELP, PRJ, LIN)
+      CTYPE(2)(6:8) = 'ZEA'
+      CTYPE(4)(6:8) = 'ZEA'
+      CALL GRDPLT (1, -120.0, 120.0, -120.0, 120.0, CTYPE, CRVAL, NTVP,
+     *   CELP, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CELP, PRJ, LIN)
 
 *     CYP: cylindrical perspective.
+      CTYPE(2)(6:8) = 'CYP'
+      CTYPE(4)(6:8) = 'CYP'
       PRJ(1) = 3D0
       PRJ(2) = 0.8D0
-      CALL GRDPLT ('CYP', 2, -160.0, 160.0, -160.0, 160.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('CYP', TOL, CEL0, PRJ, LIN)
+      CALL GRDPLT (2, -160.0, 160.0, -160.0, 160.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     CAR: Cartesian.
-      CALL GRDPLT ('CAR', 2, -190.0, 190.0, -190.0, 190.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('CAR', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'CAR'
+      CTYPE(4)(6:8) = 'CAR'
+      CALL GRDPLT (2, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     CEA: cylindrical equal area.
+      CTYPE(2)(6:8) = 'CEA'
+      CTYPE(4)(6:8) = 'CEA'
       PRJ(1) = 0.75D0
-      CALL GRDPLT ('CEA', 2, -195.0, 195.0, -195.0, 195.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('CEA', TOL, CEL0, PRJ, LIN)
+      CALL GRDPLT (2, -195.0, 195.0, -195.0, 195.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     COD: conic equidistant.
+      CTYPE(2)(6:8) = 'COD'
+      CTYPE(4)(6:8) = 'COD'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT ('COD', 3, -190.0, 190.0, -190.0, 190.0, NTVC, CELC,
-     *   PRJ, LIN)
-      CALL MIXEX ('COD', TOL, CELC, PRJ, LIN)
+      CALL GRDPLT (3, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTVC,
+     *   CELC, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
 *     COE: conic equal area.
+      CTYPE(2)(6:8) = 'COE'
+      CTYPE(4)(6:8) = 'COE'
       PRJ(1) = LATC
       PRJ(2) = 15D0
-      CALL GRDPLT ('COE', 3, -140.0, 140.0, -140.0, 140.0, NTVC, CELC,
-     *   PRJ, LIN)
-      CALL MIXEX ('COE', TOL, CELC, PRJ, LIN)
+      CALL GRDPLT (3, -140.0, 140.0, -140.0, 140.0, CTYPE, CRVAL, NTVC,
+     *   CELC, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CELC, PRJ, LIN)
 
 *     BON: Bonne's projection.
+      CTYPE(2)(6:8) = 'BON'
+      CTYPE(4)(6:8) = 'BON'
       PRJ(1) = 30D0
-      CALL GRDPLT ('BON', 4, -150.0, 150.0, -150.0, 150.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('BON', TOL, CEL0, PRJ, LIN)
+      CALL GRDPLT (4, -150.0, 150.0, -150.0, 150.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     PCO: polyconic.
-      CALL GRDPLT ('PCO', 4, -190.0, 190.0, -190.0, 190.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('PCO', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'PCO'
+      CTYPE(4)(6:8) = 'PCO'
+      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     GLS: Sanson-Flamsteed (global sinusoid).
-      CALL GRDPLT ('GLS', 4, -190.0, 190.0, -190.0, 190.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('GLS', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'GLS'
+      CTYPE(4)(6:8) = 'GLS'
+      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     PAR: parabolic.
-      CALL GRDPLT ('PAR', 4, -190.0, 190.0, -190.0, 190.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('PAR', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'PAR'
+      CTYPE(4)(6:8) = 'PAR'
+      CALL GRDPLT (4, -190.0, 190.0, -190.0, 190.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     AIT: Hammer-Aitoff.
-      CALL GRDPLT ('AIT', 4, -165.0, 165.0, -165.0, 165.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('AIT', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'AIT'
+      CTYPE(4)(6:8) = 'AIT'
+      CALL GRDPLT (4, -165.0, 165.0, -165.0, 165.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     MOL: Mollweide's projection.
-      CALL GRDPLT ('MOL', 4, -165.0, 165.0, -165.0, 165.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('MOL', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'MOL'
+      CTYPE(4)(6:8) = 'MOL'
+      CALL GRDPLT (4, -165.0, 165.0, -165.0, 165.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     QSC: quadrilateralized spherical cube.
-      CALL GRDPLT ('QSC', 5, -335.0, 65.0, -180.0, 180.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('QSC', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'QSC'
+      CTYPE(4)(6:8) = 'QSC'
+      CALL GRDPLT (5, -335.0, 65.0, -180.0, 180.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     TSC: tangential spherical cube.
-      CALL GRDPLT ('TSC', 5, -335.0, 65.0, -180.0, 180.0, NTV0, CEL0,
-     *   PRJ, LIN)
-      CALL MIXEX ('TSC', TOL, CEL0, PRJ, LIN)
+      CTYPE(2)(6:8) = 'TSC'
+      CTYPE(4)(6:8) = 'TSC'
+      CALL GRDPLT (5, -335.0, 65.0, -180.0, 180.0, CTYPE, CRVAL, NTV0,
+     *   CEL0, PRJ, LIN)
+      CALL MIXEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
       CALL PGEND ()
 
@@ -232,15 +268,17 @@
 
 
 *-----------------------------------------------------------------------
-      SUBROUTINE GRDPLT (PCODE, TYPE, IMIN, IMAX, JMIN, JMAX, NATIVE,
-     *   CELEST, PRJ, LIN)
+      SUBROUTINE GRDPLT (TYPE, IMIN, IMAX, JMIN, JMAX, CTYPE, CRVAL,
+     *   NATIVE, CELEST, PRJ, LIN)
 *-----------------------------------------------------------------------
-      CHARACTER PCODE*3, TEXT*80
-      INTEGER   CI, IERR, ILAT, ILNG, K, TYPE
+      INTEGER   CI, IERR, ILAT, ILNG, K, TYPE, WCS(0:2)
       REAL      IMAX, IMIN, JMAX, JMIN, IR(512), JR(512)
-      DOUBLE PRECISION CELEST(10), IMG(4), NATIVE(10), LAT, LIN(*), LNG,
-     *          PHI, PIX(4), PRJ(0:20), STEP, THETA, X, Y
+      DOUBLE PRECISION CELEST(10), CRVAL(*), IMG(4), NATIVE(10), LAT,
+     *          LIN(*), LNG, PHI, PIX(4), PRJ(0:20), STEP, THETA,
+     *          WORLD(4)
+      CHARACTER CTYPE(*)*8, PCODE*3, TEXT*80
 *-----------------------------------------------------------------------
+      WCS(0) = 0
       NATIVE(5) = 0D0
       CELEST(5) = 0D0
       PRJ(10) = 0D0
@@ -250,68 +288,77 @@
       CALL PGENV (IMIN, IMAX, JMIN, JMAX, 1, -2)
 
 *     Issue a dummy call to initialize data structures.
-      CALL CELFWD (PCODE, 0D0, 0D0, CELEST, PHI, THETA, PRJ, X, Y, IERR)
+      WORLD(1) = CRVAL(1)
+      WORLD(2) = CRVAL(2)
+      WORLD(3) = CRVAL(3)
+      WORLD(4) = CRVAL(4)
+      CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA, PRJ,
+     *   IMG, LIN, PIX, IERR)
+      PCODE = CTYPE(WCS(1))(6:8)
 
       IF (TYPE.EQ.5) THEN
 *        Some sort of quad-cube projection.
          CALL PGSCI (8)
 
 *        Draw the map boundary.
-         IMG(1) = -PRJ(11)
-         IMG(2) =  PRJ(11)
-         IMG(3) =  0D0
-         IMG(4) =  0D0
-         CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(1) = PIX(1)
-         JR(1) = PIX(2)
+         IMG(1) = 0D0
+         IMG(2) = 0D0
+         IMG(3) = 0D0
+         IMG(4) = 0D0
 
-         IMG(1) = -PRJ(11)
-         IMG(2) =  PRJ(11)*3D0
+         IMG(WCS(1)) = -PRJ(11)
+         IMG(WCS(2)) =  PRJ(11)
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(2) = PIX(1)
-         JR(2) = PIX(2)
+         IR(1) = PIX(WCS(1))
+         JR(1) = PIX(WCS(2))
 
-         IMG(1) =  PRJ(11)
-         IMG(2) =  PRJ(11)*3D0
+         IMG(WCS(1)) = -PRJ(11)
+         IMG(WCS(2)) =  PRJ(11)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(3) = PIX(1)
-         JR(3) = PIX(2)
+         IR(2) = PIX(WCS(1))
+         JR(2) = PIX(WCS(2))
 
-         IMG(1) =  PRJ(11)
-         IMG(2) = -PRJ(11)*3D0
+         IMG(WCS(1)) =  PRJ(11)
+         IMG(WCS(2)) =  PRJ(11)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(4) = PIX(1)
-         JR(4) = PIX(2)
+         IR(3) = PIX(WCS(1))
+         JR(3) = PIX(WCS(2))
 
-         IMG(1) = -PRJ(11)
-         IMG(2) = -PRJ(11)*3D0
+         IMG(WCS(1)) =  PRJ(11)
+         IMG(WCS(2)) = -PRJ(11)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(5) = PIX(1)
-         JR(5) = PIX(2)
+         IR(4) = PIX(WCS(1))
+         JR(4) = PIX(WCS(2))
 
-         IMG(1) = -PRJ(11)
-         IMG(2) =  PRJ(11)
+         IMG(WCS(1)) = -PRJ(11)
+         IMG(WCS(2)) = -PRJ(11)*3D0
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(6) = PIX(1)
-         JR(6) = PIX(2)
+         IR(5) = PIX(WCS(1))
+         JR(5) = PIX(WCS(2))
 
-         IMG(1) =  PRJ(11)*7D0
-         IMG(2) =  PRJ(11)
+         IMG(WCS(1)) = -PRJ(11)
+         IMG(WCS(2)) =  PRJ(11)
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(7) = PIX(1)
-         JR(7) = PIX(2)
+         IR(6) = PIX(WCS(1))
+         JR(6) = PIX(WCS(2))
 
-         IMG(1) =  PRJ(11)*7D0
-         IMG(2) = -PRJ(11)
+         IMG(WCS(1)) =  PRJ(11)*7D0
+         IMG(WCS(2)) =  PRJ(11)
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(8) = PIX(1)
-         JR(8) = PIX(2)
+         IR(7) = PIX(WCS(1))
+         JR(7) = PIX(WCS(2))
 
-         IMG(1) = -PRJ(11)
-         IMG(2) = -PRJ(11)
+         IMG(WCS(1)) =  PRJ(11)*7D0
+         IMG(WCS(2)) = -PRJ(11)
          CALL LINFWD (IMG, LIN, PIX, IERR)
-         IR(9) = PIX(1)
-         JR(9) = PIX(2)
+         IR(8) = PIX(WCS(1))
+         JR(8) = PIX(WCS(2))
+
+         IMG(WCS(1)) = -PRJ(11)
+         IMG(WCS(2)) = -PRJ(11)
+         CALL LINFWD (IMG, LIN, PIX, IERR)
+         IR(9) = PIX(WCS(1))
+         JR(9) = PIX(WCS(2))
 
          CALL PGLINE (9, IR, JR)
       END IF
@@ -353,21 +400,23 @@
          DO 30 ILAT = -90, 90
             LAT = DBLE(ILAT)
 
-            CALL WCSFWD (PCODE, LNG, LAT, NATIVE, PHI, THETA, PRJ, IMG,
-     *         LIN, PIX, IERR)
+            WORLD(WCS(1)) = LNG
+            WORLD(WCS(2)) = LAT
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, NATIVE, PHI, THETA,
+     *         PRJ, IMG, LIN, PIX, IERR)
             IF (IERR.NE.0) GO TO 30
 
             IF (TYPE.EQ.5 .AND. K.GT.0) THEN
-               IF (ABS(PIX(1)-IR(K)).GT.2.0 .OR.
-     *             ABS(PIX(2)-JR(K)).GT.5.0) THEN
+               IF (ABS(PIX(WCS(1))-IR(K)).GT.2.0 .OR.
+     *             ABS(PIX(WCS(2))-JR(K)).GT.5.0) THEN
                   IF (K.GT.1) CALL PGLINE (K, IR, JR)
                   K = 0
                END IF
             END IF
 
             K = K + 1
-            IR(K) = PIX(1)
-            JR(K) = PIX(2)
+            IR(K) = PIX(WCS(1))
+            JR(K) = PIX(WCS(2))
  30      CONTINUE
 
          CALL PGLINE (K, IR, JR)
@@ -383,21 +432,23 @@
             IF (ILNG.EQ.-180) LNG = -179.99D0
             IF (ILNG.EQ.+180) LNG = +179.99D0
 
-            CALL WCSFWD (PCODE, LNG, LAT, NATIVE, PHI, THETA, PRJ, IMG,
-     *         LIN, PIX, IERR)
+            WORLD(WCS(1)) = LNG
+            WORLD(WCS(2)) = LAT
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, NATIVE, PHI, THETA,
+     *         PRJ, IMG, LIN, PIX, IERR)
             IF (IERR.NE.0) GO TO 50
 
             IF (TYPE.EQ.5 .AND. K.GT.0) THEN
-               IF (ABS(PIX(1)-IR(K)).GT.2.0 .OR.
-     *             ABS(PIX(2)-JR(K)).GT.5.0) THEN
+               IF (ABS(PIX(WCS(1))-IR(K)).GT.2.0 .OR.
+     *             ABS(PIX(WCS(2))-JR(K)).GT.5.0) THEN
                   IF (K.GT.1) CALL PGLINE (K, IR, JR)
                   K = 0
                END IF
             END IF
 
             K = K + 1
-            IR(K) = PIX(1)
-            JR(K) = PIX(2)
+            IR(K) = PIX(WCS(1))
+            JR(K) = PIX(WCS(2))
  50      CONTINUE
 
          CALL PGLINE (K, IR, JR)
@@ -423,22 +474,24 @@
          DO 70 ILAT = -90, 90
             LAT = DBLE(ILAT)
 
-            CALL WCSFWD (PCODE, LNG, LAT, CELEST, PHI, THETA, PRJ, IMG,
-     *         LIN, PIX, IERR)
+            WORLD(WCS(1)) = LNG
+            WORLD(WCS(2)) = LAT
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA,
+     *         PRJ, IMG, LIN, PIX, IERR)
             IF (IERR.NE.0) GO TO 70
 
 *           Test for discontinuities.
             IF (K.GT.0) THEN
-               IF (ABS(PIX(1)-IR(K)).GT.STEP .OR.
-     *             ABS(PIX(2)-JR(K)).GT.STEP) THEN
+               IF (ABS(PIX(WCS(1))-IR(K)).GT.STEP .OR.
+     *             ABS(PIX(WCS(2))-JR(K)).GT.STEP) THEN
                   IF (K.GT.1) CALL PGLINE (K, IR, JR)
                   K = 0
                END IF
             END IF
 
             K = K + 1
-            IR(K) = PIX(1)
-            JR(K) = PIX(2)
+            IR(K) = PIX(WCS(1))
+            JR(K) = PIX(WCS(2))
  70      CONTINUE
 
          CALL PGLINE (K, IR, JR)
@@ -461,22 +514,24 @@
          DO 90 ILNG = -180, 180
             LNG = DBLE(ILNG)
 
-            CALL WCSFWD (PCODE, LNG, LAT, CELEST, PHI, THETA, PRJ, IMG,
-     *         LIN, PIX, IERR)
+            WORLD(WCS(1)) = LNG
+            WORLD(WCS(2)) = LAT
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CELEST, PHI, THETA,
+     *         PRJ, IMG, LIN, PIX, IERR)
             IF (IERR.NE.0) GO TO 90
 
 *           Test for discontinuities.
             IF (K.GT.0) THEN
-               IF (ABS(PIX(1)-IR(K)).GT.STEP .OR.
-     *             ABS(PIX(2)-JR(K)).GT.STEP) THEN
+               IF (ABS(PIX(WCS(1))-IR(K)).GT.STEP .OR.
+     *             ABS(PIX(WCS(2))-JR(K)).GT.STEP) THEN
                   IF (K.GT.1) CALL PGLINE (K, IR, JR)
                   K = 0
                END IF
             END IF
 
             K = K + 1
-            IR(K) = PIX(1)
-            JR(K) = PIX(2)
+            IR(K) = PIX(WCS(1))
+            JR(K) = PIX(WCS(2))
  90      CONTINUE
 
          CALL PGLINE (K, IR, JR)
@@ -488,31 +543,43 @@
       END
 
 
-      SUBROUTINE MIXEX (PCODE, TOL, CEL, PRJ, LIN)
+      SUBROUTINE MIXEX (TOL, CTYPE, CRVAL, CEL, PRJ, LIN)
 *-----------------------------------------------------------------------
-*   MIXEX tests WCS.
+*   MIXEX tests WCSMIX.
 *
 *   Given:
-*      PCODE    C*3      Projection code.
 *      TOL      D        Closure tolerance, degrees.
+*      CTYPE    C()*8    Coordinate axis types.
+*      CRVAL    D()      Coordinate reference values.
 *
 *   Given and returned:
-*      CEL   D(10)    Coordinate transformation parameters.
+*      CEL      D(10)    Coordinate transformation parameters.
 *      PRJ      D(0:20)  Projection parameters.
+*      LIN      D()      Linear transformation parameters.
 *-----------------------------------------------------------------------
-      INTEGER   DOID, IERR, K, LAT, LNG
+      INTEGER   DOID, IERR, K, LAT, LNG, WCS(0:2)
       REAL      IPT(1), JPT(1)
-      DOUBLE PRECISION CEL(10), IMG(4), LAT1, LAT2, LATSPN(2), LIN(*),
-     *          LNGSPN(2), LNG1, LNG2, PHI, PIX1(4), PIX2(4), PIX3(4),
-     *          PRJ(0:20), THETA, TOL
-      CHARACTER PCODE*3
+      DOUBLE PRECISION CEL(10), CRVAL(*), IMG(4), LAT1, LATSPN(2),
+     *          LIN(*), LNGSPN(2), LNG1, PHI, PIX1(4), PIX2(4),
+     *          PIX3(4), PIXLAT, PIXLNG, PRJ(0:20), THETA, TOL, WORLD(4)
+      CHARACTER CTYPE(*)*8, PCODE*3
 *-----------------------------------------------------------------------
-      WRITE (6, 10) PCODE, TOL
- 10   FORMAT ('Testing ',A,'; closure tolerance',1PG9.1,' deg.')
-
+      WCS(0)  = 0
       CEL(5)  = 0D0
       PRJ(10) = 0D0
       PRJ(11) = 0D0
+
+*     Find the projection code.
+      CALL WCSSET (NINT(LIN(3)), CTYPE, WCS, IERR)
+      PCODE = CTYPE(WCS(1))(6:8)
+
+      WRITE (6, 10) PCODE, TOL
+ 10   FORMAT ('Testing ',A,'; closure tolerance',1PG9.1,' deg.')
+
+      WORLD(1) = 0D0
+      WORLD(2) = 0D0
+      WORLD(3) = 0D0
+      WORLD(4) = 0D0
 
       DO 80 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)
@@ -520,8 +587,10 @@
          DO 70 LNG = -180, 180
             LNG1 = DBLE(LNG)
 
-            CALL WCSFWD (PCODE, LNG1, LAT1, CEL, PHI, THETA, PRJ, IMG,
-     *         LIN, PIX1, IERR)
+            WORLD(WCS(1)) = LNG1
+            WORLD(WCS(2)) = LAT1
+            CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
+     *         IMG, LIN, PIX1, IERR)
             IF (IERR.NE.0) THEN
                WRITE (6, 20) PCODE, LNG1, LAT1, IERR
  20            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
@@ -529,8 +598,11 @@
                GO TO 70
             END IF
 
-            IPT(1) = PIX1(1)
-            JPT(1) = PIX1(2)
+            PIXLNG = PIX1(WCS(1))
+            PIXLAT = PIX1(WCS(2))
+
+            IPT(1) = PIXLNG
+            JPT(1) = PIXLAT
             CALL PGPT (1, IPT, JPT, -1)
 
             LNGSPN(1) = LNG1 - 9.3D0
@@ -544,81 +616,81 @@
 
             DOID = 1
 
-            PIX2(1) = PIX1(1)
-            CALL WCSMIX (PCODE, -1, LATSPN, 1D0, 2, LNG1, LAT2, CEL,
-     *         PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
+            PIX2(WCS(1)) = PIXLNG
+            CALL WCSMIX (CTYPE, WCS, WCS(1), 1, LATSPN, 1D0, 2, WORLD,
+     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-               WRITE (6, '(A,I2)') ' -1: WCSMIX error', IERR
-            ELSE
-               CALL WCSFWD (PCODE, LNG1, LAT2, CEL, PHI, THETA, PRJ,
-     *            IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, '(A,I2)') ' -1: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(1)-PIX1(1)).GT.TOL) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, 30) LAT2, PIX2(2)
- 30               FORMAT (' -1: LAT2 =',F20.15,'    J2 =',F20.15)
-               END IF
-            END IF
-
-            PIX2(2) = PIX1(2)
-            CALL WCSMIX (PCODE, -2, LATSPN, 1D0, 2, LNG1, LAT2, CEL,
-     *         PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-               WRITE (6, '(A,I2)') ' -2: WCSMIX error', IERR
-            ELSE
-               CALL WCSFWD (PCODE, LNG1, LAT2, CEL, PHI, THETA, PRJ,
-     *            IMG, LIN, PIX3, IERR)
-               IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, '(A,I2)') ' -2: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(2)-PIX1(2)).GT.TOL) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, 40) LAT2, PIX2(1)
- 40               FORMAT (' -2: LAT2 =',F20.15,'    I2 =',F20.15)
-               END IF
-            END IF
-
-
-            PIX2(1) = PIX1(1)
-            CALL WCSMIX (PCODE, 1, LNGSPN, 1D0, 2, LNG2, LAT1, CEL,
-     *         PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
-            IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
+               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                WRITE (6, '(A,I2)') '  1: WCSMIX error', IERR
             ELSE
-               CALL WCSFWD (PCODE, LNG2, LAT1, CEL, PHI, THETA, PRJ,
-     *            IMG, LIN, PIX3, IERR)
+               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
+     *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, '(A,I2)') '  1: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(1)-PIX1(1)).GT.TOL) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, 50) LNG2, PIX2(2)
- 50               FORMAT ('  1: LNG2 =',F20.15,'    J2 =',F20.15)
+               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 30) WORLD(WCS(2)), PIX2(WCS(2))
+ 30               FORMAT ('  1: LAT2 =',F20.15,'    J2 =',F20.15)
                END IF
             END IF
 
-
-            PIX2(2) = PIX1(2)
-            CALL WCSMIX (PCODE, 2, LNGSPN, 1D0, 2, LNG2, LAT1, CEL,
-     *         PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
+            PIX2(WCS(2)) = PIXLAT
+            CALL WCSMIX (CTYPE, WCS, WCS(2), 1, LATSPN, 1D0, 2, WORLD,
+     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
-               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
+               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                WRITE (6, '(A,I2)') '  2: WCSMIX error', IERR
             ELSE
-               CALL WCSFWD (PCODE, LNG2, LAT1, CEL, PHI, THETA, PRJ,
-     *            IMG, LIN, PIX3, IERR)
+               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
+     *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, '(A,I2)') '  2: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(2)-PIX1(2)).GT.TOL) THEN
-                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
-                  WRITE (6, 60) LNG2, PIX2(1)
- 60               FORMAT ('  2: LNG2 =',F20.15,'    I2 =',F20.15)
+               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 40) WORLD(WCS(2)), PIX2(WCS(1))
+ 40               FORMAT ('  2: LAT2 =',F20.15,'    I2 =',F20.15)
+               END IF
+            END IF
+
+            WORLD(WCS(2)) = LAT1
+
+            PIX2(WCS(1)) = PIXLNG
+            CALL WCSMIX (CTYPE, WCS, WCS(1), 2, LNGSPN, 1D0, 2, WORLD,
+     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
+            IF (IERR.NE.0) THEN
+               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  3: WCSMIX error', IERR
+            ELSE
+               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
+     *            PRJ, IMG, LIN, PIX3, IERR)
+               IF (IERR.NE.0) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  3: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 50) WORLD(WCS(1)), PIX2(WCS(2))
+ 50               FORMAT ('  3: LNG2 =',F20.15,'    J2 =',F20.15)
+               END IF
+            END IF
+
+            PIX2(WCS(2)) = PIXLAT
+            CALL WCSMIX (CTYPE, WCS, WCS(2), 2, LNGSPN, 1D0, 2, WORLD,
+     *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
+            IF (IERR.NE.0) THEN
+               CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+               WRITE (6, '(A,I2)') '  4: WCSMIX error', IERR
+            ELSE
+               CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
+     *            PRJ, IMG, LIN, PIX3, IERR)
+               IF (IERR.NE.0) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, '(A,I2)') '  4: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL) THEN
+                  CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
+                  WRITE (6, 60) WORLD(WCS(1)), PIX2(WCS(1))
+ 60               FORMAT ('  4: LNG2 =',F20.15,'    I2 =',F20.15)
                END IF
             END IF
 
@@ -634,26 +706,27 @@
 
 
 *-----------------------------------------------------------------------
-      SUBROUTINE ID (DOID, PCODE, CEL, LNG1, LAT1, PIX1)
+      SUBROUTINE ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
 *-----------------------------------------------------------------------
       INTEGER   DOID, IERR
       REAL      IPT(1), JPT(1)
-      DOUBLE PRECISION CEL(10), PIX1(4), LNG1, LAT1, PHI, THETA
+      DOUBLE PRECISION CEL(10), PIXLNG, PIXLAT, LNG1, LAT1, PHI, THETA
       CHARACTER PCODE*3
 *-----------------------------------------------------------------------
       IF (DOID.NE.0) THEN
 *        Compute native coordinates.
          CALL SPHFWD (LNG1, LAT1, CEL(6), PHI, THETA, IERR)
 
-         WRITE (6, 10) PCODE, LNG1, LAT1, PHI, THETA, PIX1(1), PIX1(2)
+         WRITE (6, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG,
+     *      PIXLAT
  10      FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
      *           '      PHI =',F20.15,' THETA =',F20.15,/,
      *           '       I1 =',F20.15,'    J1 =',F20.15)
          DOID = 0
 
          CALL PGSCI (9)
-         IPT(1) = PIX1(1)
-         JPT(1) = PIX1(2)
+         IPT(1) = PIXLNG
+         JPT(1) = PIXLAT
          CALL PGPT (1, IPT, JPT, 21)
          CALL PGSCI (2)
       END IF

@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.2 1995/11/09 03:23:16 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.3 1995/11/16 04:50:43 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -45,12 +45,14 @@
 #endif
 
 
+char ctype[4][9] = {"FREQ    ", "XLAT-xxx", "TIME    ", "XLON-xxx"};
 double crpix[4] =  { 0.0,  0.0,  0.0,  0.0};
-double pc[4][4] = {{ 1.1,  0.1,  .02,  .01},
-                   { 0.2,  1.0,  .01,  .01},
-                   { .05,  .03,  1.0,  0.0},
-                   { .01,  .04,  .03,  1.0}};
-double cdelt[4] =  {-1.0,  1.0,  1.0,  1.0};
+double pc[4][4] = {{ 1.1,  0.0,  0.0,  0.0},
+                   { 0.0,  1.0,  0.0,  0.1},
+                   { 0.0,  0.0,  1.0,  0.0},
+                   { 0.0,  0.2,  0.0,  1.0}};
+double cdelt[4] =  { 1.0,  1.0,  1.0, -1.0};
+double crval[4] =  {408e6, 0.0, -2e3,  0.0};
 
 main()
 
@@ -151,72 +153,117 @@ main()
    printf("pole is represented as a finite interval.\n\n");
 
    /* ARC: zenithal/azimuthal equidistant. */
-   grdplt("ARC", 1, -190.0, 190.0, -190.0, 190.0, &ntvp, &celp, &prj, &lin);
-   mixex("ARC", tol, &celp, &prj, &lin);
+   strncpy(&ctype[1][5], "ARC", 3);
+   strncpy(&ctype[3][5], "ARC", 3);
+   grdplt(1, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntvp, &celp,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celp, &prj, &lin);
 
    /* ZEA: zenithal/azimuthal equal area. */
-   grdplt("ZEA", 1, -120.0, 120.0, -120.0, 120.0, &ntvp, &celp, &prj, &lin);
-   mixex("ZEA", tol, &celp, &prj, &lin);
+   strncpy(&ctype[1][5], "ZEA", 3);
+   strncpy(&ctype[3][5], "ZEA", 3);
+   grdplt(1, -120.0, 120.0, -120.0, 120.0, ctype, crval, &ntvp, &celp,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celp, &prj, &lin);
 
    /* CYP: cylindrical perspective. */
+   strncpy(&ctype[1][5], "CYP", 3);
+   strncpy(&ctype[3][5], "CYP", 3);
    prj.p[1] = 3.0;
    prj.p[2] = 0.8;
-   grdplt("CYP", 2, -160.0, 160.0, -160.0, 160.0, &ntv0, &cel0, &prj, &lin);
-   mixex("CYP", tol, &cel0, &prj, &lin);
+   grdplt(2, -160.0, 160.0, -160.0, 160.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* CAR: Cartesian. */
-   grdplt("CAR", 2, -190.0, 190.0, -190.0, 190.0, &ntv0, &cel0, &prj, &lin);
-   mixex("CAR", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "CAR", 3);
+   strncpy(&ctype[3][5], "CAR", 3);
+   grdplt(2, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* CEA: cylindrical equal area. */
+   strncpy(&ctype[1][5], "CEA", 3);
+   strncpy(&ctype[3][5], "CEA", 3);
    prj.p[1] = 0.75;
-   grdplt("CEA", 2, -195.0, 195.0, -195.0, 195.0, &ntv0, &cel0, &prj, &lin);
-   mixex("CEA", tol, &cel0, &prj, &lin);
+   grdplt(2, -195.0, 195.0, -195.0, 195.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* COD: conic equidistant. */
+   strncpy(&ctype[1][5], "COD", 3);
+   strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt("COD", 3, -190.0, 190.0, -190.0, 190.0, &ntvc, &celc, &prj, &lin);
-   mixex("COD", tol, &celc, &prj, &lin);
+   grdplt(3, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntvc, &celc,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celc, &prj, &lin);
 
    /* COE: conic equal area. */
+   strncpy(&ctype[1][5], "COE", 3);
+   strncpy(&ctype[3][5], "COE", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
-   grdplt("COE", 3, -140.0, 140.0, -140.0, 140.0, &ntvc, &celc, &prj, &lin);
-   mixex("COE", tol, &celc, &prj, &lin);
+   grdplt(3, -140.0, 140.0, -140.0, 140.0, ctype, crval, &ntvc, &celc,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celc, &prj, &lin);
 
    /* BON: Bonne's projection. */
+   strncpy(&ctype[1][5], "BON", 3);
+   strncpy(&ctype[3][5], "BON", 3);
    prj.p[1] = 30.0;
-   grdplt("BON", 4, -150.0, 150.0, -150.0, 150.0, &ntv0, &cel0, &prj, &lin);
-   mixex("BON", tol, &cel0, &prj, &lin);
+   grdplt(4, -150.0, 150.0, -150.0, 150.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* PCO: polyconic. */
-   grdplt("PCO", 4, -190.0, 190.0, -190.0, 190.0, &ntv0, &cel0, &prj, &lin);
-   mixex("PCO", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "PCO", 3);
+   strncpy(&ctype[3][5], "PCO", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* GLS: Sanson-Flamsteed (global sinusoid). */
-   grdplt("GLS", 4, -190.0, 190.0, -190.0, 190.0, &ntv0, &cel0, &prj, &lin);
-   mixex("GLS", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "GLS", 3);
+   strncpy(&ctype[3][5], "GLS", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* PAR: parabolic. */
-   grdplt("PAR", 4, -190.0, 190.0, -190.0, 190.0, &ntv0, &cel0, &prj, &lin);
-   mixex("PAR", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "PAR", 3);
+   strncpy(&ctype[3][5], "PAR", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* AIT: Hammer-Aitoff. */
-   grdplt("AIT", 4, -165.0, 165.0, -165.0, 165.0, &ntv0, &cel0, &prj, &lin);
-   mixex("AIT", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "AIT", 3);
+   strncpy(&ctype[3][5], "AIT", 3);
+   grdplt(4, -165.0, 165.0, -165.0, 165.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* MOL: Mollweide's projection. */
-   grdplt("MOL", 4, -165.0, 165.0, -165.0, 165.0, &ntv0, &cel0, &prj, &lin);
-   mixex("MOL", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "MOL", 3);
+   strncpy(&ctype[3][5], "MOL", 3);
+   grdplt(4, -165.0, 165.0, -165.0, 165.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* QSC: quadrilateralized spherical cube. */
-   grdplt("QSC", 5, -335.0, 65.0, -180.0, 180.0, &ntv0, &cel0, &prj, &lin);
-   mixex("QSC", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "QSC", 3);
+   strncpy(&ctype[3][5], "QSC", 3);
+   grdplt(5, -335.0, 65.0, -180.0, 180.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* TSC: tangential spherical cube. */
-   grdplt("TSC", 5, -335.0, 65.0, -180.0, 180.0, &ntv0, &cel0, &prj, &lin);
-   mixex("TSC", tol, &cel0, &prj, &lin);
+   strncpy(&ctype[1][5], "TSC", 3);
+   strncpy(&ctype[3][5], "TSC", 3);
+   grdplt(5, -335.0, 65.0, -180.0, 180.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    pgend();
 
@@ -224,12 +271,14 @@ main()
 }
 
 
-void grdplt(pcode, type, imin, imax, jmin, jmax, native, celest, prj, lin)
+void grdplt(type, imin, imax, jmin, jmax, ctype, crval, native, celest, prj,
+   lin)
 
-char   pcode[4];
 int    type;
 double imax, imin, jmax, jmin;
-struct celprm *celest, *native;
+char   ctype[][9];
+double crval[];
+struct celprm *native, *celest;
 struct prjprm *prj;
 struct linprm *lin;
 
@@ -237,9 +286,11 @@ struct linprm *lin;
    char   text[80];
    int    ci, ilat, ilng, k;
    float  fimax, fimin, fjmax, fjmin, ir[512], jr[512];
-   double lat, lng, phi, theta, img[4], pix[4], x, y;
+   double lat, lng, phi, theta, img[4], pix[4], world[4];
    double step;
+   struct wcsprm wcs;
 
+   wcs.flag = 0;
    native->flag = 0;
    celest->flag = 0;
    prj->flag = 0;
@@ -253,75 +304,83 @@ struct linprm *lin;
    pgenv(fimin, fimax, fjmin, fjmax, 1, -2);
 
    /* Issue a dummy call to initialize data structures. */
-   (void) celfwd(pcode, 0.0, 0.0, celest, &phi, &theta, prj, &x, &y);
+   world[0] = crval[0];
+   world[1] = crval[1];
+   world[2] = crval[2];
+   world[3] = crval[3];
+   (void) wcsfwd(ctype, &wcs, world, crval, celest, &phi, &theta, prj, img,
+                 lin, pix);
 
    if (type == 5) {
       /* Some sort of quad-cube projection. */
       pgsci(8);
 
       /* Draw the map boundary. */
-      img[0] = -prj->w[0];
-      img[1] =  prj->w[0];
+      img[0] = 0.0;
+      img[1] = 0.0;
       img[2] = 0.0;
       img[3] = 0.0;
-      linfwd(img, lin, pix);
-      ir[0] = pix[0];
-      jr[0] = pix[1];
 
-      img[0] = -prj->w[0];
-      img[1] =  prj->w[0]*3.0;
+      img[wcs.lng] = -prj->w[0];
+      img[wcs.lat] =  prj->w[0];
       linfwd(img, lin, pix);
-      ir[1] = pix[0];
-      jr[1] = pix[1];
+      ir[0] = pix[wcs.lng];
+      jr[0] = pix[wcs.lat];
 
-      img[0] =  prj->w[0];
-      img[1] =  prj->w[0]*3.0;
+      img[wcs.lng] = -prj->w[0];
+      img[wcs.lat] =  prj->w[0]*3.0;
       linfwd(img, lin, pix);
-      ir[2] = pix[0];
-      jr[2] = pix[1];
+      ir[1] = pix[wcs.lng];
+      jr[1] = pix[wcs.lat];
 
-      img[0] =  prj->w[0];
-      img[1] = -prj->w[0]*3.0;
+      img[wcs.lng] =  prj->w[0];
+      img[wcs.lat] =  prj->w[0]*3.0;
       linfwd(img, lin, pix);
-      ir[3] = pix[0];
-      jr[3] = pix[1];
+      ir[2] = pix[wcs.lng];
+      jr[2] = pix[wcs.lat];
 
-      img[0] = -prj->w[0];
-      img[1] = -prj->w[0]*3.0;
+      img[wcs.lng] =  prj->w[0];
+      img[wcs.lat] = -prj->w[0]*3.0;
       linfwd(img, lin, pix);
-      ir[4] = pix[0];
-      jr[4] = pix[1];
+      ir[3] = pix[wcs.lng];
+      jr[3] = pix[wcs.lat];
 
-      img[0] = -prj->w[0];
-      img[1] =  prj->w[0];
+      img[wcs.lng] = -prj->w[0];
+      img[wcs.lat] = -prj->w[0]*3.0;
       linfwd(img, lin, pix);
-      ir[5] = pix[0];
-      jr[5] = pix[1];
+      ir[4] = pix[wcs.lng];
+      jr[4] = pix[wcs.lat];
 
-      img[0] =  prj->w[0]*7.0;
-      img[1] =  prj->w[0];
+      img[wcs.lng] = -prj->w[0];
+      img[wcs.lat] =  prj->w[0];
       linfwd(img, lin, pix);
-      ir[6] = pix[0];
-      jr[6] = pix[1];
+      ir[5] = pix[wcs.lng];
+      jr[5] = pix[wcs.lat];
 
-      img[0] =  prj->w[0]*7.0;
-      img[1] = -prj->w[0];
+      img[wcs.lng] =  prj->w[0]*7.0;
+      img[wcs.lat] =  prj->w[0];
       linfwd(img, lin, pix);
-      ir[7] = pix[0];
-      jr[7] = pix[1];
+      ir[6] = pix[wcs.lng];
+      jr[6] = pix[wcs.lat];
 
-      img[0] = -prj->w[0];
-      img[1] = -prj->w[0];
+      img[wcs.lng] =  prj->w[0]*7.0;
+      img[wcs.lat] = -prj->w[0];
       linfwd(img, lin, pix);
-      ir[8] = pix[0];
-      jr[8] = pix[1];
+      ir[7] = pix[wcs.lng];
+      jr[7] = pix[wcs.lat];
+
+      img[wcs.lng] = -prj->w[0];
+      img[wcs.lat] = -prj->w[0];
+      linfwd(img, lin, pix);
+      ir[8] = pix[wcs.lng];
+      jr[8] = pix[wcs.lat];
 
       pgline(9, ir, jr);
    }
 
    /* Write a descriptive title. */
    pgsci(1);
-   sprintf(text, "%s projection - 15 degree graticule", pcode);
+   sprintf(text, "%s projection - 15 degree graticule", wcs.pcode);
    printf("%s\n", text);
    pgtext(imin, jmin-10.0, text);
 
@@ -355,20 +414,23 @@ struct linprm *lin;
       for (ilat = -90; ilat <= 90; ilat++) {
          lat = (double)ilat;
 
-         if (wcsfwd(pcode, lng, lat, native, &phi, &theta, prj, img, lin,
-                    pix)) {
+         world[wcs.lng] = lng;
+         world[wcs.lat] = lat;
+         if (wcsfwd(ctype, &wcs, world, crval, native, &phi, &theta, prj, img,
+                    lin, pix)) {
             continue;
          }
 
          if (type == 5 && k > 0) {
-            if (fabs(pix[0]-ir[k-1]) > 2.0 || fabs(pix[1]-jr[k-1]) > 5.0) {
+            if (fabs(pix[wcs.lng]-ir[k-1]) > 2.0 ||
+                fabs(pix[wcs.lat]-jr[k-1]) > 5.0) {
                if (k > 1) pgline(k, ir, jr);
                k = 0;
             }
          }
 
-         ir[k] = pix[0];
-         jr[k] = pix[1];
+         ir[k] = pix[wcs.lng];
+         jr[k] = pix[wcs.lat];
          k++;
       }
 
@@ -385,20 +447,23 @@ struct linprm *lin;
          if (ilng == -180) lng = -179.99;
          if (ilng ==  180) lng =  179.99;
 
-         if (wcsfwd(pcode, lng, lat, native, &phi, &theta, prj, img, lin,
-                    pix)) {
+         world[wcs.lng] = lng;
+         world[wcs.lat] = lat;
+         if (wcsfwd(ctype, &wcs, world, crval, native, &phi, &theta, prj, img,
+                    lin, pix)) {
             continue;
          }
 
          if (type == 5 && k > 0) {
-            if (fabs(pix[0]-ir[k-1]) > 2.0 || fabs(pix[1]-jr[k-1]) > 5.0) {
+            if (fabs(pix[wcs.lng]-ir[k-1]) > 2.0 ||
+                fabs(pix[wcs.lat]-jr[k-1]) > 5.0) {
                if (k > 1) pgline(k, ir, jr);
                k = 0;
             }
          }
 
-         ir[k] = pix[0];
-         jr[k] = pix[1];
+         ir[k] = pix[wcs.lng];
+         jr[k] = pix[wcs.lat];
          k++;
       }
 
@@ -420,21 +485,24 @@ struct linprm *lin;
       for (ilat = -90; ilat <= 90; ilat++) {
          lat = (double)ilat;
 
-         if (wcsfwd(pcode, lng, lat, celest, &phi, &theta, prj, img, lin,
-                    pix)) {
+         world[wcs.lng] = lng;
+         world[wcs.lat] = lat;
+         if (wcsfwd(ctype, &wcs, world, crval, celest, &phi, &theta, prj, img,
+                    lin, pix)) {
             continue;
          }
 
          /* Test for discontinuities. */
          if (k > 0) {
-            if (fabs(pix[0]-ir[k-1]) > step || fabs(pix[1]-jr[k-1]) > step) {
+            if (fabs(pix[wcs.lng]-ir[k-1]) > step ||
+                fabs(pix[wcs.lat]-jr[k-1]) > step) {
                if (k > 1) pgline(k, ir, jr);
                k = 0;
             }
          }
 
-         ir[k] = pix[0];
-         jr[k] = pix[1];
+         ir[k] = pix[wcs.lng];
+         jr[k] = pix[wcs.lat];
          k++;
       }
 
@@ -453,21 +521,24 @@ struct linprm *lin;
       for (ilng = -180; ilng <= 180; ilng++) {
          lng = (double)ilng;
 
-         if (wcsfwd(pcode, lng, lat, celest, &phi, &theta, prj, img, lin,
-                    pix)) {
+         world[wcs.lng] = lng;
+         world[wcs.lat] = lat;
+         if (wcsfwd(ctype, &wcs, world, crval, celest, &phi, &theta, prj, img,
+                    lin, pix)) {
             continue;
          }
 
          /* Test for discontinuities. */
          if (k > 0) {
-            if (fabs(pix[0]-ir[k-1]) > step || fabs(pix[1]-jr[k-1]) > step) {
+            if (fabs(pix[wcs.lng]-ir[k-1]) > step ||
+                fabs(pix[wcs.lat]-jr[k-1]) > step) {
                if (k > 1) pgline(k, ir, jr);
                k = 0;
             }
          }
 
-         ir[k] = pix[0];
-         jr[k] = pix[1];
+         ir[k] = pix[wcs.lng];
+         jr[k] = pix[wcs.lat];
          k++;
       }
 
@@ -481,11 +552,12 @@ struct linprm *lin;
 
 
 /*----------------------------------------------------------------------------
-*   mixex() tests wcs().
+*   mixex() tests wcsmix().
 *
 *   Given:
-*      pcode[4] char     Projection code.
 *      tol      double   Closure tolerance, degrees.
+*      ctype   char[][9] Coordinate axis types.
+*      crval    double[] Coordinate reference values.
 *
 *   Given and returned:
 *      cel      celprm*  Coordinate transformation parameters.
@@ -493,10 +565,11 @@ struct linprm *lin;
 *      lin      linprm*  Linear transformation parameters.
 *---------------------------------------------------------------------------*/
 
-void mixex(pcode, tol, cel, prj, lin)
+void mixex(tol, ctype, crval, cel, prj, lin)
 
-char   pcode[4];
 double tol;
+char   ctype[][9];
+double crval[];
 struct celprm *cel;
 struct prjprm *prj;
 struct linprm *lin;
@@ -506,15 +579,26 @@ struct linprm *lin;
    int    err, doid, lat, lng;
    register int k;
    float  ipt[1], jpt[1];
-   double lng1, lng2, lat1, lat2, phi, theta;
+   double lng1, lat1, phi, theta;
    double latspan[2], lngspan[2];
-   double img[4], pix1[4], pix2[4], pix3[4];
+   double img[4], pix1[4], pix2[4], pix3[4], world[4];
+   double pixlng, pixlat;
+   struct wcsprm wcs;
 
-   printf("Testing %s; closure tolerance %8.1g deg.\n", pcode, tol);
-
+   wcs.flag = 0;
    cel->flag = 0;
    prj->flag = 0;
    prj->r0 = 0.0;
+
+   /* Find the projection code. */
+   (void) wcsset(lin->naxis, ctype, &wcs);
+
+   printf("Testing %s; closure tolerance %8.1g deg.\n", wcs.pcode, tol);
+
+   world[0] = 0.0;
+   world[1] = 0.0;
+   world[2] = 0.0;
+   world[3] = 0.0;
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
@@ -522,15 +606,20 @@ struct linprm *lin;
       for (lng = -180; lng <= 180; lng++) {
          lng1 = (double)lng;
 
-         if (err = wcsfwd(pcode, lng1, lat1, cel, &phi, &theta, prj, img,
-                          lin, pix1)) {
+         world[wcs.lng] = lng1;
+         world[wcs.lat] = lat1;
+         if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta, prj,
+                          img, lin, pix1)) {
             printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
-               pcode, lng1, lat1, err);
+               wcs.pcode, lng1, lat1, err);
             continue;
          }
 
-         ipt[0] = pix1[0];
-         jpt[0] = pix1[1];
+         pixlng = pix1[wcs.lng];
+         pixlat = pix1[wcs.lat];
+
+         ipt[0] = pixlng;
+         jpt[0] = pixlat;
          pgpt(1, ipt, jpt, -1);
 
          lngspan[0] = lng1 - 9.3;
@@ -544,63 +633,68 @@ struct linprm *lin;
 
          doid = 1;
 
-         pix2[0] = pix1[0];
-         if (err = wcsmix(pcode, -1, latspan, 1.0, 2, &lng1, &lat2, cel,
-               &phi, &theta, prj, img, lin, pix2)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -1: wcsmix error %d\n", err);
-         } else if (err = wcsfwd(pcode, lng1, lat2, cel, 
-               &phi, &theta, prj, img, lin, pix3)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -1: wcsfwd error %d\n", err);
-         } else if (fabs(pix3[0]-pix1[0]) > tol) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -1: lat2 =%20.15lf    j2 =%20.15lf\n", lat2, pix2[1]);
-         }
-
-
-         pix2[1] = pix1[1];
-         if (err = wcsmix(pcode, -2, latspan, 1.0, 2, &lng1, &lat2, cel,
-               &phi, &theta,  prj, img, lin, pix2)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -2: wcsmix error %d\n", err);
-         } else if (err = wcsfwd(pcode, lng1, lat2, cel, &phi, &theta, prj,
-               img, lin, pix3)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -2: wcsfwd error %d\n", err);
-         } else if (fabs(pix3[1]-pix1[1]) > tol) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf(" -2: lat2 =%20.15lf    i2 =%20.15lf\n", lat2, pix2[0]);
-         }
-
-
-         pix2[0] = pix1[0];
-         if (err = wcsmix(pcode, 1, lngspan, 1.0, 2, &lng2, &lat1, cel,
-               &phi, &theta, prj, img, lin, pix2)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
+         pix2[wcs.lng] = pixlng;
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 1, latspan, 1.0, 2, world,
+               crval, cel, &phi, &theta, prj, img, lin, pix2)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  1: wcsmix error %d\n", err);
-         } else if (err = wcsfwd(pcode, lng2, lat1, cel, &phi, &theta, prj,
-               img, lin, pix3)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
+         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, 
+               &phi, &theta, prj, img, lin, pix3)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  1: wcsfwd error %d\n", err);
-         } else if (fabs(pix3[0]-pix1[0]) > tol) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf("  1: lng2 =%20.15lf    j2 =%20.15lf\n", lng2, pix2[1]);
+         } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  1: lat2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lat],
+               pix2[wcs.lat]);
          }
 
 
-         pix2[1] = pix1[1];
-         if (err = wcsmix(pcode, 2, lngspan, 1.0, 2, &lng2, &lat1, cel,
-               &phi, &theta, prj, img, lin, pix2)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
+         pix2[wcs.lat] = pixlat;
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 1, latspan, 1.0, 2, world,
+               crval, cel, &phi, &theta, prj, img, lin, pix2)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  2: wcsmix error %d\n", err);
-         } else if (err = wcsfwd(pcode, lng2, lat1, cel, &phi, &theta, prj,
-               img, lin, pix3)) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
+         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
+               prj, img, lin, pix3)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
             printf("  2: wcsfwd error %d\n", err);
-         } else if (fabs(pix3[1]-pix1[1]) > tol) {
-            id(&doid, pcode, cel, lng1, lat1, pix1);
-            printf("  2: lng2 =%20.15lf    i2 =%20.15lf\n", lng2, pix2[0]);
+         } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  2: lat2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lat],
+               pix2[wcs.lng]);
+         }
+
+         world[wcs.lat] = lat1;
+
+         pix2[wcs.lng] = pixlng;
+         if (err = wcsmix(ctype, &wcs, wcs.lng, 2, lngspan, 1.0, 2, world,
+               crval, cel, &phi, &theta, prj, img, lin, pix2)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  3: wcsmix error %d\n", err);
+         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
+               prj, img, lin, pix3)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  3: wcsfwd error %d\n", err);
+         } else if (fabs(pix3[wcs.lng]-pixlng) > tol) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  3: lng2 =%20.15lf    j2 =%20.15lf\n", world[wcs.lng],
+               pix2[wcs.lat]);
+         }
+
+
+         pix2[wcs.lat] = pixlat;
+         if (err = wcsmix(ctype, &wcs, wcs.lat, 2, lngspan, 1.0, 2, world,
+               crval, cel, &phi, &theta, prj, img, lin, pix2)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  4: wcsmix error %d\n", err);
+         } else if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta,
+               prj, img, lin, pix3)) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  4: wcsfwd error %d\n", err);
+         } else if (fabs(pix3[wcs.lat]-pixlat) > tol) {
+            id(&doid, wcs.pcode, cel, lng1, lat1, pixlng, pixlat);
+            printf("  4: lng2 =%20.15lf    i2 =%20.15lf\n", world[wcs.lng],
+               pix2[wcs.lng]);
          }
 
       }
@@ -612,12 +706,12 @@ struct linprm *lin;
 }
 
 
-void id(doid, pcode, cel, lng1, lat1, pix1)
+void id(doid, pcode, cel, lng1, lat1, pixlng, pixlat)
 
 int    *doid;
 char   pcode[4];
 struct celprm *cel;
-double lng1, lat1, pix1[2];
+double lng1, lat1, pixlng, pixlat;
 
 {
    float  ipt[1], jpt[1];
@@ -629,12 +723,12 @@ double lng1, lat1, pix1[2];
 
       printf("%3s: lng1 =%20.15lf  lat1 =%20.15lf\n", pcode, lng1, lat1);
       printf("      phi =%20.15lf theta =%20.15lf\n", phi, theta);
-      printf("       i1 =%20.15lf    j1 =%20.15lf\n", pix1[0], pix1[1]);
+      printf("       i1 =%20.15lf    j1 =%20.15lf\n", pixlng, pixlat);
       *doid = 0;
 
       pgsci(9);
-      ipt[0] = pix1[0];
-      jpt[0] = pix1[1];
+      ipt[0] = pixlng;
+      jpt[0] = pixlat;
       pgpt(1, ipt, jpt, 21);
       pgsci(2);
    }
