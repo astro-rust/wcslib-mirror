@@ -1,10 +1,11 @@
       PROGRAM PGTEST
 *=======================================================================
-      INTEGER   AXEN(2), GCODE(2), IC, IERR, J, NLIPRM(2), WCS(4)
+      INTEGER   AXEN(2), C0(7), CI(7), GCODE(2), IC, IERR, J, NLIPRM(2),
+     *          WCS(4)
       DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
      *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
      *          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
-      CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80
+      CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80, OPT(2)*1
 
 *     From the prologue of PGWCSL.
       EQUIVALENCE (LIN(4),  CRPIX)
@@ -49,6 +50,14 @@
 *     Dark green.
       CALL PGSCR (7, 0.3, 0.5, 0.3)
 
+      C0(1) = -1
+      C0(2) = -1
+      C0(3) = -1
+      C0(4) = -1
+      C0(5) = -1
+      C0(6) = -1
+      C0(7) = -1
+
       CALL PGASK (.TRUE.)
       CALL PGVSTD ()
       CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
@@ -91,6 +100,9 @@
       IDENTS(2) = 'velocity (m/s)'
       IDENTS(3) = 'HI line'
 
+      OPT(1) = 'F'
+      OPT(2) = ' '
+
 *     Normal size lettering.
       CALL PGSCH (1.0)
 
@@ -100,7 +112,7 @@
       GCODE(1) = 1
       GCODE(2) = 2
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'F ', -1, 0, -1, GCODE, 2D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 2D0, 0, 0D0, 0,
      *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
      *   CACHE, IERR)
 
@@ -110,7 +122,7 @@
       GCODE(2) = 2
       GRID1(1) = 180D0
       GRID2(1) = 0D0
-      CALL PGCRVL (AXEN, IDENTS, 'F ', 0, 0, -1, GCODE, 0D0, 1, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, C0, GCODE, 0D0, 1, GRID1,
      *   1, GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
      *   CACHE, IERR)
 
@@ -160,6 +172,9 @@
       IDENTS(2) = '\\gn/Hz'
       IDENTS(3) = 'Frequency/azimuth scan'
 
+      OPT(1) = 'D'
+      OPT(2) = 'L'
+
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
@@ -171,7 +186,7 @@
 *     drawn.
       CALL PGSCI (1)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'DL', 0, 9900, -1, GCODE, 0D0, 0, 0D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 0, 9900, C0, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
      *   CACHE, IERR)
 
@@ -213,6 +228,9 @@
       IDENTS(2) = 'Y'
       IDENTS(3) = ''
 
+      OPT(1) = 'L'
+      OPT(2) = ' '
+
 *     Draw ticks for the first coordinate, grid lines for the second.
       GCODE(1) = 1
       GCODE(2) = 2
@@ -222,7 +240,7 @@
 
       CALL PGSCI (1)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'L ', 0, 0, -1, GCODE, 2D0, 0, 0D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -288,6 +306,9 @@
       IDENTS(2) = 'Declination'
       IDENTS(3) = 'WCS SIN projection'
 
+      OPT(1) = 'G'
+      OPT(2) = 'E'
+
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
@@ -299,7 +320,7 @@
 *     coordinate by specifying LABDEN = 1224.
       CALL PGSCI (1)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'GE', 0, 1224, -1, GCODE, 0D0, 0, 0D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -364,6 +385,9 @@
       IDENTS(2) = 'latitude'
       IDENTS(3) = 'WCS conic equal area projection'
 
+      OPT(1) = 'E'
+      OPT(2) = 'E'
+
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
@@ -386,10 +410,18 @@
       CALL PGSCR (15, 0.0, 0.4, 0.7)
 *     Title in cyan.
       CALL PGSCR (16, 0.3, 1.0, 1.0)
+ 
+      CI(1) = 10
+      CI(2) = 11
+      CI(3) = 12
+      CI(4) = 13
+      CI(5) = 14
+      CI(6) = 15
+      CI(7) = 16
 
 *     Draw the celestial grid letting PGCRVL choose the increments.
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'EE', 0, 0, 10, GCODE, 0D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 0, 0, CI, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CACHE, IERR)
 
@@ -406,7 +438,7 @@
       GRID2(2) =   90D0
       CALL PGSCI (7)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'EE', -1, 0, -1, GCODE, 0D0, 2, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2, GRID1,
      *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -471,6 +503,9 @@
       IDENTS(2) = 'Declination'
       IDENTS(3) = 'WCS polyconic projection'
 
+      OPT(1) = 'H'
+      OPT(2) = 'B'
+
 *     Reduced size lettering.
       CALL PGSCH (0.9)
 
@@ -480,7 +515,7 @@
       TIKLEN = -2D0
       CALL PGSCI (6)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, TIKLEN, 0, 5D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, TIKLEN, 0, 5D0,
      *   0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CACHE, IERR)
 
@@ -496,7 +531,7 @@
       GRID1(1) = 0D0
       GRID2(1) = 0D0
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 1, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 1, GRID1,
      *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -512,7 +547,7 @@
       GRID2(1) = -90D0
       GRID2(2) =  90D0
       CALL PGSCI (3)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 3, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 3, GRID1,
      *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -530,7 +565,7 @@
       GRID2(3) =  15D0
       GRID2(4) =  60D0
       CALL PGSCI (4)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8, GRID1,
      *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -548,7 +583,7 @@
       GRID2(3) =  30D0
       GRID2(4) =  75D0
       CALL PGSCI (5)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8, GRID1,
      *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -574,6 +609,14 @@
 *     Title in white.
       CALL PGSCR (16, 1.0, 1.0, 1.0)
 
+      CI(1) = 10
+      CI(2) = 11
+      CI(3) = 12
+      CI(4) = 13
+      CI(5) = 14
+      CI(6) = 15
+      CI(7) = 16
+
 *     Tell PGCRVL what edges to label.
       GRID1(1) =  45D0
       GRID1(2) = 135D0
@@ -582,7 +625,7 @@
       GRID2(1) = -45D0
       GRID2(2) =  45D0
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, IDENTS, 'HB', 2333, 0, 10, GCODE, 0D0, 4,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 2333, 0, CI, GCODE, 0D0, 4,
      *   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
      *   256, IC, CACHE, IERR)
 
@@ -596,7 +639,7 @@
       LATPOL = 999D0
       CALL PGSCI (7)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 2, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2, GRID1,
      *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -639,6 +682,9 @@
       IDENTS(2) = 'distance hopped (m)'
       IDENTS(3) = ''
 
+      OPT(1) = ' '
+      OPT(2) = ' '
+
 *     Draw tick marks at the bottom for the first coordinate, grid lines
 *     for the second.  Setting GCODE(1) = -1 inhibits information being
 *     stored for labels on the top edge while GCODE(2) = 2 causes
@@ -653,7 +699,7 @@
 *     Set LABCTL = 21 to label the bottom and left edges only.
       CALL PGSCI (1)
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, '  ', 21, 0, -1, GCODE, 2D0, 0, 0D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 21, 0, C0, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
      *   IC, CACHE, IERR)
 
@@ -679,7 +725,7 @@
 
 *     Set LABCTL = 12000 to label the right edge with the second
 *     coordinate without redrawing the grid lines.
-      CALL PGCRVL (AXEN, IDENTS, '  ', 12000, 0, -1, GCODE, 2D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 12000, 0, C0, GCODE, 2D0, 0,
      *   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
      *   256, IC, CACHE, IERR)
 
@@ -700,7 +746,7 @@
 *     Set LABCTL = 100 to label the top edge; Set IC = -1 to redetermine
 *     the coordinate extrema.
       IC = -1
-      CALL PGCRVL (AXEN, IDENTS, '  ', 100, 0, -1, GCODE, 2D0, 0, 0D0,
+      CALL PGCRVL (AXEN, IDENTS, OPT, 100, 0, C0, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
      *   IC, CACHE, IERR)
 

@@ -4,6 +4,12 @@
 *
 *   Given:
 *      AXEN     I(2)     Number of pixels on each axis of the image.
+*                        Pixel coordinate (1,1) corresponds to the
+*                        centre of the pixel in the bottom left-hand
+*                        corner (BLC).  Thus pixel coordinates of the
+*                        BLC of the frame are (0.5,0.5) and the TRC
+*                        frame pixel coordinates are
+*                        (AXEN(1)+0.5,AXEN(2)+0.5).
 *
 *      IDENTS   C(3)*(*) Identification strings:
 *                           1: Name of the first world coordinate
@@ -11,7 +17,7 @@
 *                           2: Name of the second world coordinate.
 *                           3: Title, written at top.
 *
-*      TYPE     C(2)*1   Formatting control for the world coordinates,
+*      OPT      C(2)*(*) Formatting control for the world coordinates,
 *                        used for axis labelling (see notes 1 and 2):
 *                           ' ': plain numeric
 *                           'A': angle in degrees expressed in
@@ -29,9 +35,9 @@
 *                           'G': angle in degrees expressed in
 *                                hms notation, HHhMMmSSs.S, normalized
 *                                in the range [0,24) hours.
-*                           'H': as 'H' but normalized in the range
+*                           'H': as 'G' but normalized in the range
 *                                (-12,12] hours.
-*                           'I': as 'H' but unnormalized.
+*                           'I': as 'G' but unnormalized.
 *                           'L': logarithmic (see note 2)
 *                           'T': time in hours expressed as HH:MM:SS.S
 *
@@ -84,29 +90,28 @@
 *                        coordinate.  LABDEN = 0 is effectively the same
 *                        as LABDEN = 808.
 *
-*      CI       I        Index into a predefined set of colours
-*                        established by calls to PGSCR.  This is used
-*                        optionally to control the colour used for
-*                        different parts of the plot.  Offsets from CI
-*                        are used as follows:
+*      CI       I(7)     Table of predefined colours established by
+*                        calls to PGSCR.  This is used to control the
+*                        colour used for different parts of the plot.
+*                        CI table entries are used as follows:
 *
-*                                                  world
-*                                                coordinate
-*                        Offset      usage        element
-*                        ------  --------------  ----------
-*                          +0      grid lines        1
-*                          +1      grid lines        2
-*                          +2    numeric labels      1
-*                          +3    numeric labels      2
-*                          +4    axis annotation     1
-*                          +5    axis annotation     2
-*                          +6        title           -
+*                                                 world
+*                                               coordinate
+*                        Index      usage        element
+*                        -----  --------------  ----------
+*                          1      grid lines        1
+*                          2      grid lines        2
+*                          3    numeric labels      1
+*                          4    numeric labels      2
+*                          5    axis annotation     1
+*                          6    axis annotation     2
+*                          7        title           -
 *
-*                        For example, if CI = 24, then colour 26 will be
-*                        used for numeric labels for the first world
-*                        coordinate.
+*                        For example, if CI(3) is used for numeric
+*                        labels for the first world coordinate.
 *
-*                        Colour selection is disabled if CI < 0.
+*                        Colour selection is disabled for component J
+*                        if CI(J) <= 0.
 *
 *      GCODE(2) I        Code for the type of grid to draw for each
 *                        world coordinate:
@@ -208,22 +213,22 @@
 *       would draw a subset of the following set of grid lines and
 *       labels:
 *
-*            value    label
-*            ------   -----
-*            0.9031     8
-*            0.9542     9
-*            1.0000   10**1
-*            1.3010     2
-*            1.4771     3
-*            1.6021     4
-*            1.6990     5
-*            1.7782     6
-*            1.8451     7
-*            1.9031     8
-*            1.9542     9
-*            2.0000   10**2
-*            2.3010     2
-*            2.4771     3
+*                   value          label
+*            ------------------    -----
+*            0.9031 = log10(8)      8
+*            0.9542 = log10(9)      9
+*            1.0000 = log10(10)    10**1
+*            1.3010 = log10(20)     2
+*            1.4771 = log10(30)     3
+*            1.6021 = log10(40)     4
+*            1.6990 = log10(50)     5
+*            1.7782 = log10(60)     6
+*            1.8451 = log10(70)     7
+*            1.9031 = log10(80)     8
+*            1.9542 = log10(90)     9
+*            2.0000 = log10(100)   10**2
+*            2.3010 = log10(200)    2
+*            2.4771 = log10(300)    3
 *
 *       The subset chosen depends on the coordinate increment as
 *       specified by the caller (e.g. via NG1 = 0, GRID1(0) != 0) or as
@@ -373,27 +378,28 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.12 1997/04/09 01:57:19 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.13 1997/04/11 02:15:17 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, LABCTL, LABDEN, CI, GCODE,
+      SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      *   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
      *   NLCPRM, NLIPRM, NLDPRM, NC, IC, CACHE, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
-      LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), PRVIN
-      INTEGER   AXEN(2), CI, CI0, CONTRL, DENS(2), FSEG, GCODE(2), IC,
-     *          IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K, L, LABCTL,
-     *          LABDEN, LDIV(2), LTABL(6,2:6), N1, N2, NC, NG(2), NG1,
-     *          NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NW(2), TCODE(2,4)
+      LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), MAJOR, PRVIN
+      INTEGER   AXEN(2), CI(7), CI0, CJ(7), CONTRL, DENS(2), FSEG,
+     *          GCODE(2), IC, IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K,
+     *          L, LABCTL, LABDEN, LDIV(2), LTABL(6,2:6), N1, N2, NC,
+     *          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NW(2),
+     *          TCODE(2,4)
       REAL      S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, XVP1,
      *          XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), D1, D2, DW(2), FACT,
      *          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
      *          NLDPRM(NLD), PIXEL(2), STEP, TIKLEN, TMP, VMAX(2,2),
      *          VMIN(2,2), WMAX(2), WMIN(2), WORLD(2)
-      CHARACTER IDENTS(3)*(*), NLCPRM(NLC)*1, TYPE(2)*1
+      CHARACTER IDENTS(3)*(*), NLCPRM(NLC)*1, OPT(2)*(*), TYPE(2)
 
       EXTERNAL NLFUNC
 
@@ -428,6 +434,9 @@
       NG(1) = NG1
       NG(2) = NG2
 
+      TYPE(1) = OPT(1)(1:1)
+      TYPE(2) = OPT(2)(1:1)
+
 *     Extend the PGPLOT window and rescale it to pixels.
       CALL PGQVP (0, XVP1, XVP2, YVP1, YVP2)
       CALL PGQWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
@@ -438,7 +447,7 @@
      *             0.5-YSCL*YVP1, AXEN(2)+0.5+YSCL*(1.0-YVP2))
 
 *     Labels only?
-      IF (LABCTL.GE.10000) GO TO 110
+      IF (LABCTL.GE.10000) GO TO 120
 
 
 *  Find world coordinate ranges.
@@ -616,10 +625,10 @@
                   STEP = 90D0
                ELSE IF (STEP.LT.270D0) THEN
                   STEP = 180D0
-               ELSE IF (STEP.LT.360D0) THEN
+               ELSE IF (STEP.LT.520D0) THEN
                   STEP = 360D0
                ELSE
-                  STEP = 360D0*MOD(STEP,360D0)
+                  STEP = 360D0*INT(STEP/360D0 + 0.5)
                END IF
 
             ELSE IF (INDEX('GHI',TYPE(J)).NE.0 .AND. STEP.GE.15D0 .OR.
@@ -639,18 +648,20 @@
                   STEP = 2D0
                ELSE IF (STEP.LT.3.5D0) THEN
                   STEP = 3D0
-               ELSE IF (STEP.LT.4.5D0) THEN
-                  STEP = 4D0
                ELSE IF (STEP.LT.5D0) THEN
-                  STEP = 6D0
+                  STEP = 4D0
                ELSE IF (STEP.LT.7D0) THEN
-                  STEP = 8D0
+                  STEP = 6D0
                ELSE IF (STEP.LT.10D0) THEN
+                  STEP = 8D0
+               ELSE IF (STEP.LT.15D0) THEN
                   STEP = 12D0
-               ELSE IF (STEP.LT.18D0) THEN
+               ELSE IF (STEP.LT.21D0) THEN
+                  STEP = 18D0
+               ELSE IF (STEP.LT.36D0) THEN
                   STEP = 24D0
                ELSE
-                  STEP = 24D0*MOD(STEP,24D0)
+                  STEP = 24D0*INT(STEP/24D0 + 0.5)
                END IF
 
                STEP = STEP/FACT
@@ -833,16 +844,23 @@
 
 *     Determine initial colour.
       CALL PGQCI (CI0)
+      DO 70 J = 1, 7
+         IF (CI(J).GT.0) THEN
+            CJ(J) = CI(J)
+         ELSE
+            CJ(J) = CI0
+         END IF
+ 70   CONTINUE
 
 *     Draw each set of grid lines.
-      DO 100 J = 1, 2
-         IF (GCODE(J).EQ.0) GO TO 100
+      DO 110 J = 1, 2
+         IF (GCODE(J).EQ.0) GO TO 110
 
          IF (J.EQ.1) THEN
-            IF (CI.GT.0) CALL PGSCI (CI)
+            CALL PGSCI (CJ(1))
             K = 2
          ELSE
-            IF (CI.GT.0) CALL PGSCI (CI+1)
+            CALL PGSCI (CJ(2))
             K = 1
          END IF
 
@@ -852,21 +870,30 @@
             NW(J) = NINT(DW(J)/GSTEP(J))
          END IF
 
-         DO 90 IWJ = 0, NW(J)
+         DO 100 IWJ = 0, NW(J)
+            MAJOR = .FALSE.
+
+*           Determine the world coordinate of the grid line.
             IF (NG(J).GT.0) THEN
-               IF (IWJ.EQ.0) GO TO 90
+*              User-specified.
+               IF (IWJ.EQ.0) GO TO 100
                WORLD(1) = GRID1(IWJ)
                WORLD(2) = GRID2(IWJ)
             ELSE
+*              Internally computed.
                WORLD(J) = WMIN(J) + IWJ*GSTEP(J)
 
-*              Logarithmic.
+*              Logarithmic?
                IF (TYPE(J).EQ.'L') THEN
                   TMP = MOD(WORLD(J),1D0)
                   IF (TMP.LT.0D0) TMP = TMP + 1D0
                   L = NINT(TMP*LDIV(J))
 
-                  IF (L.NE.0) THEN
+                  IF (L.EQ.0) THEN
+*                    Major tick mark.
+                     MAJOR = .TRUE.
+                  ELSE
+*                    Adjust logarithmic scales.
                      IF (LDIV(J).LE.6) THEN
                         L = LTABL(L,LDIV(J))
                      ELSE
@@ -880,7 +907,7 @@
 
             NP = 0
             GETEND = .TRUE.
-            DO 80 IWK = 0, NSTEP
+            DO 90 IWK = 0, NSTEP
                WORLD(K) = WMIN(K) + IWK*(DW(K)/NSTEP)
 
                IF (GETEND) THEN
@@ -900,16 +927,16 @@
                      PRVIN  = INSIDE
                      GETEND = .FALSE.
                   END IF
-                  GO TO 80
+                  GO TO 90
                END IF
 
-               DO 70 ISTEP = 1, 1000
+               DO 80 ISTEP = 1, 1000
                   CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *               WORLD, PIXEL, CONTRL, CONTXT, IERR)
                   IF (IERR.NE.0) THEN
 *                    Flush buffer.
                      IF (NP.GT.0) CALL PGLINE(NP, XR, YR)
-                     GO TO 90
+                     GO TO 100
                   END IF
 
                   IF (NP.EQ.BUFSIZ) THEN
@@ -986,6 +1013,7 @@
                               Y1 = YR(NP)
                               S = SQRT((XSCL*(X2-X1))**2 +
      *                                 (YSCL*(Y2-Y1))**2)/TCODE(J,FSEG)
+                              IF (MAJOR) S = S/1.5
                               NP = NP + 1
                               XR(NP) = X1 + (X2-X1)*TIKLEN/S
                               YR(NP) = Y1 + (Y2-Y1)*TIKLEN/S
@@ -1062,6 +1090,7 @@
                               Y2 = YR(NP-1)
                               S = SQRT((XSCL*(X2-X1))**2 +
      *                                 (YSCL*(Y2-Y1))**2)/TCODE(J,FSEG)
+                              IF (MAJOR) S = S/1.5
                               XR(NP-1) = X1 + (X2-X1)*TIKLEN/S
                               YR(NP-1) = Y1 + (Y2-Y1)*TIKLEN/S
                            END IF
@@ -1082,22 +1111,22 @@
                   PRVIN = INSIDE
 
                   IF (CONTRL.EQ.0) THEN
-                     GO TO 80
+                     GO TO 90
                   ELSE IF (CONTRL.EQ.1) THEN
 *                    Flush buffer.
                      IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
                      NP = 0
                   END IF
- 70            CONTINUE
- 80         CONTINUE
+ 80            CONTINUE
+ 90         CONTINUE
 
             IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
- 90      CONTINUE
- 100  CONTINUE
+ 100     CONTINUE
+ 110  CONTINUE
 
 
 *  Produce axis labels.
- 110  IF (LABCTL.NE.-1) CALL PGCRLB (AXEN, IDENTS, TYPE, LABCTL, CI, NC,
+ 120  IF (LABCTL.NE.-1) CALL PGCRLB (AXEN, IDENTS, TYPE, LABCTL, CJ, NC,
      *   IC, CACHE)
 
 
@@ -1123,13 +1152,13 @@
 *
 *      IDENTS   C(3)**   Identification strings (see PGCRVL).
 *
-*      TYPE     C*1(2)   Axis types, used for axis labelling (see
+*      TYPE     C(2)*1   Axis types, used for axis labelling (see
 *                        PGCRVL).
 *
 *      LABCTL   I        Decimal encoded grid labelling control (see
 *                        PGCRVL).
 *
-*      CI       I        Colour index (see PGCRVL).
+*      CI       I(7)     Colour table (see PGCRVL).
 *
 *   Given and/or returned:
 *      NC       I        Upper array index for CACHE.
@@ -1145,10 +1174,10 @@
       SUBROUTINE PGCRLB (AXEN, IDENTS, TYPE, LABCTL, CI, NC, IC, CACHE)
 *-----------------------------------------------------------------------
       LOGICAL   ANGLE, LFORCE, TICKIT
-      INTEGER   AXEN(2), CI, EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K,
-     *          L, LABCTL, LD, LM, LMAG(2), LS, LV, M, MM, NC, NCH,
-     *          NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2), PRVM(2), PRVEDG,
-     *          SKIP(4), SKOP(4)
+      INTEGER   AXEN(2), CI(7), EDGE, IC, IMAG(2), ITER, IWRLD, J, JC,
+     *          K, K1, K2, L, LABCTL, LD, LM, LMAG(2), LS, LV, M, M1,
+     *          M2, MM, NC, NCH, NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2),
+     *          PRVM(2), PRVEDG, SKIP(4), SKOP(4)
       REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4),
      *          XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
       DOUBLE PRECISION CACHE(4,0:NC), TMP
@@ -1305,61 +1334,108 @@
 *           Skew grid lines or worse.
             IF (SI(1).GT.0.5D0) THEN
 *              First world coordinate with vertical grid lines.
+               IF (NI(1,1).GT.1 .OR. NI(1,1).GT.NI(1,3)) THEN
+                  L = 1
+               ELSE
+                  L = 100
+               END IF
+
                IF (SI(2).GT.0.5D0) THEN
 *                 Second world coordinate also with vertical grid lines.
-                  L = 201
+                  IF (L.EQ.1) THEN
+                     L = 201
+                  ELSE
+                     IF (NI(2,1).GT.1 .OR. NI(2,1).GT.NI(2,3)) THEN
+                        L = 102
+                     ELSE
+                        L = 300
+                     END IF
+                  END IF
                ELSE
 *                 Second world coordinate with diagonal grid lines.
-                  L = 2021
+                  L = L + 2020
                END IF
             ELSE IF (SI(1).LT.-0.5D0) THEN
 *              First world coordinate with horizontal grid lines.
+               IF (NI(1,2).GT.1 .OR. NI(1,2).GT.NI(1,4)) THEN
+                  L = 10
+               ELSE
+                  L = 1000
+               END IF
+
                IF (SI(2).LT.-0.5D0) THEN
 *                 Second world coordinate also with horizontal grid.
-                  L = 2010
+                  IF (L.EQ.10) THEN
+                     L = 2010
+                  ELSE
+                     IF (NI(2,2).GT.1 .OR. NI(2,2).GT.NI(2,4)) THEN
+                        L = 1020
+                     ELSE
+                        L = 3000
+                     END IF
+                  END IF
                ELSE
 *                 Second world coordinate with diagonal grid lines.
-                  L = 212
+                  L = L + 202
                END IF
             ELSE IF (SI(2).GT.0.5D0) THEN
 *              Second world coordinate with vertical grid lines.
-               L = 1012
+               IF (NI(2,1).GT.1 .OR. NI(2,1).GT.NI(2,3)) THEN
+                  L = 1012
+               ELSE
+                  L = 1210
+               END IF
             ELSE IF (SI(2).LT.-0.5D0) THEN
 *              Second world coordinate with horizontal grid lines.
-               L = 121
+               IF (NI(2,2).GT.1 .OR. NI(2,2).GT.NI(2,4)) THEN
+                  L = 121
+               ELSE
+                  L = 2101
+               END IF
             ELSE
 *              Desperation stakes!  Label all four axes.
-               K = NI(2,4) + NI(1,3) + NI(2,2) + NI(1,1)
+               K1 = NI(1,3) + NI(1,1)
+               K2 = NI(2,4) + NI(2,2)
                L = 2121
 
-               M = NI(1,4) + NI(2,3) + NI(2,2) + NI(1,1)
-               IF (M.GT.K) THEN
-                  L = 1221
-                  K = M
+               M1 = NI(1,4) + NI(1,1)
+               M2 = NI(2,3) + NI(2,2)
+               IF (M1.GE.K1 .AND. M2.GE.K2) THEN
+                  L  = 1221
+                  K1 = M1
+                  K2 = M2
                END IF
 
-               M = NI(2,4) + NI(2,3) + NI(1,2) + NI(1,1)
-               IF (M.GT.K) THEN
-                  L = 2211
-                  K = M
+               M1 = NI(1,2) + NI(1,1)
+               M2 = NI(2,4) + NI(2,3)
+               IF (M1.GE.K1 .AND. M2.GE.K2) THEN
+                  L  = 2211
+                  K1 = M1
+                  K2 = M2
                END IF
 
-               M = NI(1,4) + NI(2,3) + NI(1,2) + NI(2,1)
-               IF (M.GT.K) THEN
-                  L = 1212
-                  K = M
+               M1 = NI(1,4) + NI(1,2)
+               M2 = NI(2,3) + NI(2,1)
+               IF (M1.GE.K1 .AND. M2.GE.K2) THEN
+                  L  = 1212
+                  K1 = M1
+                  K2 = M2
                END IF
 
-               M = NI(2,4) + NI(1,3) + NI(1,2) + NI(2,1)
-               IF (M.GT.K) THEN
-                  L = 2112
-                  K = M
+               M1 = NI(1,3) + NI(1,2)
+               M2 = NI(2,4) + NI(2,1)
+               IF (M1.GE.K1 .AND. M2.GE.K2) THEN
+                  L  = 2112
+                  K1 = M1
+                  K2 = M2
                END IF
 
-               M = NI(1,4) + NI(1,3) + NI(2,2) + NI(2,1)
-               IF (M.GT.K) THEN
-                  L = 1122
-                  K = M
+               M1 = NI(1,4) + NI(1,3)
+               M2 = NI(2,2) + NI(2,1)
+               IF (M1.GE.K1 .AND. M2.GE.K2) THEN
+                  L  = 1122
+                  K1 = M1
+                  K2 = M2
                END IF
             END IF
          END IF
@@ -1482,9 +1558,9 @@
 *        Determine the position.
          IF (CACHE(3,J).EQ.1D0) THEN
             IWRLD = 1
-            IF (CI.GT.0) CALL PGSCI (CI+2)
+            CALL PGSCI (CI(3))
          ELSE
-            IF (CI.GT.0) CALL PGSCI (CI+3)
+            CALL PGSCI (CI(4))
             IWRLD = 2
          END IF
 
@@ -1689,12 +1765,10 @@
 *        Write the label if it doesn't overlap the previous one.
          CALL PGQTXT (X, Y, 0.0, FJUST, TEXT, XBOX, YBOX)
          IF (LFORCE .OR. XBOX(1).GT.XL .OR. YBOX(1).GT.YL) THEN
-            IF (CI.GT.0) THEN
-               IF (IWRLD.EQ.1) THEN
-                  CALL PGSCI (CI+2)
-               ELSE
-                  CALL PGSCI (CI+3)
-               END IF
+            IF (IWRLD.EQ.1) THEN
+               CALL PGSCI (CI(3))
+            ELSE
+               CALL PGSCI (CI(4))
             END IF
 
             CALL PGPTXT (X, Y, 0.0, FJUST, TEXT)
@@ -1801,7 +1875,7 @@
          IF (TXT(1).NE.' ') THEN
 *           Identify first world coordinate...
             TEXT = TXT(1)
-            IF (CI.GT.0) CALL PGSCI (CI+4)
+            CALL PGSCI (CI(5))
 
             IF (TXT(2).NE.' ') THEN
 *              ...and also second world coordinate.
@@ -1815,7 +1889,7 @@
          ELSE IF (TXT(2).NE.' ') THEN
 *           Identify second world coordinate only.
             TEXT = TXT(2)
-            IF (CI.GT.0) CALL PGSCI (CI+5)
+            CALL PGSCI (CI(6))
          ELSE
 *           No text to write.
             GO TO 260
@@ -1854,13 +1928,13 @@
             END IF
          END IF
 
-         IF (K.EQ.0 .OR. CI.LT.0) THEN
+         IF (K.EQ.0 .OR. CI(6).LE.0) THEN
             CALL PGPTXT (X, Y, ANGL, 0.5, TEXT)
          ELSE
 *           Two-colour annotation.
             CALL PGQTXT (X, Y, ANGL, 0.5, TEXT, XBOX, YBOX)
             CALL PGPTXT (XBOX(1), YBOX(1), ANGL, 0.0, TEXT(:K))
-            CALL PGSCI (CI+5)
+            CALL PGSCI (CI(6))
             CALL PGPTXT (XBOX(4), YBOX(4), ANGL, 1.0, TEXT(K+1:))
          END IF
 
@@ -1868,7 +1942,7 @@
 
 *     Title.
       IF (IDENTS(3).NE.' ') THEN
-         IF (CI.GT.0) CALL PGSCI (CI+6)
+         CALL PGSCI (CI(7))
          X = (XW1 + XW2)/2.0
          Y = BNDRY(3) + 0.5*YCH
          CALL PGPTXT (X, Y, 0.0, 0.5, IDENTS(3))
