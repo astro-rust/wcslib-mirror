@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -25,14 +25,18 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: tcel1.f,v 3.5 2004/06/28 04:50:48 mcalabre Exp $
 *=======================================================================
+
       PROGRAM TCEL1
 *-----------------------------------------------------------------------
+*
 *   tcel1 tests the spherical projection driver routines supplied with
 *   WCSLIB by drawing native and celestial coordinate graticules for
 *   Bonne's projection.
 *
-*   $Id: tcel1.f,v 3.4 2004/02/11 00:04:18 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, ILAT, ILNG, J, K, LATPOL, LNGPOL,
      :          STAT(361), STATUS

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -25,6 +25,9 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: fscan.f,v 3.5 2004/06/28 05:26:38 mcalabre Exp $
 *=======================================================================
 *
 *   FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
@@ -88,8 +91,6 @@
 *         (6)   Axis 2 coordinate increment
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.f,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)

@@ -1,3 +1,19 @@
+WCSLIB version 3.5 (2004/06/28)
+-------------------------------
+
+* New wrappers defined in wcshdr_f.c: wcspih_() and wcsvfree_(), and also a
+  new service function, wcsvcopy_().
+
+  New test programs, TPIH1 and TPIH2, being analogues of tpih1 and tpih2.
+  Removed TWCSPRT.
+
+* In wcs_f.c, new wrappers wcsnpv_() and wcsnps_(); modified wcsput_() and
+  wcsget_() to handle new members of the wcsprm struct.  Also modified
+  wcsput_() to null-fill all char[] members of the wcsprm struct, and likewise
+  wcsget_() to blank-fill them.
+
+* Modified wcs.inc to support changes to the wcsprm struct.
+
 WCSLIB version 3.4 (2004/02/11)
 WCSLIB version 3.3 (2003/10/21)
 WCSLIB version 3.2 (2003/09/09)
@@ -189,4 +205,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
+$Id: CHANGES,v 3.5 2004/06/28 05:23:18 mcalabre Exp $

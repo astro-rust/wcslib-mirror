@@ -1,3 +1,20 @@
+PGSBOX version 3.5 (2004/06/28)
+-------------------------------
+
+* In PGSBOX, increased the dimension of the WORLD and XY vectors from 2 to 9
+  to accomodate higher-dimensional coordinate representations of up to 9
+  elements.  Similarly for pgwcsl().  The assumption (presently) is that the
+  first two world, and pixel, coordinate elements are the relevant ones; the
+  others are all set to zero when pgwcsl() initializes and otherwise ignored.
+
+  Assigned some variables in DATA to stop compiler messages about
+  uninitialized variables.
+
+* Generalized the Makefile, bringing it into line with the WCSLIB Makefile,
+  and adding separate targets for compiling and running the test programs.
+  The default target now simply compiles pgsbox.c and cpgsbox.c.  A separate
+  target compiles pgwcsl.c and inserts it into ../C/libwcs.a.
+
 PGSBOX version 3.4 (2004/02/11)
 -------------------------------
 
@@ -67,4 +84,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
+$Id: CHANGES,v 3.5 2004/06/28 05:44:50 mcalabre Exp $

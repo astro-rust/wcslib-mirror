@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -25,6 +25,9 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: cpgsbox.h,v 3.5 2004/06/28 05:25:07 mcalabre Exp $
 *=============================================================================
 *
 *   cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to
@@ -50,8 +53,6 @@
 *   index, not the array length, so the array should be dimensioned as
 *   cache[nc+1][4].
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cpgsbox.h,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 *===========================================================================*/
 #ifndef cpgsbox_h
 #define cpgsbox_h

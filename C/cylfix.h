@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -25,6 +25,9 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: cylfix.h,v 3.5 2004/06/28 01:46:33 mcalabre Exp $
 *=============================================================================
 *
 *   cylfix() fixes WCS FITS header cards for malformed cylindrical projections
@@ -58,8 +61,6 @@
 *                           9: Could not determine reference pixel coordinate.
 *                          10: Could not determine reference pixel value.
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cylfix.h,v 3.4 2004/02/11 00:15:03 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CYLFIX

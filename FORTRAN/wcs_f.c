@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,8 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs_f.c,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcs_f.c,v 3.5 2004/06/28 05:10:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -37,18 +38,39 @@
 #define WCS_CRPIX    102
 #define WCS_PC       103
 #define WCS_CDELT    104
-#define WCS_CTYPE    105
-#define WCS_CUNIT    106
+#define WCS_CUNIT    105
+#define WCS_CTYPE    106
 #define WCS_CRVAL    107
 #define WCS_LONPOLE  108
 #define WCS_LATPOLE  109
 #define WCS_RESTFRQ  110
 #define WCS_RESTWAV  111
 #define WCS_NPV      112
-#define WCS_PV       113
-#define WCS_ALTLIN   114
-#define WCS_CD       115
-#define WCS_CROTA    116
+#define WCS_NPVMAX   113
+#define WCS_PV       114
+#define WCS_NPS      115
+#define WCS_NPSMAX   116
+#define WCS_PS       117
+#define WCS_ALTLIN   118
+#define WCS_CD       119
+#define WCS_CROTA    120
+#define WCS_ALT      121
+#define WCS_COLNUM   122
+#define WCS_WCSNAME  123
+#define WCS_CNAME    124
+#define WCS_CRDER    125
+#define WCS_CSYER    126
+#define WCS_RADESYS  127
+#define WCS_EQUINOX  128
+#define WCS_SPECSYS  129
+#define WCS_SSYSOBS  130
+#define WCS_VELOSYS  131
+#define WCS_VSOURCE  132
+#define WCS_ZSOURCE  133
+#define WCS_OBSGEO   134
+#define WCS_DATEOBS  135
+#define WCS_MJDOBS   136
+#define WCS_MJDAVG   137
 
 #define WCS_LNGTYP   200
 #define WCS_LATTYP   201
@@ -59,6 +81,26 @@
 #define WCS_LIN      206
 #define WCS_CEL      207
 #define WCS_SPC      208
+
+/*--------------------------------------------------------------------------*/
+
+int wcsnpv_(npvmax)
+
+int npvmax;
+
+{
+   return wcsnpv(npvmax);
+}
+
+
+
+int wcsnps_(npsmax)
+
+int npsmax;
+
+{
+   return wcsnps(npsmax);
+}
 
 /*--------------------------------------------------------------------------*/
 
@@ -84,12 +126,29 @@ int *wcsdst;
 
 /*--------------------------------------------------------------------------*/
 
+void wcsnfill(n, c)
+
+int n;
+char *c;
+
+{
+   c[--n] = '\0';
+   for (; n >= 0; n--) {
+      if (c[n] != ' ') break;
+      c[n] = '\0';
+   }
+
+   return;
+}
+
+
 int wcsput_(wcs, what, value, i, j)
 
 int *wcs;
 const int *what;
 const void *value;
-const int *i, *j;
+const int *i;
+const int *j;
 
 {
    int i0, j0, k;
@@ -127,13 +186,13 @@ const int *i, *j;
    case WCS_CDELT:
       wcsp->cdelt[i0] = *dvalp;
       break;
-   case WCS_CTYPE:
-      strncpy(wcsp->ctype[i0], cvalp, 72);
-      wcsp->ctype[i0][71] = '\0';
-      break;
    case WCS_CUNIT:
       strncpy(wcsp->cunit[i0], cvalp, 72);
-      wcsp->cunit[i0][71] = '\0';
+      wcsnfill(72, wcsp->cunit[i0]);
+      break;
+   case WCS_CTYPE:
+      strncpy(wcsp->ctype[i0], cvalp, 72);
+      wcsnfill(72, wcsp->ctype[i0]);
       break;
    case WCS_CRVAL:
       wcsp->crval[i0] = *dvalp;
@@ -151,6 +210,7 @@ const int *i, *j;
       wcsp->restwav = *dvalp;
       break;
    case WCS_NPV:
+   case WCS_NPVMAX:
       return 1;
       break;
    case WCS_PV:
@@ -158,6 +218,17 @@ const int *i, *j;
       (wcsp->pv + wcsp->npv)->m = *j;
       (wcsp->pv + wcsp->npv)->value = *dvalp;
       (wcsp->npv)++;
+      break;
+   case WCS_NPS:
+   case WCS_NPSMAX:
+      return 1;
+      break;
+   case WCS_PS:
+      (wcsp->ps + wcsp->nps)->i = *i;
+      (wcsp->ps + wcsp->nps)->m = *j;
+      strncpy((wcsp->ps + wcsp->nps)->value, cvalp, 72);
+      wcsnfill(72, (wcsp->ps + wcsp->nps)->value);
+      (wcsp->nps)++;
       break;
    case WCS_ALTLIN:
       wcsp->altlin = *ivalp;
@@ -169,6 +240,64 @@ const int *i, *j;
    case WCS_CROTA:
       wcsp->crota[i0] = *dvalp;
       break;
+   case WCS_ALT:
+      wcsp->alt[0] = cvalp[0];
+      wcsnfill(4, wcsp->alt);
+      break;
+   case WCS_COLNUM:
+      wcsp->colnum = *ivalp;
+      break;
+   case WCS_WCSNAME:
+      strncpy(wcsp->wcsname, cvalp, 72);
+      wcsnfill(72, wcsp->wcsname);
+      break;
+   case WCS_CNAME:
+      strncpy(wcsp->cname[i0], cvalp, 72);
+      wcsnfill(72, wcsp->cname[i0]);
+      break;
+   case WCS_CRDER:
+      wcsp->crder[i0] = *dvalp;
+      break;
+   case WCS_CSYER:
+      wcsp->csyer[i0] = *dvalp;
+      break;
+   case WCS_RADESYS:
+      strncpy(wcsp->radesys, cvalp, 72);
+      wcsnfill(72, wcsp->radesys);
+      break;
+   case WCS_EQUINOX:
+      wcsp->equinox = *dvalp;
+      break;
+   case WCS_SPECSYS:
+      strncpy(wcsp->specsys, cvalp, 72);
+      wcsnfill(72, wcsp->specsys);
+      break;
+   case WCS_SSYSOBS:
+      strncpy(wcsp->ssysobs, cvalp, 72);
+      wcsnfill(72, wcsp->ssysobs);
+      break;
+   case WCS_VELOSYS:
+      wcsp->velosys = *dvalp;
+      break;
+   case WCS_VSOURCE:
+      wcsp->vsource = *dvalp;
+      break;
+   case WCS_ZSOURCE:
+      wcsp->zsource = *dvalp;
+      break;
+   case WCS_OBSGEO:
+      wcsp->obsgeo[i0] = *dvalp;
+      break;
+   case WCS_DATEOBS:
+      strncpy(wcsp->dateobs, cvalp, 72);
+      wcsnfill(72, wcsp->dateobs);
+      break;
+   case WCS_MJDOBS:
+      wcsp->mjdobs = *dvalp;
+      break;
+   case WCS_MJDAVG:
+      wcsp->mjdavg = *dvalp;
+      break;
    default:
       return 1;
    }
@@ -178,10 +307,25 @@ const int *i, *j;
 
 /*--------------------------------------------------------------------------*/
 
+void wcsbfill(n, c)
+
+int n;
+char *c;
+
+{
+   int k;
+
+   for (k = strlen(c); k < n; k++) {
+      c[k] = ' ';
+   }
+
+   return;
+}
+
+
 int wcsget_(wcs, what, value)
 
-const int *wcs;
-const int *what;
+const int *wcs, *what;
 void *value;
 
 {
@@ -228,15 +372,17 @@ void *value;
          *(dvalp++) = wcsp->cdelt[i];
       }
       break;
-   case WCS_CTYPE:
-      for (i = 0; i < naxis; i++) {
-         strncpy(cvalp, wcsp->ctype[i], 72);
-         cvalp += 72;
-      }
-      break;
    case WCS_CUNIT:
       for (i = 0; i < naxis; i++) {
          strncpy(cvalp, wcsp->cunit[i], 72);
+         wcsbfill(72, cvalp);
+         cvalp += 72;
+      }
+      break;
+   case WCS_CTYPE:
+      for (i = 0; i < naxis; i++) {
+         strncpy(cvalp, wcsp->ctype[i], 72);
+         wcsbfill(72, cvalp);
          cvalp += 72;
       }
       break;
@@ -260,11 +406,30 @@ void *value;
    case WCS_NPV:
       *ivalp = wcsp->npv;
       break;
+   case WCS_NPVMAX:
+      *ivalp = wcsp->npvmax;
+      break;
    case WCS_PV:
       for (k = 0; k < wcsp->npv; k++) {
          *(dvalp++) = (wcsp->pv + k)->i;
          *(dvalp++) = (wcsp->pv + k)->m;
          *(dvalp++) = (wcsp->pv + k)->value;
+      }
+      break;
+   case WCS_NPS:
+      *ivalp = wcsp->nps;
+      break;
+   case WCS_NPSMAX:
+      *ivalp = wcsp->npsmax;
+      break;
+   case WCS_PS:
+      for (k = 0; k < wcsp->nps; k++) {
+         *(dvalp++) = (wcsp->ps + k)->i;
+         *(dvalp++) = (wcsp->ps + k)->m;
+         cvalp += 2*sizeof(double);
+         strncpy(cvalp, (wcsp->ps + k)->value, 72);
+         wcsbfill(72, cvalp);
+         cvalp += 72;
       }
       break;
    case WCS_ALTLIN:
@@ -285,11 +450,80 @@ void *value;
          *(dvalp++) = wcsp->crota[i];
       }
       break;
+   case WCS_ALT:
+      strncpy(cvalp, wcsp->alt, 4);
+      wcsbfill(4, cvalp);
+      break;
+   case WCS_COLNUM:
+      *ivalp = wcsp->colnum;
+      break;
+   case WCS_WCSNAME:
+      strncpy(cvalp, wcsp->wcsname, 72);
+      wcsbfill(72, cvalp);
+      break;
+   case WCS_CNAME:
+      for (i = 0; i < naxis; i++) {
+         strncpy(cvalp, wcsp->cname[i], 72);
+         wcsbfill(72, cvalp);
+         cvalp += 72;
+      }
+      break;
+   case WCS_CRDER:
+      for (i = 0; i < naxis; i++) {
+         *(dvalp++) = wcsp->crder[i];
+      }
+      break;
+   case WCS_CSYER:
+      for (i = 0; i < naxis; i++) {
+         *(dvalp++) = wcsp->csyer[i];
+      }
+      break;
+   case WCS_RADESYS:
+      strncpy(cvalp, wcsp->radesys, 72);
+      wcsbfill(72, cvalp);
+      break;
+   case WCS_EQUINOX:
+      *dvalp = wcsp->equinox;
+      break;
+   case WCS_SPECSYS:
+      strncpy(cvalp, wcsp->specsys, 72);
+      wcsbfill(72, cvalp);
+      break;
+   case WCS_SSYSOBS:
+      strncpy(cvalp, wcsp->ssysobs, 72);
+      wcsbfill(72, cvalp);
+      break;
+   case WCS_VELOSYS:
+      *dvalp = wcsp->velosys;
+      break;
+   case WCS_VSOURCE:
+      *dvalp = wcsp->vsource;
+      break;
+   case WCS_ZSOURCE:
+      *dvalp = wcsp->zsource;
+      break;
+   case WCS_OBSGEO:
+      for (i = 0; i < 3; i++) {
+         *(dvalp++) = wcsp->obsgeo[i];
+      }
+      break;
+   case WCS_DATEOBS:
+      strncpy(cvalp, wcsp->dateobs, 72);
+      wcsbfill(72, cvalp);
+      break;
+   case WCS_MJDOBS:
+      *dvalp = wcsp->mjdobs;
+      break;
+   case WCS_MJDAVG:
+      *dvalp = wcsp->mjdavg;
+      break;
    case WCS_LNGTYP:
       strncpy(cvalp, wcsp->lngtyp, 4);
+      wcsbfill(4, cvalp);
       break;
    case WCS_LATTYP:
       strncpy(cvalp, wcsp->lattyp, 4);
+      wcsbfill(4, cvalp);
       break;
    case WCS_LNG:
       *ivalp = wcsp->lng + 1;

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -8,7 +8,7 @@
 *   published by the Free Software Foundation; either version 2 of the
 *   License, or (at your option) any later version.
 *
-*   This library is distributed in the hope that it will be useful, 
+*   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
 *   Library General Public License for more details.
@@ -26,40 +26,67 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.inc,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcs.inc,v 3.5 2004/06/28 05:06:02 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   WCSINI, WCSCOPY, WCSPUT, WCSGET, WCSFREE, WCSPRT,
-     :          WCSSET, WCSP2S, WCSS2P, WCSMIX
+      INTEGER   WCSCOPY, WCSFREE, WCSGET, WCSINI, WCSMIX, WCSNPS,
+     :          WCSNPV, WCSP2S, WCSPRT, WCSPUT, WCSS2P, WCSSET
 
 *     Length of the WCSPRM data structure (INTEGER array).
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 280)
+      PARAMETER (WCSLEN = 358)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
-      INTEGER   WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CROTA, WCS_CRPIX,
-     :          WCS_CRVAL, WCS_CTYPE, WCS_CUNIT, WCS_FLAG, WCS_LATPOLE,
-     :          WCS_LONPOLE, WCS_NAXIS, WCS_NPV, WCS_PC, WCS_PV,
-     :          WCS_RESTFRQ, WCS_RESTWAV
+      INTEGER   WCS_ALT, WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CNAME,
+     :          WCS_COLNUM, WCS_CRDER, WCS_CROTA, WCS_CRPIX, WCS_CRVAL,
+     :          WCS_CSYER, WCS_CTYPE, WCS_CUNIT, WCS_DATEOBS,
+     :          WCS_EQUINOX, WCS_FLAG, WCS_LATPOLE, WCS_LONPOLE,
+     :          WCS_MJDAVG, WCS_MJDOBS, WCS_NAXIS, WCS_NPS, WCS_NPSMAX,
+     :          WCS_NPV, WCS_NPVMAX, WCS_OBSGEO, WCS_PC, WCS_PS, WCS_PV,
+     :          WCS_RADESYS, WCS_RESTFRQ, WCS_RESTWAV, WCS_SPECSYS,
+     :          WCS_SSYSOBS, WCS_VELOSYS, WCS_VSOURCE, WCS_WCSNAME,
+     :          WCS_ZSOURCE
 
       PARAMETER (WCS_FLAG     = 100)
       PARAMETER (WCS_NAXIS    = 101)
       PARAMETER (WCS_CRPIX    = 102)
       PARAMETER (WCS_PC       = 103)
       PARAMETER (WCS_CDELT    = 104)
-      PARAMETER (WCS_CTYPE    = 105)
-      PARAMETER (WCS_CUNIT    = 106)
+      PARAMETER (WCS_CUNIT    = 105)
+      PARAMETER (WCS_CTYPE    = 106)
       PARAMETER (WCS_CRVAL    = 107)
       PARAMETER (WCS_LONPOLE  = 108)
       PARAMETER (WCS_LATPOLE  = 109)
       PARAMETER (WCS_RESTFRQ  = 110)
       PARAMETER (WCS_RESTWAV  = 111)
       PARAMETER (WCS_NPV      = 112)
-      PARAMETER (WCS_PV       = 113)
-      PARAMETER (WCS_ALTLIN   = 114)
-      PARAMETER (WCS_CD       = 115)
-      PARAMETER (WCS_CROTA    = 116)
+      PARAMETER (WCS_NPVMAX   = 113)
+      PARAMETER (WCS_PV       = 114)
+      PARAMETER (WCS_NPS      = 115)
+      PARAMETER (WCS_NPSMAX   = 116)
+      PARAMETER (WCS_PS       = 117)
+      PARAMETER (WCS_ALTLIN   = 118)
+      PARAMETER (WCS_CD       = 119)
+      PARAMETER (WCS_CROTA    = 120)
+      PARAMETER (WCS_ALT      = 121)
+      PARAMETER (WCS_COLNUM   = 122)
+      PARAMETER (WCS_WCSNAME  = 123)
+      PARAMETER (WCS_CNAME    = 124)
+      PARAMETER (WCS_CRDER    = 125)
+      PARAMETER (WCS_CSYER    = 126)
+      PARAMETER (WCS_RADESYS  = 127)
+      PARAMETER (WCS_EQUINOX  = 128)
+      PARAMETER (WCS_SPECSYS  = 129)
+      PARAMETER (WCS_SSYSOBS  = 130)
+      PARAMETER (WCS_VELOSYS  = 131)
+      PARAMETER (WCS_VSOURCE  = 132)
+      PARAMETER (WCS_ZSOURCE  = 133)
+      PARAMETER (WCS_OBSGEO   = 134)
+      PARAMETER (WCS_DATEOBS  = 135)
+      PARAMETER (WCS_MJDOBS   = 136)
+      PARAMETER (WCS_MJDAVG   = 137)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
       INTEGER   WCS_CEL, WCS_CUBEFACE, WCS_LAT, WCS_LATTYP, WCS_LIN,

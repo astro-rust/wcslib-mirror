@@ -1,8 +1,10 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.4
+                                  WCSLIB 3.5
 ------------------------------------------------------------------------------
-WCSLIB is a C library which implements the "World Coordinate System" (WCS)
-convention in FITS (Flexible Image Transport System).
+WCSLIB is a C library that implements the "World Coordinate System" (WCS)
+convention in FITS (Flexible Image Transport System).  It is available from
+
+   http://www.atnf.csiro.au/~mcalabre/
 
 The convention, which has been adopted as a formal FITS standard, is described
 in
@@ -72,11 +74,17 @@ C/
    wcs.h        Header file for wcs.c; contains the definition of the
                 "wcsprm" struct and function prototypes.
 
-   cylfix.c     Implementation of a function, cylfix(), which fixes WCS FITS
+   wcspih.l     Flex description file for the WCS parser for FITS image
+                headers.
+   wcspih.c     The C source code produced by Flex from wcspih.l.
+   wcshdr.c     Implementation of service routines for the header parser.
+   wcshdr.h     Header file for wcshdr.c and wcspih.c.
+
+   cylfix.c     Implementation of a function, cylfix(), that fixes WCS FITS
                 header cards for malformed cylindrical projections.
    cylfix.h     Header file for cylfix.c.
 
-   wcstrig.c    Implementation of trigonometric functions which deal with
+   wcstrig.c    Implementation of trigonometric functions that deal with
                 degrees rather than radians.
    wcstrig.h    Header file for wcstrig.c; contains function prototypes.
    wcsmath.h    Definition of mathematical constants used by WCSLIB.
@@ -94,7 +102,11 @@ C/test/
                 (requires PGPLOT and X11).
    twcs1.c      Test closure of wcss2p() and wcsp2s().
    twcs2.c      Test closure of wcsmix() (requires PGPLOT and X11).
-   twcsprt.c    Tests printing of the wcsprm struct by wcsprt().
+   tpih1.c      Test wcspih(), printing out the wcsprm structs using wcsprt().
+   tpih2.c      Test wcspih(), plotting coordinate grids (requires PGSBOX,
+                PGPLOT, and X11).
+   wcs.cards    FITS WCS test header cards for tpih1 and tpih2.
+   tofits.c     Utility to convert wcs.cards into a valid FITS file.
 
 C/test_s/
    README       Describes usage of the scalar preprocessor macros for the
@@ -109,7 +121,7 @@ C/test_s/
 Usage
 -----
 Usage of the routines is described in detail in the prologue comments in
-wcs.h, cel.h, sph.h, prj.h, spc.h, spx.h, and lin.h.
+wcshdr.h, wcs.h, cel.h, sph.h, prj.h, spc.h, spx.h, and lin.h.
 
 The main interface is via the high level wcsp2s(), wcss2p(), and wcsmix()
 driver routines, although direct calls may sometimes be useful to celx2s() and
@@ -125,7 +137,7 @@ The routines use a simple mechanism to store intermediate values and thereby
 save recomputing them on every call; the structs which contain coordinate
 transformation and projection parameters ("wcsprm", "celprm", "prjprm",
 "spcprm", and "linprm") are also used to store intermediate values derived
-from these parameters.  Particular members of the structs are flags which
+from these parameters.  Particular members of the structs are flags that
 must be set to zero when any of the parameters are set (or reset), thereby
 signalling that the intermediate values need to be computed.
 
@@ -159,7 +171,7 @@ closure figure is reported for each projection and this is usually better than
 the reporting tolerance by several orders of magnitude.  tprj1 and tsph test
 closure at all points on the 1 degree grid of native longitude and latitude
 and to within 5 degrees of any latitude of divergence for those projections
-which cannot represent the full sphere.  Closure is also tested at a sequence
+that cannot represent the full sphere.  Closure is also tested at a sequence
 of points close to the reference point (tprj1) or pole (tsph).
 
 Closure has been verified at all test points for SUN workstations.  However,
@@ -186,15 +198,21 @@ longitude and latitude for a number of selected projections.  It plots a test
 grid for each projection and indicates the location of successful and failed
 solutions.
 
+tpih1 and tpih2 verify wcspih().  The first prints the contents of the structs
+returned by wcspih() using wcsprt() and the second uses cpgsbox() to draw
+coordinate graticules.  Input for these comes from a FITS WCS test header
+implemented as a list of card images, wcs.cards, one card per line, together
+with a program, tofits, that compiles these into a valid FITS file.
+
 
 Trigonometric functions
 -----------------------
-The WCSLIB routines use the following trigonometric functions which take or
+The WCSLIB routines use the following trigonometric functions that take or
 return angular arguments in degrees:
 
    cosd() sind() tand() acosd() asind() atand() atan2d()
 
-These routines explicitly handle angles which are a multiple of 90 degrees
+These routines explicitly handle angles that are a multiple of 90 degrees
 returning an exact result.
 
 These functions are provided in wcstrig.c.  However, some C implementations
@@ -205,7 +223,7 @@ preferable to use the native versions.
 Installation notes
 ------------------
 A GNU makefile is provided; GNU make (referred to below as gmake) must be
-used.  A few variables are defined at the start of the makefile which you may
+used.  A few variables are defined at the start of the makefile that you may
 need to tailor for your purposes; instructions are given in the makefile
 itself.  You should then be able to build 'libwcs.a' via
 
@@ -222,4 +240,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.4 2004/02/11 00:11:52 mcalabre Exp $
+$Id: README,v 3.5 2004/06/28 04:40:10 mcalabre Exp $

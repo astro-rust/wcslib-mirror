@@ -1,10 +1,10 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.4
+                                  WCSLIB 3.5
 ------------------------------------------------------------------------------
-WCSLIB is a C library which implements the "World Coordinate System" (WCS)
+WCSLIB is a C library that implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
 
-This directory contains wrappers, written in C, which allow FORTRAN programs
+This directory contains wrappers, written in C, that allow FORTRAN programs
 to use WCSLIB.
 
 
@@ -34,19 +34,23 @@ FORTRAN/
    wcs_f.c      FORTRAN wrappers for wcs.c.
    wcs.inc      FORTRAN include file for manipulating the "wcsprm" struct.
 
+   wcshdr_f.c   FORTRAN wrappers for wcshdr.c.
+   wcshdr.inc   Function declarations.
+
    cylfix_f.c   FORTRAN wrappers for cylfix.c.
 
 test/
+   tcel1.f      FORTRAN analogue of tcel1.c.
    tlin.f       FORTRAN analogue of tlin.c.
+   tpih1.f      FORTRAN analogue of tpih1.c.
+   tpih2.f      FORTRAN analogue of tpih2.c.
    tprj1.f      FORTRAN analogue of tprj1.c.
    tprj2.f      FORTRAN analogue of tprj2.c.
-   tsph.f       FORTRAN analogue of tsph.c.
-   tcel1.f      FORTRAN analogue of tcel1.c.
-   tspx.f       FORTRAN analogue of tspx.c.
    tspc.f       FORTRAN analogue of tspc.c.
+   tsph.f       FORTRAN analogue of tsph.c.
+   tspx.f       FORTRAN analogue of tspx.c.
    twcs1.f      FORTRAN analogue of twcs1.c.
    twcs2.f      FORTRAN analogue of twcs2.c.
-   twcsprt.f    FORTRAN analogue of twcsprt.c.
 
 
 Usage
@@ -55,7 +59,7 @@ A prerequisite for using these wrappers is an understanding of the usage of
 the associated C routines, in particular the data structures they are based
 on.  The principle difficulty in creating the wrappers was the need to manage
 these C structs from within FORTRAN, all the moreso as they contain pointers
-to allocated memory, pointers to C functions, and other structs which
+to allocated memory, pointers to C functions, and other structs that
 themselves contain similar entities.
 
 To this end, routines have been provided to set and retrieve values of the
@@ -72,10 +76,10 @@ WCS_CRPIX which refers to the "crpix" member of the wcsprm struct (if your
 FORTRAN compiler does not support long symbolic names then you will need to
 rename these).
 
-The include files also contain parameters, such as WCSLEN, which define the
-length of an INTEGER array which must be declared to hold the struct.  This
+The include files also contain parameters, such as WCSLEN, that define the
+length of an INTEGER array that must be declared to hold the struct.  This
 length may differ for different platforms depending on how the C compiler
-aligns data within the structs.  A test program for the C library, twcsprt,
+aligns data within the structs.  A test program for the C library, twcs1,
 prints the size of the struct in sizeof(int) units and the values in the
 FORTRAN include files must equal or exceed these.
 
@@ -143,7 +147,7 @@ than half the size of a DOUBLE PRECISION.
 Installation notes
 ------------------
 A GNU makefile is provided; GNU make (referred to below as gmake) must be
-used.  A few variables are defined at the start of the makefile which you may
+used.  A few variables are defined at the start of the makefile that you may
 need to tailor for your purposes.
 
 Being wrappers, the C routines here rely on the header files supplied with the
@@ -151,7 +155,7 @@ C library and these are presumed to reside in ../C.  By default, the wrappers,
 whose names by common convention have an underscore ("_") suffix, are inserted
 in the C library, ../C/libwcs.a.  If your C/FORTRAN compiler combination does
 not use the underscore convention you may need to rename the wrapper
-functions.  This may conveniently be done with a C preprocessor macro.
+functions.  This may be done conveniently with a C preprocessor macro.
 
 A suite of test programs is also provided to verify the wrappers.  You can
 compile the library and exercise these in one step via
@@ -166,4 +170,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
+$Id: README,v 3.5 2004/06/28 05:03:15 mcalabre Exp $

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -25,13 +25,17 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: tsph.f,v 3.5 2004/06/28 04:52:01 mcalabre Exp $
 *=======================================================================
+
       PROGRAM TSPH
 *-----------------------------------------------------------------------
+*
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 3.4 2004/02/11 00:04:18 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J, LAT, LNG, SPHS2X, SPHX2S, STATUS
       DOUBLE PRECISION COSLAT, LNG1(361), LNG2(361), EUL(5), LAT1,

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -25,6 +25,9 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: pgcrfn.f,v 3.5 2004/06/28 05:26:38 mcalabre Exp $
 *=======================================================================
 *
 *   PGCRFN defines separable pairs of non-linear coordinate systems for
@@ -97,8 +100,6 @@
 *
 *       Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrfn.f,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
