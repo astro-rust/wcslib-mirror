@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate grids for Bonne's
 *   projection.
 *
-*   $Id: tcel1.f,v 1.2 1995/09/12 06:30:03 mcalabre Exp $
+*   $Id: tcel1.f,v 2.0 1995/09/12 06:30:24 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, IERR, ILAT, ILNG, J, LATPOL, LNGPOL
       REAL      XR(512), YR(512)
