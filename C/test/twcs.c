@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.5 1999/06/16 00:13:11 mcalabre Exp $
+*   $Id: twcs.c,v 2.6 1999/11/19 00:33:22 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -225,7 +225,7 @@ main()
 *   wcsex() tests closure of wcsfwd() and wcsrev().
 *
 *   Given:
-*      tol      double   Closure tolerance, degrees.
+*      tol      double   Reporting tolerance, degrees.
 *      ctype   char[][9] Coordinate axis types.
 *      crval    double[] Coordinate reference values.
 *
@@ -261,7 +261,7 @@ struct linprm *lin;
    /* Find the projection code. */
    (void) wcsset(lin->naxis, ctype, &wcs);
 
-   printf("\nTesting %s; closure tolerance %8.1g deg.\n", wcs.pcode, tol);
+   printf("\nTesting %s; reporting tolerance %5.1g deg.\n", wcs.pcode, tol);
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
@@ -314,5 +314,4 @@ struct linprm *lin;
  
    printf("     Maximum closure residual: lng%10.3le   lat%10.3le\n",
       dlngmx, dlatmx);
-
 }

@@ -30,7 +30,7 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 2.4 1999/06/16 00:12:45 mcalabre Exp $
+*   $Id: tsph.c,v 2.5 1999/11/19 00:31:36 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -67,7 +67,7 @@ main()
    eul[3] = cosd(eul[1]);
    eul[4] = sind(eul[1]);
 
-   printf ("Closure tolerance:%8.1lg degrees of arc.\n", tol);
+   printf ("Reporting tolerance:%6.1lg degrees of arc.\n", tol);
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
