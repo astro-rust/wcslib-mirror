@@ -412,7 +412,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 1.3 2000/11/16 01:07:29 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.4 2000/11/28 02:19:51 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
@@ -1553,8 +1553,9 @@
             IF (INDEX('DEFGHIT', TYPE(IWRLD)).EQ.0) GO TO 150
 
 *           Defeat rounding errors.
-            LS = INT(ABS(CACHE(4,J)*3600D0) + 0.5D-6)
-            LV = NINT(MOD(ABS(CACHE(4,J)*3600D0), 1D0)*1D6)
+            TMP = ABS(CACHE(4,J)*3600D0) + 0.5D-6
+            LS = INT(TMP)
+            LV = INT(MOD(TMP, 1D0)*1D6)
             IF (LV.NE.0) THEN
 *              Sub-arcsec/second resolution.
                M = 1
