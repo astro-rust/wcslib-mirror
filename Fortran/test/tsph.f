@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -31,7 +31,7 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
+*   $Id: tsph.f,v 3.2 2003/09/09 03:54:37 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J, LAT, LNG, SPHS2X, SPHX2S, STATUS
       DOUBLE PRECISION COSLAT, LNG1(361), LNG2(361), EUL(5), LAT1,
