@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSS2P and WCSP2S for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
-*   $Id: twcs.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
+*   $Id: twcs.f,v 3.2 2003/09/09 05:38:38 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N
@@ -223,6 +223,7 @@
       INTEGER   CEL(CELLEN), PRJ(PRJLEN), WCS(WCSLEN)
 *-----------------------------------------------------------------------
 *     This routine simulates the actions of a FITS header parser.
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
       STATUS = WCSGET (WCS, WCS_CEL, CEL)
