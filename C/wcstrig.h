@@ -21,4 +21,7 @@
    double atan2d();
 #endif
 
+/* Domain tolerance for asin and acos functions. */
+#define WCSTRIG_TOL 1e-10
+
 #endif /* WCSTRIG */
