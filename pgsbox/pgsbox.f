@@ -411,7 +411,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 1.1 2000/11/13 07:17:22 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.2 2000/11/15 06:44:37 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
@@ -521,37 +521,38 @@
             DO 10 JX = 0, NY
                CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :            WORLD, XY, CONTRL, CONTXT, IERR)
-               IF (IERR.NE.0) GO TO 10
 
-               IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
-               IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
-               IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
-               IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
+               IF (IERR.EQ.0) THEN
+                  IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
+                  IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
+                  IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
+                  IF (WORLD(2).GT.WMAX(2)) WMAX(2) = WORLD(2)
 
-               IF (ISANGL(1)) THEN
-*                 Normalize to the range [0,360).
-                  WORLD(1) = MOD(WORLD(1), 360D0)
-                  IF (WORLD(1).LT.0D0) WORLD(1) = WORLD(1) + 360D0
-                  IF (WORLD(1).LT.VMIN(1,1)) VMIN(1,1) = WORLD(1)
-                  IF (WORLD(1).GT.VMAX(1,1)) VMAX(1,1) = WORLD(1)
+                  IF (ISANGL(1)) THEN
+*                    Normalize to the range [0,360).
+                     WORLD(1) = MOD(WORLD(1), 360D0)
+                     IF (WORLD(1).LT.0D0) WORLD(1) = WORLD(1) + 360D0
+                     IF (WORLD(1).LT.VMIN(1,1)) VMIN(1,1) = WORLD(1)
+                     IF (WORLD(1).GT.VMAX(1,1)) VMAX(1,1) = WORLD(1)
 
-*                 Normalize to the range (-180,180].
-                  IF (WORLD(1).GT.180D0) WORLD(1) = WORLD(1) - 360D0
-                  IF (WORLD(1).LT.VMIN(1,2)) VMIN(1,2) = WORLD(1)
-                  IF (WORLD(1).GT.VMAX(1,2)) VMAX(1,2) = WORLD(1)
-               END IF
+*                    Normalize to the range (-180,180].
+                     IF (WORLD(1).GT.180D0) WORLD(1) = WORLD(1) - 360D0
+                     IF (WORLD(1).LT.VMIN(1,2)) VMIN(1,2) = WORLD(1)
+                     IF (WORLD(1).GT.VMAX(1,2)) VMAX(1,2) = WORLD(1)
+                  END IF
 
-               IF (ISANGL(2)) THEN
-*                 Normalize to the range [0,360).
-                  WORLD(2) = MOD(WORLD(2), 360D0)
-                  IF (WORLD(2).LT.0D0) WORLD(2) = WORLD(2) + 360D0
-                  IF (WORLD(2).LT.VMIN(2,1)) VMIN(2,1) = WORLD(2)
-                  IF (WORLD(2).GT.VMAX(2,1)) VMAX(2,1) = WORLD(2)
+                  IF (ISANGL(2)) THEN
+*                    Normalize to the range [0,360).
+                     WORLD(2) = MOD(WORLD(2), 360D0)
+                     IF (WORLD(2).LT.0D0) WORLD(2) = WORLD(2) + 360D0
+                     IF (WORLD(2).LT.VMIN(2,1)) VMIN(2,1) = WORLD(2)
+                     IF (WORLD(2).GT.VMAX(2,1)) VMAX(2,1) = WORLD(2)
 
-*                 Normalize to the range (-180,180].
-                  IF (WORLD(2).GT.180D0) WORLD(2) = WORLD(2) - 360D0
-                  IF (WORLD(2).LT.VMIN(2,2)) VMIN(2,2) = WORLD(2)
-                  IF (WORLD(2).GT.VMAX(2,2)) VMAX(2,2) = WORLD(2)
+*                    Normalize to the range (-180,180].
+                     IF (WORLD(2).GT.180D0) WORLD(2) = WORLD(2) - 360D0
+                     IF (WORLD(2).LT.VMIN(2,2)) VMIN(2,2) = WORLD(2)
+                     IF (WORLD(2).GT.VMAX(2,2)) VMAX(2,2) = WORLD(2)
+                  END IF
                END IF
 
                XY(2) = XY(2) + DY
