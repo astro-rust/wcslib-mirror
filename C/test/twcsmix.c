@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.16 2001/09/05 04:41:01 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.17 2001/09/05 05:07:17 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -198,13 +198,6 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* CAR: Cartesian. */
-   strncpy(&ctype[1][5], "CAR", 3);
-   strncpy(&ctype[3][5], "CAR", 3);
-   grdplt(2, -210.0, 210.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
    /* CEA: cylindrical equal area. */
    strncpy(&ctype[1][5], "CEA", 3);
    strncpy(&ctype[3][5], "CEA", 3);
@@ -213,14 +206,40 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* COD: conic equidistant. */
-   strncpy(&ctype[1][5], "COD", 3);
-   strncpy(&ctype[3][5], "COD", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
+   /* CAR: Cartesian. */
+   strncpy(&ctype[1][5], "CAR", 3);
+   strncpy(&ctype[3][5], "CAR", 3);
+   grdplt(2, -210.0, 210.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
-   mixex(tol, ctype, crval, &celc, &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* PAR: parabolic. */
+   strncpy(&ctype[1][5], "PAR", 3);
+   strncpy(&ctype[3][5], "PAR", 3);
+   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* MOL: Mollweide's projection. */
+   strncpy(&ctype[1][5], "MOL", 3);
+   strncpy(&ctype[3][5], "MOL", 3);
+   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* AIT: Hammer-Aitoff. */
+   strncpy(&ctype[1][5], "AIT", 3);
+   strncpy(&ctype[3][5], "AIT", 3);
+   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* COE: conic equal area. */
    strncpy(&ctype[1][5], "COE", 3);
@@ -228,6 +247,15 @@ int main()
    prj.p[1] = latc;
    prj.p[2] = 15.0;
    grdplt(3, -140.0, 140.0, -120.0, 160.0, ctype, crval, &ntvc, &celc,
+          &prj, &lin);
+   mixex(tol, ctype, crval, &celc, &prj, &lin);
+
+   /* COD: conic equidistant. */
+   strncpy(&ctype[1][5], "COD", 3);
+   strncpy(&ctype[3][5], "COD", 3);
+   prj.p[1] = latc;
+   prj.p[2] = 15.0;
+   grdplt(3, -200.0, 200.0, -180.0, 220.0, ctype, crval, &ntvc, &celc,
           &prj, &lin);
    mixex(tol, ctype, crval, &celc, &prj, &lin);
 
@@ -246,31 +274,10 @@ int main()
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* SFL: Sanson-Flamsteed. */
-   strncpy(&ctype[1][5], "SFL", 3);
-   strncpy(&ctype[3][5], "SFL", 3);
-   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* PAR: parabolic. */
-   strncpy(&ctype[1][5], "PAR", 3);
-   strncpy(&ctype[3][5], "PAR", 3);
-   grdplt(4, -190.0, 190.0, -190.0, 190.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* AIT: Hammer-Aitoff. */
-   strncpy(&ctype[1][5], "AIT", 3);
-   strncpy(&ctype[3][5], "AIT", 3);
-   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* MOL: Mollweide's projection. */
-   strncpy(&ctype[1][5], "MOL", 3);
-   strncpy(&ctype[3][5], "MOL", 3);
-   grdplt(4, -170.0, 170.0, -170.0, 170.0, ctype, crval, &ntv0, &cel0,
+   /* TSC: tangential spherical cube. */
+   strncpy(&ctype[1][5], "TSC", 3);
+   strncpy(&ctype[3][5], "TSC", 3);
+   grdplt(5, -340.0, 80.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 
@@ -278,13 +285,6 @@ int main()
    strncpy(&ctype[1][5], "QSC", 3);
    strncpy(&ctype[3][5], "QSC", 3);
    grdplt(5, -340.0, 90.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
-          &prj, &lin);
-   mixex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* TSC: tangential spherical cube. */
-   strncpy(&ctype[1][5], "TSC", 3);
-   strncpy(&ctype[3][5], "TSC", 3);
-   grdplt(5, -340.0, 80.0, -210.0, 210.0, ctype, crval, &ntv0, &cel0,
           &prj, &lin);
    mixex(tol, ctype, crval, &cel0, &prj, &lin);
 

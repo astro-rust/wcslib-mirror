@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.11 2000/12/04 08:29:57 mcalabre Exp $
+*   $Id: twcs.c,v 2.12 2001/09/05 05:07:17 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -154,27 +154,47 @@ int main()
    prj.p[2] = 0.8;
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* CAR: Cartesian. */
-   strncpy(&ctype[1][5], "CAR", 3);
-   strncpy(&ctype[3][5], "CAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
    /* CEA: cylindrical equal area. */
    strncpy(&ctype[1][5], "CEA", 3);
    strncpy(&ctype[3][5], "CEA", 3);
    prj.p[1] = 0.75;
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* COD: conic equidistant. */
-   strncpy(&ctype[1][5], "COD", 3);
-   strncpy(&ctype[3][5], "COD", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+   /* CAR: Cartesian. */
+   strncpy(&ctype[1][5], "CAR", 3);
+   strncpy(&ctype[3][5], "CAR", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* SFL: Sanson-Flamsteed. */
+   strncpy(&ctype[1][5], "SFL", 3);
+   strncpy(&ctype[3][5], "SFL", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* PAR: parabolic. */
+   strncpy(&ctype[1][5], "PAR", 3);
+   strncpy(&ctype[3][5], "PAR", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* MOL: Mollweide's projection. */
+   strncpy(&ctype[1][5], "MOL", 3);
+   strncpy(&ctype[3][5], "MOL", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+
+   /* AIT: Hammer-Aitoff. */
+   strncpy(&ctype[1][5], "AIT", 3);
+   strncpy(&ctype[3][5], "AIT", 3);
+   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* COE: conic equal area. */
    strncpy(&ctype[1][5], "COE", 3);
    strncpy(&ctype[3][5], "COE", 3);
+   prj.p[1] = latc;
+   prj.p[2] = 15.0;
+   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+
+   /* COD: conic equidistant. */
+   strncpy(&ctype[1][5], "COD", 3);
+   strncpy(&ctype[3][5], "COD", 3);
    prj.p[1] = latc;
    prj.p[2] = 15.0;
    wcsex(tol, ctype, crval, &celc, &prj, &lin);
@@ -190,35 +210,15 @@ int main()
    strncpy(&ctype[3][5], "PCO", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   /* SFL: Sanson-Flamsteed. */
-   strncpy(&ctype[1][5], "SFL", 3);
-   strncpy(&ctype[3][5], "SFL", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* PAR: parabolic. */
-   strncpy(&ctype[1][5], "PAR", 3);
-   strncpy(&ctype[3][5], "PAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* AIT: Hammer-Aitoff. */
-   strncpy(&ctype[1][5], "AIT", 3);
-   strncpy(&ctype[3][5], "AIT", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* MOL: Mollweide's projection. */
-   strncpy(&ctype[1][5], "MOL", 3);
-   strncpy(&ctype[3][5], "MOL", 3);
+   /* TSC: tangential spherical cube. */
+   strncpy(&ctype[1][5], "TSC", 3);
+   strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* QSC: quadrilateralized spherical cube. */
+   strcpy(&ctype[0][0], "CUBEFACE");
    strncpy(&ctype[1][5], "QSC", 3);
    strncpy(&ctype[3][5], "QSC", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
-
-   /* TSC: tangential spherical cube. */
-   strcpy(&ctype[0][0], "CUBEFACE");
-   strncpy(&ctype[1][5], "TSC", 3);
-   strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    return 0;
