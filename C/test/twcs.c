@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.6 1999/11/19 00:33:22 mcalabre Exp $
+*   $Id: twcs.c,v 2.7 1999/12/13 03:42:08 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -42,6 +42,9 @@
 #define const
 #endif
 #endif
+
+void wcsex(double, char[][9], double[], struct celprm *, struct prjprm *,
+           struct linprm *);
 
 
 char ctype[4][9] = {"FREQ    ", "XLAT-xxx", "TIME    ", "XLON-xxx"};
@@ -56,10 +59,9 @@ double crval[4] =  {408e6, 0.0, -2e3,  0.0};
 main()
 
 {
-   void wcsex();
    char   text[80];
    register int j;
-   const double tol = 1.0e-10;
+   const double tol = 1.0e-9;
    double latc;
    struct celprm cel0, celc, celp;
    struct prjprm prj;
@@ -246,8 +248,8 @@ struct linprm *lin;
  
 {
    int err, lat, lng;
-   double dlat, dlatmx, dlng, dlngmx, lat1, lng1, phi, theta;
-   double img[4], pix[4], world[4];
+   double dlat, dlatmx, dlng, dlngmx, lat1, lng1, phi1, phi2, theta1, theta2;
+   double img1[4], img2[4], pix[4], world[4];
    struct wcsprm wcs;
  
    wcs.flag = 0;
@@ -276,15 +278,15 @@ struct linprm *lin;
          world[wcs.lng] = lng1;
          world[wcs.lat] = lat1;
  
-         if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta, prj,
-                          img, lin, pix)) {
+         if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi1, &theta1, prj,
+                          img1, lin, pix)) {
             printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
  
-         if (err = wcsrev(ctype, &wcs, pix, lin, img, prj, &phi, &theta, crval,
-                          cel, world)) {
+         if (err = wcsrev(ctype, &wcs, pix, lin, img2, prj, &phi2, &theta2,
+                          crval, cel, world)) {
             printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error%3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
@@ -296,18 +298,16 @@ struct linprm *lin;
          dlat = fabs(world[wcs.lat]-lat1);
          if (dlat > dlatmx) dlatmx = dlat;
  
-         if (dlat > tol) {
-            printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
-               wcs.pcode, lng1, lat1);
-            printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
-               world[wcs.lng], world[wcs.lat]);
-         } else if (abs(lat) != 90) {
-            if (dlng > tol) {
-               printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf\n",
-                  wcs.pcode, lng1, lat1);
-               printf("             lng2 =%20.15lf  lat2 =%20.15lf\n",
-                  world[wcs.lng], world[wcs.lat]);
-            }
+         if (dlat > tol || (dlng > tol && abs(lat) != 90)) {
+            printf("        %3s: lng1 =%20.15lf    lat1 =%20.15lf\n"
+                   "             lng2 =%20.15lf    lat2 =%20.15lf\n",
+               wcs.pcode, lng1, lat1, world[wcs.lng], world[wcs.lat]);
+            printf("             phi1 =%20.15lf  theta1 =%20.15lf\n"
+                   "             phi2 =%20.15lf  theta2 =%20.15lf\n",
+               phi1, theta1, phi2, theta2);
+            printf("               x1 =%20.15lf      y1 =%20.15lf\n"
+                   "               x2 =%20.15lf      y2 =%20.15lf\n",
+               img1[wcs.lng], img1[wcs.lat], img2[wcs.lng], img2[wcs.lat]);
          }
       }
    }
