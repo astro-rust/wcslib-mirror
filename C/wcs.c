@@ -377,7 +377,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.18 2000/12/05 03:43:53 mcalabre Exp $
+*   $Id: wcs.c,v 2.19 2001/02/19 00:39:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -581,14 +581,14 @@ double pixcrd[];
       /* Compute projected coordinates. */
       if (strcmp(wcs->pcode, "NCP") == 0) {
          /* Convert NCP to SIN. */
-         if (cel->ref[2] == 0.0) {
+         if (cel->ref[1] == 0.0) {
             return 2;
          }
 
          strcpy(wcs->pcode, "SIN");
          prj->p[1] = 0.0;
-         prj->p[2] = cosd(cel->ref[2])/sind(cel->ref[2]);
-         prj->flag = 0;
+         prj->p[2] = cosd(cel->ref[1])/sind(cel->ref[1]);
+         prj->flag = (prj->flag < 0) ? -1 : 0;
       }
 
       if (err = celfwd(wcs->pcode, world[wcs->lng], world[wcs->lat], cel,
@@ -715,14 +715,14 @@ double world[];
       /* Compute celestial coordinates. */
       if (strcmp(wcs->pcode, "NCP") == 0) {
          /* Convert NCP to SIN. */
-         if (cel->ref[2] == 0.0) {
+         if (cel->ref[1] == 0.0) {
             return 2;
          }
  
          strcpy(wcs->pcode, "SIN");
          prj->p[1] = 0.0;
-         prj->p[2] = cosd(cel->ref[2])/sind(cel->ref[2]);
-         prj->flag = 0;
+         prj->p[2] = cosd(cel->ref[1])/sind(cel->ref[1]);
+         prj->flag = (prj->flag < 0) ? -1 : 0;
       }
 
       if (err = celrev(wcs->pcode, imgcrd[wcs->lng], imgcrd[wcs->lat], prj,
@@ -765,6 +765,11 @@ double pixcrd[];
    double dabs, dmin, lmin;
    double phi0, phi1;
    struct celprm cel0;
+
+   /* Initialize if required. */
+   if (wcs->flag != WCSSET) {
+      if (wcsset(lin->naxis, ctype, wcs)) return 1;
+   }
 
    /* Check vspan. */
    if (vspan[0] <= vspan[1]) {
