@@ -1,7 +1,7 @@
 *=======================================================================
 *
-*   PGSBOX 3.3 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2003, Mark Calabretta
+*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU Library General Public License as
@@ -455,7 +455,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 3.3 2003/10/22 08:30:06 mcalabre Exp $
+*   $Id: pgsbox.f,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC_, TRC_, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,

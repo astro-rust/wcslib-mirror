@@ -1,7 +1,7 @@
 *=======================================================================
 *
-*   PGSBOX 3.3 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2003, Mark Calabretta
+*   PGSBOX 3.4 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU Library General Public License as
@@ -89,7 +89,7 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.F,v 3.3 2003/10/22 07:35:30 mcalabre Exp $
+*   $Id: fscan.F,v 3.4 2004/02/10 23:56:37 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
