@@ -1,7 +1,7 @@
       PROGRAM PGTEST
 *=======================================================================
       INTEGER   AXEN(2), GCODE(2), IC, IERR, J, NLIPRM(2), WCS(4)
-      DOUBLE PRECISION CDELT(2), CROSS(4,256), CRPIX(2), CRVAL(2),
+      DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
      *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
      *          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
       CHARACTER CTYPE(2)*8, FCODE(2)*4, IDENTS(3)*80
@@ -99,10 +99,10 @@
       CALL PGSCI (2)
       GCODE(1) = 1
       GCODE(2) = 2
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'F ', -1, 0, -1, GCODE, 2D0, 0, 0D0, 0,
      *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+     *   CACHE, IERR)
 
 *     Draw fiducial grid lines in white and do labelling.
       CALL PGSCI (1)
@@ -112,7 +112,7 @@
       GRID2(1) = 0D0
       CALL PGCRVL (AXEN, IDENTS, 'F ', 0, 0, -1, GCODE, 0D0, 1, GRID1,
      *   1, GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+     *   CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -170,10 +170,10 @@
 *     Setting LABDEN = 9900 forces all logarithmic grid lines to be
 *     drawn.
       CALL PGSCI (1)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'DL', 0, 9900, -1, GCODE, 0D0, 0, 0D0,
      *   0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+     *   CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -221,10 +221,10 @@
       CALL PGSCH (1.0)
 
       CALL PGSCI (1)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'L ', 0, 0, -1, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -298,10 +298,10 @@
 *     Draw the celestial grid.  The grid density is set for each world
 *     coordinate by specifying LABDEN = 1224.
       CALL PGSCI (1)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'GE', 0, 1224, -1, GCODE, 0D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -388,10 +388,10 @@
       CALL PGSCR (16, 0.3, 1.0, 1.0)
 
 *     Draw the celestial grid letting PGCRVL choose the increments.
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'EE', 0, 0, 10, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+     *   CACHE, IERR)
 
 *     Set parameters to draw the native grid.
       CRVAL(1) = 0D0
@@ -405,10 +405,10 @@
       GRID2(1) =  -90D0
       GRID2(2) =   90D0
       CALL PGSCI (7)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'EE', -1, 0, -1, GCODE, 0D0, 2, GRID1,
      *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -479,10 +479,10 @@
       GCODE(2) = 1
       TIKLEN = -2D0
       CALL PGSCI (6)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, TIKLEN, 0, 5D0,
      *   0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+     *   CACHE, IERR)
 
 *     Resetting the table index to zero causes information about the
 *     tick marks to be discarded.
@@ -498,7 +498,7 @@
       CALL PGSCI (2)
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 1, GRID1,
      *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     At this point the axis-crossing table will have entries for the
 *     primary meridian and equator.  Labelling was deferred in the
@@ -514,7 +514,7 @@
       CALL PGSCI (3)
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 3, GRID1,
      *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the first set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
@@ -532,7 +532,7 @@
       CALL PGSCI (4)
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
      *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
@@ -550,7 +550,7 @@
       CALL PGSCI (5)
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 8, GRID1,
      *   4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     The axis-crossing table has now accumulated information for all of
 *     the preceding meridians and parallels but no labels have been
@@ -584,7 +584,7 @@
       CALL PGSCI (6)
       CALL PGCRVL (AXEN, IDENTS, 'HB', 2333, 0, 10, GCODE, 0D0, 4,
      *   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     *   256, IC, CROSS, IERR)
+     *   256, IC, CACHE, IERR)
 
 *     Native grid in green (delineates boundary).
       GRID1(1) = -180D0
@@ -595,9 +595,10 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, 'HB', -1, 0, -1, GCODE, 0D0, 2, GRID1,
      *   1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -640,7 +641,7 @@
 
 *     Draw tick marks at the bottom for the first coordinate, grid lines
 *     for the second.  Setting GCODE(1) = -1 inhibits information being
-*     stored for labels on top edge while GCODE(2) = 2 causes
+*     stored for labels on the top edge while GCODE(2) = 2 causes
 *     information to be stored for labels on the right edge even if
 *     those labels are not actually produced.
       GCODE(1) = -1
@@ -651,26 +652,10 @@
 
 *     Set LABCTL = 21 to label the bottom and left edges only.
       CALL PGSCI (1)
-      IC = 0
+      IC = -1
       CALL PGCRVL (AXEN, IDENTS, '  ', 21, 0, -1, GCODE, 2D0, 0, 0D0,
      *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CROSS, IERR)
-
-*     The alternative temperature scale in Fahrenheit is to be
-*     constructed with a new set of tick marks but the distance is
-*     to be rescaled to feet for the existing grid lines.
-      NLDPRM(3) = NLDPRM(3)*1.8D0
-      NLDPRM(5) = NLDPRM(5)*1.8D0 + 32D0
-
-*     Draw tick marks at the top for the first coordinate, don't redo
-*     grid lines for the second.
-      GCODE(1) = -100
-      GCODE(2) = 0
-
-*     Set LABCTL = -1 to defer labelling.
-      CALL PGCRVL (AXEN, IDENTS, '  ', -1, 0, -1, GCODE, 2D0, 0, 0D0,
-     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
-     *   IC, CROSS, IERR)
+     *   IC, CACHE, IERR)
 
 *     Information for labels on the right edge was stored in the
 *     crossing table on the first call to PGCRVL.  We now want to
@@ -681,22 +666,43 @@
 *     with different values at each end.
       DO 10 J = 1, IC
 *        Look for entries associated with the right edge of the frame.
-         IF (CROSS(1,J).EQ.4D0) THEN
+         IF (CACHE(1,J).EQ.4D0) THEN
 *           Convert to feet, rounding to the nearest 0.1.
-            CROSS(4,J) = CROSS(4,J) * 1D3/(25.4*12D0)
-            CROSS(4,J) = AINT(CROSS(4,J)*10D0 + 0.5D0)/10D0
+            CACHE(4,J) = CACHE(4,J) * 1D3/(25.4*12D0)
+            CACHE(4,J) = AINT(CACHE(4,J)*10D0 + 0.5D0)/10D0
          END IF
  10   CONTINUE
 
-*     New annotation.
-      IDENTS(1) = '(\\uo\\dF)'
+*     Annotation for the right edge.
+      IDENTS(1) = ''
       IDENTS(2) = '(feet)'
 
-*     Set LABCTL = 12100 to label the top and right edges without
-*     redoing the ticks or grid lines.
-      CALL PGCRVL (AXEN, IDENTS, '  ', 12100, -1, -1, GCODE, 2D0, 0,
+*     Set LABCTL = 12000 to label the right edge with the second
+*     coordinate without redrawing the grid lines.
+      CALL PGCRVL (AXEN, IDENTS, '  ', 12000, 0, -1, GCODE, 2D0, 0,
      *   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
-     *   256, IC, CROSS, IERR)
+     *   256, IC, CACHE, IERR)
+
+*     The alternative temperature scale in Fahrenheit is to be
+*     constructed with a new set of tick marks.
+      NLDPRM(3) = NLDPRM(3)*1.8D0
+      NLDPRM(5) = NLDPRM(5)*1.8D0 + 32D0
+ 
+*     Draw tick marks at the top for the first coordinate, don't redo
+*     grid lines for the second.
+      GCODE(1) = -100
+      GCODE(2) = 0
+
+*     Annotation for the top edge.
+      IDENTS(1) = '(\\uo\\dF)'
+      IDENTS(2) = ''
+ 
+*     Set LABCTL = 100 to label the top edge; Set IC = -1 to redetermine
+*     the coordinate extrema.
+      IC = -1
+      CALL PGCRVL (AXEN, IDENTS, '  ', 100, 0, -1, GCODE, 2D0, 0, 0D0,
+     *   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     *   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
