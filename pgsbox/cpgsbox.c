@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cpgsbox.c,v 3.5 2004/06/28 05:24:50 mcalabre Exp $
+*   $Id: cpgsbox.c,v 3.6 2004/08/24 08:34:02 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
