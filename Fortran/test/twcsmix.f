@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,7 @@
 *   are marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
+*   $Id: twcsmix.f,v 3.2 2003/09/09 05:49:32 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N
@@ -236,6 +236,7 @@
       INTEGER   CEL(CELLEN), PRJ(PRJLEN), WCS(WCSLEN)
 *-----------------------------------------------------------------------
 *     This routine simulates the actions of a FITS header parser.
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
 
@@ -536,7 +537,7 @@
 
 
 *     Draw the native coordinate graticule faintly in the background.
-      STATUS = WCSCPY (WCS, NATIVE)
+      STATUS = WCSCOPY (WCS, NATIVE)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
       STATUS = WCSPUT (NATIVE, WCS_LONPOLE, 999D0, 0, 0)
