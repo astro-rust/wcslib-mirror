@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: prj.c,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -88,29 +88,14 @@ const int QSC = 703;
 
 
 /* Map error number to error message for each function. */
-const char *prjset_errmsg[] = {
+const char *prj_errmsg[] = {
    0,
-   "Invalid projection parameters"};
-
-const char *prjx2s_errmsg[] = {
-   0,
+   "Null prjprm pointer passed",
    "Invalid projection parameters",
-   "Invalid value of (x,y)"};
+   "One or more of the (x,y) coordinates were invalid",
+   "One or more of the (phi,theta) coordinates were invalid"};
 
-const char *prjs2x_errmsg[] = {
-   0,
-   "Invalid projection parameters",
-   "Invalid value of (phi,theta)"};
-
-const char *prjrev_errmsg[] = {
-   0,
-   "Invalid projection parameters",
-   "Invalid value of (x,y)"};
-
-const char *prjfwd_errmsg[] = {
-   0,
-   "Invalid projection parameters",
-   "Invalid value of (phi,theta)"};
+int prj_stat;
 
 
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
@@ -141,6 +126,8 @@ struct prjprm *prj;
 
 {
    register int k;
+
+   if (prj == 0) return 1;
 
    prj->flag = 0;
 
@@ -254,6 +241,8 @@ int prjset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    /* Invoke the relevant initialization routine. */
    prj->code[3] = '\0';
    if (strcmp(prj->code, "AZP") == 0) {
@@ -310,7 +299,7 @@ struct prjprm *prj;
       qscset(prj);
    } else {
       /* Unrecognized projection code. */
-      return 1;
+      return 2;
    }
 
    return 0;
@@ -328,8 +317,9 @@ int stat[];
 
 {
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag == 0) {
-      if (prjset(prj)) return 1;
+      if (prjset(prj)) return 2;
    }
 
    return prj->prjx2s(prj, nx, ny, sxy, spt, x, y, phi, theta, stat);
@@ -347,8 +337,9 @@ int stat[];
 
 {
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag == 0) {
-      if (prjset(prj)) return 1;
+      if (prjset(prj)) return 2;
    }
 
    return prj->prjs2x(prj, nphi, ntheta, spt, sxy, phi, theta, x, y, stat);
@@ -367,6 +358,8 @@ const double phi0, theta0;
 {
    int    stat;
 
+   if (prj == 0) return 1;
+
    if (undefined(prj->phi0) || undefined(prj->theta0)) {
       /* Set both to the projection-specific default if either undefined. */
       prj->phi0   = phi0;
@@ -378,7 +371,7 @@ const double phi0, theta0;
    } else {
       if (prj->prjs2x(prj, 1, 1, 1, 1, &(prj->phi0), &(prj->theta0),
                       &(prj->x0), &(prj->y0), &stat)) {
-         return 1;
+         return 2;
       }
    }
 
@@ -419,6 +412,8 @@ int azpset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = AZP;
    strcpy(prj->code, "AZP");
 
@@ -437,12 +432,12 @@ struct prjprm *prj;
 
    prj->w[0] = prj->r0*(prj->pv[1] + 1.0);
    if (prj->w[0] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[3] = cosd(prj->pv[2]);
    if (prj->w[3] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[2] = 1.0/prj->w[3];
@@ -484,8 +479,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AZP) {
-      if (azpset(prj)) return 1;
+      if (azpset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -535,7 +531,7 @@ int stat[];
          if (r == 0.0) {
             *phip = 0.0;
             *thetap = 90.0;
-            *(statp++)  = 0;
+            *(statp++) = 0;
 
          } else {
             *phip = atan2d(xj, -yc);
@@ -549,7 +545,7 @@ int stat[];
                if (fabs(t) > 1.0+tol) {
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                t = copysign(90.0, t);
@@ -564,7 +560,7 @@ int stat[];
             if (b > 90.0) b -= 360.0;
 
             *thetap = (a > b) ? a : b;
-            *(statp++)  = 0;
+            *(statp++) = 0;
          }
       }
    }
@@ -591,8 +587,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AZP) {
-      if (azpset(prj)) return 1;
+      if (azpset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -643,7 +640,7 @@ int stat[];
             *xp = 0.0;
             *yp = 0.0;
             *(statp++) = 1;
-            status = 2;
+            status = 4;
 
          } else {
             r = prj->w[0]*costhe/t;
@@ -654,7 +651,7 @@ int stat[];
                if (*thetap < prj->w[5]) {
                   /* Overlap. */
                   istat  = 1;
-                  status = 2;
+                  status = 4;
 
                } else if (prj->w[7] > 0.0) {
                   /* Divergence. */
@@ -671,7 +668,7 @@ int stat[];
 
                      if (*thetap < ((a > b) ? a : b)) {
                         istat  = 1;
-                        status = 2;
+                        status = 4;
                      }
                   }
                }
@@ -726,6 +723,8 @@ int szpset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = SZP;
    strcpy(prj->code, "SZP");
 
@@ -747,7 +746,7 @@ struct prjprm *prj;
 
    prj->w[3] = prj->pv[1] * sind(prj->pv[3]) + 1.0;
    if (prj->w[3] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[1] = -prj->pv[1] * cosd(prj->pv[3]) * sind(prj->pv[2]);
@@ -787,9 +786,11 @@ int stat[];
    register const double *xp, *yp;
    register double *phip, *thetap;
 
+
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SZP) {
-      if (szpset(prj)) return 1;
+      if (szpset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -852,7 +853,7 @@ int stat[];
                *phip = 0.0;
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
             d = sqrt(d);
@@ -879,7 +880,7 @@ int stat[];
                *phip   = 0.0;
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
 
@@ -913,8 +914,11 @@ int stat[];
    register const double *phip, *thetap;
    register double *xp, *yp;
 
+
+   /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SZP) {
-      if (szpset(prj)) return 1;
+      if (szpset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -964,7 +968,7 @@ int stat[];
             *(statp++) = 1;
          }
 
-         status = 2;
+         status = 4;
 
       } else {
          r = prj->w[6]*cosd(*thetap)/t;
@@ -978,7 +982,7 @@ int stat[];
                if (*thetap < prj->w[8]) {
                   /* Divergence. */
                   istat  = 1;
-                  status = 2;
+                  status = 4;
 
                } else if (fabs(prj->pv[1]) > 1.0) {
                   /* Overlap. */
@@ -996,7 +1000,7 @@ int stat[];
 
                      if (*thetap < ((a > b) ? a : b)) {
                         istat  = 1;
-                        status = 2;
+                        status = 4;
                      }
                   }
                }
@@ -1035,6 +1039,8 @@ int tanset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = TAN;
    strcpy(prj->code, "TAN");
 
@@ -1074,8 +1080,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != TAN) {
-      if (tanset(prj)) return 1;
+      if (tanset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -1149,8 +1156,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != TAN) {
-      if (tanset(prj)) return 1;
+      if (tanset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -1197,7 +1205,7 @@ int stat[];
             *yp = 0.0;
             *(statp++) = 1;
          }
-         status = 2;
+         status = 4;
 
       } else {
          r =  prj->r0*cosd(*thetap)/s;
@@ -1205,7 +1213,7 @@ int stat[];
          istat = 0;
          if (prj->bounds && s < 0.0) {
             istat  = 1;
-            status = 2;
+            status = 4;
          }
 
          for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
@@ -1243,6 +1251,8 @@ int stgset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = STG;
    strcpy(prj->code, "STG");
 
@@ -1289,8 +1299,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != STG) {
-      if (stgset(prj)) return 1;
+      if (stgset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -1364,8 +1375,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != STG) {
-      if (stgset(prj)) return 1;
+      if (stgset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -1412,7 +1424,7 @@ int stat[];
             *yp = 0.0;
             *(statp++) = 1;
          }
-         status = 2;
+         status = 4;
 
       } else {
          r = prj->w[0]*cosd(*thetap)/s;
@@ -1457,6 +1469,8 @@ int sinset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = SIN;
    strcpy(prj->code, "SIN");
 
@@ -1505,8 +1519,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SIN) {
-      if (sinset(prj)) return 1;
+      if (sinset(prj)) return 2;
    }
 
    xi  = prj->pv[1];
@@ -1567,7 +1582,7 @@ int stat[];
                *thetap = asind(sqrt(1.0 - r2));
             } else {
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
 
@@ -1591,7 +1606,7 @@ int stat[];
                   *phip = 0.0;
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                d = sqrt(d);
@@ -1618,7 +1633,7 @@ int stat[];
                   *phip = 0.0;
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
 
@@ -1661,8 +1676,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SIN) {
-      if (sinset(prj)) return 1;
+      if (sinset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -1721,7 +1737,7 @@ int stat[];
          istat = 0;
          if (prj->bounds && *thetap < 0.0) {
             istat  = 1;
-            status = 2;
+            status = 4;
          }
 
          for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
@@ -1742,7 +1758,7 @@ int stat[];
                t = -atand(prj->pv[1]*(*xp) - prj->pv[2]*(*yp));
                if (*thetap < t) {
                   istat  = 1;
-                  status = 2;
+                  status = 4;
                }
             }
 
@@ -1780,6 +1796,8 @@ int arcset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = ARC;
    strcpy(prj->code, "ARC");
 
@@ -1826,8 +1844,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ARC) {
-      if (arcset(prj)) return 1;
+      if (arcset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -1902,8 +1921,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ARC) {
-      if (arcset(prj)) return 1;
+      if (arcset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -1985,6 +2005,8 @@ struct prjprm *prj;
    double d, d1, d2, r, zd, zd1, zd2;
    const double tol = 1.0e-13;
 
+   if (prj == 0) return 1;
+
    strcpy(prj->code, "ZPN");
    prj->flag = ZPN;
 
@@ -2004,7 +2026,7 @@ struct prjprm *prj;
 
    /* Find the highest non-zero coefficient. */
    for (k = PVN-1; k >= 0 && prj->pv[k] == 0.0; k--);
-   if (k < 0) return 1;
+   if (k < 0) return 2;
 
    prj->n = k;
 
@@ -2013,7 +2035,7 @@ struct prjprm *prj;
       zd1 = 0.0;
       d1  = prj->pv[1];
       if (d1 <= 0.0) {
-         return 1;
+         return 2;
       }
 
       /* Find the point where the derivative first goes negative. */
@@ -2089,8 +2111,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ZPN) {
-      if (zpnset(prj)) return 1;
+      if (zpnset(prj)) return 2;
    }
 
    k = prj->n;
@@ -2143,7 +2166,7 @@ int stat[];
 
          if (k < 1) {
             /* Constant - no solution. */
-            return 1;
+            return 2;
          } else if (k == 1) {
             /* Linear. */
             zd = (r - prj->pv[0])/prj->pv[1];
@@ -2157,7 +2180,7 @@ int stat[];
             if (d < 0.0) {
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
             d = sqrt(d);
@@ -2171,7 +2194,7 @@ int stat[];
                if (zd < -tol) {
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                zd = 0.0;
@@ -2179,7 +2202,7 @@ int stat[];
                if (zd > PI+tol) {
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                zd = PI;
@@ -2195,7 +2218,7 @@ int stat[];
                if (r < r1-tol) {
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                zd = zd1;
@@ -2203,7 +2226,7 @@ int stat[];
                if (r > r2+tol) {
                   *thetap = 0.0;
                   *(statp++) = 1;
-                  status = 2;
+                  status = 3;
                   continue;
                }
                zd = zd2;
@@ -2266,8 +2289,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ZPN) {
-      if (zpnset(prj)) return 1;
+      if (zpnset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -2318,7 +2342,7 @@ int stat[];
       istat = 0;
       if (prj->bounds && s > prj->w[0]) {
          istat  = 1;
-         status = 2;
+         status = 4;
       }
 
       for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
@@ -2355,6 +2379,8 @@ int zeaset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = ZEA;
    strcpy(prj->code, "ZEA");
 
@@ -2402,8 +2428,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ZEA) {
-      if (zeaset(prj)) return 1;
+      if (zeaset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -2459,7 +2486,7 @@ int stat[];
             } else {
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
          } else {
@@ -2492,8 +2519,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != ZEA) {
-      if (zeaset(prj)) return 1;
+      if (zeaset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -2580,6 +2608,8 @@ struct prjprm *prj;
    const double tol = 1.0e-4;
    double cosxi;
 
+   if (prj == 0) return 1;
+
    prj->flag = AIR;
    strcpy(prj->code, "AIR");
 
@@ -2604,7 +2634,7 @@ struct prjprm *prj;
       prj->w[1] = log(cosxi)*(cosxi*cosxi)/(1.0-cosxi*cosxi);
       prj->w[2] = 0.5 - prj->w[1];
    } else {
-      return 1;
+      return 2;
    }
 
    prj->w[3] = prj->w[0] * prj->w[2];
@@ -2638,8 +2668,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AIR) {
-      if (airset(prj)) return 1;
+      if (airset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -2709,7 +2740,7 @@ int stat[];
             if (k == 30) {
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
 
@@ -2739,7 +2770,7 @@ int stat[];
             if (k == 100) {
                *thetap = 0.0;
                *(statp++) = 1;
-               status = 2;
+               status = 3;
                continue;
             }
 
@@ -2773,8 +2804,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AIR) {
-      if (airset(prj)) return 1;
+      if (airset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -2830,7 +2862,7 @@ int stat[];
       } else {
          r = 0.0;
          istat  = 1;
-         status = 2;
+         status = 4;
       }
 
       for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
@@ -2875,6 +2907,8 @@ int cypset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = CYP;
    strcpy(prj->code, "CYP");
 
@@ -2895,28 +2929,28 @@ struct prjprm *prj;
 
       prj->w[0] = prj->pv[2];
       if (prj->w[0] == 0.0) {
-         return 1;
+         return 2;
       }
 
       prj->w[1] = 1.0/prj->w[0];
 
       prj->w[2] = R2D*(prj->pv[1] + prj->pv[2]);
       if (prj->w[2] == 0.0) {
-         return 1;
+         return 2;
       }
 
       prj->w[3] = 1.0/prj->w[2];
    } else {
       prj->w[0] = prj->r0*prj->pv[2]*D2R;
       if (prj->w[0] == 0.0) {
-         return 1;
+         return 2;
       }
 
       prj->w[1] = 1.0/prj->w[0];
 
       prj->w[2] = prj->r0*(prj->pv[1] + prj->pv[2]);
       if (prj->w[2] == 0.0) {
-         return 1;
+         return 2;
       }
 
       prj->w[3] = 1.0/prj->w[2];
@@ -2947,8 +2981,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CYP) {
-      if (cypset(prj)) return 1;
+      if (cypset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -2986,7 +3021,7 @@ int stat[];
 
       for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = t;
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -3012,8 +3047,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CYP) {
-      if (cypset(prj)) return 1;
+      if (cypset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -3053,7 +3089,7 @@ int stat[];
       istat = 0;
       if (eta == 0.0) {
          istat  = 1;
-         status = 2;
+         status = 4;
 
       } else {
          eta = prj->w[2]*sind(*thetap)/eta;
@@ -3099,6 +3135,8 @@ int ceaset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = CEA;
    strcpy(prj->code, "CEA");
 
@@ -3118,7 +3156,7 @@ struct prjprm *prj;
       prj->w[0] = 1.0;
       prj->w[1] = 1.0;
       if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
-         return 1;
+         return 2;
       }
       prj->w[2] = prj->r0/prj->pv[1];
       prj->w[3] = prj->pv[1]/prj->r0;
@@ -3126,7 +3164,7 @@ struct prjprm *prj;
       prj->w[0] = prj->r0*D2R;
       prj->w[1] = R2D/prj->r0;
       if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
-         return 1;
+         return 2;
       }
       prj->w[2] = prj->r0/prj->pv[1];
       prj->w[3] = prj->pv[1]/prj->r0;
@@ -3158,8 +3196,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CEA) {
-      if (ceaset(prj)) return 1;
+      if (ceaset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -3201,7 +3240,7 @@ int stat[];
          if (fabs(s) > 1.0+tol) {
             s = 0.0;
             istat  = 1;
-            status = 2;
+            status = 3;
          } else {
             s = copysign(90.0, s);
          }
@@ -3211,7 +3250,7 @@ int stat[];
 
       for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = s;
-         *(statp++)  = istat;
+         *(statp++) = istat;
       }
    }
 
@@ -3237,8 +3276,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CEA) {
-      if (ceaset(prj)) return 1;
+      if (ceaset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -3306,6 +3346,8 @@ int carset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = CAR;
    strcpy(prj->code, "CAR");
 
@@ -3352,8 +3394,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CAR) {
-      if (carset(prj)) return 1;
+      if (carset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -3416,8 +3459,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CAR) {
-      if (carset(prj)) return 1;
+      if (carset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -3485,6 +3529,8 @@ int merset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = MER;
    strcpy(prj->code, "MER");
 
@@ -3531,8 +3577,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != MER) {
-      if (merset(prj)) return 1;
+      if (merset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -3569,7 +3616,7 @@ int stat[];
 
       for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
          *thetap = t;
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -3595,8 +3642,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != MER) {
-      if (merset(prj)) return 1;
+      if (merset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -3636,7 +3684,7 @@ int stat[];
       if (*thetap <= -90.0 || *thetap >= 90.0) {
          eta = 0.0;
          istat  = 1;
-         status = 2;
+         status = 4;
       } else {
          eta = prj->r0*log(tand((*thetap+90.0)/2.0)) - prj->y0;
       }
@@ -3674,6 +3722,8 @@ int sflset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = SFL;
    strcpy(prj->code, "SFL");
 
@@ -3720,8 +3770,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SFL) {
-      if (sflset(prj)) return 1;
+      if (sflset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -3761,7 +3812,7 @@ int stat[];
       istat = 0;
       if (s == 0.0) {
          istat  = 1;
-         status = 2;
+         status = 3;
       } else {
          s = 1.0/s;
       }
@@ -3771,7 +3822,7 @@ int stat[];
       for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
          *phip  *= s;
          *thetap = t;
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -3797,8 +3848,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != SFL) {
-      if (sflset(prj)) return 1;
+      if (sflset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -3871,6 +3923,8 @@ int parset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = PAR;
    strcpy(prj->code, "PAR");
 
@@ -3922,8 +3976,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != PAR) {
-      if (parset(prj)) return 1;
+      if (parset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -3971,13 +4026,13 @@ int stat[];
          s = 0.0;
          t = 0.0;
          istat  = 1;
-         status = 2;
+         status = 3;
 
       } else {
          s = 1.0 - 4.0*r*r;
          if (s == 0.0) {
             /* Deferred test. */
-            istat  = -1;
+            istat = -1;
          } else {
             s = 1.0/s;
          }
@@ -3991,7 +4046,7 @@ int stat[];
                *(statp++) = 0;
             } else {
                *(statp++) = 1;
-               status = 2;
+               status = 3;
             }
          }
 
@@ -4022,8 +4077,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != PAR) {
-      if (parset(prj)) return 1;
+      if (parset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -4097,6 +4153,8 @@ int molset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = MOL;
    strcpy(prj->code, "MOL");
 
@@ -4143,8 +4201,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != MOL) {
-      if (molset(prj)) return 1;
+      if (molset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -4193,7 +4252,7 @@ int stat[];
       if (r <= tol) {
          if (r < -tol) {
             istat  = 1;
-            status = 2;
+            status = 3;
          } else {
             /* OK if fabs(x) < tol whence phi = 0.0. */
             istat = -1;
@@ -4212,7 +4271,7 @@ int stat[];
          if (fabs(z) > 1.0+tol) {
             z = 0.0;
             istat  = 1;
-            status = 2;
+            status = 3;
          } else {
             z = copysign(1.0, z) + y0*r/PI;
          }
@@ -4224,7 +4283,7 @@ int stat[];
          if (fabs(z) > 1.0+tol) {
             z = 0.0;
             istat  = 1;
-            status = 2;
+            status = 3;
          } else {
             z = copysign(1.0, z);
          }
@@ -4238,7 +4297,7 @@ int stat[];
                *(statp++) = 0;
             } else {
                *(statp++) = 1;
-               status = 2;
+               status = 3;
             }
          }
 
@@ -4270,8 +4329,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != MOL) {
-      if (molset(prj)) return 1;
+      if (molset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -4370,6 +4430,8 @@ int aitset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = AIT;
    strcpy(prj->code, "AIT");
 
@@ -4415,8 +4477,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AIT) {
-      if (aitset(prj)) return 1;
+      if (aitset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -4467,7 +4530,7 @@ int stat[];
          if (u < 0.0) {
             if (u < -tol) {
                istat  = 1;
-               status = 2;
+               status = 3;
             }
 
             u = 0.0;
@@ -4486,7 +4549,7 @@ int stat[];
          if (fabs(t) > 1.0) {
             if (fabs(t) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 3;
             }
             t = copysign(90.0, t);
 
@@ -4495,7 +4558,7 @@ int stat[];
          }
 
          *thetap = t;
-         *(statp++)  = istat;
+         *(statp++) = istat;
       }
    }
 
@@ -4521,8 +4584,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != AIT) {
-      if (aitset(prj)) return 1;
+      if (aitset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -4608,11 +4672,13 @@ int copset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = COP;
    strcpy(prj->code, "COP");
 
    if (undefined(prj->pv[1])) {
-      return 1;
+      return 2;
    }
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -4628,14 +4694,14 @@ struct prjprm *prj;
 
    prj->w[0] = sind(prj->pv[1]);
    if (prj->w[0] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[1] = 1.0/prj->w[0];
 
    prj->w[3] = prj->r0*cosd(prj->pv[2]);
    if (prj->w[3] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[4] = 1.0/prj->w[3];
@@ -4667,8 +4733,9 @@ int stat[];
    register double *phip, *thetap;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COP) {
-      if (copset(prj)) return 1;
+      if (copset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -4719,7 +4786,7 @@ int stat[];
 
          *phip = alpha*prj->w[1];
          *thetap = prj->pv[1] + atand(prj->w[5] - r*prj->w[4]);
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -4744,8 +4811,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COP) {
-      if (copset(prj)) return 1;
+      if (copset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -4794,14 +4862,14 @@ int stat[];
       if (s == 0.0) {
          r = 0.0;
          istat  = 1;
-         status = 2;
+         status = 4;
 
       } else {
          r = prj->w[2] - prj->w[3]*sind(t)/s;
 
          if (prj->bounds && r*prj->w[0] < 0.0) {
             istat  = 1;
-            status = 2;
+            status = 4;
          }
       }
 
@@ -4853,11 +4921,13 @@ struct prjprm *prj;
 {
    double theta1, theta2;
 
+   if (prj == 0) return 1;
+
    prj->flag = COE;
    strcpy(prj->code, "COE");
 
    if (undefined(prj->pv[1])) {
-      return 1;
+      return 2;
    }
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -4876,7 +4946,7 @@ struct prjprm *prj;
 
    prj->w[0] = (sind(theta1) + sind(theta2))/2.0;
    if (prj->w[0] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[1] = 1.0/prj->w[0];
@@ -4915,8 +4985,9 @@ int stat[];
    register double *phip, *thetap;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COE) {
-      if (coeset(prj)) return 1;
+      if (coeset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -4980,7 +5051,7 @@ int stat[];
                } else {
                   t = 0.0;
                   istat  = 1;
-                  status = 2;
+                  status = 3;
                }
             } else {
                t = asind(w);
@@ -4989,7 +5060,7 @@ int stat[];
 
          *phip = alpha*prj->w[1];
          *thetap = t;
-         *(statp++)  = istat;
+         *(statp++) = istat;
       }
    }
 
@@ -5014,8 +5085,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COE) {
-      if (coeset(prj)) return 1;
+      if (coeset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -5102,11 +5174,13 @@ int codset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = COD;
    strcpy(prj->code, "COD");
 
    if (undefined(prj->pv[1])) {
-      return 1;
+      return 2;
    }
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -5127,7 +5201,7 @@ struct prjprm *prj;
    }
 
    if (prj->w[0] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[1] = 1.0/prj->w[0];
@@ -5158,8 +5232,9 @@ int stat[];
    register double *phip, *thetap;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COD) {
-      if (codset(prj)) return 1;
+      if (codset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -5210,7 +5285,7 @@ int stat[];
 
          *phip = alpha*prj->w[1];
          *thetap = prj->w[3] - r;
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -5235,8 +5310,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COD) {
-      if (codset(prj)) return 1;
+      if (codset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -5324,11 +5400,13 @@ struct prjprm *prj;
 {
    double cos1, cos2, tan1, tan2, theta1, theta2;
 
+   if (prj == 0) return 1;
+
    prj->flag = COO;
    strcpy(prj->code, "COO");
 
    if (undefined(prj->pv[1])) {
-      return 1;
+      return 2;
    }
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -5356,14 +5434,14 @@ struct prjprm *prj;
       prj->w[0] = log(cos2/cos1)/log(tan2/tan1);
    }
    if (prj->w[0] == 0.0) {
-      return 1;
+      return 2;
    }
 
    prj->w[1] = 1.0/prj->w[0];
 
    prj->w[3] = prj->r0*(cos1/prj->w[0])/pow(tan1,prj->w[0]);
    if (prj->w[3] == 0.0) {
-      return 1;
+      return 2;
    }
    prj->w[2] = prj->w[3]*pow(tand((90.0 - prj->pv[1])/2.0),prj->w[0]);
    prj->w[4] = 1.0/prj->w[3];
@@ -5392,8 +5470,9 @@ int stat[];
    register double *phip, *thetap;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COO) {
-      if (cooset(prj)) return 1;
+      if (cooset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -5451,7 +5530,7 @@ int stat[];
             } else {
                t = 0.0;
                istat  = 1;
-               status = 2;
+               status = 3;
             }
          } else {
             t = 90.0 - 2.0*atand(pow(r*prj->w[4],prj->w[1]));
@@ -5484,8 +5563,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != COO) {
-      if (cooset(prj)) return 1;
+      if (cooset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -5533,7 +5613,7 @@ int stat[];
          r = 0.0;
          if (prj->w[0] >= 0.0) {
             istat  = 1;
-            status = 2;
+            status = 4;
          }
       } else {
          r = prj->w[3]*pow(tand((90.0 - *thetap)/2.0),prj->w[0]);
@@ -5576,11 +5656,13 @@ int bonset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = BON;
    strcpy(prj->code, "BON");
 
    if (undefined(prj->pv[1])) {
-      return 1;
+      return 2;
    }
 
    strcpy(prj->name, "Bonne's");
@@ -5627,13 +5709,14 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->pv[1] == 0.0) {
       /* Sanson-Flamsteed. */
       return sflx2s(prj, nx, ny, sxy, spt, x, y, phi, theta, stat);
    }
 
    if (prj->flag != BON) {
-      if (bonset(prj)) return 1;
+      if (bonset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -5692,7 +5775,7 @@ int stat[];
 
          *phip = s;
          *thetap = t;
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -5717,13 +5800,14 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->pv[1] == 0.0) {
       /* Sanson-Flamsteed. */
       return sfls2x(prj, nphi, ntheta, spt, sxy, phi, theta, x, y, stat);
    }
 
    if (prj->flag != BON) {
-      if (bonset(prj)) return 1;
+      if (bonset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -5798,6 +5882,8 @@ int pcoset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = PCO;
    strcpy(prj->code, "PCO");
 
@@ -5848,8 +5934,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != PCO) {
-      if (pcoset(prj)) return 1;
+      if (pcoset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -5981,8 +6068,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != PCO) {
-      if (pcoset(prj)) return 1;
+      if (pcoset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -6060,6 +6148,8 @@ int tscset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = TSC;
    strcpy(prj->code, "TSC");
 
@@ -6106,8 +6196,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != TSC) {
-      if (tscset(prj)) return 1;
+      if (tscset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -6153,16 +6244,16 @@ int stat[];
             if (fabs(yf) > 3.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          } else {
             if (fabs(xf) > 7.0 || fabs(yf) > 1.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          }
@@ -6215,7 +6306,7 @@ int stat[];
          }
 
          *thetap = asind(n);
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -6242,8 +6333,9 @@ int stat[];
    register double *xp, *yp;
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != TSC) {
-      if (tscset(prj)) return 1;
+      if (tscset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -6358,14 +6450,14 @@ int stat[];
          if (fabs(xf) > 1.0) {
             if (fabs(xf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             xf = copysign(1.0, xf);
          }
          if (fabs(yf) > 1.0) {
             if (fabs(yf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             yf = copysign(1.0, yf);
          }
@@ -6403,6 +6495,8 @@ int cscset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = CSC;
    strcpy(prj->code, "CSC");
 
@@ -6447,8 +6541,6 @@ int stat[];
    register const double *xp, *yp;
    register double *phip, *thetap;
 
-
-   /* Initialize. */
    float     a, b, xf, xx, yf, yy, z0, z1, z2, z3, z4, z5, z6;
    const float p00 = -0.27292696;
    const float p10 = -0.07629969;
@@ -6479,8 +6571,10 @@ int stat[];
    const float p15 =  0.52032238;
    const float p06 =  0.14381585;
 
+   /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CSC) {
-      if (cscset(prj)) return 1;
+      if (cscset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -6526,16 +6620,16 @@ int stat[];
             if (fabs(yf) > 3.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          } else {
             if (fabs(xf) > 7.0 || fabs(yf) > 1.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          }
@@ -6631,7 +6725,7 @@ int stat[];
          }
 
          *thetap = asind(n);
-         *(statp++)  = 0;
+         *(statp++) = 0;
       }
    }
 
@@ -6656,7 +6750,6 @@ int stat[];
    register const double *phip, *thetap;
    register double *xp, *yp;
 
-   /* Initialize. */
    float a, a2, a2b2, a4, ab, b, b2, b4, ca2, cb2, x0, xf, y0, yf;
    const float gstar  =  1.37484847732;
    const float mm     =  0.004869491981;
@@ -6671,8 +6764,11 @@ int stat[];
    const float c20 = -0.178251207466;
    const float c02 =  0.106959469314;
 
+
+   /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != CSC) {
-      if (cscset(prj)) return 1;
+      if (cscset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -6808,14 +6904,14 @@ int stat[];
          if (fabs(xf) > 1.0) {
             if (fabs(xf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             xf = copysign(1.0, xf);
          }
          if (fabs(yf) > 1.0) {
             if (fabs(yf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             yf = copysign(1.0, yf);
          }
@@ -6853,6 +6949,8 @@ int qscset(prj)
 struct prjprm *prj;
 
 {
+   if (prj == 0) return 1;
+
    prj->flag = QSC;
    strcpy(prj->code, "QSC");
 
@@ -6900,8 +6998,9 @@ int stat[];
 
 
    /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != QSC) {
-      if (qscset(prj)) return 1;
+      if (qscset(prj)) return 2;
    }
 
    if (ny > 0) {
@@ -6947,16 +7046,16 @@ int stat[];
             if (fabs(yf) > 3.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          } else {
             if (fabs(xf) > 7.0 || fabs(yf) > 1.0) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
          }
@@ -7017,8 +7116,8 @@ int stat[];
             if (rho < -1.0-tol) {
                *phip = 0.0;
                *thetap = 0.0;
-               *(statp++)  = 1;
-               status = 2;
+               *(statp++) = 1;
+               status = 3;
                continue;
             }
 
@@ -7138,10 +7237,11 @@ int stat[];
    register const double *phip, *thetap;
    register double *xp, *yp;
 
-   /* Initialize. */
 
+   /* Initialize. */
+   if (prj == 0) return 1;
    if (prj->flag != QSC) {
-      if (qscset(prj)) return 1;
+      if (qscset(prj)) return 2;
    }
 
    if (ntheta > 0) {
@@ -7326,14 +7426,14 @@ int stat[];
          if (fabs(xf) > 1.0) {
             if (fabs(xf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             xf = copysign(1.0, xf);
          }
          if (fabs(yf) > 1.0) {
             if (fabs(yf) > 1.0+tol) {
                istat  = 1;
-               status = 2;
+               status = 4;
             }
             yf = copysign(1.0, yf);
          }
