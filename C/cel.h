@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.1 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 3.2 - C routines that implement the FITS World Coordinate System
 *   (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -64,6 +64,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null celprm pointer passed.
 *
 *
 *   Print routine for the celprm struct; celprt()
@@ -77,6 +78,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null celprm pointer passed.
 *
 *
 *   Initialization routine; celset()
@@ -95,9 +97,10 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
-*                           2: Invalid coordinate transformation parameters.
-*                           3: Ill-conditioned coordinate transformation
+*                           1: Null celprm pointer passed.
+*                           2: Invalid projection parameters.
+*                           3: Invalid coordinate transformation parameters.
+*                           4: Ill-conditioned coordinate transformation
 *                              parameters.
 *
 *
@@ -128,11 +131,13 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
-*                           2: Invalid coordinate transformation parameters.
-*                           3: Ill-conditioned coordinate transformation
+*                           1: Null celprm pointer passed.
+*                           2: Invalid projection parameters.
+*                           3: Invalid coordinate transformation parameters.
+*                           4: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           4: Some value(s) of (x,y) were invalid.
+*                           5: One or more of the (x,y) coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   World-to-pixel transformation; cels2x()
@@ -163,11 +168,13 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
-*                           2: Invalid coordinate transformation parameters.
-*                           3: Ill-conditioned coordinate transformation
+*                           1: Null celprm pointer passed.
+*                           2: Invalid projection parameters.
+*                           3: Invalid coordinate transformation parameters.
+*                           4: Ill-conditioned coordinate transformation
 *                              parameters.
-*                           4: Some value(s) of (lng,lat) were invalid.
+*                           6: One or more of the (lng,lat) coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   Celestial transformation parameters
@@ -311,13 +318,12 @@
 *
 *   Error codes
 *   -----------
-*   Error messages to match the error codes for the celset(), celx2s() and
-*   cels2x() routines are encoded in the celset_errmsg, celx2s_errmsg, and
-*   cels2x_errmsg character arrays.
+*   Error messages to match the error codes returned from each function are
+*   encoded in the cel_errmsg character array.
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: cel.h,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CEL
@@ -336,9 +342,12 @@ extern "C" {
 #endif
 
 
-extern const char *celset_errmsg[];
-extern const char *celx2s_errmsg[];
-extern const char *cels2x_errmsg[];
+extern const char *cel_errmsg[];
+#define celini_errmsg cel_errmsg
+#define celprt_errmsg cel_errmsg
+#define celset_errmsg cel_errmsg
+#define celx2s_errmsg cel_errmsg
+#define cels2x_errmsg cel_errmsg
 
 
 struct celprm {
