@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This program is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU General Public License as published by the
-*   Free Software Foundation; either version 2 of the License, or (at your
-*   option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This program is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
 *   You should have received a copy of the GNU General Public License along
-*   with this library; if not, write to the Free Software Foundation, Inc.,
-*   675 Mass Ave, Cambridge, MA 02139, USA.
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,13 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.c,v 3.6 2004/08/25 05:59:33 cal103 Exp $
+*   $Id: twcssub.c,v 4.0 2005/02/04 06:26:57 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
 *   subimage from a wcsprm struct.
 *
-*   $Id: twcssub.c,v 3.6 2004/08/25 05:59:33 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -158,11 +157,11 @@ int main()
    axes[2] = -(WCSSUB_SPECTRAL | WCSSUB_STOKES);
    printf("\n\nExtracted contents of wcsprm struct:\n");
    if (status = wcssub(1, &wcs, &nsub, axes, &wcsext)) {
-      fprintf(stderr, "wcssub ERROR %d, %s.\n", status, wcs_errmsg[status]);
+      printf("wcssub ERROR %d, %s.\n", status, wcs_errmsg[status]);
    } else if (nsub == 0) {
-      fprintf(stderr, "None of the requested subimage axes were found.\n");
+      printf("None of the requested subimage axes were found.\n");
    } else if (status = wcsset(&wcsext)) {
-      fprintf(stderr, "wcsset ERROR %d, %s.\n", status, wcs_errmsg[status]);
+      printf("wcsset ERROR %d, %s.\n", status, wcs_errmsg[status]);
    } else {
       wcsprt(&wcsext);
    }
@@ -177,9 +176,9 @@ int main()
       printf("\n\nReceived wcssub status 13 for a non-separable subimage "
          "coordinate system,\nas expected.\n");
    } else {
-      fprintf(stderr, "\n\nERROR: expected wcssub status 13 for a non-"
-         "separable subimage coordinate\nsystem, but received status %d "
-         "instead.\n", status);
+      printf("\n\nERROR: expected wcssub status 13 for a non-separable "
+         "subimage coordinate\nsystem, but received status %d instead.\n",
+         status);
    }
 
    return 0;
