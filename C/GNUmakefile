@@ -21,6 +21,7 @@
 #          Convex     Convex/ConvexOS.
 #          SGI/32     SGI/IRIX using the 32-bit C and FORTRAN compilers.
 #          SGI/64     SGI/IRIX using the 64-bit C and FORTRAN compilers.
+#          SGI/P64    SGI/IRIX using the 64-bit Power C and FORTRAN compilers.
 #
 #       The FLAVOUR may conveniently be set as an environment variable or on
 #       the GNU make command line, e.g.
@@ -38,7 +39,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.0 1995/09/11 03:47:55 mcalabre Exp $
+# $Id: GNUmakefile,v 2.1 1995/11/09 03:04:52 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -65,6 +66,9 @@
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
   PGPLOTLIB = -lpgplot -lX11
+
+# Extra files to clean up.
+  override EXTRA_CLEAN :=
 
 # Overrides for various combinations of
 # architecture, operating system and compiler.
@@ -103,16 +107,25 @@ endif
 ifeq "$(FLAVOUR)" "SGI/32"
    CFLAGS  += -32 -DSIGNBIT
    RANLIB  := @ :
-   LDFLAGS += -32
    FFLAGS  += -32
+   LDFLAGS += -32
    PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SGI/64"
    CFLAGS  += -64 -DSIGNBIT
-   FFLAGS  += -64
    RANLIB  := @ :
+   FFLAGS  += -64
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/P64"
+   CFLAGS  += -64 -pca keep -DSIGNBIT
+   RANLIB  := @ :
+   FFLAGS  += -64 -pfa keep
+   LIBS    += -lmp
+   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+   override EXTRA_CLEAN := *.L *.M
 endif
 
 #-----------------------------------------------------------------------------
@@ -150,7 +163,7 @@ $(LIBRARY) : $(MODULES:%=$(LIBRARY)(%))
 	$(RANLIB) $(LIBRARY)
 
 clean :
-	- $(RM) *.o *.i a.out core
+	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean : clean
 	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
@@ -184,7 +197,7 @@ tlin tproj1 tsph : % : %.c $(LIBRARY)
 
 tproj2 tcel twcs : % : %.o tpgc.o tpgf.o $(LIBRARY)
 	-@ echo ""
-	   $(FC) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(PGPLOTLIB)
+	   $(FC) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(LIBS) $(PGPLOTLIB)
 
 show_all :
 	-@ echo ""
@@ -197,6 +210,7 @@ show_all :
 	-@ echo "FC        := $(FC)"
 	-@ echo "FFLAGS    := $(FFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
+	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 
 wcstrig.o : wcstrig.h
 lin.o  : lin.h
