@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,11 +27,16 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcstrig.h,v 3.5 2004/06/28 01:54:28 mcalabre Exp $
+*   $Id: wcstrig.h,v 3.6 2004/08/25 04:25:37 cal103 Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_TRIG
 #define WCSLIB_TRIG
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 #ifdef WCSTRIG_MACRO
 
@@ -50,36 +55,22 @@
 
 /* Use WCSLIB wrappers or native trigd functions. */
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-
-#if __STDC__ || defined(__cplusplus)
-   double cosd(double);
-   double sind(double);
-   double tand(double);
-   double acosd(double);
-   double asind(double);
-   double atand(double);
-   double atan2d(double, double);
-#else
-   double cosd();
-   double sind();
-   double tand();
-   double acosd();
-   double asind();
-   double atand();
-   double atan2d();
-#endif
+double cosd(double);
+double sind(double);
+double tand(double);
+double acosd(double);
+double asind(double);
+double atand(double);
+double atan2d(double, double);
 
 /* Domain tolerance for asin and acos functions. */
 #define WCSTRIG_TOL 1e-10
 
+#endif /* WCSTRIG_MACRO */
+
+
 #ifdef __cplusplus
 };
 #endif
-
-#endif /* WCSTRIG_MACRO */
 
 #endif /* WCSLIB_TRIG */
