@@ -19,6 +19,7 @@
 #          SUN/Pure   SUN/ANSI with "Purify" and "PureCoverage".
 #          SUN/Quant  SUN/ANSI with "Quantify".
 #          SUN/K&R    K&R  C compiler running under some version of SunOS.
+#          Linux      Some version of Linux.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
@@ -42,7 +43,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.7 1998/01/30 00:14:34 mcalabre Exp $
+# $Id: GNUmakefile,v 2.8 1999/11/19 00:00:40 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -83,7 +84,9 @@
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
-   CC := gcc
+   CC      := gcc
+   LIBS    := -lsunmath -lm
+   FC      := g77
 
    # Although written in C the plotting programs are linked to PGPLOT using
    # the FORTRAN compiler since it passes the correct FORTRAN libraries to
@@ -123,6 +126,11 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
    FC      := quantify f77
    FFLAGS  += -u
    override EXTRA_CLEAN := *_pure_q*.[ao] .pure
+endif
+
+ifeq "$(FLAVOUR)" "Linux"
+   CFLAGS  += -DSIGNBIT
+   PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
