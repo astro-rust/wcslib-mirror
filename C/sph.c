@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,18 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.c,v 3.5 2004/06/28 01:53:03 mcalabre Exp $
+*   $Id: sph.c,v 3.6 2004/08/25 04:22:31 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
 #include "wcstrig.h"
 #include "sph.h"
-
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
 
