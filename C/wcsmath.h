@@ -26,11 +26,31 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsmath.h,v 2.3 1999/05/26 01:32:18 mcalabre Exp $
+*   $Id: wcsmath.h,v 2.4 1999/12/20 22:56:08 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_MATH
 #define WCSLIB_MATH
+
+#ifdef PI
+#undef PI
+#endif
+
+#ifdef D2R
+#undef D2R
+#endif
+
+#ifdef R2D
+#undef R2D
+#endif
+
+#ifdef SQRT2
+#undef SQRT2
+#endif
+
+#ifdef SQRT2INV
+#undef SQRT2INV
+#endif
 
 #define PI 3.141592653589793238462643
 #define D2R PI/180.0
