@@ -326,7 +326,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.4 1996/05/07 21:07:46 mcalabre Exp $
+*   $Id: wcs.f,v 2.5 1996/09/10 06:49:58 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
@@ -337,8 +337,8 @@
       DATA PCODES(41:80) /'MER CEA COP COD COE COO BON PCO GLS PAR '/
       DATA PCODES(81:99) /'AIT MOL CSC QSC TSC'/
 *-----------------------------------------------------------------------
-      PCODE  = ''
-      REQUIR = ''
+      PCODE  = ' '
+      REQUIR = ' '
       WCS(1) = 0
       WCS(2) = 0
       WCS(3) = 0
@@ -362,7 +362,7 @@
          END IF
 
 *        Parse the celestial axis type.
-         IF (PCODE.EQ.'') THEN
+         IF (PCODE.EQ.' ') THEN
             PCODE = CTYPE(J)(6:8)
 
             IF (CTYPE(J)(1:4).EQ.'RA--') THEN
@@ -394,17 +394,17 @@
             END IF
 
             WCS(K) = J
-            REQUIR = ''
+            REQUIR = ' '
          END IF
  10   CONTINUE
 
-      IF (REQUIR.NE.'') THEN
+      IF (REQUIR.NE.' ') THEN
 *        Unmatched celestial axis.
          IERR = 1
          RETURN
       END IF
 
-      IF (PCODE.NE.'') THEN
+      IF (PCODE.NE.' ') THEN
          WCS(0) = (INDEX(PCODES,PCODE) - 1)/4 + 1
       ELSE
 *        Signal for no celestial axis pair.

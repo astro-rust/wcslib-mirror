@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tproj2.f,v 2.2 1996/05/07 21:11:46 mcalabre Exp $
+*   $Id: tproj2.f,v 2.3 1996/09/10 06:48:12 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -262,24 +262,24 @@
          CALL PGSCI (8)
          CALL PRJFWD (0D0, 0D0, PRJ, X, Y, IERR)
 
-         XR(1) =  PRJ(11)
-         YR(1) =  PRJ(11)
-         XR(2) =  PRJ(11)
-         YR(2) =  PRJ(11)*3.0
-         XR(3) = -PRJ(11)
-         YR(3) =  PRJ(11)*3.0
-         XR(4) = -PRJ(11)
-         YR(4) = -PRJ(11)*3.0
-         XR(5) =  PRJ(11)
-         YR(5) = -PRJ(11)*3.0
-         XR(6) =  PRJ(11)
-         YR(6) =  PRJ(11)
-         XR(7) = -PRJ(11)*7.0
-         YR(7) =  PRJ(11)
-         XR(8) = -PRJ(11)*7.0
-         YR(8) = -PRJ(11)
-         XR(9) =  PRJ(11)
-         YR(9) = -PRJ(11)
+         XR(1) =  PRJ(12)
+         YR(1) =  PRJ(12)
+         XR(2) =  PRJ(12)
+         YR(2) =  PRJ(12)*3.0
+         XR(3) = -PRJ(12)
+         YR(3) =  PRJ(12)*3.0
+         XR(4) = -PRJ(12)
+         YR(4) = -PRJ(12)*3.0
+         XR(5) =  PRJ(12)
+         YR(5) = -PRJ(12)*3.0
+         XR(6) =  PRJ(12)
+         YR(6) =  PRJ(12)
+         XR(7) = -PRJ(12)*7.0
+         YR(7) =  PRJ(12)
+         XR(8) = -PRJ(12)*7.0
+         YR(8) = -PRJ(12)
+         XR(9) =  PRJ(12)
+         YR(9) = -PRJ(12)
          CALL PGLINE (9, XR, YR)
       ELSE
          CALL PGENV (-200.0, 200.0, -200.0, 200.0, 1, -2)

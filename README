@@ -6,6 +6,8 @@ The separate C and FORTRAN implementations are provided for programming
 convenience, usually only one or the other need be compiled.  Which to use
 depends on what language is used for the applications which use WCSLIB.
 
-C++ interfaces to the C library are also included in a separate directory.
+A java translation of the C library by Ray Plante, NCSA, is also included in a
+separate directory.
 
-Further detailed information is provided with the C and FORTRAN sources.
+Further detailed information is provided in the C, FORTRAN, and java
+subdirectories.

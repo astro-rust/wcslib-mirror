@@ -17,6 +17,7 @@
 #          SUN/GNU    GNU  C compiler running under some version of SunOS.
 #          SUN/ANSI   ANSI C compiler running under some version of SunOS.
 #          SUN/K&R    K&R  C compiler running under some version of SunOS.
+#          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
 #          SGI/32     SGI/IRIX using the 32-bit C and FORTRAN compilers.
@@ -39,7 +40,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: Makefile,v 2.4 1996/05/07 20:55:27 mcalabre Exp $
+# $Id: Makefile,v 2.5 1996/09/10 06:30:24 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -87,27 +88,34 @@ ifeq "$(FLAVOUR)" "SUN/GNU"
    # 'ld'.  However, the GNU C library must then be added explicitly to the
    # link list to resolve certain symbols specific to gcc.  The following
    # definition is very specific to OS/compiler version numbers.
-   PGPLOTLIB += -L/usr/local/gnu/lib/gcc-lib/sparc-sun-sunos4.1.3/2.6.0 -lgcc
+   PGPLOTLIB += -L/usr/local/gnu/lib/gcc-lib/sparc-sun-solaris2.5/2.7.2 -lgcc
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
-   CC     := cc
-   LIBS   := -lsunmath -lm
-   TRIGD  := sunmath.h
-   FFLAGS += -u
+   CC      := cc
+   LIBS    := -lsunmath -lm
+   TRIGD   := sunmath.h
+   FFLAGS  += -u
 endif
 
 ifeq "$(FLAVOUR)" "SUN/K&R"
-   CC     := /usr/ucb/cc
+   CC      := /usr/ucb/cc
+   CFLAGS  += -DSIGNBIT
+endif
+
+ifeq "$(FLAVOUR)" "DEC/Alpha"
+   CFLAGS  += -DSIGNBIT -D"atan2d=atand2"
+   TRIGD   := math.h
+   FFLAGS  += -nofor_main
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Ultrix"
-   CFLAGS += -DCOPYSIGN -DSIGNBIT
+   CFLAGS  += -DCOPYSIGN -DSIGNBIT
 endif
 
 ifeq "$(FLAVOUR)" "Convex"
-   CFLAGS := -O3 -DCOPYSIGN -DSIGNBIT
-   FFLAGS := -O3
+   CFLAGS  := -O3 -DCOPYSIGN -DSIGNBIT
+   FFLAGS  := -O3
 endif
 
 ifeq "$(FLAVOUR)" "SGI/32"
@@ -209,7 +217,7 @@ tlin tproj1 tsph twcs1 : % : %.c $(LIBRARY)
 
 tproj2 tcel twcs2 : % : %.o tpgc.o tpgf.o $(LIBRARY)
 	-@ echo ""
-	   $(FC) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(LIBS) $(PGPLOTLIB)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< tpgc.o tpgf.o $(LIBRARY) $(LIBS) $(PGPLOTLIB)
 
 show_all :
 	-@ echo ""

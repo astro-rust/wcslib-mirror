@@ -1,3 +1,18 @@
+WCSLIB version 2.4
+------------------
+ 
+* In SINREV, CSCREV, QSCREV, and TSCREV, return error 2 if (X,Y) do not lie
+  within the perimeter of the projection.  In SINREV, stop the computation of
+  PHI for the "synthesis" projection being applied to the pure "orthographic"
+  case.  Reported by David Berry (dsb@ast.man.ac.uk).
+ 
+* (Internal change) Renamed variables L <-> M in the quadcube projections to
+  accord with standard usage (and revised WCS draft paper).
+
+* (Internal change) Stopped PRJ(11) doing double service in any projection.
+  It is now set and tested for a specific magic value rather than simply being
+  non-zero.
+
 WCSLIB version 2.3
 ------------------
  
@@ -77,4 +92,4 @@ for WCSFWD and WCSREV as described below.
   been validated on an SGI machine using both 32-bit and 64-bit compilers.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.5 1996/05/07 21:16:39 mcalabre Exp $
+$Id: CHANGES,v 2.6 1996/09/10 06:51:06 mcalabre Exp $

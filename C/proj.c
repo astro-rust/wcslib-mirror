@@ -190,7 +190,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.c,v 2.4 1996/05/24 07:25:36 mcalabre Exp $
+*   $Id: proj.c,v 2.5 1996/09/10 06:33:59 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
@@ -467,6 +467,7 @@ double *phi, *theta;
    r2 = x0*x0 + y0*y0;
 
    if (prj->w[1] == 0.0) {
+      /* Orthographic projection. */
       if (r2 != 0.0) {
          *phi = atan2d(x0, -y0);
       } else {
@@ -475,11 +476,14 @@ double *phi, *theta;
 
       if (r2 < 0.5) {
          *theta = acosd(sqrt(r2));
-      } else {
+      } else if (r2 <= 1.0) {
          *theta = asind(sqrt(1.0 - r2));
+      } else {
+         return 2;
       }
 
    } else {
+      /* "Synthesis" projection. */
       if (r2 < 1.0e-10) {
          /* Use small angle formula. */
          z = -r2/2.0;
@@ -517,15 +521,14 @@ double *phi, *theta;
          *theta = asind(sth);
          z = sth - 1.0;
       }
-   }
 
-   /* Compute native coordinates. */
-   xp = -y0 - prj->p[2]*z;
-   yp =  x0 - prj->p[1]*z;
-   if (xp == 0.0 && yp == 0.0) {
-      *phi = 0.0;
-   } else {
-      *phi   = atan2d(yp,xp);
+      xp = -y0 - prj->p[2]*z;
+      yp =  x0 - prj->p[1]*z;
+      if (xp == 0.0 && yp == 0.0) {
+         *phi = 0.0;
+      } else {
+         *phi = atan2d(yp,xp);
+      }
    }
 
    return 0;
@@ -2626,27 +2629,27 @@ double *x, *y;
    }
 
    costhe = cosd(theta);
-   l = costhe*sind(phi);
-   m = costhe*cosd(phi);
+   l = costhe*cosd(phi);
+   m = costhe*sind(phi);
    n = sind(theta);
 
    face = 0;
    rho  = n;
-   if (m > rho) {
-      face = 1;
-      rho  = m;
-   }
    if (l > rho) {
-      face = 2;
+      face = 1;
       rho  = l;
    }
-   if (-m > rho) {
-      face = 3;
-      rho  = -m;
+   if (m > rho) {
+      face = 2;
+      rho  = m;
    }
    if (-l > rho) {
-      face = 4;
+      face = 3;
       rho  = -l;
+   }
+   if (-m > rho) {
+      face = 4;
+      rho  = -m;
    }
    if (-n > rho) {
       face = 5;
@@ -2654,33 +2657,33 @@ double *x, *y;
    }
 
    if (face == 0) {
-      xi  =  l;
-      eta = -m;
+      xi  =  m;
+      eta = -l;
       x0  =  0.0;
       y0  =  2.0;
    } else if (face == 1) {
-      xi  =  l;
+      xi  =  m;
       eta =  n;
       x0  =  0.0;
       y0  =  0.0;
    } else if (face == 2) {
-      xi  = -m;
+      xi  = -l;
       eta =  n;
       x0  =  2.0;
       y0  =  0.0;
    } else if (face == 3) {
-      xi  = -l;
+      xi  = -m;
       eta =  n;
       x0  =  4.0;
       y0  =  0.0;
    } else if (face == 4) {
-      xi  =  m;
+      xi  =  l;
       eta =  n;
       x0  =  6.0;
       y0  =  0.0;
    } else if (face == 5) {
-      xi  =  l;
-      eta =  m;
+      xi  =  m;
+      eta =  l;
       x0  =  0.0;
       y0  = -2.0;
    }
@@ -2774,19 +2777,29 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   if (xf > 5.0) {
+   /* Determine the face. */
+   if (xf > 7.0) {
+      return 2;
+   } else if (xf > 5.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 4;
       xf = xf - 6.0;
    } else if (xf > 3.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 3;
       xf = xf - 4.0;
    } else if (xf > 1.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 2;
       xf = xf - 2.0;
+   } else if (xf < -1.0) {
+      return 2;
    } else if (yf > 1.0) {
+      if (yf > 3.0) return 2;
       face = 0;
       yf = yf - 2.0;
    } else if (yf < -1.0) {
+      if (yf < -3.0) return 2;
       face = 5;
       yf = yf + 2.0;
    } else {
@@ -2820,34 +2833,34 @@ double *phi, *theta;
 
    if (face == 0) {
       n =  1.0/sqrt(a*a + b*b + 1.0);
-      l =  a*n;
-      m = -b*n;
+      l = -b*n;
+      m =  a*n;
    } else if (face == 1) {
-      m =  1.0/sqrt(a*a + b*b + 1.0);
-      l =  a*m;
-      n =  b*m;
-   } else if (face == 2) {
       l =  1.0/sqrt(a*a + b*b + 1.0);
-      m = -a*l;
+      m =  a*l;
       n =  b*l;
+   } else if (face == 2) {
+      m =  1.0/sqrt(a*a + b*b + 1.0);
+      l = -a*m;
+      n =  b*m;
    } else if (face == 3) {
-      m = -1.0/sqrt(a*a + b*b + 1.0);
-      l =  a*m;
-      n = -b*m;
-   } else if (face == 4) {
       l = -1.0/sqrt(a*a + b*b + 1.0);
-      m = -a*l;
+      m =  a*l;
       n = -b*l;
+   } else if (face == 4) {
+      m = -1.0/sqrt(a*a + b*b + 1.0);
+      l = -a*m;
+      n = -b*m;
    } else if (face == 5) {
       n = -1.0/sqrt(a*a + b*b + 1.0);
-      l = -a*n;
-      m = -b*n;
+      l = -b*n;
+      m = -a*n;
    }
 
    if (l == 0.0 && m == 0.0) {
       *phi = 0.0;
    } else {
-      *phi = atan2d(l, m);
+      *phi = atan2d(m, l);
    }
    *theta = asind(n);
 
@@ -2905,27 +2918,27 @@ double *x, *y;
    }
 
    costhe = cosd(theta);
-   l = costhe*sind(phi);
-   m = costhe*cosd(phi);
+   l = costhe*cosd(phi);
+   m = costhe*sind(phi);
    n = sind(theta);
 
    face = 0;
    rho  = n;
-   if (m > rho) {
-      face = 1;
-      rho  = m;
-   }
    if (l > rho) {
-      face = 2;
+      face = 1;
       rho  = l;
    }
-   if (-m > rho) {
-      face = 3;
-      rho  = -m;
+   if (m > rho) {
+      face = 2;
+      rho  = m;
    }
    if (-l > rho) {
-      face = 4;
+      face = 3;
       rho  = -l;
+   }
+   if (-m > rho) {
+      face = 4;
+      rho  = -m;
    }
    if (-n > rho) {
       face = 5;
@@ -2935,8 +2948,8 @@ double *x, *y;
    rhu = 1.0 - rho;
 
    if (face == 0) {
-      xi  =  l;
-      eta = -m;
+      xi  =  m;
+      eta = -l;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
          t = (90.0 - theta)*D2R;
@@ -2945,7 +2958,7 @@ double *x, *y;
       x0  =  0.0;
       y0  =  2.0;
    } else if (face == 1) {
-      xi  =  l;
+      xi  =  m;
       eta =  n;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
@@ -2959,7 +2972,7 @@ double *x, *y;
       x0  =  0.0;
       y0  =  0.0;
    } else if (face == 2) {
-      xi  = -m;
+      xi  = -l;
       eta =  n;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
@@ -2972,7 +2985,7 @@ double *x, *y;
       x0  =  2.0;
       y0  =  0.0;
    } else if (face == 3) {
-      xi  = -l;
+      xi  = -m;
       eta =  n;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
@@ -2985,7 +2998,7 @@ double *x, *y;
       x0  =  4.0;
       y0  =  0.0;
    } else if (face == 4) {
-      xi  =  m;
+      xi  =  l;
       eta =  n;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
@@ -2998,8 +3011,8 @@ double *x, *y;
       x0  =  6;
       y0  =  0.0;
    } else if (face == 5) {
-      xi  =  l;
-      eta =  m;
+      xi  =  m;
+      eta =  l;
       if (rhu < 1.0e-8) {
          /* Small angle formula. */
          t = (90.0 + theta)*D2R;
@@ -3074,19 +3087,29 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   if (xf > 5.0) {
+   /* Determine the face. */
+   if (xf > 7.0) {
+      return 2;
+   } else if (xf > 5.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 4;
       xf = xf - 6.0;
    } else if (xf > 3.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 3;
       xf = xf - 4.0;
    } else if (xf > 1.0) {
+      if (fabs(yf) > 1.0) return 2;
       face = 2;
       xf = xf - 2.0;
+   } else if (xf < -1.0) {
+      return 2;
    } else if (yf > 1.0) {
+      if (yf > 3.0) return 2;
       face = 0;
       yf = yf - 2.0;
    } else if (yf < -1.0) {
+      if (yf < -3.0) return 2;
       face = 5;
       yf = yf + 2.0;
    } else {
@@ -3137,49 +3160,16 @@ double *phi, *theta;
    if (face == 0) {
       n = rho;
       if (direct) {
-         l = w;
-         if (xf < 0.0) l = -l;
-         m = -l*psi;
-      } else {
          m = w;
-         if (yf > 0.0) m = -m;
+         if (xf < 0.0) m = -m;
          l = -m*psi;
+      } else {
+         l = w;
+         if (yf > 0.0) l = -l;
+         m = -l*psi;
       }
    } else if (face == 1) {
-      m = rho;
-      if (direct) {
-         l = w;
-         if (xf < 0.0) l = -l;
-         n = l*psi;
-      } else {
-         n = w;
-         if (yf < 0.0) n = -n;
-         l = n*psi;
-      }
-   } else if (face == 2) {
-      l =  rho;
-      if (direct) {
-         m = w;
-         if (xf > 0.0) m = -m;
-         n = -m*psi;
-      } else {
-         n = w;
-         if (yf < 0.0) n = -n;
-         m = -n*psi;
-      }
-   } else if (face == 3) {
-      m = -rho;
-      if (direct) {
-         l = w;
-         if (xf > 0.0) l = -l;
-         n = -l*psi;
-      } else {
-         n = w;
-         if (yf < 0.0) n = -n;
-         l = -n*psi;
-      }
-   } else if (face == 4) {
-      l = -rho;
+      l = rho;
       if (direct) {
          m = w;
          if (xf < 0.0) m = -m;
@@ -3189,23 +3179,56 @@ double *phi, *theta;
          if (yf < 0.0) n = -n;
          m = n*psi;
       }
-   } else if (face == 5) {
-      n = -rho;
+   } else if (face == 2) {
+      m = rho;
+      if (direct) {
+         l = w;
+         if (xf > 0.0) l = -l;
+         n = -l*psi;
+      } else {
+         n = w;
+         if (yf < 0.0) n = -n;
+         l = -n*psi;
+      }
+   } else if (face == 3) {
+      l = -rho;
+      if (direct) {
+         m = w;
+         if (xf > 0.0) m = -m;
+         n = -m*psi;
+      } else {
+         n = w;
+         if (yf < 0.0) n = -n;
+         m = -n*psi;
+      }
+   } else if (face == 4) {
+      m = -rho;
       if (direct) {
          l = w;
          if (xf < 0.0) l = -l;
-         m = l*psi;
+         n = l*psi;
       } else {
+         n = w;
+         if (yf < 0.0) n = -n;
+         l = n*psi;
+      }
+   } else if (face == 5) {
+      n = -rho;
+      if (direct) {
          m = w;
-         if (yf < 0.0) m = -m;
+         if (xf < 0.0) m = -m;
          l = m*psi;
+      } else {
+         l = w;
+         if (yf < 0.0) l = -l;
+         m = l*psi;
       }
    }
 
    if (l == 0.0 && m == 0.0) {
       *phi = 0.0;
    } else {
-      *phi = atan2d(l, m);
+      *phi = atan2d(m, l);
    }
    *theta = asind(n);
 
@@ -3257,27 +3280,27 @@ double *x, *y;
    }
 
    costhe = cosd(theta);
-   l = costhe*sind(phi);
-   m = costhe*cosd(phi);
+   l = costhe*cosd(phi);
+   m = costhe*sind(phi);
    n = sind(theta);
 
    face = 0;
    rho  = n;
-   if (m > rho) {
-      face = 1;
-      rho  = m;
-   }
    if (l > rho) {
-      face = 2;
+      face = 1;
       rho  = l;
    }
-   if (-m > rho) {
-      face = 3;
-      rho  = -m;
+   if (m > rho) {
+      face = 2;
+      rho  = m;
    }
    if (-l > rho) {
-      face = 4;
+      face = 3;
       rho  = -l;
+   }
+   if (-m > rho) {
+      face = 4;
+      rho  = -m;
    }
    if (-n > rho) {
       face = 5;
@@ -3285,33 +3308,33 @@ double *x, *y;
    }
 
    if (face == 0) {
-      xf =  l/rho;
-      yf = -m/rho;
+      xf =  m/rho;
+      yf = -l/rho;
       x0 =  0.0;
       y0 =  2.0;
    } else if (face == 1) {
-      xf =  l/rho;
+      xf =  m/rho;
       yf =  n/rho;
       x0 =  0.0;
       y0 =  0.0;
    } else if (face == 2) {
-      xf = -m/rho;
+      xf = -l/rho;
       yf =  n/rho;
       x0 =  2.0;
       y0 =  0.0;
    } else if (face == 3) {
-      xf = -l/rho;
+      xf = -m/rho;
       yf =  n/rho;
       x0 =  4.0;
       y0 =  0.0;
    } else if (face == 4) {
-      xf =  m/rho;
+      xf =  l/rho;
       yf =  n/rho;
       x0 =  6.0;
       y0 =  0.0;
    } else if (face == 5) {
-      xf =  l/rho;
-      yf =  m/rho;
+      xf =  m/rho;
+      yf =  l/rho;
       x0 =  0.0;
       y0 = -2.0;
    }
@@ -3353,47 +3376,57 @@ double *phi, *theta;
    xf = x*prj->w[1];
    yf = y*prj->w[1];
 
-   if (xf > 5.0) {
+   /* Determine the face. */
+   if (xf > 7.0) {
+      return 2;
+   } else if (xf > 5.0) {
+      if (fabs(yf) > 1.0) return 2;
       /* face = 4 */
       xf = xf - 6.0;
-      l  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
-      m  = -l*xf;
-      n  = -l*yf;
+      m  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
+      l  = -m*xf;
+      n  = -m*yf;
    } else if (xf > 3.0) {
+      if (fabs(yf) > 1.0) return 2;
       /* face = 3 */
       xf = xf - 4.0;
-      m  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
-      l  =  m*xf;
-      n  = -m*yf;
+      l  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
+      m  =  l*xf;
+      n  = -l*yf;
    } else if (xf > 1.0) {
+      if (fabs(yf) > 1.0) return 2;
       /* face = 2 */
       xf = xf - 2.0;
-      l  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
-      m  = -l*xf;
-      n  =  l*yf;
+      m  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
+      l  = -m*xf;
+      n  =  m*yf;
+   } else if (xf < -1.0) {
+      return 2;
    } else if (yf > 1.0) {
+      if (yf > 3.0) return 2;
       /* face = 0 */
       yf = yf - 2.0;
       n  = 1.0/sqrt(1.0 + xf*xf + yf*yf);
-      l  =  n*xf;
-      m  = -n*yf;
+      l  = -n*yf;
+      m  =  n*xf;
    } else if (yf < -1.0) {
+      if (yf < -3.0) return 2;
       /* face = 5 */
       yf = yf + 2.0;
       n  = -1.0/sqrt(1.0 + xf*xf + yf*yf);
-      l  = -n*xf;
-      m  = -n*yf;
+      l  = -n*yf;
+      m  = -n*xf;
    } else {
       /* face = 1 */
-      m  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
-      l  =  m*xf;
-      n  =  m*yf;
+      l  =  1.0/sqrt(1.0 + xf*xf + yf*yf);
+      m  =  l*xf;
+      n  =  l*yf;
    }
 
    if (l == 0.0 && m == 0.0) {
       *phi = 0.0;
    } else {
-      *phi = atan2d(l, m);
+      *phi = atan2d(m, l);
    }
    *theta = asind(n);
 
