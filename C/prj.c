@@ -190,7 +190,7 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.9 1998/02/25 07:05:50 mcalabre Exp $
+*   $Id: prj.c,v 2.10 1999/04/06 07:57:37 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -1076,13 +1076,14 @@ double *phi, *theta;
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
-*      prj->w[0]   ln(cos(xi_b))/tan(xi_b)**2, where xi_b = (90-theta_b)/2
-*      prj->w[1]   1/2 - prj->w[0]
-*      prj->w[2]   r0*prj->w[1]
-*      prj->w[3]   tol, cutoff for using small angle approximation, in
+*      prj->w[0]   2*r0
+*      prj->w[1]   ln(cos(xi_b))/tan(xi_b)**2, where xi_b = (90-theta_b)/2
+*      prj->w[2]   1/2 - prj->w[1]
+*      prj->w[3]   2*r0*prj->w[2]
+*      prj->w[4]   tol, cutoff for using small angle approximation, in
 *                  radians.
-*      prj->w[4]   prj->w[1]*tol
-*      prj->w[5]   (180/pi)/prj->w[1]
+*      prj->w[5]   prj->w[2]*tol
+*      prj->w[6]   (180/pi)/prj->w[2]
 *===========================================================================*/
 
 int airset(prj)
@@ -1095,21 +1096,22 @@ struct prjprm *prj;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
+   prj->w[0] = 2.0*prj->r0;
    if (prj->p[1] == 90.0) {
-      prj->w[0] = -0.5;
-      prj->w[1] =  1.0;
+      prj->w[1] = -0.5;
+      prj->w[2] =  1.0;
    } else if (prj->p[1] > -90.0) {
       cxi = cosd((90.0 - prj->p[1])/2.0);
-      prj->w[0] = log(cxi)*(cxi*cxi)/(1.0-cxi*cxi);
-      prj->w[1] = 0.5 - prj->w[0];
+      prj->w[1] = log(cxi)*(cxi*cxi)/(1.0-cxi*cxi);
+      prj->w[2] = 0.5 - prj->w[1];
    } else {
       return 1;
    }
 
-   prj->w[2] = prj->r0 * prj->w[1];
-   prj->w[3] = tol;
-   prj->w[4] = prj->w[1]*tol;
-   prj->w[5] = R2D/prj->w[1];
+   prj->w[3] = prj->w[0] * prj->w[2];
+   prj->w[4] = tol;
+   prj->w[5] = prj->w[2]*tol;
+   prj->w[6] = R2D/prj->w[2];
 
    prj->flag = PRJSET;
 
@@ -1135,12 +1137,12 @@ double *x, *y;
       r = 0.0;
    } else if (theta > -90.0) {
       xi = D2R*(90.0 - theta)/2.0;
-      if (xi < prj->w[3]) {
-         r = xi*prj->w[2];
+      if (xi < prj->w[4]) {
+         r = xi*prj->w[3];
       } else {
          cxi = cosd((90.0 - theta)/2.0);
          txi = sqrt(1.0-cxi*cxi)/cxi;
-         r = -prj->r0*(log(cxi)/txi + prj->w[0]*txi);
+         r = -prj->w[0]*(log(cxi)/txi + prj->w[1]*txi);
       }
    } else {
       return 2;
@@ -1169,12 +1171,12 @@ double *phi, *theta;
       if (airset(prj)) return 1;
    }
 
-   r = sqrt(x*x + y*y)/prj->r0;
+   r = sqrt(x*x + y*y)/prj->w[0];
 
    if (r == 0.0) {
       xi = 0.0;
-   } else if (r < prj->w[4]) {
-      xi = r*prj->w[5];
+   } else if (r < prj->w[5]) {
+      xi = r*prj->w[6];
    } else {
       /* Find a solution interval. */
       x1 = 1.0;
@@ -1182,7 +1184,7 @@ double *phi, *theta;
       for (j = 0; j < 30; j++) {
          x2 = x1/2.0;
          txi = sqrt(1.0-x2*x2)/x2;
-         r2 = -(log(x2)/txi + prj->w[0]*txi);
+         r2 = -(log(x2)/txi + prj->w[1]*txi);
 
          if (r2 >= r) break;
          x1 = x2;
@@ -1201,7 +1203,7 @@ double *phi, *theta;
          cxi = x2 - lambda*(x2-x1);
 
          txi = sqrt(1.0-cxi*cxi)/cxi;
-         rt = -(log(cxi)/txi + prj->w[0]*txi);
+         rt = -(log(cxi)/txi + prj->w[1]*txi);
 
          if (rt < r) {
              if (r-rt < tol) break;
