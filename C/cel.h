@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.2 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 3.3 - C routines that implement the FITS World Coordinate System
 *   (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -323,7 +323,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.h,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
+*   $Id: cel.h,v 3.3 2003/10/22 07:22:07 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CEL
@@ -363,7 +363,7 @@ struct celprm {
                                 /* point and native coordinates of          */
                                 /* celestial pole.                          */
 
-   struct prjprm prj;		/* Projection parameters (see prj.c).       */
+   struct prjprm prj;		/* Projection parameters (see prj.h).       */
 
    /* Information derived from the parameters supplied.                     */
    /*-----------------------------------------------------------------------*/
