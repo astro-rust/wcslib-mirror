@@ -31,7 +31,7 @@
 *   TSPH tests the forward and reverse spherical coordinate transfor-
 *   mation routines for closure.
 *
-*   $Id: tsph.f,v 1.2 1995/09/12 06:43:30 mcalabre Exp $
+*   $Id: tsph.f,v 2.0 1995/09/12 06:43:44 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   IERR, J, LAT, LNG
       DOUBLE PRECISION COSLAT, LNG1, LNG2, EUL(5), LAT1, LAT2, PHI,
