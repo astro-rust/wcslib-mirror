@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.inc,v 3.0 2003/04/01 05:49:32 mcalabre Exp $
+*   $Id: wcs.inc,v 3.1 2003/04/28 08:10:49 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -35,11 +35,11 @@
 
 *     Length of the WCSPRM data structure (INTEGER array).
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 238)
+      PARAMETER (WCSLEN = 280)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CROTA, WCS_CRPIX,
-     :          WCS_CRVAL, WCS_CTYPE, WCS_FLAG, WCS_LATPOLE,
+     :          WCS_CRVAL, WCS_CTYPE, WCS_CUNIT, WCS_FLAG, WCS_LATPOLE,
      :          WCS_LONPOLE, WCS_NAXIS, WCS_NPV, WCS_PC, WCS_PV,
      :          WCS_RESTFRQ, WCS_RESTWAV
 
@@ -49,16 +49,17 @@
       PARAMETER (WCS_PC       = 103)
       PARAMETER (WCS_CDELT    = 104)
       PARAMETER (WCS_CTYPE    = 105)
-      PARAMETER (WCS_CRVAL    = 106)
-      PARAMETER (WCS_LONPOLE  = 107)
-      PARAMETER (WCS_LATPOLE  = 108)
-      PARAMETER (WCS_RESTFRQ  = 109)
-      PARAMETER (WCS_RESTWAV  = 110)
-      PARAMETER (WCS_NPV      = 111)
-      PARAMETER (WCS_PV       = 112)
-      PARAMETER (WCS_ALTLIN   = 113)
-      PARAMETER (WCS_CD       = 114)
-      PARAMETER (WCS_CROTA    = 115)
+      PARAMETER (WCS_CUNIT    = 106)
+      PARAMETER (WCS_CRVAL    = 107)
+      PARAMETER (WCS_LONPOLE  = 108)
+      PARAMETER (WCS_LATPOLE  = 109)
+      PARAMETER (WCS_RESTFRQ  = 110)
+      PARAMETER (WCS_RESTWAV  = 111)
+      PARAMETER (WCS_NPV      = 112)
+      PARAMETER (WCS_PV       = 113)
+      PARAMETER (WCS_ALTLIN   = 114)
+      PARAMETER (WCS_CD       = 115)
+      PARAMETER (WCS_CROTA    = 116)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
       INTEGER   WCS_CEL, WCS_CUBEFACE, WCS_LAT, WCS_LATTYP, WCS_LIN,
