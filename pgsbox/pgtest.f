@@ -1,9 +1,9 @@
       PROGRAM PGTEST
 *=======================================================================
-      INTEGER   AXEN(2), GCODE(2), IC, IERR, j, k, WCS(4)
+      INTEGER   AXEN(2), GCODE(2), IC, IERR, WCS(4)
       DOUBLE PRECISION CDELT(2), CROSS(4,256), CRPIX(2), CRVAL(2),
      *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
-     *          NLDPRM(50), PC(2,2), PROJP(0:9)
+     *          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
       CHARACTER CTYPE(2)*8, IDENTS(3)*80
 
 *     From the prologue of PGWCSL.
@@ -31,14 +31,22 @@
       AXEN(2) = 512
 
       CALL PGBEG (0, '/xwindow', 1, 1)
-      CALL PGSCR (0, 0.00, 0.00, 0.00)
-      CALL PGSCR (1, 1.00, 1.00, 1.00)
-      CALL PGSCR (2, 1.00, 1.00, 0.00)
-      CALL PGSCR (3, 1.00, 1.00, 1.00)
-      CALL PGSCR (4, 0.50, 0.50, 0.80)
-      CALL PGSCR (5, 0.80, 0.50, 0.50)
-      CALL PGSCR (6, 0.70, 0.70, 0.70)
-      CALL PGSCR (7, 0.30, 0.50, 0.30)
+*     Black.
+      CALL PGSCR (0, 0.0, 0.0, 0.0)
+*     White.
+      CALL PGSCR (1, 1.0, 1.0, 1.0)
+*     Yellow.
+      CALL PGSCR (2, 1.0, 1.0, 0.0)
+*     White.
+      CALL PGSCR (3, 1.0, 1.0, 1.0)
+*     Pale blue.
+      CALL PGSCR (4, 0.5, 0.5, 0.8)
+*     Pale red.
+      CALL PGSCR (5, 0.8, 0.5, 0.5)
+*     Grey.
+      CALL PGSCR (6, 0.7, 0.7, 0.7)
+*     Dark green.
+      CALL PGSCR (7, 0.3, 0.5, 0.3)
 
       CALL PGASK (.TRUE.)
       CALL PGVSTD ()
@@ -49,7 +57,8 @@
 
 *     First example: longitude-velocity map.  The y-axis is regularly
 *     spaced in frequency but is to be labelled as a true relativistic
-*     velocity.  Uses subroutine LNGVEL.
+*     velocity.  PGCRVL uses subroutine LNGVEL and chooses what axes to
+*     label.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 1D0
@@ -66,35 +75,37 @@
 *     Rest frequency.
       NLDPRM(7) = 1.420D9
 
-      CALL PGSCH (1.0)
-      CALL PGSCI (1)
-      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
-
-      CALL PGSCI (1)
-
+*     Annotation.
       IDENTS(1) = 'longitude (deg)'
       IDENTS(2) = 'velocity (m/s)'
       IDENTS(3) = 'HI line'
-      GRID1(1) = 180D0
-      GRID2(1) = 0D0
-      GCODE(1) = 2
-      GCODE(2) = 2
-      IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'C ', GCODE, 0D0, 1, GRID1, 1, GRID2,
-     *   .FALSE.,  -1, LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
-     *   CROSS, IERR)
 
+*     Normal size lettering.
+      CALL PGSCH (1.0)
+
+*     Draw tick marks for longitude and grid lines for velocity in yellow.
+*     Defer labelling.
       CALL PGSCI (2)
       GCODE(1) = 1
       GCODE(2) = 2
-      CALL PGCRVL (AXEN, IDENTS, 'C ', GCODE, 2D0, 0, 0D0, 0, 0D0,
-     *   .FALSE., 0, LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS,
-     *   IERR)
+      IC = 0
+      CALL PGCRVL (AXEN, IDENTS, 'C ', -1, -1, GCODE, 2D0, 0, 0D0, 0,
+     *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
+     *   CROSS, IERR)
 
-*     write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
-*10   format (f5.1,f12.5,f5.1,1p,g15.5,0p)
-*     write (6, 20) cross(1,ic+1), cross(2,ic+1)
-*20   format ('Separability indices: ',2f10.4)
+*     Draw fiducial grid lines in white and do labelling.
+      CALL PGSCI (1)
+      GCODE(1) = 2
+      GCODE(2) = 2
+      GRID1(1) = 180D0
+      GRID2(1) = 0D0
+      CALL PGCRVL (AXEN, IDENTS, 'C ', 0, -1, GCODE, 0D0, 1, GRID1, 1,
+     *   GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
+     *   CROSS, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
 
       CALL PGPAGE ()
 
@@ -105,7 +116,7 @@
 *     receiver which scans simultaneously in frequency.  It illustrates
 *     the use of cyclic axes.  Subroutine RADAR returns the azimuth in
 *     the range 0 - 720 degrees but PGCRVL is set to normalize this to
-*     two cycles of 0 - 360 degrees.
+*     two cycles of 0 - 360 degrees.  It chooses what axes to label.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
@@ -122,68 +133,84 @@
 *     Rate of change of NLDPRM(4) with x-pixel.
       NLDPRM(7) = -1D0
  
-      CALL PGSCH (1.0)
-      CALL PGSCI (1)
-      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
- 
-      CALL PGSCI (1)
- 
+*     Annotation.
       IDENTS(1) = 'azimuth (deg)'
       IDENTS(2) = 'frequency (MHz)'
       IDENTS(3) = 'Radar scan'
-      GRID1(1) = 0D0
-      GRID2(1) = 0D0
+
+*     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
+ 
+*     Normal size lettering.
+      CALL PGSCH (1.0)
+
+      CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'A ', GCODE, 0D0, 0, GRID1, 0, GRID2,
-     *   .FALSE., 0, RADAR, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
+      CALL PGCRVL (AXEN, IDENTS, 'A ', 0, -1, GCODE, 0D0, 0, 0D0, 0,
+     *   0D0, .FALSE., RADAR, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
      *   IERR)
-*     2021
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
 
 *     Third example: A simple SIN projection using PGWCSL and WCSLIB
-*     to demonstrate sexagesimal axis labelling.
+*     to demonstrate sexagesimal axis labelling.  PGCRVL chooses the
+*     coordinate increments and determines what axes to label.
+
+*     Set projection type to SIN.
       CTYPE(1) = 'RA---SIN'
       CTYPE(2) = 'DEC--SIN'
  
+*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
       CRPIX(1) = 256D0
       CRPIX(2) = 256D0
  
+*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
       PC(1,1) = 1D0
       PC(1,2) = 0D0
       PC(2,1) = 0D0
       PC(2,2) = 1D0
  
+*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0/360D0
       CDELT(2) =  1D0/360D0
 
+*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) =   0D0
       CRVAL(2) = -85D0
       LNGPOL = 999D0
       LATPOL = 999D0
 
-*     Set parameters for an NCP projection.
+*     Set parameters for an NCP projection (EQUIVALENCE'd into NLDPRM).
       PROJP(1)  = 0D0
       PROJP(2)  = COSD(CRVAL(2))/SIND(CRVAL(2))
 
+*     Annotation.
       IDENTS(1) = 'Right ascension'
       IDENTS(2) = 'Declination'
       IDENTS(3) = 'WCS SIN projection'
+
+*     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
  
-*     Draw celestial grid letting PGCRVL choose the increments.
-      CALL PGSCI (7)
+*     Compact lettering.
       CALL PGSCH (0.8)
+
+*     Draw the celestial grid.
+      CALL PGSCI (1)
       IC = 0
-      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 0, 0D0, 0, 0D0,
-     *   .FALSE., 0, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', 0, -1, GCODE, 0D0, 0, 0D0, 0,
+     *   0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
+ 
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
  
       CALL PGPAGE ()
 
@@ -191,18 +218,24 @@
 
 *     Fourth example: Conic equal area.  Uses PGWCSL and WCSLIB.
 *     This demonstrates some of the nasty things that can happen with
-*     general curvilinear coordinate systems.
+*     general curvilinear coordinate systems.  PGCRVL chooses the
+*     coordinate increments and determines what axes to label.
+
+*     Set projection type to conic equal-area.
       CTYPE(1) = 'RA---COE'
       CTYPE(2) = 'DEC--COE'
  
+*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
       CRPIX(1) = 256D0
       CRPIX(2) = 256D0
  
+*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
       PC(1,1) = 1D0
       PC(1,2) = 0D0
       PC(2,1) = 0D0
       PC(2,2) = 1D0
  
+*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0/3D0
       CDELT(2) =  1D0/3D0
  
@@ -210,44 +243,66 @@
       PROJP(1)  = 60D0
       PROJP(2)  = 15D0
 
-      CALL PGSCH (1.0)
-      CALL PGSCI (1)
-      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
-
-      IDENTS(1) = 'longitude (deg)'
-      IDENTS(2) = 'latitude (deg)'
-      IDENTS(3) = 'WCS conic equal area projection'
-      GCODE(1) = 2
-      GCODE(2) = 2
-
-*     Draw celestial grid letting PGCRVL choose the increments.
+*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) = 90D0
       CRVAL(2) = 30D0
       LNGPOL = 150D0
       LATPOL = 999D0
+
+*     Annotation.
+      IDENTS(1) = 'longitude (deg)'
+      IDENTS(2) = 'latitude (deg)'
+      IDENTS(3) = 'WCS conic equal area projection'
+
+*     Draw full grid lines.
+      GCODE(1) = 2
+      GCODE(2) = 2
  
-      CALL PGSCI (2)
+*     Reduced size lettering.
       CALL PGSCH (0.8)
+
+*     Use colour to associate grid lines and labels.
+*     Meridians in red.
+      CALL PGSCR (10, 0.5, 0.0, 0.0)
+*     Parallels in blue.
+      CALL PGSCR (11, 0.0, 0.2, 0.5)
+*     Longitudes in red.
+      CALL PGSCR (12, 0.8, 0.3, 0.0)
+*     Latitudes in blue.
+      CALL PGSCR (13, 0.0, 0.4, 0.7)
+*     Longitude labels in red.
+      CALL PGSCR (14, 0.8, 0.3, 0.0)
+*     Latitude labels in blue.
+      CALL PGSCR (15, 0.0, 0.4, 0.7)
+*     Title in cyan.
+      CALL PGSCR (16, 0.3, 1.0, 1.0)
+ 
+*     Draw the celestial grid letting PGCRVL choose the increments.
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 0, 0D0, 0, 0D0,
-     *   .TRUE., 0, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', 0, 10, GCODE, 0D0, 0, 0D0, 0,
+     *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
-*     Native grid in green (delineates boundary).
-      CRVAL(1) =  0D0
-      CRVAL(2) = 60D0
+*     Set parameters to draw the native grid.
+      CRVAL(1) = 0D0
+      CRVAL(2) = PROJP(1)
       LNGPOL = 999D0
       LATPOL = 999D0
  
+*     We just want to delineate the boundary, in green.
       GRID1(1) = -180D0
       GRID1(2) =  180D0
       GRID2(1) =  -90D0
       GRID2(2) =   90D0
       CALL PGSCI (7)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 2, GRID1, 2, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 2, GRID1, 2,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
+
+*     Draw the frame.
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
  
       CALL PGPAGE ()
 
@@ -256,9 +311,12 @@
 *     Fifth example: Polyconic with colour-coded grid.  Uses PGWCSL and
 *     WCSLIB for a virtuoso performance.  This example illustrates
 *     basic management of the axis-crossing table.
+
+*     Set projection type to polyconic.
       CTYPE(1) = 'RA---PCO'
       CTYPE(2) = 'DEC--PCO'
 
+*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
       CRPIX(1) = 192D0
       CRPIX(2) = 640D0
 
@@ -268,44 +326,48 @@
       PC(2,1) = -SIND(30D0)
       PC(2,2) =  COSD(30D0)
 
+*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0/5D0
       CDELT(2) =  1D0/5D0
 
-      CALL PGSCH (1.0)
-      CALL PGSCI (1)
-      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
-
-*     Draw celestial grid.
+*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) = 332D0
       CRVAL(2) =  40D0
       LNGPOL = -30D0
       LATPOL = 999D0
 
+*     Annotation.
       IDENTS(1) = 'longitude (deg)'
       IDENTS(2) = 'latitude (deg)'
       IDENTS(3) = 'WCS polyconic projection'
+ 
+*     Reduced size lettering.
+      CALL PGSCH (0.9)
 
-*     Tick marks every 5 degrees.
-      CALL PGSCI (6)
+*     Draw external (TIKLEN < 0) tick marks every 5 degrees.
       GCODE(1) = 1
       GCODE(2) = 1
+      TIKLEN = -2D0
+      CALL PGSCI (6)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, -2D0, 0, 5D0, 0, 5D0,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, TIKLEN, 0, 5D0, 0,
+     *   5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
 *     Resetting the table index to zero causes information about the
 *     tick marks to be discarded.
       IC = 0
 
-*     Primary meridian and equator in yellow.
+*     Now reset to draw full grid lines rather than tick marks.
+      GCODE(1) = 2
+      GCODE(2) = 2
+
+*     Draw the primary meridian and equator in yellow.
       GRID1(1) = 0D0
       GRID2(1) = 0D0
       CALL PGSCI (2)
-      GCODE(1) = 2
-      GCODE(2) = 2
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 1, GRID1, 1, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 1, GRID1, 1,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
 *     At this point the axis-crossing table will have entries for the
@@ -313,18 +375,18 @@
 *     previous call, and the table is passed intact on the second call
 *     to accumulate further axis-crossings.
 
-*     90 degree meridians and poles in white.
+*     Draw 90 degree meridians and poles in white.
       GRID1(1) =  90D0
       GRID1(2) = 180D0
       GRID1(3) = 270D0
       GRID2(1) = -90D0
       GRID2(2) =  90D0
       CALL PGSCI (3)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 3, GRID1, 2, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 3, GRID1, 2,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
-*     First set of 15 degree meridians and parallels in blue.
+*     Draw the first set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
       GRID1(2) =  60D0
       GRID1(3) = 105D0
@@ -338,11 +400,11 @@
       GRID2(3) =  15D0
       GRID2(4) =  60D0
       CALL PGSCI (4)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 8, GRID1, 4, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
-*     Second set of 15 degree meridians and parallels in red.
+*     Draw the second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
       GRID1(2) =  75D0
       GRID1(3) = 120D0
@@ -355,10 +417,9 @@
       GRID2(2) = -15D0
       GRID2(3) =  30D0
       GRID2(4) =  75D0
-      CALL PGSCH (0.9)
       CALL PGSCI (5)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 8, GRID1, 4, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
 *     The axis-crossing table has now accumulated information for all of
@@ -368,7 +429,23 @@
 *     PGCRVL which finally produces the labels.  It will zero the table
 *     index on return.
 
-*     45 degree meridians and parallels in grey.
+*     Draw the 45 degree meridians and parallels in grey and use colour
+*     to differentiate grid labels.
+*     Meridians and parallels in grey.
+      CALL PGSCR (10, 0.7, 0.7, 0.7)
+      CALL PGSCR (11, 0.7, 0.7, 0.7)
+*     Longitudes tinged red.
+      CALL PGSCR (12, 1.0, 0.9, 0.6)
+*     Latitudes tinged green.
+      CALL PGSCR (13, 0.8, 1.0, 0.9)
+*     Longitude labels tinged red.
+      CALL PGSCR (14, 1.0, 0.9, 0.6)
+*     Latitude labels tinged green.
+      CALL PGSCR (15, 0.8, 1.0, 0.9)
+*     Title in white.
+      CALL PGSCR (16, 1.0, 1.0, 1.0)
+
+*     Tell PGCRVL what axes to label.
       GRID1(1) =  45D0
       GRID1(2) = 135D0
       GRID1(3) = 225D0
@@ -376,9 +453,9 @@
       GRID2(1) = -45D0
       GRID2(2) =  45D0
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 4, GRID1, 2, GRID2,
-     *   .TRUE., 2333, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     *   CROSS, IERR)
+      CALL PGCRVL (AXEN, IDENTS, 'AB', 2333, 10, GCODE, 0D0, 4, GRID1,
+     *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
+     *   IC, CROSS, IERR)
 
 *     Native grid in green (delineates boundary).
       GRID1(1) = -180D0
@@ -389,9 +466,13 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', GCODE, 0D0, 2, GRID1, 1, GRID2,
-     *   .TRUE., -1, PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
+      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 2, GRID1, 1,
+     *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
+
+*     Draw the frame.
+      CALL PGSCI (1)
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
 *-----------------------------------------------------------------------
 

@@ -7,14 +7,13 @@
 *
 *      IDENTS   C(3)*(*) Identification strings:
 *                           1: Name of the first world coordinate
-*                              element (as returned by NLFUNC).
+*                              element used for axis labelling.
 *                           2: Name of the second world coordinate.
 *                           3: Title, written at top.
 *
 *      TYPE     C(2)*1   Formatting control for the world coordinates,
 *                        used for axis labelling:
 *                           ' ': plain numeric
-*                           'L': logarithmic
 *                           'A': angle in degrees expressed in
 *                                decimal notation normalized in the
 *                                range [0,360).
@@ -51,6 +50,48 @@
 *                            'I':   -3:49:11
 *                            'J':  -27:49:11
 *
+*      LABCTL   I        Decimal encoded grid labelling control:
+*                             -1: No grid labels.
+*                              0: Let PGCRVL decide.
+*                              1: Label bottom of frame with the first
+*                                 world coordinate.
+*                              2: Label bottom of frame with the second
+*                                 world coordinate.
+*                             10: ... left side of frame.
+*                             20: ... left side of frame.
+*                            100: ... top of frame.
+*                            200: ... top of frame.
+*                           1000: ... right side of frame.
+*                           2000: ... right side of frame.
+*
+*                        LABCTL = 0 usually gets what you want.
+*                        LABCTL = 3333 labels all sides with both world
+*                        coordinates.
+*
+*      CI       I        Index into a predefined set of colours
+*                        established by calls to PGSCR.  This is used
+*                        optionally to control the colour used for
+*                        different parts of the plot.  Offsets from CI
+*                        are used as follows:
+*
+*                                                  world
+*                                                coordinate
+*                        Offset      usage        element
+*                        ------  --------------  ----------
+*                          +0      grid lines        1
+*                          +1      grid lines        2
+*                          +2    numeric labels      1
+*                          +3    numeric labels      2
+*                          +4    axis annotation     1
+*                          +5    axis annotation     2
+*                          +6        title           -
+*
+*                        For example, if CI = 24, then colour 26 will be
+*                        used for numeric labels for the first world
+*                        coordinate.
+*
+*                        Colour selection is disabled if CI < 0.
+*
 *      GCODE(2) I        Code for the type of grid to draw for each
 *                        world coordinate:
 *                           0: No grid.
@@ -82,24 +123,6 @@
 *      DOEQ     L        If NG1 = NG2 = 0, and GRID1(0) = 0D0 and/or
 *                        GRID2(0) = 0D0, then chose the same grid
 *                        spacing for each world coordinate.
-*
-*      LABCTL   I        Decimal encoded grid labelling control:
-*                             -1: No grid labels.
-*                              0: Let PGCRVL decide.
-*                              1: Label bottom of frame with the first
-*                                 world coordinate.
-*                              2: Label bottom of frame with the second
-*                                 world coordinate.
-*                             10: ... left side of frame.
-*                             20: ... left side of frame.
-*                            100: ... top of frame.
-*                            200: ... top of frame.
-*                           1000: ... right side of frame.
-*                           2000: ... right side of frame.
-*
-*                        LABCTL = 0 usually gets what you want.
-*                        LABCTL = 3333 labels all sides with both world
-*                        coordinates.
 *
 *      NLFUNC   Ext      Non-linear coordinate function, see below.
 *
@@ -253,19 +276,20 @@
 *       pair (x,y).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.6 1997/03/10 22:31:50 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.7 1997/03/11 06:53:24 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, GCODE, TIKLEN, NG1, GRID1,
-     *   NG2, GRID2, DOEQ, LABCTL, NLFUNC, NLC, NLI, NLD, NLCPRM,
+      SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, LABCTL, CI, GCODE, TIKLEN,
+     *   NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM,
      *   NLIPRM, NLDPRM, NC, IC, CROSS, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
       LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), PRVIN
-      INTEGER   AXEN(2), CONTRL, FSEG, GCODE(2), IC, IERR, IPIX, ISTEP,
-     *          IWJ, IWK, J, JPIX, K, LABCTL, N1, N2, NC, NG(2), NG1,
-     *          NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NSUB, NW(2)
+      INTEGER   AXEN(2), CI, CI0, CONTRL, FSEG, GCODE(2), IC, IERR,
+     *          IPIX, ISTEP, IWJ, IWK, J, JPIX, K, LABCTL, N1, N2, NC,
+     *          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NSUB,
+     *          NW(2)
       REAL      PGRND, S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL,
      *          XVP1, XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CROSS(4,NC), D1, D2, DW(2), FACT,
@@ -598,13 +622,18 @@
       XSCL = (X2-X1)/AXEN(1)
       YSCL = (Y2-Y1)/AXEN(2)
 
+*     Determine initial colour.
+      CALL PGQCI (CI0)
+
 *     Draw each set of grid lines.
       DO 80 J = 1, 2
          IF (GCODE(J).EQ.0) GO TO 80
 
          IF (J.EQ.1) THEN
+            IF (CI.GT.0) CALL PGSCI (CI)
             K = 2
          ELSE
+            IF (CI.GT.0) CALL PGSCI (CI+1)
             K = 1
          END IF
 
@@ -834,33 +863,32 @@
  70      CONTINUE
  80   CONTINUE
 
-*     Contract the PGPLOT window still leaving it scaled it to pixels.
-      CALL PGSVP (XVP1, XVP2, YVP1, YVP2)
-      CALL PGSWIN (0.5, AXEN(1)+0.5, 0.5, AXEN(2)+0.5)
-
 
 *  Produce axis labels.
-      IF (LABCTL.GE.0) CALL PGLBLR (IDENTS, TYPE, LABCTL, NC, IC, CROSS)
+      IF (LABCTL.GE.0) CALL PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC,
+     *   IC, CROSS)
 
 
 *  Clean up.
-*     Restore the original window.
+*     Restore the original viewport, window and pen colour.
+      CALL PGSVP (XVP1, XVP2, YVP1, YVP2)
       CALL PGSWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
+      CALL PGSCI (CI0)
 
       RETURN
       END
 
 
 
-
-
 *=======================================================================
 *
 *   PGLBLR is a helper routine for PGCRVL, not meant to be called
-*   directly although it could be if needed; it labels a curvilinear
-*   coordinate grid.
+*   directly since it expects the viewport and window to be scaled to
+*   the full extent; it labels a curvilinear coordinate grid.
 *
 *   Given:
+*      AXEN     I(2)     Number of pixels on each axis of the image.
+*
 *      IDENTS   C(3)**   Identification strings (see PGCRVL).
 *
 *      TYPE     C*1(2)   Axis types, used for axis labelling (see
@@ -868,6 +896,8 @@
 *
 *      LABCTL   I        Decimal encoded grid labelling control (see
 *                        PGCRVL).
+*
+*      CI       I        Colour index (see PGCRVL).
 *
 *   Given and/or returned:
 *      NC       I        Total number of locations in the CROSS table.
@@ -880,17 +910,16 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *=======================================================================
-      SUBROUTINE PGLBLR (IDENTS, TYPE, LABCTL, NC, IC, CROSS)
+      SUBROUTINE PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC, IC, CROSS)
 *-----------------------------------------------------------------------
       LOGICAL   TICKIT
-      INTEGER   EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K, L, LABCTL, M,
-     *          MM, NC, NCH, NI(2,0:4), NSWAP, PP, PRVEDG, SKIP(4),
-     *          SKOP(4)
-      REAL      FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4), XCH, XL,
-     *          XSCL, XVP1, XVP2, XW1, XW2, Y, YCH, YBOX(4), YL,
-     *          YSCL, YVP1, YVP2, YW1, YW2, Z
+      INTEGER   AXEN(2), CI, EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K,
+     *          L, LABCTL, M, MM, NC, NCH, NI(2,0:4), NSWAP, PP, PRVEDG,
+     *          SKIP(4), SKOP(4)
+      REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4), XCH,
+     *          XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
       DOUBLE PRECISION CROSS(4,NC), TMP
-      CHARACTER EXPONT*20, IDENTS(3)*(*), TEXT*80, TYPE(2)*1
+      CHARACTER EXPONT*20, IDENTS(3)*(*), TEXT*80, TYPE(2)*1, TXT(2)*40
 *-----------------------------------------------------------------------
 *  Normalize angular table entries.
       IF (INDEX('ABDEHI',TYPE(1)).NE.0 .OR.
@@ -985,11 +1014,6 @@
       IF (NI(1,0).GT.0) SI(1) = 2.0*REAL(NI(1,1)+NI(1,3))/NI(1,0) - 1.0
       IF (NI(2,0).GT.0) SI(2) = 2.0*REAL(NI(2,1)+NI(2,3))/NI(2,0) - 1.0
 
-      if (ic.lt.nc) then
-         cross(1,ic+1) = si(1)
-         cross(2,ic+1) = si(2)
-      end if
-
       IF (LABCTL.GT.0) THEN
          L = LABCTL
       ELSE
@@ -1034,38 +1058,65 @@
                END IF
             END IF
          ELSE
-*           Skew grid lines or worse, label all sides.
-            K = NI(1,1) + NI(2,2) + NI(1,3) + NI(2,4)
-            L = 1212
-
-            M = NI(1,1) + NI(2,2) + NI(2,3) + NI(1,4)
-            IF (M.GT.K) THEN
-               L = 1221
-               K = M
-            END IF
-
-            M = NI(1,1) + NI(1,2) + NI(2,3) + NI(2,4)
-            IF (M.GT.K) THEN
-               L = 1122
-               K = M
-            END IF
-
-            M = NI(2,1) + NI(1,2) + NI(2,3) + NI(1,4)
-            IF (M.GT.K) THEN
+*           Skew grid lines or worse.
+            IF (SI(1).GT.0.5D0) THEN
+*              First world coordinate with vertical grid lines.
+               IF (SI(2).GT.0.5D0) THEN
+*                 Second world coordinate also with vertical grid lines.
+                  L = 201
+               ELSE
+*                 Second world coordinate with diagonal grid lines.
+                  L = 2021
+               END IF
+            ELSE IF (SI(1).LT.-0.5D0) THEN
+*              First world coordinate with horizontal grid lines.
+               IF (SI(2).LT.-0.5D0) THEN
+*                 Second world coordinate also with horizontal grid.
+                  L = 2010
+               ELSE
+*                 Second world coordinate with diagonal grid lines.
+                  L = 212
+               END IF
+            ELSE IF (SI(2).GT.0.5D0) THEN
+*              Second world coordinate with vertical grid lines.
+               L = 1012
+            ELSE IF (SI(2).LT.-0.5D0) THEN
+*              Second world coordinate with horizontal grid lines.
+               L = 121
+            ELSE
+*              Desperation stakes!  Label all four axes.
+               K = NI(2,4) + NI(1,3) + NI(2,2) + NI(1,1)
                L = 2121
-               K = M
-            END IF
 
-            M = NI(2,1) + NI(1,2) + NI(1,3) + NI(2,4)
-            IF (M.GT.K) THEN
-               L = 2112
-               K = M
-            END IF
+               M = NI(1,4) + NI(2,3) + NI(2,2) + NI(1,1)
+               IF (M.GT.K) THEN
+                  L = 1221
+                  K = M
+               END IF
 
-            M = NI(2,1) + NI(2,2) + NI(1,3) + NI(1,4)
-            IF (M.GT.K) THEN
-               L = 2211
-               K = M
+               M = NI(2,4) + NI(2,3) + NI(1,2) + NI(1,1)
+               IF (M.GT.K) THEN
+                  L = 2211
+                  K = M
+               END IF
+
+               M = NI(1,4) + NI(2,3) + NI(1,2) + NI(2,1)
+               IF (M.GT.K) THEN
+                  L = 1212
+                  K = M
+               END IF
+
+               M = NI(2,4) + NI(1,3) + NI(1,2) + NI(2,1)
+               IF (M.GT.K) THEN
+                  L = 2112
+                  K = M
+               END IF
+
+               M = NI(1,4) + NI(1,3) + NI(2,2) + NI(2,1)
+               IF (M.GT.K) THEN
+                  L = 1122
+                  K = M
+               END IF
             END IF
          END IF
       END IF
@@ -1108,17 +1159,12 @@
       END IF
 
 
-*  Reset the viewport so that we can draw tick marks outside the frame.
-      CALL PGQVP (0, XVP1, XVP2, YVP1, YVP2)
-      CALL PGQWIN (XW1, XW2, YW1, YW2)
-      CALL PGSVP (0.0, 1.0, 0.0, 1.0)
-      XSCL = (XW2-XW1)/(XVP2-XVP1)
-      YSCL = (YW2-YW1)/(YVP2-YVP1)
-      CALL PGSWIN (XW1-XSCL*XVP1, XW2+XSCL*(1.0-XVP2),
-     *             YW1-YSCL*YVP1, YW2+YSCL*(1.0-YVP2))
-
-
 *  Produce labels.
+      XW1 = 0.5
+      XW2 = AXEN(1) + 0.5
+      YW1 = 0.5
+      YW2 = AXEN(2) + 0.5
+
       BNDRY(1) = YW1
       BNDRY(2) = XW1
       BNDRY(3) = YW2
@@ -1149,7 +1195,9 @@
 
          IF (CROSS(3,J).EQ.1D0) THEN
             IWRLD = 1
+            IF (CI.GT.0) CALL PGSCI (CI+2)
          ELSE
+            IF (CI.GT.0) CALL PGSCI (CI+3)
             IWRLD = 2
          END IF
 
@@ -1212,6 +1260,14 @@
 *        Write the label if it doesn't overlap the previous one.
          CALL PGQTXT (X, Y, 0.0, FJUST, TEXT, XBOX, YBOX)
          IF (XBOX(1).GT.XL .OR. YBOX(1).GT.YL) THEN
+            IF (CI.GT.0) THEN
+               IF (IWRLD.EQ.1) THEN
+                  CALL PGSCI (CI+2)
+               ELSE
+                  CALL PGSCI (CI+3)
+               END IF
+            END IF
+
             CALL PGPTXT (X, Y, 0.0, FJUST, TEXT)
             XL = XBOX(4) + XCH
             YL = YBOX(2) + YCH
@@ -1280,68 +1336,92 @@
 
 *  Write the identification strings.
 *     World coordinates.
-      DO 230 EDGE = 1, 4
+      DO 240 EDGE = 1, 4
          TEXT = ' '
 
-         M = 0
-         DO 220 IWRLD = 1, 2
-            IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 220
+         DO 210 IWRLD = 1, 2
+            TXT(IWRLD) = ' '
 
-            IF (M.GT.0) THEN
-               TEXT(M+1:) = ',  '
-               M = M + 3
-            END IF
+            IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 210
 
             L = LEN(IDENTS(IWRLD))
             DO 170 K = 1, L
                IF (IDENTS(IWRLD)(K:K).NE.' ') THEN
-                  TEXT(M+1:) = IDENTS(IWRLD)(K:L)
+                  TXT(IWRLD) = IDENTS(IWRLD)(K:L)
                   GO TO 180
                END IF
  170        CONTINUE
 
- 180        DO 190 K = 80, 1, -1
-               IF (TEXT(K:K).NE.' ') GO TO 200
- 190        CONTINUE
+ 180        IF (IMAG(IWRLD).NE.0) THEN
+               DO 190 K = 80, 1, -1
+                  IF (TXT(IWRLD)(K:K).NE.' ') GO TO 200
+ 190           CONTINUE
 
- 200        IF (IMAG(IWRLD).NE.0) THEN
 *              Add scaling information.
-               CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
-               TEXT(K+1:) = '  x10\\u' // EXPONT
+ 200           CALL PGNUMB (IMAG(IWRLD), 0, 1, EXPONT, NCH)
+               TXT(IWRLD)(K+1:) = '  x10\\u' // EXPONT
             END IF
 
-            DO 210 M = 80, 1, -1
-               IF (TEXT(M:M).NE.' ') GO TO 220
- 210        CONTINUE
- 220     CONTINUE
+ 210     CONTINUE
 
-         IF (TEXT.NE.' ') THEN
-            IF (EDGE.EQ.1) THEN
-               X = (XW1 + XW2)/2.0
-               Y = BNDRY(1) - 1.5*YCH
-               CALL PGPTXT (X, Y, 0.0, 0.5, TEXT)
+         K = 0
+         IF (TXT(1).NE.' ') THEN
+*           Identify first world coordinate...
+            TEXT = TXT(1)
+            IF (CI.GT.0) CALL PGSCI (CI+4)
+
+            IF (TXT(2).NE.' ') THEN
+*              ...and also second world coordinate.
+               DO 220 K = 40, 1, -1
+                  IF (TEXT(K:K).NE.' ') GO TO 230
+ 220           CONTINUE
+
+ 230           K = K + 1
+               TEXT(K:) = ',  ' // TXT(2)
             END IF
-            IF (EDGE.EQ.2) THEN
-               X = BNDRY(2) - 0.5*XCH
-               Y = (YW1 + YW2)/2.0
-               CALL PGPTXT (X, Y, 90.0, 0.5, TEXT)
-            END IF
-            IF (EDGE.EQ.3) THEN
-               X = (XW1 + XW2)/2.0
-               Y = BNDRY(3) + 0.5*YCH
-               CALL PGPTXT (X, Y, 0.0, 0.5, TEXT)
-               BNDRY(3) = BNDRY(3) + 1.5*YCH
-            END IF
-            IF (EDGE.EQ.4) THEN
-               X = BNDRY(4) + 0.5*XCH
-               Y = (YW1 + YW2)/2.0
-               CALL PGPTXT (X, Y, -90.0, 0.5, TEXT)
-            END IF
+         ELSE IF (TXT(2).NE.' ') THEN
+*           Identify second world coordinate only.
+            TEXT = TXT(2)
+            IF (CI.GT.0) CALL PGSCI (CI+5)
+         ELSE
+*           No text to write.
+            GO TO 240
          END IF
- 230  CONTINUE
+
+         IF (EDGE.EQ.1) THEN
+            X = (XW1 + XW2)/2.0
+            Y = BNDRY(1) - 1.5*YCH
+            ANGL = 0.0
+         ELSE IF (EDGE.EQ.2) THEN
+            X = BNDRY(2) - 0.5*XCH
+            Y = (YW1 + YW2)/2.0
+            ANGL = 90.0
+         ELSE IF (EDGE.EQ.3) THEN
+            X = (XW1 + XW2)/2.0
+            Y = BNDRY(3) + 0.5*YCH
+            ANGL = 0.0
+            BNDRY(3) = BNDRY(3) + 1.5*YCH
+         ELSE IF (EDGE.EQ.4) THEN
+            X = BNDRY(4) + 0.5*XCH
+            Y = (YW1 + YW2)/2.0
+            ANGL = -90.0
+         END IF
+
+         IF (K.EQ.0 .OR. CI.LT.0) THEN
+            CALL PGPTXT (X, Y, ANGL, 0.5, TEXT)
+         ELSE
+*           Two-colour annotation.
+            CALL PGQTXT (X, Y, ANGL, 0.5, TEXT, XBOX, YBOX)
+            CALL PGPTXT (XBOX(1), YBOX(1), ANGL, 0.0, TEXT(:K))
+            CALL PGSCI (CI+5)
+            CALL PGPTXT (XBOX(4), YBOX(4), ANGL, 1.0, TEXT(K+1:))
+         END IF
+
+ 240  CONTINUE
 
 *     Title.
       IF (IDENTS(3).NE.' ') THEN
+         IF (CI.GT.0) CALL PGSCI (CI+6)
          X = (XW1 + XW2)/2.0
          Y = BNDRY(3) + 0.5*YCH
          CALL PGPTXT (X, Y, 0.0, 0.5, IDENTS(3))
@@ -1349,10 +1429,6 @@
 
 
 *  Clean up.
-*     Restore the original viewport.
-      CALL PGSVP (XVP1, XVP2, YVP1, YVP2)
-      CALL PGSWIN (XW1, XW2, YW1, YW2)
-
 *     Reset the table index.
       IC = 0
 
