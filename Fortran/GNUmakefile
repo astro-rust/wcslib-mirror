@@ -1,37 +1,40 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the WCSLIB 3.4 FORTRAN wrappers.
+#   GNU makefile for building the WCSLIB 3.5 FORTRAN wrappers.
 #
-# Summary of the main targets
-# ---------------------------
-#    all:       Build the library
-#    clean:     Delete intermediate object files.
-#    realclean: clean, and also delete executables and the object library.
-#    test:      Compile and run the test programs.
-#    show_all:  Print the values of all variables used.
+#   Summary of the main targets
+#   ---------------------------
+#      all:       Build the library
+#      clean:     Delete intermediate object files.
+#        cleaner:   clean, and also delete the test executables.
+#      cleanest:  cleaner, and also delete the object library.
+#      test:      Compile and run the test programs.
+#      show_all:  Print the values of all variables used.
 #
-# Notes:
-#    1) The makefile sets certain variables to default values and may then
-#       change some of them depending on the value of the FLAVOUR variable.
-#       The following FLAVOURs are available:
+#   Notes:
+#      1) The makefile sets certain variables to default values and may then
+#         change some of them depending on the value of the FLAVOUR variable.
+#         The following FLAVOURs are available:
 #
-#          SUN/GNU    GNU  C compiler running under some version of SunOS.
-#          SUN/GNUp   As above with profiling options.
-#          SUN/ANSI   ANSI C compiler running under some version of SunOS.
-#          Linux      Some version of Linux.
-#          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
+#            SUN/GNU    GNU  C compiler running under some version of SunOS.
+#            SUN/GNUp   As above with profiling options.
+#            SUN/ANSI   ANSI C compiler running under some version of SunOS.
+#            Linux      Some version of Linux.
+#            DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #
-#       Note that K&R C is no longer supported.
+#         Note that K&R C is no longer supported.
 #
-#       The FLAVOUR may conveniently be set as an environment variable or on
-#       the GNU make command line, e.g.
+#         The FLAVOUR may conveniently be set as an environment variable or on
+#         the GNU make command line, e.g.
 #
-#          gmake FLAVOUR=SUN/GNU
+#            gmake FLAVOUR=SUN/GNU
 #
-#       If your requirements don't match any predefined FLAVOUR then you might
-#       be able to modify an existing one, add a new one, or simply modify the
-#       defaults.
+#         If your requirements don't match any predefined FLAVOUR then you
+#         might be able to modify an existing one, add a new one, or simply
+#         modify the defaults.
 #
-# $Id: GNUmakefile,v 3.4 2004/02/11 00:01:47 mcalabre Exp $
+#   Author: Mark Calabretta, Australia Telescope National Facility
+#   http://www.atnf.csiro.au/~mcalabre/index.html
+#   $Id: GNUmakefile,v 3.5 2004/06/28 05:20:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -114,23 +117,31 @@ endif
 # You shouldn't need to change anything below here.
 
 WCSLIB  := ../C/libwcs.a
-MODULES := lin_f.o  \
-           prj_f.o  \
-           sph_f.o  \
-           cel_f.o  \
-           spx_f.o  \
-           spc_f.o  \
-           wcs_f.o  \
-           cylfix_f.o
+MODULES := cylfix_f.o \
+           wcshdr_f.o \
+           wcs_f.o \
+           spc_f.o \
+           spx_f.o \
+           cel_f.o \
+           sph_f.o \
+           prj_f.o \
+           lin_f.o
 
 ifneq "$(PGPLOTLIB)" ""
   TPRJ2 := tprj2
   TCEL  := tcel1
   TSPC  := tspc
   TWCS2 := twcs2
+  TPIH2 := tpih2
 endif
 
+PGSBOX := ../pgsbox/pgsbox.o
+PGPLOTLIB := $(PGPLOTLIB)
+
 vpath %.h ../C
+
+# Pattern rules
+#--------------
 
 %.o : %.c
 	-@ echo ""
@@ -149,6 +160,9 @@ vpath %.h ../C
 	-@ echo ""
 	$(FC) $(FFLAGS) -c $<
 
+# Static and static pattern rules
+#--------------------------------
+
 .PHONY : all clean cleaner cleanest lib realclean test
 
 all : show_all lib
@@ -164,14 +178,18 @@ $(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
 clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
-realclean cleaner cleanest : clean
-	- $(RM) tlin tprj1 tprj2 tsph tcel1 tspx tspc twcsprt twcs1 twcs2 \
-                $(WCSLIB)
+cleaner : clean
+	- $(RM) tlin tprj1 tprj2 tsph tcel1 tspx tspc
+	- $(RM) twcs1 twcs2
+	- $(RM) tofits wcs.fits tpih1 tpih2
 
-test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcsprt twcs1 \
-       $(TWCS2)
+cleanest realclean : cleaner
+	- $(RM) $(WCSLIB)
+
+test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
+       twcs1 $(TWCS2) wcs.fits tpih1 $(TPIH2)
 	-@ echo ""
-	-@ echo "Running WCSLIB test programs:"
+	-@ echo "Running WCSLIB FORTRAN test programs:"
 	-@ echo ""
 	-@ tlin
 	-@ echo ""
@@ -193,15 +211,20 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcsprt twcs1 \
 	   -@ tspc < /dev/null
         endif
 	-@ echo ""
-	-@ twcsprt
-	-@ echo ""
 	-@ twcs1
         ifdef TWCS2
 	   -@ echo ""
 	   -@ twcs2 < /dev/null
         endif
+	-@ echo ""
+	-@ tpih1
+        ifdef TPIH2
+	   -@ echo ""
+	   -@ tpih2 < /dev/null
+	   -@ echo ""
+        endif
 
-tlin tprj1 tsph tspx twcsprt twcs1 : % : test/%.f $(WCSLIB)
+tlin tprj1 tsph tspx twcs1 tpih1 : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(LIBS)
 	   $(RM) $@.o
@@ -210,6 +233,20 @@ tprj2 tcel1 tspc twcs2 : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
+
+tpih2 : % : test/%.f $(WCSLIB) $(PGSBOX) $(WCSLIB)(pgwcsl.o)
+	-@ echo ""
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOX) -L../C -lwcs $(PGPLOTLIB) $(LIBS)
+	   $(RM) $@.o
+
+$(PGSBOX) $(WCSLIB)(pgwcsl.o) :
+	$(MAKE) -C ../pgsbox show_all pgsbox.o wcslib
+
+tofits : ../C/test/tofits.c
+	$(CC) $(CFLAGS) -o $@ $<
+
+wcs.fits : ../C/test/wcs.cards tofits
+	tofits < $< > $@
 
 show_all :
 	-@ echo ""
@@ -223,22 +260,28 @@ show_all :
 	-@ echo "LIBS      := $(LIBS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
+	-@ echo ""
 
-$(WCSLIB)(cel_f.o) : cel.h prj.h
+# Dependencies
+#-------------
+
+$(WCSLIB)(cel_f.o)    : cel.h prj.h
 $(WCSLIB)(cylfix_f.o) : cel.h cylfix.h lin.h prj.h spc.h spx.h wcs.h
-$(WCSLIB)(lin_f.o) : lin.h
-$(WCSLIB)(prj_f.o) : prj.h
-$(WCSLIB)(spc_f.o) : spc.h spx.h
-$(WCSLIB)(sph_f.o) : sph.h
-$(WCSLIB)(spx_f.o) : spx.h
-$(WCSLIB)(wcs_f.o) : cel.h lin.h prj.h spc.h spx.h wcs.h
+$(WCSLIB)(lin_f.o)    : lin.h
+$(WCSLIB)(prj_f.o)    : prj.h
+$(WCSLIB)(spc_f.o)    : spc.h spx.h
+$(WCSLIB)(sph_f.o)    : sph.h
+$(WCSLIB)(spx_f.o)    : spx.h
+$(WCSLIB)(wcs_f.o)    : cel.h lin.h prj.h spc.h spx.h wcs.h
+$(WCSLIB)(wcshdr_f.o) : cel.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h
 
 tcel1   : cel.inc prj.inc
 tlin    : lin.inc
+tpih1   : wcs.inc wcshdr.inc
+tpih2   : wcs.inc wcshdr.inc
 tprj1   : prj.inc
 tprj2   : prj.inc
 tspc    : spc.inc spx.inc
 tspx    : spx.inc
 twcs1   : cel.inc prj.inc wcs.inc
 twcs2   : cel.inc lin.inc prj.inc wcs.inc
-twcsprt : wcs.inc
