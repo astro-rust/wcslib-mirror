@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1997 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -30,9 +30,10 @@
 *   tcel tests the spherical projection driver routines supplied with WCSLIB
 *   by drawing native and celestial coordinate grids for Bonne's projection.
 *
-*   $Id: tcel1.c,v 2.1 1996/05/07 20:29:03 mcalabre Exp $
+*   $Id: tcel1.c,v 2.2 1998/01/30 00:17:46 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdlib.h>
 #include <stdio.h>
 #include "cel.h"
 
@@ -309,5 +310,5 @@ main()
 
    pgend();
 
-   return 0;
+   exit(0);
 }
