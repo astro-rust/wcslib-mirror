@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.1 - C routines that implement the spherical map projections
+*   WCSLIB 3.2 - C routines that implement the spherical map projections
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -91,6 +91,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null prjprm pointer passed.
 *
 *
 *   Print routine for the prjprm struct; prjprt()
@@ -104,6 +105,7 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
+*                           1: Null prjprm pointer passed.
 *
 *
 *   Generic driver routines; prjset(), prjx2s() & prjs2x()
@@ -136,7 +138,8 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
+*                           1: Null prjprm pointer passed.
+*                           2: Invalid projection parameters.
 *
 *
 *   Cartesian-to-spherical deprojection; *x2s()
@@ -164,8 +167,10 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
-*                           2: Some value(s) of (x,y) were invalid.
+*                           1: Null prjprm pointer passed.
+*                           2: Invalid projection parameters.
+*                           3: One or more of the (x,y) coordinates were
+*                              invalid, as indicated by the stat vector.
 *
 *
 *   Spherical-to-Cartesian projection; *s2x()
@@ -194,8 +199,10 @@
 *   Function return value:
 *               int      Error status
 *                           0: Success.
-*                           1: Invalid projection parameters.
-*                           2: Some value(s) of (phi,theta) were invalid.
+*                           1: Null prjprm pointer passed.
+*                           2: Invalid projection parameters.
+*                           4: One or more of the (phi,theta) coordinates
+*                              were, invalid, as indicated by the stat vector.
 *
 *   Projection parameters
 *   ---------------------
@@ -371,9 +378,8 @@
 *
 *   Error codes
 *   -----------
-*   Error messages to match the error codes for the *set(), *x2s() and *s2x()
-*   routines are encoded in the prjset_errmsg, prjx2s_errmsg, and
-*   prjs2x_errmsg character arrays.
+*   Error messages to match the error codes returned from each function are
+*   encoded in the prj_errmsg character array.
 *
 *
 *   Accuracy
@@ -389,7 +395,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: prj.h,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
@@ -409,9 +415,12 @@ extern "C" {
 #define PVN 30
 
 
-extern const char *prjset_errmsg[];
-extern const char *prjx2s_errmsg[];
-extern const char *prjs2x_errmsg[];
+extern const char *prj_errmsg[];
+#define prjini_errmsg prj_errmsg
+#define prjprt_errmsg prj_errmsg
+#define prjset_errmsg prj_errmsg
+#define prjx2s_errmsg prj_errmsg
+#define prjs2x_errmsg prj_errmsg
 
 extern const int CONIC, CONVENTIONAL, CYLINDRICAL, POLYCONIC,
                  PSEUDOCYLINDRICAL, QUADCUBE, ZENITHAL;
@@ -538,144 +547,144 @@ PROTO(qsc)
 
 
 /* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
-extern const char *prjfwd_errmsg[];
-extern const char *prjrev_errmsg[];
+#define prjfwd_errmsg prj_errmsg
+#define prjrev_errmsg prj_errmsg
 
-int proj_stat;
+extern int prj_stat;
 #define prjrev(x, y, prj, phi, theta) \
-        prjx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        prjx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define prjfwd(phi, theta, prj, x, y) \
-        prjs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        prjs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define azprev(x, y, prj, phi, theta) \
-        azpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        azpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define azpfwd(phi, theta, prj, x, y) \
-        azps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        azps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define szprev(x, y, prj, phi, theta) \
-        szpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        szpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define szpfwd(phi, theta, prj, x, y) \
-        szps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        szps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define tanrev(x, y, prj, phi, theta) \
-        tanx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        tanx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define tanfwd(phi, theta, prj, x, y) \
-        tans2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        tans2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define stgrev(x, y, prj, phi, theta) \
-        stgx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        stgx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define stgfwd(phi, theta, prj, x, y) \
-        stgs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        stgs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define sinrev(x, y, prj, phi, theta) \
-        sinx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        sinx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define sinfwd(phi, theta, prj, x, y) \
-        sins2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        sins2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define arcrev(x, y, prj, phi, theta) \
-        arcx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        arcx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define arcfwd(phi, theta, prj, x, y) \
-        arcs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        arcs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define zpnrev(x, y, prj, phi, theta) \
-        zpnx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        zpnx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define zpnfwd(phi, theta, prj, x, y) \
-        zpns2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        zpns2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define zearev(x, y, prj, phi, theta) \
-        zeax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        zeax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define zeafwd(phi, theta, prj, x, y) \
-        zeas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        zeas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define airrev(x, y, prj, phi, theta) \
-        airx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        airx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define airfwd(phi, theta, prj, x, y) \
-        airs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        airs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define cyprev(x, y, prj, phi, theta) \
-        cypx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        cypx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define cypfwd(phi, theta, prj, x, y) \
-        cyps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        cyps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define cearev(x, y, prj, phi, theta) \
-        ceax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        ceax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define ceafwd(phi, theta, prj, x, y) \
-        ceas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        ceas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define carrev(x, y, prj, phi, theta) \
-        carx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        carx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define carfwd(phi, theta, prj, x, y) \
-        cars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        cars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define merrev(x, y, prj, phi, theta) \
-        merx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        merx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define merfwd(phi, theta, prj, x, y) \
-        mers2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        mers2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define sflrev(x, y, prj, phi, theta) \
-        sflx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        sflx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define sflfwd(phi, theta, prj, x, y) \
-        sfls2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        sfls2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define parrev(x, y, prj, phi, theta) \
-        parx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        parx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define parfwd(phi, theta, prj, x, y) \
-        pars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        pars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define molrev(x, y, prj, phi, theta) \
-        molx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        molx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define molfwd(phi, theta, prj, x, y) \
-        mols2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        mols2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define aitrev(x, y, prj, phi, theta) \
-        aitx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        aitx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define aitfwd(phi, theta, prj, x, y) \
-        aits2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        aits2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define coprev(x, y, prj, phi, theta) \
-        copx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        copx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define copfwd(phi, theta, prj, x, y) \
-        cops2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        cops2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define coerev(x, y, prj, phi, theta) \
-        coex2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        coex2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define coefwd(phi, theta, prj, x, y) \
-        coes2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        coes2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define codrev(x, y, prj, phi, theta) \
-        codx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        codx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define codfwd(phi, theta, prj, x, y) \
-        cods2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        cods2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define coorev(x, y, prj, phi, theta) \
-        coox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        coox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define coofwd(phi, theta, prj, x, y) \
-        coos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        coos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define bonrev(x, y, prj, phi, theta) \
-        bonx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        bonx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define bonfwd(phi, theta, prj, x, y) \
-        bons2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        bons2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define pcorev(x, y, prj, phi, theta) \
-        pcox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        pcox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define pcofwd(phi, theta, prj, x, y) \
-        pcos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        pcos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define tscrev(x, y, prj, phi, theta) \
-        tscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        tscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define tscfwd(phi, theta, prj, x, y) \
-        tscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        tscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define cscrev(x, y, prj, phi, theta) \
-        cscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        cscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define cscfwd(phi, theta, prj, x, y) \
-        cscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        cscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #define qscrev(x, y, prj, phi, theta) \
-        qscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &proj_stat)
+        qscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define qscfwd(phi, theta, prj, x, y) \
-        qscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &proj_stat)
+        qscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
 
 #ifdef __cplusplus
 };
