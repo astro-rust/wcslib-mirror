@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.c,v 3.5 2004/06/28 01:07:15 mcalabre Exp $
+*   $Id: twcs.c,v 3.6 2004/08/25 05:47:18 cal103 Exp $
 *=============================================================================
 *
-*   twcs1 tests wcss2p() and wcsp2s() for closure on the 1 degree celestial
+*   twcs tests wcss2p() and wcsp2s() for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
 *---------------------------------------------------------------------------*/
@@ -43,11 +43,6 @@
 
 #include <wcs.h>
 
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 void wcsex();
 void parser(struct wcsprm *);
@@ -95,19 +90,31 @@ int main()
           "routines\n--------------------------------------------------"
           "----------------\n");
 
-   /* List error messages. */
-   printf("\nList of wcs error codes:\n");
+   /* List status return messages. */
+   printf("\nList of wcs status return values:\n");
    for (j = 1; j <= 11 ; j++) {
       printf("   %2d: %s.\n", j, wcs_errmsg[j]);
    }
 
+   printf("\nSize of data types (bytes):\n");
+   printf("           char:%5d\n", sizeof(char));
+   printf("            int:%5d\n", sizeof(int));
+   printf("          float:%5d\n", sizeof(float));
+   printf("         double:%5d\n", sizeof(double));
+   printf("         char *:%5d\n", sizeof(char *));
+   printf("   char (*)[72]:%5d\n", sizeof(char (*)[72]));
+   printf("          int *:%5d\n", sizeof(int *));
+   printf("        float *:%5d\n", sizeof(float *));
+   printf("       double *:%5d\n", sizeof(double *));
+   printf("struct pvcard *:%5d\n", sizeof(struct pvcard *));
+   printf("struct pscard *:%5d\n", sizeof(struct pscard *));
 
    printf("\nSize of structs (bytes/ints):\n");
-   printf("   linprm:%5d /%4d\n", sizeof(struct linprm), LINLEN);
-   printf("   celprm:%5d /%4d\n", sizeof(struct celprm), CELLEN);
-   printf("   prjprm:%5d /%4d\n", sizeof(struct prjprm), PRJLEN);
-   printf("   spcprm:%5d /%4d\n", sizeof(struct spcprm), SPCLEN);
-   printf("   wcsprm:%5d /%4d\n", sizeof(struct wcsprm), WCSLEN);
+   printf("         linprm:%5d /%4d\n", sizeof(struct linprm), LINLEN);
+   printf("         celprm:%5d /%4d\n", sizeof(struct celprm), CELLEN);
+   printf("         prjprm:%5d /%4d\n", sizeof(struct prjprm), PRJLEN);
+   printf("         spcprm:%5d /%4d\n", sizeof(struct spcprm), SPCLEN);
+   printf("         wcsprm:%5d /%4d\n", sizeof(struct wcsprm), WCSLEN);
 
 
    /*----------------------------------------------------------*/
@@ -288,14 +295,14 @@ void wcsex()
 
       if (status = wcss2p(wcs, 361, NELEM, world[0], phi1, theta1, img1[0],
                        pix[0], stat)) {
-         printf("   %3s(s2x): lat1 =%20.15f  error %3d\n",
+         printf("   %3s(s2x): lat1 =%20.15f  ERROR %3d\n",
             wcs->cel.prj.code, lat1, status);
          continue;
       }
 
       if (status = wcsp2s(wcs, 361, NELEM, pix[0], img2[0], phi2, theta2,
                        world[0], stat)) {
-         printf("   %3s(x2s): lat1 =%20.15f  error%3d\n",
+         printf("   %3s(x2s): lat1 =%20.15f  ERROR%3d\n",
             wcs->cel.prj.code, lat1, status);
          continue;
       }
@@ -391,7 +398,7 @@ struct wcsprm *wcs;
 
    /* Extract information from the FITS header. */
    if (status = wcsset(wcs)) {
-      printf("wcsset error%3d\n", status);
+      printf("wcsset ERROR%3d\n", status);
    }
 
    return;
