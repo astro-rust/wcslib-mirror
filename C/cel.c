@@ -231,11 +231,12 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 2.7 1999/12/13 07:26:09 mcalabre Exp $
+*   $Id: cel.c,v 2.8 2000/04/04 03:41:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
 #include "wcstrig.h"
+#include "sph.h"
 #include "cel.h"
 
 int  npcode = 25;
