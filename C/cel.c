@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -155,9 +155,9 @@
 *
 *         The second pair of values are the native longitude of the celestial
 *         pole and the celestial latitude of the native pole and correspond to
-*         the FITS keywords LONGPOLE and LATPOLE.
+*         the FITS keywords LONPOLE and LATPOLE.
 *
-*         LONGPOLE defaults to 0 degrees if the celestial latitude of the
+*         LONPOLE defaults to 0 degrees if the celestial latitude of the
 *         reference point of the projection is greater than the native
 *         latitude, otherwise 180 degrees.  (This is the condition for the
 *         celestial latitude to increase in the same direction as the native
@@ -173,7 +173,7 @@
 *         if the LATPOLE card is omitted from the FITS header.  For the
 *         special case where the reference point of the projection is at
 *         native latitude zero, its celestial latitude is zero, and
-*         LONGPOLE = +/- 90 then the celestial latitude of the native pole is
+*         LONPOLE = +/- 90 then the celestial latitude of the native pole is
 *         not determined by the first three reference values and LATPOLE
 *         specifies it completely.
 *
@@ -229,7 +229,7 @@
 *      QSC: quadrilateralized spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 2.12 2001/10/18 04:51:35 mcalabre Exp $
+*   $Id: cel.c,v 2.13 2001/11/15 03:40:59 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>

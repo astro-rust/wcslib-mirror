@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate grids for Bonne's
 *   projection.
 *
-*   $Id: tcel1.f,v 2.5 2001/10/18 04:50:52 mcalabre Exp $
+*   $Id: tcel1.f,v 2.6 2001/11/15 03:43:45 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, IERR, ILAT, ILNG, J, LATPOL, LNGPOL
       REAL      XR(512), YR(512)
@@ -79,7 +79,7 @@
 *     Define PGPLOT viewport.
       CALL PGENV (-180.0, 180.0, -90.0, 140.0, 1, -2)
 
-*     Loop over CRVAL1, CRVAL2, LONGPOLE and LATPOLE.
+*     Loop over CRVAL1, CRVAL2, LONPOLE and LATPOLE.
       CRVAL1 = -180
       DO 140 CRVAL2 = -90, 90, 45
          DO 130 LNGPOL = -180, 180, 15
@@ -90,7 +90,7 @@
 *              and prime meridian), the native longitude of the
 *              celestial pole, and extra information needed to determine
 *              the celestial latitude of the native pole.  These
-*              correspond to FITS keywords CRVAL1, CRVAL2, LONGPOLE, and
+*              correspond to FITS keywords CRVAL1, CRVAL2, LONPOLE, and
 *              LATPOLE.
                CELEST(1) = DBLE(CRVAL1)
                CELEST(2) = DBLE(CRVAL2)
@@ -98,7 +98,7 @@
                CELEST(4) = DBLE(LATPOL)
                CELEST(5) = 0D0
 
-*              Skip invalid values of LONGPOLE.
+*              Skip invalid values of LONPOLE.
                CALL CELSET (PCODE, CELEST, PRJ, IERR)
                IF (IERR.NE.0) GO TO 120
 
