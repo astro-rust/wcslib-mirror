@@ -36,21 +36,62 @@
 *   transformation, spherical coordinate transformation, and spherical
 *   projection routines.
 *
-*   Given an element of (lng,lat) and of a pixel coordinate a hybrid routine,
-*   wcsmix(), iteratively solves for the unknown elements.
+*   Given either the celestial longitude or latitude plus an element of the
+*   pixel coordinate a hybrid routine, wcsmix(), iteratively solves for the
+*   unknown elements.
+*
+*   An initialization routine, wcsset(), computes indices from the ctype
+*   array but need not be called explicitly - see the explanation of
+*   wcs.flag below.
+*
+*
+*   Initialization routine; wcsset()
+*   --------------------------------
+*   Initializes elements of a wcsprm data structure which holds indices into
+*   the coordinate arrays.  Note that this routine need not be called directly;
+*   it will be invoked by wcsfwd() and wcsrev() if the "flag" structure member
+*   is anything other than a predefined magic value.
+*
+*   Given:
+*      naxis    int      Number of image axes.
+*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Returned:
+*      wcs      wcsprm*  Indices for the celestial coordinates obtained
+*                        by parsing the ctype[] array (see below).
+*
+*   Function return value:
+*               int      Error status
+*                           0: Success.
+*                           1: Inconsistent or unrecognized coordinate axis
+*                              types.
 *
 *
 *   Forward transformation; wcsfwd()
 *   --------------------------------
-*   Compute the pixel coordinate for given celestial coordinates (lng,lat).
+*   Compute the pixel coordinate for given world coordinates.
 *
 *   Given:
-*      pcode[4] char     WCS projection code (see below).
-*      lng,lat  double   Celestial longitude and latitude, in degrees.
+*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Given or returned:
+*      wcs      wcsprm*  Indices for the celestial coordinates obtained
+*                        by parsing the ctype[] array (see below).
+*
+*   Given:
+*      world    double[] World coordinates.  world[wcs->lng] and
+*                        world[wcs->lat] are the celestial longitude and
+*                        latitude, in degrees.
+*
+*   Given:
+*      crval    double[] Coordinate reference values corresponding to the FITS
+*                        CRVALn header cards.
 *
 *   Given and returned:
-*      cel      celprm*  Spherical coordinate transformation parameters
-*                        (usage is described in the prologue to "cel.c").
+*      cel      celprm*  Spherical coordinate transformation parameters (usage
+*                        is described in the prologue to "cel.c").
 *
 *   Returned:
 *      phi,     double*  Longitude and latitude in the native coordinate
@@ -61,8 +102,8 @@
 *                        prologue to "proj.c").
 *
 *   Returned:
-*      imgcrd   double[] Image coordinate.  The first two elements of this
-*                        vector are assumed to be the projected x-, and
+*      imgcrd   double[] Image coordinate.  imgcrd[wcs->lng] and
+*                        imgcrd[wcs->lat] are the projected x-, and
 *                        y-coordinates, in "degrees".
 *
 *   Given and returned:
@@ -77,15 +118,23 @@
 *                           0: Success.
 *                           1: Invalid coordinate transformation parameters.
 *                           2: Invalid projection parameters.
-*                           3: Invalid value of (lng,lat).
+*                           3: Invalid world coordinate.
 *                           4: Invalid linear transformation parameters.
+*
 *
 *   Reverse transformation; wcsrev()
 *   --------------------------------
-*   Compute the celestial coordinates (lng,lat) for a given pixel coordinate.
+*   Compute world coordinates for a given pixel coordinate.
 *
 *   Given:
-*      pcode[4] char     WCS projection code (see below).
+*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Given or returned:
+*      wcs      wcsprm*  Indices for the celestial coordinates obtained
+*                        by parsing the ctype[] array (see below).
+*
+*   Given:
 *      pixcrd   double[] Pixel coordinate.
 *
 *   Given and returned:
@@ -93,8 +142,8 @@
 *                        in the prologue to "lin.c").
 *
 *   Returned:
-*      imgcrd   double[] Image coordinate.  The first two elements of this
-*                        vector are assumed to be the projected x-, and
+*      imgcrd   double[] Image coordinate.  imgcrd[wcs->lng] and
+*                        imgcrd[wcs->lat] are the projected x-, and
 *                        y-coordinates, in "degrees".
 *
 *   Given and returned:
@@ -105,37 +154,52 @@
 *      phi,     double*  Longitude and latitude in the native coordinate
 *      theta             system of the projection, in degrees.
 *
+*   Given:
+*      crval    double[] Coordinate reference values corresponding to the FITS
+*                        CRVALn header cards.
+*
 *   Given and returned:
 *      cel      celprm*  Spherical coordinate transformation parameters
 *                        (usage is described in the prologue to "cel.c").
 *
 *   Returned:
-*      lng,lat  double*  Celestial longitude and latitude, in degrees.
+*      world    double[] World coordinates.  world[wcs->lng] and
+*                        world[wcs->lat] are the celestial longitude and
+*                        latitude, in degrees.
 *
 *   Function return value:
 *               int      Error status
 *                           0: Success.
 *                           1: Invalid coordinate transformation parameters.
 *                           2: Invalid projection parameters.
-*                           3: Invalid value of (lng,lat).
+*                           3: Invalid pixel coordinate.
 *                           4: Invalid linear transformation parameters.
+*
 *
 *   Hybrid transformation; wcsmix()
 *   -------------------------------
-*   Given an element of (lng,lat) and of a pixel coordinate solve for the
-*   remaining elements by iterating on the unknown celestial coordinate
-*   element using wcsfwd().
+*   Given either the celestial longitude or latitude plus an element of the
+*   pixel coordinate solve for the remaining elements by iterating on the
+*   unknown celestial coordinate element using wcsfwd().
 *
 *   Given:
-*      pcode[4] char     WCS projection code (see below).
-*      mix      int      The absolute value indicates which element of the
-*                        pixel coordinate (pixcrd) is given (counting from 1),
-*                        and the sign indicates which element of the celestial
-*                        coordinate is given:
-*                           mix < 0: celestial longitude is given,
-*                                    latitude returned.
-*                           mix > 0: celestial latitude is given,
-*                                    longitude returned.
+*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*                        CTYPEn header cards.
+*
+*   Given or returned:
+*      wcs      wcsprm*  Indices for the celestial coordinates obtained
+*                        by parsing the ctype[] array (see below).
+*
+*   Given:
+*      mixpix   int      Which element of the pixel coordinate is given.
+*      mixcel   int      Which element of the celestial coordinate is
+*                        given:
+*                           1: Celestial longitude is given in
+*                              world[wcs->lng], latitude returned in
+*                              world[wcs->lat].
+*                           2: Celestial latitude is given in
+*                              world[wcs->lng], longitude returned in
+*                              world[wcs->lat].
 *      vspan[2] double   Solution interval for the celestial coordinate, in
 *                        degrees.
 *      vstep    double   Step size for solution search, in degrees.  If zero,
@@ -146,10 +210,16 @@
 *                        how many times the step size is halved.  The allowed
 *                        range is 0 - 5.
 *
-*   Given or returned:
-*      lng,lat  double*  Celestial longitude and latitude, in degrees.  Which
-*                        is given and which returned depends on the value of
-*                        'mix'.
+*   Given and returned:
+*      world    double[] World coordinates.  world[wcs->lng] and
+*                        world[wcs->lat] are the celestial longitude and
+*                        latitude, in degrees.  Which is given and which
+*                        returned depends on the value of mixcel.  All other
+*                        elements are given.
+*
+*   Given:
+*      crval    double[] Coordinate reference values corresponding to the FITS
+*                        CRVALn header cards.
 *
 *   Given and returned:
 *      cel      celprm*  Spherical coordinate transformation parameters
@@ -164,16 +234,16 @@
 *                        prologue to "proj.c").
 *
 *   Returned:
-*      imgcrd   double[] Image coordinate.  It is assumed that the projected
-*                        x-, and y-coordinates are the first two elements of
-*                        this vector.
+*      imgcrd   double[] Image coordinate.  imgcrd[wcs->lng] and
+*                        imgcrd[wcs->lat] are the projected x-, and
+*                        y-coordinates, in "degrees".
 *
 *   Given and returned:
 *      lin      linprm*  Linear transformation parameters (usage is described
 *                        in the prologue to "lin.c").
 *
 *   Given and returned:
-*      pixcrd   double[] Pixel coordinate.  The element indicated by mix is
+*      pixcrd   double[] Pixel coordinate.  The element indicated by mixpix is
 *                        given and the remaining elements are returned.
 *
 *   Function return value:
@@ -185,7 +255,44 @@
 *                           4: Invalid linear transformation parameters.
 *                           5: No solution found in the specified interval.
 *
-*   Algorithm:
+*
+*   Notes
+*   -----
+*    1) The CTYPEn must in be upper case and there must be 0 or 1 pair of
+*       matched celestial axis types.  The ctype[][9] should be padded with
+*       blanks on the right and null-terminated.
+*
+*    2) Elements of the crval[] array which correspond to celestial axes are
+*       ignored, the reference coordinate values in cel->ref[0] and
+*       cel->ref[1] are the ones used.
+*
+*
+*   WCS indexing parameters
+*   -----------------------
+*   The wcsprm struct consists of the following:
+*
+*      int flag
+*         The wcsprm struct contains indexes and other information derived
+*         from the CTYPEn.  Whenever any of the ctype[] are set or changed
+*         this flag must be set to zero to signal the initialization routine,
+*         wcsset() to redetermine the indices.  The flag is set to 999 if
+*         there is no celestial axis pair in the CTYPEn.
+*
+*      char pcode[4]
+*         The WCS projection code.
+*
+*      char lngtyp[5], lattyp[5]
+*         WCS celestial axis types.
+*
+*      int lng,lat
+*         Indices into the imgcrd[], and world[] arrays as described above.
+*         These may also serve as indices for the celestial longitude and
+*         latitude axes in the pixcrd[] array provided that the PC matrix
+*         does not transpose axes.
+*
+*
+*   wcsmix() algorithm
+*   ------------------
 *      Initially the specified solution interval is checked to see if it's a
 *      "crossing" interval.  If it isn't, a search is made for a crossing
 *      solution by iterating on the unknown celestial coordinate starting at
@@ -213,49 +320,8 @@
 *      be written for simple projections, for example non-oblique cylindrical
 *      projections.
 *
-*   WCS projection codes
-*   --------------------
-*   Zenithals/azimuthals:
-*      AZP: zenithal/azimuthal perspective
-*      TAN: gnomonic
-*      SIN: synthesis (generalized orthographic)
-*      STG: stereographic
-*      ARC: zenithal/azimuthal equidistant
-*      ZPN: zenithal/azimuthal polynomial
-*      ZEA: zenithal/azimuthal equal area
-*      AIR: Airy
-*
-*   Cylindricals:
-*      CYP: cylindrical perspective
-*      CAR: Cartesian
-*      MER: Mercator
-*      CEA: cylindrical equal area
-*
-*   Conics:
-*      COP: conic perspective
-*      COD: conic equidistant
-*      COE: conic equal area
-*      COO: conic orthomorphic
-*
-*   Polyconics:
-*      BON: Bonne
-*      PCO: polyconic
-*
-*   Pseudo-cylindricals:
-*      GLS: Sanson-Flamsteed (global sinusoidal)
-*      PAR: parabolic
-*      MOL: Mollweide
-*
-*   Conventional:
-*      AIT: Hammer-Aitoff
-*
-*   Quad-cubes:
-*      CSC: COBE quadrilateralized spherical cube
-*      QSC: quadrilateralized spherical cube
-*      TSC: tangential spherical cube
-*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.1 1995/11/09 03:29:00 mcalabre Exp $
+*   $Id: wcs.c,v 2.2 1995/11/16 04:48:51 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcs.h"
@@ -271,10 +337,97 @@
 #endif
 
 
-int wcsfwd(pcode, lng, lat, cel, phi, theta, prj, imgcrd, lin, pixcrd)
+int wcsset (naxis, ctype, wcs)
 
-char   pcode[4];
-double lng, lat;
+int  naxis;
+char ctype[][9];
+struct wcsprm *wcs;
+
+{
+   int j, k, *ndx;
+   char requir[9];
+
+   strcpy(wcs->pcode, "");
+   strcpy(requir, "");
+   wcs->lng = 0;
+   wcs->lat = 0;
+
+   for (j = 0; j < naxis; j++) {
+      if (ctype[j][4] != '-') continue;
+
+      /* Got an axis qualifier, is it a recognized WCS projection? */
+      for (k = 0; k < npcode; k++) {
+         if (strncmp(&ctype[j][5], pcodes[k], 3) == 0) break;
+      }
+
+      if (k == npcode) continue;
+
+      /* Parse the celestial axis type. */
+      if (strcmp(wcs->pcode, "") == 0) {
+         sprintf(wcs->pcode, "%.3s", &ctype[j][5]);
+
+         if (strncmp(ctype[j], "RA--", 4) == 0) {
+            wcs->lng = j;
+            strcpy(wcs->lngtyp, "RA");
+            strcpy(wcs->lattyp, "DEC");
+            ndx = &wcs->lat;
+            sprintf(requir, "DEC--%s", wcs->pcode);
+         } else if (strncmp(ctype[j], "DEC-", 4) == 0) {
+            wcs->lat = j;
+            strcpy(wcs->lngtyp, "RA");
+            strcpy(wcs->lattyp, "DEC");
+            ndx = &wcs->lng;
+            sprintf(requir, "RA---%s", wcs->pcode);
+         } else if (strncmp(&ctype[j][1], "LON", 3) == 0) {
+            wcs->lng = j;
+            sprintf(wcs->lngtyp, "%cLON", ctype[j][0]);
+            sprintf(wcs->lattyp, "%cLAT", ctype[j][0]);
+            ndx = &wcs->lat;
+            sprintf(requir, "%s-%s", wcs->lattyp, wcs->pcode);
+         } else if (strncmp(&ctype[j][1], "LAT", 3) == 0) {
+            wcs->lat = j;
+            sprintf(wcs->lngtyp, "%cLON", ctype[j][0]);
+            sprintf(wcs->lattyp, "%cLAT", ctype[j][0]);
+            ndx = &wcs->lng;
+            sprintf(requir, "%s-%s", wcs->lngtyp, wcs->pcode);
+         } else {
+            /* Unrecognized celestial type. */
+            return 1;
+         }
+      } else {
+         if (strncmp(ctype[j], requir, 8) != 0) {
+            /* Inconsistent projection types. */
+            return 1;
+         }
+
+         *ndx = j;
+         strcpy(requir, "");
+      }
+   }
+
+   if (strcmp(requir, "")) {
+      /* Unmatched celestial axis. */
+      return 1;
+   }
+
+   if (strcmp(wcs->pcode, "")) {
+      wcs->flag = WCSSET;
+   } else {
+      /* Signal for no celestial axis pair. */
+      wcs->flag = 999;
+   }
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj, imgcrd, lin,
+    pixcrd)
+
+char   ctype[][9];
+struct wcsprm* wcs;
+double world[], crval[];
 struct celprm *cel;
 double *phi, *theta;
 struct prjprm *prj;
@@ -285,13 +438,25 @@ double pixcrd[];
 {
    int    err, j;
 
-   /* Compute projected coordinates. */
-   if (err = celfwd(pcode, lng, lat, cel, theta, phi, prj,
-                    &imgcrd[0], &imgcrd[1])) {
-      return err;
+   /* Initialize if required. */
+   if (wcs->flag != WCSSET) {
+      if (wcsset(lin->naxis, ctype, wcs)) return 1;
    }
 
-   for (j = 2; j < lin->naxis; imgcrd[j++] = 0.0);
+   /* Convert to relative physical coordinates. */
+   for (j = 0; j < lin->naxis; j++) {
+      if (j == wcs->lng) continue;
+      if (j == wcs->lat) continue;
+      imgcrd[j] = world[j] - crval[j];
+   }
+
+   if (wcs->flag != 999) {
+      /* Compute projected coordinates. */
+      if (err = celfwd(wcs->pcode, world[wcs->lng], world[wcs->lat], cel,
+                   phi, theta, prj, &imgcrd[wcs->lng], &imgcrd[wcs->lat])) {
+         return err;
+      }
+   }
 
    /* Apply forward linear transformation. */
    if (linfwd(imgcrd, lin, pixcrd)) {
@@ -303,29 +468,46 @@ double pixcrd[];
 
 /*--------------------------------------------------------------------------*/
 
-int wcsrev(pcode, pixcrd, lin, imgcrd, prj, phi, theta, cel, lng, lat)
+int wcsrev(ctype, wcs, pixcrd, lin, imgcrd, prj, phi, theta, crval, cel,
+    world)
 
-char   pcode[4];
+char   ctype[][9];
+struct wcsprm *wcs;
 double pixcrd[];
 struct linprm *lin;
 double imgcrd[];
 struct prjprm *prj;
 double *phi, *theta;
+double crval[];
 struct celprm *cel;
-double *lng, *lat;
+double world[];
 
 {
-   int    err;
+   int    err, j;
+
+   /* Initialize if required. */
+   if (wcs->flag != WCSSET) {
+      if (wcsset(lin->naxis, ctype, wcs)) return 1;
+   }
 
    /* Apply reverse linear transformation. */
    if (linrev(pixcrd, lin, imgcrd)) {
       return 4;
    }
 
-   /* Compute projected coordinates. */
-   if (err = celrev(pcode, imgcrd[0], imgcrd[1], prj, phi, theta, cel,
-                    lng, lat)) {
-      return err;
+   /* Convert to world coordinates. */
+   for (j = 0; j < lin->naxis; j++) {
+      if (j == wcs->lng) continue;
+      if (j == wcs->lat) continue;
+      world[j] = imgcrd[j] + crval[j];
+   }
+
+   if (wcs->flag != 999) {
+      /* Compute celestial coordinates. */
+      if (err = celrev(wcs->pcode, imgcrd[wcs->lng], imgcrd[wcs->lat], prj,
+                   phi, theta, cel, &world[wcs->lng], &world[wcs->lat])) {
+         return err;
+      }
    }
 
    return 0;
@@ -333,14 +515,15 @@ double *lng, *lat;
 
 /*--------------------------------------------------------------------------*/
 
-int wcsmix(pcode, mix, vspan, vstep, viter, lng, lat, cel, phi, theta, prj, 
-           imgcrd, lin, pixcrd)
+int wcsmix(ctype, wcs, mixpix, mixcel, vspan, vstep, viter, world, crval, cel,
+           phi, theta, prj, imgcrd, lin, pixcrd)
 
-char   pcode[4];
-int    mix;
+char   ctype[][9];
+struct wcsprm *wcs;
+int    mixpix, mixcel;
 double vspan[2], vstep;
 int    viter;
-double *lng, *lat;
+double world[], crval[];
 struct celprm *cel;
 double *phi, *theta;
 struct prjprm *prj;
@@ -350,12 +533,12 @@ double pixcrd[];
 
 {
    const int niter = 60;
-   int    crossed, err, istep, iter, nix, retry;
+   int    crossed, err, istep, iter, retry;
    const double tol = 1.0e-10;
    double lambda, span[2], step;
-   double pixnix;
-   double lng0, lng0m, lng1, lng1m;
-   double lat0, lat0m, lat1, lat1m;
+   double pixmix;
+   double lng, lng0, lng0m, lng1, lng1m;
+   double lat, lat0, lat0m, lat1, lat1m;
    double d, d0, d0m, d1, d1m, dx;
    double dabs, dmin, lmin;
 
@@ -384,43 +567,39 @@ double pixcrd[];
    }
 
    /* Given pixel element. */
-   nix = abs(mix) - 1;
-   pixnix = pixcrd[nix];
+   pixmix = pixcrd[mixpix];
 
    /* Iterate on the step size. */
    for (istep = 0; istep <= viter; istep++) {
       if (istep) step /= 2.0;
 
       /* Iterate on the sky coordinate between the specified range. */
-      if (mix < 0) {
+      if (mixcel == 1) {
          /* Celestial longitude is given. */
 
          /* Check whether the solution interval is a crossing interval. */
          lat0 = span[0];
-         if (err = wcsfwd(pcode, *lng, lat0, cel, phi, theta, prj, imgcrd,
-                          lin, pixcrd)) {
+         world[wcs->lat] = lat0;
+         if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj,
+                          imgcrd, lin, pixcrd)) {
             return err;
          }
-         d0 = pixcrd[nix] - pixnix;
+         d0 = pixcrd[mixpix] - pixmix;
 
          dabs = fabs(d0);
-         if (dabs < tol) {
-            *lat = lat0;
-            return 0;
-         }
+         if (dabs < tol) return 0;
 
          lat1 = span[1];
-         if (err = wcsfwd(pcode, *lng, lat1, cel, phi, theta, prj, imgcrd,
-                          lin, pixcrd)) {
+         world[wcs->lat] = lat1;
+         if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj,
+                          imgcrd, lin, pixcrd)) {
             return err;
          }
-         d1 = pixcrd[nix] - pixnix;
+         d1 = pixcrd[mixpix] - pixmix;
 
          dabs = fabs(d1);
-         if (dabs < tol) {
-            *lat = lat1;
-            return 0;
-         }
+         if (dabs < tol) return 0;
+
          lmin = lat1;
          dmin = dabs;
 
@@ -438,18 +617,16 @@ double pixcrd[];
             while (lat0 > span[0]) {
                lat0 -= step;
                if (lat0 < span[0]) lat0 = span[0];
-               if (err = wcsfwd(pcode, *lng, lat0, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+               world[wcs->lat] = lat0;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d0 = pixcrd[nix] - pixnix;
+               d0 = pixcrd[mixpix] - pixmix;
 
                /* Check for a solution. */
                dabs = fabs(d0);
-               if (dabs < tol) {
-                  *lat = lat0;
-                  return 0;
-               }
+               if (dabs < tol) return 0;
 
                /* Record the point of closest approach. */
                if (dabs < dmin) {
@@ -480,12 +657,13 @@ double pixcrd[];
                      lambda = 0.9;
                   }
 
-                  *lat = lat0 + lambda*(lat1 - lat0);
-                  if (err = wcsfwd(pcode, *lng, *lat, cel, phi, theta, prj,
-                                   imgcrd, lin, pixcrd)) {
+                  lat = lat0 + lambda*(lat1 - lat0);
+                  world[wcs->lat] = lat;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d = pixcrd[nix] - pixnix;
+                  d = pixcrd[mixpix] - pixmix;
 
                   /* Check for a solution. */
                   dabs = fabs(d);
@@ -493,15 +671,15 @@ double pixcrd[];
 
                   /* Record the point of closest approach. */
                   if (dabs < dmin) {
-                     lmin = *lat;
+                     lmin = lat;
                      dmin = dabs;
                   }
 
                   if (signbit(d0) == signbit(d)) {
-                     lat0 = *lat;
+                     lat0 = lat;
                      d0 = d;
                   } else {
-                     lat1 = *lat;
+                     lat1 = lat;
                      d1 = d;
                   }
                }
@@ -517,57 +695,58 @@ double pixcrd[];
                if (lmin == span[0]) break;
                if (lmin == span[1]) break;
 
-               *lat = lmin;
-               lat0 = *lat - step;
+               lat = lmin;
+               lat0 = lat - step;
                if (lat0 < span[0]) lat0 = span[0];
-               lat1 = *lat + step;
+               lat1 = lat + step;
                if (lat1 > span[1]) lat1 = span[1];
 
-               if (err = wcsfwd(pcode, *lng, lat0, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+               world[wcs->lat] = lat0;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d0 = fabs(pixcrd[nix] - pixnix);
+               d0 = fabs(pixcrd[mixpix] - pixmix);
 
                d  = dmin;
-               if (err = wcsfwd(pcode, *lng, lat1, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+
+               world[wcs->lat] = lat1;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d1 = fabs(pixcrd[nix] - pixnix);
+               d1 = fabs(pixcrd[mixpix] - pixmix);
 
                for (iter = 0; iter < niter; iter++) {
-                  lat0m = (lat0 + *lat)/2.0;
-                  if (err = wcsfwd(pcode, *lng, lat0m, cel, phi, theta, prj,
-                                   imgcrd, lin, pixcrd)) {
+                  lat0m = (lat0 + lat)/2.0;
+                  world[wcs->lat] = lat0m;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d0m = fabs(pixcrd[nix] - pixnix);
-                  if (d0m < tol) {
-                     *lat = lat0m;
-                     return 0;
-                  }
+                  d0m = fabs(pixcrd[mixpix] - pixmix);
 
-                  lat1m = (lat1 + *lat)/2.0;
-                  if (err = wcsfwd(pcode, *lng, lat1m, cel, phi, theta, prj,
-                                   imgcrd, lin, pixcrd)) {
+                  if (d0m < tol) return 0;
+
+                  lat1m = (lat1 + lat)/2.0;
+                  world[wcs->lat] = lat1m;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d1m = fabs(pixcrd[nix] - pixnix);
-                  if (d1m < tol) {
-                     *lat = lat1m;
-                     return 0;
-                  }
+                  d1m = fabs(pixcrd[mixpix] - pixmix);
+
+                  if (d1m < tol) return 0;
 
                   if (d0m < d && d0m <= d1m) {
-                     lat1 = *lat;
+                     lat1 = lat;
                      d1   = d;
-                     *lat = lat0m;
+                     lat  = lat0m;
                      d    = d0m;
                   } else if (d1m < d) {
-                     lat0 = *lat;
+                     lat0 = lat;
                      d0   = d;
-                     *lat = lat1m;
+                     lat  = lat1m;
                      d    = d1m;
                   } else {
                      lat0 = lat0m;
@@ -584,30 +763,26 @@ double pixcrd[];
 
          /* Check whether the solution interval is a crossing interval. */
          lng0 = span[0];
-         if (err = wcsfwd(pcode, lng0, *lat, cel, phi, theta, prj, imgcrd,
-                          lin, pixcrd)) {
+         world[wcs->lng] = lng0;
+         if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj,
+                          imgcrd, lin, pixcrd)) {
             return err;
          }
-         d0 = pixcrd[nix] - pixnix;
+         d0 = pixcrd[mixpix] - pixmix;
 
          dabs = fabs(d0);
-         if (dabs < tol) {
-            *lng = lng0;
-            return 0;
-         }
+         if (dabs < tol) return 0;
 
          lng1 = span[1];
-         if (err = wcsfwd(pcode, lng1, *lat, cel, phi, theta, prj, imgcrd,
-                          lin, pixcrd)) {
+         world[wcs->lng] = lng1;
+         if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj,
+                          imgcrd, lin, pixcrd)) {
             return err;
          }
-         d1 = pixcrd[nix] - pixnix;
+         d1 = pixcrd[mixpix] - pixmix;
 
          dabs = fabs(d1);
-         if (dabs < tol) {
-            *lng = lng1;
-            return 0;
-         }
+         if (dabs < tol) return 0;
          lmin = lng1;
          dmin = dabs;
 
@@ -625,18 +800,16 @@ double pixcrd[];
             while (lng0 > span[0]) {
                lng0 -= step;
                if (lng0 < span[0]) lng0 = span[0];
-               if (err = wcsfwd(pcode, lng0, *lat, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+               world[wcs->lng] = lng0;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                          prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d0 = pixcrd[nix] - pixnix;
+               d0 = pixcrd[mixpix] - pixmix;
 
                /* Check for a solution. */
                dabs = fabs(d0);
-               if (dabs < tol) {
-                  *lng = lng0;
-                  return 0;
-               }
+               if (dabs < tol) return 0;
 
                /* Record the point of closest approach. */
                if (dabs < dmin) {
@@ -667,12 +840,13 @@ double pixcrd[];
                      lambda = 0.9;
                   }
 
-                  *lng = lng0 + lambda*(lng1 - lng0);
-                  if (err = wcsfwd(pcode, *lng, *lat, cel, phi, theta, prj,
-                                   imgcrd, lin, pixcrd)) {
+                  lng = lng0 + lambda*(lng1 - lng0);
+                  world[wcs->lng] = lng;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d = pixcrd[nix] - pixnix;
+                  d = pixcrd[mixpix] - pixmix;
 
                   /* Check for a solution. */
                   dabs = fabs(d);
@@ -680,15 +854,15 @@ double pixcrd[];
 
                   /* Record the point of closest approach. */
                   if (dabs < dmin) {
-                     lmin = *lng;
+                     lmin = lng;
                      dmin = dabs;
                   }
 
                   if (signbit(d0) == signbit(d)) {
-                     lng0 = *lng;
+                     lng0 = lng;
                      d0 = d;
                   } else {
-                     lng1 = *lng;
+                     lng1 = lng;
                      d1 = d;
                   }
                }
@@ -704,56 +878,58 @@ double pixcrd[];
                if (lmin == span[0]) break;
                if (lmin == span[1]) break;
 
-               *lng = lmin;
-               lng0 = *lng - step;
+               lng = lmin;
+               lng0 = lng - step;
                if (lng0 < span[0]) lng0 = span[0];
-               lng1 = *lng + step;
+               lng1 = lng + step;
                if (lng1 > span[1]) lng1 = span[1];
 
-               if (err = wcsfwd(pcode, lng0, *lat, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+               world[wcs->lng] = lng0;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d0 = fabs(pixcrd[nix] - pixnix);
+               d0 = fabs(pixcrd[mixpix] - pixmix);
+
                d  = dmin;
-               if (err = wcsfwd(pcode, lng1, *lat, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+
+               world[wcs->lng] = lng1;
+               if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                prj, imgcrd, lin, pixcrd)) {
                   return err;
                }
-               d1 = fabs(pixcrd[nix] - pixnix);
+               d1 = fabs(pixcrd[mixpix] - pixmix);
 
                for (iter = 0; iter < niter; iter++) {
-                  lng0m = (lng0 + *lng)/2.0;
-                  if (err = wcsfwd(pcode, lng0m, *lat, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+                  lng0m = (lng0 + lng)/2.0;
+                  world[wcs->lng] = lng0m;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d0m = fabs(pixcrd[nix] - pixnix);
-                  if (d0m < tol) {
-                     *lng = lng0m;
-                     return 0;
-                  }
+                  d0m = fabs(pixcrd[mixpix] - pixmix);
 
-                  lng1m = (lng1 + *lng)/2.0;
-                  if (err = wcsfwd(pcode, lng1m, *lat, cel, phi, theta, prj,
-                                imgcrd, lin, pixcrd)) {
+                  if (d0m < tol) return 0;
+
+                  lng1m = (lng1 + lng)/2.0;
+                  world[wcs->lng] = lng1m;
+                  if (err = wcsfwd(ctype, wcs, world, crval, cel, phi, theta,
+                                   prj, imgcrd, lin, pixcrd)) {
                      return err;
                   }
-                  d1m = fabs(pixcrd[nix] - pixnix);
-                  if (d1m < tol) {
-                     *lng = lng1m;
-                     return 0;
-                  }
+                  d1m = fabs(pixcrd[mixpix] - pixmix);
+
+                  if (d1m < tol) return 0;
 
                   if (d0m < d && d0m <= d1m) {
-                     lng1 = *lng;
+                     lng1 = lng;
                      d1   = d;
-                     *lng = lng0m;
+                     lng  = lng0m;
                      d    = d0m;
                   } else if (d1m < d) {
-                     lng0 = *lng;
+                     lng0 = lng;
                      d0   = d;
-                     *lng = lng1m;
+                     lng  = lng1m;
                      d    = d1m;
                   } else {
                      lng0 = lng0m;
