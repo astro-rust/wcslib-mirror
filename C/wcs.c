@@ -371,10 +371,12 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.12 1999/11/19 00:51:18 mcalabre Exp $
+*   $Id: wcs.c,v 2.13 1999/12/13 07:37:56 mcalabre Exp $
 *===========================================================================*/
 
+#include <math.h>
 #include "wcsmath.h"
+#include "wcstrig.h"
 #include "wcs.h"
 
 /* Map error number to error message for each function. */

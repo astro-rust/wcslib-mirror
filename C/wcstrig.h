@@ -26,13 +26,11 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcstrig.h,v 2.5 1999/05/26 01:32:18 mcalabre Exp $
+*   $Id: wcstrig.h,v 2.6 1999/12/13 07:38:34 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_TRIG
 #define WCSLIB_TRIG
-
-#include <math.h>
 
 #ifdef __cplusplus
 extern "C" {
