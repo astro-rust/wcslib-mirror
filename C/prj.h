@@ -1,11 +1,11 @@
 #ifndef PROJ
 #define PROJ
 
+#include "wcstrig.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "wcstrig.h"
 
 struct prjprm {
    int flag;
