@@ -29,9 +29,9 @@
 *                            'S': -57:17:45
 *
 *      GCODE(2) I        Code for the type of grid to draw:
-*                           0: No grid
-*                           1: Tick marks
-*                           2: Full coordinate grid
+*                           0: No grid.
+*                           1: Tick marks.
+*                           2: Full coordinate grid.
 *
 *      TIKLEN   D        Tick length for GCODE = 1, in mm.
 *
@@ -72,6 +72,21 @@
 *      NLIPRM   I(NLI)   Integer coefficients for NLFUNC.
 *
 *      NLDPRM   D(NLD)   Double precision coefficients for NLFUNC.
+*
+*      NC       I        Total number of locations in the CROSS table.
+*
+*      IC       I        Current number of entries in the CROSS table.
+*
+*      CROSS    D(4,NC)  Table of points where the tick marks or grid
+*                        lines cross the frame.
+*                           1: Value.
+*                           2: Axis (1 or 2).
+*                           3: Frame segment
+*                              1: bottom
+*                              2: left
+*                              3: top
+*                              4: right
+*                           4: X or Y-pixel coordinate.
 *
 *   Returned:
 *      IERR     I        Error status
@@ -115,7 +130,7 @@
 *                        returned if OPCODE > 0.
 *
 *      CONTRL   I        Control flag for OPCODE = +2:
-*                           0: Normal state
+*                           0: Normal state.
 *                           1: Force PGCRVL to flush its plotting buffer
 *                              and call NLFUNC again with the same world
 *                              coordinates.
@@ -126,8 +141,10 @@
 *
 *   Returned:
 *      IERR     I        Error status
-*                              0: Success.
-*                           else: Failure.
+*                           0: Success.
+*                           1: Invalid parameters.
+*                           2: Invalid world coordinate.
+*                           3: Invalid pixel coordinate.
 *
 *   PGCRVL passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
 *   arguments of length NLC, NLI, and NLD to NLFUNC without
@@ -154,24 +171,24 @@
 *   -----
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.3 1997/02/07 05:48:22 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.4 1997/02/18 03:39:34 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, TYPE, GCODE, TIKLEN, NG1, GRID1, NG2,
      *   GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     *   IERR)
+     *   NC, IC, CROSS, IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
-      LOGICAL   DOEQ, INSIDE, PRVIN
-      INTEGER   AXEN(2), CONTRL, GCODE(2), IERR, IPIX, ISTEP, IWJ, IWK,
-     *          J, JPIX, K, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI),
-     *          NP, NSUB, NW(2)
-      REAL      PGRND, S, WPIX(4), X1, X2, XR(BUFSIZ), XSCL, Y1, Y2,
-     *          YR(BUFSIZ), YSCL
-      DOUBLE PRECISION CONTXT(20), DW(2), FACT, G0(2), GSTEP(2),
-     *          GRID1(0:NG1), GRID2(0:NG2), NLDPRM(NLD), PIXEL(2),
-     *          STEP, TIKLEN, TMP, WMAX(2), WMIN(2), WORLD(2)
+      LOGICAL   DOEQ, GETEND, INSIDE, PRVIN
+      INTEGER   AXEN(2), CONTRL, FSEG, GCODE(2), IC, IERR, IPIX, ISTEP,
+     *          IWJ, IWK, J, JPIX, K, NC, NG(2), NG1, NG2, NLC, NLD,
+     *          NLI, NLIPRM(NLI), NP, NSUB, NW(2)
+      REAL      PGRND, S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, Y1,
+     *          Y2, YR(BUFSIZ), YSCL
+      DOUBLE PRECISION CONTXT(20), CROSS(4,NC), DW(2), FACT, G0(2),
+     *          GSTEP(2), GRID1(0:NG1), GRID2(0:NG2), NLDPRM(NLD),
+     *          PIXEL(2), STEP, TIKLEN, TMP, WMAX(2), WMIN(2), WORLD(2)
       CHARACTER NLCPRM(NLC)*1, TYPE(2)*1
 
       EXTERNAL NLFUNC
@@ -195,6 +212,7 @@
 
       NG(1) = NG1
       NG(2) = NG2
+      IF (IC.LT.0) IC = 0
 
 
 *  Find world coordinate ranges.
@@ -426,15 +444,18 @@
                WORLD(J) = WMIN(J) + IWJ*GSTEP(J)
             END IF
 
-*           Get end-point context.
-            WORLD(K) = WMIN(K)
-            CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     *         WORLD, PIXEL, CONTRL, CONTXT, IERR)
-            IF (IERR.NE.0) GO TO 60
-
             NP = 0
+            GETEND = .TRUE.
             DO 50 IWK = 0, NINT(DW(K)/GSTEP(K))*NSTEP
                WORLD(K) = WMIN(K) + IWK*(GSTEP(K)/NSTEP)
+
+               IF (GETEND) THEN
+*                 Get end-point context.
+                  CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     *               WORLD, PIXEL, CONTRL, CONTXT, IERR)
+                  IF (IERR.EQ.0) GETEND = .FALSE.
+                  GO TO 50
+               END IF
 
                DO 40 ISTEP = 1, 1000
                   CALL NLFUNC (2, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
@@ -475,23 +496,40 @@
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
                               IF (XR(NP).LT.0.5) THEN
+                                 FSEG = 2
                                  XR(NP) = 0.5
-                                 YR(NP) = Y1 + (0.5 - X1)*S
+                                 XPOINT = Y1 + (XR(NP) - X1)*S
+                                 YR(NP) = XPOINT
                               ELSE IF (XR(NP).GT.AXEN(1)+0.5) THEN
-                                 XR(NP) = AXEN(1)+0.5
-                                 YR(NP) = Y1 + (AXEN(1)+0.5 - X1)*S
+                                 FSEG = 4
+                                 XR(NP) = AXEN(1) + 0.5
+                                 XPOINT = Y1 + (XR(NP) - X1)*S
+                                 YR(NP) = XPOINT
                               END IF
                            END IF
 
                            IF (Y2.NE.Y1) THEN
                               S = (X2-X1)/(Y2-Y1)
                               IF (YR(NP).LT.0.5) THEN
-                                 XR(NP) = X1 + (0.5 - Y1)*S
+                                 FSEG = 1
                                  YR(NP) = 0.5
+                                 XPOINT = X1 + (YR(NP) - Y1)*S
+                                 XR(NP) = XPOINT
                               ELSE IF (YR(NP).GT.AXEN(2)+0.5) THEN
-                                 XR(NP) = X1 + (AXEN(2)+0.5 - Y1)*S
-                                 YR(NP) = AXEN(2)+0.5
+                                 FSEG = 3
+                                 YR(NP) = AXEN(2) + 0.5
+                                 XPOINT = X1 + (YR(NP) - Y1)*S
+                                 XR(NP) = XPOINT
                               END IF
+                           END IF
+
+*                          Record this crossing point.
+                           IF (IC.LT.NC) THEN
+                              IC = IC + 1
+                              CROSS(1,IC) = WORLD(J)
+                              CROSS(2,IC) = J
+                              CROSS(3,IC) = FSEG
+                              CROSS(4,IC) = XPOINT
                            END IF
 
                            IF (GCODE(J).EQ.1) THEN
@@ -530,23 +568,40 @@
                            IF (X2.NE.X1) THEN
                               S = (Y2-Y1)/(X2-X1)
                               IF (XR(NP).LT.0.5) THEN
+                                 FSEG = 2
                                  XR(NP) = 0.5
-                                 YR(NP) = Y1 + (0.5 - X1)*S
+                                 XPOINT = Y1 + (XR(NP) - X1)*S
+                                 YR(NP) = XPOINT
                               ELSE IF (XR(NP).GT.AXEN(1)+0.5) THEN
+                                 FSEG = 4
                                  XR(NP) = AXEN(1)+0.5
-                                 YR(NP) = Y1 + (AXEN(1)+0.5 - X1)*S
+                                 XPOINT = Y1 + (XR(NP) - X1)*S
+                                 YR(NP) = XPOINT
                               END IF
                            END IF
 
                            IF (Y2.NE.Y1) THEN
                               S = (X2-X1)/(Y2-Y1)
                               IF (YR(NP).LT.0.5) THEN
-                                 XR(NP) = X1 + (0.5 - Y1)*S
+                                 FSEG = 1
                                  YR(NP) = 0.5
+                                 XPOINT = X1 + (YR(NP) - Y1)*S
+                                 XR(NP) = XPOINT
                               ELSE IF (YR(NP).GT.AXEN(2)+0.5) THEN
-                                 XR(NP) = X1 + (AXEN(2)+0.5 - Y1)*S
+                                 FSEG = 3
                                  YR(NP) = AXEN(2)+0.5
+                                 XPOINT = X1 + (YR(NP) - Y1)*S
+                                 XR(NP) = XPOINT
                               END IF
+                           END IF
+
+*                          Record this crossing point.
+                           IF (IC.LT.NC) THEN
+                              IC = IC + 1
+                              CROSS(1,IC) = WORLD(J)
+                              CROSS(2,IC) = J
+                              CROSS(3,IC) = FSEG
+                              CROSS(4,IC) = XPOINT
                            END IF
 
                            IF (GCODE(J).EQ.1) THEN
@@ -589,9 +644,75 @@
  70   CONTINUE
 
 
+*  Produce axis labels.
+      CALL PGLBLR (AXEN, TYPE, NC, IC, CROSS)
+
+
 *  Clean up.
 *     Restore PGPLOT window scale.
       CALL PGSWIN (WPIX(1), WPIX(2), WPIX(3), WPIX(4))
+
+      RETURN
+      END
+
+
+
+
+
+*=======================================================================
+*
+*   PGLBLR is a helper routine for PGCRVL, not meant to be called
+*   directly; it labels a curvilinear coordinate grid.
+*
+*   Given:
+*      AXEN     I(2)     Number of pixels on each axis of the image.
+*
+*      TYPE     C*1(2)   Axis types, used for axis labelling.
+*
+*   Given and/or returned:
+*      NC       I        Total number of locations in the CROSS table.
+*
+*      IC       I        Current number of entries in the CROSS table.
+*
+*      CROSS    D(4,NC)  Table of points where the tick marks or grid
+*                        lines cross the frame.
+*                           1: Value.
+*                           2: Axis (1 or 2).
+*                           3: X-pixel coordinate.
+*                           4: Y-pixel coordinate.
+*
+*   Notes
+*   -----
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*=======================================================================
+      SUBROUTINE PGLBLR (AXEN, TYPE, NC, IC, CROSS)
+*-----------------------------------------------------------------------
+      INTEGER   AXEN(2), IC, ITER, J, JC, K, NC, NSWAP
+      DOUBLE PRECISION CROSS(4,NC), TMP
+      CHARACTER TYPE(2)*1
+*-----------------------------------------------------------------------
+*  Reorganize the table entries.
+*     Sort crossings for each of the four frame segments.
+      JC = 0
+      DO 30 ITER = 1, IC
+         NSWAP = 0
+         DO 20 J = 1, IC-1
+            IF (CROSS(3,J).LT.CROSS(3,J+1)) GO TO 20
+            IF (CROSS(3,J).EQ.CROSS(3,J+1) .AND.
+     *          CROSS(4,J).LE.CROSS(4,J+1)) GO TO 20
+
+            NSWAP = NSWAP + 1
+            DO 10 K = 1, 4
+               TMP = CROSS(K,J)
+               CROSS(K,J) = CROSS(K,J+1)
+               CROSS(K,J+1) = TMP
+ 10         CONTINUE
+ 20      CONTINUE
+         IF (NSWAP.EQ.0) GO TO 40
+ 30   CONTINUE
+
+ 40   CONTINUE
 
       RETURN
       END

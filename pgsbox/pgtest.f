@@ -1,9 +1,9 @@
       PROGRAM PGTEST
 *=======================================================================
-      INTEGER   AXEN(2), GCODE(2), IERR, WCS(4)
-      DOUBLE PRECISION CDELT(2), CRPIX(2), CRVAL(2), GRID1(0:10),
-     *          GRID2(0:10), LATPOL, LIN(19), LNGPOL, NLDPRM(50),
-     *          PC(2,2), PROJP(0:9)
+      INTEGER   AXEN(2), GCODE(2), IC, IERR, j, k, WCS(4)
+      DOUBLE PRECISION CDELT(2), CROSS(4,256), CRPIX(2), CRVAL(2),
+     *          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
+     *          NLDPRM(50), PC(2,2), PROJP(0:9)
       CHARACTER CTYPE(2)*8
 
 *     From the prologue of PGWCSL.
@@ -18,6 +18,12 @@
 
       EXTERNAL PGWCSL
       EXTERNAL LNGVEL
+*-----------------------------------------------------------------------
+*     Uncomment the following two lines to raise SIGFPE on floating
+*     point exceptions for the Sun FORTRAN compiler.  This signal can
+*     be caught within 'dbx' by issuing the command "catch FPE".
+*#include <f77_floatingpoint.h>
+*      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 *-----------------------------------------------------------------------
 *     Setup.
       AXEN(1) = 512
@@ -68,14 +74,18 @@
       GRID2(1) = 0D0
       GCODE(1) = 2
       GCODE(2) = 2
+      IC = 0
       CALL PGCRVL (AXEN, 'A ', GCODE, 0D0, 1, GRID1, 1, GRID2, .FALSE., 
-     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
+     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
 
       CALL PGSCI (2)
       GCODE(1) = 1
       GCODE(2) = 2
       CALL PGCRVL (AXEN, 'A ', GCODE, 2D0, 0, 0D0, 0, 0D0, .FALSE.,
-     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
+     *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC, CROSS, IERR)
+
+      write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
+ 10   format (1p,g12.5,0p,f5.1,2f12.5)
 
       CALL PGPAGE ()
 
@@ -116,8 +126,11 @@
       LATPOL = 999D0
  
       CALL PGSCI (2)
+      IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 0, 0D0, 0, 0D0, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+
+      write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
 
 *     Native grid in green (defines boundary).
       CRVAL(1) =  0D0
@@ -131,7 +144,7 @@
       GRID2(2) =   90D0
       CALL PGSCI (7)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
  
       CALL PGPAGE ()
 
@@ -169,8 +182,9 @@
       CALL PGSCI (6)
       GCODE(1) = 1
       GCODE(2) = 1
+      IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 2D0, 0, 5D0, 0, 5D0, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *     Primary meridian and equator in yellow.
       GRID1(1) = 0D0
@@ -178,8 +192,9 @@
       CALL PGSCI (2)
       GCODE(1) = 2
       GCODE(2) = 2
+      IC = 0
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 1, GRID1, 1, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *     90 degree meridians and poles in white.
       GRID1(1) =  90D0
@@ -189,7 +204,7 @@
       GRID2(2) =  90D0
       CALL PGSCI (3)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 3, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *     First set of 15 degree meridians and parallels in blue.
       GRID1(1) =  15D0
@@ -206,7 +221,7 @@
       GRID2(4) =  60D0
       CALL PGSCI (4)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *     Second set of 15 degree meridians and parallels in red.
       GRID1(1) =  30D0
@@ -223,7 +238,7 @@
       GRID2(4) =  75D0
       CALL PGSCI (5)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *     45 degree meridians and parallels in grey.
       GRID1(1) =  45D0
@@ -234,7 +249,9 @@
       GRID2(2) =  45D0
       CALL PGSCI (6)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 4, GRID1, 2, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
+
+      write (6, 10) ((cross(j,k), j=1,4), k=1,ic)
 
 *     Native grid in green (defines boundary).
       GRID1(1) = -180D0
@@ -246,7 +263,7 @@
       LATPOL = 999D0
       CALL PGSCI (7)
       CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 1, GRID2, .TRUE.,
-     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
+     *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC, CROSS, IERR)
 
 *-----------------------------------------------------------------------
 
