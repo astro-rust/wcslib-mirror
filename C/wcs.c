@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -53,8 +53,11 @@
 *   is anything other than a predefined magic value.
 *
 *   Given:
-*      naxis    int      Number of image axes.
-*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*      naxis    const int
+*                        Number of image axes.
+*      ctype[][9]
+*               const char
+*                        Coordinate axis types corresponding to the FITS
 *                        CTYPEn header cards.
 *
 *   Returned:
@@ -73,7 +76,9 @@
 *   Compute the pixel coordinate for given world coordinates.
 *
 *   Given:
-*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*      ctype[][9]
+*               const char
+*                        Coordinate axis types corresponding to the FITS
 *                        CTYPEn header cards.
 *
 *   Given or returned:
@@ -81,12 +86,14 @@
 *                        by parsing the ctype[] array (see below).
 *
 *   Given:
-*      world    double[] World coordinates.  world[wcs->lng] and
+*      world    const double[]
+*                        World coordinates.  world[wcs->lng] and
 *                        world[wcs->lat] are the celestial longitude and
 *                        latitude, in degrees.
 *
 *   Given:
-*      crval    double[] Coordinate reference values corresponding to the FITS
+*      crval    const double[]
+*                        Coordinate reference values corresponding to the FITS
 *                        CRVALn header cards.
 *
 *   Given and returned:
@@ -104,7 +111,9 @@
 *   Returned:
 *      imgcrd   double[] Image coordinate.  imgcrd[wcs->lng] and
 *                        imgcrd[wcs->lat] are the projected x-, and
-*                        y-coordinates, in "degrees".
+*                        y-coordinates, in "degrees".  For quadcube
+*                        projections with a CUBEFACE axis the face number is
+*                        also returned in imgcrd[wcs->cubeface].
 *
 *   Given and returned:
 *      lin      linprm*  Linear transformation parameters (usage is described
@@ -127,7 +136,9 @@
 *   Compute world coordinates for a given pixel coordinate.
 *
 *   Given:
-*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*      ctype[][9]
+*               const char
+*                        Coordinate axis types corresponding to the FITS
 *                        CTYPEn header cards.
 *
 *   Given or returned:
@@ -135,7 +146,8 @@
 *                        by parsing the ctype[] array (see below).
 *
 *   Given:
-*      pixcrd   double[] Pixel coordinate.
+*      pixcrd   const double[]
+*                        Pixel coordinate.
 *
 *   Given and returned:
 *      lin      linprm*  Linear transformation parameters (usage is described
@@ -155,7 +167,8 @@
 *      theta             system of the projection, in degrees.
 *
 *   Given:
-*      crval    double[] Coordinate reference values corresponding to the FITS
+*      crval    const double[]
+*                        Coordinate reference values corresponding to the FITS
 *                        CRVALn header cards.
 *
 *   Given and returned:
@@ -183,7 +196,9 @@
 *   unknown celestial coordinate element using wcsfwd().
 *
 *   Given:
-*      ctype[][9] char   Coordinate axis types corresponding to the FITS
+*      ctype[][9]
+*               const char
+*                        Coordinate axis types corresponding to the FITS
 *                        CTYPEn header cards.
 *
 *   Given or returned:
@@ -191,8 +206,10 @@
 *                        by parsing the ctype[] array (see below).
 *
 *   Given:
-*      mixpix   int      Which element of the pixel coordinate is given.
-*      mixcel   int      Which element of the celestial coordinate is
+*      mixpix   const int
+*                        Which element of the pixel coordinate is given.
+*      mixcel   const int
+*                        Which element of the celestial coordinate is
 *                        given:
 *                           1: Celestial longitude is given in
 *                              world[wcs->lng], latitude returned in
@@ -200,12 +217,15 @@
 *                           2: Celestial latitude is given in
 *                              world[wcs->lng], longitude returned in
 *                              world[wcs->lat].
-*      vspan[2] double   Solution interval for the celestial coordinate, in
+*      vspan[2] const double
+*                        Solution interval for the celestial coordinate, in
 *                        degrees.
-*      vstep    double   Step size for solution search, in degrees.  If zero,
+*      vstep    const double
+*                        Step size for solution search, in degrees.  If zero,
 *                        a sensible, although perhaps non-optimal default will
 *                        be used.
-*      viter    int      If a solution is not found then the step size will be
+*      viter    int
+*                        If a solution is not found then the step size will be
 *                        halved and the search recommenced.  viter controls
 *                        how many times the step size is halved.  The allowed
 *                        range is 0 - 5.
@@ -218,7 +238,8 @@
 *                        elements are given.
 *
 *   Given:
-*      crval    double[] Coordinate reference values corresponding to the FITS
+*      crval    const double[]
+*                        Coordinate reference values corresponding to the FITS
 *                        CRVALn header cards.
 *
 *   Given and returned:
@@ -290,6 +311,11 @@
 *         latitude axes in the pixcrd[] array provided that the PC matrix
 *         does not transpose axes.
 *
+*      int cubeface
+*         Index into the pixcrd[] array for the CUBEFACE axis.  This is
+*         optionally used for the quadcube projections where each cube face is
+*         stored on a separate axis.
+*
 *
 *   wcsmix() algorithm
 *   ------------------
@@ -321,10 +347,39 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.2 1995/11/16 04:48:51 mcalabre Exp $
+*   $Id: wcs.c,v 2.3 1996/05/07 20:10:15 mcalabre Exp $
 *===========================================================================*/
 
+/* Map error number to error message for each function. */
+const char *wcsset_errmsg[] = {
+   0,
+   "Inconsistent or unrecognized coordinate axis types"};
+
+const char *wcsfwd_errmsg[] = {
+   0,
+   "Invalid coordinate transformation parameters",
+   "Invalid projection parameters",
+   "Invalid world coordinate",
+   "Invalid linear transformation parameters"};
+
+const char *wcsrev_errmsg[] = {
+   0,
+   "Invalid coordinate transformation parameters",
+   "Invalid projection parameters",
+   "Invalid pixel coordinate",
+   "Invalid linear transformation parameters"};
+
+const char *wcsmix_errmsg[] = {
+   0,
+   "Invalid coordinate transformation parameters",
+   "Invalid projection parameters",
+   "Coordinate transformation error",
+   "Invalid linear transformation parameters",
+   "No solution found in the specified interval"};
+
+
 #include "wcs.h"
+
 
 #ifndef __STDC__
 #ifndef const
@@ -339,8 +394,8 @@
 
 int wcsset (naxis, ctype, wcs)
 
-int  naxis;
-char ctype[][9];
+const int naxis;
+const char ctype[][9];
 struct wcsprm *wcs;
 
 {
@@ -349,11 +404,22 @@ struct wcsprm *wcs;
 
    strcpy(wcs->pcode, "");
    strcpy(requir, "");
-   wcs->lng = 0;
-   wcs->lat = 0;
+   wcs->lng = -1;
+   wcs->lat = -1;
+   wcs->cubeface = -1;
 
    for (j = 0; j < naxis; j++) {
-      if (ctype[j][4] != '-') continue;
+      if (ctype[j][4] != '-') {
+         if (strcmp(ctype[j], "CUBEFACE") == 0) {
+            if (wcs->cubeface == -1) {
+               wcs->cubeface = j;
+            } else {
+               /* Multiple CUBEFACE axes! */
+               return 1;
+            }
+         }
+         continue;
+      }
 
       /* Got an axis qualifier, is it a recognized WCS projection? */
       for (k = 0; k < npcode; k++) {
@@ -425,9 +491,10 @@ struct wcsprm *wcs;
 int wcsfwd(ctype, wcs, world, crval, cel, phi, theta, prj, imgcrd, lin,
     pixcrd)
 
-char   ctype[][9];
+const char ctype[][9];
 struct wcsprm* wcs;
-double world[], crval[];
+const double world[];
+const double crval[];
 struct celprm *cel;
 double *phi, *theta;
 struct prjprm *prj;
@@ -437,6 +504,7 @@ double pixcrd[];
 
 {
    int    err, j;
+   double offset;
 
    /* Initialize if required. */
    if (wcs->flag != WCSSET) {
@@ -456,6 +524,36 @@ double pixcrd[];
                    phi, theta, prj, &imgcrd[wcs->lng], &imgcrd[wcs->lat])) {
          return err;
       }
+
+      /* Do we have a CUBEFACE axis? */
+      if (wcs->cubeface != -1) {
+         /* Separation between faces. */
+         if (prj->r0 == 0.0) {
+            offset = 45.0;
+         } else {
+            offset = prj->r0*PI/4.0;
+         }
+ 
+         /* Stack faces in a cube. */
+         if (imgcrd[wcs->lat] < offset) {
+            imgcrd[wcs->lat] += offset;
+            imgcrd[wcs->cubeface] = 5.0;
+         } else if (imgcrd[wcs->lng] < offset*3) {
+            imgcrd[wcs->lng] += offset*3;
+            imgcrd[wcs->cubeface] = 4.0;
+         } else if (imgcrd[wcs->lng] < offset*2) {
+            imgcrd[wcs->lng] += offset*2;
+            imgcrd[wcs->cubeface] = 3.0;
+         } else if (imgcrd[wcs->lng] < offset) {
+            imgcrd[wcs->lng] += offset;
+            imgcrd[wcs->cubeface] = 2.0;
+         } else if (imgcrd[wcs->lat] > offset) {
+            imgcrd[wcs->lat] -= offset;
+            imgcrd[wcs->cubeface] = 0.0;
+         } else {
+            imgcrd[wcs->cubeface] = 1.0;
+         }
+      }
    }
 
    /* Apply forward linear transformation. */
@@ -471,19 +569,20 @@ double pixcrd[];
 int wcsrev(ctype, wcs, pixcrd, lin, imgcrd, prj, phi, theta, crval, cel,
     world)
 
-char   ctype[][9];
+const char ctype[][9];
 struct wcsprm *wcs;
-double pixcrd[];
+const double pixcrd[];
 struct linprm *lin;
 double imgcrd[];
 struct prjprm *prj;
 double *phi, *theta;
-double crval[];
+const double crval[];
 struct celprm *cel;
 double world[];
 
 {
-   int    err, j;
+   int    err, face, j;
+   double offset;
 
    /* Initialize if required. */
    if (wcs->flag != WCSSET) {
@@ -502,7 +601,46 @@ double world[];
       world[j] = imgcrd[j] + crval[j];
    }
 
+
    if (wcs->flag != 999) {
+      /* Do we have a CUBEFACE axis? */
+      if (wcs->cubeface != -1) {
+         face = nint(imgcrd[wcs->cubeface]);
+         if (abs(imgcrd[wcs->cubeface]-face) > 1e-10) {
+            return 3;
+         }
+
+         /* Separation between faces. */
+         if (prj->r0 == 0.0) {
+            offset = 45.0;
+         } else {
+            offset = prj->r0*PI/4.0;
+         }
+
+         /* Lay out faces in a plane. */
+         switch (face) {
+         case 0:
+            imgcrd[wcs->lat] += offset;
+            break;
+         case 1:
+            break;
+         case 2:
+            imgcrd[wcs->lng] -= offset;
+            break;
+         case 3:
+            imgcrd[wcs->lng] -= offset*2;
+            break;
+         case 4:
+            imgcrd[wcs->lng] -= offset*3;
+            break;
+         case 5:
+            imgcrd[wcs->lat] -= offset;
+            break;
+         default:
+            return 3;
+         }
+      }
+
       /* Compute celestial coordinates. */
       if (err = celrev(wcs->pcode, imgcrd[wcs->lng], imgcrd[wcs->lat], prj,
                    phi, theta, cel, &world[wcs->lng], &world[wcs->lat])) {
@@ -518,12 +656,13 @@ double world[];
 int wcsmix(ctype, wcs, mixpix, mixcel, vspan, vstep, viter, world, crval, cel,
            phi, theta, prj, imgcrd, lin, pixcrd)
 
-char   ctype[][9];
+const char ctype[][9];
 struct wcsprm *wcs;
-int    mixpix, mixcel;
-double vspan[2], vstep;
-int    viter;
-double world[], crval[];
+const int mixpix, mixcel;
+const double vspan[2], vstep;
+int viter;
+double world[];
+const double crval[];
 struct celprm *cel;
 double *phi, *theta;
 struct prjprm *prj;
