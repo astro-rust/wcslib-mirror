@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.0 1995/09/12 06:39:44 mcalabre Exp $
+*   $Id: tprj2.c,v 2.1 1995/12/22 02:43:29 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -138,32 +138,32 @@ main()
    prjplt("CEA", ceafwd, &prj, 90, -90, 2);
 
    /* COP: conic perspective. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] =  60.0;
+   prj.p[2] =  15.0;
    printf(text2, "Conic perspective");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COP", copfwd, &prj, 90, -25, 3);
 
    /* COD: conic equidistant. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] = -60.0;
+   prj.p[2] =  15.0;
    printf(text2, "Conic equidistant");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COD", codfwd, &prj, 90, -90, 3);
 
    /* COE: conic equal area. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] =  60.0;
+   prj.p[2] = -15.0;
    printf(text2, "Conic equal area");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
    prjplt("COE", coefwd, &prj, 90, -90, 3);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] = -60.0;
+   prj.p[2] = -15.0;
    printf(text2, "Conic orthomorphic");
    printf("%12.5lf%12.5lf\n", prj.p[1], prj.p[2]);
-   prjplt("COO", coofwd, &prj, 90, -85, 3);
+   prjplt("COO", coofwd, &prj, 85, -90, 3);
 
    /* BON: Bonne's projection. */
    prj.p[1] = 30.0;
@@ -343,6 +343,11 @@ struct prjprm *prj;
 
       pgline(j, xr, yr);
    }
+
+   pgsci(1);
+   xr[0] = 0.0f;
+   yr[0] = 0.0f;
+   pgpt(1, xr, yr, 21);
 
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
