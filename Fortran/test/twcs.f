@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Library General Public
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.f,v 2.8 2000/12/04 05:14:00 mcalabre Exp $
+*   $Id: twcs.f,v 2.9 2001/09/05 05:11:03 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -185,12 +185,12 @@
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     TSC: tangential spherical cube.
-      CTYPE(1) = 'CUBEFACE'
       CTYPE(2)(6:8) = 'TSC'
       CTYPE(4)(6:8) = 'TSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
 
 *     QSC: quadrilateralized spherical cube.
+      CTYPE(1) = 'CUBEFACE'
       CTYPE(2)(6:8) = 'QSC'
       CTYPE(4)(6:8) = 'QSC'
       CALL WCSEX (TOL, CTYPE, CRVAL, CEL0, PRJ, LIN)
