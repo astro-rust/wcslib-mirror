@@ -26,17 +26,18 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.21 2002/04/03 06:21:31 mcalabre Exp $
+*   $Id: pgtest.f,v 1.22 2002/11/06 00:40:53 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
       LOGICAL   LARGE
-      INTEGER   AXEN(2), C0(7), CI(7), GCODE(2), IC, IERR, J, NLIPRM(2),
-     :          WCS(4)
+      INTEGER   C0(7), CI(7), GCODE(2), IC, IERR, J, NAXIS(2),
+     :          NLIPRM(2), WCS(4)
       REAL      BLC(2), SCL, TRC(2)
-      DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CRPIX(2), CRVAL(2),
-     :          GRID1(0:10), GRID2(0:10), LATPOL, LIN(19), LNGPOL,
-     :          NLDPRM(50), PC(2,2), PROJP(0:9), TIKLEN
+      DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CEL(10), CRPIX(2),
+     :          CRVAL(2), GRID1(0:10), GRID2(0:10), LATPOL, LIN(19),
+     :          LONPOL, NLDPRM(50), PC(2,2), PRJ(0:20), PROJP(0:9),
+     :          ROTN, TIKLEN
       CHARACTER CTYPE(2)*8, DEVTYP*16, ESCAPE*1, FCODE(2)*4,
      :          IDENTS(3)*80, OPT(2)*1
 
@@ -44,11 +45,16 @@
       EQUIVALENCE (LIN(4),  CRPIX)
       EQUIVALENCE (LIN(6),  PC)
       EQUIVALENCE (LIN(10), CDELT)
+
+      EQUIVALENCE (CEL(1), CRVAL)
+      EQUIVALENCE (CEL(3), LONPOL)
+      EQUIVALENCE (CEL(4), LATPOL)
+
+      EQUIVALENCE (PRJ(0), PROJP)
+
       EQUIVALENCE (NLDPRM(1),  LIN)
-      EQUIVALENCE (NLDPRM(20), CRVAL)
-      EQUIVALENCE (NLDPRM(22), LNGPOL)
-      EQUIVALENCE (NLDPRM(23), LATPOL)
-      EQUIVALENCE (NLDPRM(30), PROJP)
+      EQUIVALENCE (NLDPRM(20), CEL)
+      EQUIVALENCE (NLDPRM(30), PRJ)
 
       EXTERNAL LNGVEL
       EXTERNAL FSCAN
@@ -67,15 +73,16 @@
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 *-----------------------------------------------------------------------
 *     Setup.
-      AXEN(1) = 512
-      AXEN(2) = 512
+      NAXIS(1) = 512
+      NAXIS(2) = 512
 
       BLC(1) = 0.5
       BLC(2) = 0.5
-      TRC(1) = AXEN(1) + 0.5
-      TRC(2) = AXEN(2) + 0.5
+      TRC(1) = NAXIS(1) + 0.5
+      TRC(2) = NAXIS(2) + 0.5
 
-      CALL PGBEG (0, '?', 1, 1)
+*      CALL PGBEG (0, '?', 1, 1)
+      call pgbeg (0, '/xw', 1, 1)
 
       CALL PGQINF ('TYPE', DEVTYP, J)
       IF (DEVTYP.EQ.'PS'  .OR.
@@ -87,7 +94,7 @@
          CALL PGSCR (1, 0.0, 0.0, 0.0)
       END IF
 
-      LARGE = DEVTYP.EQ.'XWINDOWS'
+      LARGE = DEVTYP.EQ.'XWINDOW'
       IF (LARGE) THEN
          SCL = 1.0
          CALL PGVSTD ()
@@ -147,7 +154,7 @@
       NLDPRM(4) = 1.420D9
 
 *     Coordinate increments.
-      NLDPRM(5) = 360D0/(AXEN(1)-1)
+      NLDPRM(5) = 360D0/(NAXIS(1)-1)
       NLDPRM(6) = 4D6
 
 *     Rest frequency.
@@ -219,7 +226,7 @@
       NLDPRM(4) = 8.5D0
 
 *     Coordinate increments.
-      NLDPRM(5) = 720D0/(AXEN(1)+1)
+      NLDPRM(5) = 720D0/(NAXIS(1)+1)
       NLDPRM(6) = 0.002D0
 
 *     Rate of change of NLDPRM(4) with x-pixel.
@@ -352,7 +359,7 @@
 *     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) =  25.000D0
       CRVAL(2) = -89.99995D0
-      LNGPOL = 999D0
+      LONPOL = 999D0
       LATPOL = 999D0
 
 *     Set parameters for an NCP projection (EQUIVALENCE'd into NLDPRM).
@@ -434,7 +441,7 @@
 *     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) = 90D0
       CRVAL(2) = 30D0
-      LNGPOL = 150D0
+      LONPOL = 150D0
       LATPOL = 999D0
 
 *     Annotation.
@@ -485,7 +492,7 @@
 *     Set parameters to draw the native grid.
       CRVAL(1) = 0D0
       CRVAL(2) = PROJP(1)
-      LNGPOL = 999D0
+      LONPOL = 999D0
       LATPOL = 999D0
 
 *     We just want to delineate the boundary, in green.
@@ -552,7 +559,7 @@
 *     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) = 332D0
       CRVAL(2) =  40D0
-      LNGPOL = -30D0
+      LONPOL = -30D0
       LATPOL = 999D0
 
 *     Annotation.
@@ -692,7 +699,7 @@
       GRID2(1) = -999D0
       CRVAL(1) = 0D0
       CRVAL(2) = 0D0
-      LNGPOL = 999D0
+      LONPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
       IC = -1
@@ -725,13 +732,13 @@
 *          +/- 180 degrees.
 *        - Suppression of labels which would overlap one another.
 
-      AXEN(1) = 181
-      AXEN(2) =  91
+      NAXIS(1) = 181
+      NAXIS(2) =  91
 
       BLC(1) = 0.5
       BLC(2) = 0.5
-      TRC(1) = AXEN(1) + 0.5
-      TRC(2) = AXEN(2) + 0.5
+      TRC(1) = NAXIS(1) + 0.5
+      TRC(2) = NAXIS(2) + 0.5
 
 *     Reset viewport for rectangular image.
 
@@ -740,7 +747,7 @@
       ELSE
          CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
       END IF
-      CALL PGWNAD (0.0, 1.0, 0.0, REAL(AXEN(2))/REAL(AXEN(1)))
+      CALL PGWNAD (0.0, 1.0, 0.0, REAL(NAXIS(2))/REAL(NAXIS(1)))
 
 *     Set projection type to plate carree.
       CTYPE(1) = 'GLON-CAR'
@@ -750,13 +757,12 @@
       CRPIX(1) = 226.0D0
       CRPIX(2) =  46.0D0
 
-      crpix(1) =  crpix(1) - 180d0
-
 *     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
-      PC(1,1) = 1D0
-      PC(1,2) = 0D0
-      PC(2,1) = 0D0
-      PC(2,2) = 1D0
+      ROTN = 15D0
+      PC(1,1) =  COSD(ROTN)
+      PC(1,2) =  SIND(ROTN)
+      PC(2,1) = -SIND(ROTN)
+      PC(2,2) =  COSD(ROTN)
 
 *     Coordinate increments (EQUIVALENCE'd into NLDPRM).
       CDELT(1) = -1D0
@@ -765,11 +771,18 @@
 *     Set parameters to draw the native grid.
       CRVAL(1) = 0D0
       CRVAL(2) = 0D0
-      LNGPOL = 999D0
+      LONPOL = 999D0
       LATPOL = 999D0
 
-      crval(1) =  crval(1) + 180d0
-      crval(2) = -crval(2)
+*     The reference pixel was defined so that the native longitude runs
+*     from 225 deg to 45 deg and this will cause the grid to be
+*     truncated at the 180 deg boundary.  However, being a cylindrical
+*     projection it is possible to recentre it in longitude.  This will
+*     modify CRPIX (via the LIN equivalence), and CRVAL and LONPOLE (via
+*     the CEL equivalence).
+
+      CALL CYLFIX (NAXIS, CRPIX, PC, CDELT, CTYPE, PROJP, CRVAL, LONPOL,
+     :   LATPOL, IERR)
 
 *     Annotation.
       IDENTS(1) = ''
@@ -804,15 +817,18 @@
      :   15D0, 0, 15D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
      :   256, IC, CACHE, IERR)
 
+*     Reset CRPIX previously modified by CYLFIX.
+      CRPIX(1) = 226.0D0
+      CRPIX(2) =  46.0D0
 
-*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
+*     Galactic reference coordinates (EQUIVALENCE'd into NLDPRM).
       CRVAL(1) = 30D0
       CRVAL(2) = 35D0
-      LNGPOL = 999D0
+      LONPOL = 999D0
       LATPOL = 999D0
 
-      crval(1) =  crval(1) + 180d0
-      crval(2) = -crval(2)
+      CALL CYLFIX (NAXIS, CRPIX, PC, CDELT, CTYPE, PROJP, CRVAL, LONPOL,
+     :   LATPOL, IERR)
 
 *     Annotation.
       IDENTS(1) = 'longitude'
@@ -875,13 +891,13 @@
       END IF
       CALL PGWNAD (0.0, 1.0, 0.0, 1.0)
 
-      AXEN(1) = 512
-      AXEN(2) = 512
+      NAXIS(1) = 512
+      NAXIS(2) = 512
 
       BLC(1) = 0.5
       BLC(2) = 0.5
-      TRC(1) = AXEN(1) + 0.5
-      TRC(2) = AXEN(2) + 0.5
+      TRC(1) = NAXIS(1) + 0.5
+      TRC(2) = NAXIS(2) + 0.5
 
 *     Function types.
       FCODE(1) = 'Lin '
