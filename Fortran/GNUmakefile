@@ -15,6 +15,7 @@
 #       The following FLAVOURs are available:
 #
 #          SUN        Some version of SunOS.
+#          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #          DEC/Ultrix DEC/Ultrix.
 #          Convex     Convex/ConvexOS.
 #          SGI/32     SGI/IRIX using the 32-bit FORTRAN compiler.
@@ -31,7 +32,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 2.2 1996/05/07 21:19:25 mcalabre Exp $
+# $Id: GNUmakefile,v 2.3 1996/09/10 06:45:10 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -60,6 +61,10 @@
 
 ifeq "$(FLAVOUR)" "SUN"
    FFLAGS  += -u
+endif
+
+ifeq "$(FLAVOUR)" "DEC/Alpha"
+   # Nothing.
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Ultrix"
