@@ -26,12 +26,12 @@
 *                           'E': as 'D' but normalized in the range
 *                                (-180,180].
 *                           'F': as 'D' but unnormalized.
-*                           'H': angle in degrees expressed in
+*                           'G': angle in degrees expressed in
 *                                hms notation, HH:MM:SS.S, normalized
 *                                in the range [0,24) hours.
-*                           'I': as 'H' but normalized in the range
+*                           'H': as 'H' but normalized in the range
 *                                (-12,12] hours.
-*                           'J': as 'H' but unnormalized.
+*                           'I': as 'H' but unnormalized.
 *                           'T': time in hours expressed as HH:MM:SS.S
 *
 *                        For the angular types, NLFUNC is assumed to
@@ -52,7 +52,7 @@
 *
 *      LABCTL   I        Decimal encoded grid labelling control:
 *                             -1: No grid labels.
-*                              0: Let PGCRVL decide.
+*                              0: Let PGCRVL decide (see note 3).
 *                              1: Label bottom of frame with the first
 *                                 world coordinate.
 *                              2: Label bottom of frame with the second
@@ -194,6 +194,13 @@
 *       changed to return a normalized angle, or else a continuous
 *       sequence.
 *
+*    3) Where PGCRVL is called upon to determine a suitable grid spacing
+*       the LABCTL argument can be used to control the approximate
+*       density of lines.  If LABCTL < -1, then it is treated as a
+*       decimal encoded value -(D1+100*D2) where D1, and D2 are the
+*       approximate densities of the first and second world coordinates.
+*       LABCTL = 0 is effectively the same as LABCTL = -808.
+*
 *-----------------------------------------------------------------------
 *
 *   The curvilinear coordinate grid is defined by external function
@@ -276,7 +283,7 @@
 *       pair (x,y).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.7 1997/03/11 06:53:24 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.8 1997/03/13 06:57:17 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, LABCTL, CI, GCODE, TIKLEN,
      *   NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM,
@@ -286,12 +293,12 @@
       PARAMETER (BUFSIZ = 2048)
 
       LOGICAL   DOEQ, GETEND, INSIDE, ISANGL(2), PRVIN
-      INTEGER   AXEN(2), CI, CI0, CONTRL, FSEG, GCODE(2), IC, IERR,
-     *          IPIX, ISTEP, IWJ, IWK, J, JPIX, K, LABCTL, N1, N2, NC,
-     *          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP, NSUB,
+      INTEGER   AXEN(2), CI, CI0, CONTRL, DENS(2), FSEG, GCODE(2), IC,
+     *          IERR, IPIX, ISTEP, IWJ, IWK, J, JPIX, K, LABCTL, N1, N2,
+     *          NC, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP,
      *          NW(2)
-      REAL      PGRND, S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL,
-     *          XVP1, XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
+      REAL      S, WPIX(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, XVP1,
+     *          XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CROSS(4,NC), D1, D2, DW(2), FACT,
      *          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
      *          NLDPRM(NLD), PIXEL(2), STEP, TIKLEN, TMP, VMAX(2,2),
@@ -300,9 +307,9 @@
 
       EXTERNAL NLFUNC
 
-*     Parameter which controls the number of grid lines.
-      INTEGER QUANT
-      PARAMETER (QUANT = 12)
+*     Approximate number of grid lines for each coordinate.
+      INTEGER DENS0
+      PARAMETER (DENS0 = 8)
 
 *     Number of steps per grid interval.
       INTEGER NSTEP
@@ -437,6 +444,18 @@
  30   CONTINUE
 
 *     Choose an appropriate grid spacing.
+      IF (LABCTL.LT.-1) THEN
+*        User specified grid density.
+         DENS(1) = MOD(-LABCTL,100)
+         DENS(2) = -LABCTL/100
+         IF (DENS(1).EQ.0) DENS(1) = DENS0
+         IF (DENS(2).EQ.0) DENS(2) = DENS0
+      ELSE
+*        Default grid density.
+         DENS(1) = DENS0
+         DENS(2) = DENS0
+      END IF
+
       G0(1) = GRID1(0)
       G0(2) = GRID2(0)
       DO 40 J = 1, 2
@@ -452,7 +471,7 @@
             GSTEP(J) = G0(K)
          ELSE
             DW(J) = WMAX(J) - WMIN(J)
-            STEP = DW(J)/QUANT
+            STEP = DW(J)/DENS(J)
             IF (INDEX('ABCDEF',TYPE(J)).NE.0 .AND. STEP.GE.1D0) THEN
 *              Angle with multi-degree increment.
                IF (STEP.LT.1.5D0) THEN
@@ -479,11 +498,11 @@
                   STEP = 360D0*MOD(STEP,360D0)
                END IF
 
-            ELSE IF (INDEX('HIJ',TYPE(J)).NE.0 .AND. STEP.GE.15D0 .OR.
+            ELSE IF (INDEX('GHI',TYPE(J)).NE.0 .AND. STEP.GE.15D0 .OR.
      *         TYPE(J).EQ.'T' .AND. STEP.GE.1D0) THEN
 *              Angle or time in hms format with multi-hour increment.
 
-               IF (INDEX('HIJ',TYPE(J)).NE.0) THEN
+               IF (INDEX('GHI',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
                   FACT = 1D0/15D0
                   STEP = STEP/15D0
@@ -513,12 +532,12 @@
 
                STEP = STEP/FACT
 
-            ELSE IF (INDEX('HIJ',TYPE(J)).NE.0 .AND. STEP.LT.15D0 .OR.
+            ELSE IF (INDEX('GHI',TYPE(J)).NE.0 .AND. STEP.LT.15D0 .OR.
      *               INDEX('DEFT',TYPE(J)).NE.0 .AND. STEP.LT.1D0) THEN
 *              Angle or time in sexagesimal format with sub-degree/hour
 *              increment.
 
-               IF (INDEX('HIJ',TYPE(J)).NE.0) THEN
+               IF (INDEX('GHI',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
                   FACT = 1D0/15D0
                   STEP = STEP/15D0
@@ -536,7 +555,21 @@
 
                IF (STEP.LT.1D0) THEN
 *                 Sub-second increment.
-                  STEP = PGRND(FLOAT(STEP), NSUB)
+                  TMP = 10D0**(INT(LOG10(STEP))-1)
+                  IF (1.5*TMP.GE.STEP) THEN
+                     STEP = TMP
+                  ELSE
+                     IF (3D0*TMP.GE.STEP) THEN
+                        STEP = 2D0*TMP
+                     ELSE
+                        IF (7D0*TMP.GE.STEP) THEN
+                           STEP = 5D0*TMP
+                        ELSE
+                           STEP = 10D0*TMP
+                        END IF
+                     END IF
+                  END IF
+                  
                ELSE
                   IF (STEP.LT.1.5D0) THEN
                      STEP = 1D0
@@ -569,7 +602,22 @@
 
             ELSE
 *              Just numbers.
-               STEP = PGRND(FLOAT(STEP), NSUB)
+               TMP = 10D0**INT(LOG10(STEP))
+               IF (STEP.LT.1D0) TMP = TMP/10D0
+
+               IF (1.5D0*TMP.GE.STEP) THEN
+                  STEP = TMP
+               ELSE
+                  IF (3D0*TMP.GE.STEP) THEN
+                     STEP = 2D0*TMP
+                  ELSE
+                     IF (7D0*TMP.GE.STEP) THEN
+                        STEP = 5D0*TMP
+                     ELSE
+                        STEP = 10D0*TMP
+                     END IF
+                  END IF
+               END IF
             END IF
 
             GSTEP(J) = STEP
@@ -865,7 +913,7 @@
 
 
 *  Produce axis labels.
-      IF (LABCTL.GE.0) CALL PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC,
+      IF (LABCTL.NE.-1) CALL PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC,
      *   IC, CROSS)
 
 
@@ -912,18 +960,20 @@
 *=======================================================================
       SUBROUTINE PGLBLR (AXEN, IDENTS, TYPE, LABCTL, CI, NC, IC, CROSS)
 *-----------------------------------------------------------------------
-      LOGICAL   TICKIT
+      LOGICAL   ANGLE, TICKIT
       INTEGER   AXEN(2), CI, EDGE, IC, IMAG(2), ITER, IWRLD, J, JC, K,
-     *          L, LABCTL, M, MM, NC, NCH, NI(2,0:4), NSWAP, PP, PRVEDG,
+     *          L, LABCTL, LD, LM, LMAG(2), LS, LV, M, MM, NC, NCH,
+     *          NI(2,0:4), NSWAP, PP, PRVD(2), PRVH(2), PRVM(2), PRVEDG,
      *          SKIP(4), SKOP(4)
-      REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4), XCH,
-     *          XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
+      REAL      ANGL, FJUST, BNDRY(4), OMAG(2), SI(2), X, XBOX(4),
+     *          XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1, YW2, Z
       DOUBLE PRECISION CROSS(4,NC), TMP
-      CHARACTER EXPONT*20, IDENTS(3)*(*), TEXT*80, TYPE(2)*1, TXT(2)*40
+      CHARACTER EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80, TYPE(2)*1,
+     *          TXT(2)*40
 *-----------------------------------------------------------------------
 *  Normalize angular table entries.
-      IF (INDEX('ABDEHI',TYPE(1)).NE.0 .OR.
-     *    INDEX('ABDEHI',TYPE(2)).NE.0) THEN
+      IF (INDEX('ABDEGH',TYPE(1)).NE.0 .OR.
+     *    INDEX('ABDEGH',TYPE(2)).NE.0) THEN
          DO 10 J = 1, NC
             IF (CROSS(3,J).EQ.1D0) THEN
                IWRLD = 1
@@ -931,16 +981,21 @@
                IWRLD = 2
             END IF
 
-            IF (INDEX('ADH', TYPE(IWRLD)).NE.0) THEN
+            IF (INDEX('ADG', TYPE(IWRLD)).NE.0) THEN
                CROSS(4,J) = MOD(CROSS(4,J), 360D0)
                IF (CROSS(4,J).LT.0D0) CROSS(4,J) = CROSS(4,J) + 360D0
-            ELSE IF (INDEX('BEI', TYPE(IWRLD)).NE.0) THEN
+            ELSE IF (INDEX('BEH', TYPE(IWRLD)).NE.0) THEN
                CROSS(4,J) = MOD(CROSS(4,J), 360D0)
                IF (CROSS(4,J).LE.-180D0) THEN
                   CROSS(4,J) = CROSS(4,J) + 360D0
                ELSE IF (CROSS(4,J).GT.180D0) THEN
                   CROSS(4,J) = CROSS(4,J) - 360D0
                END IF
+            END IF
+
+            IF (INDEX('GHI', TYPE(IWRLD)).NE.0) THEN
+*              Angle expressed as time.
+               CROSS(4,J) = CROSS(4,J)/15D0
             END IF
  10      CONTINUE
       END IF
@@ -985,7 +1040,8 @@
  100  IC = JC
 
 
-*  Determine separability indices.
+*  Determine which axes to label.
+*     Determine separability indices.
       NI(1,0) = 0
       NI(1,1) = 0
       NI(1,2) = 0
@@ -1015,8 +1071,10 @@
       IF (NI(2,0).GT.0) SI(2) = 2.0*REAL(NI(2,1)+NI(2,3))/NI(2,0) - 1.0
 
       IF (LABCTL.GT.0) THEN
+*        User-defined.
          L = LABCTL
       ELSE
+*        Work it out ourselves.
          L = 0
          IF (ABS(SI(1)-SI(2)).GT.1.0) THEN
 *           Approximately horizontal/vertical grid lines.
@@ -1121,41 +1179,93 @@
          END IF
       END IF
 
+*     Extract the information in a more usable form.
+      SKIP(1) = MOD(L,10)
+      SKIP(2) = MOD(L/10,10)
+      SKIP(3) = MOD(L/100,10)
+      SKIP(4) = MOD(L/1000,10)
 
-*  Determine the order of magnitude for each world coordinate.
-      OMAG(1) = 0.0
-      OMAG(2) = 0.0
+
+*  Determine labelling precision.
+*     Order of magnitude for plain numeric world coordinates.
       IMAG(1) = 0
       IMAG(2) = 0
-      DO 120 J = 1, IC
-         IF (CROSS(3,J).EQ.1D0) THEN
-            IWRLD = 1
-         ELSE
-            IWRLD = 2
-         END IF
 
-         IF (CROSS(4,J).EQ.0D0) GO TO 120
-         OMAG(IWRLD) = OMAG(IWRLD) + LOG10(ABS(CROSS(4,J)))
-         IMAG(IWRLD) = IMAG(IWRLD) + 1
- 120  CONTINUE
-
-      IF (IMAG(1).GT.0) IMAG(1) = INT(OMAG(1)/IMAG(1))
-      IF (IMAG(2).GT.0) IMAG(2) = INT(OMAG(2)/IMAG(2))
-
-      IF (IMAG(1).GE.-2 .AND. IMAG(1).LE.4) IMAG(1) = 0
-      IF (IMAG(2).GE.-2 .AND. IMAG(2).LE.4) IMAG(2) = 0
-
-*     Renormalize grid values.
-      IF (IMAG(1).NE.0 .OR. IMAG(2).NE.0) THEN
-         DO 130 J = 1, IC
+      IF (TYPE(1).EQ.' ' .OR. TYPE(2).EQ.' ') THEN
+         OMAG(1) = 0.0
+         OMAG(2) = 0.0
+         DO 120 J = 1, IC
             IF (CROSS(3,J).EQ.1D0) THEN
                IWRLD = 1
             ELSE
                IWRLD = 2
             END IF
 
-            CROSS(4,J) = CROSS(4,J)/10.0**IMAG(IWRLD)
- 130     CONTINUE
+            IF (TYPE(IWRLD).EQ.' ') THEN
+*              Plain numeric.
+               IF (CROSS(4,J).EQ.0D0) GO TO 120
+               OMAG(IWRLD) = OMAG(IWRLD) + LOG10(ABS(CROSS(4,J)))
+               IMAG(IWRLD) = IMAG(IWRLD) + 1
+            END IF
+ 120     CONTINUE
+
+         IF (IMAG(1).GT.0) IMAG(1) = INT(OMAG(1)/IMAG(1))
+         IF (IMAG(1).GE.-2 .AND. IMAG(1).LE.4) IMAG(1) = 0
+
+         IF (IMAG(2).GT.0) IMAG(2) = INT(OMAG(2)/IMAG(2))
+         IF (IMAG(2).GE.-2 .AND. IMAG(2).LE.4) IMAG(2) = 0
+
+*        Renormalize grid values.
+         IF (IMAG(1).NE.0 .OR. IMAG(2).NE.0) THEN
+            DO 130 J = 1, IC
+               IF (CROSS(3,J).EQ.1D0) THEN
+                  IWRLD = 1
+               ELSE
+                  IWRLD = 2
+               END IF
+
+               CROSS(4,J) = CROSS(4,J)/10D0**IMAG(IWRLD)
+ 130        CONTINUE
+         END IF
+      END IF
+
+*     Sexagesimal labelling.
+      IF (INDEX('DEFGHIT', TYPE(1)).NE.0 .OR.
+     *    INDEX('DEFGHIT', TYPE(2)).NE.0) THEN
+         LMAG(1) = -2
+         LMAG(2) = -2
+
+         DO 135 J = 1, IC
+*           Skip non-sexagesimal coordinates.
+            IF (INDEX('DEFGHIT', TYPE(1)).EQ.0) GO TO 135
+
+            IF (CROSS(3,J).EQ.1D0) THEN
+               IWRLD = 1
+            ELSE
+               IWRLD = 2
+            END IF
+
+*           Defeat rounding errors.
+            LS = INT(ABS(CROSS(4,J)*3600D0) + 0.5D-6)
+            LV = NINT(MOD(ABS(CROSS(4,J)*3600D0), 1D0)*1D6)
+            IF (LV.NE.0) THEN
+*              Sub-arcsec/second resolution.
+               M = 1
+               DO 133 K = 1, 6
+                  M = M*10
+                  IF (MOD(LV,M).NE.0) THEN
+                     LMAG(IWRLD) = MAX(LMAG(IWRLD), 7-K)
+                     GO TO 135
+                  END IF
+ 133           CONTINUE
+            ELSE IF (LMAG(IWRLD).LT.0) THEN
+               IF (MOD(LS,60).NE.0) THEN
+                  LMAG(IWRLD) = MAX(LMAG(IWRLD), 0)
+               ELSE IF (MOD(LS,3600).NE.0) THEN
+                  LMAG(IWRLD) = MAX(LMAG(IWRLD), -1)
+               END IF
+            END IF
+ 135     CONTINUE
       END IF
 
 
@@ -1165,16 +1275,13 @@
       YW1 = 0.5
       YW2 = AXEN(2) + 0.5
 
+*     These will define a box which just contains the labels.
       BNDRY(1) = YW1
       BNDRY(2) = XW1
       BNDRY(3) = YW2
       BNDRY(4) = XW2
 
-      SKIP(1) = MOD(L,10)
-      SKIP(2) = MOD(L/10,10)
-      SKIP(3) = MOD(L/100,10)
-      SKIP(4) = MOD(L/1000,10)
-
+*     These will record the edges on which labels were actually written.
       SKOP(1) = 0
       SKOP(2) = 0
       SKOP(3) = 0
@@ -1184,15 +1291,9 @@
       CALL PGQCS (4, XCH, YCH)
       PRVEDG = 0
 
+*     Loop through the axis crossing table.
       DO 160 J = 1, IC
-         EDGE = NINT(CROSS(1,J))
-
-         IF (EDGE.NE.PRVEDG) THEN
-            XL = -999.0
-            YL = -999.0
-         END IF
-         PRVEDG = EDGE
-
+*        Determine the position.
          IF (CROSS(3,J).EQ.1D0) THEN
             IWRLD = 1
             IF (CI.GT.0) CALL PGSCI (CI+2)
@@ -1200,6 +1301,19 @@
             IF (CI.GT.0) CALL PGSCI (CI+3)
             IWRLD = 2
          END IF
+
+         EDGE = NINT(CROSS(1,J))
+         IF (EDGE.NE.PRVEDG) THEN
+            PRVD(1) = -1
+            PRVD(2) = -1
+            PRVH(1) = -1
+            PRVH(2) = -1
+            PRVM(1) = -1
+            PRVM(2) = -1
+            XL = -999.0
+            YL = -999.0
+         END IF
+         PRVEDG = EDGE
 
          IF (EDGE.EQ.1) THEN
 *           Bottom.
@@ -1247,15 +1361,118 @@
             Y = CROSS(2,J) - YCH/2.0
          END IF
 
-*        Allow up to six significant digits.
-         IF (CROSS(4,J).NE.0D0) THEN
-            PP = INT(LOG10(ABS(CROSS(4,J)))) - 6
-            MM = NINT(CROSS(4,J)/10.0**PP)
+*        Format the numeric label.
+         IF (INDEX('ABC', TYPE(IWRLD)).NE.0) THEN
+*           Decimal angle; allow up to 6 decimal digits.
+            TMP = ABS(CROSS(4,J)) + 0.5D-6
+            LD  = INT(TMP)
+
+            K = 1
+            IF (CROSS(4,J).LT.0D0) THEN
+*              Insert a minus sign.
+               TEXT(1:1) = '-'
+               K = 2
+            END IF
+
+            CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
+            K = K + NCH
+            TEXT(K:) = '\\uo\\d'
+            K = K + 5
+
+            LV = INT(MOD(TMP,1D0)*1D6)
+            IF (LV.NE.0) CALL PGNUMB (LV, -6, 1, TEXT(K:), NCH)
+
+         ELSE IF (INDEX('DEFGHIT', TYPE(IWRLD)).NE.0) THEN
+*           Sexagesimal format; angle or time?
+            ANGLE = INDEX('DEF', TYPE(IWRLD)).NE.0
+            L = LMAG(IWRLD)
+
+*           Use integer arithmetic to avoid rounding problems.
+            TMP = ABS(CROSS(4,J))*3600D0 + 0.5D-6
+            LV = INT(TMP)
+
+*           Degree/hour field.
+            LD = LV/3600
+
+            K = 1
+            IF (L.EQ.-2 .OR. LD.NE.PRVD(IWRLD)) THEN
+*              Write the degree/hour field.
+               IF (CROSS(4,J).LT.0D0) THEN
+*                 Insert a minus sign.
+                  TEXT(1:1) = '-'
+                  K = 2
+               END IF
+
+               IF (ANGLE) THEN
+*                 Angle.
+                  CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
+                  K = K + NCH
+                  TEXT(K:) = '\\uo\\d'
+                  K = K + 5
+               ELSE
+*                 Time.
+                  IF (LD.LE.9 .AND. TYPE(IWRLD).NE.'T') THEN
+*                    Write leading zeroes in the hour field.
+                     WRITE (TEXT(K:), '(I2.2)') LD
+                     K = K + 2
+                  ELSE
+                     CALL PGNUMB (LD, 0, 1, TEXT(K:), NCH)
+                     K = K + NCH
+                  END IF
+                  TEXT(K:) = '\\uh\\d'
+                  K = K + 5
+               END IF
+
+            END IF
+
+            IF (L.GE.-1) THEN
+*              Arcminute/minute field.
+               LV = LV - LD*3600
+               LM = LV/60
+
+               IF (L.EQ.-1 .OR. K.GT.1 .OR. LM.NE.PRVM(IWRLD)) THEN
+                  IF (ANGLE) THEN
+                     WRITE (TEXT(K:), '(I2.2,A)') LM, ''''
+                     K = K + 3
+                  ELSE
+                     WRITE (TEXT(K:), '(I2.2,A)') LM, '\\um\\d'
+                     K = K + 7
+                  END IF
+               END IF
+
+               IF (L.GE.0) THEN
+*                 Arcsec/second field.
+                  LS = LV - LM*60
+
+                  IF (ANGLE) THEN
+                     WRITE (TEXT(K:), '(I2.2,A)') LS, '"'
+                     K = K + 3
+                  ELSE
+                     WRITE (TEXT(K:), '(I2.2,A)') LS,'\\us\\d'
+                     K = K + 7
+                  END IF
+
+                  IF (L.GT.0) THEN
+*                    Sub-arcsec/second field.
+                     WRITE (FMT, '(A,I1,A,I1,A)') '(A,I', L, '.', L, ')'
+                     LV = INT(MOD(TMP,1D0)*10**L)
+                     WRITE (TEXT(K:), FMT) '.', LV
+                  END IF
+               END IF
+            END IF
+
          ELSE
-            PP = 0
-            MM = 0
+*           Plain number; allow up to six significant digits.
+            IF (CROSS(4,J).NE.0D0) THEN
+               PP = INT(LOG10(ABS(CROSS(4,J)))) - 6
+               MM = NINT(CROSS(4,J)/10D0**PP)
+            ELSE
+               PP = 0
+               MM = 0
+            END IF
+
+            CALL PGNUMB (MM, PP, 0, TEXT, NCH)
          END IF
-         CALL PGNUMB (MM, PP, 0, TEXT, NCH)
 
 *        Write the label if it doesn't overlap the previous one.
          CALL PGQTXT (X, Y, 0.0, FJUST, TEXT, XBOX, YBOX)
@@ -1271,6 +1488,10 @@
             CALL PGPTXT (X, Y, 0.0, FJUST, TEXT)
             XL = XBOX(4) + XCH
             YL = YBOX(2) + YCH
+
+*           Sexagesimal formatting.
+            PRVD(IWRLD) = LD
+            PRVM(IWRLD) = LM
 
 *           Record the fact.
             IF (IWRLD.EQ.1) THEN
@@ -1317,16 +1538,16 @@
 *              Draw outside tick mark.
                Z = REAL(CROSS(2,J))
                IF (EDGE.EQ.1) THEN
-                  CALL PGMOVE (Z, YW1-0.5*YCH)
+                  CALL PGMOVE (Z, YW1-0.3*YCH)
                   CALL PGDRAW (Z, YW1)
                ELSE IF (EDGE.EQ.2) THEN
-                  CALL PGMOVE (XW1-0.5*XCH, Z)
+                  CALL PGMOVE (XW1-0.3*XCH, Z)
                   CALL PGDRAW (XW1, Z)
                ELSE IF (EDGE.EQ.3) THEN
-                  CALL PGMOVE (Z, YW2+0.5*YCH)
+                  CALL PGMOVE (Z, YW2+0.3*YCH)
                   CALL PGDRAW (Z, YW2)
                ELSE IF (EDGE.EQ.4) THEN
-                  CALL PGMOVE (XW2+0.5*XCH, Z)
+                  CALL PGMOVE (XW2+0.3*XCH, Z)
                   CALL PGDRAW (XW2, Z)
                END IF
             END IF
@@ -1353,7 +1574,7 @@
  170        CONTINUE
 
  180        IF (IMAG(IWRLD).NE.0) THEN
-               DO 190 K = 80, 1, -1
+               DO 190 K = 40, 1, -1
                   IF (TXT(IWRLD)(K:K).NE.' ') GO TO 200
  190           CONTINUE
 

@@ -58,7 +58,8 @@
 *     First example: longitude-velocity map.  The y-axis is regularly
 *     spaced in frequency but is to be labelled as a true relativistic
 *     velocity.  PGCRVL uses subroutine LNGVEL and chooses what axes to
-*     label.
+*     label and how to label them, extracting a common scaling factor
+*     from the velocity.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 1D0
@@ -76,7 +77,7 @@
       NLDPRM(7) = 1.420D9
 
 *     Annotation.
-      IDENTS(1) = 'longitude (deg)'
+      IDENTS(1) = 'galactic longitude'
       IDENTS(2) = 'velocity (m/s)'
       IDENTS(3) = 'HI line'
 
@@ -89,7 +90,7 @@
       GCODE(1) = 1
       GCODE(2) = 2
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'C ', -1, -1, GCODE, 2D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'F ', -1, -1, GCODE, 2D0, 0, 0D0, 0,
      *   0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -99,7 +100,7 @@
       GCODE(2) = 2
       GRID1(1) = 180D0
       GRID2(1) = 0D0
-      CALL PGCRVL (AXEN, IDENTS, 'C ', 0, -1, GCODE, 0D0, 1, GRID1, 1,
+      CALL PGCRVL (AXEN, IDENTS, 'F ', 0, -1, GCODE, 0D0, 1, GRID1, 1,
      *   GRID2, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -116,7 +117,8 @@
 *     receiver which scans simultaneously in frequency.  It illustrates
 *     the use of cyclic axes.  Subroutine RADAR returns the azimuth in
 *     the range 0 - 720 degrees but PGCRVL is set to normalize this to
-*     two cycles of 0 - 360 degrees.  It chooses what axes to label.
+*     two cycles of 0 - 360 degrees.  It chooses what axes to label and
+*     how to label them.
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
@@ -134,7 +136,7 @@
       NLDPRM(7) = -1D0
  
 *     Annotation.
-      IDENTS(1) = 'azimuth (deg)'
+      IDENTS(1) = 'azimuth'
       IDENTS(2) = 'frequency (MHz)'
       IDENTS(3) = 'Radar scan'
 
@@ -147,7 +149,7 @@
 
       CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'A ', 0, -1, GCODE, 0D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'D ', 0, -1, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .FALSE., RADAR, 1, 1, 7, ' ', 0, NLDPRM, 256, IC, CROSS,
      *   IERR)
 
@@ -158,16 +160,18 @@
 
 *-----------------------------------------------------------------------
 
-*     Third example: A simple SIN projection using PGWCSL and WCSLIB
-*     to demonstrate sexagesimal axis labelling.  PGCRVL chooses the
-*     coordinate increments and determines what axes to label.
+*     Third example: A simple SIN projection near the south celestial
+*     pole using PGWCSL and WCSLIB to demonstrate sexagesimal axis
+*     labelling and angles cycling through 360 degrees.  PGCRVL chooses
+*     the coordinate increments and determines what axes to label using
+*     a higher grid density than normal.
 
 *     Set projection type to SIN.
       CTYPE(1) = 'RA---SIN'
       CTYPE(2) = 'DEC--SIN'
  
 *     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
-      CRPIX(1) = 256D0
+      CRPIX(1) = 384D0
       CRPIX(2) = 256D0
  
 *     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
@@ -177,12 +181,12 @@
       PC(2,2) = 1D0
  
 *     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1D0/360D0
-      CDELT(2) =  1D0/360D0
+      CDELT(1) = -1D0/3600000D0
+      CDELT(2) =  1D0/3600000D0
 
 *     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
-      CRVAL(1) =   0D0
-      CRVAL(2) = -85D0
+      CRVAL(1) =  25.000D0
+      CRVAL(2) = -89.99995D0
       LNGPOL = 999D0
       LATPOL = 999D0
 
@@ -202,10 +206,11 @@
 *     Compact lettering.
       CALL PGSCH (0.8)
 
-*     Draw the celestial grid.
+*     Draw the celestial grid.  The grid density is set for each world
+*     coordinate by specifying LABCTL = -1224.
       CALL PGSCI (1)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', 0, -1, GCODE, 0D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'GE', -1224, -1, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
  
@@ -250,8 +255,8 @@
       LATPOL = 999D0
 
 *     Annotation.
-      IDENTS(1) = 'longitude (deg)'
-      IDENTS(2) = 'latitude (deg)'
+      IDENTS(1) = 'longitude'
+      IDENTS(2) = 'latitude'
       IDENTS(3) = 'WCS conic equal area projection'
 
 *     Draw full grid lines.
@@ -279,7 +284,7 @@
  
 *     Draw the celestial grid letting PGCRVL choose the increments.
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', 0, 10, GCODE, 0D0, 0, 0D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'EE', 0, 10, GCODE, 0D0, 0, 0D0, 0,
      *   0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -296,7 +301,7 @@
       GRID2(2) =   90D0
       CALL PGSCI (7)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 2, GRID1, 2,
+      CALL PGCRVL (AXEN, IDENTS, 'EE', -1, -1, GCODE, 0D0, 2, GRID1, 2,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -337,8 +342,8 @@
       LATPOL = 999D0
 
 *     Annotation.
-      IDENTS(1) = 'longitude (deg)'
-      IDENTS(2) = 'latitude (deg)'
+      IDENTS(1) = 'Hour angle'
+      IDENTS(2) = 'Declination'
       IDENTS(3) = 'WCS polyconic projection'
  
 *     Reduced size lettering.
@@ -350,7 +355,7 @@
       TIKLEN = -2D0
       CALL PGSCI (6)
       IC = 0
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, TIKLEN, 0, 5D0, 0,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, TIKLEN, 0, 5D0, 0,
      *   5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -366,7 +371,7 @@
       GRID1(1) = 0D0
       GRID2(1) = 0D0
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 1, GRID1, 1,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 1, GRID1, 1,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -382,7 +387,7 @@
       GRID2(1) = -90D0
       GRID2(2) =  90D0
       CALL PGSCI (3)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 3, GRID1, 2,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 3, GRID1, 2,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -400,7 +405,7 @@
       GRID2(3) =  15D0
       GRID2(4) =  60D0
       CALL PGSCI (4)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -418,7 +423,7 @@
       GRID2(3) =  30D0
       GRID2(4) =  75D0
       CALL PGSCI (5)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 8, GRID1, 4,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
@@ -453,7 +458,7 @@
       GRID2(1) = -45D0
       GRID2(2) =  45D0
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', 2333, 10, GCODE, 0D0, 4, GRID1,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', 2333, 10, GCODE, 0D0, 4, GRID1,
      *   2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256,
      *   IC, CROSS, IERR)
 
@@ -466,7 +471,7 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
-      CALL PGCRVL (AXEN, IDENTS, 'AB', -1, -1, GCODE, 0D0, 2, GRID1, 1,
+      CALL PGCRVL (AXEN, IDENTS, 'HB', -1, -1, GCODE, 0D0, 2, GRID1, 1,
      *   GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
      *   CROSS, IERR)
 
