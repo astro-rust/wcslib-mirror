@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   tspx tests the spectral transformation routines for closure.
 *
-*   $Id: tspx.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
+*   $Id: tspx.c,v 3.1 2003/04/28 04:27:07 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
