@@ -180,7 +180,7 @@
 *   warranty of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: proj.f,v 2.1 1995/11/09 03:14:18 mcalabre Exp $
+*   $Id: proj.f,v 2.2 1995/12/22 02:40:14 mcalabre Exp $
 *=======================================================================
 *   AZP: zenithal/azimuthal perspective projection.
 *
@@ -1546,7 +1546,7 @@
 *      PRJ(10)   r0; reset to 180/pi if 0.
 *      PRJ(11)   C  = sin(sigma)
 *      PRJ(12)   1/C
-*      PRJ(13)   Y0 = 0
+*      PRJ(13)   Y0 = r0*cos(delta)*cot(sigma)
 *      PRJ(14)   r0*cos(delta)
 *      PRJ(15)   1/(r0*cos(delta))
 *      PRJ(16)   cot(sigma)
@@ -1565,13 +1565,12 @@
       IF (PRJ(10).EQ.0D0) PRJ(10) = R2D
 
       PRJ(11) = SIND(PRJ(1))
-      IF (PRJ(11).LE.0D0) THEN
+      IF (PRJ(11).EQ.0D0) THEN
          IERR = 1
          RETURN
       END IF
 
       PRJ(12) = 1D0/PRJ(11)
-      PRJ(13) = 0D0
 
       PRJ(14) = PRJ(10)*COSD(PRJ(2))
       IF (PRJ(14).EQ.0D0) THEN
@@ -1581,6 +1580,8 @@
 
       PRJ(15) = 1D0/PRJ(14)
       PRJ(16) = 1D0/TAND(PRJ(1))
+
+      PRJ(13) = PRJ(14)*PRJ(16)
 
       IERR = 0
       RETURN
@@ -1600,10 +1601,10 @@
       END IF
 
       A = PRJ(11)*PHI
-      R = PRJ(14)*(PRJ(16) - TAND(THETA-PRJ(1)))
+      R = PRJ(13) - PRJ(14)*TAND(THETA-PRJ(1))
 
-      X =  R*SIND(A)
-      Y = -R*COSD(A)
+      X =           R*SIND(A)
+      Y = PRJ(13) - R*COSD(A)
 
       IERR = 0
       RETURN
@@ -1613,7 +1614,7 @@
       SUBROUTINE COPREV (X, Y, PRJ, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION A, PHI, PRJ(0:20), R, THETA, X, Y
+      DOUBLE PRECISION A, DY, PHI, PRJ(0:20), R, THETA, X, Y
 
       DOUBLE PRECISION ATAN2D, ATAND
 *-----------------------------------------------------------------------
@@ -1622,11 +1623,14 @@
          IF (IERR.NE.0) RETURN
       END IF
 
-      R = SQRT(X*X + Y*Y)
+      DY = PRJ(13) - Y
+      R  = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
       IF (R.EQ.0D0) THEN
          A = 0D0
       ELSE
-         A = ATAN2D(X, -Y)
+         A = ATAN2D(X/R, DY/R)
       END IF
 
       PHI   = A*PRJ(12)
@@ -1648,8 +1652,8 @@
 *      PRJ(10)   r0; reset to 180/pi if 0.
 *      PRJ(11)   C = r0*sin(sigma)*sin(delta)/delta
 *      PRJ(12)   1/C
-*      PRJ(13)   Y0 = sigma - 90 + delta*cot(delta)*cot(sigma)
-*      PRJ(14)   Y0 + 90
+*      PRJ(13)   Y0 = delta*cot(delta)*cot(sigma)
+*      PRJ(14)   Y0 + sigma
 *=======================================================================
       SUBROUTINE CODSET (PRJ, IERR)
 *-----------------------------------------------------------------------
@@ -1670,14 +1674,14 @@
          PRJ(11) = PRJ(10)*SIND(PRJ(1))*SIND(PRJ(2))/PRJ(2)
       END IF
 
-      IF (PRJ(11).LE.0D0) THEN
+      IF (PRJ(11).EQ.0D0) THEN
          IERR = 1
          RETURN
       END IF
-      PRJ(12) = 1D0/PRJ(11)
 
-      PRJ(14) = PRJ(1) + PRJ(10)*COSD(PRJ(2))*COSD(PRJ(1))/PRJ(11)
-      PRJ(13) = PRJ(14) - 90D0
+      PRJ(12) = 1D0/PRJ(11)
+      PRJ(13) = PRJ(10)*COSD(PRJ(2))*COSD(PRJ(1))/PRJ(11)
+      PRJ(14) = PRJ(13) + PRJ(1)
 
       IERR = 0
       RETURN
@@ -1721,10 +1725,12 @@
 
       DY = PRJ(13) - Y
       R  = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
       IF (R.EQ.0D0) THEN
          A = 0D0
       ELSE
-         A = ATAN2D(X, DY)
+         A = ATAN2D(X/R, DY/R)
       END IF
 
       PHI   = A*PRJ(12)
@@ -1746,15 +1752,18 @@
 *      PRJ(10)   r0; reset to 180/pi if 0.
 *      PRJ(11)   C = (sin(theta1) + sin(theta2))/2
 *      PRJ(12)   1/C
-*      PRJ(13)   Y0 = r0*sqrt(1 + sin(theta1)*sin(theta2) - 2C)/C
-*      PRJ(14)   (1 + sin(theta1)*sin(theta2))*(r0/C)**2
-*      PRJ(15)   2*r0**2/C
-*      PRJ(16)   C/(2*r0**2)
+*      PRJ(13)   Y0 = chi*sqrt(psi - 2C*sind(sigma))
+*      PRJ(14)   chi = r0/C
+*      PRJ(15)   psi = 1 + sin(theta1)*sin(theta2)
+*      PRJ(16)   2C
+*      PRJ(17)   (1 + sin(theta1)*sin(theta2))*(r0/C)**2
+*      PRJ(18)   C/(2*r0**2)
+*      PRJ(19)   Y0 = chi*sqrt(psi + 2C)
 *=======================================================================
       SUBROUTINE COESET (PRJ, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION PRJ(0:20), THETA1, THETA2, W
+      DOUBLE PRECISION PRJ(0:20), THETA1, THETA2
 
       DOUBLE PRECISION D2R, PI, R2D
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -1768,20 +1777,21 @@
       THETA2 = PRJ(1) + PRJ(2)
 
       PRJ(11) = (SIND(THETA1) + SIND(THETA2))/2D0
-      IF (PRJ(11).LE.0D0) THEN
+      IF (PRJ(11).EQ.0D0) THEN
          IERR = 1
          RETURN
       END IF
 
       PRJ(12) = 1D0/PRJ(11)
 
-      W = 1D0 + SIND(THETA1)*SIND(THETA2)
-      PRJ(13) = PRJ(10)*SQRT(W - 2D0*PRJ(11))/PRJ(11)
-      PRJ(14) = W*(PRJ(10)/PRJ(11))**2
+      PRJ(14) = PRJ(10)/PRJ(11)
+      PRJ(15) = 1D0 + SIND(THETA1)*SIND(THETA2)
+      PRJ(16) = 2D0*PRJ(11)
+      PRJ(17) = PRJ(14)*PRJ(14)*PRJ(15)
+      PRJ(18) = 1D0/(2D0*PRJ(10)*PRJ(14))
+      PRJ(19) = prj(14)*SQRT(PRJ(15) + PRJ(16))
 
-      PRJ(15) = 2D0*PRJ(10)*PRJ(10)/PRJ(11)
-      PRJ(16) = 1D0/PRJ(15)
-      PRJ(17) = PRJ(10)*SQRT(W + PRJ(11)+PRJ(11))/PRJ(11)
+      PRJ(13) = PRJ(14)*SQRT(PRJ(15) - PRJ(16)*SIND(PRJ(1)))
 
       IERR = 0
       RETURN
@@ -1802,9 +1812,9 @@
 
       A = PHI*PRJ(11)
       IF (THETA.EQ.-90D0) THEN
-         R = PRJ(17)
+         R = PRJ(19)
       ELSE
-         R = SQRT(PRJ(14) - PRJ(15)*SIND(THETA))
+         R = PRJ(14)*SQRT(PRJ(15) - PRJ(16)*SIND(THETA))
       END IF
 
       X =           R*SIND(A)
@@ -1829,19 +1839,21 @@
          IF (IERR.NE.0) RETURN
       END IF
 
-      DY = PRJ(13)-Y
+      DY = PRJ(13) - Y
       R  = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
       IF (R.EQ.0D0) THEN
          A = 0D0
       ELSE
-         A = ATAN2D(X, DY)
+         A = ATAN2D(X/R, DY/R)
       END IF
 
       PHI = A*PRJ(12)
-      IF (ABS(R-PRJ(17)).LT.TOL) THEN
+      IF (ABS(R - PRJ(19)).LT.TOL) THEN
          THETA = -90D0
       ELSE
-         W = (PRJ(14) - R*R)*PRJ(16)
+         W = (PRJ(17) - R*R)*PRJ(18)
          IF (ABS(W).GT.1D0) THEN
             IF (ABS(W-1D0).LT.TOL) THEN
                THETA = 90D0
@@ -1874,9 +1886,9 @@
 *                where tau1 = (90 - theta1)/2
 *                      tau2 = (90 - theta2)/2
 *      PRJ(12)   1/C
-*      PRJ(13)   Y0 = 0
-*      PRJ(14)   (r0*cos(theta1)/C)/tan(tau1)**C
-*      PRJ(15)   C/(r0*cos(theta1))*tan(tau1)**C
+*      PRJ(13)   Y0 = psi*tan((90-sigma)/2)**C
+*      PRJ(14)   psi = (r0*cos(theta1)/C)/tan(tau1)**C
+*      PRJ(15)   1/psi
 *=======================================================================
       SUBROUTINE COOSET (PRJ, IERR)
 *-----------------------------------------------------------------------
@@ -1904,13 +1916,12 @@
          COS2 = COSD(THETA2)
          PRJ(11) = LOG(COS2/COS1)/LOG(TAN2/TAN1)
       END IF
-      IF (PRJ(11).LE.0D0) THEN
+      IF (PRJ(11).EQ.0D0) THEN
          IERR = 1
          RETURN
       END IF
 
       PRJ(12) = 1D0/PRJ(11)
-      PRJ(13) = 0D0
 
       PRJ(14) = PRJ(10)*(COS1/PRJ(11))/(TAN1)**PRJ(11)
       IF (PRJ(14).EQ.0D0) THEN
@@ -1918,6 +1929,7 @@
          RETURN
       END IF
       PRJ(15) = 1D0/PRJ(14)
+      PRJ(13) = PRJ(14)*TAND((90D0-PRJ(1))/2D0)**PRJ(11)
 
       IERR = 0
       RETURN
@@ -1938,13 +1950,18 @@
 
       A = PRJ(11)*PHI
       IF (THETA.EQ.-90D0) THEN
+         IF (PRJ(11).LT.0D0) THEN
+            R = 0D0
+         ELSE
             IERR = 2
             RETURN
          END IF
-      R = PRJ(14)*TAND((90D0 - THETA)/2D0)**PRJ(11)
+      ELSE
+         R = PRJ(14)*TAND((90D0 - THETA)/2D0)**PRJ(11)
+      END IF
 
-      X =  R*SIND(A)
-      Y = -R*COSD(A)
+      X =           R*SIND(A)
+      Y = PRJ(13) - R*COSD(A)
 
       IERR = 0
       RETURN
@@ -1954,7 +1971,7 @@
       SUBROUTINE COOREV (X, Y, PRJ, PHI, THETA, IERR)
 *-----------------------------------------------------------------------
       INTEGER   IERR
-      DOUBLE PRECISION A, PHI, PRJ(0:20), R, THETA, X, Y
+      DOUBLE PRECISION A, DY, PHI, PRJ(0:20), R, THETA, X, Y
 
       DOUBLE PRECISION ATAN2D, ATAND
 *-----------------------------------------------------------------------
@@ -1963,15 +1980,26 @@
          IF (IERR.NE.0) RETURN
       END IF
 
-      R = SQRT(X*X + Y*Y)
+      DY = PRJ(13) - Y
+      R  = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
       IF (R.EQ.0D0) THEN
          A = 0D0
       ELSE
-         A = ATAN2D(X, -Y)
+         A = ATAN2D(X/R, DY/R)
       END IF
 
-      PHI   = A*PRJ(12)
-      THETA = 90D0 - 2D0*ATAND((R*PRJ(15))**PRJ(12))
+      PHI = A*PRJ(12)
+      IF (R.EQ.0D0) THEN
+         IF (PRJ(11).LT.0D0) THEN
+            THETA = -90D0
+         ELSE
+            RETURN 2
+         END IF
+      ELSE
+         THETA = 90D0 - 2D0*ATAND((R*PRJ(15))**PRJ(12))
+      END IF
 
       IERR = 0
       RETURN
@@ -1985,7 +2013,8 @@
 *
 *   Given and/or returned:
 *      PRJ(10)   r0; reset to 180/pi if 0.
-*      PRJ(11)   Y0 = r0*cot(theta1) + theta1
+*      PRJ(12)   r0*pi/180
+*      PRJ(13)   Y0 = r0*cot(theta1) + theta1
 *=======================================================================
       SUBROUTINE BONSET (PRJ, IERR)
 *-----------------------------------------------------------------------
@@ -2000,11 +2029,11 @@
 *-----------------------------------------------------------------------
       IF (PRJ(10).EQ.0D0) THEN
          PRJ(10) = R2D
-         PRJ(11) = PRJ(10)*COSD(PRJ(1))/SIND(PRJ(1)) + PRJ(1)
          PRJ(12) = 1D0
+         PRJ(13) = PRJ(10)*COSD(PRJ(1))/SIND(PRJ(1)) + PRJ(1)
       ELSE
-         PRJ(11) = PRJ(10)*(COSD(PRJ(1))/SIND(PRJ(1)) + PRJ(1)*D2R)
          PRJ(12) = PRJ(10)*D2R
+         PRJ(13) = PRJ(10)*(COSD(PRJ(1))/SIND(PRJ(1)) + PRJ(1)*D2R)
       END IF
 
       IERR = 0
@@ -2025,16 +2054,16 @@
          RETURN
       END IF
 
-      IF (PRJ(11).EQ.0D0) THEN
+      IF (PRJ(13).EQ.0D0) THEN
          CALL BONSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
-      R = PRJ(11) - THETA*PRJ(12)
+      R = PRJ(13) - THETA*PRJ(12)
       A = PRJ(10)*PHI*COSD(THETA)/R
 
       X =           R*SIND(A)
-      Y = PRJ(11) - R*COSD(A)
+      Y = PRJ(13) - R*COSD(A)
 
       IERR = 0
       RETURN
@@ -2054,21 +2083,22 @@
          RETURN
       END IF
 
-      IF (PRJ(11).EQ.0D0) THEN
+      IF (PRJ(13).EQ.0D0) THEN
          CALL BONSET (PRJ, IERR)
          IF (IERR.NE.0) RETURN
       END IF
 
-      DY = PRJ(11)-Y
+      DY = PRJ(13) - Y
       R = SQRT(X*X + DY*DY)
+      IF (PRJ(1).LT.0D0) R = -R
+
       IF (R.EQ.0D0) THEN
          A = 0D0
       ELSE
-         A = ATAN2D(X, DY)
+         A = ATAN2D(X/R, DY/R)
       END IF
-      IF (PRJ(1).LT.0D0) R = -R
 
-      THETA = (PRJ(11) - R)/PRJ(12)
+      THETA = (PRJ(13) - R)/PRJ(12)
       COSTHE = COSD(THETA)
       IF (COSTHE.EQ.0D0) THEN
          PHI = 0D0

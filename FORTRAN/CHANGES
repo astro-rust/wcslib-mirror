@@ -1,3 +1,17 @@
+WCSLIB version 2.2
+------------------
+
+* Amended the projection equations for the conics (COP, COD, COE, COO) and
+  Bonne's projection (BON) to correctly handle southern hemisphere projections 
+  with PROJP1 < 0 (reported by Lindsay Davis, NOAO).  Revised TPROJ1 and
+  TPROJ2 to test such cases.
+
+* Increased the dimension of the WCS array from WCS(0:2) to WCS(0:3) to allow
+  for future handling of the CUBEFACE keyword - WCS(3) will store an index to
+  the CUBEFACE axis.  This affects the call sequences of WCSSET, WCSFWD,
+  WCSREV, and WCSMIX.
+
+
 WCSLIB version 2.1
 ------------------
 
@@ -55,4 +69,4 @@ for WCSFWD and WCSREV as described below.
   been validated on an SGI machine using both 32-bit and 64-bit compilers.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 2.4 1995/11/16 07:07:05 mcalabre Exp $
+$Id: CHANGES,v 2.5 1995/12/22 03:01:32 mcalabre Exp $

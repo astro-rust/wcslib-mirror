@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.0 1995/09/12 06:34:19 mcalabre Exp $
+*   $Id: tprj1.f,v 2.1 1995/12/22 02:40:38 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -131,24 +131,24 @@
       CALL PROJEX ('CEA', CEAFWD, CEAREV, PRJ,  90, -90, TOL)
 
 *     COP: conic perspective.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) =  60D0
+      PRJ(2) =  15D0
       CALL PROJEX ('COP', COPFWD, COPREV, PRJ, 90, -25, TOL)
 
 *     COD: conic equidistant.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) = -60D0
+      PRJ(2) =  15D0
       CALL PROJEX ('COD', CODFWD, CODREV, PRJ, 90, -90, TOL)
 
 *     COE: conic equal area.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) =  60D0
+      PRJ(2) = -15D0
       CALL PROJEX ('COE', COEFWD, COEREV, PRJ, 90, -90, TOL)
 
 *     COO: conic orthomorphic.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
-      CALL PROJEX ('COO', COOFWD, COOREV, PRJ, 90, -85, TOL)
+      PRJ(1) = -60D0
+      PRJ(2) = -15D0
+      CALL PROJEX ('COO', COOFWD, COOREV, PRJ, 85, -90, TOL)
 
 *     BON: Bonne's projection.
       PRJ(1) = 30D0

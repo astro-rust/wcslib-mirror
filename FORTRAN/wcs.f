@@ -57,7 +57,7 @@
 *                        CTYPEn header cards.
 *
 *   Returned:
-*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*      WCS      I(0:3)   Indices for the celestial coordinates obtained
 *                        by parsing the CTYPE() array (see below).
 *      IERR     I        Error status
 *                           0: Success.
@@ -74,7 +74,7 @@
 *                        CTYPEn header cards.
 *
 *   Given or returned:
-*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*      WCS      I(0:3)   Indices for the celestial coordinates obtained
 *                        by parsing the CTYPE() array (see below).
 *
 *   Given:
@@ -128,7 +128,7 @@
 *                        CTYPEn header cards.
 *
 *   Given or returned:
-*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*      WCS      I(0:3)   Indices for the celestial coordinates obtained
 *                        by parsing the CTYPE() array (see below).
 *
 *   Given:
@@ -184,7 +184,7 @@
 *                        CTYPEn header cards.
 *
 *   Given or returned:
-*      WCS      I(0:2)   Indices for the celestial coordinates obtained
+*      WCS      I(0:3)   Indices for the celestial coordinates obtained
 *                        by parsing the CTYPE() array (see below).
 *
 *   Given:
@@ -319,11 +319,11 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.f,v 2.2 1995/11/16 04:51:51 mcalabre Exp $
+*   $Id: wcs.f,v 2.3 1995/12/22 02:46:09 mcalabre Exp $
 *=======================================================================
       SUBROUTINE WCSSET (NAXIS, CTYPE, WCS, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR, J, K, NAXIS, WCS(0:2)
+      INTEGER   IERR, J, K, NAXIS, WCS(0:3)
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES*99, REQUIR*8
 
       DATA PCODES(01:40) /'AZP TAN SIN STG ARC ZPN ZEA AIR CYP CAR '/
@@ -399,7 +399,7 @@
       SUBROUTINE WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA, PRJ,
      *   IMGCRD, LIN, PIXCRD, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR, J, NAXIS, WCS(0:2)
+      INTEGER   IERR, J, NAXIS, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LAT, LIN(*), LNG,
      *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*), X, Y
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
@@ -453,7 +453,7 @@
       SUBROUTINE WCSREV (CTYPE, WCS, PIXCRD, LIN, IMGCRD, PRJ, PHI,
      *   THETA, CRVAL, CEL, WORLD, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   IERR, J, WCS(0:2)
+      INTEGER   IERR, J, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMGCRD(*), LIN(*), LAT, LNG,
      *          PHI, PIXCRD(*), PRJ(0:20), THETA, WORLD(*)
       CHARACTER CTYPE(*)*8, PCODE*3, PCODES(25)*3
@@ -509,7 +509,7 @@
      *   IERR)
 *-----------------------------------------------------------------------
       INTEGER   CROSSED, IERR, ISTEP, ITER, MIXCEL, MIXPIX, NITER,
-     *          RETRY, VITER, WCS(0:2)
+     *          RETRY, VITER, WCS(0:3)
       DOUBLE PRECISION CEL(10), CRVAL(*), D, D0, D0M, D1, D1M, DABS,
      *          DMIN, DX, IMGCRD(*), LAMBDA, LAT, LAT0, LAT0M, LAT1,
      *          LAT1M, LIN(*), LMIN, LNG, LNG0, LNG0M, LNG1, LNG1M, PHI,

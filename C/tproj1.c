@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.0 1995/09/12 06:33:39 mcalabre Exp $
+*   $Id: tprj1.c,v 2.1 1995/12/22 02:43:29 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -113,24 +113,24 @@ main()
    projex("CEA", ceafwd, cearev, &prj, 90, -90, tol);
 
    /* COP: conic perspective. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] =  60.0;
+   prj.p[2] =  15.0;
    projex("COP", copfwd, coprev, &prj, 90, -25, tol);
 
    /* COD: conic equidistant. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] = -60.0;
+   prj.p[2] =  15.0;
    projex("COD", codfwd, codrev, &prj, 90, -90, tol);
 
    /* COE: conic equal area. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
+   prj.p[1] =  60.0;
+   prj.p[2] = -15.0;
    projex("COE", coefwd, coerev, &prj, 90, -90, tol);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = 60.0;
-   prj.p[2] = 15.0;
-   projex("COO", coofwd, coorev, &prj, 90, -85, tol);
+   prj.p[1] = -60.0;
+   prj.p[2] = -15.0;
+   projex("COO", coofwd, coorev, &prj, 85, -90, tol);
 
    /* BON: Bonne's projection. */
    prj.p[1] = 30.0;

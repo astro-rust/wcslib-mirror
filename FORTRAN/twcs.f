@@ -34,7 +34,7 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.4 1995/11/16 06:13:57 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.5 1995/12/22 02:46:09 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -271,7 +271,7 @@
       SUBROUTINE GRDPLT (TYPE, IMIN, IMAX, JMIN, JMAX, CTYPE, CRVAL,
      *   NATIVE, CELEST, PRJ, LIN)
 *-----------------------------------------------------------------------
-      INTEGER   CI, IERR, ILAT, ILNG, K, TYPE, WCS(0:2)
+      INTEGER   CI, IERR, ILAT, ILNG, K, TYPE, WCS(0:3)
       REAL      IMAX, IMIN, JMAX, JMIN, IR(512), JR(512)
       DOUBLE PRECISION CELEST(10), CRVAL(*), IMG(4), NATIVE(10), LAT,
      *          LIN(*), LNG, PHI, PIX(4), PRJ(0:20), STEP, THETA,
@@ -557,7 +557,7 @@
 *      PRJ      D(0:20)  Projection parameters.
 *      LIN      D()      Linear transformation parameters.
 *-----------------------------------------------------------------------
-      INTEGER   DOID, IERR, K, LAT, LNG, WCS(0:2)
+      INTEGER   DOID, IERR, K, LAT, LNG, WCS(0:3)
       REAL      IPT(1), JPT(1)
       DOUBLE PRECISION CEL(10), CRVAL(*), IMG(4), LAT1, LATSPN(2),
      *          LIN(*), LNGSPN(2), LNG1, PHI, PIX1(4), PIX2(4),

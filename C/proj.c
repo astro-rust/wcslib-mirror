@@ -186,7 +186,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.1 1995/11/09 03:15:35 mcalabre Exp $
+*   $Id: prj.c,v 2.2 1995/12/22 02:38:33 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
@@ -1458,7 +1458,7 @@ struct prjprm *prj;
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[0]   C  = sin(sigma)
 *      prj->w[1]   1/C
-*      prj->w[2]   Y0 = 0
+*      prj->w[2]   Y0 = r0*cos(delta)*cot(sigma)
 *      prj->w[3]   r0*cos(delta)
 *      prj->w[4]   1/(r0*cos(delta)
 *      prj->w[5]   cot(sigma)
@@ -1472,12 +1472,11 @@ struct prjprm *prj;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
    prj->w[0] = sind(prj->p[1]);
-   if (prj->w[0] <= 0.0) {
+   if (prj->w[0] == 0.0) {
       return 1;
    }
 
    prj->w[1] = 1.0/prj->w[0];
-   prj->w[2] = 0.0;
 
    prj->w[3] = prj->r0*cosd(prj->p[2]);
    if (prj->w[3] == 0.0) {
@@ -1486,6 +1485,8 @@ struct prjprm *prj;
 
    prj->w[4] = 1.0/prj->w[3];
    prj->w[5] = 1.0/tand(prj->p[1]);
+
+   prj->w[2] = prj->w[3]*prj->w[5];
 
    prj->flag = PRJSET;
    return 0;
@@ -1506,10 +1507,10 @@ struct prjprm *prj;
    }
 
    a = prj->w[0]*phi;
-   r = prj->w[3]*(prj->w[5] - tand(theta-prj->p[1]));
+   r = prj->w[2] - prj->w[3]*tand(theta-prj->p[1]);
 
-   *x =  r*sind(a);
-   *y = -r*cosd(a);
+   *x =             r*sind(a);
+   *y = prj->w[2] - r*cosd(a);
 
    return 0;
 }
@@ -1522,17 +1523,20 @@ double x, y, *phi, *theta;
 struct prjprm *prj;
 
 {
-   double a, r;
+   double a, dy, r;
 
    if (prj->flag != PRJSET) {
       if (copset(prj)) return 1;
    }
 
-   r = sqrt(x*x + y*y);
+   dy = prj->w[2] - y;
+   r  = sqrt(x*x + dy*dy);
+   if (prj->p[1] < 0.0) r = -r;
+
    if (r == 0.0) {
       a = 0.0;
    } else {
-      a = atan2d(x, -y);
+      a = atan2d(x/r, dy/r);
    }
 
    *phi   = a*prj->w[1];
@@ -1553,8 +1557,8 @@ struct prjprm *prj;
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[0]   C = r0*sin(sigma)*sin(delta)/delta
 *      prj->w[1]   1/C
-*      prj->w[2]   Y0 = sigma - 90 + delta*cot(delta)*cot(sigma)
-*      prj->w[3]   Y0 + 90
+*      prj->w[2]   Y0 = delta*cot(delta)*cot(sigma)
+*      prj->w[3]   Y0 + sigma
 *===========================================================================*/
 
 int codset(prj)
@@ -1570,13 +1574,13 @@ struct prjprm *prj;
       prj->w[0] = prj->r0*sind(prj->p[1])*sind(prj->p[2])/prj->p[2];
    }
 
-   if (prj->w[0] <= 0.0) {
+   if (prj->w[0] == 0.0) {
       return 1;
    }
-   prj->w[1] = 1.0/prj->w[0];
 
-   prj->w[3] = prj->p[1] + prj->r0*cosd(prj->p[2])*cosd(prj->p[1])/prj->w[0];
-   prj->w[2] = prj->w[3] - 90.0;
+   prj->w[1] = 1.0/prj->w[0];
+   prj->w[2] = prj->r0*cosd(prj->p[2])*cosd(prj->p[1])/prj->w[0];
+   prj->w[3] = prj->w[2] + prj->p[1];
 
    prj->flag = PRJSET;
    return 0;
@@ -1599,7 +1603,7 @@ struct prjprm *prj;
    a = prj->w[0]*phi;
    r = prj->w[3] - theta;
 
-   *x =           r*sind(a);
+   *x =             r*sind(a);
    *y = prj->w[2] - r*cosd(a);
 
    return 0;
@@ -1621,10 +1625,12 @@ struct prjprm *prj;
 
    dy = prj->w[2] - y;
    r  = sqrt(x*x + dy*dy);
+   if (prj->p[1] < 0.0) r = -r;
+
    if (r == 0.0) {
       a = 0.0;
    } else {
-      a = atan2d(x, dy);
+      a = atan2d(x/r, dy/r);
    }
 
    *phi   = a*prj->w[1];
@@ -1645,10 +1651,13 @@ struct prjprm *prj;
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[0]   C = (sin(theta1) + sin(theta2))/2
 *      prj->w[1]   1/C
-*      prj->w[2]   Y0 = r0*sqrt(1 + sin(theta1)*sin(theta2) - 2C)/C
-*      prj->w[3]   (1 + sin(theta1)*sin(theta2))*(r0/C)**2
-*      prj->w[4]   2*r0**2/C
-*      prj->w[5]   C/(2*r0**2)
+*      prj->w[2]   Y0 = chi*sqrt(psi - 2C*sind(sigma))
+*      prj->w[3]   chi = r0/C
+*      prj->w[4]   psi = 1 + sin(theta1)*sin(theta2)
+*      prj->w[5]   2C
+*      prj->w[6]   (1 + sin(theta1)*sin(theta2))*(r0/C)**2
+*      prj->w[7]   C/(2*r0**2)
+*      prj->w[8]   chi*sqrt(psi + 2C)
 *===========================================================================*/
 
 int coeset(prj)
@@ -1656,7 +1665,7 @@ int coeset(prj)
 struct prjprm *prj;
 
 {
-   double theta1, theta2, w;
+   double theta1, theta2;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
@@ -1664,19 +1673,20 @@ struct prjprm *prj;
    theta2 = prj->p[1] + prj->p[2];
 
    prj->w[0] = (sind(theta1) + sind(theta2))/2.0;
-   if (prj->w[0] <= 0.0) {
+   if (prj->w[0] == 0.0) {
       return 1;
    }
 
    prj->w[1] = 1.0/prj->w[0];
 
-   w = 1.0 + sind(theta1)*sind(theta2);
-   prj->w[2] = prj->r0*sqrt(w - 2.0*prj->w[0])/prj->w[0];
-   prj->w[3] = prj->r0/prj->w[0], prj->w[3] *= w*prj->w[3];
+   prj->w[3] = prj->r0/prj->w[0];
+   prj->w[4] = 1.0 + sind(theta1)*sind(theta2);
+   prj->w[5] = 2.0*prj->w[0];
+   prj->w[6] = prj->w[3]*prj->w[3]*prj->w[4];
+   prj->w[7] = 1.0/(2.0*prj->r0*prj->w[3]);
+   prj->w[8] = prj->w[3]*sqrt(prj->w[4] + prj->w[5]);
 
-   prj->w[4] = 2.0*prj->r0*prj->r0/prj->w[0];
-   prj->w[5] = 1.0/prj->w[4];
-   prj->w[6] = prj->r0*sqrt(w + prj->w[0]+prj->w[0])/prj->w[0];
+   prj->w[2] = prj->w[3]*sqrt(prj->w[4] - prj->w[5]*sind(prj->p[1]));
 
    prj->flag = PRJSET;
    return 0;
@@ -1698,12 +1708,12 @@ struct prjprm *prj;
 
    a = phi*prj->w[0];
    if (theta == -90.0) {
-      r = prj->w[6];
+      r = prj->w[8];
    } else {
-      r = sqrt(prj->w[3] - prj->w[4]*sind(theta));
+      r = prj->w[3]*sqrt(prj->w[4] - prj->w[5]*sind(theta));
    }
 
-   *x =           r*sind(a);
+   *x =             r*sind(a);
    *y = prj->w[2] - r*cosd(a);
 
    return 0;
@@ -1724,19 +1734,21 @@ struct prjprm *prj;
       if (coeset(prj)) return 1;
    }
 
-   dy = prj->w[2]-y;
+   dy = prj->w[2] - y;
    r  = sqrt(x*x + dy*dy);
+   if (prj->p[1] < 0.0) r = -r;
+
    if (r == 0.0) {
       a = 0.0;
    } else {
-      a = atan2d(x, dy);
+      a = atan2d(x/r, dy/r);
    }
 
    *phi = a*prj->w[1];
-   if (fabs(r-prj->w[6]) < tol) {
+   if (fabs(r - prj->w[8]) < tol) {
       *theta = -90.0;
    } else {
-      w = (prj->w[3] - r*r)*prj->w[5];
+      w = (prj->w[6] - r*r)*prj->w[7];
       if (fabs(w) > 1.0) {
          if (fabs(w-1.0) < tol) {
             *theta = 90.0;
@@ -1767,9 +1779,9 @@ struct prjprm *prj;
 *                      where tau1 = (90 - theta1)/2
 *                            tau2 = (90 - theta2)/2
 *      prj->w[1]   1/C
-*      prj->w[2]   Y0 = 0
-*      prj->w[3]   (r0*cos(theta1)/C)/tan(tau1)**C
-*      prj->w[4]   C/(r0*cos(theta1))*tan(tau1)**C
+*      prj->w[2]   Y0 = psi*tan((90-sigma)/2)**C
+*      prj->w[3]   psi = (r0*cos(theta1)/C)/tan(tau1)**C
+*      prj->w[4]   1/psi
 *===========================================================================*/
 
 int cooset(prj)
@@ -1794,17 +1806,17 @@ struct prjprm *prj;
       cos2 = cosd(theta2);
       prj->w[0] = log(cos2/cos1)/log(tan2/tan1);
    }
-   if (prj->w[0] <= 0.0) {
+   if (prj->w[0] == 0.0) {
       return 1;
    }
 
    prj->w[1] = 1.0/prj->w[0];
-   prj->w[2] = 0.0;
 
    prj->w[3] = prj->r0*(cos1/prj->w[0])/pow(tan1,prj->w[0]);
    if (prj->w[3] == 0.0) {
       return 1;
    }
+   prj->w[2] = prj->w[3]*pow(tand((90.0 - prj->p[1])/2.0),prj->w[0]);
    prj->w[4] = 1.0/prj->w[3];
 
    prj->flag = PRJSET;
@@ -1827,12 +1839,17 @@ struct prjprm *prj;
 
    a = prj->w[0]*phi;
    if (theta == -90.0) {
+      if (prj->w[0] < 0.0) {
+         r = 0.0;
+      } else {
          return 2;
       }
-   r = prj->w[3]*pow(tand((90.0 - theta)/2.0),prj->w[0]);
+   } else {
+      r = prj->w[3]*pow(tand((90.0 - theta)/2.0),prj->w[0]);
+   }
 
-   *x =  r*sind(a);
-   *y = -r*cosd(a);
+   *x =             r*sind(a);
+   *y = prj->w[2] - r*cosd(a);
 
    return 0;
 }
@@ -1845,21 +1862,32 @@ double x, y, *phi, *theta;
 struct prjprm *prj;
 
 {
-   double a, r;
+   double a, dy, r;
 
    if (prj->flag != PRJSET) {
       if (cooset(prj)) return 1;
    }
 
-   r = sqrt(x*x + y*y);
+   dy = prj->w[2] - y;
+   r  = sqrt(x*x + dy*dy);
+   if (prj->p[1] < 0.0) r = -r;
+
    if (r == 0.0) {
       a = 0.0;
    } else {
-      a = atan2d(x, -y);
+      a = atan2d(x/r, dy/r);
    }
 
-   *phi   = a*prj->w[1];
-   *theta = 90.0 - 2.0*atand(pow(r*prj->w[4],prj->w[1]));
+   *phi = a*prj->w[1];
+   if (r == 0.0) {
+      if (prj->w[0] < 0.0) {
+         *theta = -90.0;
+      } else {
+         return 2;
+      }
+   } else {
+      *theta = 90.0 - 2.0*atand(pow(r*prj->w[4],prj->w[1]));
+   }
 
    return 0;
 }
@@ -1872,7 +1900,8 @@ struct prjprm *prj;
 *
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
-*      prj->w[0]   Y0 = r0*cot(theta1) + theta1
+*      prj->w[1]   r0*pi/180
+*      prj->w[2]   Y0 = r0*cot(theta1) + theta1
 *===========================================================================*/
 
 int bonset(prj)
@@ -1882,11 +1911,11 @@ struct prjprm *prj;
 {
    if (prj->r0 == 0.0) {
       prj->r0 = R2D;
-      prj->w[0] = prj->r0*cosd(prj->p[1])/sind(prj->p[1]) + prj->p[1];
       prj->w[1] = 1.0;
+      prj->w[2] = prj->r0*cosd(prj->p[1])/sind(prj->p[1]) + prj->p[1];
    } else {
-      prj->w[0] = prj->r0*(cosd(prj->p[1])/sind(prj->p[1]) + prj->p[1]*D2R);
       prj->w[1] = prj->r0*D2R;
+      prj->w[2] = prj->r0*(cosd(prj->p[1])/sind(prj->p[1]) + prj->p[1]*D2R);
    }
 
    prj->flag = PRJSET;
@@ -1912,11 +1941,11 @@ struct prjprm *prj;
       if (bonset(prj)) return 1;
    }
 
-   r = prj->w[0] - theta*prj->w[1];
+   r = prj->w[2] - theta*prj->w[1];
    a = prj->r0*phi*cosd(theta)/r;
 
-   *x =           r*sind(a);
-   *y = prj->w[0] - r*cosd(a);
+   *x =             r*sind(a);
+   *y = prj->w[2] - r*cosd(a);
 
    return 0;
 }
@@ -1940,16 +1969,17 @@ struct prjprm *prj;
       if (bonset(prj)) return 1;
    }
 
-   dy = prj->w[0]-y;
+   dy = prj->w[2] - y;
    r = sqrt(x*x + dy*dy);
+   if (prj->p[1] < 0.0) r = -r;
+
    if (r == 0.0) {
       a = 0.0;
    } else {
-      a = atan2d(x, dy);
+      a = atan2d(x/r, dy/r);
    }
-   if (prj->p[1] < 0.0) r = -r;
 
-   *theta = (prj->w[0] - r)/prj->w[1];
+   *theta = (prj->w[2] - r)/prj->w[1];
    costhe = cosd(*theta);
    if (costhe == 0.0) {
       *phi = 0.0;

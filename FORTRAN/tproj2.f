@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 2.0 1995/09/12 06:40:24 mcalabre Exp $
+*   $Id: tprj2.f,v 2.1 1995/12/22 02:40:38 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -152,28 +152,28 @@
       CALL PRJPLT ('CEA', CEAFWD, PRJ, 90, -90, 2)
 
 *     COP: conic perspective.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) =  60D0
+      PRJ(2) =  15D0
       WRITE (6, 30) 'Conic perspective', (PRJ(J), J=1,2)
       CALL PRJPLT ('COP', COPFWD, PRJ, 90, -25, 3)
 
 *     COD: conic equidistant.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) = -60D0
+      PRJ(2) =  15D0
       WRITE (6, 30) 'Conic equidistant', (PRJ(J), J=1,2)
       CALL PRJPLT ('COD', CODFWD, PRJ, 90, -90, 3)
 
 *     COE: conic equal area.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) =  60D0
+      PRJ(2) = -15D0
       WRITE (6, 30) 'Conic equal area', (PRJ(J), J=1,2)
       CALL PRJPLT ('COE', COEFWD, PRJ, 90, -90, 3)
 
 *     COO: conic orthomorphic.
-      PRJ(1) = 60D0
-      PRJ(2) = 15D0
+      PRJ(1) = -60D0
+      PRJ(2) = -15D0
       WRITE (6, 30) 'Conic orthomorphic', (PRJ(J), J=1,2)
-      CALL PRJPLT ('COO', COOFWD, PRJ, 90, -85, 3)
+      CALL PRJPLT ('COO', COOFWD, PRJ, 85, -90, 3)
 
 *     BON: Bonne's projection.
       PRJ(1) = 30D0
@@ -356,6 +356,11 @@
 
          CALL PGLINE (J, XR, YR)
  60   CONTINUE
+
+      CALL PGSCI(1)
+      XR(1) = 0.0
+      YR(1) = 0.0
+      CALL PGPT (1, XR, YR, 21)
 
 
       DO 80 J = 0, 20
