@@ -26,13 +26,11 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.h,v 2.8 1999/11/19 00:21:36 mcalabre Exp $
+*   $Id: prj.h,v 2.9 1999/12/13 07:27:21 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
 #define WCSLIB_PROJ
-
-#include "wcstrig.h"
 
 #ifdef __cplusplus
 extern "C" {

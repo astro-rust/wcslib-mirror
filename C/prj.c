@@ -189,10 +189,12 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.14 1999/11/19 05:50:05 mcalabre Exp $
+*   $Id: prj.c,v 2.15 1999/12/13 07:27:05 mcalabre Exp $
 *===========================================================================*/
 
+#include <math.h>
 #include "wcsmath.h"
+#include "wcstrig.h"
 #include "proj.h"
 
 /* Map error number to error message for each function. */

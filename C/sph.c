@@ -86,10 +86,12 @@
 *                           0: Success.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: sph.c,v 2.3 1999/06/16 00:04:28 mcalabre Exp $
+*   $Id: sph.c,v 2.4 1999/12/13 07:27:35 mcalabre Exp $
 *===========================================================================*/
 
+#include <math.h>
 #include "wcstrig.h"
+#include "sph.h"
 
 #ifndef __STDC__
 #ifndef const
