@@ -3,6 +3,12 @@
 
 #include "proj.h"
 
+static int  npcode = 25;
+static char pcodes[25][4] =
+      {"AZP", "TAN", "SIN", "STG", "ARC", "ZPN", "ZEA", "AIR", "CYP", "CAR",
+       "MER", "CEA", "COP", "COD", "COE", "COO", "BON", "PCO", "GLS", "PAR",
+       "AIT", "MOL", "CSC", "QSC", "TSC"};
+
 struct celprm {
    int flag;
    double ref[4];
