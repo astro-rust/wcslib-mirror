@@ -1,6 +1,8 @@
 #ifndef WCSTRIG
 #define WCSTRIG
 
+#include <math.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -10,8 +12,6 @@ extern "C" {
 #define const
 #endif
 #endif
-
-#include <math.h>
 
 #ifdef TRIGD
 #include <TRIGD>
