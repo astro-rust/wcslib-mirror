@@ -186,7 +186,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 1.2 1995/09/11 08:31:21 mcalabre Exp $
+*   $Id: prj.c,v 1.3 1995/09/11 09:06:18 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
@@ -434,6 +434,7 @@ double x, y, *phi, *theta;
 struct prjprm *prj;
 
 {
+   const double tol = 1.0e-13;
    double a, b, c, d, r2, sth, sth1, sth2, sxy, x0, xp, y0, yp, z;
 
    if (prj->flag != PRJSET) {
