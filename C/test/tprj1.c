@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995,1996 Mark Calabretta
+*   Copyright (C) 1995-1997 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,9 +29,10 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.2 1996/05/07 20:29:35 mcalabre Exp $
+*   $Id: tprj1.c,v 2.3 1998/01/30 00:19:21 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <stdlib.h>
 #include <stdio.h>
 #include "proj.h"
 
@@ -181,7 +182,37 @@ main()
    /* TSC: tangential spherical cube. */
    projex("TSC", tscfwd, tscrev, &prj, 90, -90, tol);
 
-   return 0;
+   /* DSS: Digitized Sky Survey plate solution. */
+   for (j = 0; j < 41; prj.p[j++] = 0.0);
+   prj.p[1]  =  6.7234393905749e+1;
+   prj.p[2]  = -6.1206212502750e-2;
+   prj.p[3]  =  1.5759396719012e+0;
+   prj.p[4]  =  6.1080557365045e-6;
+   prj.p[5]  = -2.6552938895374e-6;
+   prj.p[6]  =  4.4723731979254e-6;
+   prj.p[7]  =  0.0;
+   prj.p[8]  =  2.2738613554068e-6;
+   prj.p[9]  =  1.1780229217156e-7;
+   prj.p[10] =  2.3127913803362e-6;
+   prj.p[11] =  2.6947954285615e-7;
+   prj.p[12] =  0.0;
+   prj.p[13] =  0.0;
+   prj.p[21] =  6.7235533666628e+1;
+   prj.p[22] =  4.7635767340281e-2;
+   prj.p[23] = -7.8406019970120e-1;
+   prj.p[24] =  1.5939998327381e-6;
+   prj.p[25] =  1.8975126432299e-6;
+   prj.p[26] = -8.5014528625798e-6;
+   prj.p[27] =  0.0;
+   prj.p[28] =  2.3477758536500e-6;
+   prj.p[29] = -3.4484897053509e-8;
+   prj.p[30] =  2.4396799598502e-6;
+   prj.p[31] =  1.7572855739632e-8;
+   prj.p[32] =  0.0;
+   prj.p[33] =  0.0;
+   projex("DSS", dssfwd, dssrev, &prj, 90, 5, tol);
+
+   exit(0);
 }
 
 
@@ -213,7 +244,7 @@ struct prjprm *prj;
    double dlat, dlatmx, dlng, dlngmx, dr, drmax, lat1, lat2, lng1, lng2;
    double r, theta, x, x1, x2, y, y1, y2;
 
-   printf("Testing %s; latitudes %3d to %4d, closure tolerance %8.1g deg.\n",
+   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %8.1g deg.\n",
       pcode, north, south, tol);
 
    prj->flag = 0;
