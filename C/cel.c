@@ -231,8 +231,10 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 2.2 1996/05/07 20:22:59 mcalabre Exp $
+*   $Id: cel.c,v 2.3 1996/05/24 07:25:36 mcalabre Exp $
 *===========================================================================*/
+
+#include "cel.h"
 
 int  npcode = 25;
 char pcodes[25][4] =
@@ -240,7 +242,6 @@ char pcodes[25][4] =
        "MER", "CEA", "COP", "COD", "COE", "COO", "BON", "PCO", "GLS", "PAR",
        "AIT", "MOL", "CSC", "QSC", "TSC"};
 
- 
 /* Map error number to error message for each function. */
 const char *celset_errmsg[] = {
    0,
@@ -259,8 +260,6 @@ const char *celrev_errmsg[] = {
    "Invalid projection parameters",
    "Invalid value of (x,y)"};
  
-
-#include "cel.h"
 
 #ifdef SIGNBIT
 #define signbit(X) ((X) < 0.0 ? 0 : 1)
