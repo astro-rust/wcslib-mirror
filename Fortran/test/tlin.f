@@ -31,11 +31,14 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.f,v 2.4 1999/06/16 00:17:13 mcalabre Exp $
+*   $Id: tlin.f,v 2.5 1999/11/19 02:23:54 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
       PARAMETER (M = 10, N = 5)
+
+*     Force alignment.
+      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 
       INTEGER   I, IERR, J
       DOUBLE PRECISION CDELT(M), CRPIX(M), IMG(M), IMGPIX(M,M), LIN,
@@ -53,9 +56,6 @@
      *           /  1.2D0,   2.3D0,   3.4D0,   4.5D0,   5.6D0/
       DATA (PIX(I), I=1,N)
      *           /303.0D0, 265.0D0, 112.4D0, 144.5D0,  28.2D0/
-
-*     Force alignment.
-      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
