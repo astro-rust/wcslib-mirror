@@ -40,7 +40,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.5 1996/09/10 06:30:24 mcalabre Exp $
+# $Id: GNUmakefile,v 2.6 1997/01/02 22:12:53 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -236,10 +236,10 @@ show_all :
 
 wcstrig.o : wcstrig.h
 lin.o  : lin.h
-proj.o : proj.h
+proj.o : wcsmath.h proj.h
 sph.o  : wcstrig.h
 cel.o  : cel.h
-wcs.o  : wcs.h
+wcs.o  : wcsmath.h wcs.h
 
 tlin   : lin.h
 tproj1 : proj.h
