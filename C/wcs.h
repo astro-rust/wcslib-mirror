@@ -33,7 +33,7 @@ struct wcsprm {
               struct linprm *,
               double[]);
 
-   int wcsrev(char[][9],
+   int wcsrev(const char[][9],
               struct wcsprm *,
               const double[], 
               struct linprm *,
@@ -45,7 +45,7 @@ struct wcsprm {
               struct celprm *, 
               double[]);
 
-   int wcsmix(char[][9],
+   int wcsmix(const char[][9],
               struct wcsprm *,
               const int,
               const int,
