@@ -190,8 +190,10 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.3 1996/05/07 20:13:50 mcalabre Exp $
+*   $Id: prj.c,v 2.4 1996/05/24 07:25:36 mcalabre Exp $
 *===========================================================================*/
+
+#include "proj.h"
 
 /* Map error number to error message for each function. */
 const char *prjset_errmsg[] = {
@@ -208,8 +210,6 @@ const char *prjrev_errmsg[] = {
    "Invalid projection parameters",
    "Invalid value of (x,y)"};
 
-
-#include "proj.h"
 
 #ifdef COPYSIGN
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
