@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -63,12 +63,12 @@ int main()
    }
 
    printf("\nList of linfwd error codes:\n");
-   for (j = 1; j <=2 ; j++) {
+   for (j = 1; j <= 3; j++) {
       printf("   %d: %s.\n", j, linfwd_errmsg[j]);
    }
 
    printf("\nList of linrev error codes:\n");
-   for (j = 1; j <=2 ; j++) {
+   for (j = 1; j <= 3; j++) {
       printf("   %d: %s.\n", j, linrev_errmsg[j]);
    }
 

@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.2
+                                  WCSLIB 3.3
 ------------------------------------------------------------------------------
 WCSLIB is a C library which implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
@@ -166,4 +166,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.2 2003/09/09 05:46:57 mcalabre Exp $
+$Id: README,v 3.3 2003/10/21 08:43:33 mcalabre Exp $

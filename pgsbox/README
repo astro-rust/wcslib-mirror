@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  PGSBOX 3.2
+                                  PGSBOX 3.3
 ------------------------------------------------------------------------------
 PGSBOX is a PGPLOT routine (FORTRAN) which draws and labels curvilinear
 coordinate grids.  Example PGSBOX grids can be seen at
@@ -15,6 +15,8 @@ Manifest
 --------
    Makefile	GNU makefile for compiling PGSBOX.
    README	This file.
+   CHANGES	List of changes made to PGSBOX.
+
    pgsbox.f     PGSBOX source code.
    pgcrvl.f     PGCRVL, a driver routine for PGSBOX provided for backwards
                 compatibility.
@@ -25,6 +27,8 @@ Manifest
    pgwcsl.c     C function pgwcsl_() with FORTRAN-like interface defines an
                 interface to WCSLIB 3.x for PGSBOX to draw celestial
                 coordinate grids.
+   pgwcsl.h     Header file for pgwcsl_().
+
    pgcrfn.f     Subroutine PGCRFN defines separable pairs of non-linear
                 coordinate systems for PGSBOX.  Linear, logarithmic and
                 power-law axis types are currently defined.  Further types may
@@ -88,4 +92,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.2 2003/09/09 07:50:21 mcalabre Exp $
+$Id: README,v 3.3 2003/10/22 08:44:20 mcalabre Exp $

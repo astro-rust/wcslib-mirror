@@ -1,3 +1,28 @@
+WCSLIB version 3.3 (2003/10/21)
+-------------------------------
+
+* In celset(), the default value for phi_p (LONPOLE) is
+
+     phi_p = phi_0 + ((delta_0 < theta_0) ?  180.0 : 0.0)
+
+  Previously phi_0 (which is normally zero) was not added.  Reported by
+  David Berry (dsb@ast.man.ac.uk).
+
+* wcsprt() and linprt() now check that the structs have been initialized.
+
+* In wcsini(), when the wcsprm flag is -1 also set the linprm flag to -1 to
+  force initialization of the memory managed by linset().
+
+* wcsset() now explicitly initializes the celprm and spcprm structs via
+  celini() and spcini().
+
+* Fixed syntax errors in the macro definitions of linrev_errmsg and
+  linfwd_errmsg.
+
+* In Makefile, added the -ansi option to gcc to force it to behave like a
+  strict ANSI C compiler, specifically in setting the __STDC__ preprocessor
+  macro.
+
 WCSLIB version 3.2 (2003/09/09)
 -------------------------------
 
@@ -271,4 +296,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
+$Id: CHANGES,v 3.3 2003/10/22 07:29:26 mcalabre Exp $

@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the WCSLIB 3.2 FORTRAN wrappers.
+# GNU makefile for building the WCSLIB 3.3 FORTRAN wrappers.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 3.2 2003/09/09 06:15:24 mcalabre Exp $
+# $Id: Makefile,v 3.3 2003/10/21 08:48:00 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -101,7 +101,7 @@ ifeq "$(FLAVOUR)" "Linux"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"

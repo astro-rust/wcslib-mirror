@@ -1,13 +1,13 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 3.2.
+# GNU makefile for building PGSBOX 3.3.
 #
 # This makefile assumes that you will be compiling with g77 and gcc, that
-# WCSLIB 3.2 has already been built in ../C, and that the FORTRAN and C
+# WCSLIB 3.3 has already been built in ../C, and that the FORTRAN and C
 # include files reside in ../FORTRAN and ../C (as in the distribution kit).
 #
 # It's quite likely that you will to modify it for your own purposes.
 #
-# $Id: Makefile,v 3.2 2003/09/09 07:50:21 mcalabre Exp $
+# $Id: Makefile,v 3.3 2003/10/22 08:38:10 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
 FC := g77
@@ -25,8 +25,21 @@ LDFLAGS := -s
 LIBS := -L../C -lwcs -lcpgplot -lpgplot_g77 -lpng -lz
 LIBS += -L/usr/local/X11/lib -lX11
 
+ifeq "$(FLAVOUR)" "Linux"
+  LIBS := -L../C -lwcs -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
+endif
+
 %.o : %.c
 	$(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -c -o $@ $<
+
+%.i : %.c
+	-@ echo ""
+	$(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -E -o $@ $<
+
+%.d : %.c
+	-@ $(CC) $(CFLAGS) -I. -I../C -I/usr/local/include -E $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sort -u
 
 %.o : %.F
 	$(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
@@ -34,12 +47,19 @@ LIBS += -L/usr/local/X11/lib -lX11
 %.o : %.f
 	$(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
 
-.PHONY : all clean realclean
+.PHONY : all clean cleaner cleanest realclean test
 
 all : pgtest cpgtest
 
-clean realclean :
-	$(RM) *.o pgtest cpgtest
+test : all
+	pgtest < /dev/null
+	cpgtest < /dev/null
+
+clean :
+	$(RM) *.o *.i
+
+realclean cleaner cleanest : clean
+	$(RM) pgtest cpgtest
 
 pgtest : pgtest.o pgsbox.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
 	-@ rm -f $@

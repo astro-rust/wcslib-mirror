@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcs2.c,v 3.2 2003/09/09 04:40:16 mcalabre Exp $
+*   $Id: twcs2.c,v 3.3 2003/10/21 08:33:51 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -103,7 +103,7 @@ int main()
    /* List error messages. */
    printf("\nList of wcs error codes:\n");
    for (j = 1; j <= 11 ; j++) {
-      printf("   %d: %s.\n", j, wcs_errmsg[j]);
+      printf("   %2d: %s.\n", j, wcs_errmsg[j]);
    }
 
 
@@ -131,23 +131,22 @@ int main()
    /* We do this as a test, and also so that all projections   */
    /* will be exercised with the same obliquity parameters.    */
    /*----------------------------------------------------------*/
-   PV[0].i = 4;			/* Longitude axis at j = 4.    */
-   PV[0].m = 1;			/* Parameter number.           */
+   PV[0].i = 4;			/* Longitude is on axis 4.     */
+   PV[0].m = 1;			/* Parameter number 1.         */
    PV[0].value =  0.0;		/* Fiducial native longitude.  */
 
-   PV[1].i = 4;			/* Longitude axis at j = 4.    */
-   PV[1].m = 2;			/* Parameter number.           */
+   PV[1].i = 4;			/* Longitude is on axis 4.     */
+   PV[1].m = 2;			/* Parameter number 2.         */
    PV[1].value = 90.0;		/* Fiducial native latitude.   */
 
-   /* Set the PVi_m cards for the latitude axes.               */
-   PV[2].i = 2;			/* Latitude axis at j = 2.     */
-   PV[2].m = 1;			/* Parameter number.           */
-   PV[2].value = 0.0;		/* PVi_1 (reset below).        */
+   /* Set the PVi_m cards for the latitude axis.               */
+   PV[2].i = 2;			/* Latitude is on axis 2.      */
+   PV[2].m = 1;			/* Parameter number 1.         */
+   PV[2].value = 0.0;		/* PVi_1 (set below).          */
 
-   PV[3].i = 2;			/* Latitude axis at j = 2.     */
-   PV[3].m = 2;			/* Parameter number.           */
-   PV[3].value = 0.0;		/* PVi_2 (reset below).        */
-
+   PV[3].i = 2;			/* Latitude is on axis 2.      */
+   PV[3].m = 2;			/* Parameter number 2.         */
+   PV[3].value = 0.0;		/* PVi_2 (set below).          */
 
    /* ARC: zenithal/azimuthal equidistant. */
    strncpy(&CTYPE[1][5], "ARC", 3);
@@ -176,7 +175,7 @@ int main()
    PV[2].value = 0.75;
    mixex(-200.0, 200.0, -200.0, 200.0);
 
-   /* CAR: Cartesian. */
+   /* CAR: plate carree. */
    strncpy(&CTYPE[1][5], "CAR", 3);
    strncpy(&CTYPE[3][5], "CAR", 3);
    NPV = 2;
@@ -787,7 +786,7 @@ void parser(wcs)
 struct wcsprm *wcs;
 
 {
-   int i, j;
+   int i, j, status;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
@@ -837,7 +836,9 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   (void)wcsset(wcs);
+   if (status = wcsset(wcs)) {
+      printf("wcsset error%3d\n", status);
+   }
 
    return;
 }

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -66,15 +66,17 @@ int main()
 
    /* List error messages. */
    printf("\nList of prjset error codes:\n");
-   printf("   %d: %s.\n", 1, prjset_errmsg[1]);
+   for (j = 1; j <= 2; j++) {
+      printf("   %d: %s.\n", j, prjset_errmsg[j]);
+   }
 
    printf("\nList of prjfwd error codes:\n");
-   for (j = 1; j <=2 ; j++) {
+   for (j = 1; j <= 4; j++) {
       printf("   %d: %s.\n", j, prjfwd_errmsg[j]);
    }
 
    printf("\nList of prjrev error codes:\n");
-   for (j = 1; j <=2 ; j++) {
+   for (j = 1; j <= 4; j++) {
       printf("   %d: %s.\n", j, prjrev_errmsg[j]);
    }
 
@@ -244,7 +246,7 @@ struct prjprm *prj;
          lng1 = (double)lng;
 
          if (err = prj->prjfwd(lng1, lat1, prj, &x, &y)) {
-            if (err != 2) {
+            if (err != 4) {
                printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
                   pcode, lng1, lat1, err);
             }

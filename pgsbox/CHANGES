@@ -1,3 +1,36 @@
+PGSBOX version 3.3 (2003/10/21)
+-------------------------------
+
+* PGSBOX now recognizes status returns -1, -2, and -3 from NLFUNC for opcodes
+  +2 and +1 which cause it to accept the returned (x,y) coordinates but not
+  consider them as one end of a crossing segment for labelling world
+  coordinate 1, 2, or both.
+
+* PGSBOX now takes care not to lose vertical tick marks (and hence labels) at
+  the left or right edge of the frame.  Likewise for horizontal tick marks at
+  the top or bottom edge of the frame.
+
+* Tightened up the test in PGSBOX for cycles in angle to catch the case where
+  the coordinate value spans a full 360 degrees.
+
+* PGSBOX will no longer accept frame crossings that are too oblique; floating
+  point rounding errors may cause grid lines that should otherwise track along
+  the frame to weave down it from side-to-side resulting in spurious crossing
+  points.
+
+* Fixed a bug in pgwcsl_() for processing simple linear coordinates.
+
+* pgwcsl_() now returns error -2 if the latitude is outside -90 to +90 for
+  opcodes +2 and +1.
+
+* Amended the translation of status return codes from WCSLIB in pgwcsl_().
+
+* Provided a header file for pgwcsl_() (mainly for C++ usage).
+
+* Added extra test plots to PGTEST and cpgtest.
+
+* Added extra functionality to the Makefile.
+
 PGSBOX version 3.2 (2003/09/09)
 -------------------------------
 
@@ -9,7 +42,7 @@ PGSBOX version 3.1 (2003/04/29)
 -------------------------------
 
 * Added a C wrapper function, cpgsbox(), and C test/demo program, cpgtest,
-  which duplicates PGTEST and serves as a C coding template.
+  that duplicates PGTEST and serves as a C coding template.
 
 * Added calendar date axes.
 
@@ -18,7 +51,7 @@ PGSBOX version 3.1 (2003/04/29)
 
 * Return margin widths in CACHE(,NC).
 
-* Fixed a buglet which caused ticks at the frame edges to be skipped.
+* Fixed a buglet that caused ticks at the frame edges to be skipped.
 
 * Return error 3 if CACHE overflows.
 
@@ -28,4 +61,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.2 2003/09/09 07:50:21 mcalabre Exp $
+$Id: CHANGES,v 3.3 2003/10/22 09:00:34 mcalabre Exp $

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,7 @@
 *   are marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcs2.f,v 3.2 2003/09/09 05:49:32 mcalabre Exp $
+*   $Id: twcs2.f,v 3.3 2003/10/21 08:36:48 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N
@@ -53,7 +53,7 @@
       COMMON /HEADCH/ CTYPE
 
       DATA NAXIS   /N/
-      DATA (CRPIX(I), I=1,N)
+      DATA (CRPIX(J), J=1,N)
      :             /513D0,   0D0,   0D0,   0D0/
       DATA ((PC(I,J),J=1,N),I=1,N)
      :             /1.1D0,    0D0,    0D0,    0D0,
@@ -139,7 +139,7 @@
       PV(3) = 0.75D0
       CALL MIXEX (TOL, -200.0, 200.0, -200.0, 200.0)
 
-*     CAR: Cartesian.
+*     CAR: plate carree.
       CTYPE(2)(6:8) = 'CAR'
       CTYPE(4)(6:8) = 'CAR'
       NPV = 2
@@ -420,8 +420,7 @@
 
          STATUS = CELGET (CEL, CEL_PRJ, PRJ)
          STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
-         WRITE (6, 10) PRJ_CODE, LNG1, LAT1, PHI, THETA, PIXLNG,
-     :      PIXLAT
+         WRITE (6, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG, PIXLAT
  10      FORMAT (/,A3,':  LNG1  =',F20.15,'   LAT1  =',F20.15,/,
      :             '       PHI  =',F20.15,'  THETA  =',F20.15,/,
      :             '        I1  =',F20.15,'     J1  =',F20.15)
@@ -795,6 +794,10 @@
 
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
+      IF (STATUS.NE.0) THEN
+         WRITE (6, 40) STATUS
+ 40      FORMAT ('WCSSET error',I3)
+      END IF
 
       RETURN
       END

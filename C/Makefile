@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 3.2.
+# GNU makefile for building WCSLIB 3.3.
 #
 # Summary of the main targets
 # ---------------------------
@@ -35,7 +35,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
+# $Id: Makefile,v 3.3 2003/10/22 07:28:12 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -73,7 +73,7 @@
 
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
-  PGPLOTLIB = -L/usr/local/lib -lcpgplot -lpgplot -lX11
+  PGPLOTLIB := -L/usr/local/lib -lcpgplot -lpgplot -lX11
 
 # Use the FORTRAN compiler to link to PGPLOT.
   LD := f77
@@ -86,27 +86,27 @@
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
-  CC      := gcc
+  CC      := gcc -ansi
   CFLAGS  += -Wall -Wno-parentheses
   LD      := g77
   LIBS    := -L/opt/SUNWspro/lib -lm
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
-  CC      := gcc-3.1.1
+  CC      := gcc-3.1.1 -ansi
   CFLAGS  += -Wall -Wno-parentheses
   LD      := g77-3.1.1
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
-  CC      := gcc
+  CC      := gcc -ansi
   CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
   LD      := g77
   LDFLAGS := -pg -a -g
   LIBS    := -L/opt/SUNWspro/SC5.0/lib/libp -lm
-  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
@@ -136,18 +136,18 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-  CC      := gcc
+  CC      := gcc -ansi
   CFLAGS  += -Wall -Wno-parentheses
   LD      := g77
-  PGPLOTLIB := -lcpgplot -lpgplot -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
-  CC      := gcc
+  CC      := gcc -ansi
   CFLAGS  := -pg -g -O -Wall -Wno-parentheses
   LD      := g77
   LDFLAGS := -pg -g
-  PGPLOTLIB := -lcpgplot -lpgplot -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"

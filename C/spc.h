@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.2 - C routines that implement the spectral coordinate systems
+*   WCSLIB 3.3 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -271,7 +271,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: spc.h,v 3.2 2003/09/09 04:04:04 mcalabre Exp $
+*   $Id: spc.h,v 3.3 2003/10/21 08:51:00 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_SPC
