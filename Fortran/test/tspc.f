@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -25,13 +25,16 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: tspc.f,v 3.5 2004/06/28 04:51:50 mcalabre Exp $
 *=======================================================================
+
       PROGRAM TSPC
 *-----------------------------------------------------------------------
 *
 *   TSPC tests the spectral transformation driver routines for closure.
 *
-*   $Id: tspc.f,v 3.4 2004/02/11 00:04:18 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Maximum length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
