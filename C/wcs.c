@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2000, Mark Calabretta
+*   Copyright (C) 1995-2001, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -219,7 +219,12 @@
 *                              world[wcs->lng].
 *      vspan[2] const double
 *                        Solution interval for the celestial coordinate, in
-*                        degrees.
+*                        degrees.  The ordering of the two limits is
+*                        irrelevant.  Longitude ranges may be specified with
+*                        any convenient normalization, for example [-120,+120]
+*                        is the same as [240,480], except that the solution
+*                        will be returned with the same normalization, i.e.
+*                        lie within the interval specified.
 *      vstep    const double
 *                        Step size for solution search, in degrees.  If zero,
 *                        a sensible, although perhaps non-optimal default will
@@ -377,7 +382,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.19 2001/02/19 00:39:48 mcalabre Exp $
+*   $Id: wcs.c,v 2.20 2001/06/18 05:03:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
