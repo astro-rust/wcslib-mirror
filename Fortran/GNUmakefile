@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the WCSLIB FORTRAN wrappers.
+# GNU makefile for building the WCSLIB 3.2 FORTRAN wrappers.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 3.1 2003/04/28 08:22:34 mcalabre Exp $
+# $Id: GNUmakefile,v 3.2 2003/09/09 06:15:24 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -57,7 +57,7 @@
 
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
-  PGPLOTLIB := -lpgplot -lpng -lX11
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -70,7 +70,7 @@ ifeq "$(FLAVOUR)" "SUN/GNU"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot_g77 -lpng -lX11
+  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
@@ -78,7 +78,7 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
   CFLAGS  += -Wall -Wno-parentheses
   FC      := g77-3.1.1
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot_g77 -lpng -lX11
+  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
@@ -86,7 +86,7 @@ ifeq "$(FLAVOUR)" "SUN/GNUp"
   CFLAGS  := -pg -O -Wall -Wno-parentheses
   FFLAGS  := -pg -O -Wimplicit -Wuninitialized -Wno-globals -I.
   LDFLAGS := -pg
-  PGPLOTLIB := -lpgplot_g77 -lpng -lX11
+  PGPLOTLIB := -lpgplot_g77 -lpng -lz -lX11
   override EXTRA_CLEAN := gmon.out
 endif
 
@@ -101,7 +101,7 @@ ifeq "$(FLAVOUR)" "Linux"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot -lpng -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
@@ -138,7 +138,12 @@ vpath %.h ../C
 
 %.i : %.c
 	-@ echo ""
-	$(CC) -E $(CFLAGS) -I../C -c $< > $@
+	$(CC) $(CFLAGS) -E -I../C -o $@ $<
+
+%.d : %.c
+	-@ $(CC) $(CFLAGS) -E -I../C $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sort -u
 
 %.o : %.f
 	-@ echo ""
@@ -160,11 +165,11 @@ clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean cleaner cleanest : clean
-	- $(RM) tlin tprj1 tprj2 tsph tcel tspx tspc twcs1 twcs2 twcsprt \
+	- $(RM) tlin tprj1 tprj2 tsph tcel tspx tspc twcsprt twcs1 twcs2 \
                 $(WCSLIB)
 
-test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcs1 $(TWCS2) \
-       twcsprt
+test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcsprt twcs1 \
+       $(TWCS2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
 	-@ echo ""
@@ -188,15 +193,15 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) twcs1 $(TWCS2) \
 	   -@ tspc < /dev/null
         endif
 	-@ echo ""
+	-@ twcsprt
+	-@ echo ""
 	-@ twcs1
         ifdef TWCS2
 	   -@ echo ""
 	   -@ twcs2 < /dev/null
         endif
-	-@ echo ""
-	-@ twcsprt
 
-tlin tprj1 tsph tspx twcs1 twcsprt : % : test/%.f $(WCSLIB)
+tlin tprj1 tsph tspx twcsprt twcs1 : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(LIBS)
 	   $(RM) $@.o
@@ -219,20 +224,21 @@ show_all :
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 
+$(WCSLIB)(cel_f.o) : cel.h prj.h
+$(WCSLIB)(cylfix_f.o) : cel.h cylfix.h lin.h prj.h spc.h spx.h wcs.h
 $(WCSLIB)(lin_f.o) : lin.h
 $(WCSLIB)(prj_f.o) : prj.h
-$(WCSLIB)(sph_f.o) : sph.h
-$(WCSLIB)(cel_f.o) : cel.h prj.h
-$(WCSLIB)(spx_f.o) : spx.h
 $(WCSLIB)(spc_f.o) : spc.h spx.h
-$(WCSLIB)(wcs_f.o) : wcs.h lin.h cel.h prj.h spc.h spx.h
-$(WCSLIB)(cylfix_f.o) : cylfix.h wcs.h lin.h cel.h prj.h spc.h spx.h
+$(WCSLIB)(sph_f.o) : sph.h
+$(WCSLIB)(spx_f.o) : spx.h
+$(WCSLIB)(wcs_f.o) : cel.h lin.h prj.h spc.h spx.h wcs.h
 
+tcel    : cel.inc prj.inc
 tlin    : lin.inc
 tprj1   : prj.inc
 tprj2   : prj.inc
-tcel    : cel.inc
-tspx    : spx.inc
 tspc    : spc.inc spx.inc
-twcs1   : wcs.inc lin.inc cel.inc prj.inc spc.inc spx.inc
-twcsprt : wcs.inc lin.inc cel.inc prj.inc spc.inc spx.inc
+tspx    : spx.inc
+twcs1   : cel.inc prj.inc wcs.inc
+twcs2   : cel.inc lin.inc prj.inc wcs.inc
+twcsprt : wcs.inc
