@@ -1,6 +1,6 @@
 /*=============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
+*   WCSLIB - an implementation of the FITS World Coordinate System convention.
 *   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcstrig.h,v 2.9 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: wcstrig.h,v 2.8 2001/11/15 03:14:40 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_TRIG
@@ -41,6 +41,7 @@ extern "C" {
 #define const
 #endif
 #endif
+
 
 #if __STDC__ || defined(__cplusplus)
    double cosd(const double);

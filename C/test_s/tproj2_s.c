@@ -87,7 +87,7 @@ int main()
    strcpy(text1, "\n%s projection\n");
    strcpy(text2, "\n%s projection\nParameters:");
 
-   for (j = 0; j < 10; prj.p[j++] = 0.0);
+   prjini(&prj);
 
    /* AZP: zenithal/azimuthal perspective. */
    prj.p[1] =   2.0;
@@ -273,7 +273,8 @@ struct prjprm *prj;
    prj->flag = 0;
    prj->r0 = 0.0;
 
-   prjset(pcode, prj);
+   strcpy(prj->code, pcode);
+   prjset(prj);
 
    printf("Plotting %s; latitudes%3d to%4d.\n", prj->code, north, south);
 
@@ -390,7 +391,7 @@ struct prjprm *prj;
    cpgpt(1, xr, yr, 21);
 
 
-   for (j = 0; j < 10; prj->p[j++] = 0.0);
+   prjini(prj);
 
    cpgask(1);
    cpgpage();

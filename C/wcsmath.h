@@ -1,6 +1,6 @@
 /*=============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
+*   WCSLIB - an implementation of the FITS World Coordinate System convention.
 *   Copyright (C) 1995-2002, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -25,8 +25,14 @@
 *                      Epping, NSW, 2121,
 *                      AUSTRALIA
 *
+*=============================================================================
+*
+*   The functions defined herein are trigonometric or inverse trigonometric
+*   functions which take or return angular arguments in decimal degrees.
+*
+*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsmath.h,v 2.7 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: wcsmath.h,v 1.6 2001/11/15 03:14:40 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_MATH
