@@ -1,7 +1,7 @@
 /*=============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -67,7 +67,8 @@
 *   correspond to (x,y) in the plane of projection, not celestial (lng,lat).
 *
 *   Given:
-*      imgcrd   d[]      Image (world) coordinate.
+*      imgcrd   const double[]
+*                        Image (world) coordinate.
 *
 *   Given and returned:
 *      lin      linprm*  Linear transformation parameters (see below).
@@ -87,7 +88,8 @@
 *   correspond to (x,y) in the plane of projection, not celestial (lng,lat).
 *
 *   Given:
-*      pixcrd   d[]      Pixel coordinate.
+*      pixcrd   const double[]
+*                        Pixel coordinate.
 *
 *   Given and/or returned:
 *      lin      linprm*  Linear transformation parameters (see below).
@@ -121,8 +123,7 @@
 *         coordinate increments, CDELTn.
 *
 *   The remaining members of the linprm struct are maintained by the
-*   initialization routine and should not be modified.  Storage will be
-*   allocated for these arrays via malloc().
+*   initialization routine and should not be modified.
 *
 *      double *piximg
 *         Pointer to the first element of the matrix containing the product
@@ -130,14 +131,36 @@
 *      double *imgpix
 *         Pointer to the first element of the inverse of the piximg matrix.
 *
+*   linset allocates storage for the above arrays using malloc().  Note,
+*   however, that these routines do not free this storage so if a linprm
+*   variable has itself been malloc'd then these structure members must be
+*   explicitly freed before the linprm variable is free'd otherwise a memory
+*   leak will result.
+*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin.c,v 2.1 1995/09/11 07:59:38 mcalabre Exp $
+*   $Id: lin.c,v 2.2 1996/05/07 20:18:03 mcalabre Exp $
 *===========================================================================*/
+
+/* Map error number to error message for each function. */
+const char *linset_errmsg[] = {
+   0,
+   "Memory allocation error",
+   "PC matrix is singular"};
+
+const char *linfwd_errmsg[] = {
+   0,
+   "Memory allocation error",
+   "PC matrix is singular"};
+
+const char *linrev_errmsg[] = {
+   0,
+   "Memory allocation error",
+   "PC matrix is singular"};
+
 
 #ifdef __convexc__
 #include <stdlib.h>
 #else
-#include <alloca.h>
 #include <malloc.h>
 #endif
 
@@ -159,7 +182,10 @@ struct linprm *lin;
    if (lin->piximg == (double*)0) return 1;
 
    lin->imgpix = (double*)malloc(mem);
-   if (lin->imgpix == (double*)0) return 1;
+   if (lin->imgpix == (double*)0) {
+      free(lin->piximg);
+      return 1;
+   }
 
    /* Compute the pixel-to-image transformation matrix. */
    for (i = 0, ij = 0; i < n; i++) {
@@ -180,7 +206,7 @@ struct linprm *lin;
 
 int linfwd(imgcrd, lin, pixcrd)
 
-double imgcrd[];
+const double imgcrd[];
 struct linprm *lin;
 double pixcrd[];
 
@@ -211,7 +237,7 @@ double pixcrd[];
 
 int linrev(pixcrd, lin, imgcrd)
 
-double pixcrd[];
+const double pixcrd[];
 struct linprm *lin;
 double imgcrd[];
 
@@ -243,8 +269,9 @@ double imgcrd[];
 
 int matinv(n, mat, inv)
 
-int n;
-double mat[], inv[];
+const int n;
+const double mat[];
+double inv[];
 
 {
    register int i, ij, ik, j, k, kj, pj;
@@ -254,14 +281,26 @@ double mat[], inv[];
 
    /* Allocate memory for internal arrays. */
    mem = n * sizeof(int);
-   if ((mxl = (int*)alloca(mem)) == (int*)0) return 1;
-   if ((lxm = (int*)alloca(mem)) == (int*)0) return 1;
+   if ((mxl = (int*)malloc(mem)) == (int*)0) return 1;
+   if ((lxm = (int*)malloc(mem)) == (int*)0) {
+      free(mxl);
+      return 1;
+   }
 
    mem = n * sizeof(double);
-   if ((rowmax = (double*)alloca(mem)) == (double*)0) return 1;
+   if ((rowmax = (double*)malloc(mem)) == (double*)0) {
+      free(mxl);
+      free(lxm);
+      return 1;
+   }
 
    mem *= n;
-   if ((lu = (double*)alloca(mem)) == (double*)0) return 1;
+   if ((lu = (double*)malloc(mem)) == (double*)0) {
+      free(mxl);
+      free(lxm);
+      free(rowmax);
+      return 1;
+   }
 
 
    /* Initialize arrays. */
@@ -279,7 +318,13 @@ double mat[], inv[];
       }
 
       /* A row of zeroes indicates a singular matrix. */
-      if (rowmax[i] == 0.0) return 2;
+      if (rowmax[i] == 0.0) {
+         free(mxl);
+         free(lxm);
+         free(rowmax);
+         free(lu);
+         return 2;
+      }
    }
 
 
@@ -367,6 +412,11 @@ double mat[], inv[];
          inv[i*n+k] /= lu[i*n+i];
       }
    }
+
+   free(mxl);
+   free(lxm);
+   free(rowmax);
+   free(lu);
 
    return 0;
 }
