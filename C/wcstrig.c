@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -30,16 +30,10 @@
 *   The functions defined herein are trigonometric or inverse trigonometric
 *   functions which take or return angular arguments in decimal degrees.
 *
-*   $Id: wcstrig.c,v 2.0 1995/09/11 08:59:47 mcalabre Exp $
+*   $Id: wcstrig.c,v 2.1 1996/05/07 20:05:10 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include "wcstrig.h"
-
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 #define PI 3.141592653589793238462643
 const double d2r = PI / 180.0;
@@ -47,7 +41,7 @@ const double r2d = 180.0 / PI;
 
 double cosd(angle)
 
-double angle;
+const double angle;
 
 {
    double resid;
@@ -70,7 +64,7 @@ double angle;
 
 double sind(angle)
 
-double angle;
+const double angle;
 
 {
    double resid;
@@ -93,7 +87,7 @@ double angle;
 
 double tand(angle)
 
-double angle;
+const double angle;
 
 {
    double resid;
@@ -114,7 +108,7 @@ double angle;
 
 double acosd(v)
 
-double v;
+const double v;
 
 {
    if (v >= 1.0) {
@@ -132,7 +126,7 @@ double v;
 
 double asind(v)
 
-double v;
+const double v;
 
 {
    if (v <= -1.0) {
@@ -150,7 +144,7 @@ double v;
 
 double atand(v)
 
-double v;
+const double v;
 
 {
    if (v == -1.0) {
@@ -168,7 +162,7 @@ double v;
 
 double atan2d(y, x)
 
-double x, y;
+const double x, y;
 
 {
    if (y == 0.0) {
