@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.3 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -98,7 +98,7 @@
 *       Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrfn.F,v 3.2 2003/09/09 07:52:48 mcalabre Exp $
+*   $Id: pgcrfn.F,v 3.3 2003/10/22 07:35:30 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
