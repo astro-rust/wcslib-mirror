@@ -1,60 +1,50 @@
 *=======================================================================
 *
-*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2001, Mark Calabretta
+*   PGSBOX 3.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   Copyright (C) 1997-2003, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Library General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
+*   This program is free software; you can redistribute it and/or modify
+*   it under the terms of the GNU General Public License as published by
+*   the Free Software Foundation; either version 2 of the License, or
+*   (at your option) any later version.
 *
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
+*   This program is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
 *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
+*   General Public License for more details.
 *
-*   You should have received a copy of the GNU Library General Public
-*   License along with this library; if not, write to the Free
-*   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License
+*   along with this library; if not, write to the Free Software
+*   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 1.22 2002/11/06 00:40:53 mcalabre Exp $
+*   $Id: pgtest.f,v 3.1 2003/04/28 08:53:24 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
       LOGICAL   LARGE
       INTEGER   C0(7), CI(7), GCODE(2), IC, IERR, J, NAXIS(2),
-     :          NLIPRM(2), WCS(4)
+     :          NLIPRM(2), STATUS
       REAL      BLC(2), SCL, TRC(2)
-      DOUBLE PRECISION CDELT(2), CACHE(4,0:256), CEL(10), CRPIX(2),
-     :          CRVAL(2), GRID1(0:10), GRID2(0:10), LATPOL, LIN(19),
-     :          LONPOL, NLDPRM(50), PC(2,2), PRJ(0:20), PROJP(0:9),
-     :          ROTN, TIKLEN
-      CHARACTER CTYPE(2)*8, DEVTYP*16, ESCAPE*1, FCODE(2)*4,
-     :          IDENTS(3)*80, OPT(2)*1
+      DOUBLE PRECISION CACHE(4,0:256), DEC0, GRID1(0:8), GRID2(0:8),
+     :           NLDPRM(8), ROTN, TIKLEN
+      CHARACTER CTYPE(2)*72, DEVTYP*16, ESCAPE*1, FCODE(2)*4,
+     :          IDENTS(3)*80, NLCPRM(1)*1, OPT(2)*1
 
-*     From the prologue of PGWCSL.
-      EQUIVALENCE (LIN(4),  CRPIX)
-      EQUIVALENCE (LIN(6),  PC)
-      EQUIVALENCE (LIN(10), CDELT)
+      DOUBLE PRECISION D2R, PI
+      PARAMETER (PI = 3.141592653589793238462643D0)
+      PARAMETER (D2R = PI/180D0)
 
-      EQUIVALENCE (CEL(1), CRVAL)
-      EQUIVALENCE (CEL(3), LONPOL)
-      EQUIVALENCE (CEL(4), LATPOL)
-
-      EQUIVALENCE (PRJ(0), PROJP)
-
-      EQUIVALENCE (NLDPRM(1),  LIN)
-      EQUIVALENCE (NLDPRM(20), CEL)
-      EQUIVALENCE (NLDPRM(30), PRJ)
+      INCLUDE 'wcs.inc'
+      INTEGER   WCS(WCSLEN)
 
       EXTERNAL LNGVEL
       EXTERNAL FSCAN
@@ -63,8 +53,6 @@
 
 *     A portability fix - does '\' itself need to be escaped?
       DATA ESCAPE /'\\'/
-
-      DOUBLE PRECISION COSD, SIND
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -146,7 +134,7 @@
 *          degree format.
 
 *     Reference pixel coordinates.
-      NLDPRM(1) = 1D0
+      NLDPRM(1) =   1D0
       NLDPRM(2) = 256D0
 
 *     Reference pixel values.
@@ -171,11 +159,12 @@
 *     Normal size lettering.
       CALL PGSCH (1.0*SCL)
 
-*     Do tick marks for longitude and grid lines for velocity in yellow.
-*     Defer labelling.
+*     Yellow tick marks for longitude and grid lines for velocity.
       CALL PGSCI (2)
       GCODE(1) = 1
       GCODE(2) = 2
+
+*     Defer labelling.
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 2D0, 0, 0D0,
      :   0, 0D0, .FALSE., LNGVEL, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
@@ -240,16 +229,16 @@
       OPT(1) = 'D'
       OPT(2) = 'L'
 
-*     Draw full grid lines.
-      GCODE(1) = 2
-      GCODE(2) = 2
-
 *     Normal size lettering.
       CALL PGSCH (1.0*SCL)
 
+*     Draw full grid lines.
+      CALL PGSCI (1)
+      GCODE(1) = 2
+      GCODE(2) = 2
+
 *     Setting LABDEN = 9900 forces all logarithmic grid lines to be
 *     drawn.
-      CALL PGSCI (1)
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 9900, C0, GCODE, 2D0, 0,
      :   0D0, 0, 0D0, .FALSE., FSCAN, 1, 1, 7, ' ', 0, NLDPRM, 256, IC,
@@ -291,19 +280,19 @@
 *     Annotation.
       IDENTS(1) = 'Age of universe (sec)'
       IDENTS(2) = 'Y'
-      IDENTS(3) = ''
+      IDENTS(3) = ' '
 
       OPT(1) = 'L'
       OPT(2) = ' '
 
-*     Draw ticks for the first coordinate, grid lines for the second.
-      GCODE(1) = 1
-      GCODE(2) = 2
-
 *     Normal size lettering.
       CALL PGSCH (1.0*SCL)
 
+*     Draw ticks for the first coordinate, grid lines for the second.
       CALL PGSCI (1)
+      GCODE(1) = 1
+      GCODE(2) = 2
+
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0,
      :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
@@ -321,7 +310,7 @@
 *     Features:
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
-*        - Use of equivalences to define parameters for PGWCSL.
+*        - Demonstrate parameter definition for PGWCSL.
 *        - Discovery of grid lines which do not cross any axis.
 *        - Automatic choice of what edges to label; results in labelling
 *          all sides of the plot.
@@ -338,33 +327,31 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
+      STATUS = WCSINI (2, WCS)
+
 *     Set projection type to SIN.
       CTYPE(1) = 'RA---SIN'
       CTYPE(2) = 'DEC--SIN'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
 
-*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
-      CRPIX(1) = 384D0
-      CRPIX(2) = 256D0
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 384D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 256D0, 2, 0)
 
-*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
-      PC(1,1) = 1D0
-      PC(1,2) = 0D0
-      PC(2,1) = 0D0
-      PC(2,2) = 1D0
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0/3600000D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0/3600000D0, 2, 0)
 
-*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1D0/3600000D0
-      CDELT(2) =  1D0/3600000D0
+*     Spherical coordinate references.
+      DEC0 = -89.99995D0
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 25D0 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, DEC0, 2, 0)
 
-*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
-      CRVAL(1) =  25.000D0
-      CRVAL(2) = -89.99995D0
-      LONPOL = 999D0
-      LATPOL = 999D0
-
-*     Set parameters for an NCP projection (EQUIVALENCE'd into NLDPRM).
-      PROJP(1)  = 0D0
-      PROJP(2)  = COSD(CRVAL(2))/SIND(CRVAL(2))
+*     Set parameters for an NCP projection.
+      DEC0 = DEC0*D2R
+      STATUS = WCSPUT (WCS, WCS_PV, 0D0, 2, 1)
+      STATUS = WCSPUT (WCS, WCS_PV, COS(DEC0)/SIN(DEC0), 2, 2)
 
 *     Annotation.
       IDENTS(1) = 'Right ascension'
@@ -374,20 +361,20 @@
       OPT(1) = 'G'
       OPT(2) = 'E'
 
+*     Reduced size lettering.
+      CALL PGSCH (0.8*SCL)
+
 *     Draw full grid lines.
+      CALL PGSCI (1)
       GCODE(1) = 2
       GCODE(2) = 2
 
-*     Compact lettering.
-      CALL PGSCH (0.8*SCL)
-
 *     Draw the celestial grid.  The grid density is set for each world
 *     coordinate by specifying LABDEN = 1224.
-      CALL PGSCI (1)
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0,
-     :   0D0, 0, 0D0, .FALSE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   0D0, 0, 0D0, .FALSE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
@@ -401,7 +388,7 @@
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Coordinate system undefined in areas of the plot.
-*        - Use of equivalences to define parameters for PGWCSL.
+*        - Demonstrate parameter definition for PGWCSL.
 *        - Discontinuous grid lines handled by PGWCSL.
 *        - Discovery of grid lines which do not cross any axis.
 *        - Colour control for grid and labelling.
@@ -416,33 +403,30 @@
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
 
+      STATUS = WCSINI (2, WCS)
+
 *     Set projection type to conic equal-area.
       CTYPE(1) = 'RA---COE'
       CTYPE(2) = 'DEC--COE'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
 
-*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
-      CRPIX(1) = 256D0
-      CRPIX(2) = 256D0
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 256D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 256D0, 2, 0)
 
-*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
-      PC(1,1) = 1D0
-      PC(1,2) = 0D0
-      PC(2,1) = 0D0
-      PC(2,2) = 1D0
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0/3D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0/3D0, 2, 0)
 
-*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1D0/3D0
-      CDELT(2) =  1D0/3D0
+*     Spherical coordinate references.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 90D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 30D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 150D0, 0, 0)
 
 *     Middle latitude and offset from standard parallels.
-      PROJP(1)  = 60D0
-      PROJP(2)  = 15D0
-
-*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
-      CRVAL(1) = 90D0
-      CRVAL(2) = 30D0
-      LONPOL = 150D0
-      LATPOL = 999D0
+      STATUS = WCSPUT (WCS, WCS_PV, 60D0, 2, 1)
+      STATUS = WCSPUT (WCS, WCS_PV, 15D0, 2, 2)
 
 *     Annotation.
       IDENTS(1) = 'longitude'
@@ -452,12 +436,12 @@
       OPT(1) = 'E'
       OPT(2) = 'E'
 
+*     Reduced size lettering.
+      CALL PGSCH (0.8*SCL)
+
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
-
-*     Reduced size lettering.
-      CALL PGSCH (0.8*SCL)
 
 *     Use colour to associate grid lines and labels.
 *     Meridians in red.
@@ -474,7 +458,7 @@
       CALL PGSCR (15, 0.0, 0.4, 0.7)
 *     Title in cyan.
       CALL PGSCR (16, 0.3, 1.0, 1.0)
- 
+
       CI(1) = 10
       CI(2) = 11
       CI(3) = 12
@@ -486,25 +470,25 @@
 *     Draw the celestial grid letting PGSBOX choose the increments.
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 0, CI, GCODE, 0D0, 0, 0D0,
-     :   0, 0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     :   CACHE, IERR)
+     :   0, 0D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Set parameters to draw the native grid.
-      CRVAL(1) = 0D0
-      CRVAL(2) = PROJP(1)
-      LONPOL = 999D0
-      LATPOL = 999D0
+      STATUS = WCSPUT (WCS, WCS_CRVAL,  0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 60D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
 
 *     We just want to delineate the boundary, in green.
+      CALL PGSCI (7)
       GRID1(1) = -180D0
       GRID1(2) =  180D0
       GRID2(1) =  -90D0
       GRID2(2) =   90D0
-      CALL PGSCI (7)
+
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2,
-     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -519,7 +503,7 @@
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Coordinate system undefined in areas of the plot.
-*        - Use of equivalences to define parameters for PGWCSL.
+*        - Demonstrate parameter definition for PGWCSL.
 *        - Discontinuous grid lines handled by PGWCSL.
 *        - Colour coded labelling.
 *        - Colour coded grid implemented by the caller.
@@ -538,29 +522,33 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
+      STATUS = WCSINI (2, WCS)
+
 *     Set projection type to polyconic.
       CTYPE(1) = 'RA---PCO'
       CTYPE(2) = 'DEC--PCO'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
 
-*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
-      CRPIX(1) = 192D0
-      CRPIX(2) = 640D0
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 192D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 640D0, 2, 0)
 
 *     Rotate 30 degrees.
-      PC(1,1) =  COSD(30D0)
-      PC(1,2) =  SIND(30D0)
-      PC(2,1) = -SIND(30D0)
-      PC(2,2) =  COSD(30D0)
+      ROTN = 30D0*D2R
+      STATUS = WCSPUT (WCS, WCS_PC,  COS(ROTN), 1, 1)
+      STATUS = WCSPUT (WCS, WCS_PC,  SIN(ROTN), 1, 2)
+      STATUS = WCSPUT (WCS, WCS_PC, -SIN(ROTN), 2, 1)
+      STATUS = WCSPUT (WCS, WCS_PC,  COS(ROTN), 2, 2)
 
-*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1D0/5D0
-      CDELT(2) =  1D0/5D0
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0/5D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0/5D0, 2, 0)
 
-*     Spherical coordinate references (EQUIVALENCE'd into NLDPRM).
-      CRVAL(1) = 332D0
-      CRVAL(2) =  40D0
-      LONPOL = -30D0
-      LATPOL = 999D0
+*     Spherical coordinate references.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 332D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL,  40D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, -30D0, 0, 0)
 
 *     Annotation.
       IDENTS(1) = 'Hour angle'
@@ -574,30 +562,31 @@
       CALL PGSCH (0.9*SCL)
 
 *     Draw external (TIKLEN < 0) tick marks every 5 degrees.
+      CALL PGSCI (6)
       GCODE(1) = 1
       GCODE(2) = 1
       TIKLEN = -2D0
-      CALL PGSCI (6)
+
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, TIKLEN, 0,
-     :   5D0, 0, 5D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
+     :   5D0, 0, 5D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
      :   256, IC, CACHE, IERR)
 
 *     Resetting the table index to zero causes information about the
 *     tick marks to be discarded.
       IC = 0
 
-*     Now reset to draw full grid lines rather than tick marks.
+*     Draw full grid lines in yellow rather than tick marks.
+      CALL PGSCI (2)
       GCODE(1) = 2
       GCODE(2) = 2
 
-*     Draw the primary meridian and equator in yellow.
+*     Draw the primary meridian and equator.
       GRID1(1) = 0D0
       GRID2(1) = 0D0
-      CALL PGSCI (2)
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 1,
-     :   GRID1, 1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 1, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     At this point the axis-crossing table will have entries for the
 *     primary meridian and equator.  Labelling was deferred in the
@@ -605,17 +594,18 @@
 *     to accumulate further axis-crossings.
 
 *     Draw 90 degree meridians and poles in white.
+      CALL PGSCI (3)
       GRID1(1) =  90D0
       GRID1(2) = 180D0
       GRID1(3) = 270D0
       GRID2(1) = -90D0
       GRID2(2) =  90D0
-      CALL PGSCI (3)
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 3,
-     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the first set of 15 degree meridians and parallels in blue.
+      CALL PGSCI (4)
       GRID1(1) =  15D0
       GRID1(2) =  60D0
       GRID1(3) = 105D0
@@ -628,12 +618,12 @@
       GRID2(2) = -30D0
       GRID2(3) =  15D0
       GRID2(4) =  60D0
-      CALL PGSCI (4)
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8,
-     :   GRID1, 4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 4, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the second set of 15 degree meridians and parallels in red.
+      CALL PGSCI (5)
       GRID1(1) =  30D0
       GRID1(2) =  75D0
       GRID1(3) = 120D0
@@ -646,10 +636,9 @@
       GRID2(2) = -15D0
       GRID2(3) =  30D0
       GRID2(4) =  75D0
-      CALL PGSCI (5)
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 8,
-     :   GRID1, 4, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 4, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     The axis-crossing table has now accumulated information for all of
 *     the preceding meridians and parallels but no labels have been
@@ -681,6 +670,8 @@
       CI(6) = 15
       CI(7) = 16
 
+      CALL PGSCI (6)
+
 *     Tell PGSBOX what edges to label.
       GRID1(1) =  45D0
       GRID1(2) = 135D0
@@ -688,24 +679,24 @@
       GRID1(4) = 315D0
       GRID2(1) = -45D0
       GRID2(2) =  45D0
-      CALL PGSCI (6)
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 2333, 0, CI, GCODE, 0D0, 4,
-     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 2, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Native grid in green (delineates boundary).
+      CALL PGSCI (7)
       GRID1(1) = -180D0
       GRID1(2) =  180D0
       GRID2(1) = -999D0
-      CRVAL(1) = 0D0
-      CRVAL(2) = 0D0
-      LONPOL = 999D0
-      LATPOL = 999D0
-      CALL PGSCI (7)
+
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
+
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, -1, 0, C0, GCODE, 0D0, 2,
-     :   GRID1, 1, GRID2, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   GRID1, 1, GRID2, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -721,7 +712,7 @@
 *        - Dual coordinate grids.
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
-*        - Use of equivalences to define parameters for PGWCSL.
+*        - Demonstrate parameter definition for PGWCSL.
 *        - Discontinuous grid lines handled by PGWCSL.
 *        - Colour coding of grid and labelling.
 *        - Reduced size lettering.
@@ -749,55 +740,55 @@
       END IF
       CALL PGWNAD (0.0, 1.0, 0.0, REAL(NAXIS(2))/REAL(NAXIS(1)))
 
+      STATUS = WCSINI (2, WCS)
+
 *     Set projection type to plate carree.
       CTYPE(1) = 'GLON-CAR'
       CTYPE(2) = 'GLAT-CAR'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
 
-*     Reference pixel coordinates (EQUIVALENCE'd into NLDPRM above).
-      CRPIX(1) = 226.0D0
-      CRPIX(2) =  46.0D0
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 226D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX,  46D0, 2, 0)
 
-*     Linear transformation matrix (EQUIVALENCE'd into NLDPRM).
-      ROTN = 15D0
-      PC(1,1) =  COSD(ROTN)
-      PC(1,2) =  SIND(ROTN)
-      PC(2,1) = -SIND(ROTN)
-      PC(2,2) =  COSD(ROTN)
+*     Linear transformation matrix.
+      ROTN = 15D0*D2R
+      STATUS = WCSPUT (WCS, WCS_PC,  COS(ROTN), 1, 1)
+      STATUS = WCSPUT (WCS, WCS_PC,  SIN(ROTN), 1, 2)
+      STATUS = WCSPUT (WCS, WCS_PC, -SIN(ROTN), 2, 1)
+      STATUS = WCSPUT (WCS, WCS_PC,  COS(ROTN), 2, 2)
 
-*     Coordinate increments (EQUIVALENCE'd into NLDPRM).
-      CDELT(1) = -1D0
-      CDELT(2) =  1D0
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0, 2, 0)
 
 *     Set parameters to draw the native grid.
-      CRVAL(1) = 0D0
-      CRVAL(2) = 0D0
-      LONPOL = 999D0
-      LATPOL = 999D0
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 2, 0)
 
 *     The reference pixel was defined so that the native longitude runs
 *     from 225 deg to 45 deg and this will cause the grid to be
 *     truncated at the 180 deg boundary.  However, being a cylindrical
-*     projection it is possible to recentre it in longitude.  This will
-*     modify CRPIX (via the LIN equivalence), and CRVAL and LONPOLE (via
-*     the CEL equivalence).
+*     projection it is possible to recentre it in longitude.  CYLFIX
+*     will modify CRPIX, CRVAL, and LONPOLE to suit.
 
-      CALL CYLFIX (NAXIS, CRPIX, PC, CDELT, CTYPE, PROJP, CRVAL, LONPOL,
-     :   LATPOL, IERR)
+      CALL CYLFIX (NAXIS, WCS)
 
 *     Annotation.
-      IDENTS(1) = ''
-      IDENTS(2) = ''
+      IDENTS(1) = ' '
+      IDENTS(2) = ' '
       IDENTS(3) = 'WCS plate caree projection'
 
       OPT(1) = 'C'
       OPT(2) = 'C'
 
+*     Reduced size lettering.
+      CALL PGSCH (0.8*SCL)
+
 *     Draw full grid lines.
       GCODE(1) = 2
       GCODE(2) = 2
-
-*     Reduced size lettering.
-      CALL PGSCH (0.8*SCL)
 
 *     Draw native grid in green.
       CALL PGSCR (16, 0.0, 0.2, 0.0)
@@ -814,26 +805,24 @@
 
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 2100, 0, CI, GCODE, 0D0, 0,
-     :   15D0, 0, 15D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM,
-     :   256, IC, CACHE, IERR)
+     :   15D0, 0, 15D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Reset CRPIX previously modified by CYLFIX.
-      CRPIX(1) = 226.0D0
-      CRPIX(2) =  46.0D0
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 226D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX,  46D0, 2, 0)
 
-*     Galactic reference coordinates (EQUIVALENCE'd into NLDPRM).
-      CRVAL(1) = 30D0
-      CRVAL(2) = 35D0
-      LONPOL = 999D0
-      LATPOL = 999D0
+*     Galactic reference coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 30D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 35D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
 
-      CALL CYLFIX (NAXIS, CRPIX, PC, CDELT, CTYPE, PROJP, CRVAL, LONPOL,
-     :   LATPOL, IERR)
+      CALL CYLFIX (NAXIS, WCS)
 
 *     Annotation.
       IDENTS(1) = 'longitude'
       IDENTS(2) = 'latitude'
-      IDENTS(3) = ''
+      IDENTS(3) = ' '
 
       OPT(1) = 'E'
       OPT(2) = 'E'
@@ -863,8 +852,8 @@
 *     Draw the celestial grid letting PGSBOX choose the increments.
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 21, 0, CI, GCODE, 0D0, 0, 0D0,
-     :   0, 0D0, .TRUE., PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, 256, IC,
-     :   CACHE, IERR)
+     :   0, 0D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGSCI (1)
@@ -919,24 +908,24 @@
       IDENTS(1) = 'temperature of frog (' // ESCAPE // 'uo' //
      :            ESCAPE // 'dC)'
       IDENTS(2) = 'distance hopped (m)'
-      IDENTS(3) = ''
+      IDENTS(3) = ' '
 
       OPT(1) = ' '
       OPT(2) = ' '
+
+*     Normal size lettering.
+      CALL PGSCH (1.0*SCL)
 
 *     Draw tick marks at the bottom for the first coordinate, grid lines
 *     for the second.  Setting GCODE(1) = -1 inhibits information being
 *     stored for labels on the top edge while GCODE(2) = 2 causes
 *     information to be stored for labels on the right edge even if
 *     those labels are not actually produced.
+      CALL PGSCI (1)
       GCODE(1) = -1
       GCODE(2) = 2
 
-*     Normal size lettering.
-      CALL PGSCH (1.0*SCL)
-
 *     Set LABCTL = 21 to label the bottom and left edges only.
-      CALL PGSCI (1)
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 21, 0, C0, GCODE, 2D0, 0, 0D0,
      :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
@@ -959,7 +948,7 @@
  10   CONTINUE
 
 *     Annotation for the right edge.
-      IDENTS(1) = ''
+      IDENTS(1) = ' '
       IDENTS(2) = '(feet)'
 
 *     Set LABCTL = 12000 to label the right edge with the second
@@ -972,7 +961,7 @@
 *     constructed with a new set of tick marks.
       NLDPRM(3) = NLDPRM(3)*1.8D0
       NLDPRM(5) = NLDPRM(5)*1.8D0 + 32D0
- 
+
 *     Draw tick marks at the top for the first coordinate, don't redo
 *     grid lines for the second.
       GCODE(1) = -100
@@ -980,14 +969,68 @@
 
 *     Annotation for the top edge.
       IDENTS(1) = '(' // ESCAPE // 'uo' // ESCAPE // 'dF)'
-      IDENTS(2) = ''
- 
+      IDENTS(2) = ' '
+
 *     Set LABCTL = 100 to label the top edge; Set IC = -1 to redetermine
 *     the coordinate extrema.
       IC = -1
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 100, 0, C0, GCODE, 2D0, 0,
      :   0D0, 0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM,
      :   256, IC, CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Ninth example: Calendar axes.  PGSBOX uses subroutine PGCRFN.
+*     Features:
+*        - Separable (i.e. orthogonal), linear coordinate system.
+*        - Use of function PGCRFN for separable axis types.
+*        - Automatic choice of what edges to label; results in labelling
+*          the bottom and left sides of the plot.
+*        - Automatic choice of coordinate increments.
+*        - Calendar date axis labelling.
+*        - Single-character annotation on a vertical axis is upright.
+
+*     Function types.
+      FCODE(1) = 'Lin '
+      FCODE(2) = 'Lin '
+
+*     Reference pixel coordinates.
+      NLDPRM(1) = 0.5D0
+      NLDPRM(2) = 0.5D0
+
+*     Coordinate increments.
+      NLDPRM(3) = 1.0D0
+      NLDPRM(4) = 10.0D0
+
+*     Reference pixel values.
+      NLDPRM(5) = 51900D0
+      NLDPRM(6) = 51900D0
+
+*     Annotation.
+      IDENTS(1) = 'Date started'
+      IDENTS(2) = 'Date finished'
+      IDENTS(3) = ' '
+
+      OPT(1) = 'Y'
+      OPT(2) = 'Y'
+
+*     Reduced size lettering.
+      CALL PGSCH (0.7*SCL)
+
+*     Draw tick marks on each axis.
+      CALL PGSCI (1)
+      GCODE(1) = 1
+      GCODE(2) = 1
+
+      IC = -1
+      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0, 0D0,
+     :   0, 0D0, .FALSE., PGCRFN, 8, 2, 4, FCODE, NLIPRM, NLDPRM, 256,
+     :   IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
