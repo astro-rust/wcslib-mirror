@@ -1,22 +1,41 @@
 #ifndef WCS
 #define WCS
 
-#include "proj.h"
-
-struct wcsprm {
-   int flag;
-   double ref[3];
-   double euler[6];
+#include "cel.h"
+#include "lin.h"
 
 #if __STDC__
-   int (*prjfwd)(double, double, struct prjprm *, double *, double *);
-   int (*prjrev)(double, double, struct prjprm *, double *, double *);
-#else
-   int (*prjfwd)();
-   int (*prjrev)();
-#endif
-};
+   int wcsfwd(char *,
+              double, double,
+              struct celprm *, 
+              double *, double *, 
+              struct prjprm *, 
+              double[], 
+              struct linprm *,
+              double[]);
 
-#define WCSSET 137
+   int wcsrev(char *,
+              double[], 
+              struct linprm *,
+              double[], 
+              struct prjprm *, 
+              double *, double *, 
+              struct celprm *, 
+              double *, double *);
+
+   int wcsmix(char *,
+              int,
+              double *, double, int,
+              double *, double *,
+              struct celprm *,
+              double *, double *,
+              struct prjprm *,
+              double[], 
+              struct linprm *,
+              double[]);
+
+#else /* not __STDC__ */
+   int wcsfwd(), wcsrev(), wcsmix();
+#endif /* __STDC__ */
 
 #endif /* WCS */
