@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.10 1999/11/19 01:01:19 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.11 1999/12/13 03:41:53 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -62,7 +62,7 @@ main()
    void grdplt(), mixex();
    char   text[80];
    register int j;
-   const double tol = 1.0e-10;
+   const double tol = 1.0e-9;
    double latc;
    struct celprm cel0, celc, celp, ntv0, ntvc, ntvp;
    struct prjprm prj;

@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.6 1999/11/19 00:29:42 mcalabre Exp $
+*   $Id: tprj1.c,v 2.7 1999/12/13 03:41:27 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -48,7 +48,7 @@ main()
 {
    void projex();
    register int j;
-   const double tol = 1.0e-10;
+   const double tol = 1.0e-9;
    struct prjprm prj;
 
    /* Uncomment the following two lines to raise SIGFPE on floating point
