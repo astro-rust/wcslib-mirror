@@ -29,11 +29,13 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.7 1999/12/13 03:41:27 mcalabre Exp $
+*   $Id: tprj1.c,v 2.8 1999/12/13 07:33:01 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "wcstrig.h"
 #include "proj.h"
 
 #ifndef __STDC__
@@ -182,7 +184,7 @@ main()
    /* TSC: tangential spherical cube. */
    projex("TSC", tscfwd, tscrev, &prj, 90, -90, tol);
 
-   exit(0);
+   return 0;
 }
 
 

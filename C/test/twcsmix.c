@@ -32,10 +32,13 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.11 1999/12/13 03:41:53 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.12 1999/12/13 07:35:38 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdio.h>
+#include <string.h>
+#include "sph.h"
 #include "wcs.h"
 
 #ifndef __STDC__
@@ -286,7 +289,7 @@ main()
 
    pgend();
 
-   exit(0);
+   return 0;
 }
 
 

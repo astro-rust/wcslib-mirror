@@ -30,11 +30,14 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.7 1999/12/13 03:42:08 mcalabre Exp $
+*   $Id: twcs.c,v 2.8 1999/12/13 07:37:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include "sph.h"
 #include "wcs.h"
 
 #ifndef __STDC__
@@ -59,7 +62,6 @@ double crval[4] =  {408e6, 0.0, -2e3,  0.0};
 main()
 
 {
-   char   text[80];
    register int j;
    const double tol = 1.0e-9;
    double latc;
@@ -219,7 +221,7 @@ main()
    strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
-   exit(0);
+   return 0;
 }
 
 

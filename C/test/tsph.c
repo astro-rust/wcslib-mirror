@@ -30,12 +30,14 @@
 *   tsph tests the forward and reverse spherical coordinate transformation
 *   routines for closure.
 *
-*   $Id: tsph.c,v 2.5 1999/11/19 00:31:36 mcalabre Exp $
+*   $Id: tsph.c,v 2.6 1999/12/13 07:33:35 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "wcstrig.h"
+#include "sph.h"
 
 #ifndef __STDC__
 #ifndef const
@@ -130,5 +132,5 @@ main()
       }
    }
 
-   exit(0);
+   return 0;
 }
