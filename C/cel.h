@@ -1,21 +1,21 @@
 /*============================================================================
 *
-*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2004, Mark Calabretta
+*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1995-2005, Mark Calabretta
 *
-*   This library is free software; you can redistribute it and/or modify it
-*   under the terms of the GNU Library General Public License as published
-*   by the Free Software Foundation; either version 2 of the License, or (at
-*   your option) any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it under
+*   the terms of the GNU General Public License as published by the Free
+*   Software Foundation; either version 2 of the License, or (at your option)
+*   any later version.
 *
-*   This library is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Library
-*   General Public License for more details.
+*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+*   details.
 *
-*   You should have received a copy of the GNU Library General Public License
-*   along with this library; if not, write to the Free Software Foundation,
-*   Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*   You should have received a copy of the GNU General Public License along
+*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
+*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,11 +27,11 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.h,v 3.6 2004/08/25 04:20:01 cal103 Exp $
+*   $Id: cel.h,v 4.0 2005/02/04 05:05:58 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.6 - C routines that implement the FITS World Coordinate System
-*   (WCS) convention.  Refer to
+*   WCSLIB 4.0 - C routines that implement the FITS World Coordinate System
+*   (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
 *      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (paper I)
@@ -42,23 +42,33 @@
 *
 *   Summary of routines
 *   -------------------
-*   These routines are provided as drivers for the lower level spherical
-*   coordinate transformation and projection routines.  There are separate
-*   driver routines for the pixel-to-world, celx2s(), and world-to-pixel,
-*   cels2x(), transformations.
+*   These routines implement the part of the FITS World Coordinate System
+*   (WCS) standard that deals with celestial coordinates.  They define
+*   methods to be used for computing celestial world coordinates from
+*   intermediate world coordinates (a linear transformation of image pixel
+*   coordinates), and vice versa.  They are based on the celprm struct,
+*   described in detail below, which contains all information needed for the
+*   computations.  It contains some elements that must be set by the caller,
+*   and others that are maintained by these routines, somewhat like a C++
+*   class but with no encapsulation.
 *
-*   An initialization routine, celset(), computes intermediate values from
-*   the transformation parameters but need not be called explicitly - see the
-*   explanation of cel.flag below.
+*   A service routine, celini(), is provided to initialize the celprm struct
+*   with default values, and another, celprt(), to print its contents.
 *
-*   A service routine, celini(), is provided to initialize the celprm struct,
-*   and another, celprt(), to print its contents.
+*   A setup routine, celset(), computes intermediate values in the celprm
+*   struct from parameters in it that were supplied by the caller.  The
+*   struct always needs to be set up by celset() but it need not be called
+*   explicitly - see the explanation of cel.flag below.
+*
+*   celx2s() and cels2x() implement the WCS celestial coordinate
+*   transformations.  In fact, they are high level driver routines for the
+*   lower level spherical coordinate rotation and projection routines
+*   described in sph.h and prj.h.
 *
 *
-*   Initialization routine for the celprm struct; celini()
-*   ------------------------------------------------------
-*   This service routine may be used to set the members of a celprm struct to
-*   default values.
+*   Default constructor for the celprm struct; celini()
+*   ---------------------------------------------------
+*   celini() sets all members of a celprm struct to default values.
 *
 *   Returned:
 *      cel      struct celprm*
@@ -72,7 +82,7 @@
 *
 *   Print routine for the celprm struct; celprt()
 *   ---------------------------------------------
-*   This service routine may be used to print the members of a celprm struct.
+*   celprt() prints the contents of a celprm struct.
 *
 *   Given:
 *      cel      const struct celprm*
@@ -84,14 +94,14 @@
 *                           1: Null celprm pointer passed.
 *
 *
-*   Initialization routine; celset()
-*   --------------------------------
-*   Initializes a celprm data structure according to information supplied
-*   within it (see "Celestial transformation parameters" below).
+*   Setup routine; celset()
+*   -----------------------
+*   celset() sets up a celprm struct according to information supplied within
+*   it (see "Celestial transformation parameters" below).
 *
 *   Note that this routine need not be called directly; it will be invoked by
-*   celx2s() and cels2x() if the "flag" structure member is anything other
-*   than a predefined magic value.
+*   celx2s() and cels2x() if the "flag" struct member is anything other than a
+*   predefined magic value.
 *
 *   Given and returned:
 *      cel      struct celprm*
@@ -109,8 +119,8 @@
 *
 *   Pixel-to-world transformation; celx2s()
 *   ---------------------------------------
-*   Compute the celestial coordinates (lng,lat) of the point with projected
-*   coordinates (x,y).
+*   celx2s() transforms (x,y) coordinates in the plane of projection to
+*   celestial coordinates (lng,lat).
 *
 *   Given and returned:
 *      cel      struct celprm*
@@ -145,8 +155,8 @@
 *
 *   World-to-pixel transformation; cels2x()
 *   ---------------------------------------
-*   Compute (x,y) coordinates in the plane of projection from celestial
-*   coordinates (lng,lat).
+*   celx2s() transforms celestial coordinates (lng,lat) to (x,y) coordinates
+*   in the plane of projection.
 *
 *   Given and returned:
 *      cel      struct celprm*
