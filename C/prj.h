@@ -25,6 +25,8 @@
 *                      Epping, NSW, 2121,
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   $Id: prj.h,v 2.7 1999/05/26 01:32:18 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
