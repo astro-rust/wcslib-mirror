@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: cel.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -99,8 +99,16 @@ const struct celprm *cel;
 
    printf("       flag: %d\n",  cel->flag);
    printf("     offset: %d\n",  cel->offset);
-   printf("       phi0: %9f\n", cel->phi0);
-   printf("     theta0: %9f\n", cel->theta0);
+   if (undefined(cel->phi0)) {
+      printf("       phi0: UNDEFINED\n");
+   } else {
+      printf("       phi0: %9f\n", cel->phi0);
+   }
+   if (undefined(cel->theta0)) {
+      printf("     theta0: UNDEFINED\n");
+   } else {
+      printf("     theta0: %9f\n", cel->theta0);
+   }
    printf("        ref:");
    for (i = 0; i < 4; i++) {
       printf("  %- 11.4g", cel->ref[i]);
