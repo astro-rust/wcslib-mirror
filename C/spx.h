@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.0 - C routines that implement the spectral coordinate systems
+*   WCSLIB 3.1 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -250,7 +250,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: spx.h,v 3.0 2003/04/01 04:03:42 mcalabre Exp $
+*   $Id: spx.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_SPEC
@@ -315,6 +315,8 @@ struct spxprm {
           dawavvelo, dveloawav, /* wavetype && velotype.                    */
           dvelobeta, dbetavelo; /* Constant, always available.              */
 };
+
+#define SPXLEN (sizeof(struct spxprm)/sizeof(int))
 
 int specx(const char *, const double, const double, const double,
           struct spxprm *);
