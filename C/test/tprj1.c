@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.1 1995/12/22 02:43:29 mcalabre Exp $
+*   $Id: tprj1.c,v 2.2 1996/05/07 20:29:35 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -56,6 +56,27 @@ main()
     */
 /* #include <floatingpoint.h> */
 /* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+
+
+   printf("\nTesting closure of WCSLIB spherical projection routines\n");
+   printf("-------------------------------------------------------\n");
+
+   /* List error messages. */
+   printf("\nList of prjset error codes:\n");
+   printf("   %d: %s.\n", 1, prjset_errmsg[1]);
+
+   printf("\nList of prjfwd error codes:\n");
+   for (j = 1; j <=2 ; j++) {
+      printf("   %d: %s.\n", j, prjfwd_errmsg[j]);
+   }
+
+   printf("\nList of prjrev error codes:\n");
+   for (j = 1; j <=2 ; j++) {
+      printf("   %d: %s.\n", j, prjrev_errmsg[j]);
+   }
+
+   printf("\n\n");
+
 
    for (j = 0; j < 10; prj.p[j++] = 0.0);
 

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995,1996 Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj2 tests projection routines by plotting test grids using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.1 1995/12/22 02:43:29 mcalabre Exp $
+*   $Id: tprj2.c,v 2.2 1996/05/07 20:30:14 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -42,6 +42,27 @@ main()
    int    j;
    char text[80], text1[80], text2[80];
    struct prjprm prj;
+
+
+   printf("\nTesting WCSLIB spherical projection routines\n");
+   printf("--------------------------------------------\n");
+
+   /* List error messages. */
+   printf("\nList of prjset error codes:\n");
+   printf("   %d: %s.\n", 1, prjset_errmsg[1]);
+
+   printf("\nList of prjfwd error codes:\n");
+   for (j = 1; j <=2 ; j++) {
+      printf("   %d: %s.\n", j, prjfwd_errmsg[j]);
+   }
+
+   printf("\nList of prjrev error codes:\n");
+   for (j = 1; j <=2 ; j++) {
+      printf("   %d: %s.\n", j, prjrev_errmsg[j]);
+   }
+
+   printf("\n");
+
 
    /* PGPLOT initialization. */
    strcpy(text, "/xwindow");
@@ -210,10 +231,10 @@ main()
 
 
 /*----------------------------------------------------------------------------
-*   PROJEX exercises the spherical projection routines.
+*   PRJPLT draws a 15 degree coordinate grid.
 *
 *   Given:
-*      prj[4]    char     Projection mnemonic.
+*      pcode[4]  char     Projection mnemonic.
 *      *prjfwd() int      Forward projection routine.
 *      north     int      Northern cutoff latitude, degrees.
 *      south     int      Southern cutoff latitude, degrees.
