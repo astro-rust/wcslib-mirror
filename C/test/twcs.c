@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -19,26 +19,27 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=============================================================================
 *
-*   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
-*   grid for a number of selected projections.
+*   twcs1 tests wcss2p() and wcsp2s() for closure on the 1 degree celestial
+*   graticule for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.14 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: twcs.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <malloc.h>
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "sph.h"
-#include "wcs.h"
+
+#include <wcs.h>
 
 #ifndef __STDC__
 #ifndef const
@@ -46,28 +47,39 @@
 #endif
 #endif
 
-void wcsex(double, char[][9], double[], struct celprm *, struct prjprm *,
-           struct linprm *);
+void wcsex();
+void parser(struct wcsprm *);
+
+/* Reporting tolerance for wcsex(). */
+const double tol = 1.0e-9;
 
 
-char ctype[4][9] = {"FREQ    ", "XLAT-xxx", "TIME    ", "XLON-xxx"};
-double crpix[4] =  { 0.0,  0.0,  0.0,  0.0};
-double pc[4][4] = {{ 1.1,  0.0,  0.0,  0.0},
-                   { 0.0,  1.0,  0.0,  0.1},
-                   { 0.0,  0.0,  1.0,  0.0},
-                   { 0.0,  0.2,  0.0,  1.0}};
-double cdelt[4] =  { 1.0,  1.0,  1.0, -1.0};
-double crval[4] =  {408e6, 0.0, -2e3,  0.0};
+/* In real life these would be encoded as FITS header cards. */
+const int NAXIS = 4;
+const double CRPIX[4] =  {  513.0,  0.0,  0.0,  0.0};
+const double PC[4][4] = {{    1.1,  0.0,  0.0,  0.0},
+                         {    0.0,  1.0,  0.0,  0.1},
+                         {    0.0,  0.0,  1.0,  0.0},
+                         {    0.0,  0.2,  0.0,  1.0}};
+const double CDELT[4] =  {-9.635265432e-6, 1.0, 1.0, -1.0};
+
+				/* The "xxx" is reset in main(). */
+char CTYPE[4][9] = {"WAVE-F2W", "XLAT-xxx", "TIME    ", "XLON-xxx"};
+
+const double CRVAL[4] = {0.214982042, -30.0, -2e3, 150.0};
+const double LONPOLE  = 150.0;
+const double LATPOLE  = 999.0;
+const double RESTFRQ  =   1.42040575e9;
+const double RESTWAV  =   0.0;
+
+int NPV;
+struct pvcard PV[10];		/* Projection parameters are set in main(). */
+
 
 int main()
 
 {
    register int j;
-   const double tol = 1.0e-9;
-   double latc;
-   struct celprm cel0, celc, celp;
-   struct prjprm prj;
-   struct linprm lin;
 
    /* Uncomment the following two lines to raise SIGFPE on floating point
     * exceptions for the Sun FORTRAN compiler.  This signal can be caught
@@ -77,243 +89,322 @@ int main()
 /* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
-   printf("\nTesting closure of WCSLIB world coordinate transformation routines\n");
-   printf("------------------------------------------------------------------\n");
+   printf("\nTesting closure of WCSLIB world coordinate transformation "
+          "routines\n--------------------------------------------------"
+          "----------------\n");
 
    /* List error messages. */
-   printf("\nList of wcsset error codes:\n");
-   printf("   %d: %s.\n", 1, wcsset_errmsg[1]);
-
-   printf("\nList of wcsfwd error codes:\n");
-   for (j = 1; j <=4 ; j++) {
-      printf("   %d: %s.\n", j, wcsfwd_errmsg[j]);
+   printf("\nList of wcsini error codes:\n");
+   for (j = 1; j <= 1 ; j++) {
+      printf("   %d: %s.\n", j, wcsini_errmsg[j]);
    }
 
-   printf("\nList of wcsrev error codes:\n");
-   for (j = 1; j <=4 ; j++) {
-      printf("   %d: %s.\n", j, wcsrev_errmsg[j]);
+   printf("\nList of wcscpy error codes:\n");
+   for (j = 1; j <= 1 ; j++) {
+      printf("   %d: %s.\n", j, wcscpy_errmsg[j]);
+   }
+
+   printf("\nList of wcsset error codes:\n");
+   for (j = 1; j <= 6 ; j++) {
+      printf("   %d: %s.\n", j, wcsset_errmsg[j]);
+   }
+
+   printf("\nList of wcsp2s error codes:\n");
+   for (j = 1; j <= 7 ; j++) {
+      printf("   %d: %s.\n", j, wcsp2s_errmsg[j]);
+   }
+
+   printf("\nList of wcss2p error codes:\n");
+   for (j = 1; j <= 7 ; j++) {
+      printf("   %d: %s.\n", j, wcss2p_errmsg[j]);
    }
 
    printf("\nList of wcsmix error codes:\n");
-   for (j = 1; j <=5 ; j++) {
+   for (j = 1; j <= 8 ; j++) {
       printf("   %d: %s.\n", j, wcsmix_errmsg[j]);
    }
 
 
-   lin.flag  = 0;
-   lin.naxis = 4;
-   lin.crpix = crpix;
-   lin.pc    = (double*)pc;
-   lin.cdelt = cdelt;
+   /*----------------------------------------------------------*/
+   /* Set the PVi_m cards for the longitude axis so that the   */
+   /* fiducial native coordinates are at the native pole, i.e. */
+   /* (phi0,theta0) = (0,90), but without any fiducial offset. */
+   /* We do this as a test, and also so that all projections   */
+   /* will be exercised with the same obliquity parameters.    */
+   /*----------------------------------------------------------*/
+   PV[0].i = 4;			/* Longitude is on axis 4.     */
+   PV[0].m = 1;			/* Parameter number 1.         */
+   PV[0].value =  0.0;		/* Fiducial native longitude.  */
 
-   for (j = 0; j < 10; prj.p[j++] = 0.0);
-   for (j = 0; j < 10; prj.w[j++] = 0.0);
-   prj.r0 = 0.0;
+   PV[1].i = 4;			/* Longitude is on axis 4.     */
+   PV[1].m = 2;			/* Parameter number 2.         */
+   PV[1].value = 90.0;		/* Fiducial native latitude.   */
 
-   /* Latitude midway between the standard parallels for the conics. */
-   latc = 60.0;
+   /* Set the PVi_m cards for the latitude axis.               */
+   PV[2].i = 2;			/* Latitude is on axis 2.      */
+   PV[2].m = 1;			/* Parameter number 1.         */
+   PV[2].value = 0.0;		/* PVi_1 (set below).          */
 
-   /* Set reference angles for the celestial grids; polar projections... */
-   celp.ref[0] = 150.0;
-   celp.ref[1] = -30.0;
-   celp.ref[2] = 150.0;
-   celp.ref[3] = 999.0;
-
-   /* Force celp to be initialized since we want to use it now. */
-   celp.flag = 0;
-   (void) celset("ARC", &celp, &prj);
-
-   /* Compute reference angles for the cylindrical and conic projections */
-   /* so that they all use the same oblique celestial grid regardless of */
-   /* the reference point; conic projections... */
-   sphrev (0.0, latc, celp.euler, &celc.ref[0], &celc.ref[1]);
-   sphfwd (0.0, 90.0, celp.euler, &celc.ref[2], &celc.ref[3]);
-
-   /* ...cylindrical and conventional projections. */
-   sphrev (0.0,  0.0, celp.euler, &cel0.ref[0], &cel0.ref[1]);
-   sphfwd (0.0, 90.0, celp.euler, &cel0.ref[2], &cel0.ref[3]);
-
-   /* Note that we have 3 contexts (CELP, CELC, and CEL0).  wcsex() will force
-      these to be initialized on every invokation since PCODE will differ each
-      time. */
+   PV[3].i = 2;			/* Latitude is on axis 2.      */
+   PV[3].m = 2;			/* Parameter number 2.         */
+   PV[3].value = 0.0;		/* PVi_2 (set below).          */
 
    /* ARC: zenithal/azimuthal equidistant. */
-   strncpy(&ctype[1][5], "ARC", 3);
-   strncpy(&ctype[3][5], "ARC", 3);
-   wcsex(tol, ctype, crval, &celp, &prj, &lin);
+   strncpy(&CTYPE[1][5], "ARC", 3);
+   strncpy(&CTYPE[3][5], "ARC", 3);
+   NPV = 2;
+   wcsex();
 
    /* ZEA: zenithal/azimuthal equal area. */
-   strncpy(&ctype[1][5], "ZEA", 3);
-   strncpy(&ctype[3][5], "ZEA", 3);
-   wcsex(tol, ctype, crval, &celp, &prj, &lin);
+   strncpy(&CTYPE[1][5], "ZEA", 3);
+   strncpy(&CTYPE[3][5], "ZEA", 3);
+   NPV = 2;
+   wcsex();
 
    /* CYP: cylindrical perspective. */
-   strncpy(&ctype[1][5], "CYP", 3);
-   strncpy(&ctype[3][5], "CYP", 3);
-   prj.p[1] = 3.0;
-   prj.p[2] = 0.8;
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "CYP", 3);
+   strncpy(&CTYPE[3][5], "CYP", 3);
+   NPV = 4;
+   PV[2].value = 3.0;
+   PV[3].value = 0.8;
+   wcsex();
 
    /* CEA: cylindrical equal area. */
-   strncpy(&ctype[1][5], "CEA", 3);
-   strncpy(&ctype[3][5], "CEA", 3);
-   prj.p[1] = 0.75;
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "CEA", 3);
+   strncpy(&CTYPE[3][5], "CEA", 3);
+   NPV = 3;
+   PV[2].value = 0.75;
+   wcsex();
 
    /* CAR: Cartesian. */
-   strncpy(&ctype[1][5], "CAR", 3);
-   strncpy(&ctype[3][5], "CAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "CAR", 3);
+   strncpy(&CTYPE[3][5], "CAR", 3);
+   NPV = 2;
+   wcsex();
 
    /* SFL: Sanson-Flamsteed. */
-   strncpy(&ctype[1][5], "SFL", 3);
-   strncpy(&ctype[3][5], "SFL", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "SFL", 3);
+   strncpy(&CTYPE[3][5], "SFL", 3);
+   NPV = 2;
+   wcsex();
 
    /* PAR: parabolic. */
-   strncpy(&ctype[1][5], "PAR", 3);
-   strncpy(&ctype[3][5], "PAR", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "PAR", 3);
+   strncpy(&CTYPE[3][5], "PAR", 3);
+   NPV = 2;
+   wcsex();
 
    /* MOL: Mollweide's projection. */
-   strncpy(&ctype[1][5], "MOL", 3);
-   strncpy(&ctype[3][5], "MOL", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "MOL", 3);
+   strncpy(&CTYPE[3][5], "MOL", 3);
+   NPV = 2;
+   wcsex();
 
    /* AIT: Hammer-Aitoff. */
-   strncpy(&ctype[1][5], "AIT", 3);
-   strncpy(&ctype[3][5], "AIT", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "AIT", 3);
+   strncpy(&CTYPE[3][5], "AIT", 3);
+   NPV = 2;
+   wcsex();
 
    /* COE: conic equal area. */
-   strncpy(&ctype[1][5], "COE", 3);
-   strncpy(&ctype[3][5], "COE", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+   strncpy(&CTYPE[1][5], "COE", 3);
+   strncpy(&CTYPE[3][5], "COE", 3);
+   NPV = 4;
+   PV[2].value = 60.0;
+   PV[3].value = 15.0;
+   wcsex();
 
    /* COD: conic equidistant. */
-   strncpy(&ctype[1][5], "COD", 3);
-   strncpy(&ctype[3][5], "COD", 3);
-   prj.p[1] = latc;
-   prj.p[2] = 15.0;
-   wcsex(tol, ctype, crval, &celc, &prj, &lin);
+   strncpy(&CTYPE[1][5], "COD", 3);
+   strncpy(&CTYPE[3][5], "COD", 3);
+   NPV = 4;
+   PV[2].value = 60.0;
+   PV[3].value = 15.0;
+   wcsex();
 
    /* BON: Bonne's projection. */
-   strncpy(&ctype[1][5], "BON", 3);
-   strncpy(&ctype[3][5], "BON", 3);
-   prj.p[1] = 30.0;
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "BON", 3);
+   strncpy(&CTYPE[3][5], "BON", 3);
+   NPV = 3;
+   PV[2].value = 30.0;
+   wcsex();
 
    /* PCO: polyconic. */
-   strncpy(&ctype[1][5], "PCO", 3);
-   strncpy(&ctype[3][5], "PCO", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "PCO", 3);
+   strncpy(&CTYPE[3][5], "PCO", 3);
+   NPV = 2;
+   wcsex();
 
    /* TSC: tangential spherical cube. */
-   strncpy(&ctype[1][5], "TSC", 3);
-   strncpy(&ctype[3][5], "TSC", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "TSC", 3);
+   strncpy(&CTYPE[3][5], "TSC", 3);
+   NPV = 2;
+   wcsex();
 
    /* QSC: quadrilateralized spherical cube. */
-   strcpy(&ctype[0][0], "CUBEFACE");
-   strncpy(&ctype[1][5], "QSC", 3);
-   strncpy(&ctype[3][5], "QSC", 3);
-   wcsex(tol, ctype, crval, &cel0, &prj, &lin);
+   strncpy(&CTYPE[1][5], "QSC", 3);
+   strncpy(&CTYPE[3][5], "QSC", 3);
+   NPV = 2;
+   wcsex();
 
    return 0;
 }
 
 
 /*----------------------------------------------------------------------------
-*   wcsex() tests closure of wcsfwd() and wcsrev().
-*
-*   Given:
-*      tol      double   Reporting tolerance, degrees.
-*      ctype   char[][9] Coordinate axis types.
-*      crval    double[] Coordinate reference values.
-*
-*   Given and returned:
-*      cel      celprm*  Coordinate transformation parameters.
-*      prj      prjprm*  Projection parameters.
-*      lin      linprm*  Linear transformation parameters.
+*   wcsex() tests closure of wcss2p() and wcsp2s().
 *---------------------------------------------------------------------------*/
 
-void wcsex(tol, ctype, crval, cel, prj, lin)
-
-double tol;
-char   ctype[][9];
-double crval[];
-struct celprm *cel;
-struct prjprm *prj;
-struct linprm *lin;
+void wcsex()
 
 {
-   int err, lat, lng;
-   double dlat, dlatmx, dlng, dlngmx, lat1, lng1, phi1, phi2, theta1, theta2;
-   double img1[4], img2[4], pix[4], world[4];
-   struct wcsprm wcs;
+#define NELEM 9
 
-   wcs.flag = 0;
-   cel->flag = 0;
-   prj->flag = 0;
-   prj->r0 = 0.0;
+   int k, lat, lng, stat[361], status;
+   double dlat, dlatmx, dlng, dlngmx, freq, img1[361][NELEM],
+          img2[361][NELEM], lat1, lng1, phi1[361], phi2[361], pix[361][NELEM],
+          theta1[361], theta2[361], world[361][NELEM];
+   struct wcsprm *wcs;
+
+
+   /* The following routine simulates the actions of a FITS header parser. */
+   wcs = (struct wcsprm *)malloc(sizeof(struct wcsprm));
+   parser(wcs);
+
+   printf("\nTesting %s; reporting tolerance %5.1g deg.\n", wcs->cel.prj.code,
+      tol);
+
+
+   /* Initialize non-celestial world coordinates. */
+   freq = 1.42040595e9 - 180.0 * 62500.0;
+   for (k = 0; k < 361; k++) {
+      world[k][0] = 0.0;
+      world[k][1] = 0.0;
+      world[k][2] = 0.0;
+      world[k][3] = 0.0;
+
+      world[k][wcs->spec] = 2.99792458e8 / freq;
+      freq += 62500.0;
+   }
+
 
    dlngmx = 0.0;
    dlatmx = 0.0;
-
-   /* Find the projection code. */
-   (void) wcsset(lin->naxis, ctype, &wcs);
-
-   printf("\nTesting %s; reporting tolerance %5.1g deg.\n", wcs.pcode, tol);
-
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
 
-      for (lng = -180; lng <= 180; lng++) {
+      for (lng = -180, k = 0; lng <= 180; lng++, k++) {
          lng1 = (double)lng;
 
-         world[0] = 0.0;
-         world[1] = 0.0;
-         world[2] = 0.0;
-         world[3] = 0.0;
-         world[wcs.lng] = lng1;
-         world[wcs.lat] = lat1;
+         world[k][wcs->lng] = lng1;
+         world[k][wcs->lat] = lat1;
+      }
 
-         if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi1, &theta1, prj,
-                          img1, lin, pix)) {
-            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
-               wcs.pcode, lng1, lat1, err);
-            continue;
-         }
+      if (status = wcss2p(wcs, 361, NELEM, world[0], phi1, theta1, img1[0],
+                       pix[0], stat)) {
+         printf("   %3s(s2x): lat1 =%20.15f  error %3d\n",
+            wcs->cel.prj.code, lat1, status);
+         continue;
+      }
 
-         if (err = wcsrev(ctype, &wcs, pix, lin, img2, prj, &phi2, &theta2,
-                          crval, cel, world)) {
-            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error%3d\n",
-               wcs.pcode, lng1, lat1, err);
-            continue;
-         }
+      if (status = wcsp2s(wcs, 361, NELEM, pix[0], img2[0], phi2, theta2,
+                       world[0], stat)) {
+         printf("   %3s(x2s): lat1 =%20.15f  error%3d\n",
+            wcs->cel.prj.code, lat1, status);
+         continue;
+      }
 
-         dlng = fabs(world[wcs.lng]-lng1);
-         if (dlng > 180.0) dlng = fabs(dlng-360.0);
+      for (lng = -180, k = 0; lng <= 180; lng++, k++) {
+         lng1 = (double)lng;
+
+         dlng = fabs(world[k][wcs->lng] - lng1);
+         if (dlng > 180.0) dlng = fabs(dlng - 360.0);
          if (abs(lat) != 90 && dlng > dlngmx) dlngmx = dlng;
-         dlat = fabs(world[wcs.lat]-lat1);
+
+         dlat = fabs(world[k][wcs->lat] - lat1);
          if (dlat > dlatmx) dlatmx = dlat;
 
          if (dlat > tol || (dlng > tol && abs(lat) != 90)) {
             printf("        %3s: lng1 =%20.15f    lat1 =%20.15f\n"
                    "             lng2 =%20.15f    lat2 =%20.15f\n",
-               wcs.pcode, lng1, lat1, world[wcs.lng], world[wcs.lat]);
+               wcs->cel.prj.code, lng1, lat1, world[k][wcs->lng],
+               world[k][wcs->lat]);
             printf("             phi1 =%20.15f  theta1 =%20.15f\n"
                    "             phi2 =%20.15f  theta2 =%20.15f\n",
-               phi1, theta1, phi2, theta2);
+               phi1[k], theta1[k], phi2[k], theta2[k]);
             printf("               x1 =%20.15f      y1 =%20.15f\n"
                    "               x2 =%20.15f      y2 =%20.15f\n",
-               img1[wcs.lng], img1[wcs.lat], img2[wcs.lng], img2[wcs.lat]);
+               img1[k][wcs->lng], img1[k][wcs->lat], img2[k][wcs->lng],
+               img2[k][wcs->lat]);
          }
       }
    }
 
    printf("     Maximum closure residual: lng%10.3e   lat%10.3e\n",
       dlngmx, dlatmx);
+
+   wcsfree(wcs);
+   free(wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+void parser(wcs)
+
+struct wcsprm *wcs;
+
+{
+   int i, j;
+   double *pcij;
+
+   /* In practice a parser would read the FITS header until it encountered  */
+   /* the NAXIS card which must occur near the start of the header before   */
+   /* any of the WCS keywords.  It would then use wcsini() to allocate      */
+   /* memory for arrays in the wcsprm struct and set default values.        */
+   /* In this simulation the header keyvalues are set as global variables.  */
+   wcsini(1, NAXIS, wcs);
+
+
+   /* Now the parser scans the FITS header, identifying WCS keywords and    */
+   /* loading their values into the appropriate elements of the wcsprm      */
+   /* struct.                                                               */
+
+   for (j = 0; j < NAXIS; j++) {
+      wcs->crpix[j] = CRPIX[j];
+   }
+
+   pcij = wcs->pc;
+   for (i = 0; i < NAXIS; i++) {
+      for (j = 0; j < NAXIS; j++) {
+         *(pcij++) = PC[i][j];
+      }
+   }
+
+   for (i = 0; i < NAXIS; i++) {
+      wcs->cdelt[i] = CDELT[i];
+   }
+
+   for (i = 0; i < NAXIS; i++) {
+      strcpy(wcs->ctype[i], &CTYPE[i][0]);
+   }
+
+   for (i = 0; i < NAXIS; i++) {
+      wcs->crval[i] = CRVAL[i];
+   }
+
+   wcs->lonpole = LONPOLE;
+   wcs->latpole = LATPOLE;
+
+   wcs->restfrq = RESTFRQ;
+   wcs->restwav = RESTWAV;
+
+   wcs->npv = NPV;
+   for (i = 0; i < NPV; i++) {
+      wcs->pv[i] = PV[i];
+   }
+
+   /* Extract information from the FITS header. */
+   (void) wcsset(wcs);
+
+   return;
 }

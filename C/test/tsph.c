@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -19,25 +19,25 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=============================================================================
 *
-*   tsph tests the forward and reverse spherical coordinate transformation
-*   routines for closure.
+*   tsph tests the spherical coordinate transformation routines for closure.
 *
-*   $Id: tsph.c,v 2.10 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: tsph.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "wcstrig.h"
-#include "sph.h"
+
+#include <sph.h>
+#include <wcstrig.h>
 
 #ifndef __STDC__
 #ifndef const
@@ -49,8 +49,9 @@
 int main()
 
 {
-   int   err, j, lat, lng;
-   double coslat, lng1, lng2, eul[5], lat1, lat2, phi, theta, zeta;
+   int   j, lat, lng;
+   double coslat, lng1[361], lng2[361], eul[5], lat1, lat2[361], phi[361],
+          theta[361], zeta;
    const double tol = 1.0e-12;
 
 
@@ -69,32 +70,29 @@ int main()
    eul[3] = cosd(eul[1]);
    eul[4] = sind(eul[1]);
 
-   printf ("Reporting tolerance:%6.1g degrees of arc.\n", tol);
+   printf ("Reporting tolerance:%8.1E degrees of arc.\n", tol);
 
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
       coslat = cosd(lat1);
 
-      for (lng = -180; lng <= 180; lng++) {
-         lng1 = (double)lng;
+      for (j = 0, lng = -180; lng <= 180; lng++, j++) {
+         lng1[j] = (double)lng;
+      }
 
-         if (err = sphfwd(lng1, lat1, eul, &phi, &theta)) {
-            printf ("lng1 =%20.15f  lat1 =%20.15f  Error%3d\n",
-               lng1, lat1, err);
-            continue;
-         }
+      sphs2x(eul, 361, 1, 1, 1, lng1, &lat1, phi, theta);
+      sphx2s(eul, 361, 0, 1, 1, phi, theta, lng2, lat2);
 
-         if (err = sphrev(phi, theta, eul, &lng2, &lat2)) {
-            printf("lng1 =%20.15f  lat1 =%20.15f\n", lng1, lat1);
-            printf(" phi =%20.15f theta =%20.15f  Error%3d\n",
-                   phi, theta, err);
-            continue;
-         }
-
-         if (fabs(lat2-lat1) > tol || (fabs(lng2-lng1)-360.0)*coslat > tol) {
-            printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n", lng1, lat1);
-            printf("           phi =%20.15f theta =%20.15f\n", phi, theta);
-            printf("          lng2 =%20.15f  lat2 =%20.15f\n", lng2, lat2);
+      for (j = 0; j <= 360; j++) {
+         if (fabs(lat2[j]-lat1) > tol ||
+            (fabs(lng2[j]-lng1[j])*coslat > tol &&
+             fabs(fabs(lng2[j]-lng1[j])-360.0)*coslat > tol)) {
+            printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n",
+               lng1[j], lat1);
+            printf("           phi =%20.15f theta =%20.15f\n",
+               phi[j], theta[j]);
+            printf("          lng2 =%20.15f  lat2 =%20.15f\n",
+               lng2[j], lat2[j]);
          }
       }
    }
@@ -103,32 +101,27 @@ int main()
    /* Test closure at points close to the pole. */
    for (j = -1; j <= 1; j += 2) {
       zeta = 1.0;
-      lng1 = -180.0;
+      lng1[0] = -180.0;
 
       for (lat = 0; lat < 12; lat++) {
          lat1 = (double)j*(90.0 - zeta);
 
-         if (err = sphfwd(lng1, lat1, eul, &phi, &theta)) {
-            printf ("lng1 =%20.15f  lat1 =%20.15f  Error%3d\n",
-               lng1, lat1, err);
-            continue;
-         }
+         sphs2x(eul, 1, 1, 1, 1, lng1, &lat1, phi, theta);
+         sphx2s(eul, 1, 1, 1, 1, phi, theta, lng2, lat2);
 
-         if (err = sphrev(phi, theta, eul, &lng2, &lat2)) {
-            printf("lng1 =%20.15f  lat1 =%20.15f\n", lng1, lat1);
-            printf(" phi =%20.15f theta =%20.15f  Error%3d\n",
-                   phi, theta, err);
-            continue;
-         }
-
-         if (fabs(lat2-lat1) > tol || (fabs(lng2-lng1)-360.0)*coslat > tol) {
-            printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n", lng1, lat1);
-            printf("           phi =%20.15f theta =%20.15f\n", phi, theta);
-            printf("          lng2 =%20.15f  lat2 =%20.15f\n", lng2, lat2);
+         if (fabs(lat2[0]-lat1) > tol ||
+            (fabs(lng2[0]-lng1[0])*coslat > tol &&
+             fabs(fabs(lng2[0]-lng1[0])-360.0)*coslat > tol)) {
+            printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n",
+               lng1[0], lat1);
+            printf("           phi =%20.15f theta =%20.15f\n",
+               phi[0], theta[0]);
+            printf("          lng2 =%20.15f  lat2 =%20.15f\n",
+               lng2[0], lat2[0]);
          }
 
          zeta /= 10.0;
-         lng1 += 30.0;
+         lng1[0] += 30.0;
       }
    }
 
