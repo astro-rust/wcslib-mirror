@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 3.3.
+# GNU makefile for building WCSLIB 3.4.
 #
 # Summary of the main targets
 # ---------------------------
@@ -35,7 +35,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 3.3 2003/10/22 07:28:12 mcalabre Exp $
+# $Id: GNUmakefile,v 3.4 2004/02/11 00:11:52 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -67,9 +67,9 @@
    # WCSTRIG := MACRO
 
 # The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tprj2_s tcel, tspc, and twcs2) which use PGPLOT to plot test grids.  You can
-# circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting
-# library with separate C interface available from astro.caltech.edu.
+# tprj2_s tcel1, tcel2, tspc, and twcs2) which use PGPLOT to plot test grids.
+# You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
+# plotting library with separate C interface available from astro.caltech.edu.
 
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
@@ -182,7 +182,7 @@ endif
 ifneq "$(PGPLOTLIB)" ""
   TPRJ2   := tprj2
   TPRJ2_S := tprj2_s
-  TCEL    := tcel
+  TCEL    := tcel1 tcel2
   TWCS2   := twcs2
 endif
 
@@ -212,8 +212,8 @@ clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean cleaner cleanest : clean
-	- $(RM) tlin tlin_s tprj1 tprj1_s tprj2 tprj2_s tsph tsph_s tcel \
-                tspx tspc twcsprt twcs1 twcs2 $(WCSLIB)
+	- $(RM) tlin tlin_s tprj1 tprj1_s tprj2 tprj2_s tsph tsph_s tcel1 \
+                tcel2 tspx tspc twcsprt twcs1 twcs2 $(WCSLIB)
 
 test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx twcsprt tspc twcs1 \
        $(TWCS2)
@@ -231,7 +231,9 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx twcsprt tspc twcs1 \
 	-@ tsph
         ifdef TCEL
 	   -@ echo ""
-	   -@ tcel
+	   -@ tcel1 < /dev/null
+	   -@ echo ""
+	   -@ echo N | tcel2
         endif
 	-@ echo ""
 	-@ tspx
@@ -264,7 +266,7 @@ tlin tprj1 tsph tspx twcsprt twcs1 : % : test/%.c $(WCSLIB)
 	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel tspc twcs2 : % : test/%.c $(WCSLIB)
+tprj2 tcel1 tcel2 tspc twcs2 : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(WCSLIB) $(PGPLOTLIB) $(LIBS)
@@ -306,7 +308,8 @@ $(WCSLIB)(wcstrig.o) : wcsmath.h wcstrig.h
 
 tlin    : lin.h
 tlin_s  : lin.h
-tcel    : cel.h prj.h
+tcel1   : cel.h prj.h
+tcel2   : cel.h prj.h
 tprj1   : prj.h wcstrig.h
 tprj1_s : prj.h wcstrig.h
 tprj2   : prj.h
