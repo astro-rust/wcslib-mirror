@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,12 @@
 *
 *=============================================================================
 *
-*   cpgsbox() is a C wrapper for PGSBOX.  Refer to the prologue of pgsbox.f
-*   for an explanation of the argument list and usage notes.
+*   cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to
+*   the prologue of pgsbox.f for an explanation of the argument list and usage
+*   notes.
 *
-*   The argument list for cpgsbox() differs in the following respects:
+*   The argument lists for cpgsbox()/cpglbox() differ from PGSBOX/PGLBOX in
+*   the following respects:
 *
 *      idents   char[3][80]
 *                        Fixed length character array.
@@ -39,16 +41,17 @@
 *      cache    double[][4]
 *                        Array indices reversed.
 *
-*   Note also that the array arguments to cpgsbox() are all 0-relative, while
-*   several of those of PGSBOX are 0-relative (GRID1, GRID2, and CACHE) with
-*   the remainder 1-relative.  In particular, the two-dimensional CACHE array
-*   has a mixture of 0-, and 1-relative indices, and the indices are reversed
-*   in C because of the differing C and FORTRAN array indexing policy.
-*   Moreover, as in PGSBOX, nc is the upper array index, not the array length,
-*   so the array should be dimensioned as cache[nc+1][4].
+*   Note also that the array arguments to cpgsbox()/cpglbox() are all
+*   0-relative, while several of those of PGSBOX/PGLBOX are 0-relative (GRID1,
+*   GRID2, and CACHE) with the remainder 1-relative.  In particular, the two-
+*   dimensional CACHE array has a mixture of 0-, and 1-relative indices, and
+*   the indices are reversed in C because of the differing C and FORTRAN array
+*   indexing policy.  Moreover, as in PGSBOX/PGLBOX, nc is the upper array
+*   index, not the array length, so the array should be dimensioned as
+*   cache[nc+1][4].
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cpgsbox.h,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
+*   $Id: cpgsbox.h,v 3.2 2003/09/09 07:52:48 mcalabre Exp $
 *===========================================================================*/
 #ifndef cpgsbox_h
 #define cpgsbox_h
@@ -82,6 +85,24 @@ void cpgsbox(
   char nlcprm[],
   int nliprm[],
   double nldprm[],
+  int nc,
+  int *ic,
+  double cache[][4],
+  int *ierr);
+
+void cpglbox(
+  char (*idents)[80],
+  const char opt[2],
+  int labctl,
+  int labden,
+  const int ci[7],
+  const int gcode[2],
+  double tiklen,
+  int ng1,
+  const double *grid1,
+  int ng2,
+  const double *grid2,
+  int doeq,
   int nc,
   int *ic,
   double cache[][4],
