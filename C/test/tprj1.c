@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -19,24 +19,26 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=============================================================================
 *
-*   tproj1 tests forward and reverse spherical projections for closure.
+*   tproj1 tests spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.13 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: tprj1.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "wcstrig.h"
-#include "proj.h"
+#include <string.h>
+
+#include <wcstrig.h>
+#include <prj.h>
 
 #ifndef __STDC__
 #ifndef const
@@ -66,32 +68,34 @@ int main()
 
    /* List error messages. */
    printf("\nList of prjset error codes:\n");
-   printf("   %d: %s.\n", 1, prjset_errmsg[1]);
-
-   printf("\nList of prjfwd error codes:\n");
-   for (j = 1; j <=2 ; j++) {
-      printf("   %d: %s.\n", j, prjfwd_errmsg[j]);
+   for (j = 1; j <= 1 ; j++) {
+      printf("   %d: %s.\n", j, prjset_errmsg[j]);
    }
 
-   printf("\nList of prjrev error codes:\n");
-   for (j = 1; j <=2 ; j++) {
-      printf("   %d: %s.\n", j, prjrev_errmsg[j]);
+   printf("\nList of prjx2s error codes:\n");
+   for (j = 1; j <= 2 ; j++) {
+      printf("   %d: %s.\n", j, prjx2s_errmsg[j]);
    }
 
-   printf("\n\n");
+   printf("\nList of prjs2x error codes:\n");
+   for (j = 1; j <= 2 ; j++) {
+      printf("   %d: %s.\n", j, prjs2x_errmsg[j]);
+   }
+
+   printf("\n");
 
 
-   for (j = 0; j < 10; prj.p[j++] = 0.0);
+   prjini(&prj);
 
    /* AZP: zenithal/azimuthal perspective. */
-   prj.p[1] =   0.5;
-   prj.p[2] =  30.0;
+   prj.pv[1] =   0.5;
+   prj.pv[2] =  30.0;
    projex("AZP", &prj, 90, 5, tol);
 
    /* SZP: slant zenithal perspective. */
-   prj.p[1] =   0.5;
-   prj.p[2] = 210.0;
-   prj.p[3] =  60.0;
+   prj.pv[1] =   0.5;
+   prj.pv[2] = 210.0;
+   prj.pv[3] =  60.0;
    projex("SZP", &prj, 90, -90, tol);
 
    /* TAN: gnomonic. */
@@ -101,40 +105,40 @@ int main()
    projex("STG", &prj, 90, -85, tol);
 
    /* SIN: orthographic/synthesis. */
-   prj.p[1] = -0.3;
-   prj.p[2] =  0.5;
+   prj.pv[1] = -0.3;
+   prj.pv[2] =  0.5;
    projex("SIN", &prj, 90, 45, tol);
 
    /* ARC: zenithal/azimuthal equidistant. */
    projex("ARC", &prj, 90, -90, tol);
 
    /* ZPN: zenithal/azimuthal polynomial. */
-   prj.p[0] =  0.00000;
-   prj.p[1] =  0.95000;
-   prj.p[2] = -0.02500;
-   prj.p[3] = -0.15833;
-   prj.p[4] =  0.00208;
-   prj.p[5] =  0.00792;
-   prj.p[6] = -0.00007;
-   prj.p[7] = -0.00019;
-   prj.p[8] =  0.00000;
-   prj.p[9] =  0.00000;
+   prj.pv[0] =  0.00000;
+   prj.pv[1] =  0.95000;
+   prj.pv[2] = -0.02500;
+   prj.pv[3] = -0.15833;
+   prj.pv[4] =  0.00208;
+   prj.pv[5] =  0.00792;
+   prj.pv[6] = -0.00007;
+   prj.pv[7] = -0.00019;
+   prj.pv[8] =  0.00000;
+   prj.pv[9] =  0.00000;
    projex("ZPN", &prj, 90, 10, tol);
 
    /* ZEA: zenithal/azimuthal equal area. */
    projex("ZEA", &prj, 90, -85, tol);
 
    /* AIR: Airy's zenithal projection. */
-   prj.p[1] = 45.0;
+   prj.pv[1] = 45.0;
    projex("AIR", &prj, 90, -85, tol);
 
    /* CYP: cylindrical perspective. */
-   prj.p[1] = 3.0;
-   prj.p[2] = 0.8;
+   prj.pv[1] = 3.0;
+   prj.pv[2] = 0.8;
    projex("CYP", &prj, 90, -90, tol);
 
    /* CEA: cylindrical equal area. */
-   prj.p[1] = 0.75;
+   prj.pv[1] = 0.75;
    projex("CEA", &prj, 90, -90, tol);
 
    /* CAR: Cartesian. */
@@ -156,27 +160,27 @@ int main()
    projex("AIT", &prj, 90, -90, tol);
 
    /* COP: conic perspective. */
-   prj.p[1] =  60.0;
-   prj.p[2] =  15.0;
+   prj.pv[1] =  60.0;
+   prj.pv[2] =  15.0;
    projex("COP", &prj, 90, -25, tol);
 
    /* COE: conic equal area. */
-   prj.p[1] =  60.0;
-   prj.p[2] = -15.0;
+   prj.pv[1] =  60.0;
+   prj.pv[2] = -15.0;
    projex("COE", &prj, 90, -90, tol);
 
    /* COD: conic equidistant. */
-   prj.p[1] = -60.0;
-   prj.p[2] =  15.0;
+   prj.pv[1] = -60.0;
+   prj.pv[2] =  15.0;
    projex("COD", &prj, 90, -90, tol);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = -60.0;
-   prj.p[2] = -15.0;
+   prj.pv[1] = -60.0;
+   prj.pv[2] = -15.0;
    projex("COO", &prj, 85, -90, tol);
 
    /* BON: Bonne's projection. */
-   prj.p[1] = 30.0;
+   prj.pv[1] = 30.0;
    projex("BON", &prj, 90, -90, tol);
 
    /* PCO: polyconic. */
@@ -216,73 +220,82 @@ double tol;
 struct prjprm *prj;
 
 {
-   int    err, lat, lng;
+   int    lat, lng, stat1[361], stat2[361], status;
    register int j;
-   double dlat, dlatmx, dlng, dlngmx, dr, drmax, lat1, lat2, lng1, lng2;
-   double r, theta, x, x1, x2, y, y1, y2;
+   double dlat, dlatmx, dlng, dlngmx, dr, drmax;
+   double lat1, lat2[361], lng1[361], lng2[361];
+   double r, theta;
+   double x[361], x1[361], x2[361], y[361], y1[361], y2[361];
 
-   prj->flag = 0;
-   prj->r0 = 0.0;
 
-   prjset(pcode, prj);
-
-   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %5.1g deg.\n",
-      prj->code, north, south, tol);
-
-   dlngmx = 0.0;
-   dlatmx = 0.0;
+   strcpy(prj->code, pcode);
 
    /* Uncomment the next line to test alternative initializations of */
    /* projection parameters.                                         */
    /* prj->r0 = R2D; */
 
+   printf("Testing %s; latitudes%3d to%4d, reporting tolerance%8.1E deg.\n",
+      prj->code, north, south, tol);
+
+   dlngmx = 0.0;
+   dlatmx = 0.0;
+
+   prjset(prj);
    for (lat = north; lat >= south; lat--) {
       lat1 = (double)lat;
 
-      for (lng = -180; lng <= 180; lng++) {
-         lng1 = (double)lng;
+      for (j = 0, lng = -180; lng <= 180; lng++, j++) {
+         lng1[j] = (double)lng;
+      }
 
-         if (err = prj->prjfwd(lng1, lat1, prj, &x, &y)) {
-            if (err != 2) {
-               printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
-                  pcode, lng1, lat1, err);
-            }
-            continue;
-         }
+      if (prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1) == 1) {
+         printf("   %3s(S2X): %s\n", pcode, prjs2x_errmsg[1]);
+         continue;
+      }
 
-         if (err = prj->prjrev(x, y, prj, &lng2, &lat2)) {
-            printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
-               pcode, lng1, lat1);
+      if (prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2) == 1) {
+         printf("   %3s(X2S): %s\n", pcode, prjx2s_errmsg[1]);
+         continue;
+      }
+
+      for (j = 0; j < 361; j++) {
+         if (stat1[j]) continue;
+
+         if (stat2[j]) {
+            printf("   %3s(X2S): lng1 =%20.15f  lat1 =%20.15f\n",
+               pcode, lng1[j], lat1);
             printf("                x =%20.15f     y =%20.15f  error%3d\n",
-               x, y, err);
+               x[j], y[j], stat2[j]);
             continue;
          }
 
-         dlng = fabs(lng2-lng1);
+         dlng = fabs(lng2[j] - lng1[j]);
          if (dlng > 180.0) dlng = fabs(dlng-360.0);
          if (abs(lat) != 90 && dlng > dlngmx) dlngmx = dlng;
-         dlat = fabs(lat2-lat1);
+         dlat = fabs(lat2[j] - lat1);
          if (dlat > dlatmx) dlatmx = dlat;
 
          if (dlat > tol) {
             printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
-               pcode, lng1, lat1);
-            printf("                x =%20.15f     y =%20.15f\n", x, y);
+               pcode, lng1[j], lat1);
+            printf("                x =%20.15f     y =%20.15f\n",
+               x[j], y[j]);
             printf("             lng2 =%20.15f  lat2 =%20.15f\n",
-               lng2, lat2);
+               lng2[j], lat2[j]);
          } else if (abs(lat) != 90) {
             if (dlng > tol) {
                printf("        %3s: lng1 =%20.15f  lat1 =%20.15f\n",
-                  pcode, lng1, lat1);
-               printf("                x =%20.15f     y =%20.15f\n", x, y);
+                  pcode, lng1[j], lat1);
+               printf("                x =%20.15f     y =%20.15f\n",
+                  x[j], y[j]);
                printf("             lng2 =%20.15f  lat2 =%20.15f\n",
-                  lng2, lat2);
+                  lng2[j], lat2[j]);
             }
          }
       }
    }
 
-   printf("             Maximum residual (sky): lng%10.3e   lat%10.3e\n",
+   printf("             Maximum residual (sky): lng%10.3E   lat%10.3E\n",
       dlngmx, dlatmx);
 
 
@@ -293,29 +306,30 @@ struct prjprm *prj;
    drmax = 0.0;
 
    for (j = 1; j <= 12; j++) {
-      x1 = r*cosd(theta);
-      y1 = r*sind(theta);
+      x1[0] = r*cosd(theta);
+      y1[0] = r*sind(theta);
 
-      if (err = prj->prjrev(x1, y1, prj, &lng1, &lat1)) {
-         printf("        %3s:   x1 =%20.15f    y1 =%20.15f  error%3d\n",
-            pcode, x1, y1, err);
+      if (status = prj->prjx2s(prj, 1, 1, 1, 1, x1, y1, lng1, &lat1, stat2)) {
+         printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  error%3d\n",
+            pcode, x1[0], y1[0], status);
 
-      } else if (err = prj->prjfwd(lng1, lat1, prj, &x2, &y2)) {
-         printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
-            pcode, x1, y1);
+      } else if (status = prj->prjs2x(prj, 1, 1, 1, 1, lng1, &lat1, x2, y2,
+                                      stat1)) {
+         printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
+            pcode, x1[0], y1[0]);
          printf("              lng =%20.15f   lat =%20.15f  error%3d\n",
-            lng1, lat1, err);
+            lng1[0], lat1, status);
 
       } else {
-         dr = sqrt((x2-x1)*(x2-x1) + (y2-y1)*(y2-y1));
+         dr = sqrt((x2[0]-x1[0])*(x2[0]-x1[0]) + (y2[0]-y1[0])*(y2[0]-y1[0]));
          if (dr > drmax) drmax = dr;
          if (dr > tol) {
             printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
-               pcode, x1, y1);
+               pcode, x1[0], y1[0]);
             printf("              lng =%20.15f   lat =%20.15f\n",
-               lng1, lat1);
+               lng1[0], lat1);
             printf("               x2 =%20.15f    y2 =%20.15f\n",
-               x2, y2);
+               x2[0], y2[0]);
          }
       }
 
@@ -323,9 +337,9 @@ struct prjprm *prj;
       theta += 15.0;
    }
 
-   printf("             Maximum residual (ref):  dR%10.3e\n", drmax);
+   printf("             Maximum residual (ref):  dR%10.3E\n", drmax);
 
-   for (j = 0; j < 10; prj->p[j++] = 0.0);
+   prjini(prj);
 
    return;
 }
