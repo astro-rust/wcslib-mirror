@@ -5,6 +5,9 @@
 *
 *   PGCRVL is defunct.
 *
+*   Do not use this routine - use PGSBOX instead.
+*   ---------------------------------------------
+*
 *   What remains here is a driver for the more general PGSBOX routine
 *   which is not based on pixel coordinates.
 *
@@ -15,7 +18,7 @@
 *   New applications should use PGSBOX directly.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.21 2000/11/13 07:18:21 mcalabre Exp $
+*   $Id: pgcrvl.f,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
