@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.h,v 2.6 2000/05/10 04:44:05 mcalabre Exp $
+*   $Id: cel.h,v 2.7 2000/12/04 05:22:34 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CEL
@@ -38,25 +38,10 @@
 extern "C" {
 #endif
 
-extern int npcode;
-extern char pcodes[25][4];
-
 struct celprm {
    int flag;
    double ref[4];
    double euler[5];
-
-#if __STDC__  || defined(__cplusplus)
-   int (*prjfwd)(const double, const double,
-                 struct prjprm *,
-                 double *, double *);
-   int (*prjrev)(const double, const double,
-                 struct prjprm *,
-                 double *, double *);
-#else
-   int (*prjfwd)();
-   int (*prjrev)();
-#endif
 };
 
 #if __STDC__  || defined(__cplusplus)
