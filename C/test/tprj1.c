@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 1.2 1995/09/12 06:31:36 mcalabre Exp $
+*   $Id: tprj1.c,v 2.0 1995/09/12 06:33:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
