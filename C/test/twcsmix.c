@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.1 1995/09/12 07:02:15 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.2 1995/11/09 03:23:16 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -46,10 +46,10 @@
 
 
 double crpix[4] =  { 0.0,  0.0,  0.0,  0.0};
-double pc[4][4] = {{ 1.1,  0.1,  0.0,  0.0},
-                   { 0.2,  1.0,  0.0,  0.0},
-                   { 0.0,  0.0,  1.0,  0.0},
-                   { 0.0,  0.0,  0.0,  1.0}};
+double pc[4][4] = {{ 1.1,  0.1,  .02,  .01},
+                   { 0.2,  1.0,  .01,  .01},
+                   { .05,  .03,  1.0,  0.0},
+                   { .01,  .04,  .03,  1.0}};
 double cdelt[4] =  {-1.0,  1.0,  1.0,  1.0};
 
 main()
@@ -144,11 +144,11 @@ main()
    /* every invokation since PCODE will differ each time. */
 
    printf("\nTesting wcs.\n");
-   printf("Note: Expect to see a few occurrences of wcsmix error 4 (no ");
-   printf("solution) at points\n");
-   printf("corresponding to the native poles for those projections where ");
-   printf("the pole is\n");
-   printf("represented as a finite interval.\n\n");
+   printf("Note: Expect to see a few occurrences of wcsmix error 5 (no ");
+   printf("solution) at\n");
+   printf("points corresponding to the native poles for those projections ");
+   printf("where the\n");
+   printf("pole is represented as a finite interval.\n\n");
 
    /* ARC: zenithal/azimuthal equidistant. */
    grdplt("ARC", 1, -190.0, 190.0, -190.0, 190.0, &ntvp, &celp, &prj, &lin);
