@@ -43,7 +43,7 @@
 #
 #       Likewise, the SGI compiler doesn't have the IEEE signbit() function.
 #
-# $Id: GNUmakefile,v 2.9 1999/12/13 07:39:57 mcalabre Exp $
+# $Id: GNUmakefile,v 2.10 2000/05/10 04:42:41 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -130,7 +130,7 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-   CFLAGS  += -DSIGNBIT
+   CFLAGS  += -DSIGNBIT -Wall -Wno-uninitialized -Wno-parentheses
    PGPLOTLIB := -L/usr/local/X11/lib -lpgplot -lX11
 endif
 
