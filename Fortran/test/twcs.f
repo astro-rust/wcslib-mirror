@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSS2P and WCSP2S for closure on the 1 degree celestial
 *   graticule for a number of selected projections.
 *
-*   $Id: twcs.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
+*   $Id: twcs.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N

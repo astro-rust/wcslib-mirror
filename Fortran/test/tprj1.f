@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPRJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 3.0 2003/04/01 05:42:56 mcalabre Exp $
+*   $Id: tprj1.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PV(0:29)
