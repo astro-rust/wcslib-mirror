@@ -5,6 +5,12 @@
 extern "C" {
 #endif
 
+#if !defined(__STDC__) && !defined(__cplusplus)
+#ifndef const
+#define const
+#endif
+#endif
+
 struct linprm {
    int flag;
    int naxis;
