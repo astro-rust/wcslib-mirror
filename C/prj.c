@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU Library General Public License as published
@@ -190,7 +190,7 @@
 *   where the projection may diverge).
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 2.11 1999/04/09 05:05:56 mcalabre Exp $
+*   $Id: prj.c,v 2.12 1999/11/19 00:14:19 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcsmath.h"
@@ -1547,6 +1547,7 @@ double *phi, *theta;
 
 {
    double s;
+   const double tol = 1.0e-13;
 
    if (prj->flag != PRJSET) {
       if (ceaset(prj)) return 1;
@@ -1554,7 +1555,10 @@ double *phi, *theta;
 
    s = y*prj->w[3];
    if (fabs(s) > 1.0) {
-      return 2;
+      if (fabs(s) > 1.0+tol) {
+         return 2;
+      }
+      s = copysign(1.0,s);
    }
 
    *phi   = x*prj->w[1];
@@ -2044,7 +2048,7 @@ double *phi, *theta;
 *   Given and/or returned:
 *      prj->r0     r0; reset to 180/pi if 0.
 *      prj->w[1]   r0*pi/180
-*      prj->w[2]   Y0 = r0*cot(theta1) + theta1
+*      prj->w[2]   Y0 = r0*(cot(theta1) + theta1*pi/180)
 *===========================================================================*/
 
 int bonset(prj)
@@ -2508,6 +2512,7 @@ double *phi, *theta;
 
 {
    double s, u, xp, yp, z;
+   const double tol = 1.0e-13;
 
    if (prj->flag != PRJSET) {
       if (aitset(prj)) return 1;
@@ -2515,12 +2520,20 @@ double *phi, *theta;
 
    u = 1.0 - x*x*prj->w[2] - y*y*prj->w[1];
    if (u < 0.0) {
-      return 2;
+      if (u < -tol) {
+         return 2;
+      }
+
+      u = 0.0;
    }
+
    z = sqrt(u);
    s = z*y/prj->r0;
-   if (s < -1.0 || s > 1.0) {
-      return 2;
+   if (fabs(s) > 1.0) {
+      if (fabs(s) > 1.0+tol) {
+         return 2;
+      }
+      s = copysign(1.0,s);
    }
 
    xp = 2.0*z*z - 1.0;
