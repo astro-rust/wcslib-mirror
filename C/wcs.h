@@ -1,12 +1,12 @@
 #ifndef WCS
 #define WCS
 
+#include "cel.h"
+#include "lin.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "cel.h"
-#include "lin.h"
 
 struct wcsprm {
    int flag;
