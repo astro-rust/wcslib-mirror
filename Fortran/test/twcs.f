@@ -32,7 +32,7 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.f,v 2.1 1996/05/07 21:15:04 mcalabre Exp $
+*   $Id: twcs.f,v 2.2 1996/09/10 06:49:02 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -272,13 +272,13 @@
 
             IF (DLAT.GT.TOL) THEN
                WRITE (6, 40) PCODE, LNG1, LAT1, WORLD(WCS(1)),
-     *            WORLD(WCS(1))
+     *            WORLD(WCS(2))
  40            FORMAT (8X,A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,/,
      *                 8X,'     LNG2 =',F20.15,'  LAT2 =',F20.15)
             ELSE IF (ABS(LAT).NE.90) THEN
                IF (DLNG.GT.TOL) THEN
                   WRITE (6, 40) PCODE, LNG1, LAT1, WORLD(WCS(1)),
-     *               WORLD(WCS(1))
+     *               WORLD(WCS(2))
                END IF
             END IF
  50      CONTINUE
