@@ -21,13 +21,13 @@
 *                                (-180,180].
 *                           'C': as 'A' but unnormalized.
 *                           'D': angle in degrees expressed in
-*                                sexagesimal notation, DD:MM:SS.S,
+*                                sexagesimal notation, DD^MM'SS".S,
 *                                normalized in the range [0,360).
 *                           'E': as 'D' but normalized in the range
 *                                (-180,180].
 *                           'F': as 'D' but unnormalized.
 *                           'G': angle in degrees expressed in
-*                                hms notation, HH:MM:SS.S, normalized
+*                                hms notation, HHhMMmSSs.S, normalized
 *                                in the range [0,24) hours.
 *                           'H': as 'H' but normalized in the range
 *                                (-12,12] hours.
@@ -141,7 +141,7 @@
 *                           a) if GRID1(0) is non-zero it defines a
 *                              uniform grid spacing.
 *                           b) if GRID1(0) is zero a suitable spacing
-*                              will be determined.
+*                              will be determined (see LABDEN).
 *
 *                        If NG1 is greater than zero, then GRID1(0) is
 *                        ignored.
@@ -323,7 +323,7 @@
 *
 *   PGCRVL passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
 *   arguments of length NLC, NLI, and NLD to NLFUNC without
-*   modification.  Comments within NLFUNC must specify the parameters
+*   modification.  Comments within NLFUNC should specify the parameters
 *   it wants passed to it via these arrays.
 *
 *   PGCRVL first calls NLFUNC with OPCODE = 0 to cause it to initialize
@@ -348,8 +348,14 @@
 *       pixel coordinate (i,j) must map to a unique world coordinate
 *       pair (x,y).
 *
+*    2) Notwithstanding the fact that PGCRVL declares NLCPRM, NLIPRM,
+*       and NLDPRM as single dimension arrays of length NLC, NLI, and
+*       NLD, NLFUNC may treat these as higher-dimensional arrays, for
+*       example, NLDPRM(2,NLD).  (The FORTRAN standard requires that
+*       only the last dimension is adjustable.)
+*
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.10 1997/03/18 07:30:16 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.11 1997/04/03 04:14:08 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, TYPE, LABCTL, LABDEN, CI, GCODE,
      *   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -377,9 +383,9 @@
       INTEGER DENS0
       PARAMETER (DENS0 = 8)
 
-*     Number of steps per grid interval.
+*     Number of steps per grid line.
       INTEGER NSTEP
-      PARAMETER (NSTEP = 20)
+      PARAMETER (NSTEP = 80)
 
 *     Double precision round-off tolerance.
       DOUBLE PRECISION TOL
@@ -587,12 +593,11 @@
      *         TYPE(J).EQ.'T' .AND. STEP.GE.1D0) THEN
 *              Angle or time in hms format with multi-hour increment.
 
+               FACT = 1D0
                IF (INDEX('GHI',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
-                  FACT = 1D0/15D0
+                  FACT = FACT/15D0
                   STEP = STEP/15D0
-               ELSE
-                  FACT = 1D0
                END IF
 
                IF (STEP.LT.1.5D0) THEN
@@ -622,19 +627,18 @@
 *              Angle or time in sexagesimal format with sub-degree/hour
 *              increment.
 
+               FACT = 1D0
                IF (INDEX('GHI',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
-                  FACT = 1D0/15D0
+                  FACT = FACT/15D0
                   STEP = STEP/15D0
-               ELSE
-                  FACT = 1D0
                END IF
 
                FACT = FACT*60D0
                STEP = STEP*60D0
                IF (STEP.LT.1D0) THEN
 *                 Sub-minute increment.
-                  FACT = 3600D0
+                  FACT = FACT*60D0
                   STEP = STEP*60D0
                END IF
 
@@ -843,8 +847,8 @@
 
             NP = 0
             GETEND = .TRUE.
-            DO 70 IWK = 0, NINT(DW(K)/GSTEP(K))*NSTEP
-               WORLD(K) = WMIN(K) + IWK*(GSTEP(K)/NSTEP)
+            DO 70 IWK = 0, NSTEP
+               WORLD(K) = WMIN(K) + IWK*(DW(K)/NSTEP)
 
                IF (GETEND) THEN
 *                 Get end-point context.
@@ -1384,14 +1388,14 @@
          LMAG(2) = -2
 
          DO 150 J = 1, IC
-*           Skip non-sexagesimal coordinates.
-            IF (INDEX('DEFGHIT', TYPE(J)).EQ.0) GO TO 150
-
             IF (CROSS(3,J).EQ.1D0) THEN
                IWRLD = 1
             ELSE
                IWRLD = 2
             END IF
+
+*           Skip non-sexagesimal coordinates.
+            IF (INDEX('DEFGHIT', TYPE(IWRLD)).EQ.0) GO TO 150
 
 *           Defeat rounding errors.
             LS = INT(ABS(CROSS(4,J)*3600D0) + 0.5D-6)

@@ -1,13 +1,16 @@
+FFLAGS := -u -O
+
 %.o : %.F
-	f77 -u -c -g -o $@ $<
+	f77 $(FFLAGS) -c -o $@ $<
 
 %.o : %.f
-	f77 -u -c -g -o $@ $<
+	f77 $(FFLAGS) -c -o $@ $<
 
 all : pgtest
 
 clean :
 	$(RM) *.o pgtest
 
-pgtest : pgtest.o pgcrvl.o lngvel.o radar.o pgwcsl.o
-	f77 -g -o $@ $^ -L/usr/local/lib -lwcs_f -lpgplot
+pgtest : pgtest.o pgcrvl.o pgcrfn.o lngvel.o fscan.o pgwcsl.o
+	-@ rm -f $@
+	f77 $(FFLAGS) -o $@ $^ -L/usr/local/lib -lwcs_f -lpgplot

@@ -317,6 +317,7 @@
 *        - Coordinate system undefined in areas of the plot.
 *        - Use of equivalences to define parameters for PGWCSL.
 *        - Discontinuous grid lines handled by PGWCSL.
+*        - Discovery of grid lines which do not cross any axis.
 *        - Colour control for grid and labelling.
 *        - Reduced size lettering.
 *        - Discovery of grid lines which do not cross any axis.
