@@ -290,7 +290,9 @@
 *    3) These functions recognize the NCP projection and convert it to the
 *       equivalent SIN projection.
 *
-*    4) The quadcube projections (CSC, QSC, TSC) may be represented in FITS in
+*       They also recognize GLS as a synonym for SFL.
+*
+*    4) The quadcube projections (TSC, CSC, QSC) may be represented in FITS in
 *       either of two ways:
 *
 *          a) The six faces may be laid out in one plane and numbered as
@@ -375,7 +377,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.17 2000/09/07 22:49:26 mcalabre Exp $
+*   $Id: wcs.c,v 2.18 2000/12/05 03:43:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -426,6 +428,9 @@ const char ctype[][9];
 struct wcsprm *wcs;
 
 {
+   int  nalias = 2;
+   char aliases [2][4] = {"NCP", "GLS"};
+
    int j, k, *ndx;
    char requir[9];
 
@@ -454,8 +459,15 @@ struct wcsprm *wcs;
       }
 
       if (k == npcode) {
-         /* Allow NCP to pass (will be converted to SIN later). */
-         if (strncmp(&ctype[j][5], "NCP", 3)) continue;
+         /* Maybe it's a projection alias. */
+         for (k = 0; k < nalias; k++) {
+            if (strncmp(&ctype[j][5], aliases[k], 3) == 0) break;
+         }
+      }
+
+      if (k == nalias) {
+         /* Not recognized. */
+         continue;
       }
 
       /* Parse the celestial axis type. */
@@ -486,6 +498,18 @@ struct wcsprm *wcs;
             sprintf(wcs->lattyp, "%cLAT", ctype[j][0]);
             ndx = &wcs->lng;
             sprintf(requir, "%s-%s", wcs->lngtyp, wcs->pcode);
+         } else if (strncmp(&ctype[j][2], "LN", 2) == 0) {
+            wcs->lng = j;
+            sprintf(wcs->lngtyp, "%c%cLN", ctype[j][0], ctype[j][1]);
+            sprintf(wcs->lattyp, "%c%cLT", ctype[j][0], ctype[j][1]);
+            ndx = &wcs->lat;
+            sprintf(requir, "%s-%s", wcs->lattyp, wcs->pcode);
+         } else if (strncmp(&ctype[j][2], "LT", 2) == 0) {
+            wcs->lat = j;
+            sprintf(wcs->lngtyp, "%c%cLN", ctype[j][0], ctype[j][1]);
+            sprintf(wcs->lattyp, "%c%cLT", ctype[j][0], ctype[j][1]);
+            ndx = &wcs->lng;
+            sprintf(requir, "%s-%s", wcs->lngtyp, wcs->pcode);
          } else {
             /* Unrecognized celestial type. */
             return 1;
@@ -504,6 +528,11 @@ struct wcsprm *wcs;
    if (strcmp(requir, "")) {
       /* Unmatched celestial axis. */
       return 1;
+   }
+
+   /* Do simple alias translations. */
+   if (strncmp(wcs->pcode, "GLS", 3) == 0) {
+      strcpy(wcs->pcode, "SFL");
    }
 
    if (strcmp(wcs->pcode, "")) {
@@ -1151,8 +1180,6 @@ double pixcrd[];
    cel0.euler[2] =  90.0;
    cel0.euler[3] =   1.0;
    cel0.euler[4] =   0.0;
-   cel0.prjfwd = cel->prjfwd;
-   cel0.prjrev = cel->prjrev;
 
    /* No convergence, check for aberrant behaviour at a native pole. */
    *theta = -90.0;
