@@ -30,7 +30,7 @@
 *   The functions defined herein are trigonometric or inverse trigonometric
 *   functions which take or return angular arguments in decimal degrees.
 *
-*   $Id: wcstrig.c,v 1.2 1995/09/11 08:57:35 mcalabre Exp $
+*   $Id: wcstrig.c,v 2.0 1995/09/11 08:59:47 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include "wcstrig.h"
