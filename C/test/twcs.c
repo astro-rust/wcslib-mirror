@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.1 1996/05/07 20:35:19 mcalabre Exp $
+*   $Id: twcs.c,v 2.2 1996/09/10 06:35:34 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -211,7 +211,7 @@ main()
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
 
    /* TSC: tangential spherical cube. */
-   strcpy(&ctype[0], "CUBEFACE");
+   strcpy(&ctype[0][0], "CUBEFACE");
    strncpy(&ctype[1][5], "TSC", 3);
    strncpy(&ctype[3][5], "TSC", 3);
    wcsex(tol, ctype, crval, &cel0, &prj, &lin);
@@ -275,14 +275,14 @@ struct linprm *lin;
          world[wcs.lng] = lng1;
          world[wcs.lat] = lat1;
  
-         if (err = wcsfwd(ctype, wcs, world, crval, cel, &phi, &theta, prj,
+         if (err = wcsfwd(ctype, &wcs, world, crval, cel, &phi, &theta, prj,
                           img, lin, pix)) {
             printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error %3d\n",
                wcs.pcode, lng1, lat1, err);
             continue;
          }
  
-         if (err = wcsrev(ctype, wcs, pix, lin, img, prj, &phi, &theta, crval,
+         if (err = wcsrev(ctype, &wcs, pix, lin, img, prj, &phi, &theta, crval,
                           cel, world)) {
             printf("        %3s: lng1 =%20.15lf  lat1 =%20.15lf  error%3d\n",
                wcs.pcode, lng1, lat1, err);
