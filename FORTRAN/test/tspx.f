@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -31,8 +31,9 @@
 *
 *   TSPEC tests the spectral transformation routines for closure.
 *
-*   $Id: tspx.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
+*   $Id: tspx.f,v 3.1 2003/04/29 02:07:27 mcalabre Exp $
 *-----------------------------------------------------------------------
+*     Length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
       PARAMETER (NSPEC = 9991)
 
@@ -113,70 +114,70 @@
       STATUS = VELOFREQ(RESTFRQ, NSPEC, 1, 1, VELO, FREQ, STAT)
 
 *     Test closure of all two-way combinations.
-      CALL CLOSURE (NSPEC, 'freq', 'afrq', 0D0,     FREQAFRQ, AFRQFREQ,
-     :              FREQ, SPC1)
-      CALL CLOSURE (NSPEC, 'afrq', 'freq', 0D0,     AFRQFREQ, FREQAFRQ,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('freq', 'afrq', 0D0,     FREQAFRQ, AFRQFREQ, FREQ,
+     :              SPC1)
+      CALL CLOSURE ('afrq', 'freq', 0D0,     AFRQFREQ, FREQAFRQ, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'ener', 0D0,     FREQENER, ENERFREQ,
-     :              FREQ, SPC1)
-      CALL CLOSURE (NSPEC, 'ener', 'freq', 0D0,     ENERFREQ, FREQENER,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('freq', 'ener', 0D0,     FREQENER, ENERFREQ, FREQ,
+     :              SPC1)
+      CALL CLOSURE ('ener', 'freq', 0D0,     ENERFREQ, FREQENER, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'wavn', 0D0,     FREQWAVN, WAVNFREQ,
-     :              FREQ, SPC1)
-      CALL CLOSURE (NSPEC, 'wavn', 'freq', 0D0,     WAVNFREQ, FREQWAVN,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('freq', 'wavn', 0D0,     FREQWAVN, WAVNFREQ, FREQ,
+     :              SPC1)
+      CALL CLOSURE ('wavn', 'freq', 0D0,     WAVNFREQ, FREQWAVN, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'vrad', RESTFRQ, FREQVRAD, VRADFREQ,
-     :              FREQ, SPC1)
-      CALL CLOSURE (NSPEC, 'vrad', 'freq', RESTFRQ, VRADFREQ, FREQVRAD,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('freq', 'vrad', RESTFRQ, FREQVRAD, VRADFREQ, FREQ,
+     :              SPC1)
+      CALL CLOSURE ('vrad', 'freq', RESTFRQ, VRADFREQ, FREQVRAD, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'wave', 0D0,     FREQWAVE, WAVEFREQ,
-     :              FREQ, WAVE)
-      CALL CLOSURE (NSPEC, 'wave', 'freq', 0D0,     WAVEFREQ, FREQWAVE,
-     :              WAVE, SPC2)
+      CALL CLOSURE ('freq', 'wave', 0D0,     FREQWAVE, WAVEFREQ, FREQ,
+     :              WAVE)
+      CALL CLOSURE ('wave', 'freq', 0D0,     WAVEFREQ, FREQWAVE, WAVE,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'awav', 0D0,     FREQAWAV, AWAVFREQ,
-     :              FREQ, AWAV)
-      CALL CLOSURE (NSPEC, 'awav', 'freq', 0D0,     AWAVFREQ, FREQAWAV,
-     :              AWAV, SPC2)
+      CALL CLOSURE ('freq', 'awav', 0D0,     FREQAWAV, AWAVFREQ, FREQ,
+     :              AWAV)
+      CALL CLOSURE ('awav', 'freq', 0D0,     AWAVFREQ, FREQAWAV, AWAV,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'freq', 'velo', RESTFRQ, FREQVELO, VELOFREQ,
-     :              FREQ, VELO)
-      CALL CLOSURE (NSPEC, 'velo', 'freq', RESTFRQ, VELOFREQ, FREQVELO,
-     :              VELO, SPC2)
+      CALL CLOSURE ('freq', 'velo', RESTFRQ, FREQVELO, VELOFREQ, FREQ,
+     :              VELO)
+      CALL CLOSURE ('velo', 'freq', RESTFRQ, VELOFREQ, FREQVELO, VELO,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'wave', 'vopt', RESTWAV, WAVEVOPT, VOPTWAVE,
-     :              WAVE, SPC1)
-      CALL CLOSURE (NSPEC, 'vopt', 'wave', RESTWAV, VOPTWAVE, WAVEVOPT,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('wave', 'vopt', RESTWAV, WAVEVOPT, VOPTWAVE, WAVE,
+     :              SPC1)
+      CALL CLOSURE ('vopt', 'wave', RESTWAV, VOPTWAVE, WAVEVOPT, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'wave', 'zopt', RESTWAV, WAVEZOPT, ZOPTWAVE,
-     :              WAVE, SPC1)
-      CALL CLOSURE (NSPEC, 'zopt', 'wave', RESTWAV, ZOPTWAVE, WAVEZOPT,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('wave', 'zopt', RESTWAV, WAVEZOPT, ZOPTWAVE, WAVE,
+     :              SPC1)
+      CALL CLOSURE ('zopt', 'wave', RESTWAV, ZOPTWAVE, WAVEZOPT, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'wave', 'awav', 0D0,     WAVEAWAV, AWAVWAVE,
-     :              WAVE, SPC1)
-      CALL CLOSURE (NSPEC, 'awav', 'wave', 0D0,     AWAVWAVE, WAVEAWAV,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('wave', 'awav', 0D0,     WAVEAWAV, AWAVWAVE, WAVE,
+     :              SPC1)
+      CALL CLOSURE ('awav', 'wave', 0D0,     AWAVWAVE, WAVEAWAV, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'wave', 'velo', RESTWAV, WAVEVELO, VELOWAVE,
-     :              WAVE, SPC1)
-      CALL CLOSURE (NSPEC, 'velo', 'wave', RESTWAV, VELOWAVE, WAVEVELO,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('wave', 'velo', RESTWAV, WAVEVELO, VELOWAVE, WAVE,
+     :              SPC1)
+      CALL CLOSURE ('velo', 'wave', RESTWAV, VELOWAVE, WAVEVELO, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'awav', 'velo', RESTWAV, AWAVVELO, VELOAWAV,
-     :              AWAV, SPC1)
-      CALL CLOSURE (NSPEC, 'velo', 'awav', RESTWAV, VELOAWAV, AWAVVELO,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('awav', 'velo', RESTWAV, AWAVVELO, VELOAWAV, AWAV,
+     :              SPC1)
+      CALL CLOSURE ('velo', 'awav', RESTWAV, VELOAWAV, AWAVVELO, SPC1,
+     :              SPC2)
 
-      CALL CLOSURE (NSPEC, 'velo', 'beta', 0D0,     VELOBETA, BETAVELO,
-     :              VELO, SPC1)
-      CALL CLOSURE (NSPEC, 'beta', 'velo', 0D0,     BETAVELO, VELOBETA,
-     :              SPC1, SPC2)
+      CALL CLOSURE ('velo', 'beta', 0D0,     VELOBETA, BETAVELO, VELO,
+     :              SPC1)
+      CALL CLOSURE ('beta', 'velo', 0D0,     BETAVELO, VELOBETA, SPC1,
+     :              SPC2)
 
 
 *     Construct a logarithmic spectrum and test closure.
@@ -190,19 +191,20 @@
       WRITE (6, 80) SPC1(1), SPC1(NSPEC), SPC1(2) - SPC1(1)
  80   FORMAT (/,'Logarithmic range:',F6.1,' to',F5.1,', step:',F4.1)
 
-      CALL CLOSURE (NSPEC, 'log', 'spec', 0D0, LOGSPEC, SPECLOG,
-     :              SPC1, SPC2)
-      CALL CLOSURE (NSPEC, 'spec', 'log', 0D0, SPECLOG, LOGSPEC,
-     :              SPC2, SPC1)
+      CALL CLOSURE ('log', 'spec', 0D0, LOGSPEC, SPECLOG, SPC1, SPC2)
+      CALL CLOSURE ('spec', 'log', 0D0, SPECLOG, LOGSPEC, SPC2, SPC1)
 
       END
 
 *=======================================================================
 
-      SUBROUTINE CLOSURE (NSPEC, FROM, TO, PARM, FWD, REV, SPEC1, SPEC2)
+      SUBROUTINE CLOSURE (FROM, TO, PARM, FWD, REV, SPEC1, SPEC2)
+
+      INTEGER   NSPEC
+      PARAMETER (NSPEC = 9991)
 
       LOGICAL   SKIP
-      INTEGER   J, NSPEC, STAT1(NSPEC), STAT2(NSPEC), STATUS
+      INTEGER   J, STAT1(NSPEC), STAT2(NSPEC), STATUS
       DOUBLE PRECISION CLOS(NSPEC), PARM, RESID, RESIDMAX, SPEC1(NSPEC),
      :          SPEC2(NSPEC), TOL
       CHARACTER FROM*(*), TO*(*)

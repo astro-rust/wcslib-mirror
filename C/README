@@ -72,6 +72,10 @@ C/
    wcs.h        Header file for wcs.c; contains the definition of the
                 "wcsprm" struct and function prototypes.
 
+   cylfix.c     Implementation of a function, cylfix(), which fixes WCS FITS
+                header cards for malformed cylindrical projections.
+   cylfix.h     Header file for cylfix.c.
+
    wcstrig.c    Implementation of trigonometric functions which deal with
                 degrees rather than radians.
    wcstrig.h    Header file for wcstrig.c; contains function prototypes.
@@ -217,4 +221,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.0 2003/04/01 04:03:42 mcalabre Exp $
+$Id: README,v 3.1 2003/04/28 03:49:50 mcalabre Exp $

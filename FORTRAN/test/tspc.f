@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -31,8 +31,9 @@
 *
 *   TSPC tests the spectral transformation driver routines for closure.
 *
-*   $Id: tspc.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
+*   $Id: tspc.f,v 3.1 2003/04/29 02:04:32 mcalabre Exp $
 *-----------------------------------------------------------------------
+*     Maximum length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
       PARAMETER (NSPEC = 10001)
 
@@ -76,18 +77,18 @@
  20   FORMAT (/,'Linear frequency axis, span:',F4.1,' to',F4.1,
      :        ' (GHz), step:',F8.3,' (kHz)',/,'---------------------',
      :        '-----------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'WAVE-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ZOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AWAV-F2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VELO-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'BETA-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('WAVE-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ZOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AWAV-F2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VELO-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('BETA-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
 
       RESTWAV = 700D-9
@@ -100,48 +101,48 @@
  30   FORMAT (/,'Linear vacuum wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'FREQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AFRQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ENER-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVN-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VRAD-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AWAV-W2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VELO-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'BETA-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('FREQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AFRQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ENER-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVN-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VRAD-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AWAV-W2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VELO-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('BETA-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
 
       WRITE (6, 40) INT(X1*1D9), INT(X2*1D9), CDELTX*1D9
  40   FORMAT (/,'Linear air wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'FREQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AFRQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ENER-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVN-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VRAD-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVE-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ZOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VELO-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'BETA-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('FREQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AFRQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ENER-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVN-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VRAD-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVE-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ZOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VELO-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('BETA-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
 
       RESTFRQ = 1420.40595D6
@@ -154,24 +155,24 @@
  50   FORMAT (/,'Linear velocity axis, span:',I11,' to',I10,
      :        ' m/s, step:',I6,' (m/s)',/,'-----------------------',
      :        '---------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'FREQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AFRQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ENER-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVN-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VRAD-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVE-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ZOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AWAV-V2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('FREQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AFRQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ENER-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVN-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VRAD-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVE-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ZOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AWAV-V2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
 
       RESTWAV = 650D-9
@@ -184,28 +185,28 @@
  60   FORMAT (/,'Vacuum wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'FREQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AFRQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ENER-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVN-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VRAD-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'WAVE-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'ZOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'AWAV-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VELO-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'BETA-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('FREQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AFRQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ENER-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVN-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VRAD-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('WAVE-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('ZOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('AWAV-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VELO-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('BETA-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
 
 *     Reproduce Fig. 5 of Paper III.
@@ -223,10 +224,10 @@
  70   FORMAT (/,'Air wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE(NSPEC, 'AWAV-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
-      CALL CLOSURE(NSPEC, 'VELO-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
-     :             CDELTX, CRVALX)
+      CALL CLOSURE('AWAV-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
+      CALL CLOSURE('VELO-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+     :             CRVALX)
 
       CALL PGASK(0)
       CALL PGEND()
@@ -235,10 +236,13 @@
 
 *=======================================================================
 
-      SUBROUTINE CLOSURE (NSPEC, CTYPE, RESTFRQ, RESTWAV, NAXISJ,
-     :   CRPIXJ, CDELTX, CRVALX)
+      SUBROUTINE CLOSURE (CTYPE, RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
+     :   CDELTX, CRVALX)
 
-      INTEGER   J, NAXISJ, NSPEC, STAT1(NSPEC), STAT2(NSPEC), STATUS
+      INTEGER   NSPEC
+      PARAMETER (NSPEC = 10001)
+
+      INTEGER   J, NAXISJ, STAT1(NSPEC), STAT2(NSPEC), STATUS
       REAL      TMP, X(NSPEC), XMIN, XMAX, Y(NSPEC), YMAX, YMIN
       DOUBLE PRECISION CDELTS, CDELTX, CLOS(NSPEC), CRPIXJ, CRVALS,
      :          CRVALX, DQDX, DSDQ, MARS(0:6), RESID, RESIDMAX, RESTFRQ,
@@ -514,10 +518,9 @@
       CALL PGPT1(REAL(CRPIXJ), 0.0, 24)
       CALL PGEBUF()
 
-      CALL PGASK(1)
-      CALL PGPAGE()
-
-      WRITE (6, *)
+      WRITE (6, '($,A)') 'Type <RETURN> for next page: '
+      READ (5, *, END=130)
+ 130  WRITE (6, *)
 
       RETURN
       END

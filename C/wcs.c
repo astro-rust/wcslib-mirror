@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: wcs.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -119,6 +119,7 @@ struct wcsprm *wcs;
       wcs->m_pc    = 0;
       wcs->m_cdelt = 0;
       wcs->m_ctype = 0;
+      wcs->m_cunit = 0;
       wcs->m_crval = 0;
       wcs->m_pv    = 0;
       wcs->m_cd    = 0;
@@ -132,6 +133,7 @@ struct wcsprm *wcs;
        wcs->pc    == (double *)0 ||
        wcs->cdelt == (double *)0 ||
        wcs->ctype == (char (*)[72])0 ||
+       wcs->cunit == (char (*)[72])0 ||
        wcs->crval == (double *)0 ||
        wcs->pv    == (struct pvcard *)0 ||
        wcs->cd    == (double *)0 ||
@@ -212,6 +214,24 @@ struct wcsprm *wcs;
             wcs->m_flag  = WCSSET;
             wcs->m_naxis = naxis;
             wcs->m_ctype = wcs->ctype;
+         }
+      }
+
+      if (alloc || wcs->cunit == (char (*)[72])0) {
+         if (wcs->m_cunit) {
+            /* In case the caller fiddled with it. */
+            wcs->cunit = wcs->m_cunit;
+
+         } else {
+            mem = naxis*72*sizeof(char);
+            if ((wcs->cunit = (char (*)[72])malloc(mem)) == (char (*)[72])0) {
+               wcsfree(wcs);
+               return 1;
+            }
+
+            wcs->m_flag  = WCSSET;
+            wcs->m_naxis = naxis;
+            wcs->m_cunit = wcs->cunit;
          }
       }
 
@@ -303,9 +323,10 @@ struct wcsprm *wcs;
    }
 
 
-   /* CTYPEi is blank by default. */
+   /* CTYPEi and CUNITi is blank by default. */
    for (i = 0; i < naxis; i++) {
       strcpy(wcs->ctype[i], "");
+      strcpy(wcs->cunit[i], "");
    }
 
 
@@ -402,6 +423,7 @@ struct wcsprm *wcsdst;
 
    for (i = 0; i < naxis; i++) {
       strncpy(wcsdst->ctype[i], wcssrc->ctype[i], 72);
+      strncpy(wcsdst->cunit[i], wcssrc->cunit[i], 72);
    }
 
    srcp = wcssrc->crval;
@@ -455,6 +477,7 @@ struct wcsprm *wcs;
       if (wcs->pc    == wcs->m_pc)    wcs->pc    = 0;
       if (wcs->cdelt == wcs->m_cdelt) wcs->cdelt = 0;
       if (wcs->ctype == wcs->m_ctype) wcs->ctype = 0;
+      if (wcs->cunit == wcs->m_cunit) wcs->cunit = 0;
       if (wcs->crval == wcs->m_crval) wcs->crval = 0;
       if (wcs->pv    == wcs->m_pv)    wcs->pv    = 0;
       if (wcs->cd    == wcs->m_cd)    wcs->cd    = 0;
@@ -464,6 +487,7 @@ struct wcsprm *wcs;
       if (wcs->m_pc)    free(wcs->m_pc);
       if (wcs->m_cdelt) free(wcs->m_cdelt);
       if (wcs->m_ctype) free(wcs->m_ctype);
+      if (wcs->m_cunit) free(wcs->m_cunit);
       if (wcs->m_crval) free(wcs->m_crval);
       if (wcs->m_pv)    free(wcs->m_pv);
       if (wcs->m_cd)    free(wcs->m_cd);
@@ -476,6 +500,7 @@ struct wcsprm *wcs;
    wcs->m_pc    = 0;
    wcs->m_cdelt = 0;
    wcs->m_ctype = 0;
+   wcs->m_cunit = 0;
    wcs->m_crval = 0;
    wcs->m_pv    = 0;
    wcs->m_cd    = 0;
@@ -525,7 +550,12 @@ const struct wcsprm *wcs;
 
    printf("      ctype: 0x%x\n", (int)wcs->ctype);
    for (i = 0; i < wcs->naxis; i++) {
-      printf("              \"%s\"\n", wcs->ctype[i]);
+      printf("             \"%s\"\n", wcs->ctype[i]);
+   }
+
+   printf("      cunit: 0x%x\n", (int)wcs->cunit);
+   for (i = 0; i < wcs->naxis; i++) {
+      printf("             \"%s\"\n", wcs->cunit[i]);
    }
 
    printf("      crval: 0x%x\n", (int)wcs->crval);
@@ -592,6 +622,9 @@ const struct wcsprm *wcs;
    printf("\n");
    printf("    m_ctype: 0x%x", (int)wcs->m_ctype);
    if (wcs->m_ctype == wcs->ctype) printf("  (= ctype)");
+   printf("\n");
+   printf("    m_cunit: 0x%x", (int)wcs->m_cunit);
+   if (wcs->m_cunit == wcs->cunit) printf("  (= cunit)");
    printf("\n");
    printf("       m_pv: 0x%x", (int)wcs->m_pv);
    if (wcs->m_pv == wcs->pv) printf("  (= pv)");

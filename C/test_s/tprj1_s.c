@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -227,8 +227,8 @@ struct prjprm *prj;
    strcpy(prj->code, pcode);
    prjset(prj);
 
-   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %5.1g "
-      "deg.\n", prj->code, north, south, tol);
+   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %5.1g deg.\n",
+      prj->code, north, south, tol);
 
    dlngmx = 0.0;
    dlatmx = 0.0;
@@ -245,8 +245,8 @@ struct prjprm *prj;
 
          if (err = prj->prjfwd(lng1, lat1, prj, &x, &y)) {
             if (err != 2) {
-               printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error "
-                  "%3d\n", pcode, lng1, lat1, err);
+               printf("        %3s: lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
+                  pcode, lng1, lat1, err);
             }
             continue;
          }

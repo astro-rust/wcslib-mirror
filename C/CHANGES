@@ -1,5 +1,26 @@
+WCSLIB version 3.1 (2003/04/29)
+-------------------------------
+
+* Added "global" and "divergent" prjprm struct informational members to record
+  whether the projection is capable of mapping the whole sphere, and whether
+  it is divergent in latitude.
+
+* Function cylfix() provided to fix WCS FITS header cards for malformed
+  cylindrical projections (c.f. Paper II, Sect. 7.3.4).
+
+* Added support for CUNITi cards to wcsprm (but not currently implemented).
+
+* Added macro implementations of the trigd functions to wcstrig.h, enabled if
+  WCSTRIG_MACRO is defined.
+
+* Improved printing of the WCSLIB structs.
+
+* Added macro definitions for the lengths of the WCSLIB structs measured in
+  sizeof(int) units (mainly for the FORTRAN wrappers).
+
 WCSLIB version 3.0 (2003/04/01)
 -------------------------------
+Beta release.
 
 * Fully vectorized function interfaces (C preprocessor macros are available
   to implement the scalar interfaces of the proj.c, sph.c, and lin.c routines
@@ -224,4 +245,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.0 2003/04/01 04:03:42 mcalabre Exp $
+$Id: CHANGES,v 3.1 2003/04/28 07:11:39 mcalabre Exp $

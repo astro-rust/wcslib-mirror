@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   twcsprt tests wcsprt() which prints the contents of a wcsprm struct.
 *
-*   $Id: twcsprt.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
+*   $Id: twcsprt.c,v 3.1 2003/04/28 04:27:07 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
@@ -130,6 +130,13 @@ int main()
    printf("-------------------------------\n");
    printf("\nContents of wcsprm struct:\n");
    wcsprt(&wcs);
+
+   printf("\nSize of structs (bytes/ints):\n");
+   printf("     linprm:%4d /%4d\n", sizeof(struct linprm), LINLEN);
+   printf("     celprm:%4d /%4d\n", sizeof(struct celprm), CELLEN);
+   printf("     prjprm:%4d /%4d\n", sizeof(struct prjprm), PRJLEN);
+   printf("     spcprm:%4d /%4d\n", sizeof(struct spcprm), SPCLEN);
+   printf("     wcsprm:%4d /%4d\n", sizeof(struct wcsprm), WCSLEN);
 
    return 0;
 }

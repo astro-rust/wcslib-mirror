@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lin_f.c,v 3.0 2003/04/01 05:19:47 mcalabre Exp $
+*   $Id: lin_f.c,v 3.1 2003/04/28 04:37:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <lin.h>
@@ -86,6 +86,8 @@ const int *i, *j;
    /* Convert 1-relative FITS axis numbers to 0-relative C array indices. */
    i0 = *i - 1;
    j0 = *j - 1;
+
+   linp->flag = 0;
 
    switch (*what) {
    case LIN_FLAG:

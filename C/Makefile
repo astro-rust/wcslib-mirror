@@ -21,6 +21,7 @@
 #          SUN/Pure   SUN/GNU with "Purify" and "PureCoverage".
 #          SUN/Quant  SUN/GNU with "Quantify".
 #          Linux      Some version of Linux.
+#          Linuxp     Some version of Linux, with profiling options.
 #          DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #
 #       Note that K&R C is no longer supported.
@@ -34,10 +35,10 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: Makefile,v 3.0 2003/04/01 04:03:42 mcalabre Exp $
+# $Id: Makefile,v 3.1 2003/04/28 08:25:21 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
-  CC := cc
+  CC := gcc
   CFLAGS := -O
 
 # Reset this to ":" if ranlib is not needed.
@@ -49,19 +50,33 @@
 # Extra required libraries.
   LIBS := -lm
 
-# If you have a mathematics library with cosd(), sind(), tand(), acosd(),
-# asind(), atand(), and atan2d() and you want to use it then add it to LIBS
-# and clear the following variable.
-  WCSTRIG := wcstrig.o
+# There are three choices for trigd functions - cosd(), sind(), tand(),
+# acosd(), asind(), atand(), and atan2d().  Uncomment one of the following
+# choices (see also wcstrig.h).
+#
+#    1: Use the wrapper functions supplied with WCSLIB:
+     WCSTRIG := WRAPPER
+#
+#    2: Use native trigd functions supplied in a mathematics library such as
+#    libsunmath (also add the library to the LIBS variable):
+   # WCSTRIG := NATIVE
+#
+#    3: Use C preprocessor macro implementations of the trigd functions (this
+#    method is typically 20% faster but may lead to rounding errors near the
+#    poles):
+   # WCSTRIG := MACRO
 
 # The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tprj2_s tcel, and twcs2) which use PGPLOT to plot test grids.  You can
+# tprj2_s tcel, tspc, and twcs2) which use PGPLOT to plot test grids.  You can
 # circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN plotting
 # library with separate C interface available from astro.caltech.edu.
 
 # PGPLOT link list; unset this to defeat compilation of test programs which
 # plot test grids.
-  PGPLOTLIB = -L/usr/local/lib -lcpgplot -lpgplot -lF77 -lM77 -lX11
+  PGPLOTLIB = -L/usr/local/lib -lcpgplot -lpgplot -lX11
+
+# Use the FORTRAN compiler to link to PGPLOT.
+  LD := f77
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -73,37 +88,39 @@
 ifeq "$(FLAVOUR)" "SUN/GNU"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
-  WCSTRIG :=
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  LD      := g77
+  LIBS    := -L/opt/SUNWspro/lib -lm
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
   CC      := gcc-3.1.1
   CFLAGS  += -Wall -Wno-parentheses
-  WCSTRIG :=
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  LD      := g77-3.1.1
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
   CC      := gcc
-  CFLAGS  := -pg -O -Wall -Wno-parentheses
-  WCSTRIG :=
-  LDFLAGS := -pg
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
-  override EXTRA_CLEAN := gmon.out
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  LD      := g77
+  LDFLAGS := -pg -a -g
+  LIBS    := -L/opt/SUNWspro/SC5.0/lib/libp -lm
+  PGPLOTLIB = -lcpgplot -lpgplot_g77 -lpng -L/usr/local/X11/lib -lX11
+  override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 ifeq "$(FLAVOUR)" "SUN/ANSI"
   CC      := cc
   CFLAGS  += -I/usr/local/include
-  WCSTRIG :=
+  WCSTRIG := NATIVE
   LIBS    := -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/Pure"
   CC      := purify purecov gcc
   CFLAGS  := -g
-  WCSTRIG :=
+  WCSTRIG := NATIVE
   LDFLAGS :=
   LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
   override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
@@ -112,7 +129,7 @@ endif
 ifeq "$(FLAVOUR)" "SUN/Quant"
   CC      := quantify gcc
   CFLAGS  := -g
-  WCSTRIG :=
+  WCSTRIG := NATIVE
   LDFLAGS :=
   LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
@@ -121,12 +138,23 @@ endif
 ifeq "$(FLAVOUR)" "Linux"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
-  PGPLOTLIB := -lcpgplot -lpgplot -lg2c -L/usr/local/X11/lib -lX11
+  LD      := g77
+  PGPLOTLIB := -lcpgplot -lpgplot -L/usr/local/X11/lib -lX11
+endif
+
+ifeq "$(FLAVOUR)" "Linuxp"
+  CC      := gcc
+  CFLAGS  := -pg -g -O -Wall -Wno-parentheses
+  LD      := g77
+  LDFLAGS := -pg -g
+  PGPLOTLIB := -lcpgplot -lpgplot -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
+  CC      := cc
   CFLAGS  += -D"atan2d=atand2" -I/usr/local/include
-  WCSTRIG :=
+  LD      := cc
+  WCSTRIG := NATIVE
   PGPLOTLIB := -L/usr/local/lib -lcpgplot -lpgplot -lfor -lUfor -lX11
 endif
 
@@ -134,14 +162,22 @@ endif
 # You shouldn't need to change anything below here.
 
 WCSLIB  := libwcs.a
-MODULES := $(WCSTRIG) \
-           lin.o \
+MODULES := lin.o \
            prj.o \
            sph.o \
            cel.o \
            spx.o \
            spc.o \
-           wcs.o
+           wcs.o \
+           cylfix.o
+
+ifeq "$(WCSTRIG)" "MACRO"
+  CFLAGS += -DWCSTRIG_MACRO
+else
+  ifneq "$(WCSTRIG)" "NATIVE"
+    MODULES += wcstrig.o
+  endif
+endif
 
 ifneq "$(PGPLOTLIB)" ""
   TPRJ2   := tprj2
@@ -221,7 +257,8 @@ tlin tprj1 tsph tspx twcs1 twcsprt : % : test/%.c $(WCSLIB)
 
 tprj2 tcel tspc twcs2 : % : test/%.c $(WCSLIB)
 	-@ echo ""
-	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	   $(CC) $(CFLAGS) -I. -c -o $@.o $<
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
 tlin_s tprj1_s tsph_s : % : test_s/%.c $(WCSLIB)
@@ -231,7 +268,8 @@ tlin_s tprj1_s tsph_s : % : test_s/%.c $(WCSLIB)
 
 tprj2_s : % : test_s/%.c $(WCSLIB)
 	-@ echo ""
-	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	   $(CC) $(CFLAGS) -I. -c -o $@.o $<
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
 show_all :
@@ -254,6 +292,8 @@ $(WCSLIB)(cel.o) : cel.h prj.h wcstrig.h
 $(WCSLIB)(spx.o) : spx.h
 $(WCSLIB)(spc.o) : spc.h spx.h wcstrig.h
 $(WCSLIB)(wcs.o) : wcs.h lin.h cel.h prj.h spc.h spx.h wcsmath.h wcstrig.h
+$(WCSLIB)(cylfix.o) : cylfix.h wcs.h lin.h cel.h prj.h sph.h spc.h spx.h \
+                      wcsmath.h wcstrig.h
 
 tlin    : lin.h
 tlin_s  : lin.h

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel_f.c,v 3.0 2003/04/01 05:19:47 mcalabre Exp $
+*   $Id: cel_f.c,v 3.1 2003/04/28 04:37:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <cel.h>
@@ -62,7 +62,8 @@ const int *i;
 
 {
    int k;
-   const int *ivalp;
+   int *icelp;
+   const int    *ivalp;
    const double *dvalp;
    struct celprm *celp;
 
@@ -70,6 +71,8 @@ const int *i;
    celp  = (struct celprm *)cel;
    ivalp = (const int *)value;
    dvalp = (const double *)value;
+
+   celp->flag = 0;
 
    switch (*what) {
    case CEL_FLAG:
@@ -88,8 +91,10 @@ const int *i;
       celp->ref[*i-1] = *dvalp;
       break;
    case CEL_PRJ:
-      for (k = 14; k < 126; k++) {
-         cel[k] = *(ivalp++);
+      k = (int *)(&(celp->prj)) - (int *)celp;
+      icelp = cel + k;
+      for (k = 0; k < PRJLEN; k++) {
+         *(icelp++) = *(ivalp++);
       }
       break;
    default:
@@ -109,8 +114,9 @@ void *value;
 
 {
    int k;
-   int *ivalp;
+   int    *ivalp;
    double *dvalp;
+   const int *icelp;
    const struct celprm *celp;
 
    /* Cast pointers. */
@@ -137,8 +143,10 @@ void *value;
       }
       break;
    case CEL_PRJ:
-      for (k = 14; k < 126; k++) {
-         *(ivalp++) = cel[k];
+      k = (int *)(&(celp->prj)) - (int *)celp;
+      icelp = cel + k;
+      for (k = 0; k < PRJLEN; k++) {
+         *(ivalp++) = *(icelp++);
       }
       break;
    case CEL_EULER:

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -34,7 +34,7 @@
 *   are marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcs2.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
+*   $Id: twcs2.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Number of axes.
       INTEGER   N

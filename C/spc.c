@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: spc.c,v 3.0 2003/04/01 04:03:42 mcalabre Exp $
+*   $Id: spc.c,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -136,18 +136,30 @@ const struct spcprm *spc;
    printf("       flag: %d\n", spc->flag);
    printf("       type: \"%s\"\n", spc->type);
    printf("       code: \"%s\"\n", spc->code);
-   printf("      crval: %f\n", spc->crval);
+   if (undefined(spc->crval)) {
+      printf("      crval: UNDEFINED\n");
+   } else {
+      printf("      crval: %- 11.4g\n", spc->crval);
+   }
    printf("    restfrq: %f\n", spc->restfrq);
    printf("    restwav: %f\n", spc->restwav);
 
    printf("         pv:");
    if (spc->isGrism) {
       for (i = 0; i < 5; i++) {
-         printf("  %- 11.4g", spc->pv[i]);
+         if (undefined(spc->pv[i])) {
+            printf("  UNDEFINED   ");
+         } else {
+            printf("  %- 11.4g", spc->pv[i]);
+         }
       }
       printf("\n            ");
       for (i = 5; i < 7; i++) {
-         printf("  %- 11.4g", spc->pv[i]);
+         if (undefined(spc->pv[i])) {
+            printf("  UNDEFINED   ");
+         } else {
+            printf("  %- 11.4g", spc->pv[i]);
+         }
       }
       printf("\n");
 
@@ -170,10 +182,10 @@ const struct spcprm *spc;
    }
 
    printf("    isGrism: %d\n", spc->isGrism);
-   printf("    spxx2q: 0x%x\n", (int)spc->spxx2q);
-   printf("    spxq2s: 0x%x\n", (int)spc->spxq2s);
-   printf("    spxs2q: 0x%x\n", (int)spc->spxs2q);
-   printf("    spxq2x: 0x%x\n", (int)spc->spxq2x);
+   printf("     spxx2q: 0x%x\n", (int)spc->spxx2q);
+   printf("     spxq2s: 0x%x\n", (int)spc->spxq2s);
+   printf("     spxs2q: 0x%x\n", (int)spc->spxs2q);
+   printf("     spxq2x: 0x%x\n", (int)spc->spxq2x);
 
    return 0;
 }

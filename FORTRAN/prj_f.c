@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj_f.c,v 3.0 2003/04/01 05:19:47 mcalabre Exp $
+*   $Id: prj_f.c,v 3.1 2003/04/28 04:37:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -46,10 +46,12 @@
 #define PRJ_SIMPLEZEN 203
 #define PRJ_EQUIAREAL 204
 #define PRJ_CONFORMAL 205
-#define PRJ_X0        206
-#define PRJ_Y0        207
-#define PRJ_W         208
-#define PRJ_N         209
+#define PRJ_GLOBAL    206
+#define PRJ_DIVERGENT 207
+#define PRJ_X0        208
+#define PRJ_Y0        209
+#define PRJ_W         210
+#define PRJ_N         211
 
 /*--------------------------------------------------------------------------*/
 
@@ -81,6 +83,8 @@ const int *m;
    cvalp = (const char *)value;
    ivalp = (const int *)value;
    dvalp = (const double *)value;
+
+   prjp->flag = 0;
 
    switch (*what) {
    case PRJ_FLAG:
@@ -174,6 +178,12 @@ void *value;
       break;
    case PRJ_CONFORMAL:
       *ivalp = prjp->conformal;
+      break;
+   case PRJ_GLOBAL:
+      *ivalp = prjp->global;
+      break;
+   case PRJ_DIVERGENT:
+      *ivalp = prjp->divergent;
       break;
    case PRJ_X0:
       *dvalp = prjp->x0;

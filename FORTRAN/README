@@ -34,6 +34,8 @@ FORTRAN/
    wcs_f.c      FORTRAN wrappers for wcs.c.
    wcs.inc      FORTRAN include file for manipulating the "wcsprm" struct.
 
+   cylfix_f.c   FORTRAN wrappers for cylfix.c.
+
 test/
    tlin.f       FORTRAN analogue of tlin.c.
    tprj1.f      FORTRAN analogue of tprj1.c.
@@ -68,13 +70,21 @@ support the INCLUDE statement then you will need to include these manually
 wherever necessary).  Codes are defined as parameters with names like
 WCS_CRPIX which refers to the "crpix" member of the wcsprm struct (if your
 FORTRAN compiler does not support long symbolic names then you will need to
-rename these).  The include files also contain parameters, such as WCSLEN,
-which define the length of an INTEGER array which must be declared to hold
-the struct.
+rename these).
+
+The include files also contain parameters, such as WCSLEN, which define the
+length of an INTEGER array which must be declared to hold the struct.  This
+length may differ for different platforms depending on how the C compiler
+aligns data within the structs.  A test program for the C library, twcsprt,
+prints the size of the struct in sizeof(int) units and the values in the
+FORTRAN include files must equal or exceed these.
 
 The *PUT routines set only one element of an array at a time; the final one
 or two integer arguments of these routines specify 1-relative array indices
 (N.B. not 0-relative as in C).  The one exception is the pv array in prjprm.
+
+The *PUT routines also reset the flag element to signal that the struct needs
+to be reinitialized.
 
 The *GET routines retrieve whole arrays at a time and expect array arguments
 of the appropriate length where necessary.  Note that they do not initialize
@@ -100,8 +110,8 @@ A basic coding fragment is
 *     Set PC1_2 to 5.0 (I = 1, J = 2).
       STATUS = WCSPUT (WCS, WCS_PC, 5D0, 1, 2)
 
-*     Set CTYPE1 to "RA---SIN".
-      CTYPE1 = "RA---SIN"
+*     Set CTYPE1 to 'RA---SIN'; N.B. must be given as CHARACTER*72.
+      CTYPE1 = 'RA---SIN'
       STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE1, 1, 0)
 
 *     Set PV1_3 to -1.0 (I = 1, M = 3).
@@ -156,4 +166,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.0 2003/04/01 05:34:59 mcalabre Exp $
+$Id: README,v 3.1 2003/04/28 08:17:55 mcalabre Exp $

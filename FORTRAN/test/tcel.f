@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -32,7 +32,7 @@
 *   WCSLIB by drawing native and celestial coordinate graticules for
 *   Bonne's projection.
 *
-*   $Id: tcel.f,v 3.0 2003/04/01 05:10:21 mcalabre Exp $
+*   $Id: tcel.f,v 3.1 2003/04/28 04:48:53 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   CI, CRVAL1, CRVAL2, ILAT, ILNG, J, K, LATPOL, LNGPOL,
      :          STAT(361), STATUS
