@@ -30,7 +30,7 @@
 *-----------------------------------------------------------------------
 *   TPROJ1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.f,v 2.5 1999/11/19 02:24:53 mcalabre Exp $
+*   $Id: tprj1.f,v 2.6 1999/12/13 03:39:11 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -39,7 +39,7 @@
       PARAMETER (PI = 3.141592653589793238462643D0)
 
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1.0D-10)
+      PARAMETER (TOL = 1.0D-9)
 
       EXTERNAL AZPFWD, AZPREV
       EXTERNAL TANFWD, TANREV

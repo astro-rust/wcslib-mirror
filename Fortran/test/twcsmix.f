@@ -34,7 +34,7 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.10 1999/11/19 02:26:20 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.11 1999/12/13 03:38:04 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -51,7 +51,7 @@
       CHARACTER CTYPE(M)*8
 
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1.0D-10)
+      PARAMETER (TOL = 1D-9)
 
       DATA (CTYPE(I), I=1,N)
      *           /'FREQ    ', 'XLAT--xxx', 'TIME    ', 'XLON--xxx'/
