@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -25,6 +25,9 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: tcel2.c,v 3.5 2004/06/28 01:04:13 mcalabre Exp $
 *=============================================================================
 *
 *   tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -32,7 +35,6 @@
 *   variety of transformation parameters.  A simple user interface provides
 *   limited control of the path taken through this parameter space.
 *
-*   $Id: tcel2.c,v 3.4 2004/02/11 00:43:43 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -153,8 +155,9 @@ int main()
          celestial.theta0 = 45.0;
 
       } else if (iprj == 2) {
-         /* Set up Aitov's projection. */
-         strcpy(native.prj.code, "AIT");
+         /* Set up a Sanson-Flamsteed projection as Bonne's equatorial. */
+         strcpy(native.prj.code, "BON");
+         native.prj.pv[1] = 0.0;
 
          native.ref[0] = 0.0;
          native.ref[1] = 0.0;
