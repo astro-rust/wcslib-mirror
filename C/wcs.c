@@ -347,7 +347,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.4 1996/05/24 07:25:36 mcalabre Exp $
+*   $Id: wcs.c,v 2.5 1996/09/10 06:37:10 mcalabre Exp $
 *===========================================================================*/
 
 #include "wcs.h"
@@ -598,8 +598,8 @@ double world[];
    if (wcs->flag != 999) {
       /* Do we have a CUBEFACE axis? */
       if (wcs->cubeface != -1) {
-         face = nint(imgcrd[wcs->cubeface]);
-         if (abs(imgcrd[wcs->cubeface]-face) > 1e-10) {
+         face = (int)(imgcrd[wcs->cubeface] + 0.5);
+         if (fabs(imgcrd[wcs->cubeface]-face) > 1e-10) {
             return 3;
          }
 
