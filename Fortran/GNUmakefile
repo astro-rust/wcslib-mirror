@@ -31,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 2.1 1995/11/09 03:04:26 mcalabre Exp $
+# $Id: GNUmakefile,v 2.2 1996/05/07 21:19:25 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -46,7 +46,7 @@
 # Set or reset linker options here if needed.
   LDFLAGS := -s
 
-# PGPLOT object library; used by tproj2, tcel, and twcs to plot test grids.
+# PGPLOT object library; used by tproj2, tcel, and twcs2 to plot test grids.
 # If you don't have PGPLOT then set PGPLOTLIB to blank.  PGPLOT is a FORTRAN
 # plotting library available from astro.caltech.edu.
   PGPLOTLIB := -lpgplot -lX11
@@ -109,7 +109,7 @@ MODULES := $(WCSTRIG) \
 ifneq "$(PGPLOTLIB)" ""
    TPROJ2 := tproj2
    TCEL   := tcel
-   TWCS   := twcs
+   TWCS2  := twcs2
 endif
 
 %.o : %.f
@@ -129,9 +129,9 @@ clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean : clean
-	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
+	- $(RM) tlin tproj1 tproj2 tsph tcel twcs1 twcs2 $(LIBRARY)
 
-test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
+test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) twcs1 $(TWCS2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
 	-@ echo ""
@@ -148,17 +148,19 @@ test : show_all tlin tproj1 $(TPROJ2) tsph $(TCEL) $(TWCS)
 	   -@ echo ""
 	   -@ tcel < /dev/null
         endif
-        ifdef TWCS
+	-@ echo ""
+	-@ twcs1
+        ifdef TWCS2
 	   -@ echo ""
-	   -@ twcs < /dev/null
+	   -@ twcs2 < /dev/null
         endif
 
-tlin tproj1 tsph : % : %.f $(LIBRARY)
+tlin tproj1 tsph twcs1 : % : %.f $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY)
 	   $(RM) $@.o
 
-tproj2 tcel twcs : % : %.f $(LIBRARY)
+tproj2 tcel twcs2 : % : %.f $(LIBRARY)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(PGPLOTLIB)
 	   $(RM) $@.o
@@ -172,3 +174,4 @@ show_all :
 	-@ echo "RANLIB    := $(RANLIB)"
 	-@ echo "LDFLAGS   := $(LDFLAGS)"
 	-@ echo "PGPLOTLIB := $(PGPLOTLIB)"
+	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
