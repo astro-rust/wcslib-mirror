@@ -30,7 +30,7 @@
 *   twcs1 tests wcsfwd() and wcsrev() for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.c,v 2.8 1999/12/13 07:37:39 mcalabre Exp $
+*   $Id: twcs.c,v 2.9 2000/01/31 07:02:47 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -74,7 +74,7 @@ main()
     * within 'dbx' by issuing the command "catch FPE".
     */
 /* #include <floatingpoint.h> */
-/* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("\nTesting closure of WCSLIB world coordinate transformation routines\n");

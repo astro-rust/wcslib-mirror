@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.8 1999/12/13 07:33:01 mcalabre Exp $
+*   $Id: tprj1.c,v 2.9 2000/01/31 07:02:47 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -58,7 +58,7 @@ main()
     * within 'dbx' by issuing the command "catch FPE".
     */
 /* #include <floatingpoint.h> */
-/* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("\nTesting closure of WCSLIB spherical projection routines\n");

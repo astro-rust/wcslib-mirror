@@ -32,7 +32,7 @@
 *   with a white dot on a graphical display of the projection while bad
 *   solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.c,v 2.12 1999/12/13 07:35:38 mcalabre Exp $
+*   $Id: twcsmix.c,v 2.13 2000/01/31 07:02:47 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <math.h>
@@ -76,7 +76,7 @@ main()
     * within 'dbx' by issuing the command "catch FPE".
     */
 /* #include <floatingpoint.h> */
-/* call ieee_handler ("set", "common", SIGFPE_ABORT); */
+/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("\nTesting WCSLIB wcsmix routine\n");
