@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-1998, Mark Calabretta
+*   Copyright (C) 1995-1999, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -29,7 +29,7 @@
 *
 *   tproj1 tests forward and reverse spherical projections for closure.
 *
-*   $Id: tprj1.c,v 2.4 1998/02/25 07:05:50 mcalabre Exp $
+*   $Id: tprj1.c,v 2.5 1999/11/19 00:28:15 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -225,10 +225,10 @@ main()
 *      *prjrev() int      Reverse projection routine.
 *      north     int      Northern cutoff latitude, degrees.
 *      south     int      Southern cutoff latitude, degrees.
+*      tol       double   Reporting tolerance, degrees.
 *
 *   Given and returned:
 *      prj       prjprm*  Projection parameters.
-*      tol       double   Closure tolerance, degrees.
 *---------------------------------------------------------------------------*/
 
 void projex(pcode, prjfwd, prjrev, prj, north, south, tol)
@@ -244,7 +244,7 @@ struct prjprm *prj;
    double dlat, dlatmx, dlng, dlngmx, dr, drmax, lat1, lat2, lng1, lng2;
    double r, theta, x, x1, x2, y, y1, y2;
 
-   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %8.1g deg.\n",
+   printf("Testing %s; latitudes %3d to %4d, reporting tolerance %5.1g deg.\n",
       pcode, north, south, tol);
 
    prj->flag = 0;
@@ -342,7 +342,7 @@ struct prjprm *prj;
       theta += 15.0;
    }
 
-   printf("             Maximum residual (map):  dR%10.3le\n", drmax);
+   printf("             Maximum residual (ref):  dR%10.3le\n", drmax);
 
    for (j = 0; j < 10; prj->p[j++] = 0.0);
 
