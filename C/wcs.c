@@ -287,6 +287,28 @@
 *       ignored, the reference coordinate values in cel->ref[0] and
 *       cel->ref[1] are the ones used.
 *
+*    3) The quadcube projections (CSC, QSC, TSC) may be represented in FITS in
+*       either of two ways:
+*
+*          a) The six faces may be concatenated in one plane in the "lazy T"
+*             configuration numbered as follows:
+*
+*                                       0
+*
+*                              4  3  2  1
+*
+*                                       5
+*
+*          b) The "COBE" convention in which the six faces are stored in a
+*             three-dimensional structure using a "CUBEFACE" axis indexed from
+*             0 to 5 as above.
+*
+*       These routines support both methods; wcsset() determines which is
+*       being used by the presence or absence of a CUBEFACE axis in ctype[].
+*       wcsfwd() and wcsrev() translate the CUBEFACE axis representation to
+*       the single plane representation understood by the lower-level WCSLIB
+*       projection routines.
+*
 *
 *   WCS indexing parameters
 *   -----------------------
@@ -347,9 +369,10 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.5 1996/09/10 06:37:10 mcalabre Exp $
+*   $Id: wcs.c,v 2.6 1997/01/02 22:09:49 mcalabre Exp $
 *===========================================================================*/
 
+#include "wcsmath.h"
 #include "wcs.h"
 
 /* Map error number to error message for each function. */
