@@ -186,7 +186,7 @@
 *   of fitness for any purpose.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.c,v 1.3 1995/09/11 09:06:18 mcalabre Exp $
+*   $Id: prj.c,v 2.0 1995/09/11 09:06:43 mcalabre Exp $
 *===========================================================================*/
 
 #include "proj.h"
