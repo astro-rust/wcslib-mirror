@@ -19,6 +19,8 @@
 #          Convex     Convex/ConvexOS.
 #          SGI/32     SGI/IRIX using the 32-bit FORTRAN compiler.
 #          SGI/64     SGI/IRIX using the 64-bit FORTRAN compiler.
+#          SGI/P32    SGI/IRIX using the 32-bit Power FORTRAN compiler.
+#          SGI/P64    SGI/IRIX using the 64-bit Power FORTRAN compiler.
 #
 #       The FLAVOUR may conveniently be set as an environment variable or on
 #       the GNU make command line, e.g.
@@ -29,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 2.0 1995/09/11 03:49:17 mcalabre Exp $
+# $Id: GNUmakefile,v 2.1 1995/11/09 03:04:26 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
@@ -48,6 +50,9 @@
 # If you don't have PGPLOT then set PGPLOTLIB to blank.  PGPLOT is a FORTRAN
 # plotting library available from astro.caltech.edu.
   PGPLOTLIB := -lpgplot -lX11
+
+# Extra files to clean up.
+  override EXTRA_CLEAN :=
 
 # Overrides for various combinations of
 # architecture, operating system and compiler.
@@ -75,6 +80,19 @@ ifeq "$(FLAVOUR)" "SGI/64"
    FFLAGS  += -OPT:fold_arith_limit=2000
    RANLIB  := @ :
    PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/P32"
+   FFLAGS  += -32 -pca keep
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib -lpgplot -lgl_s -lX11
+endif
+
+ifeq "$(FLAVOUR)" "SGI/P64"
+   FFLAGS  += -OPT:fold_arith_limit=2000 -pca keep
+   RANLIB  := @ :
+   PGPLOTLIB := -L/usr/local/lib64 -lpgplot -lX11
+   override EXTRA_CLEAN := *.anl *.L *.m
 endif
 
 #-----------------------------------------------------------------------------
@@ -108,7 +126,7 @@ $(LIBRARY) : $(MODULES:%=$(LIBRARY)(%))
 	$(RANLIB) $(LIBRARY)
 
 clean :
-	- $(RM) *.o *.i a.out core
+	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 realclean : clean
 	- $(RM) tlin tproj1 tproj2 tsph tcel twcs $(LIBRARY)
