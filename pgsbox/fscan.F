@@ -62,7 +62,7 @@
 *         (7)   Rate of change of NLDPRM(4) with x-pixel
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fscan.F,v 1.2 1997/03/14 06:58:29 mcalabre Exp $
+*   $Id: fscan.F,v 1.3 1997/03/18 07:30:16 mcalabre Exp $
 *=======================================================================
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      *   WORLD, PIXEL, CONTRL, CONTXT, IERR)
@@ -93,8 +93,8 @@
       ELSE IF (OPCODE.EQ.-1) THEN
 *        Compute world coordinates from pixel coordinates.
          WORLD(1) = NLDPRM(3) + NLDPRM(5)*(PIXEL(1) - NLDPRM(1))
-         WORLD(2) = NLDPRM(4) + PIXEL(1)*NLDPRM(7) +
-     *              NLDPRM(6)*(PIXEL(2) - NLDPRM(2))
+         WORLD(2) = NLDPRM(4) + NLDPRM(6)*(PIXEL(2) - NLDPRM(2)) +
+     *                 PIXEL(1)*NLDPRM(7)
 
       ELSE
          IERR = 1
