@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGCRVL draws and labels a non-linear coordinate grid.
+*   PGCRVL draws and labels a curvilinear coordinate grid.
 *
 *   Given:
 *      AXEN     I(2)     Number of pixels on each axis of the image.
@@ -28,9 +28,12 @@
 *                            'R':  20:10:49
 *                            'S': -57:17:45
 *
-*      GCODE    I        Code for the type of grid to draw:
-*                           0: Full coordinate grid
+*      GCODE(2) I        Code for the type of grid to draw:
+*                           0: No grid
 *                           1: Tick marks
+*                           2: Full coordinate grid
+*
+*      TIKLEN   D        Tick length for GCODE = 1, in mm.
 *
 *      NG1      I        Upper array index for GRID1.
 *
@@ -75,28 +78,100 @@
 *                           0: Success
 *                           1: Initialization error
 *
+*
+*   The curvilinear coordinate grid is defined by external function
+*   NLFUNC whose interface is defined as follows:
+*
+*   Given:
+*      OPCODE   I        Transformation code:
+*                           +2: Compute a set of pixel coordinates which
+*                               describe a path between this and the
+*                               previous pair of world coordinates
+*                               remembered from the last call with
+*                               OPCODE = +1 or +2.
+*                           +1: Compute pixel coordinates from world
+*                               coordinates.
+*                            0: Initialize.
+*                           -1: Compute world coordinates from pixel
+*                               coordinates.
+*
+*      NLC      I        Number of elements in NLCPRM.
+*
+*      NLI      I        Number of elements in NLIPRM.
+*
+*      NLD      I        Number of elements in NLDPRM.
+*
+*   Given and/or returned:
+*      NLCPRM   C(NLC)*1 Character array.
+*
+*      NLIPRM   I(NLI)   Integer coefficients.
+*
+*      NLDPRM   D(NLD)   Double precision coefficients.
+*
+*      WORLD    D(2)     World coordinates.  Given if OPCODE > 0,
+*                        returned if OPCODE < 0.
+*
+*      PIXEL    D(2)     Pixel coordinates.  Given if OPCODE < 0,
+*                        returned if OPCODE > 0.
+*
+*      CONTRL   I        Control flag for OPCODE = +2:
+*                           0: Normal state
+*                           1: Force PGCRVL to flush its plotting buffer
+*                              and call NLFUNC again with the same world
+*                              coordinates.
+*                           2: Call NLFUNC again with the same world
+*                              coordinates.
+*
+*      CONTXT   D(20)    Context elements for OPCODE = +2.
+*
+*   Returned:
+*      IERR     I        Error status
+*                              0: Success.
+*                           else: Failure.
+*
+*   PGCRVL passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
+*   arguments of length NLC, NLI, and NLD to NLFUNC without
+*   modification.  Comments within NLFUNC must specify the parameters
+*   it wants passed to it via these arrays.
+*
+*   PGCRVL first calls NLFUNC with OPCODE = 0 to cause it to initialize
+*   its work arrays (if necessary).  It then uses OPCODE = -1 to
+*   determine the range of world coordinate values.  It anchors the
+*   start of each coordinate grid line with a call with OPCODE = +1, and
+*   then tracks it with OPCODE = +2.
+*
+*   The CONTXT array is also passed to NLFUNC without modification to
+*   allow it to preserve state information between calls for OPCODE = 2.
+*   In particular, NLFUNC can use this to detect discontinuities in the
+*   grid lines.
+*
+*   The CONTRL argument is provided so that NLFUNC can force PGCRVL to
+*   call it again with or without flushing its plotting buffer.  This
+*   may be needed when plotting a grid line through a discontinuity.
+*   PGCRVL does not modify CONTRL.
+*
 *   Notes
 *   -----
-*    1) NLFUNC operation...
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 1.2 1997/02/07 03:57:14 mcalabre Exp $
+*   $Id: pgcrvl.f,v 1.3 1997/02/07 05:48:22 mcalabre Exp $
 *=======================================================================
-      SUBROUTINE PGCRVL (AXEN, TYPE, GCODE, NG1, GRID1, NG2, GRID2,
-     *   DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM, IERR)
+      SUBROUTINE PGCRVL (AXEN, TYPE, GCODE, TIKLEN, NG1, GRID1, NG2,
+     *   GRID2, DOEQ, NLFUNC, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     *   IERR)
 *-----------------------------------------------------------------------
       INTEGER   BUFSIZ
       PARAMETER (BUFSIZ = 2048)
 
       LOGICAL   DOEQ, INSIDE, PRVIN
-      INTEGER   AXEN(2), CONTRL, GCODE, IERR, IPIX, ISTEP, IWJ, IWK, J,
-     *          JPIX, K, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI),
+      INTEGER   AXEN(2), CONTRL, GCODE(2), IERR, IPIX, ISTEP, IWJ, IWK,
+     *          J, JPIX, K, NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI),
      *          NP, NSUB, NW(2)
       REAL      PGRND, S, WPIX(4), X1, X2, XR(BUFSIZ), XSCL, Y1, Y2,
      *          YR(BUFSIZ), YSCL
       DOUBLE PRECISION CONTXT(20), DW(2), FACT, G0(2), GSTEP(2),
      *          GRID1(0:NG1), GRID2(0:NG2), NLDPRM(NLD), PIXEL(2),
-     *          STEP, TMP, WMAX(2), WMIN(2), WORLD(2)
+     *          STEP, TIKLEN, TMP, WMAX(2), WMIN(2), WORLD(2)
       CHARACTER NLCPRM(NLC)*1, TYPE(2)*1
 
       EXTERNAL NLFUNC
@@ -162,7 +237,7 @@
          ELSE
             DW(J) = WMAX(J) - WMIN(J)
             STEP = DW(J)/QUANT
-            IF (INDEX(TYPE(J),'AS').NE.0 .AND. STEP.GE.1D0) THEN
+            IF (INDEX('AS',TYPE(J)).NE.0 .AND. STEP.GE.1D0) THEN
 *              Angle with multi-degree increment.
                IF (STEP.LT.1.5D0) THEN
                   STEP = 1D0
@@ -188,11 +263,11 @@
                   STEP = 360D0*MOD(STEP,360D0)
                END IF
 
-            ELSE IF (INDEX(TYPE(J),'HR').NE.0 .AND. STEP.GE.15D0 .OR.
+            ELSE IF (INDEX('HR',TYPE(J)).NE.0 .AND. STEP.GE.15D0 .OR.
      *         TYPE(J).EQ.'T' .AND. STEP.GE.1D0) THEN
 *              Angle or time in hms format with multi-hour increment.
 
-               IF (INDEX(TYPE(J),'HR').NE.0) THEN
+               IF (INDEX('HR',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
                   FACT = 1D0/15D0
                   STEP = STEP/15D0
@@ -222,12 +297,12 @@
 
                STEP = STEP/FACT
 
-            ELSE IF (INDEX(TYPE(J),'HR').NE.0 .AND. STEP.LT.15D0 .OR.
-     *               INDEX(TYPE(J),'ST').NE.0 .AND. STEP.LT.1D0) THEN
+            ELSE IF (INDEX('HR',TYPE(J)).NE.0 .AND. STEP.LT.15D0 .OR.
+     *               INDEX('ST',TYPE(J)).NE.0 .AND. STEP.LT.1D0) THEN
 *              Angle or time in sexagesimal format with sub-degree/hour
 *              increment.
 
-               IF (INDEX(TYPE(J),'HR').NE.0) THEN
+               IF (INDEX('HR',TYPE(J)).NE.0) THEN
 *                 Rescale degrees to hours.
                   FACT = 1D0/15D0
                   STEP = STEP/15D0
@@ -316,11 +391,9 @@
       DW(2) = WMAX(2) - WMIN(2)
 
 *     Get absolute scale for tick marks.
-      IF (GCODE.NE.0) THEN
-         CALL PGQVP (2, X1, X2, Y1, Y2)
-         XSCL = (X2-X1)/AXEN(1)
-         YSCL = (Y2-Y1)/AXEN(2)
-      END IF
+      CALL PGQVP (2, X1, X2, Y1, Y2)
+      XSCL = (X2-X1)/AXEN(1)
+      YSCL = (Y2-Y1)/AXEN(2)
 
 
 *  Draw the grid.
@@ -330,6 +403,8 @@
 
 *     Draw each set of grid lines.
       DO 70 J = 1, 2
+         IF (GCODE(J).EQ.0) GO TO 70
+
          IF (J.EQ.1) THEN
             K = 2
          ELSE
@@ -419,22 +494,22 @@
                               END IF
                            END IF
 
-                           IF (GCODE.NE.0) THEN
+                           IF (GCODE(J).EQ.1) THEN
 *                             Just want tick marks.
                               X1 = XR(NP)
                               Y1 = YR(NP)
                               S = SQRT((XSCL*(X2-X1))**2 +
      *                                 (YSCL*(Y2-Y1))**2)
                               NP = NP + 1
-                              XR(NP) = X1 + (X2-X1)*GCODE/S
-                              YR(NP) = Y1 + (Y2-Y1)*GCODE/S
+                              XR(NP) = X1 + (X2-X1)*TIKLEN/S
+                              YR(NP) = Y1 + (Y2-Y1)*TIKLEN/S
 
                               CALL PGLINE(NP, XR, YR)
                               NP = 1
                            END IF
                         END IF
 
-                        IF (GCODE.EQ.0) THEN
+                        IF (GCODE(J).EQ.2) THEN
 *                          Full grid.
                            NP = NP + 1
                         END IF
@@ -474,7 +549,7 @@
                               END IF
                            END IF
 
-                           IF (GCODE.NE.0) THEN
+                           IF (GCODE(J).EQ.1) THEN
 *                             Just want tick marks.
                               X1 = XR(NP)
                               Y1 = YR(NP)
@@ -482,8 +557,8 @@
                               Y2 = YR(NP-1)
                               S = SQRT((XSCL*(X2-X1))**2 +
      *                                 (YSCL*(Y2-Y1))**2)
-                              XR(NP-1) = X1 + (X2-X1)*GCODE/S
-                              YR(NP-1) = Y1 + (Y2-Y1)*GCODE/S
+                              XR(NP-1) = X1 + (X2-X1)*TIKLEN/S
+                              YR(NP-1) = Y1 + (Y2-Y1)*TIKLEN/S
                            END IF
 
 *                          Flush buffer.

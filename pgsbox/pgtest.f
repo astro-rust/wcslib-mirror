@@ -1,6 +1,6 @@
       PROGRAM PGTEST
 *=======================================================================
-      INTEGER   AXEN(2), IERR, WCS(4)
+      INTEGER   AXEN(2), GCODE(2), IERR, WCS(4)
       DOUBLE PRECISION CDELT(2), CRPIX(2), CRVAL(2), GRID1(0:10),
      *          GRID2(0:10), LATPOL, LIN(19), LNGPOL, NLDPRM(50),
      *          PC(2,2), PROJP(0:9)
@@ -66,11 +66,15 @@
       CALL PGSCI (1)
       GRID1(1) = 180D0
       GRID2(1) = 0D0
-      CALL PGCRVL (AXEN, 'A ', 0, 1, GRID1, 1, GRID2, .FALSE., 
+      GCODE(1) = 2
+      GCODE(2) = 2
+      CALL PGCRVL (AXEN, 'A ', GCODE, 0D0, 1, GRID1, 1, GRID2, .FALSE., 
      *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
 
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, 'A ', 2, 0, 0D0, 0, 0D0, .FALSE.,
+      GCODE(1) = 1
+      GCODE(2) = 2
+      CALL PGCRVL (AXEN, 'A ', GCODE, 2D0, 0, 0D0, 0, 0D0, .FALSE.,
      *   LNGVEL, 1, 1, 7, ' ', 0D0, NLDPRM, IERR)
 
       CALL PGPAGE ()
@@ -102,6 +106,9 @@
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
       CALL PGLAB ('', '', 'WCS conic equal area projection')
 
+      GCODE(1) = 2
+      GCODE(2) = 2
+
 *     Draw celestial grid letting PGCRVL choose the increments.
       CRVAL(1) = 90D0
       CRVAL(2) = 30D0
@@ -109,7 +116,7 @@
       LATPOL = 999D0
  
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, 'AA', 0, 0, 0D0, 0, 0D0, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 0, 0D0, 0, 0D0, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     Native grid in green (defines boundary).
@@ -123,7 +130,7 @@
       GRID2(1) =  -90D0
       GRID2(2) =   90D0
       CALL PGSCI (7)
-      CALL PGCRVL (AXEN, 'AA', 0, 2, GRID1, 2, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 2, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
  
       CALL PGPAGE ()
@@ -160,14 +167,18 @@
 
 *     Tick marks every 5 degrees.
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, 'AA', 2, 0, 5D0, 0, 5D0, .TRUE.,
+      GCODE(1) = 1
+      GCODE(2) = 1
+      CALL PGCRVL (AXEN, 'AA', GCODE, 2D0, 0, 5D0, 0, 5D0, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     Primary meridian and equator in yellow.
       GRID1(1) = 0D0
       GRID2(1) = 0D0
       CALL PGSCI (2)
-      CALL PGCRVL (AXEN, 'AA', 0, 1, GRID1, 1, GRID2, .TRUE.,
+      GCODE(1) = 2
+      GCODE(2) = 2
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 1, GRID1, 1, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     90 degree meridians and poles in white.
@@ -177,7 +188,7 @@
       GRID2(1) = -90D0
       GRID2(2) =  90D0
       CALL PGSCI (3)
-      CALL PGCRVL (AXEN, 'AA', 0, 3, GRID1, 2, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 3, GRID1, 2, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     First set of 15 degree meridians and parallels in blue.
@@ -194,7 +205,7 @@
       GRID2(3) =  15D0
       GRID2(4) =  60D0
       CALL PGSCI (4)
-      CALL PGCRVL (AXEN, 'AA', 0, 8, GRID1, 4, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     Second set of 15 degree meridians and parallels in red.
@@ -211,7 +222,7 @@
       GRID2(3) =  30D0
       GRID2(4) =  75D0
       CALL PGSCI (5)
-      CALL PGCRVL (AXEN, 'AA', 0, 8, GRID1, 4, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 8, GRID1, 4, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     45 degree meridians and parallels in grey.
@@ -222,7 +233,7 @@
       GRID2(1) = -45D0
       GRID2(2) =  45D0
       CALL PGSCI (6)
-      CALL PGCRVL (AXEN, 'AA', 0, 4, GRID1, 2, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 4, GRID1, 2, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *     Native grid in green (defines boundary).
@@ -234,7 +245,7 @@
       LNGPOL = 999D0
       LATPOL = 999D0
       CALL PGSCI (7)
-      CALL PGCRVL (AXEN, 'AA', 0, 2, GRID1, 1, GRID2, .TRUE.,
+      CALL PGCRVL (AXEN, 'AA', GCODE, 0D0, 2, GRID1, 1, GRID2, .TRUE.,
      *   PGWCSL, 16, 4, 50, CTYPE, WCS, NLDPRM, IERR)
 
 *-----------------------------------------------------------------------
