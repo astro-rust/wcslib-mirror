@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 3.5 2004/06/28 02:06:59 mcalabre Exp $
+*   $Id: prj.c,v 3.6 2004/08/25 04:07:22 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -88,7 +88,7 @@ const int CSC = 702;
 const int QSC = 703;
 
 
-/* Map error number to error message for each function. */
+/* Map status return value to message. */
 const char *prj_errmsg[] = {
    0,
    "Null prjprm pointer passed",
