@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.inc,v 3.5 2004/06/28 05:00:23 mcalabre Exp $
+*   $Id: prj.inc,v 3.6 2004/08/25 06:11:09 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -48,7 +48,7 @@
 
 *     Length of the PRJPRM data structure (INTEGER array).
       INTEGER   PRJLEN
-      PARAMETER (PRJLEN = 118)
+      PARAMETER (PRJLEN = 114)
 
 *     Codes for PRJ data structure elements used by PRJPUT and PRJGET.
       INTEGER   PRJ_BOUNDS, PRJ_CODE, PRJ_FLAG, PRJ_PHI0, PRJ_PV,

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.f,v 3.5 2004/06/28 04:51:35 mcalabre Exp $
+*   $Id: tprj2.f,v 3.6 2004/08/25 06:32:57 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -49,7 +49,7 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT ('Testing WCSLIB spherical projection routines',/,
      :        '--------------------------------------------')
 
@@ -77,32 +77,32 @@
 *     AZP: zenithal/azimuthal perspective.
       PV(1) =  2D0
       PV(2) = 30D0
-      WRITE (6, 40) 'Zenithal/azimuthal perspective', (PV(J), J=1,2)
+      WRITE (*, 40) 'Zenithal/azimuthal perspective', (PV(J), J=1,2)
       CALL PRJPLT ('AZP', 90, -90, PV)
 
 *     SZP: zenithal/azimuthal perspective.
       PV(1) =   2D0
       PV(2) = 210D0
       PV(3) =  60D0
-      WRITE (6, 40) 'Slant zenithal perspective', (PV(J), J=1,3)
+      WRITE (*, 40) 'Slant zenithal perspective', (PV(J), J=1,3)
       CALL PRJPLT ('SZP', 90, -90, PV)
 
 *     TAN: gnomonic.
-      WRITE (6, 30) 'Gnomonic'
+      WRITE (*, 30) 'Gnomonic'
       CALL PRJPLT ('TAN', 90,   5, PV)
 
 *     STG: stereographic.
-      WRITE (6, 30) 'Stereographic'
+      WRITE (*, 30) 'Stereographic'
       CALL PRJPLT ('STG', 90, -85, PV)
 
 *     SIN: orthographic.
       PV(1) = -0.3D0
       PV(2) =  0.5D0
-      WRITE (6, 40) 'Orthographic/synthesis', (PV(J), J=1,2)
+      WRITE (*, 40) 'Orthographic/synthesis', (PV(J), J=1,2)
       CALL PRJPLT ('SIN', 90, -90, PV)
 
 *     ARC: zenithal/azimuthal equidistant.
-      WRITE (6, 30) 'Zenithal/azimuthal equidistant'
+      WRITE (*, 30) 'Zenithal/azimuthal equidistant'
       CALL PRJPLT ('ARC', 90, -90, PV)
 
 *     ZPN: zenithal/azimuthal polynomial.
@@ -116,96 +116,96 @@
       PV(7) = -0.00019D0
       PV(8) =  0.00000D0
       PV(9) =  0.00000D0
-      WRITE (6, 40) 'Zenithal/azimuthal polynomial', (PV(J), J=0,9)
+      WRITE (*, 40) 'Zenithal/azimuthal polynomial', (PV(J), J=0,9)
       CALL PRJPLT ('ZPN', 90,  10, PV)
 
 *     ZEA: zenithal/azimuthal equal area.
-      WRITE (6, 30) 'Zenithal/azimuthal equal area'
+      WRITE (*, 30) 'Zenithal/azimuthal equal area'
       CALL PRJPLT ('ZEA', 90, -90, PV)
 
 *     AIR: Airy's zenithal projection.
       PV(1) = 45D0
-      WRITE (6, 40) 'Airy''s zenithal', PV(1)
+      WRITE (*, 40) 'Airy''s zenithal', PV(1)
       CALL PRJPLT ('AIR', 90, -85, PV)
 
 *     CYP: cylindrical perspective.
       PV(1) = 3.0D0
       PV(2) = 0.8D0
-      WRITE (6, 40) 'Cylindrical perspective', (PV(J), J=1,2)
+      WRITE (*, 40) 'Cylindrical perspective', (PV(J), J=1,2)
       CALL PRJPLT ('CYP', 90, -90, PV)
 
 *     CEA: cylindrical equal area.
       PV(1) = 0.75D0
-      WRITE (6, 40) 'Cylindrical equal area', PV(1)
+      WRITE (*, 40) 'Cylindrical equal area', PV(1)
       CALL PRJPLT ('CEA', 90, -90, PV)
 
 *     CAR: plate carree.
-      WRITE (6, 30) 'Plate carree'
+      WRITE (*, 30) 'Plate carree'
       CALL PRJPLT ('CAR', 90, -90, PV)
 
 *     MER: Mercator's.
-      WRITE (6, 30) 'Mercator''s'
+      WRITE (*, 30) 'Mercator''s'
       CALL PRJPLT ('MER', 85, -85, PV)
 
 *     SFL: Sanson-Flamsteed.
-      WRITE (6, 30) 'Sanson-Flamsteed (global sinusoid)'
+      WRITE (*, 30) 'Sanson-Flamsteed (global sinusoid)'
       CALL PRJPLT ('SFL', 90, -90, PV)
 
 *     PAR: parabolic.
-      WRITE (6, 30) 'Parabolic'
+      WRITE (*, 30) 'Parabolic'
       CALL PRJPLT ('PAR', 90, -90, PV)
 
 *     MOL: Mollweide's projection.
-      WRITE (6, 30) 'Mollweide''s'
+      WRITE (*, 30) 'Mollweide''s'
       CALL PRJPLT ('MOL', 90, -90, PV)
 
 *     AIT: Hammer-Aitoff.
-      WRITE (6, 30) 'Hammer-Aitoff'
+      WRITE (*, 30) 'Hammer-Aitoff'
       CALL PRJPLT ('AIT', 90, -90, PV)
 
 *     COP: conic perspective.
       PV(1) =  60D0
       PV(2) =  15D0
-      WRITE (6, 40) 'Conic perspective', (PV(J), J=1,2)
+      WRITE (*, 40) 'Conic perspective', (PV(J), J=1,2)
       CALL PRJPLT ('COP', 90, -25, PV)
 
 *     COE: conic equal area.
       PV(1) =  60D0
       PV(2) = -15D0
-      WRITE (6, 40) 'Conic equal area', (PV(J), J=1,2)
+      WRITE (*, 40) 'Conic equal area', (PV(J), J=1,2)
       CALL PRJPLT ('COE', 90, -90, PV)
 
 *     COD: conic equidistant.
       PV(1) = -60D0
       PV(2) =  15D0
-      WRITE (6, 40) 'Conic equidistant', (PV(J), J=1,2)
+      WRITE (*, 40) 'Conic equidistant', (PV(J), J=1,2)
       CALL PRJPLT ('COD', 90, -90, PV)
 
 *     COO: conic orthomorphic.
       PV(1) = -60D0
       PV(2) = -15D0
-      WRITE (6, 40) 'Conic orthomorphic', (PV(J), J=1,2)
+      WRITE (*, 40) 'Conic orthomorphic', (PV(J), J=1,2)
       CALL PRJPLT ('COO', 85, -90, PV)
 
 *     BON: Bonne's projection.
       PV(1) = 30D0
-      WRITE (6, 40) 'Bonne''s', PV(1)
+      WRITE (*, 40) 'Bonne''s', PV(1)
       CALL PRJPLT ('BON', 90, -90, PV)
 
 *     PCO: polyconic.
-      WRITE (6, 30) 'Polyconic'
+      WRITE (*, 30) 'Polyconic'
       CALL PRJPLT ('PCO', 90, -90, PV)
 
 *     TSC: tangential spherical cube.
-      WRITE (6, 30) 'Tangential spherical cube'
+      WRITE (*, 30) 'Tangential spherical cube'
       CALL PRJPLT ('TSC', 90, -90, PV)
 
 *     CSC: COBE quadrilateralized spherical cube.
-      WRITE (6, 30) 'COBE quadrilateralized spherical cube'
+      WRITE (*, 30) 'COBE quadrilateralized spherical cube'
       CALL PRJPLT ('CSC', 90, -90, PV)
 
 *     QSC: quadrilateralized spherical cube.
-      WRITE (6, 30) 'Quadrilateralized spherical cube'
+      WRITE (*, 30) 'Quadrilateralized spherical cube'
       CALL PRJPLT ('QSC', 90, -90, PV)
 
       CALL PGASK (0)
@@ -243,7 +243,7 @@
          STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
  10   CONTINUE
 
-      WRITE (6, 20) PCODE, NORTH, SOUTH
+      WRITE (*, 20) PCODE, NORTH, SOUTH
  20   FORMAT ('Plotting ',A3,'; Latitudes',I3,' to',I4,'.')
 
       CALL PGASK (0)

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.h,v 3.5 2004/06/28 01:31:49 mcalabre Exp $
+*   $Id: cel.h,v 3.6 2004/08/25 04:20:01 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.5 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 3.6 - C routines that implement the FITS World Coordinate System
 *   (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -65,7 +65,7 @@
 *                        Celestial transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null celprm pointer passed.
 *
@@ -79,7 +79,7 @@
 *                        Celestial transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null celprm pointer passed.
 *
@@ -98,7 +98,7 @@
 *                        Celestial transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null celprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -127,12 +127,12 @@
 *      theta             system of the projection, in degrees.
 *      lng,lat  double[] Celestial longitude and latitude of the projected
 *                        point, in degrees.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of (x,y).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null celprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -164,12 +164,12 @@
 *      phi,     double[] Longitude and latitude in the native coordinate
 *      theta             system of the projection, in degrees.
 *      x,y      double[] Projected coordinates, "degrees".
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of (lng,lat).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null celprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -319,9 +319,9 @@
 *   If the vector length is 1 then the stride is ignored and may be set to 0.
 *
 *
-*   Error codes
-*   -----------
-*   Error messages to match the error codes returned from each function are
+*   Status return values
+*   --------------------
+*   Error messages to match the status value returned from each function are
 *   encoded in the cel_errmsg character array.
 *
 *===========================================================================*/
@@ -333,12 +333,6 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
-
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
 #endif
 
 
@@ -372,25 +366,23 @@ struct celprm {
    int    padding;		/* (Dummy inserted for alignment purposes.) */
 };
 
-#if __STDC__  || defined(__cplusplus)
-   int celini(struct celprm *);
-
-   int celprt(const struct celprm *);
-
-   int celset(struct celprm *);
-
-   int celx2s(struct celprm *, int, int, int, int,
-              const double[], const double[],
-              double[], double[], double[], double[], int[]);
-
-   int cels2x(struct celprm *, int, int, int, int,
-              const double[], const double[],
-              double[], double[], double[], double[], int[]);
-#else
-   int celini(), celprt(), celset(), celx2s(), cels2x();
-#endif
-
 #define CELLEN (sizeof(struct celprm)/sizeof(int))
+
+
+int celini(struct celprm *);
+
+int celprt(const struct celprm *);
+
+int celset(struct celprm *);
+
+int celx2s(struct celprm *, int, int, int, int,
+           const double[], const double[],
+           double[], double[], double[], double[], int[]);
+
+int cels2x(struct celprm *, int, int, int, int,
+           const double[], const double[],
+           double[], double[], double[], double[], int[]);
+
 
 #ifdef __cplusplus
 }

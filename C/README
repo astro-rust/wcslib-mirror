@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.5
+                                  WCSLIB 3.6
 ------------------------------------------------------------------------------
 WCSLIB is a C library that implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  It is available from
@@ -100,8 +100,10 @@ C/test/
    tspx.c       Test closure of the spectral transformation routines.
    tspc.c       Test closure of the spectral transformation driver routines
                 (requires PGPLOT and X11).
-   twcs1.c      Test closure of wcss2p() and wcsp2s().
-   twcs2.c      Test closure of wcsmix() (requires PGPLOT and X11).
+   twcs.c       Test closure of wcss2p() and wcsp2s().
+   twcsmix.c    Test closure of wcsmix() (requires PGPLOT and X11).
+   twcssub.c    Test the extraction of a coordinate description for a subimage
+                from a wcsprm struct by wcssub().
    tpih1.c      Test wcspih(), printing out the wcsprm structs using wcsprt().
    tpih2.c      Test wcspih(), plotting coordinate grids (requires PGSBOX,
                 PGPLOT, and X11).
@@ -192,11 +194,12 @@ addressed by tprj2, tcel1, and tcel2 which plot test grids for visual
 inspection of scaling, orientation, and other macroscopic characteristics of
 the projections.
 
-twcs1 tests closure of wcss2p() and wcsp2s() for a number of selected
-projections.  twcs2 verifies wcsmix() on the 1 degree grid of celestial
+twcs tests closure of wcss2p() and wcsp2s() for a number of selected
+projections.  twcsmix verifies wcsmix() on the 1 degree grid of celestial
 longitude and latitude for a number of selected projections.  It plots a test
 grid for each projection and indicates the location of successful and failed
-solutions.
+solutions.  twcssub tests the extraction of a coordinate description for a
+subimage from a wcsprm struct by wcssub().
 
 tpih1 and tpih2 verify wcspih().  The first prints the contents of the structs
 returned by wcspih() using wcsprt() and the second uses cpgsbox() to draw
@@ -223,8 +226,8 @@ preferable to use the native versions.
 Installation notes
 ------------------
 A GNU makefile is provided; GNU make (referred to below as gmake) must be
-used.  A few variables are defined at the start of the makefile that you may
-need to tailor for your purposes; instructions are given in the makefile
+used.  A few variables that you may need to tailor for your purposes are
+defined at the start of the makefile; instructions are given in the makefile
 itself.  You should then be able to build 'libwcs.a' via
 
    gmake
@@ -240,4 +243,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.5 2004/06/28 04:40:10 mcalabre Exp $
+$Id: README,v 3.6 2004/08/25 05:22:58 cal103 Exp $

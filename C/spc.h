@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.h,v 3.5 2004/06/28 01:48:38 mcalabre Exp $
+*   $Id: spc.h,v 3.6 2004/08/25 04:21:33 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.5 - C routines that implement the spectral coordinate systems
+*   WCSLIB 3.6 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -65,7 +65,7 @@
 *                        Spectral transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spcprm pointer passed.
 *
@@ -79,7 +79,7 @@
 *                        Spectral transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spcprm pointer passed.
 *
@@ -98,7 +98,7 @@
 *                        Spectral transformation parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spcprm pointer passed.
 *                           2: Invalid spectral parameters.
@@ -120,12 +120,12 @@
 *
 *   Returned:
 *      spec     double[] Spectral coordinate, in SI units.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value status for each vector element:
 *                           0: Success.
 *                           1: Invalid value of x.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spcprm pointer passed.
 *                           2: Invalid spectral parameters.
@@ -150,12 +150,12 @@
 *
 *   Returned:
 *      x        double[] Intermediate world coordinates, in SI units.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value status for each vector element:
 *                           0: Success.
 *                           1: Invalid value of spec.
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null spcprm pointer passed.
 *                           2: Invalid spectral parameters.
@@ -249,9 +249,9 @@
 *   If the vector length is 1 then the stride is ignored and may be set to 0.
 *
 *
-*   Error codes
-*   -----------
-*   Error messages to match the error codes returned from each function are
+*   Status return values
+*   --------------------
+*   Error messages to match the status value returned from each function are
 *   are encoded in the spc_errmsg character array.
 *
 *
@@ -281,12 +281,6 @@
 
 #ifdef __cplusplus
 extern "C" {
-#endif
-
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
 #endif
 
 
@@ -368,25 +362,18 @@ struct spcprm {
 #undef SPCS2X
 #endif
 
-#if __STDC__ || defined(__cplusplus)
 #define SPCINI struct spcprm *
 #define SPCPRT const struct spcprm *
 #define SPCSET struct spcprm *
 #define SPCX2S struct spcprm *, int, int, int, const double[], double[], int[]
 #define SPCS2X struct spcprm *, int, int, int, const double[], double[], int[]
-#else
-#define SPCINI
-#define SPCPRT
-#define SPCSET
-#define SPCX2S
-#define SPCS2X
-#endif
 
 int spcini(SPCINI);
 int spcprt(SPCPRT);
 int spcset(SPCSET);
 int spcx2s(SPCX2S);
 int spcs2x(SPCS2X);
+
 
 #ifdef __cplusplus
 };

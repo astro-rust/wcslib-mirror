@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 3.5 2004/06/28 01:25:06 mcalabre Exp $
+*   $Id: tpih1.c,v 3.6 2004/08/25 05:34:13 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, by reading a
@@ -58,7 +58,7 @@ char *argv;
 
    /* Open the FITS WCS test header. */
    if ((fptr = fopen(infile, "r")) == 0) {
-      fprintf(stderr, "Error opening %s\n", infile);
+      fprintf(stderr, "ERROR opening %s\n", infile);
       return 1;
    }
 
@@ -86,20 +86,20 @@ char *argv;
 
    relax = WCSHDR_all;
    if (status = wcspih(header, nkeys, relax, 3, &nreject, &nwcs, &wcs)) {
-      fprintf(stderr, "wcspih error %d, %s.\n", status, wcs_errmsg[status]);
+      fprintf(stderr, "wcspih ERROR %d, %s.\n", status, wcs_errmsg[status]);
    }
 
    for (i = 0; i < nwcs; i++) {
       printf("\n------------------------------------"
            "------------------------------------\n");
       if (status = wcsset(wcs+i)) {
-         fprintf(stderr, "wcsset error %d, %s.\n", status,
+         fprintf(stderr, "wcsset ERROR %d, %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
 
       if (status = wcsprt(wcs+i)) {
-         fprintf(stderr, "wcsprt error %d, %s.\n", status,
+         fprintf(stderr, "wcsprt ERROR %d, %s.\n", status,
                  wcs_errmsg[status]);
       }
    }

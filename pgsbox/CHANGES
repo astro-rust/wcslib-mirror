@@ -1,3 +1,8 @@
+PGSBOX version 3.6 (2004/08/25)
+-------------------------------
+
+* Further generalization of the Makefile, with numerous minor fixes.
+
 PGSBOX version 3.5 (2004/06/28)
 -------------------------------
 
@@ -84,4 +89,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.5 2004/06/28 05:44:50 mcalabre Exp $
+$Id: CHANGES,v 3.6 2004/08/25 06:02:11 cal103 Exp $

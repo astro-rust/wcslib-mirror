@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.h,v 3.5 2004/06/28 05:26:38 mcalabre Exp $
+*   $Id: pgwcsl.h,v 3.6 2004/08/24 08:36:29 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
@@ -96,7 +96,7 @@
 *                        Context elements for opcode == 2.
 *
 *   Returned:
-*      ierr     int*     Error status
+*      ierr     int*     Status return value:
 *                           0: Success.
 *                           1: Invalid parameters.
 *                           2: Invalid world coordinate.

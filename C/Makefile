@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 3.5.
+#   GNU makefile for building WCSLIB 3.6.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -22,7 +22,6 @@
 #            SUN/Quant  SUN/GNU with "Quantify".
 #            Linux      Some version of Linux.
 #            Linuxp     Some version of Linux, with profiling options.
-#            DEC/Alpha  DEC/Alpha running Digital Unix (OSF/1).
 #
 #         Note that K&R C is no longer supported.
 #
@@ -37,10 +36,10 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: Makefile,v 3.5 2004/06/28 04:41:01 mcalabre Exp $
+#   $Id: Makefile,v 3.6 2004/08/25 05:26:20 cal103 Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
-  CC := gcc
+  CC := gcc -ansi
   CFLAGS := -O
 
 # Flex; add -d to FLFLAGS for debugging.
@@ -50,11 +49,9 @@
 # Reset this to ":" if ranlib is not needed.
   RANLIB := ranlib
 
-# Linker options.
+# Use the C compiler to link executables.
+  LD := gcc
   LDFLAGS := -s
-
-# Extra required libraries.
-  LIBS := -lm
 
 # There are three choices for trigd functions - cosd(), sind(), tand(),
 # acosd(), asind(), atand(), and atan2d().  Uncomment one of the following
@@ -73,7 +70,7 @@
    # WCSTRIG := MACRO
 
 # The PGPLOTLIB option is only required for compiling test programs (tprj2,
-# tprj2_s tcel1, tcel2, tspc, and twcs2) that use PGPLOT to plot test grids.
+# tprj2_s tcel1, tcel2, tspc, and twcsmix) that use PGPLOT to plot test grids.
 # You can circumvent this by setting PGPLOTLIB to blank.  PGPLOT is a FORTRAN
 # plotting library with separate C interface available from astro.caltech.edu.
 
@@ -85,8 +82,8 @@
   CFITSIOINC := /usr/local/include/cfitsio
   CFITSIOLIB := -L/usr/local/lib -lcfitsio
 
-# Use the FORTRAN compiler to link to PGPLOT.
-  LD := f77
+# Extra required libraries.
+  LIBS := -lm
 
 # Extra files to clean up.
   override EXTRA_CLEAN :=
@@ -96,27 +93,24 @@
 #---------------------------------------------
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
-  CC      := gcc -ansi
   CFLAGS  += -Wall -Wno-parentheses
-  LD      := g77
-  LIBS    := -L/opt/SUNWspro/lib -lm
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -lg2c -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
   CC      := gcc-3.1.1 -ansi
   CFLAGS  += -Wall -Wno-parentheses
-  LD      := g77-3.1.1
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  LD      := gcc-3.1.1
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -lg2c -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
-  CC      := gcc -ansi
   CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
-  LD      := g77
   LDFLAGS := -pg -a -g
-  LIBS    := -L/opt/SUNWspro/SC5.0/lib/libp -lm
-  PGPLOTLIB := -lcpgplot -lpgplot_g77 -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
+  LIBS    := -lg2c -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
@@ -124,6 +118,8 @@ ifeq "$(FLAVOUR)" "SUN/ANSI"
   CC      := cc
   CFLAGS  += -I/usr/local/include
   WCSTRIG := NATIVE
+  LD      := f77
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
   LIBS    := -lsunmath -lm
 endif
 
@@ -132,7 +128,8 @@ ifeq "$(FLAVOUR)" "SUN/Pure"
   CFLAGS  := -g
   WCSTRIG := NATIVE
   LDFLAGS :=
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -lg2c -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
   override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
 endif
 
@@ -141,31 +138,23 @@ ifeq "$(FLAVOUR)" "SUN/Quant"
   CFLAGS  := -g
   WCSTRIG := NATIVE
   LDFLAGS :=
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  LIBS    := -lg2c -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
-  CC      := gcc -ansi
   CFLAGS  += -Wall -Wno-parentheses
-  LD      := g77
   PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
+  LIBS    := -lg2c -lm
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
-  CC      := gcc -ansi
-  CFLAGS  := -pg -g -O -Wall -Wno-parentheses
-  LD      := g77
-  LDFLAGS := -pg -g
+  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
+  LDFLAGS := -pg -a -g
   PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
-endif
-
-ifeq "$(FLAVOUR)" "DEC/Alpha"
-  CC      := cc
-  CFLAGS  += -D"atan2d=atand2" -I/usr/local/include
-  LD      := cc
-  WCSTRIG := NATIVE
-  PGPLOTLIB := -L/usr/local/lib -lcpgplot -lpgplot -lfor -lUfor -lX11
+  LIBS    := -lg2c -lm
+  override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 #-----------------------------------------------------------------------------
@@ -196,7 +185,7 @@ ifneq "$(PGPLOTLIB)" ""
   TPRJ2_S := tprj2_s
   TCEL    := tcel1 tcel2
   TSPC    := tspc
-  TWCS2   := twcs2
+  TWCSMIX := twcsmix
   TPIH2   := tpih2
 endif
 
@@ -207,20 +196,21 @@ PGSBOX := $(addprefix ../pgsbox/, cpgsbox.o pgsbox.o)
 
 %.c : %.l
 	-@ echo ""
-	$(FLEX) $(FLFLAGS) -P$* $<
-	$(RM) $@
-	mv -f lex.$*.c $@
+	   $(FLEX) $(FLFLAGS) -P$* $<
+	   $(RM) $@
+	   mv -f lex.$*.c $@
 
 %.o : %.c
 	-@ echo ""
-	$(CC) $(CFLAGS) -c $<
+	   $(CC) $(CFLAGS) -c $<
 
 %.i : %.c
 	-@ echo ""
-	$(CC) $(CFLAGS) -E -o $@ $<
+	   $(CC) $(CFLAGS) -E -o $@ $<
 
 %.d : %.c
-	-@ $(CC) $(CFLAGS) -I. -E $< | \
+	-@ echo ""
+	-@ $(CC) $(CFLAGS) -E -I. $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
@@ -241,7 +231,7 @@ clean :
 
 cleaner : clean
 	- $(RM) tlin tprj1 tprj2 tsph tcel1 tcel2 tspx tspc
-	- $(RM) twcs1 twcs2
+	- $(RM) twcs twcssub twcsmix
 	- $(RM) tofits wcs.fits tpih1 tpih2
 	- $(RM) tlin_s tprj1_s tprj2_s tsph_s
 
@@ -249,7 +239,7 @@ cleanest realclean : cleaner
 	- $(RM) $(WCSLIB)
 
 test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
-       twcs1 $(TWCS2) wcs.fits tpih1 $(TPIH2)
+       twcs twcssub $(TWCSMIX) wcs.fits tpih1 $(TPIH2)
 	-@ echo ""
 	-@ echo "Running WCSLIB test programs:"
 	-@ echo ""
@@ -275,10 +265,12 @@ test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
 	   -@ tspc < /dev/null
         endif
 	-@ echo ""
-	-@ twcs1
-        ifdef TWCS2
+	-@ twcs
+	-@ echo ""
+	-@ twcssub
+        ifdef TWCSMIX
 	   -@ echo ""
-	   -@ twcs2 < /dev/null
+	   -@ twcsmix < /dev/null
         endif
 	-@ echo ""
 	-@ tpih1
@@ -302,12 +294,12 @@ test_s : show_all tlin_s tprj1_s $(TPRJ2_S) tsph_s
 	-@ echo ""
 	-@ tsph_s
 
-tlin tprj1 tsph tspx twcs1 tpih1 : % : test/%.c $(WCSLIB)
+tlin tprj1 tsph tspx twcs twcssub tpih1 : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel1 tcel2 tspc twcs2 : % : test/%.c $(WCSLIB)
+tprj2 tcel1 tcel2 tspc twcsmix : % : test/%.c $(WCSLIB)
 	-@ echo ""
 	   $(CC) $(CFLAGS) -I. -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(WCSLIB) $(PGPLOTLIB) $(LIBS)
@@ -321,7 +313,8 @@ tpih2 : test/tpih2.c $(WCSLIB) $(PGSBOX) $(WCSLIB)(pgwcsl.o)
 	   $(RM) $@.o
 
 $(PGSBOX) $(WCSLIB)(pgwcsl.o) :
-	$(MAKE) -C ../pgsbox all wcslib
+	-@ echo ""
+	   $(MAKE) -C ../pgsbox all wcslib
 
 tofits : test/tofits.c
 	$(CC) $(CFLAGS) -o $@ $<
@@ -349,11 +342,11 @@ show_all :
 	-@ echo "FLFLAGS     := $(FLFLAGS)"
 	-@ echo "RANLIB      := $(RANLIB)"
 	-@ echo "LDFLAGS     := $(LDFLAGS)"
-	-@ echo "LIBS        := $(LIBS)"
 	-@ echo "WCSTRIG     := $(WCSTRIG)"
 	-@ echo "CFITSIOINC  := $(CFITSIOINC)"
 	-@ echo "CFITSIOLIB  := $(CFITSIOLIB)"
 	-@ echo "PGPLOTLIB   := $(PGPLOTLIB)"
+	-@ echo "LIBS        := $(LIBS)"
 	-@ echo "EXTRA_CLEAN := $(EXTRA_CLEAN)"
 	-@ echo ""
 
@@ -387,5 +380,6 @@ tspc    : spc.h spx.h wcstrig.h
 tsph    : sph.h wcstrig.h
 tsph_s  : sph.h wcstrig.h
 tspx    : spx.h
-twcs1   : cel.h lin.h prj.h spc.h spx.h wcs.h
-twcs2   : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h
+twcs    : cel.h lin.h prj.h spc.h spx.h wcs.h
+twcssub : cel.h lin.h prj.h spc.h spx.h wcs.h
+twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h

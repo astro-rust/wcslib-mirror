@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.c,v 3.5 2004/06/28 01:06:22 mcalabre Exp $
+*   $Id: tspx.c,v 3.6 2004/08/25 05:44:15 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -39,11 +39,6 @@
 
 #include <spx.h>
 
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 #define NSPEC 9991
 
@@ -77,8 +72,8 @@ int main()
    printf("\nTesting closure of WCSLIB spectral transformation routines\n");
    printf("----------------------------------------------------------\n");
 
-   /* List error messages. */
-   printf("\nList of spx error codes:\n");
+   /* List status return messages. */
+   printf("\nList of spx status return values:\n");
    for (j = 1; j <= 4 ; j++) {
       printf("   %d: %s.\n", j, spx_errmsg[j]);
    }

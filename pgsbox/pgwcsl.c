@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.c,v 3.5 2004/06/28 05:38:20 mcalabre Exp $
+*   $Id: pgwcsl.c,v 3.6 2004/08/24 08:40:40 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -82,7 +82,7 @@ int *ierr;
       if (*contrl == 0) {
          if (*ierr = wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel,
             &stat)) {
-            /* Translate error codes. */
+            /* Translate status return values. */
             *ierr = stat ? 2 : 1;
             return;
          }
@@ -130,7 +130,7 @@ int *ierr;
                wrld+wcsp->lng, wrld+wcsp->lat);
             if (*ierr = wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel,
                &stat)) {
-               /* Translate error codes. */
+               /* Translate status return values. */
                *ierr = stat ? 2 : 1;
                return;
             }
@@ -141,7 +141,7 @@ int *ierr;
                wrld+wcsp->lng, wrld+wcsp->lat);
             if (*ierr = wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd,
                contxt+6, &stat)) {
-               /* Translate error codes. */
+               /* Translate status return values. */
                *ierr = stat ? 2 : 1;
                return;
             }
@@ -193,7 +193,7 @@ int *ierr;
 
       if (*ierr = wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel,
          &stat)) {
-         /* Translate error codes. */
+         /* Translate status return values. */
          *ierr = stat ? 2 : 1;
          return;
       }
@@ -224,7 +224,7 @@ int *ierr;
       /* Compute world coordinates from pixel coordinates. */
       if (*ierr = wcsp2s(wcsp, 1, 0, pixel, imgcrd, &phi, &theta, wrld,
          &stat)) {
-         /* Translate error codes. */
+         /* Translate status return values. */
          *ierr = stat ? 3 : 1;
          return;
       }

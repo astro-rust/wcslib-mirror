@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgtest.f,v 3.5 2004/06/28 05:37:31 mcalabre Exp $
+*   $Id: pgtest.f,v 3.6 2004/08/24 08:42:14 cal103 Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -136,7 +136,7 @@
 *        - Suppression of zero arcmin and arcsec fields in sexagesimal
 *          degree format.
 
-      WRITE (6, '(/,A)') 'Longitude-velocity map'
+      WRITE (*, '(/,A)') 'Longitude-velocity map'
 
 *     Reference pixel coordinates.
       NLDPRM(1) =   1D0
@@ -211,7 +211,7 @@
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
 
-      WRITE (6, '(/,A)') 'Azimuth-frequency scan'
+      WRITE (*, '(/,A)') 'Azimuth-frequency scan'
 
 *     Reference pixel coordinates.
       NLDPRM(1) = 0.5D0
@@ -268,7 +268,7 @@
 *        - Logarithmic labelling over many orders of magnitude.
 *        - Single-character annotation on a vertical axis is upright.
 
-      WRITE (6, '(/,A)') 'Z versus time plot'
+      WRITE (*, '(/,A)') 'Z versus time plot'
 
 *     Function types.
       FCODE(1) = 'Lin '
@@ -335,7 +335,7 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
-      WRITE (6, '(/,A)') 'Simple SIN projection'
+      WRITE (*, '(/,A)') 'Simple SIN projection'
 
       STATUS = WCSINI (2, WCS)
 
@@ -413,7 +413,7 @@
 *        - Suppression of common zero arcmin and arcsec fields in
 *          sexagesimal degree format.
 
-      WRITE (6, '(/,A)') 'Conic equal area projection'
+      WRITE (*, '(/,A)') 'Conic equal area projection'
 
       STATUS = WCSINI (2, WCS)
 
@@ -534,7 +534,7 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
-      WRITE (6, '(/,A)') 'Polyconic projection with colour-coded grid'
+      WRITE (*, '(/,A)') 'Polyconic projection with colour-coded grid'
 
       STATUS = WCSINI (2, WCS)
 
@@ -737,7 +737,7 @@
 *          +/- 180 degrees.
 *        - Suppression of labels which would overlap one another.
 
-      WRITE (6, '(/,A)') 'Plate Carree projection'
+      WRITE (*, '(/,A)') 'Plate Carree projection'
 
       NAXIS(1) = 181
       NAXIS(2) =  91
@@ -889,7 +889,7 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
-      WRITE (6, '(/,A)') 'Plate Carree projection'
+      WRITE (*, '(/,A)') 'Plate Carree projection'
 
       BLC(1) = -180.0
       BLC(2) =  -90.0
@@ -964,7 +964,7 @@
 *        - User selection of what edges to label.
 *        - Automatic choice of coordinate increments.
 
-      WRITE (6, '(/,A)') 'Linear plot with alternative labelling'
+      WRITE (*, '(/,A)') 'Linear plot with alternative labelling'
 
       IF (LARGE) THEN
          CALL PGVSTD ()
@@ -1087,7 +1087,7 @@
 *        - Calendar date axis labelling.
 *        - Single-character annotation on a vertical axis is upright.
 
-      WRITE (6, '(/,A)') 'Calendar axes using subroutine PGLBOX'
+      WRITE (*, '(/,A)') 'Calendar axes using subroutine PGLBOX'
 
       CALL PGSWIN (51900.0, 52412.0, 51900.0, 57020.0)
 
@@ -1126,7 +1126,7 @@
 *        - Tick marks and labels at the edges of the frame.
 *        - Single-character annotation on a vertical axis is upright.
 
-      WRITE (6, '(/,A)') 'Simple linear axes handled by pgwcsl()'
+      WRITE (*, '(/,A)') 'Simple linear axes handled by pgwcsl()'
 
       NAXIS(1) = 3
       NAXIS(2) = 3

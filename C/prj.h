@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.h,v 3.5 2004/06/28 02:13:38 mcalabre Exp $
+*   $Id: prj.h,v 3.6 2004/08/25 04:19:24 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 3.5 - C routines that implement the spherical map projections
+*   WCSLIB 3.6 - C routines that implement the spherical map projections
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -92,7 +92,7 @@
 *                        Projection parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null prjprm pointer passed.
 *
@@ -106,7 +106,7 @@
 *                        Projection parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null prjprm pointer passed.
 *
@@ -139,7 +139,7 @@
 *                        Projection parameters (see below).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null prjprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -163,12 +163,12 @@
 *   Returned:
 *      phi,     double[] Longitude and latitude of the projected point in
 *      theta             native spherical coordinates, in degrees.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of (x,y).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null prjprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -195,12 +195,12 @@
 *
 *   Returned:
 *      x,y      double[] Projected coordinates.
-*      stat     int[]    Error status for each vector element:
+*      stat     int[]    Status return value for each vector element:
 *                           0: Success.
 *                           1: Invalid value of (phi,theta).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                           0: Success.
 *                           1: Null prjprm pointer passed.
 *                           2: Invalid projection parameters.
@@ -379,9 +379,9 @@
 *      within the ranges [-180,180] for phi, and [-90,90] for theta.
 *
 *
-*   Error codes
-*   -----------
-*   Error messages to match the error codes returned from each function are
+*   Status return values
+*   --------------------
+*   Error messages to match the status value returned from each function are
 *   encoded in the prj_errmsg character array.
 *
 *
@@ -393,8 +393,8 @@
 *   least 1E-10 degree of longitude and latitude has been verified for typical
 *   projection parameters on the 1 degree graticule of native longitude and
 *   latitude (to within 5 degrees of any latitude where the projection may
-*   diverge).  Refer to the tproj1.c and tproj2.c test routines which
-*   accompany this software.
+*   diverge).  Refer to the tprj1.c and tprj2.c test routines that accompany
+*   this software.
 *
 *===========================================================================*/
 
@@ -405,15 +405,9 @@
 extern "C" {
 #endif
 
-#if !defined(__STDC__) && !defined(__cplusplus)
-#ifndef const
-#define const
-#endif
-#endif
 
 /* Total number of projection parameters; 0 to PVN-1. */
 #define PVN 30
-
 
 extern const char *prj_errmsg[];
 #define prjini_errmsg prj_errmsg
@@ -451,7 +445,6 @@ extern const char prj_codes[26][4];
 #undef PRJS2X
 #endif
 
-#if __STDC__ || defined(__cplusplus)
 #define PRJINI struct prjprm *
 #define PRJPRT const struct prjprm *
 #define PRJSET struct prjprm *
@@ -461,13 +454,6 @@ extern const char prj_codes[26][4];
 #define PRJS2X struct prjprm *, int, int, int, int, \
                const double[], const double[],      \
                double[], double[], int[]
-#else
-#define PRJINI
-#define PRJPRT
-#define PRJSET
-#define PRJX2S
-#define PRJS2X
-#endif
 
 
 struct prjprm {
@@ -685,6 +671,7 @@ extern int prj_stat;
         qscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
 #define qscfwd(phi, theta, prj, x, y) \
         qscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
+
 
 #ifdef __cplusplus
 };

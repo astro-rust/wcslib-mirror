@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,16 +27,16 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.inc,v 3.5 2004/06/28 05:06:02 mcalabre Exp $
+*   $Id: wcs.inc,v 3.6 2004/08/25 06:06:53 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   WCSCOPY, WCSFREE, WCSGET, WCSINI, WCSMIX, WCSNPS,
-     :          WCSNPV, WCSP2S, WCSPRT, WCSPUT, WCSS2P, WCSSET
+     :          WCSNPV, WCSP2S, WCSPRT, WCSPUT, WCSS2P, WCSSET, WCSSUB
 
 *     Length of the WCSPRM data structure (INTEGER array).
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 358)
+      PARAMETER (WCSLEN = 374)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_ALT, WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CNAME,
@@ -46,7 +46,7 @@
      :          WCS_MJDAVG, WCS_MJDOBS, WCS_NAXIS, WCS_NPS, WCS_NPSMAX,
      :          WCS_NPV, WCS_NPVMAX, WCS_OBSGEO, WCS_PC, WCS_PS, WCS_PV,
      :          WCS_RADESYS, WCS_RESTFRQ, WCS_RESTWAV, WCS_SPECSYS,
-     :          WCS_SSYSOBS, WCS_VELOSYS, WCS_VSOURCE, WCS_WCSNAME,
+     :          WCS_SSYSOBS, WCS_SSYSSRC, WCS_VELOSYS, WCS_WCSNAME,
      :          WCS_ZSOURCE
 
       PARAMETER (WCS_FLAG     = 100)
@@ -81,7 +81,7 @@
       PARAMETER (WCS_SPECSYS  = 129)
       PARAMETER (WCS_SSYSOBS  = 130)
       PARAMETER (WCS_VELOSYS  = 131)
-      PARAMETER (WCS_VSOURCE  = 132)
+      PARAMETER (WCS_SSYSSRC  = 132)
       PARAMETER (WCS_ZSOURCE  = 133)
       PARAMETER (WCS_OBSGEO   = 134)
       PARAMETER (WCS_DATEOBS  = 135)
@@ -101,3 +101,14 @@
       PARAMETER (WCS_LIN      = 206)
       PARAMETER (WCS_CEL      = 207)
       PARAMETER (WCS_SPC      = 208)
+
+*     Flag bits for the AXES argument.
+      INTEGER WCSSUB_CELESTIAL, WCSSUB_CUBEFACE, WCSSUB_LATITUDE,
+     :        WCSSUB_LONGITUDE, WCSSUB_SPECTRAL, WCSSUB_STOKES
+
+      PARAMETER (WCSSUB_LONGITUDE = 4096 +  1)
+      PARAMETER (WCSSUB_LATITUDE  = 4096 +  2)
+      PARAMETER (WCSSUB_CUBEFACE  = 4096 +  4)
+      PARAMETER (WCSSUB_CELESTIAL = 4096 +  7)
+      PARAMETER (WCSSUB_SPECTRAL  = 4096 +  8)
+      PARAMETER (WCSSUB_STOKES    = 4096 + 16)

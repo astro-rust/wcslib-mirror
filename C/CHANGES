@@ -1,3 +1,62 @@
+WCSLIB version 3.6 (2004/08/25)
+-------------------------------
+
+* New service routine, wcssub() extracts the coordinate description for a
+  subimage from a wcsprm struct.  wcscopy() is now implemented as a
+  preprocessor macro that invokes wcssub().  New test program, twcssub.c,
+  tests wcssub().
+
+* In wcspih():
+
+  1) Fixed handling of string-valued keywords where the inline comment
+     contains a single-quote character (').
+
+  2) Fixed the address arithmetic for EPOCH and VELREF.
+
+  3) Translate VSOURCEa into ZSOURCEa if required.
+
+  4) Recognize SSYSSRCa.
+
+  5) Support free-format string keyvalues, as well as integer and floating-
+     point keyvalues; documented this in the prologue of wcshdr.h.
+
+  6) Allow header cards without inline comments.
+
+  7) Fixed function prototyping in wcspih.l (i.e. ANSI and non-ANSI forms were
+     potentially mixed).
+
+  8) Catch an unhandled newline character on the END card that was echoed
+     to stdout.
+
+  9) In error messages, print "ERROR" (uppercase) - POSIX standard.
+
+* Modified wcs.cards to explain and test free-format keyvalues, and also
+  augmented the inline comment on illegal WCS cards that are to be rejected,
+  and WCS-like cards to be discarded.  Added a header card with no inline
+  comment.
+
+* Removed vsource from the wcsprm struct and added ssyssrc.
+
+* In wcsini(), fixed a problem with memory management for wcs.pv when NPVMAX
+  is zero; likewise for wcs.ps and NPSMAX.
+
+* In wcsprt(), don't print auxiliary coordinate system information in arrays
+  with zero address.
+
+* In wcss2p(), status == 9 (one or more invalid world coordinates) was not
+  returned appropriately.
+
+* Renamed twcs1.c to twcs.c, and twcs2.c to twcsmix.c.
+
+* "Error status/code/number" is now referred to consistently as the "status
+  return value".
+
+* Some vestiges of K&R C were removed: preprocessor definition of const, and
+  K&R function prototypes.
+
+* Worked over the C, FORTRAN, and PGSBOX makefiles, in particular to make them
+  all consistent.
+
 WCSLIB version 3.5 (2004/06/28)
 -------------------------------
 
@@ -418,4 +477,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.5 2004/06/28 04:43:02 mcalabre Exp $
+$Id: CHANGES,v 3.6 2004/08/25 06:01:48 cal103 Exp $

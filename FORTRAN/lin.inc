@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.inc,v 3.5 2004/06/28 04:59:46 mcalabre Exp $
+*   $Id: lin.inc,v 3.6 2004/08/25 06:11:51 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -36,7 +36,7 @@
 
 *     Length of the LINPRM data structure (INTEGER array).
       INTEGER   LINLEN
-      PARAMETER (LINLEN = 24)
+      PARAMETER (LINLEN = 14)
 
 *     Codes for LIN data structure elements used by LINPUT and LINGET.
       INTEGER   LIN_CDELT, LIN_CRPIX, LIN_FLAG, LIN_NAXIS, LIN_PC

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.f,v 3.5 2004/06/28 04:52:11 mcalabre Exp $
+*   $Id: tspx.f,v 3.6 2004/08/25 06:34:32 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPX
@@ -62,7 +62,7 @@
 *#include <f77_floatingpoint.h>
 *      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing closure of WCSLIB spectral transformation ',
      :        'routines',/'----------------------------------------',
      :        '------------------')
@@ -71,11 +71,11 @@
       RESTWAV = C/RESTFRQ
 
 *     Exercise SPECX.
-      WRITE (6, 20)
+      WRITE (*, 20)
  20   FORMAT (/,'Testing spectral cross-conversions (specx).',/)
       STATUS = SPECX('VELO', 4.3D5, RESTFRQ, RESTWAV, SPX)
 
-      WRITE (6, 30) SPX(1), SPX(2), SPXI(1), SPXI(2), (SPX(J), J=4,14)
+      WRITE (*, 30) SPX(1), SPX(2), SPXI(1), SPXI(2), (SPX(J), J=4,14)
  30   FORMAT ('    restfrq: ',1PE20.12,/,'    restwav: ',1PE20.12,/,
      :        '   wavetype: ',I3,/,      '   velotype: ',I3,//,
      :        '       freq: ',1PE20.12,/,'       afrq: ',1PE20.12,/,
@@ -85,7 +85,7 @@
      :        '       awav: ',1PE20.12,/,'       velo: ',1PE20.12,/,
      :        '       beta: ',1PE20.12,/)
 
-      WRITE (6, 40) (SPX(J), J=15,40)
+      WRITE (*, 40) (SPX(J), J=15,40)
  40   FORMAT ('dfreq/dafrq: ',1PE20.12,/,'dafrq/dfreq: ',1PE20.12,/,
      :        'dfreq/dener: ',1PE20.12,/,'dener/dfreq: ',1PE20.12,/,
      :        'dfreq/dwavn: ',1PE20.12,/,'dwavn/dfreq: ',1PE20.12,/,
@@ -108,7 +108,7 @@
          K = K + 2
  50   CONTINUE
 
-      WRITE (6, 60) VELO(1)*1D-3, VELO(NSPEC)*1D-3,
+      WRITE (*, 60) VELO(1)*1D-3, VELO(NSPEC)*1D-3,
      :             (VELO(2) - VELO(1))*1D-3
  60   FORMAT (/,'Velocity range:',F12.3,' to',F11.3,' km/s, step:',
      :        F7.3,' km/s')
@@ -191,7 +191,7 @@
          K = K + 2
  70   CONTINUE
 
-      WRITE (6, 80) SPC1(1), SPC1(NSPEC), SPC1(2) - SPC1(1)
+      WRITE (*, 80) SPC1(1), SPC1(NSPEC), SPC1(2) - SPC1(1)
  80   FORMAT (/,'Logarithmic range:',F6.1,' to',F5.1,', step:',F4.1)
 
       CALL CLOSURE ('log', 'spec', 0D0, LOGSPEC, SPECLOG, SPC1, SPC2)
@@ -224,14 +224,14 @@
 *     Convert the first to the second.
       STATUS = FWD(PARM, NSPEC, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 10) FROM, TO, STATUS
- 10      FORMAT (A,A,': Error',I2,'.')
+         WRITE (*, 10) FROM, TO, STATUS
+ 10      FORMAT (A,A,': ERROR',I2,'.')
       END IF
 
 *     Convert the second back to the first.
       STATUS = REV(PARM, NSPEC, 1, 1, SPEC2, CLOS, STAT2)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 10) TO, FROM, STATUS
+         WRITE (*, 10) TO, FROM, STATUS
       END IF
 
       RESIDMAX = 0.0
@@ -239,8 +239,8 @@
 *     Test closure.
       DO 50 J = 1, NSPEC
          IF (STAT1(J).NE.0) THEN
-            IF (SKIP) WRITE (6, *)
-            WRITE (6, 20) FROM, TO, FROM, SPEC1(J), TO, STAT1(J)
+            IF (SKIP) WRITE (*, *)
+            WRITE (*, 20) FROM, TO, FROM, SPEC1(J), TO, STAT1(J)
  20         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,
      :              ' = ???, stat = ',I2)
             SKIP = .FALSE.
@@ -248,8 +248,8 @@
          END IF
 
          IF (STAT2(J).NE.0) THEN
-            IF (SKIP) WRITE (6, *)
-            WRITE (6, 30) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
+            IF (SKIP) WRITE (*, *)
+            WRITE (*, 30) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
      :                    STAT2(J)
  30         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,' = ',1PE18.12,
      :              ' -> ',A,' = ???, stat = ',I2)
@@ -265,8 +265,8 @@
          END IF
 
          IF (RESID.GT.TOL) THEN
-            IF (SKIP) WRITE (6, *)
-            WRITE (6, 40) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
+            IF (SKIP) WRITE (*, *)
+            WRITE (*, 40) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
      :                    CLOS(J), RESID
  40         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,' = ',1PE18.12,
      :              ' ->',/,'          ',A,' = ',1PE18.12,',  resid = ',
@@ -275,10 +275,10 @@
          END IF
  50   CONTINUE
 
-      WRITE (6, 60) FROM, TO, RESIDMAX
+      WRITE (*, 60) FROM, TO, RESIDMAX
  60   FORMAT (A,A,': Maximum closure residual = ',1PE18.12)
       IF (RESIDMAX.GT.TOL) THEN
-         WRITE (6, *)
+         WRITE (*, *)
          SKIP = .FALSE.
       ELSE
          SKIP = .TRUE.

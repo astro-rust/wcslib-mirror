@@ -1,3 +1,13 @@
+WCSLIB version 3.6 (2004/08/25)
+-------------------------------
+
+* New wrapper defined in wcshdr_f.c: wcssub_().  New test program, twcssub.f.
+
+* Renamed twcs1.f to twcs.f, and twcs2.f to twcsmix.f.
+
+* Worked over the C, FORTRAN, and PGSBOX makefiles, in particular to make them
+  all consistent.
+
 WCSLIB version 3.5 (2004/06/28)
 -------------------------------
 
@@ -205,4 +215,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 3.5 2004/06/28 05:23:18 mcalabre Exp $
+$Id: CHANGES,v 3.6 2004/08/25 06:26:16 cal103 Exp $

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs1.f,v 3.5 2004/06/28 04:52:24 mcalabre Exp $
+*   $Id: twcs.f,v 3.6 2004/08/25 06:35:34 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS1
@@ -93,7 +93,7 @@
 *#include <floatingpoint.h>
 *     call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 10)
+      WRITE (*, 10)
  10   FORMAT (/,'Testing closure of WCSLIB world coordinate ',
      :          'transformation routines',/,
      :          '-------------------------------------------',
@@ -232,7 +232,7 @@
       STATUS = WCSGET (WCS, WCS_CEL, CEL)
       STATUS = CELGET (CEL, CEL_PRJ, PRJ)
       STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
-      WRITE (6, 10) PCODE, TOL
+      WRITE (*, 10) PCODE, TOL
  10   FORMAT (/,'Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
 
@@ -268,16 +268,16 @@
          STATUS = WCSS2P (WCS, 361, NELEM, WORLD, PHI1, THETA1, IMG1,
      :                    PIX, STAT)
          IF (STATUS.NE.0) THEN
-            WRITE (6, 40) PCODE, LAT1, STATUS
- 40         FORMAT (3X,A3,': LAT1 =',F20.15, '  error',I3)
+            WRITE (*, 40) PCODE, LAT1, STATUS
+ 40         FORMAT (3X,A3,': LAT1 =',F20.15, '  ERROR',I3)
             GO TO 100
          END IF
 
          STATUS = WCSP2S (WCS, 361, NELEM, PIX, IMG2, PHI2, THETA2,
      :                    WORLD, STAT)
          IF (STATUS.NE.0) THEN
-            WRITE (6, 50) PCODE, LAT1, STATUS
- 50         FORMAT (3X,A3,': LAT1 =',F20.15,/, '  error',I3)
+            WRITE (*, 50) PCODE, LAT1, STATUS
+ 50         FORMAT (3X,A3,': LAT1 =',F20.15,/, '  ERROR',I3)
             GO TO 100
          END IF
 
@@ -292,14 +292,14 @@
 
             IF (DLAT.GT.TOL .OR.
      :         (DLNG.GT.TOL .AND. ABS(LAT).NE.90)) THEN
-               WRITE (6, 60) PCODE, LNG1, LAT1, WORLD(LNGIDX,K),
+               WRITE (*, 60) PCODE, LNG1, LAT1, WORLD(LNGIDX,K),
      :            WORLD(LATIDX,K)
  60            FORMAT (8X,A3,': LNG1 =',F20.15,'    LAT1 =',F20.15,/,
      :                 8X,'     LNG2 =',F20.15,'    LAT2 =',F20.15)
-               WRITE (6, 70) PHI1(K), THETA1(K), PHI2(K), THETA2(K)
+               WRITE (*, 70) PHI1(K), THETA1(K), PHI2(K), THETA2(K)
  70            FORMAT (8X,'     PHI1 =',F20.15,'  THETA1 =',F20.15,/,
      :                 8X,'     PHI2 =',F20.15,'  THETA2 =',F20.15)
-               WRITE (6, 80) IMG1(LNGIDX,K), IMG1(LATIDX,K),
+               WRITE (*, 80) IMG1(LNGIDX,K), IMG1(LATIDX,K),
      :                       IMG2(LNGIDX,K), IMG2(LATIDX,K)
  80            FORMAT (8X,'       X1 =',F20.15,'      Y1 =',F20.15,/,
      :                 8X,'       X2 =',F20.15,'      Y2 =',F20.15)
@@ -309,7 +309,7 @@
  90      CONTINUE
  100  CONTINUE
 
-      WRITE (6, 110) DLNGMX, DLATMX
+      WRITE (*, 110) DLNGMX, DLATMX
  110  FORMAT ('     Maximum closure residual: lng',1P,G10.3,'   lat',
      :        G10.3)
 
@@ -372,8 +372,8 @@
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 40) STATUS
- 40      FORMAT ('WCSSET error',I3)
+         WRITE (*, 40) STATUS
+ 40      FORMAT ('WCSSET ERROR',I3)
       END IF
 
       RETURN

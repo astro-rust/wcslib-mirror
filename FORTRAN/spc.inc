@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.inc,v 3.5 2004/06/28 05:00:53 mcalabre Exp $
+*   $Id: spc.inc,v 3.6 2004/08/25 06:10:32 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -35,7 +35,7 @@
 
 *     Length of the SPCPRM data structure (INTEGER array).
       INTEGER   SPCLEN
-      PARAMETER (SPCLEN = 48)
+      PARAMETER (SPCLEN = 42)
 
 *     Codes for SPC data structure elements used by SPCPUT and SPCGET.
       INTEGER   SPC_CODE, SPC_CRVAL, SPC_FLAG, SPC_PV, SPC_RESTFRQ,

@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 3.5
+                                  WCSLIB 3.6
 ------------------------------------------------------------------------------
 WCSLIB is a C library that implements the "World Coordinate System" (WCS)
 convention in FITS (Flexible Image Transport System).  Refer to ../C/README.
@@ -15,24 +15,24 @@ FORTRAN/
    README       This file.
 
    lin_f.c      FORTRAN wrappers for lin.c.
-   lin.inc      FORTRAN include file for manipulating the "linprm" struct.
+   lin.inc      FORTRAN include file for manipulating the linprm struct.
 
    prj_f.c      FORTRAN wrappers for prj.c.
-   prj.inc      FORTRAN include file for manipulating the "prjprm" struct.
+   prj.inc      FORTRAN include file for manipulating the prjprm struct.
 
    sph_f.c      FORTRAN wrappers for sph.c.
 
    cel_f.c      FORTRAN wrappers for cel.c.
-   cel.inc      FORTRAN include file for manipulating the "celprm" struct.
+   cel.inc      FORTRAN include file for manipulating the celprm struct.
 
    spx_f.c      FORTRAN wrappers for spx.c.
-   spx.inc      FORTRAN include file for manipulating the "spxprm" struct.
+   spx.inc      FORTRAN include file for manipulating the spxprm struct.
 
    spc_f.c      FORTRAN wrappers for spc.c.
-   spc.inc      FORTRAN include file for manipulating the "spcprm" struct.
+   spc.inc      FORTRAN include file for manipulating the spcprm struct.
 
    wcs_f.c      FORTRAN wrappers for wcs.c.
-   wcs.inc      FORTRAN include file for manipulating the "wcsprm" struct.
+   wcs.inc      FORTRAN include file for manipulating the wcsprm struct.
 
    wcshdr_f.c   FORTRAN wrappers for wcshdr.c.
    wcshdr.inc   Function declarations.
@@ -49,8 +49,9 @@ test/
    tspc.f       FORTRAN analogue of tspc.c.
    tsph.f       FORTRAN analogue of tsph.c.
    tspx.f       FORTRAN analogue of tspx.c.
-   twcs1.f      FORTRAN analogue of twcs1.c.
-   twcs2.f      FORTRAN analogue of twcs2.c.
+   twcs.f       FORTRAN analogue of twcs.c.
+   twcsmix.f    FORTRAN analogue of twcsmix.c.
+   twcssub.f    FORTRAN analogue of twcssub.c.
 
 
 Usage
@@ -65,8 +66,8 @@ themselves contain similar entities.
 To this end, routines have been provided to set and retrieve values of the
 various structs, for example WCSPUT and WCSGET for the wcsprm struct.  These
 must be used in conjunction with wrappers on the routines provided to manage
-the structs in C, for example WCSINI, WCSCOPY, WCSFREE, and WCSPRT which wrap
-wcsini(), wcscopy(), wcsfree(), and wcsprt().
+the structs in C, for example WCSINI, WCSSUB, WCSCOPY, WCSFREE, and WCSPRT
+which wrap wcsini(), wcssub(), wcscopy(), wcsfree(), and wcsprt().
 
 The various *PUT and *GET routines are based on codes defined in FORTRAN
 include files (*.inc) in this directory (if your FORTRAN compiler does not
@@ -79,7 +80,7 @@ rename these).
 The include files also contain parameters, such as WCSLEN, that define the
 length of an INTEGER array that must be declared to hold the struct.  This
 length may differ for different platforms depending on how the C compiler
-aligns data within the structs.  A test program for the C library, twcs1,
+aligns data within the structs.  A test program for the C library, twcs,
 prints the size of the struct in sizeof(int) units and the values in the
 FORTRAN include files must equal or exceed these.
 
@@ -130,8 +131,8 @@ A basic coding fragment is
       STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
 
 Refer to the various FORTRAN test programs for further programming examples.
-In particular, twcs1 and twcs2 show how to retrieve elements of the celprm and
-prjprm structs contained within the wcsprm struct.
+In particular, twcs and twcsmix show how to retrieve elements of the celprm
+and prjprm structs contained within the wcsprm struct.
 
 Note that the data type of third argument to the *PUT and *GET routines may
 differ depending on the data type of the corresponding C struct member; be it
@@ -170,4 +171,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.5 2004/06/28 05:03:15 mcalabre Exp $
+$Id: README,v 3.6 2004/08/25 06:19:01 cal103 Exp $

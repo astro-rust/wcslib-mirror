@@ -38,9 +38,16 @@ COMMENT  Similarly, the spectral axis in the primary representation, a simple
 COMMENT  linear frequency axis, is recast as non-linear wavelength and redshift
 COMMENT  axes in the alternates.
 COMMENT
+COMMENT  Although the parser handles free-format character string, integer, and
+COMMENT  floating-point keyvalues (NOST 100-2.0, Sect. 5.2) most values in this
+COMMENT  header are given in the conventional fixed-format, with only WCSNAME,
+COMMENT  PS4_0A, CROTA2I, EPOCHI, and VELREFI as exceptions for testing.
+COMMENT
 COMMENT  -----------------------------------------------------------------------
 
 COMMENT  -----------------------------------------------------------------------
+COMMENT  Primary representation
+COMMENT  ----------------------
 COMMENT
 COMMENT  In the AIPS convention CROTAn associated with the latitude axis
 COMMENT  defines a bulk image rotation.  Strictly speaking, the representation
@@ -57,7 +64,7 @@ COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT  The following two cards are not part of the AIPS convention.
 WCSAXES =                    3 / Three coordinate axes
-WCSNAME = 'AIPS convention: TAN projection' / Name of this coordinate system
+WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
 
 CRPIX1  =                513.0 / Pixel coordinate of reference point
 CRPIX2  =                513.0 / Pixel coordinate of reference point
@@ -86,6 +93,8 @@ PROJP1  =                  0.0 / Projection parameter (not used)
 PROJP2  =                  0.0 / Projection parameter (not used)
 
 COMMENT  -----------------------------------------------------------------------
+COMMENT  Alternate representation 'A'
+COMMENT  ----------------------------
 COMMENT
 COMMENT  This coordinate representation utilizing a PCi_ja matrix expresses the
 COMMENT  above gnomonic (TAN) projection as a slant zenithal perspective
@@ -141,17 +150,19 @@ RESTWAVA=          0.211061141 / [m] HI rest wavelength
 SPECSYSA= 'BARYCENT'           / Reference frame of spectral coordinates
 SSYSOBSA= 'TOPOCENT'           / Reference frame of observation
 VELOSYSA=               1500.0 / [m/s] Bary-topo velocity towards the source
-VSOURCEA=             750000.0 / [m/s] Radial velocity of the source
+SSYSSRCA= 'LSRK    '           / Reference frame of source redshift
 ZSOURCEA=               0.0025 / Redshift of the source
 
 CDELT4A =                  1.0 / [s] Time scale
 CUNIT4A = 's       '           / Time units
-CTYPE4A = 'TIME''x'' '         / String value containing quotes
+CTYPE4A = 'TIME''x'' '         / String value and comment containing quotes (')
 CRVAL4A =                 -2e3 / [s] Time at the reference point
 CNAME4A = 'Time offset'        / Axis name for labelling purposes
-PS4_0A  = 'UTC     '           / Time measurement system
+PS4_0A  = 'UTC'                / Time measurement system
 
 COMMENT  -----------------------------------------------------------------------
+COMMENT  Alternate representation 'I'
+COMMENT  ----------------------------
 COMMENT
 COMMENT  In the IRAF representation, if one CDi_ja card is given then the
 COMMENT  default is zero for any that are omitted.  CDELTia and CROTAn cards
@@ -167,7 +178,7 @@ COMMENT  While encoding a TAN projection as SZP may be good for testing
 COMMENT  purposes, approximating it by a zenithal polynomial projection (ZPN)
 COMMENT  is even better!  The polynomial coefficients are accurate to the
 COMMENT  number of decimal places given (but don't ever do this in a real
-COMMENT  header).  
+COMMENT  header).
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 WCSAXESI=                    3 / Three coordinate axes
@@ -215,16 +226,15 @@ CRDER3I =              5.0e-11 / Redshift calibration, random error
 CSYER3I =              5.0e-12 / Redshift calibration, systematic error
 RESTFRQI=         1.42040575e9 / [Hz] HI rest frequency
 RESTWAVI=          0.211061141 / [m] HI rest wavelength
-SPECSYSI= 'BARYCENT'           / Reference frame of spectral coordinates
 SSYSOBSI= 'TOPOCENT'           / Reference frame of observation
 VELOSYSI=               1500.0 / [m/s] Bary-topo velocity towards the source
-VSOURCEI=             750000.0 / [m/s] Radial velocity of the source
-ZSOURCEI=               0.0025 / Redshift of the source
+SSYSSRCI= 'LSRK    '           / Reference frame of source redshift
+VSOURCEI=             748544.3 / [m/s] Apparent radial velocity of the source
 
 COMMENT  As explained above, the following cards are non-standard.
-CROTA2I =                 30.0 / [deg] Bulk image rotation
-EPOCHI  =               2000.0 / [yr] Equinox of equatorial coordinates
-VELREFI =                  258 / Barycentric radio velocity
+CROTA2I =     30.0             / [deg] Bulk image rotation
+EPOCHI  =   2000               / [yr] Equinox of equatorial coordinates
+VELREFI =    258               / Barycentric radio velocity
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
@@ -232,10 +242,13 @@ COMMENT  The following cards have no alternates; they apply to each coordinate
 COMMENT  representation, even that of the AIPS convention for which, strictly,
 COMMENT  only the DATE-OBS card should be recognized.
 COMMENT
+COMMENT  The inline comment for OBSGEO-Z has been omitted deliberately for test
+COMMENT  purposes.
+COMMENT
 COMMENT  -----------------------------------------------------------------------
 OBSGEO-X=           -4554231.9 / [m] ITRF x-coordinate of observatory
 OBSGEO-Y=            2816758.3 / [m] ITRF y-coordinate of observatory
-OBSGEO-Z=           -3454035.9 / [m] ITRF z-coordinate of observatory
+OBSGEO-Z=           -3454035.9
 MJD-OBS =            35883.625 / [d] MJD at start of observation (UTC)
 MJD-AVG =            35883.700 / [d] MJD mid-observation time (UTC)
 DATE-OBS= '1957-02-15T00:00:00'/ Date corresponding to MJD-OBS
@@ -246,17 +259,20 @@ COMMENT  The following look a little like WCS cards but should be discarded:
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-CRPIXELS=                  0.0 / Furphy
-PCATALOG=                  0.0 / Furphy
-CDELTA  =                  0.0 / Furphy
-CUNITARY=                  0.0 / Furphy
-CTYPEXY =                  0.0 / Furphy
-CRVALUE =                  0.0 / Furphy
-CNAME   =                  0.0 / Furphy
-PV1_1AL =                  0.0 / Furphy
-PSEUDO  =                  0.0 / Furphy
-EPOCHAL =                  0.0 / Furphy
-VELREF1 =                  0.0 / Furphy
+CRPIXELS=                  0.0 / Furphy, not CRPIXja
+PCATALOG=                  0.0 / Furphy, not PCi_ja
+CDELTA  =                  0.0 / Furphy, not CDELTia
+CDI_JA  =                  0.0 / Furphy, not CDi_ja
+CUNITARY=                  0.0 / Furphy, not CUNITia
+CTYPEXY =                  0.0 / Furphy, not CTYPEia
+CRVALUE =                  0.0 / Furphy, not CRVALia
+CNAME   =                  0.0 / Furphy, not CNAMEia
+PV1_1AL =                  0.0 / Furphy, not PVi_ma
+PV02_1  =                  0.0 / Furphy, not PVi_ma (leading zero on i)
+PV2_01  =                  0.0 / Furphy, not PVi_ma (leading zero on m)
+PSEUDO  =                  0.0 / Furphy, not PSi_ma
+EPOCHAL =                  0.0 / Furphy, not EPOCH
+VELREF1 =                  0.0 / Furphy, not VELREF
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
@@ -264,19 +280,17 @@ COMMENT  The following illegal cards should all be rejected:
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-CTYPE1  =                  0.0 / Illegal
-PV02_1  =                  0.0 / Illegal
-PV2_01  =                  0.0 / Illegal
-PV2_1   =                '0.0' / Illegal
-PV2_1    =                 0.0 / Illegal
-RADESYS =                  FK5 / Illegal
-EPOCH   = '2000.0  '           / Illegal
+CTYPE1  =                  0.0 / Illegal, CTYPEia must be string type
+PV2_1   =                '0.0' / Illegal, PVi_ma must be numeric
+PV2_1    =                 0.0 / Illegal, "=" not in column 9
+RADESYS =                  FK5 / Illegal, invalid string syntax
+EPOCH   = '2000.0  '           / Illegal, EPOCH must be numeric
 
 END
 
 BADCARD Illegal card following END card; the following should also be ignored:
 
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -303,4 +317,4 @@ BADCARD Illegal card following END card; the following should also be ignored:
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.cards,v 3.5 2004/06/28 04:47:45 mcalabre Exp $
+*   $Id: wcs.cards,v 3.6 2004/08/25 05:49:56 cal103 Exp $

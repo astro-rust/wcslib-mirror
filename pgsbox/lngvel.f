@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.5 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.6 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lngvel.f,v 3.5 2004/06/28 05:26:38 mcalabre Exp $
+*   $Id: lngvel.f,v 3.6 2004/08/24 08:36:29 cal103 Exp $
 *=======================================================================
 *
 *   LNGVEL defines a longitude/velocity coordinate system for PGSBOX.
@@ -74,7 +74,7 @@
 *      CONTXT   D(20)    Context elements (ignored).
 *
 *   Returned:
-*      IERR     I        Error status
+*      IERR     I        Status return value:
 *                           0: Success.
 *                           1: Invalid coordinate transformation
 *                              parameters.

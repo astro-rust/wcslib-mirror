@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj1.c,v 3.5 2004/06/28 01:05:32 mcalabre Exp $
+*   $Id: tprj1.c,v 3.6 2004/08/25 05:35:49 cal103 Exp $
 *=============================================================================
 *
 *   tproj1 tests spherical projections for closure.
@@ -41,12 +41,6 @@
 
 #include <wcstrig.h>
 #include <prj.h>
-
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 
 int main()
@@ -68,8 +62,8 @@ int main()
    printf("\nTesting closure of WCSLIB spherical projection routines\n");
    printf("-------------------------------------------------------\n");
 
-   /* List error messages. */
-   printf("\nList of prj error codes:\n");
+   /* List status return messages. */
+   printf("\nList of prj status return values:\n");
    for (j = 1; j <= 4 ; j++) {
       printf("   %d: %s.\n", j, prj_errmsg[j]);
    }
@@ -256,7 +250,7 @@ struct prjprm *prj;
          if (stat2[j]) {
             printf("   %3s(X2S): lng1 =%20.15f  lat1 =%20.15f\n",
                pcode, lng1[j], lat1);
-            printf("                x =%20.15f     y =%20.15f  error%3d\n",
+            printf("                x =%20.15f     y =%20.15f  ERROR%3d\n",
                x[j], y[j], stat2[j]);
             continue;
          }
@@ -302,14 +296,14 @@ struct prjprm *prj;
       y1[0] = r*sind(theta);
 
       if (status = prj->prjx2s(prj, 1, 1, 1, 1, x1, y1, lng1, &lat1, stat2)) {
-         printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  error%3d\n",
+         printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  ERROR%3d\n",
             pcode, x1[0], y1[0], status);
 
       } else if (status = prj->prjs2x(prj, 1, 1, 1, 1, lng1, &lat1, x2, y2,
                                       stat1)) {
          printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
             pcode, x1[0], y1[0]);
-         printf("              lng =%20.15f   lat =%20.15f  error%3d\n",
+         printf("              lng =%20.15f   lat =%20.15f  ERROR%3d\n",
             lng1[0], lat1, status);
 
       } else {

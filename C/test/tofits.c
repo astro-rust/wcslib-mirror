@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tofits.c,v 3.5 2004/06/28 01:17:31 mcalabre Exp $
+*   $Id: tofits.c,v 3.6 2004/08/24 08:30:16 cal103 Exp $
 *=============================================================================
 *
 *   tofits turns a list of FITS header cards, one per line, into a proper

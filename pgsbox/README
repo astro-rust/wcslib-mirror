@@ -1,12 +1,12 @@
 ------------------------------------------------------------------------------
-                                  PGSBOX 3.5
+                                  PGSBOX 3.6
 ------------------------------------------------------------------------------
-PGSBOX is a PGPLOT routine (FORTRAN) which draws and labels curvilinear
+PGSBOX is a PGPLOT routine (FORTRAN) that draws and labels curvilinear
 coordinate grids.  Example PGSBOX grids can be seen at
 
    http://www.atnf.csiro.au/~mcalabre/WCS/PGSBOX/index.html
 
-PGSBOX is provided as part of WCSLIB which available from
+PGSBOX is provided as part of WCSLIB which is available from
 
    http://www.atnf.csiro.au/~mcalabre/WCS
 
@@ -73,14 +73,10 @@ PGSBOX to pgwcsl_() as an INTEGER array.
 
 Installation notes
 ------------------
-A simple-minded GNU makefile is provided; GNU make must be used.  It assumes
-that you will be compiling with gcc and g77 and that WCSLIB 3.x has already
-been built in ../C, and the FORTRAN and C include files reside in ../FORTRAN
-and ../C (as in the distribution kit).  It's quite likely that you will to
-modify the makefile for your own purposes.
-
-The makefile compiles pgsbox.o as a dependency of pgtest, and cpgsbox.o as a
-dependency of cpgtest.
+A GNU makefile is provided; GNU make (referred to below as gmake) must be
+used.  A few variables that you may need to tailor for your purposes are
+defined at the start of the makefile; instructions are given in the makefile
+itself.
 
 It is suggested that pgsbox.o and pgcrfn.o be inserted in libpgplot.a;
 cpgsbox.o in libcpgplot.a; and pgwcsl.o in libwcs.a.  cpgsbox.h should reside
@@ -92,4 +88,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 3.5 2004/06/28 05:27:25 mcalabre Exp $
+$Id: README,v 3.6 2004/08/24 08:57:07 cal103 Exp $
