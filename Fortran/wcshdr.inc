@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -27,8 +27,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.inc,v 3.5 2004/06/28 05:15:05 mcalabre Exp $
+*   $Id: wcshdr.inc,v 3.6 2004/08/25 06:03:18 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   WCSPIH, WCSVCOPY, WCSVFREE
+
+*     Flag bits for the RELAX argument.
+      INTEGER   WCSHDR_all, WCSHDR_reject, WCSHDR_CD00i00j,
+     :          WCSHDR_CROTAia, WCSHDR_EPOCHa, WCSHDR_PC00i00j,
+     :          WCSHDR_PROJPn, WCSHDR_VELREFa, WCSHDR_VSOURCEa
+
+      PARAMETER (WCSHDR_all      =   1)
+      PARAMETER (WCSHDR_reject   =   2)
+      PARAMETER (WCSHDR_CROTAia  =   4)
+      PARAMETER (WCSHDR_EPOCHa   =   8)
+      PARAMETER (WCSHDR_VELREFa  =  16)
+      PARAMETER (WCSHDR_CD00i00j =  32)
+      PARAMETER (WCSHDR_PC00i00j =  64)
+      PARAMETER (WCSHDR_PROJPn   = 128)
+      PARAMETER (WCSHDR_VSOURCEa = 256)
