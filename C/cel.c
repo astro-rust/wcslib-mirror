@@ -226,7 +226,7 @@
 *      TSC: tangential spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 2.0 1995/09/12 09:37:15 mcalabre Exp $
+*   $Id: cel.c,v 2.1 1995/11/09 03:09:49 mcalabre Exp $
 *===========================================================================*/
 
 #include "cel.h"
@@ -371,10 +371,12 @@ struct prjprm *prj;
          /* Set default for longitude of the celestial pole. */
          cel->ref[2] = 180.0;
       }
-      cel->ref[3] = cel->ref[1];
+
+      latp = cel->ref[1];
+      cel->ref[3] = latp;
 
       cel->euler[0] = cel->ref[0];
-      cel->euler[1] = 90.0 - cel->ref[1];
+      cel->euler[1] = 90.0 - latp;
    } else {
       /* Reference point away from the native pole. */
 
@@ -463,6 +465,13 @@ struct prjprm *prj;
             return 1;
          }
          cel->euler[0] = cel->ref[0] - atan2d(y,x);
+      }
+
+      /* Make euler[0] the same sign as ref[0]. */
+      if (cel->ref[0] >= 0.0) {
+         if (cel->euler[0] < 0.0) cel->euler[0] += 360.0;
+      } else {
+         if (cel->euler[0] > 0.0) cel->euler[0] -= 360.0;
       }
    }
 
