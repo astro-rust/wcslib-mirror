@@ -31,7 +31,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 3.0 2003/04/01 05:32:40 mcalabre Exp $
+# $Id: GNUmakefile,v 3.1 2003/04/28 08:22:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc
@@ -71,7 +71,6 @@ ifeq "$(FLAVOUR)" "SUN/GNU"
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
   PGPLOTLIB := -lpgplot_g77 -lpng -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
@@ -80,7 +79,6 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
   FC      := g77-3.1.1
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
   PGPLOTLIB := -lpgplot_g77 -lpng -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
@@ -89,7 +87,6 @@ ifeq "$(FLAVOUR)" "SUN/GNUp"
   FFLAGS  := -pg -O -Wimplicit -Wuninitialized -Wno-globals -I.
   LDFLAGS := -pg
   PGPLOTLIB := -lpgplot_g77 -lpng -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath
   override EXTRA_CLEAN := gmon.out
 endif
 
@@ -104,11 +101,13 @@ ifeq "$(FLAVOUR)" "Linux"
   CC      := gcc
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot -lg2c -L/usr/local/X11/lib -lpng -lX11
+  PGPLOTLIB := -lpgplot -lpng -L/usr/local/X11/lib -lX11
 endif
 
 ifeq "$(FLAVOUR)" "DEC/Alpha"
+  CC      := cc
   CFLAGS  += -D"atan2d=atand2"
+  FC      := f77 -I.
 endif
 
 #-----------------------------------------------------------------------------
@@ -121,7 +120,8 @@ MODULES := lin_f.o  \
            cel_f.o  \
            spx_f.o  \
            spc_f.o  \
-           wcs_f.o
+           wcs_f.o  \
+           cylfix_f.o
 
 ifneq "$(PGPLOTLIB)" ""
   TPRJ2 := tprj2
@@ -203,7 +203,7 @@ tlin tprj1 tsph tspx twcs1 twcsprt : % : test/%.f $(WCSLIB)
 
 tprj2 tcel tspc twcs2 : % : test/%.f $(WCSLIB)
 	-@ echo ""
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGPLOTLIB) -L../C -lwcs $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< -L../C -lwcs $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
 show_all :
@@ -226,6 +226,7 @@ $(WCSLIB)(cel_f.o) : cel.h prj.h
 $(WCSLIB)(spx_f.o) : spx.h
 $(WCSLIB)(spc_f.o) : spc.h spx.h
 $(WCSLIB)(wcs_f.o) : wcs.h lin.h cel.h prj.h spc.h spx.h
+$(WCSLIB)(cylfix_f.o) : cylfix.h wcs.h lin.h cel.h prj.h spc.h spx.h
 
 tlin    : lin.inc
 tprj1   : prj.inc
