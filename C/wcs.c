@@ -293,14 +293,18 @@
 *    4) The quadcube projections (CSC, QSC, TSC) may be represented in FITS in
 *       either of two ways:
 *
-*          a) The six faces may be concatenated in one plane in the "lazy T"
-*             configuration numbered as follows:
+*          a) The six faces may be laid out in one plane and numbered as
+*             follows:
 *
 *                                       0
 *
-*                              4  3  2  1
+*                              4  3  2  1  4  3  2
 *
 *                                       5
+*
+*             Faces 2, 3 and 4 may appear on one side or the other (or both).
+*             The forward routines map faces 2, 3 and 4 to the left but the
+*             inverse routines accept them on either side.
 *
 *          b) The "COBE" convention in which the six faces are stored in a
 *             three-dimensional structure using a "CUBEFACE" axis indexed from
@@ -371,7 +375,7 @@
 *      projections.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcs.c,v 2.13 1999/12/13 07:37:56 mcalabre Exp $
+*   $Id: wcs.c,v 2.14 1999/12/14 01:09:28 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
