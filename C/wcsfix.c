@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.c,v 1.3 2003/04/28 03:50:41 mcalabre Exp $
+*   $Id: wcsfix.c,v 1.4 2003/09/09 04:04:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -38,6 +38,20 @@
 
 #define WCSSET 137
 
+/* Map error number to error message. */
+const char *cylfix_errmsg[] = {
+   0,
+   "Null wcsprm pointer passed",
+   "Memory allocation error", 
+   "Linear transformation matrix is singular",
+   "Inconsistent or unrecognized coordinate axis types",
+   "Invalid parameter value",
+   "Invalid coordinate transformation parameters",
+   "Ill-conditioned coordinate transformation parameters",
+   "All of the corner pixel coordinates are invalid",
+   "Could not determine reference pixel coordinate",
+   "Could not determine reference pixel value"};
+
 int cylfix(naxis, wcs)
 
 const int naxis[];
@@ -45,13 +59,14 @@ struct wcsprm *wcs;
 
 {
    unsigned short icnr, indx[NMAX], ncnr;
-   int    err, j, k, stat[4];
+   int    j, k, stat[4], status;
    double img[4][NMAX], lat, lng, phi[4], phi0, phimax, phimin, pix[4][NMAX],
           *pixj, theta[4], theta0, world[4][NMAX], x, y;
 
    /* Initialize if required. */
+   if (wcs == 0) return 1;
    if (wcs->flag != WCSSET) {
-      if (err = wcsset(wcs)) return err;
+      if (status = wcsset(wcs)) return status;
    }
 
    /* Check that we have a cylindrical projection. */
@@ -66,7 +81,7 @@ struct wcsprm *wcs;
       indx[k] = 1 << k;
    }
 
-   err = 0;
+   status = 0;
    phimin =  1.0e99;
    phimax = -1.0e99;
    for (icnr = 0; icnr < ncnr;) {
@@ -83,8 +98,8 @@ struct wcsprm *wcs;
          }
       }
 
-      if (!(err = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
-                         stat))) {
+      if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta,
+                            world[0], stat))) {
          for (j = 0; j < 4; j++) {
             if (phi[j] < phimin) phimin = phi[j];
             if (phi[j] > phimax) phimax = phi[j];
@@ -92,7 +107,7 @@ struct wcsprm *wcs;
       }
    }
 
-   if (phimin > phimax) return err;
+   if (phimin > phimax) return status;
 
    /* Any changes needed? */
    if (phimin >= -180.0 && phimax <= 180.0) return -1;
@@ -102,9 +117,9 @@ struct wcsprm *wcs;
    phi0 = (phimin + phimax) / 2.0;
    theta0 = 0.0;
 
-   if (err = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
-                    stat)) {
-      return err == 1 ? 4 : 8;
+   if (status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
+                       stat)) {
+      return (status == 2) ? 5 : 9;
    }
 
    for (k = 0; k < wcs->naxis; k++) {
@@ -113,14 +128,15 @@ struct wcsprm *wcs;
    img[0][wcs->lng] = x;
    img[0][wcs->lat] = y;
 
-   if (err = linx2p(&(wcs->lin), 1, 0, img[0], pix[0])) {
-      return err;
+   if (status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0])) {
+      return status;
    }
 
 
    /* Compute celestial coordinates at the new reference pixel. */
-   if (err = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0], stat)) {
-      return err == 7 ? 9 : err;
+   if (status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
+                       stat)) {
+      return status == 8 ? 10 : status;
    }
 
    /* Compute native coordinates of the celestial pole. */
