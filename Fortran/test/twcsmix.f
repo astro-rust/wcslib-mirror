@@ -34,11 +34,14 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.9 1999/06/16 00:19:23 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.10 1999/11/19 02:26:20 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
       PARAMETER (M = 10, N = 4)
+
+*     Force alignment.
+      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 
       INTEGER   I, IERR, J
       DOUBLE PRECISION CDELT(M), CRPIX(M), CRVAL(M), CEL0(10), CELC(10),
@@ -63,9 +66,6 @@
      *           / 1.0D0,  1.0D0,  1.0D0, -1.0D0/
       DATA (CRVAL(I), I=1,N)
      *           / 408D6,  0.0D0,   -2D3,  0.0D0/
-
-*     Force alignment.
-      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -544,7 +544,7 @@
 *   MIXEX tests WCSMIX.
 *
 *   Given:
-*      TOL      D        Closure tolerance, degrees.
+*      TOL      D        Reporting tolerance, degrees.
 *      CTYPE    C()*8    Coordinate axis types.
 *      CRVAL    D()      Coordinate reference values.
 *
@@ -570,7 +570,7 @@
       PCODE = CTYPE(WCS(1))(6:8)
 
       WRITE (6, 10) PCODE, TOL
- 10   FORMAT ('Testing ',A,'; closure tolerance',1PG9.1,' deg.')
+ 10   FORMAT ('Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
       WORLD(1) = 0D0
       WORLD(2) = 0D0
@@ -617,17 +617,19 @@
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  1: WCSMIX error', IERR
+               WRITE (6, '(A,I2)') '  A: WCSMIX error', IERR
             ELSE
                CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
      *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  1: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL) THEN
+                  WRITE (6, '(A,I2)') '  A: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL .AND.
+     *                 (ABS(WORLD(WCS(2))- LAT1).GT.TOL .OR.
+     *                  ABS(PIX2(WCS(2))-PIXLAT).GT.TOL)) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, 30) WORLD(WCS(2)), PIX2(WCS(2))
- 30               FORMAT ('  1: LAT2 =',F20.15,'    J2 =',F20.15)
+ 30               FORMAT ('  A: LAT2 =',F20.15,'    J2 =',F20.15)
                END IF
             END IF
 
@@ -636,17 +638,19 @@
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  2: WCSMIX error', IERR
+               WRITE (6, '(A,I2)') '  B: WCSMIX error', IERR
             ELSE
                CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
      *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  2: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL) THEN
+                  WRITE (6, '(A,I2)') '  B: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL .AND.
+     *                 (ABS(WORLD(WCS(2))- LAT1).GT.TOL .OR.
+     *                  ABS(PIX2(WCS(1))-PIXLNG).GT.TOL)) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, 40) WORLD(WCS(2)), PIX2(WCS(1))
- 40               FORMAT ('  2: LAT2 =',F20.15,'    I2 =',F20.15)
+ 40               FORMAT ('  B: LAT2 =',F20.15,'    I2 =',F20.15)
                END IF
             END IF
 
@@ -657,17 +661,19 @@
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  3: WCSMIX error', IERR
+               WRITE (6, '(A,I2)') '  C: WCSMIX error', IERR
             ELSE
                CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
      *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  3: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL) THEN
+                  WRITE (6, '(A,I2)') '  C: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(1))-PIXLNG).GT.TOL .AND.
+     *                 (ABS(WORLD(WCS(1))- LNG1).GT.TOL .OR.
+     *                  ABS(PIX2(WCS(2))-PIXLAT).GT.TOL)) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, 50) WORLD(WCS(1)), PIX2(WCS(2))
- 50               FORMAT ('  3: LNG2 =',F20.15,'    J2 =',F20.15)
+ 50               FORMAT ('  C: LNG2 =',F20.15,'    J2 =',F20.15)
                END IF
             END IF
 
@@ -676,17 +682,19 @@
      *         CRVAL, CEL, PHI, THETA, PRJ, IMG, LIN, PIX2, IERR)
             IF (IERR.NE.0) THEN
                CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  4: WCSMIX error', IERR
+               WRITE (6, '(A,I2)') '  D: WCSMIX error', IERR
             ELSE
                CALL WCSFWD (CTYPE, WCS, WORLD, CRVAL, CEL, PHI, THETA,
      *            PRJ, IMG, LIN, PIX3, IERR)
                IF (IERR.NE.0) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  4: WCSFWD error', IERR
-               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL) THEN
+                  WRITE (6, '(A,I2)') '  D: WCSFWD error', IERR
+               ELSE IF (ABS(PIX3(WCS(2))-PIXLAT).GT.TOL .AND.
+     *                 (ABS(WORLD(WCS(1))- LNG1).GT.TOL .OR.
+     *                  ABS(PIX2(WCS(1))-PIXLNG).GT.TOL)) THEN
                   CALL ID (DOID, PCODE, CEL, LNG1, LAT1, PIXLNG, PIXLAT)
                   WRITE (6, 60) WORLD(WCS(1)), PIX2(WCS(1))
- 60               FORMAT ('  4: LNG2 =',F20.15,'    I2 =',F20.15)
+ 60               FORMAT ('  D: LNG2 =',F20.15,'    I2 =',F20.15)
                END IF
             END IF
 
