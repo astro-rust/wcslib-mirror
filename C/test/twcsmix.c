@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.c,v 3.5 2004/06/28 01:08:21 mcalabre Exp $
+*   $Id: twcsmix.c,v 3.6 2004/08/25 05:48:55 cal103 Exp $
 *=============================================================================
 *
 *   twcs2 tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -45,11 +45,6 @@
 #include <sph.h>
 #include <wcs.h>
 
-#ifndef __STDC__
-#ifndef const
-#define const
-#endif
-#endif
 
 void mixex(double, double, double, double);
 void id(struct wcsprm *, int *, double, double, double, double);
@@ -102,8 +97,8 @@ int main()
    printf("\nTesting WCSLIB wcsmix() routine\n");
    printf("-------------------------------\n");
 
-   /* List error messages. */
-   printf("\nList of wcs error codes:\n");
+   /* List status return messages. */
+   printf("\nList of wcs status return values:\n");
    for (j = 1; j <= 11 ; j++) {
       printf("   %2d: %s.\n", j, wcs_errmsg[j]);
    }
@@ -308,7 +303,7 @@ double imax, imin, jmax, jmin;
          *worldlat = lat1;
          if (status = wcss2p(&wcs, 1, 4, world, &phi, &theta, img, pix1,
                              &stat)) {
-            printf("%3s(s2x): lng1 =%20.15f  lat1 =%20.15f  error %3d\n",
+            printf("%3s(s2x): lng1 =%20.15f  lat1 =%20.15f  ERROR %3d\n",
                wcs.cel.prj.code, lng1, lat1, status);
             continue;
          }
@@ -335,13 +330,13 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslng, 1, latspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  A: wcsmix error %d, %s.\n", status,
+            printf("  A: wcsmix ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                  pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  A: wcss2p error %d, %s.\n", status,
+            printf("  A: wcss2p ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslng]-pixlng) > tol &&
@@ -360,13 +355,13 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslat, 1, latspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  B: wcsmix error %d, %s.\n", status,
+            printf("  B: wcsmix ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  B: wcss2p error %d, %s.\n", status,
+            printf("  B: wcss2p ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslat]-pixlat) > tol &&
@@ -386,13 +381,13 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslng, 2, lngspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  C: wcsmix error %d, %s.\n", status,
+            printf("  C: wcsmix ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  C: wcss2p error %d, %s.\n", status,
+            printf("  C: wcss2p ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslng]-pixlng) > tol &&
@@ -411,13 +406,13 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslat, 2, lngspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  D: wcsmix error %d, %s.\n", status,
+            printf("  D: wcsmix ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  D: wcss2p error %d, %s.\n", status,
+            printf("  D: wcss2p ERROR %d, %s.\n", status,
                    wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslat]-pixlat) > tol &&
@@ -839,7 +834,7 @@ struct wcsprm *wcs;
 
    /* Extract information from the FITS header. */
    if (status = wcsset(wcs)) {
-      printf("wcsset error%3d\n", status);
+      printf("wcsset ERROR%3d\n", status);
    }
 
    return;
