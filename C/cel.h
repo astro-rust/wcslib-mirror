@@ -1,11 +1,11 @@
 #ifndef CEL
 #define CEL
 
+#include "proj.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "proj.h"
 
 extern int npcode;
 extern char pcodes[25][4];
