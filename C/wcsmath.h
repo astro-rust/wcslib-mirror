@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.4 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -25,11 +25,13 @@
 *                      Epping NSW 1710
 *                      AUSTRALIA
 *
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcsmath.h,v 3.5 2004/06/28 01:54:50 mcalabre Exp $
 *=============================================================================
+*
 *   Definition of mathematical constants used by WCSLIB.
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsmath.h,v 3.4 2004/02/11 00:15:03 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_MATH
