@@ -29,7 +29,7 @@
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
 *
-*   $Id: tlin.c,v 2.5 1999/06/16 00:06:54 mcalabre Exp $
+*   $Id: tlin.c,v 2.6 1999/12/13 07:31:46 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdlib.h>
@@ -89,7 +89,7 @@ main()
 
    if (err = linrev(pix, &lin, img)) {
       printf("linrev error %d\n",err);
-      exit(1);
+      return 1;
    }
 
    printf("img:");
@@ -100,7 +100,7 @@ main()
 
    if (err = linfwd(img, &lin, pix)) {
       printf("linfwd error %d\n",err);
-      exit(1);
+      return 1;
    }
 
    printf("pix:");
@@ -111,7 +111,7 @@ main()
 
    if (err = linrev(pix, &lin, img)) {
       printf("linrev error %d\n",err);
-      exit(1);
+      return 1;
    }
 
    printf("img:");
@@ -120,5 +120,5 @@ main()
    }
    printf("\n");
 
-   exit(0);
+   return 0;
 }
