@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *=============================================================================
 *
-*   WCSLIB 3.0 - C routines that implement the spherical map projections
+*   WCSLIB 3.1 - C routines that implement the spherical map projections
 *   recognized by the FITS World Coordinate System (WCS) convention.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -237,7 +237,8 @@
 *   must not be modified elsewhere:
 *
 *      char name[40]
-*      int  category, pvrange, simplezen, equiareal, conformal
+*      int  category, pvrange, simplezen, equiareal, conformal, global,
+*           divergent
 *         These items are provided for the caller's information only and are
 *         not used by the projection routines:
 *            - Long name of the projection.
@@ -250,8 +251,11 @@
 *              (no parameters), SZP is 103 (1 to 3), and ZPN is 30 (0 to 29).
 *            - simplezen is true if the projection is a radially-symmetric
 *              zenithal projection,
-*            - equiareal is true if the projection is equal area, and
-*            - conformal is true if the projection is conformal.
+*            - equiareal is true if the projection is equal area,
+*            - conformal is true if the projection is conformal,
+*            - global    is true if the projection can represent the whole
+*                        sphere in a finite, non-overlapped mapping, and
+*            - divergent is true if the projection diverges in latitude.
 *
 *      double x0, y0
 *         Offsets used to force (x,y) = (0,0) at (phi0,theta0).
@@ -385,7 +389,7 @@
 *
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: prj.h,v 3.0 2003/04/01 04:10:53 mcalabre Exp $
+*   $Id: prj.h,v 3.1 2003/04/28 03:50:41 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_PROJ
@@ -478,6 +482,8 @@ struct prjprm {
    int    simplezen;		/* Is it a simple zenithal projection?      */
    int    equiareal;		/* Is it an equal area projection?          */
    int    conformal;		/* Is it a conformal projection?            */
+   int    global;		/* Can it map the whole sphere?             */
+   int    divergent;		/* Does the projection diverge in latitude? */
    double x0, y0;		/* Fiducial offsets.                        */
 
    double w[10];		/* Intermediate values.                     */
@@ -489,6 +495,8 @@ struct prjprm {
    double *p;			/* Aliased to pv[] by prjini() for backward */
                                 /* compatibility with WCSLIB 2.x.           */
 };
+
+#define PRJLEN (sizeof(struct prjprm)/sizeof(int))
 
 
 /* Use the preprocessor to declare function prototypes. */
