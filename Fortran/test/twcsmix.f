@@ -34,7 +34,7 @@
 *   marked with a white dot on a graphical display of the projection
 *   while bad solutions are flagged with a red circle.
 *
-*   $Id: twcsmix.f,v 2.1 1995/09/12 07:05:20 mcalabre Exp $
+*   $Id: twcsmix.f,v 2.2 1995/11/09 03:22:28 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
@@ -51,10 +51,10 @@
       DATA (CRPIX(I), I=1,N)
      *           / 0.0D0,  0.0D0,  0.0D0,  0.0D0/
       DATA ((PC(I,J),I=1,N),J=1,N)
-     *           / 1.1D0,  0.1D0,  0.0D0,  0.0D0,
-     *             0.2D0,  1.0D0,  0.0D0,  0.0D0,
-     *             0.0D0,  0.0D0,  1.0D0,  0.0D0,
-     *             0.0D0,  0.0D0,  0.0D0,  1.0D0/
+     *           / 1.1D0,  0.1D0,  .02D0,  .01D0,
+     *             0.2D0,  1.0D0,  .01D0,  .01D0,
+     *             .05D0,  .03D0,  1.0D0,  0.0D0,
+     *             .01D0,  .04D0,  .03D0,  1.0D0/
       DATA (CDELT(I), I=1,N)
      *           /-1.0D0,  1.0D0,  1.0D0,  1.0D0/
 
@@ -137,11 +137,11 @@
 
       WRITE (6, 20)
  20   FORMAT (/,'Testing WCS.',/,
-     *   'Note: Expect to see a few occurrences of WCSMIX error 4 (no ',
-     *   'solution) at points',/,
-     *   'corresponding to the native poles for those projections ',
-     *   'where the pole is',/,
-     *   'represented as a finite interval.',/)
+     *   'Note: Expect to see a few occurrences of WCSMIX error 5 (no ',
+     *   'solution) at',/,
+     *   'points corresponding to the native poles for those ',
+     *   'projections where the',/,
+     *   'pole is represented as a finite interval.',/)
 
 *     ARC: zenithal/azimuthal equidistant.
       CALL GRDPLT ('ARC', 1, -190.0, 190.0, -190.0, 190.0, NTVP, CELP,
@@ -238,7 +238,7 @@
       CHARACTER PCODE*3, TEXT*80
       INTEGER   CI, IERR, ILAT, ILNG, K, TYPE
       REAL      IMAX, IMIN, JMAX, JMIN, IR(512), JR(512)
-      DOUBLE PRECISION CELEST(10), IMG(4), NATIVE(10), LAT, LIN(1), LNG,
+      DOUBLE PRECISION CELEST(10), IMG(4), NATIVE(10), LAT, LIN(*), LNG,
      *          PHI, PIX(4), PRJ(0:20), STEP, THETA, X, Y
 *-----------------------------------------------------------------------
       NATIVE(5) = 0D0
@@ -409,7 +409,7 @@
 
 *     Draw celestial meridians of longitude.
       DO 80 ILNG = -180, 180, 15
-         lng = DBLE(ILNG)
+         LNG = DBLE(ILNG)
 
          CI = CI + 1
          IF (CI.GT.7) CI = 2
@@ -502,7 +502,7 @@
 *-----------------------------------------------------------------------
       INTEGER   DOID, IERR, K, LAT, LNG
       REAL      IPT(1), JPT(1)
-      DOUBLE PRECISION CEL(10), IMG(4), LAT1, LAT2, LATSPN(2), LIN(1),
+      DOUBLE PRECISION CEL(10), IMG(4), LAT1, LAT2, LATSPN(2), LIN(*),
      *          LNGSPN(2), LNG1, LNG2, PHI, PIX1(4), PIX2(4), PIX3(4),
      *          PRJ(0:20), THETA, TOL
       CHARACTER PCODE*3
