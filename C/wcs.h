@@ -1,6 +1,10 @@
 #ifndef WCS
 #define WCS
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "cel.h"
 #include "lin.h"
 
@@ -9,17 +13,18 @@ struct wcsprm {
    char pcode[4];
    char lngtyp[5], lattyp[5];
    int lng, lat;
+   int cubeface;
 };
 
-#if __STDC__
-   int wcsset(int,
-              char[][9],
+#if __STDC__ || defined(__cplusplus)
+   int wcsset(const int,
+              const char[][9],
               struct wcsprm *);
 
-   int wcsfwd(char[][9],
+   int wcsfwd(const char[][9],
               struct wcsprm *,
-              double[],
-              double[],
+              const double[],
+              const double[],
               struct celprm *, 
               double *,
               double *, 
@@ -30,25 +35,25 @@ struct wcsprm {
 
    int wcsrev(char[][9],
               struct wcsprm *,
-              double[], 
+              const double[], 
               struct linprm *,
               double[], 
               struct prjprm *, 
               double *,
               double *, 
-              double[], 
+              const double[], 
               struct celprm *, 
               double[]);
 
    int wcsmix(char[][9],
               struct wcsprm *,
-              int,
+              const int,
+              const int,
+              const double[],
+              const double,
               int,
               double[],
-              double,
-              int,
-              double[],
-              double[],
+              const double[],
               struct celprm *,
               double *,
               double *,
@@ -57,10 +62,19 @@ struct wcsprm {
               struct linprm *,
               double[]);
 
-#else /* not __STDC__ */
+#else
    int wcsset(), wcsfwd(), wcsrev(), wcsmix();
-#endif /* __STDC__ */
+#endif
+
+extern const char *wcsset_errmsg[];
+extern const char *wcsfwd_errmsg[];
+extern const char *wcsrev_errmsg[];
+extern const char *wcsmix_errmsg[];
 
 #define WCSSET 137
+
+#ifdef __cplusplus
+};
+#endif
 
 #endif /* WCS */
