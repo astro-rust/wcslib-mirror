@@ -29,7 +29,7 @@
 #       be able to modify an existing one, add a new one, or simply modify the
 #       defaults.
 #
-# $Id: GNUmakefile,v 1.2 1995/09/11 03:48:58 mcalabre Exp $
+# $Id: GNUmakefile,v 2.0 1995/09/11 03:49:17 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FFLAGS  := -O
