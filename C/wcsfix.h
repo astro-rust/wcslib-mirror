@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify it
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 3.5 2004/06/28 01:46:33 mcalabre Exp $
+*   $Id: wcsfix.h,v 3.6 2004/08/25 04:13:58 cal103 Exp $
 *=============================================================================
 *
 *   cylfix() fixes WCS FITS header cards for malformed cylindrical projections
@@ -44,11 +44,11 @@
 *                        prologue of wcs.h).
 *
 *   Function return value:
-*               int      Error status
+*               int      Status return value:
 *                          -1: No change required (not an error).
 *                           0: Success.
 *                           1: Null wcsprm pointer passed.
-*                           2: Memory allocation error.
+*                           2: Memory allocation failed.
 *                           3: Linear transformation matrix is singular.
 *                           4: Inconsistent or unrecognized coordinate axis
 *                              types.
@@ -74,12 +74,7 @@ extern "C" {
 
 extern const char *cylfix_errmsg[];
 
-
-#if __STDC__ || defined(__cplusplus)
-   int cylfix (const int [], struct wcsprm *);
-#else
-   int cylfix();
-#endif
+int cylfix (const int [], struct wcsprm *);
 
 #ifdef __cplusplus
 };
