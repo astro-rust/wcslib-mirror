@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.3 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgtest.f,v 3.2 2003/09/09 08:04:14 mcalabre Exp $
+*   $Id: pgtest.f,v 3.3 2003/10/22 08:55:52 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -116,11 +116,13 @@
       CALL PGASK (.TRUE.)
       CALL PGPAGE ()
 
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
+
 *-----------------------------------------------------------------------
 
-*     First example: longitude-velocity map.  The y-axis is regularly
-*     spaced in frequency but is to be labelled as a true relativistic
-*     velocity.  PGSBOX uses subroutine LNGVEL.  Features:
+*     Longitude-velocity map; the y-axis is regularly spaced in
+*     frequency but is to be labelled as a true relativistic velocity.
+*        - PGSBOX uses subroutine LNGVEL.
 *        - Separable (i.e. orthogonal), non-linear coordinate system.
 *        - Automatic choice of coordinate increments.
 *        - Extraction of a common scaling factor.
@@ -188,10 +190,10 @@
 
 *-----------------------------------------------------------------------
 
-*     Second example: azimuth-frequency scan.  This sort of output
-*     might be obtained from an antenna which scans in azimuth with a
-*     receiver which scans simultaneously in frequency.  PGSBOX uses
-*     subroutine FSCAN.  Features:
+*     Azimuth-frequency scan; this sort of output might be obtained from
+*     an antenna which scans in azimuth with a receiver which scans
+*     simultaneously in frequency.
+*        - PGSBOX uses subroutine FSCAN.
 *        - Non-separable (i.e. non-orthogonal) non-linear coordinate
 *          system.
 *        - Automatic choice of what edges to label; results in labelling
@@ -251,8 +253,8 @@
 
 *-----------------------------------------------------------------------
 
-*     Third example: Z versus time plot.  PGSBOX uses subroutine PGCRFN.
-*     Features:
+*     Z versus time plot.
+*        - PGSBOX uses subroutine PGCRFN.
 *        - Separable (i.e. orthogonal), non-linear coordinate system.
 *        - Use of function PGCRFN for separable axis types.
 *        - Automatic choice of what edges to label; results in labelling
@@ -305,9 +307,8 @@
 
 *-----------------------------------------------------------------------
 
-*     Fourth example: A simple SIN projection near the south celestial
-*     pole.  PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
-*     Features:
+*     Simple SIN projection near the south celestial pole.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Demonstrate parameter definition for PGWCSL.
@@ -327,7 +328,6 @@
 *        - Suppression of common zero minute and second fields in
 *          sexagesimal time format.
 
-      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (2, WCS)
 
 *     Set projection type to SIN.
@@ -346,7 +346,7 @@
 
 *     Spherical coordinate references.
       DEC0 = -89.99995D0
-      STATUS = WCSPUT (WCS, WCS_CRVAL, 25D0 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 25D0, 1, 0)
       STATUS = WCSPUT (WCS, WCS_CRVAL, DEC0, 2, 0)
 
 *     Set parameters for an NCP projection.
@@ -384,8 +384,8 @@
 
 *-----------------------------------------------------------------------
 
-*     Fifth example: Conic equal area.  PGSBOX uses subroutine PGWCSL
-*     to interface to WCSLIB.  Features:
+*     Conic equal area projection.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Coordinate system undefined in areas of the plot.
@@ -499,8 +499,8 @@
 
 *-----------------------------------------------------------------------
 
-*     Sixth example: Polyconic with colour-coded grid.  PGSBOX uses
-*     subroutine PGWCSL to interface to WCSLIB.  Features:
+*     Polyconic projection with colour-coded grid.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
 *          system.
 *        - Coordinate system undefined in areas of the plot.
@@ -707,8 +707,8 @@
 
 *-----------------------------------------------------------------------
 
-*     Seventh example: Plate Carree projection.  PGSBOX uses subroutine
-*     PGWCSL to interface to WCSLIB.  Features:
+*     Plate Carree projection.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
 *        - Rectangular image.
 *        - Dual coordinate grids.
 *        - Non-separable (i.e. non-orthogonal) curvilinear coordinate
@@ -864,8 +864,81 @@
 
 *-----------------------------------------------------------------------
 
-*     Eighth example: linear-linear plot with two types of alternative
-*     labelling.  PGSBOX uses subroutine PGCRFN.  Features:
+*     Plate Carree projection.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
+*        - BLC, TRC unrelated to pixel coordinates.
+*        - Demonstrate parameter definition for PGWCSL.
+*        - Poles and 180 meridian projected along edges of the frame.
+*        - Reduced size lettering.
+*        - Manual and automatic choice of coordinate increments.
+*        - Suppression of common zero minute and second fields in
+*          sexagesimal time format.
+
+      BLC(1) = -180.0
+      BLC(2) =  -90.0
+      TRC(1) =  180.0
+      TRC(2) =  +90.0
+
+*     Reset viewport for rectangular image.
+
+      IF (LARGE) THEN
+         CALL PGVSTD ()
+      ELSE
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
+      CALL PGWNAD (BLC(1), TRC(1), BLC(2), TRC(2))
+
+      STATUS = WCSINI (2, WCS)
+
+*     Set projection type to plate carree.
+      CTYPE(1) = 'RA---CAR'
+      CTYPE(2) = 'DEC--CAR'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
+
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 0D0, 2, 0)
+
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0, 2, 0)
+
+*     Set parameters to draw the native grid.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 0D0, 2, 0)
+
+*     Annotation.
+      IDENTS(1) = 'Right ascension'
+      IDENTS(2) = 'Declination'
+      IDENTS(3) = 'WCS plate caree projection'
+
+      OPT(1) = 'G'
+      OPT(2) = 'E'
+
+*     Reduced size lettering.
+      CALL PGSCH (0.7*SCL)
+
+*     Draw full grid lines.
+      GCODE(1) = 2
+      GCODE(2) = 2
+
+      CALL PGSCI (1)
+
+      IC = -1
+      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 2121, 1212, C0, GCODE, 0D0, 0,
+     :   0D0, 0, 0D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
+     :   256, IC, CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Linear-linear plot with two types of alternative labelling.
+*        - PGSBOX uses subroutine PGCRFN.
 *        - Separable (i.e. orthogonal), linear coordinate system.
 *        - Use of function PGCRFN for separable axis types.
 *        - Alternative labelling and axis annotation.
@@ -914,8 +987,8 @@
       OPT(1) = ' '
       OPT(2) = ' '
 
-*     Normal size lettering.
-      CALL PGSCH (1.0*SCL)
+*     Reduced size lettering.
+      CALL PGSCH (0.8*SCL)
 
 *     Draw tick marks at the bottom for the first coordinate, grid lines
 *     for the second.  Setting GCODE(1) = -1 inhibits information being
@@ -986,8 +1059,7 @@
 
 *-----------------------------------------------------------------------
 
-*     Ninth example: Calendar axes using subroutine PGLBOX.
-*     Features:
+*     Calendar axes using subroutine PGLBOX.
 *        - Separable (i.e. orthogonal), linear coordinate system.
 *        - Use of PGLBOX for simple linear axis types.
 *        - Automatic choice of what edges to label; results in labelling
@@ -1021,8 +1093,75 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
+      CALL PGPAGE ()
+
 *-----------------------------------------------------------------------
 
+*     Simple linear axes.
+*        - Simple linear axes handled by PGWCSL.
+*        - Separable (i.e. orthogonal), linear coordinate system.
+*        - Automatic choice of what edges to label; results in labelling
+*          the bottom and left sides of the plot.
+*        - Automatic choice of coordinate increments.
+*        - Tick marks and labels at the edges of the frame.
+*        - Single-character annotation on a vertical axis is upright.
+
+      NAXIS(1) = 3
+      NAXIS(2) = 3
+
+      BLC(1) = 0.5
+      BLC(2) = 0.5
+      TRC(1) = NAXIS(1) + 0.5
+      TRC(2) = NAXIS(2) + 0.5
+
+      STATUS = WCSINI (2, WCS)
+
+      CTYPE(1) = 'X'
+      CTYPE(2) = 'Y'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
+
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 2D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 2D0, 2, 0)
+
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, 1D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT, 1D0, 2, 0)
+
+*     Spherical coordinate references.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 2D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, 2D0, 2, 0)
+
+*     Annotation.
+      IDENTS(1) = 'X'
+      IDENTS(2) = 'Y'
+      IDENTS(3) = ' '
+
+      OPT(1) = ' '
+      OPT(2) = ' '
+
+*     Reduced size lettering.
+      CALL PGSCH (0.8*SCL)
+
+*     Draw tick marks only.
+      CALL PGSCI (1)
+      GCODE(1) = 1
+      GCODE(2) = 1
+
+      IC = -1
+      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 0, C0, GCODE, 2D0, 0,
+     :   0D0, 0, 0D0, .FALSE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+      CALL PGASK (0)
       CALL PGEND ()
 
 
