@@ -1,7 +1,7 @@
 /*============================================================================
 *
-*   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995-2002, Mark Calabretta
+*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
 *   under the terms of the GNU General Public License as published by the
@@ -19,25 +19,26 @@
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta,
-*                      Australia Telescope National Facility,
-*                      P.O. Box 76,
-*                      Epping, NSW, 2121,
+*      Postal address: Dr. Mark Calabretta
+*                      Australia Telescope National Facility, CSIRO
+*                      PO Box 76
+*                      Epping NSW 1710
 *                      AUSTRALIA
 *
 *=============================================================================
 *
-*   tproj2 tests projection routines by plotting test grids using PGPLOT.
+*   tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
-*   $Id: tprj2.c,v 2.12 2002/04/03 01:25:29 mcalabre Exp $
+*   $Id: tprj2.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
+#include <cpgplot.h>
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <cpgplot.h>
-#include "proj.h"
+
+#include <prj.h>
 
 
 int main()
@@ -54,16 +55,18 @@ int main()
 
    /* List error messages. */
    printf("\nList of prjset error codes:\n");
-   printf("   %d: %s.\n", 1, prjset_errmsg[1]);
-
-   printf("\nList of prjfwd error codes:\n");
-   for (j = 1; j <=2 ; j++) {
-      printf("   %d: %s.\n", j, prjfwd_errmsg[j]);
+   for (j = 1; j <= 1 ; j++) {
+      printf("   %d: %s.\n", j, prjset_errmsg[j]);
    }
 
-   printf("\nList of prjrev error codes:\n");
-   for (j = 1; j <=2 ; j++) {
-      printf("   %d: %s.\n", j, prjrev_errmsg[j]);
+   printf("\nList of prjx2s error codes:\n");
+   for (j = 1; j <= 2 ; j++) {
+      printf("   %d: %s.\n", j, prjx2s_errmsg[j]);
+   }
+
+   printf("\nList of prjs2x error codes:\n");
+   for (j = 1; j <= 2 ; j++) {
+      printf("   %d: %s.\n", j, prjs2x_errmsg[j]);
    }
 
    printf("\n");
@@ -87,21 +90,21 @@ int main()
    strcpy(text1, "\n%s projection\n");
    strcpy(text2, "\n%s projection\nParameters:");
 
-   for (j = 0; j < 10; prj.p[j++] = 0.0);
+   prjini(&prj);
 
    /* AZP: zenithal/azimuthal perspective. */
-   prj.p[1] =   2.0;
-   prj.p[2] =  30.0;
+   prj.pv[1] =   2.0;
+   prj.pv[2] =  30.0;
    printf(text2, "Zenithal/azimuthal perspective");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("AZP", 90, -90, &prj);
 
    /* SZP: slant zenithal perspective. */
-   prj.p[1] =   2.0;
-   prj.p[2] = 210.0;
-   prj.p[3] =  60.0;
+   prj.pv[1] =   2.0;
+   prj.pv[2] = 210.0;
+   prj.pv[3] =  60.0;
    printf(text2, "Slant zenithal perspective");
-   printf("%12.5f%12.5f%12.5f\n", prj.p[1], prj.p[2], prj.p[3]);
+   printf("%12.5f%12.5f%12.5f\n", prj.pv[1], prj.pv[2], prj.pv[3]);
    prjplt("SZP", 90, -90, &prj);
 
    /* TAN: gnomonic. */
@@ -113,10 +116,10 @@ int main()
    prjplt("STG", 90, -85, &prj);
 
    /* SIN: orthographic. */
-   prj.p[1] = -0.3;
-   prj.p[2] =  0.5;
+   prj.pv[1] = -0.3;
+   prj.pv[2] =  0.5;
    printf(text2, "Orthographic/synthesis");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("SIN", 90, -90, &prj);
 
    /* ARC: zenithal/azimuthal equidistant. */
@@ -124,21 +127,21 @@ int main()
    prjplt("ARC", 90, -90, &prj);
 
    /* ZPN: zenithal/azimuthal polynomial. */
-   prj.p[0] =  0.05000;
-   prj.p[1] =  0.95000;
-   prj.p[2] = -0.02500;
-   prj.p[3] = -0.15833;
-   prj.p[4] =  0.00208;
-   prj.p[5] =  0.00792;
-   prj.p[6] = -0.00007;
-   prj.p[7] = -0.00019;
-   prj.p[8] =  0.00000;
-   prj.p[9] =  0.00000;
+   prj.pv[0] =  0.05000;
+   prj.pv[1] =  0.95000;
+   prj.pv[2] = -0.02500;
+   prj.pv[3] = -0.15833;
+   prj.pv[4] =  0.00208;
+   prj.pv[5] =  0.00792;
+   prj.pv[6] = -0.00007;
+   prj.pv[7] = -0.00019;
+   prj.pv[8] =  0.00000;
+   prj.pv[9] =  0.00000;
    printf(text2, "Zenithal/azimuthal polynomial");
    printf("%12.5f%12.5f%12.5f%12.5f%12.5f\n",
-      prj.p[0], prj.p[1], prj.p[2], prj.p[3], prj.p[4]);
+      prj.pv[0], prj.pv[1], prj.pv[2], prj.pv[3], prj.pv[4]);
    printf("           %12.5f%12.5f%12.5f%12.5f%12.5f\n",
-      prj.p[5], prj.p[6], prj.p[7], prj.p[8], prj.p[9]);
+      prj.pv[5], prj.pv[6], prj.pv[7], prj.pv[8], prj.pv[9]);
    prjplt("ZPN", 90,  10, &prj);
 
    /* ZEA: zenithal/azimuthal equal area. */
@@ -146,22 +149,22 @@ int main()
    prjplt("ZEA", 90, -90, &prj);
 
    /* AIR: Airy's zenithal projection. */
-   prj.p[1] = 45.0;
+   prj.pv[1] = 45.0;
    printf(text2, "Airy's zenithal");
-   printf("%12.5f\n", prj.p[1]);
+   printf("%12.5f\n", prj.pv[1]);
    prjplt("AIR", 90, -85, &prj);
 
    /* CYP: cylindrical perspective. */
-   prj.p[1] = 3.0;
-   prj.p[2] = 0.8;
+   prj.pv[1] = 3.0;
+   prj.pv[2] = 0.8;
    printf(text2, "Cylindrical perspective");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("CYP", 90, -90, &prj);
 
    /* CEA: cylindrical equal area. */
-   prj.p[1] = 0.75;
+   prj.pv[1] = 0.75;
    printf(text2, "Cylindrical equal area");
-   printf("%12.5f\n", prj.p[1]);
+   printf("%12.5f\n", prj.pv[1]);
    prjplt("CEA", 90, -90, &prj);
 
    /* CAR: Cartesian. */
@@ -189,37 +192,37 @@ int main()
    prjplt("AIT", 90, -90, &prj);
 
    /* COP: conic perspective. */
-   prj.p[1] =  60.0;
-   prj.p[2] =  15.0;
+   prj.pv[1] =  60.0;
+   prj.pv[2] =  15.0;
    printf(text2, "Conic perspective");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COP", 90, -25, &prj);
 
    /* COD: conic equidistant. */
-   prj.p[1] = -60.0;
-   prj.p[2] =  15.0;
+   prj.pv[1] = -60.0;
+   prj.pv[2] =  15.0;
    printf(text2, "Conic equidistant");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COD", 90, -90, &prj);
 
    /* COE: conic equal area. */
-   prj.p[1] =  60.0;
-   prj.p[2] = -15.0;
+   prj.pv[1] =  60.0;
+   prj.pv[2] = -15.0;
    printf(text2, "Conic equal area");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COE", 90, -90, &prj);
 
    /* COO: conic orthomorphic. */
-   prj.p[1] = -60.0;
-   prj.p[2] = -15.0;
+   prj.pv[1] = -60.0;
+   prj.pv[2] = -15.0;
    printf(text2, "Conic orthomorphic");
-   printf("%12.5f%12.5f\n", prj.p[1], prj.p[2]);
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COO", 85, -90, &prj);
 
    /* BON: Bonne's projection. */
-   prj.p[1] = 30.0;
+   prj.pv[1] = 30.0;
    printf(text2, "Bonne's");
-   printf("%12.5f\n", prj.p[1]);
+   printf("%12.5f\n", prj.pv[1]);
    prjplt("BON", 90, -90, &prj);
 
    /* PCO: polyconic. */
@@ -246,7 +249,7 @@ int main()
 
 
 /*----------------------------------------------------------------------------
-*   PRJPLT draws a 15 degree coordinate grid.
+*   PRJPLT draws a 15 degree coordinate graticule.
 *
 *   Given:
 *      pcode[4]  char     Projection mnemonic.
@@ -265,22 +268,19 @@ struct prjprm *prj;
 
 {
    char   text[80];
-   int    ci, cubic, ilat, ilng;
-   register int j;
+   int    ci, ilat, ilng, len, stat[361];
+   register int j, k;
    float  xr[512], yr[512];
-   double lat, lng, x, y;
+   double lat[361], lng[361], x[361], y[361];
 
-   prj->flag = 0;
-   prj->r0 = 0.0;
-
-   prjset(pcode, prj);
+   strcpy(prj->code, pcode);
 
    printf("Plotting %s; latitudes%3d to%4d.\n", prj->code, north, south);
 
    cpgask(0);
 
-   cubic = prj->flag/100 == 7;
-   if (cubic) {
+   prjset(prj);
+   if (prj->category == QUADCUBE) {
       cpgenv(-335.0f, 65.0f, -200.0f, 200.0f, 1, -2);
       cpgsci(2);
       sprintf(text,"%s - 15 degree graticule", pcode);
@@ -288,24 +288,24 @@ struct prjprm *prj;
 
       cpgsci(8);
 
-      xr[0] =  prj->w[0];
-      yr[0] =  prj->w[0];
-      xr[1] =  prj->w[0];
-      yr[1] =  prj->w[0]*3.0;
-      xr[2] = -prj->w[0];
-      yr[2] =  prj->w[0]*3.0;
-      xr[3] = -prj->w[0];
-      yr[3] = -prj->w[0]*3.0;
-      xr[4] =  prj->w[0];
-      yr[4] = -prj->w[0]*3.0;
-      xr[5] =  prj->w[0];
-      yr[5] =  prj->w[0];
-      xr[6] = -prj->w[0]*7.0;
-      yr[6] =  prj->w[0];
-      xr[7] = -prj->w[0]*7.0;
-      yr[7] = -prj->w[0];
-      xr[8] =  prj->w[0];
-      yr[8] = -prj->w[0];
+      xr[0] =      45.0 + prj->x0;
+      yr[0] =      45.0 - prj->y0;
+      xr[1] =      45.0 + prj->x0;
+      yr[1] =  3.0*45.0 - prj->y0;
+      xr[2] =     -45.0 + prj->x0;
+      yr[2] =  3.0*45.0 - prj->y0;
+      xr[3] =     -45.0 + prj->x0;
+      yr[3] = -3.0*45.0 - prj->y0;
+      xr[4] =      45.0 + prj->x0;
+      yr[4] = -3.0*45.0 - prj->y0;
+      xr[5] =      45.0 + prj->x0;
+      yr[5] =      45.0 - prj->y0;
+      xr[6] = -7.0*45.0 + prj->x0;
+      yr[6] =      45.0 - prj->y0;
+      xr[7] = -7.0*45.0 + prj->x0;
+      yr[7] =     -45.0 - prj->y0;
+      xr[8] =      45.0 + prj->x0;
+      yr[8] =     -45.0 - prj->y0;
       cpgline(9, xr, yr);
    } else {
       cpgenv(-200.0f, 200.0f, -200.0f, 200.0f, 1, -2);
@@ -319,33 +319,38 @@ struct prjprm *prj;
    for (ilng = -180; ilng <= 180; ilng+=15) {
       if (++ci > 7) ci = 2;
 
-      lng = (double)ilng;
+      lng[0] = (double)ilng;
 
       cpgsci(ilng?ci:1);
 
-      j = 0;
-      for (ilat = north; ilat >= south; ilat--) {
-         lat = (double)ilat;
+      len = north - south + 1;
+      for (j = 0, ilat = north; ilat >= south; ilat--, j++) {
+         lat[j] = (double)ilat;
+      }
 
-         if (prj->prjfwd(lng, lat, prj, &x, &y)) {
-            if (j > 1) cpgline(j, xr, yr);
-            j = 0;
+      prj->prjs2x(prj, 1, len, 1, 1, lng, lat, x, y, stat);
+
+      k = 0;
+      for (j = 0; j < len; j++) {
+         if (stat[j]) {
+            if (k > 1) cpgline(k, xr, yr);
+            k = 0;
             continue;
          }
 
-         if (cubic && j > 0) {
-            if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {
-               if (j > 1) cpgline(j, xr, yr);
-               j = 0;
+         if (prj->category == QUADCUBE && j > 0) {
+            if (fabs(x[j] - x[j-1]) > 2.0 || fabs(y[j] - y[j-1]) > 5.0) {
+               if (k > 1) cpgline(k, xr, yr);
+               k = 0;
             }
          }
 
-         xr[j] = -x;
-         yr[j] =  y;
-         j++;
+         xr[k] = -x[j];
+         yr[k] =  y[j];
+         k++;
       }
 
-      cpgline(j, xr, yr);
+      cpgline(k, xr, yr);
    }
 
    ci = 1;
@@ -355,33 +360,37 @@ struct prjprm *prj;
       if (ilat > north) continue;
       if (ilat < south) continue;
 
-      lat = (double)ilat;
+      lat[0] = (double)ilat;
 
       cpgsci(ilat?ci:1);
 
-      j = 0;
-      for (ilng = -180; ilng <= 180; ilng++) {
-         lng = (double)ilng;
+      for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+         lng[j] = (double)ilng;
+      }
 
-         if (prj->prjfwd(lng, lat, prj, &x, &y)) {
-            if (j > 1) cpgline(j, xr, yr);
-            j = 0;
+      prj->prjs2x(prj, 361, 1, 1, 1, lng, lat, x, y, stat);
+
+      k = 0;
+      for (j = 0; j <= 360; j++) {
+         if (stat[j]) {
+            if (k > 1) cpgline(k, xr, yr);
+            k = 0;
             continue;
          }
 
-         if (cubic && j > 0) {
-            if (fabs(x+xr[j-1]) > 2.0 || fabs(y-yr[j-1]) > 5.0) {
-               if (j > 1) cpgline(j, xr, yr);
-               j = 0;
+         if (prj->category == QUADCUBE && j > 0) {
+            if (fabs(x[j] - x[j-1]) > 2.0 || fabs(y[j] - y[j-1]) > 5.0) {
+               if (k > 1) cpgline(k, xr, yr);
+               k = 0;
             }
          }
 
-         xr[j] = -x;
-         yr[j] =  y;
-         j++;
+         xr[k] = -x[j];
+         yr[k] =  y[j];
+         k++;
       }
 
-      cpgline(j, xr, yr);
+      cpgline(k, xr, yr);
    }
 
    cpgsci(1);
@@ -390,10 +399,10 @@ struct prjprm *prj;
    cpgpt(1, xr, yr, 21);
 
 
-   for (j = 0; j < 10; prj->p[j++] = 0.0);
-
    cpgask(1);
    cpgpage();
+
+   prjini(prj);
 
    return;
 }
