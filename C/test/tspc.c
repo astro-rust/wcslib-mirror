@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 3.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2003, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify it
@@ -29,7 +29,7 @@
 *
 *   tspc tests the spectral transformation driver routines for closure.
 *
-*   $Id: tspc.c,v 3.0 2003/04/01 04:16:39 mcalabre Exp $
+*   $Id: tspc.c,v 3.1 2003/04/29 01:54:34 mcalabre Exp $
 *---------------------------------------------------------------------------*/
 
 #include <cpgplot.h>
@@ -486,8 +486,8 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
    cpgpt1((float)crpixj, 0.0f, 24);
    cpgebuf();
 
-   cpgask(1);
-   cpgpage();
+   printf("Type <RETURN> for next page: ");
+   (void)getchar();
 
    printf("\n");
 
