@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 3.5 - an implementation of the FITS WCS convention.
+*   WCSLIB 3.6 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2004, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.f,v 3.5 2004/06/28 04:52:32 mcalabre Exp $
+*   $Id: twcsmix.f,v 3.6 2004/08/25 06:35:34 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -95,7 +95,7 @@
 *#include <floatingpoint.h>
 *     call ieee_handler ('set', 'common', SIGFPE_ABORT)
 
-      WRITE (6, 5)
+      WRITE (*, 5)
  5    FORMAT (/,'Testing WCSLIB wcsmix routine',/,
      :          '-----------------------------')
 
@@ -113,7 +113,6 @@
       CALL PGSCR (7, 0.80, 0.50, 0.50)
       CALL PGSCR (8, 0.30, 0.50, 0.30)
       CALL PGSCR (9, 1.00, 0.75, 0.00)
-
 
 *     ARC: zenithal/azimuthal equidistant.
       CTYPE(2)(6:8) = 'ARC'
@@ -250,7 +249,7 @@
       STATUS = WCSGET (WCS, WCS_CEL, CEL)
       STATUS = CELGET (CEL, CEL_PRJ, PRJ)
       STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
-      WRITE (6, 10) PCODE, TOL
+      WRITE (*, 10) PCODE, TOL
  10   FORMAT ('Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
       STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
@@ -273,9 +272,9 @@
             STATUS = WCSS2P (WCS, 1, 4, WORLD, PHI, THETA, IMG, PIX1,
      :                       STAT)
             IF (STATUS.NE.0) THEN
-               WRITE (6, 20) PCODE, LNG1, LAT1, STATUS
+               WRITE (*, 20) PCODE, LNG1, LAT1, STATUS
  20            FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
-     :            '  error',I3)
+     :            '  ERROR',I3)
                GO TO 70
             END IF
 
@@ -302,18 +301,18 @@
      :         PHI, THETA, IMG, PIX2)
             IF (STATUS.NE.0) THEN
                CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  A: WCSMIX error', STATUS
+               WRITE (*, '(A,I2)') '  A: WCSMIX ERROR', STATUS
             ELSE
                STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
      :                          STAT)
                IF (STATUS.NE.0) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  A: WCSS2P error', STATUS
+                  WRITE (*, '(A,I2)') '  A: WCSS2P ERROR', STATUS
                ELSE IF (ABS(PIX3(LNGIDX)-PIXLNG).GT.TOL .AND.
      :                 (ABS(WORLD(LATIDX)- LAT1).GT.TOL .OR.
      :                  ABS(PIX2(LATIDX)-PIXLAT).GT.TOL)) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 30) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+                  WRITE (*, 30) WORLD(LNGIDX), WORLD(LATIDX), PHI,
      :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  30               FORMAT ('  A: (LNG2) =',F20.15,'   LAT2  =',F20.15,/,
      :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
@@ -326,18 +325,18 @@
      :         PHI, THETA, IMG, PIX2)
             IF (STATUS.NE.0) THEN
                CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  B: WCSMIX error', STATUS
+               WRITE (*, '(A,I2)') '  B: WCSMIX ERROR', STATUS
             ELSE
                STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
      :                          STAT)
                IF (STATUS.NE.0) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  B: WCSS2P error', STATUS
+                  WRITE (*, '(A,I2)') '  B: WCSS2P ERROR', STATUS
                ELSE IF (ABS(PIX3(LATIDX)-PIXLAT).GT.TOL .AND.
      :                 (ABS(WORLD(LATIDX)- LAT1).GT.TOL .OR.
      :                  ABS(PIX2(LNGIDX)-PIXLNG).GT.TOL)) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 40) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+                  WRITE (*, 40) WORLD(LNGIDX), WORLD(LATIDX), PHI,
      :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  40               FORMAT ('  B: (LNG2) =',F20.15,'   LAT2  =',F20.15,/,
      :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
@@ -352,18 +351,18 @@
      :         PHI, THETA, IMG, PIX2)
             IF (STATUS.NE.0) THEN
                CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  C: WCSMIX error', STATUS
+               WRITE (*, '(A,I2)') '  C: WCSMIX ERROR', STATUS
             ELSE
                STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
      :                          STAT)
                IF (STATUS.NE.0) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  C: WCSS2P error', STATUS
+                  WRITE (*, '(A,I2)') '  C: WCSS2P ERROR', STATUS
                ELSE IF (ABS(PIX3(LNGIDX)-PIXLNG).GT.TOL .AND.
      :                 (ABS(WORLD(LNGIDX)- LNG1).GT.TOL .OR.
      :                  ABS(PIX2(LATIDX)-PIXLAT).GT.TOL)) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 50) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+                  WRITE (*, 50) WORLD(LNGIDX), WORLD(LATIDX), PHI,
      :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  50               FORMAT ('  C:  LNG2  =',F20.15,'  (LAT2) =',F20.15,/,
      :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
@@ -376,18 +375,18 @@
      :         PHI, THETA, IMG, PIX2)
             IF (STATUS.NE.0) THEN
                CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-               WRITE (6, '(A,I2)') '  D: WCSMIX error', STATUS
+               WRITE (*, '(A,I2)') '  D: WCSMIX ERROR', STATUS
             ELSE
                STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
      :                          STAT)
                IF (STATUS.NE.0) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, '(A,I2)') '  D: WCSS2P error', STATUS
+                  WRITE (*, '(A,I2)') '  D: WCSS2P ERROR', STATUS
                ELSE IF (ABS(PIX3(LATIDX)-PIXLAT).GT.TOL .AND.
      :                 (ABS(WORLD(LNGIDX)- LNG1).GT.TOL .OR.
      :                  ABS(PIX2(LNGIDX)-PIXLNG).GT.TOL)) THEN
                   CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
-                  WRITE (6, 60) WORLD(LNGIDX), WORLD(LATIDX), PHI,
+                  WRITE (*, 60) WORLD(LNGIDX), WORLD(LATIDX), PHI,
      :                          THETA, PIX2(LNGIDX), PIX2(LATIDX)
  60               FORMAT ('  D:  LNG2  =',F20.15,'  (LAT2) =',F20.15,/,
      :                    '       PHI  =',F20.15,'  THETA  =',F20.15,/,
@@ -423,7 +422,7 @@
 
          STATUS = CELGET (CEL, CEL_PRJ, PRJ)
          STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
-         WRITE (6, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG, PIXLAT
+         WRITE (*, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG, PIXLAT
  10      FORMAT (/,A3,':  LNG1  =',F20.15,'   LAT1  =',F20.15,/,
      :             '       PHI  =',F20.15,'  THETA  =',F20.15,/,
      :             '        I1  =',F20.15,'     J1  =',F20.15)
@@ -542,7 +541,7 @@
       STATUS = WCSCOPY (WCS, NATIVE)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
-      STATUS = WCSPUT (NATIVE, WCS_LONPOLE, 999D0, 0, 0)
+      STATUS = WCSPUT (NATIVE, WCS_LONPOLE, 180D0, 0, 0)
       STATUS = WCSSET (NATIVE)
 
       CALL PGSCI (8)
@@ -723,19 +722,19 @@
       CALL PGSCI (1)
       STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
       TEXT = PCODE // ' projection - 15 degree graticule'
-      WRITE (6, '(//,A)') TEXT
+      WRITE (*, '(//,A)') TEXT
       CALL PGTEXT (IMIN, JMIN-10.0, TEXT)
 
       STATUS = CELGET (CEL, CEL_REF, REF)
       WRITE (TEXT, 160) REF(1), REF(2)
  160  FORMAT ('centered on celestial coordinates (',F6.2,',',F6.2,')')
-      WRITE (6, '(A)') TEXT
+      WRITE (*, '(A)') TEXT
       CALL PGTEXT (IMIN, JMIN-20.0, TEXT)
 
       WRITE (TEXT, 170) REF(3), REF(4)
  170  FORMAT ('with celestial pole at native coordinates (',F7.2,
      :   ',',F7.2,')')
-      WRITE (6, '(A)') TEXT
+      WRITE (*, '(A)') TEXT
       CALL PGTEXT (IMIN, JMIN-30.0, TEXT)
 
       CALL PGSCI (2)
@@ -798,8 +797,8 @@
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (6, 40) STATUS
- 40      FORMAT ('WCSSET error',I3)
+         WRITE (*, 40) STATUS
+ 40      FORMAT ('WCSSET ERROR',I3)
       END IF
 
       RETURN
