@@ -234,6 +234,7 @@
 *      IERR     I        Error status
 *                           0: Success
 *                           1: Initialization error
+*                           2: Invalid coordinate system
 *
 *   Notes on PGSBOX
 *   ---------------
@@ -411,7 +412,7 @@
 *       only the last dimension is adjustable.)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgsbox.f,v 1.2 2000/11/15 06:44:37 mcalabre Exp $
+*   $Id: pgsbox.f,v 1.3 2000/11/16 01:07:29 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGSBOX (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI,
      :   GCODE, TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI,
@@ -514,6 +515,7 @@
          DX = DBLE(TRC(1)-BLC(1))/NX
          DY = DBLE(TRC(2)-BLC(2))/NY
 
+         K = 0
          XY(1) = BLC(1)
          DO 20 IX = 0, NX
 
@@ -523,6 +525,7 @@
      :            WORLD, XY, CONTRL, CONTXT, IERR)
 
                IF (IERR.EQ.0) THEN
+                  K = K + 1
                   IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
                   IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
                   IF (WORLD(2).LT.WMIN(2)) WMIN(2) = WORLD(2)
@@ -560,6 +563,12 @@
 
             XY(1) = XY(1) + DX
  20      CONTINUE
+
+         IF (K.EQ.0) THEN
+*           No valid coordinates found within the frame.
+            IERR = 2
+            RETURN
+         END IF
 
 *        Check for cycles in angle.
          DO 30 J = 1, 2
