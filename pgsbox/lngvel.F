@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 3.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 3.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2003, Mark Calabretta
 *
 *   This library is free software; you can redistribute it and/or modify
@@ -91,7 +91,7 @@
 *         (7)   Rest frequency (Hz)
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: lngvel.F,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
+*   $Id: lngvel.F,v 3.2 2003/09/09 07:52:48 mcalabre Exp $
 *=======================================================================
       SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)

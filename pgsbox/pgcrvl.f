@@ -1,4 +1,6 @@
 *=======================================================================
+*                              PGSBOX 3.2
+*-----------------------------------------------------------------------
 *
 *   ATTENTION!
 *   ----------
@@ -18,7 +20,7 @@
 *   New applications should use PGSBOX directly.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: pgcrvl.f,v 3.1 2003/04/28 05:02:51 mcalabre Exp $
+*   $Id: pgcrvl.f,v 3.2 2003/09/09 07:58:57 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
