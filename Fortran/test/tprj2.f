@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB - an implementation of the FITS WCS proposal.
-*   Copyright (C) 1995, Mark Calabretta
+*   Copyright (C) 1995-1997, Mark Calabretta
 *
 *   This program is free software; you can redistribute it and/or modify
 *   it under the terms of the GNU General Public License as published by
@@ -31,7 +31,7 @@
 *   TPROJ2 tests projection routines by plotting test grids using
 *   PGPLOT.
 *
-*   $Id: tprj2.f,v 2.3 1996/09/10 06:48:12 mcalabre Exp $
+*   $Id: tprj2.f,v 2.4 1998/02/25 06:54:31 mcalabre Exp $
 *-----------------------------------------------------------------------
       INTEGER   J
       DOUBLE PRECISION PRJ(0:20)
@@ -101,9 +101,9 @@
 
 *     SIN: orthographic.
       PRJ(1) = 0.3D0
-      PRJ(2) = 1.5D0
+      PRJ(2) = 0.5D0
       WRITE (6, 30) 'Orthographic/synthesis', (PRJ(J), J=1,2)
-      CALL PRJPLT ('SIN', SINFWD, PRJ, 90, 60, 1)
+      CALL PRJPLT ('SIN', SINFWD, PRJ, 90, -90, 1)
 
 *     STG: stereographic.
       WRITE (6, 20) 'Stereographic'
@@ -306,7 +306,11 @@
             LAT = DBLE(ILAT)
 
             CALL PRJFWD (LNG, LAT, PRJ, X, Y, IERR)
-            IF (IERR.NE.0) GO TO 30
+            IF (IERR.NE.0) THEN
+               IF (J.GT.1) CALL PGLINE (J, XR, YR)
+               J = 0
+               GO TO 30
+            END IF
 
             IF (TYPE.EQ.5 .AND. J.GT.0) THEN
                IF (ABS(X+XR(J)).GT.2D0 .OR. ABS(Y-YR(J)).GT.5D0) THEN
@@ -344,7 +348,11 @@
             LNG = DBLE(ILNG)
 
             CALL PRJFWD (LNG, LAT, PRJ, X, Y, IERR)
-            IF (IERR.NE.0) GO TO 50
+            IF (IERR.NE.0) THEN
+               IF (J.GT.1) CALL PGLINE (J, XR, YR)
+               J = 0
+               GO TO 50
+            END IF
 
             IF (TYPE.EQ.5 .AND. J.GT.0) THEN
                IF (ABS(X+XR(J)).GT.2D0 .OR. ABS(Y-YR(J)).GT.5D0) THEN
