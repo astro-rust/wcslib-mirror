@@ -32,11 +32,14 @@
 *   TWCS1 tests WCSFWD and WCSREV for closure on the 1 degree celestial
 *   grid for a number of selected projections.
 *
-*   $Id: twcs.f,v 2.4 1999/06/16 00:19:01 mcalabre Exp $
+*   $Id: twcs.f,v 2.5 1999/11/19 02:25:39 mcalabre Exp $
 *-----------------------------------------------------------------------
 *     Set maximum number of axes (MAXIS) and number of axes (NAXIS).
       INTEGER   M, N
       PARAMETER (M = 10, N = 4)
+
+*     Force alignment.
+      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 
       INTEGER   I, IERR, J
       DOUBLE PRECISION CDELT(M), CRPIX(M), CRVAL(M), CEL0(10), CELC(10),
@@ -60,9 +63,6 @@
      *           / 1.0D0,  1.0D0,  1.0D0, -1.0D0/
       DATA (CRVAL(I), I=1,N)
      *           / 408D6,  0.0D0,   -2D3,  0.0D0/
-
-*     Force alignment.
-      COMMON /DUMMY/ LIN, MAXIS, NAXIS, CRPIX, PC, CDELT, PIXIMG, IMGPIX
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -203,7 +203,7 @@
 *   WCSEX tests closure of WCSFWD and WCSREV.
 *
 *   Given:
-*      TOL      D        Closure tolerance, degrees.
+*      TOL      D        Reporting tolerance, degrees.
 *      CTYPE    C()*8    Coordinate axis types.
 *      CRVAL    D()      Coordinate reference values.
 *
@@ -231,7 +231,7 @@
       PCODE = CTYPE(WCS(1))(6:8)
 
       WRITE (6, 10) PCODE, TOL
- 10   FORMAT (/,'Testing ',A,'; closure tolerance',1PG9.1,' deg.')
+ 10   FORMAT (/,'Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
 
       DO 60 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)
