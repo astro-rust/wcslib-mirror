@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.c,v 1.5 2003/10/21 08:52:49 mcalabre Exp $
+*   $Id: wcsfix.c,v 3.3 2003/10/26 23:03:59 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>

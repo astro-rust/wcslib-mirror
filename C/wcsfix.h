@@ -59,7 +59,7 @@
 *                          10: Could not determine reference pixel value.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsfix.h,v 1.4 2003/10/21 08:51:00 mcalabre Exp $
+*   $Id: wcsfix.h,v 3.3 2003/10/26 23:04:20 mcalabre Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_CYLFIX
