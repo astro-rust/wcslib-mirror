@@ -15,6 +15,7 @@
 #       The following FLAVOURs are available:
 #
 #          SUN/GNU    GNU  C compiler running under some version of SunOS.
+#          SUN/GNUp   As above with profiling options.
 #          SUN/ANSI   ANSI C compiler running under some version of SunOS.
 #          SUN/Pure   SUN/ANSI with "Purify" and "PureCoverage".
 #          SUN/Quant  SUN/ANSI with "Quantify".
@@ -35,7 +36,7 @@
 #       functions are available by defining the COPYSIGN and/or SIGNBIT
 #       preprocessor macros.
 #
-# $Id: GNUmakefile,v 2.12 2001/11/15 03:10:17 mcalabre Exp $
+# $Id: GNUmakefile,v 2.13 2002/04/03 00:00:20 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := cc
@@ -73,6 +74,13 @@
 
 ifeq "$(FLAVOUR)" "SUN/GNU"
    CC      := gcc
+   LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+endif
+
+ifeq "$(FLAVOUR)" "SUN/GNUp"
+   CC      := gcc
+   CFLAGS  := -pg -O
+   LDFLAGS := -pg
    LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
 endif
 
@@ -187,9 +195,10 @@ tlin tproj1 tsph twcs1 : % : %.c $(LIBRARY)
 	   $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS)
 	   $(RM) $@.o
 
-tproj2 tcel twcs2 : % : %.o $(LIBRARY)
+tproj2 tcel twcs2 : % : %.c $(LIBRARY)
 	-@ echo ""
 	   $(CC) $(LDFLAGS) -o $@ $< $(LIBRARY) $(LIBS) $(PGPLOTLIB)
+	   $(RM) $@.o
 
 show_all :
 	-@ echo ""
