@@ -150,7 +150,8 @@
 *      double ref[4]
 *         The first pair of values should be set to the celestial longitude
 *         and latitude (usually right ascension and declination) of the
-*         reference point of the projection.
+*         reference point of the projection.  These are given by the CRVALn
+*         keywords in FITS.
 *
 *         The second pair of values are the native longitude and latitude of
 *         the pole of the celestial coordinate system and correspond to the
@@ -228,7 +229,7 @@
 *      QSC: quadrilateralized spherical cube
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: cel.c,v 2.10 2000/12/05 03:44:42 mcalabre Exp $
+*   $Id: cel.c,v 2.11 2000/12/17 23:23:16 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
