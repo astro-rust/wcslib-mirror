@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.c,v 4.0 2005/02/04 06:26:00 cal103 Exp $
+*   $Id: tspx.c,v 4.1 2005/08/22 07:46:14 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -74,8 +74,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of spx status return values:\n");
-   for (j = 1; j <= 4 ; j++) {
-      printf("   %d: %s.\n", j, spx_errmsg[j]);
+   for (status = 1; status <= 4; status++) {
+      printf("%4d: %s.\n", status, spx_errmsg[status]);
    }
 
    restfrq = 1420.40595e6;
@@ -85,66 +85,66 @@ int main()
    /* Exercise specx(). */
    printf("\nTesting spectral cross-conversions (specx).\n\n");
    if (status = specx("VELO", 4.3e5, restfrq, restwav, &spx)) {
-      printf("   specx: %s.\n", spx_errmsg[status]);
+      printf("specx ERROR %d: %s.\n", status, spx_errmsg[status]);
       return 1;
    }
 
-   printf("    restfrq: %20.12E\n", spx.restfrq);
-   printf("    restwav: %20.12E\n", spx.restwav);
-   printf("   wavetype: %3d\n",     spx.wavetype);
-   printf("   velotype: %3d\n",     spx.velotype);
+   printf("    restfrq:%20.12E\n", spx.restfrq);
+   printf("    restwav:%20.12E\n", spx.restwav);
+   printf("   wavetype:%3d\n",     spx.wavetype);
+   printf("   velotype:%3d\n",     spx.velotype);
    printf("\n");
-   printf("       freq: %20.12E\n", spx.freq);
-   printf("       afrq: %20.12E\n", spx.afrq);
-   printf("       ener: %20.12E\n", spx.ener);
-   printf("       wavn: %20.12E\n", spx.wavn);
-   printf("       vrad: %20.12E\n", spx.vrad);
-   printf("       wave: %20.12E\n", spx.wave);
-   printf("       vopt: %20.12E\n", spx.vopt);
-   printf("       zopt: %20.12E\n", spx.zopt);
-   printf("       awav: %20.12E\n", spx.awav);
-   printf("       velo: %20.12E\n", spx.velo);
-   printf("       beta: %20.12E\n", spx.beta);
+   printf("       freq:%20.12E\n", spx.freq);
+   printf("       afrq:%20.12E\n", spx.afrq);
+   printf("       ener:%20.12E\n", spx.ener);
+   printf("       wavn:%20.12E\n", spx.wavn);
+   printf("       vrad:%20.12E\n", spx.vrad);
+   printf("       wave:%20.12E\n", spx.wave);
+   printf("       vopt:%20.12E\n", spx.vopt);
+   printf("       zopt:%20.12E\n", spx.zopt);
+   printf("       awav:%20.12E\n", spx.awav);
+   printf("       velo:%20.12E\n", spx.velo);
+   printf("       beta:%20.12E\n", spx.beta);
    printf("\n");
 
-   printf("dfreq/dafrq: %20.12E\n", spx.dfreqafrq);
-   printf("dafrq/dfreq: %20.12E\n", spx.dafrqfreq);
+   printf("dfreq/dafrq:%20.12E\n", spx.dfreqafrq);
+   printf("dafrq/dfreq:%20.12E\n", spx.dafrqfreq);
 
-   printf("dfreq/dener: %20.12E\n", spx.dfreqener);
-   printf("dener/dfreq: %20.12E\n", spx.denerfreq);
+   printf("dfreq/dener:%20.12E\n", spx.dfreqener);
+   printf("dener/dfreq:%20.12E\n", spx.denerfreq);
 
-   printf("dfreq/dwavn: %20.12E\n", spx.dfreqwavn);
-   printf("dwavn/dfreq: %20.12E\n", spx.dwavnfreq);
+   printf("dfreq/dwavn:%20.12E\n", spx.dfreqwavn);
+   printf("dwavn/dfreq:%20.12E\n", spx.dwavnfreq);
 
-   printf("dfreq/dvrad: %20.12E\n", spx.dfreqvrad);
-   printf("dvrad/dfreq: %20.12E\n", spx.dvradfreq);
+   printf("dfreq/dvrad:%20.12E\n", spx.dfreqvrad);
+   printf("dvrad/dfreq:%20.12E\n", spx.dvradfreq);
 
-   printf("dfreq/dwave: %20.12E\n", spx.dfreqwave);
-   printf("dwave/dfreq: %20.12E\n", spx.dwavefreq);
+   printf("dfreq/dwave:%20.12E\n", spx.dfreqwave);
+   printf("dwave/dfreq:%20.12E\n", spx.dwavefreq);
 
-   printf("dfreq/dawav: %20.12E\n", spx.dfreqawav);
-   printf("dawav/dfreq: %20.12E\n", spx.dawavfreq);
+   printf("dfreq/dawav:%20.12E\n", spx.dfreqawav);
+   printf("dawav/dfreq:%20.12E\n", spx.dawavfreq);
 
-   printf("dfreq/dvelo: %20.12E\n", spx.dfreqvelo);
-   printf("dvelo/dfreq: %20.12E\n", spx.dvelofreq);
+   printf("dfreq/dvelo:%20.12E\n", spx.dfreqvelo);
+   printf("dvelo/dfreq:%20.12E\n", spx.dvelofreq);
 
-   printf("dwave/dvopt: %20.12E\n", spx.dwavevopt);
-   printf("dvopt/dwave: %20.12E\n", spx.dvoptwave);
+   printf("dwave/dvopt:%20.12E\n", spx.dwavevopt);
+   printf("dvopt/dwave:%20.12E\n", spx.dvoptwave);
 
-   printf("dwave/dzopt: %20.12E\n", spx.dwavezopt);
-   printf("dzopt/dwave: %20.12E\n", spx.dzoptwave);
+   printf("dwave/dzopt:%20.12E\n", spx.dwavezopt);
+   printf("dzopt/dwave:%20.12E\n", spx.dzoptwave);
 
-   printf("dwave/dawav: %20.12E\n", spx.dwaveawav);
-   printf("dawav/dwave: %20.12E\n", spx.dawavwave);
+   printf("dwave/dawav:%20.12E\n", spx.dwaveawav);
+   printf("dawav/dwave:%20.12E\n", spx.dawavwave);
 
-   printf("dwave/dvelo: %20.12E\n", spx.dwavevelo);
-   printf("dvelo/dwave: %20.12E\n", spx.dvelowave);
+   printf("dwave/dvelo:%20.12E\n", spx.dwavevelo);
+   printf("dvelo/dwave:%20.12E\n", spx.dvelowave);
 
-   printf("dawav/dvelo: %20.12E\n", spx.dawavvelo);
-   printf("dvelo/dawav: %20.12E\n", spx.dveloawav);
+   printf("dawav/dvelo:%20.12E\n", spx.dawavvelo);
+   printf("dvelo/dawav:%20.12E\n", spx.dveloawav);
 
-   printf("dvelo/dbeta: %20.12E\n", spx.dvelobeta);
-   printf("dbeta/dvelo: %20.12E\n", spx.dbetavelo);
+   printf("dvelo/dbeta:%20.12E\n", spx.dvelobeta);
+   printf("dbeta/dvelo:%20.12E\n", spx.dbetavelo);
    printf("\n");
 
 
@@ -199,18 +199,6 @@ int main()
    closure("velo", "beta", 0.0,     velobeta, betavelo, velo, spc1);
    closure("beta", "velo", 0.0,     betavelo, velobeta, spc1, spc2);
 
-
-   /* Construct a logarithmic spectrum and test closure. */
-   step = (40.0/NSPEC) / 2.0;
-   for (j = 0, k = -NSPEC; j < NSPEC; j++, k += 2) {
-      spc1[j] = k*step;
-   }
-   printf("\nLogarithmic range: %.1f to %.1f, step: %.1f\n", spc1[0],
-          spc1[NSPEC-1], spc1[1] - spc1[0]);
-
-   closure("log", "spec", 0.0, logspec, speclog, spc1, spc2);
-   closure("spec", "log", 0.0, speclog, logspec, spc2, spc1);
-
    return 0;
 }
 
@@ -233,12 +221,12 @@ double spec2[];
 
    /* Convert the first to the second. */
    if (status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1)) {
-      printf("%s%s: %s.\n", from, to, spx_errmsg[status]);
+      printf("%s%s ERROR %d: %s.\n", from, to, status, spx_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
    if (status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2)) {
-      printf("%s%s: %s.\n", to, from, spx_errmsg[status]);
+      printf("%s%s ERROR %d: %s.\n", to, from, status, spx_errmsg[status]);
    }
 
    residmax = 0.0;
@@ -254,7 +242,7 @@ double spec2[];
 
       if (stat2[j]) {
          printf("%c%s%s: %s = %.12E -> %s = %.12E -> %s = ???, stat = %d\n",
-                skip, from, to, from, spec1[j], to, spec2[j], from, stat2[j]);
+                skip, to, from, from, spec1[j], to, spec2[j], from, stat2[j]);
          skip = '\0';
          continue;
       }
