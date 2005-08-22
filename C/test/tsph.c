@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tsph.c,v 4.0 2005/02/04 06:25:46 cal103 Exp $
+*   $Id: tsph.c,v 4.1 2005/08/22 07:27:11 cal103 Exp $
 *=============================================================================
 *
 *   tsph tests the spherical coordinate transformation routines for closure.
