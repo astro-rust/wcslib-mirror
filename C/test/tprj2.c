@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.c,v 4.0 2005/02/04 06:32:50 cal103 Exp $
+*   $Id: tprj2.c,v 4.1 2005/08/22 07:45:05 cal103 Exp $
 *=============================================================================
 *
 *   tproj2 tests projection routines by plotting test graticules using PGPLOT.
@@ -47,7 +47,7 @@ int main()
 
 {
    void prjplt();
-   int    j;
+   int  status;
    char text[80], text1[80], text2[80];
    struct prjprm prj;
 
@@ -57,8 +57,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of prj status return values:\n");
-   for (j = 1; j <= 4 ; j++) {
-      printf("   %d: %s.\n", j, prj_errmsg[j]);
+   for (status = 1; status <= 4; status++) {
+      printf("%4d: %s.\n", status, prj_errmsg[status]);
    }
 
    printf("\n");
@@ -190,19 +190,19 @@ int main()
    printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COP", 90, -25, &prj);
 
-   /* COD: conic equidistant. */
-   prj.pv[1] = -60.0;
-   prj.pv[2] =  15.0;
-   printf(text2, "Conic equidistant");
-   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
-   prjplt("COD", 90, -90, &prj);
-
    /* COE: conic equal area. */
    prj.pv[1] =  60.0;
    prj.pv[2] = -15.0;
    printf(text2, "Conic equal area");
    printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
    prjplt("COE", 90, -90, &prj);
+
+   /* COD: conic equidistant. */
+   prj.pv[1] = -60.0;
+   prj.pv[2] =  15.0;
+   printf(text2, "Conic equidistant");
+   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
+   prjplt("COD", 90, -90, &prj);
 
    /* COO: conic orthomorphic. */
    prj.pv[1] = -60.0;
@@ -279,6 +279,7 @@ struct prjprm *prj;
 
    prjset(prj);
    if (prj->category == QUADCUBE) {
+      /* Draw the perimeter of the quadcube projection. */
       cpgenv(-335.0f, 65.0f, -200.0f, 200.0f, 1, -2);
       cpgsci(2);
       sprintf(text,"%s - 15 degree graticule", pcode);
@@ -313,6 +314,7 @@ struct prjprm *prj;
       cpgtext(-240.0f, -220.0f, text);
 
       if (prj->category == HEALPIX) {
+         /* Draw the perimeter of the HEALPix projection. */
          cpgsci(8);
 
          h = (int)(prj->pv[1] + 0.5);

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspc.c,v 4.0 2005/02/04 06:34:26 cal103 Exp $
+*   $Id: tspc.c,v 4.1 2005/08/22 07:45:37 cal103 Exp $
 *=============================================================================
 *
 *   tspc tests the spectral transformation driver routines for closure.
@@ -59,8 +59,7 @@ int main()
 
 {
    char text[80];
-   int naxisj;
-   register int j;
+   int naxisj, status;
    double cdeltX, crpixj, crvalX, restfrq, restwav, x1, x2;
 
    /* Uncomment the following two lines to raise SIGFPE on floating point
@@ -76,8 +75,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of spc status return values:\n");
-   for (j = 1; j <= 4 ; j++) {
-      printf("   %d: %s.\n", j, spc_errmsg[j]);
+   for (status = 1; status <= 4; status++) {
+      printf("%4d: %s.\n", status, spc_errmsg[status]);
    }
 
 
@@ -212,7 +211,7 @@ int   naxisj;
 double cdeltX, crpixj, crvalX, restfrq, restwav;
 
 {
-   char ptype, cname[32], title[80], units[8], xtype, ylab[80];
+   char ptype, sname[32], title[80], units[8], xtype, ylab[80];
    int  restreq, stat1[NSPEC], stat2[NSPEC], status;
    register int j;
    float  tmp, x[NSPEC], xmin, xmax, y[NSPEC], ymax, ymin;
@@ -262,12 +261,12 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
 
    /* Convert the first to the second. */
    if (status = spcx2s(&spc, naxisj, 1, 1, spec1, spec2, stat1)) {
-      printf("spcx2s: %s.\n", spc_errmsg[status]);
+      printf("spcx2s ERROR %d: %s.\n", status, spc_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
    if (status = spcs2x(&spc, naxisj, 1, 1, spec2, clos, stat2)) {
-      printf("spcs2x: %s.\n", spc_errmsg[status]);
+      printf("spcs2x ERROR %d: %s.\n", status, spc_errmsg[status]);
    }
 
    residmax = 0.0;
@@ -326,9 +325,9 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
 
    cpgsci(1);
    cpgbox("ABNTS", 0.0f, 0, "BNTS", 0.0f, 0);
-   spctyp(ctypeS, cname, units, &xtype, &ptype, &restreq);
-   sprintf(ylab, "%s - correction %s", cname, units);
-   sprintf(title, "%s:  CRVALk + w %s", ctypeS, units);
+   spctyp(ctypeS, 0, 0, sname, units, 0, 0, 0);
+   sprintf(ylab, "%s - correction [%s]", sname, units);
+   sprintf(title, "%s:  CRVALk + w [%s]", ctypeS, units);
    cpglab("Pixel coordinate", ylab, title);
 
    cpgaxis("N", 0.0f, ymax, (float)naxisj, ymax, xmin, xmax, 0.0f, 0,
