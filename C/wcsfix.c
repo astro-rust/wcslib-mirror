@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,21 +27,28 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.c,v 4.0 2005/02/04 05:06:59 cal103 Exp $
+*   $Id: wcsfix.c,v 4.1 2005/08/25 13:10:40 cal103 Exp $
 *===========================================================================*/
 
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include "wcs.h"
+
+#include "wcsmath.h"
 #include "sph.h"
+#include "wcs.h"
+#include "wcsunits.h"
+#include "wcsfix.h"
+
+extern const int WCSSET;
 
 /* Maximum number of coordinate axes that can be handled. */
 #define NMAX 16
 
-#define WCSSET 137
-
 /* Map status return value to message. */
-const char *cylfix_errmsg[] = {
-   0,
+const char *wcsfix_errmsg[] = {
+   "Success",
    "Null wcsprm pointer passed",
    "Memory allocation failed",
    "Linear transformation matrix is singular",
@@ -53,10 +60,327 @@ const char *cylfix_errmsg[] = {
    "Could not determine reference pixel coordinate",
    "Could not determine reference pixel value"};
 
-int cylfix(naxis, wcs)
+/*--------------------------------------------------------------------------*/
 
-const int naxis[];
-struct wcsprm *wcs;
+int wcsfix(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[])
+
+{
+   int status = 0;
+
+   if ((stat[DATFIX] = datfix(wcs)) > 0) {
+      status = 1;
+   }
+
+   if ((stat[UNITFIX] = unitfix(ctrl, wcs)) > 0) {
+      status = 1;
+   }
+
+   if ((stat[CELFIX] = celfix(wcs)) > 0) {
+      status = 1;
+   }
+
+   if ((stat[SPCFIX] = spcfix(wcs)) > 0) {
+      status = 1;
+   }
+
+   if (naxis) {
+      if ((stat[CYLFIX] = cylfix(naxis, wcs)) > 0) {
+         status = 1;
+      }
+   } else {
+      stat[CYLFIX] = -2;
+   }
+
+   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int datfix(struct wcsprm *wcs)
+
+{
+   char *dateobs;
+   int  day, dd, hour = 0, jd, minute = 0, month, msec, n4, year;
+   double mjdobs, sec = 0.0, t;
+
+   if (wcs == 0x0) return 1;
+
+   dateobs = wcs->dateobs;
+   if (dateobs[0] == '\0') {
+      if (undefined(wcs->mjdobs)) {
+         /* No date information was provided. */
+         return -1;
+
+      } else {
+         /* Calendar date from MJD. */
+         jd = 2400001 + (int)wcs->mjdobs;
+
+         n4 =  4*(jd + ((2*((4*jd - 17918)/146097)*3)/4 + 1)/2 - 37);
+         dd = 10*(((n4-237)%1461)/4) + 5;
+
+         year  = n4/1461 - 4712;
+         month = (2 + dd/306)%12 + 1;
+         day   = (dd%306)/10 + 1;
+         sprintf(dateobs, "%.4d-%.2d-%.2d", year, month, day);
+
+         /* Write time part only if non-zero. */
+         if ((t = wcs->mjdobs - (int)wcs->mjdobs) > 0.0) {
+            t *= 24.0;
+            hour = (int)t;
+            t = 60.0 * (t - hour);
+            minute = (int)t;
+            sec    = 60.0 * (t - minute);
+
+            /* Round to 1ms. */
+            dd = 60000*(60*hour + minute) + (int)(1000*(sec+0.0005));
+            hour = dd / 3600000;
+            dd -= 3600000 * hour;
+            minute = dd / 60000;
+            msec = dd - 60000 * minute;
+            sprintf(dateobs+10, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
+
+            /* Write fractions of a second only if non-zero. */
+            if (msec%1000) {
+               sprintf(dateobs+19, ".%.3d", msec%1000);
+            }
+         }
+
+         return 0;
+      }
+
+   } else {
+      if (strlen(dateobs) < 8) {
+         /* Can't be a valid date. */
+         return 5;
+      }
+
+      /* Identify the date format. */
+      if (dateobs[4] == '-' && dateobs[7] == '-') {
+         /* Standard year-2000 form: CCYY-MM-DD[Thh:mm:ss[.sss...]] */
+         if (sscanf(dateobs, "%4d-%2d-%2d", &year, &month, &day) < 3) {
+            return 5;
+         }
+
+         if (dateobs[10] == 'T') {
+            if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) < 3) {
+               return 5;
+            }
+         } else if (dateobs[10] == ' ') {
+            if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) == 3) {
+               dateobs[10] = 'T';
+            } else {
+               hour = 0;
+               minute = 0;
+               sec = 0.0;
+            }
+         }
+
+      } else if (dateobs[4] == '/' && dateobs[7] == '/') {
+         /* Also allow CCYY/MM/DD[Thh:mm:ss[.sss...]] */
+         if (sscanf(dateobs, "%4d/%2d/%2d", &year, &month, &day) < 3) {
+            return 5;
+         }
+
+         if (dateobs[10] == 'T') {
+            if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) < 3) {
+               return 5;
+            }
+         } else if (dateobs[10] == ' ') {
+            if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) == 3) {
+               dateobs[10] = 'T';
+            } else {
+               hour = 0;
+               minute = 0;
+               sec = 0.0;
+            }
+         }
+
+         /* Looks ok, fix it up. */
+         dateobs[4]  = '-';
+         dateobs[7]  = '-';
+
+      } else {
+         if (dateobs[2] == '/' && dateobs[5] == '/') {
+            /* Old format date: DD/MM/YY, also allowing DD/MM/CCYY. */
+            if (sscanf(dateobs, "%2d/%2d/%4d", &day, &month, &year) < 3) {
+               return 5;
+            }
+
+         } else if (dateobs[2] == '-' && dateobs[5] == '-') {
+            /* Also recognize DD-MM-YY and DD-MM-CCYY */
+            if (sscanf(dateobs, "%2d-%2d-%4d", &day, &month, &year) < 3) {
+               return 5;
+            }
+
+         } else {
+            /* Not a valid date format. */
+            return 5;
+         }
+
+         if (year < 100) year += 1900;
+
+         /* Doesn't have a time. */
+         sprintf(dateobs, "%.4d-%.2d-%.2d", year, month, day);
+      }
+
+      /* Compute MJD. */
+      mjdobs = (double)((1461*(year - (12-month)/10 + 4712))/4
+               + (306*((month+9)%12) + 5)/10
+               - (3*((year - (12-month)/10 + 4900)/100))/4
+               + day - 2399904)
+               + (hour + (minute + sec/60.0)/60.0)/24.0;
+
+      if (undefined(wcs->mjdobs)) {
+         wcs->mjdobs = mjdobs;
+      } else {
+         /* Check for consistency. */
+         if (fabs(mjdobs - wcs->mjdobs) > 0.5) {
+            return 5;
+         }
+      }
+   }
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int unitfix(int ctrl, struct wcsprm *wcs)
+
+{
+   int  i, status = -1;
+
+   if (wcs == 0x0) return 1;
+
+   for (i = 0; i < wcs->naxis; i++) {
+      if (wcsutrn(ctrl, wcs->cunit[i]) == 0) status = 0;
+   }
+
+   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int celfix(struct wcsprm *wcs)
+
+{
+   int elsize, k, status;
+   struct celprm *wcscel = &(wcs->cel);
+   struct prjprm *wcsprj = &(wcscel->prj);
+
+   /* Initialize if required. */
+   if (wcs == 0x0) return 1;
+   if (wcs->flag != WCSSET) {
+      if (status = wcsset(wcs)) return status;
+   }
+
+   /* Was an NCP or GLS projection code translated? */
+   if (wcs->lat >= 0) {
+      /* Check ctype. */
+      if (strcmp(wcs->ctype[wcs->lat]+5, "NCP") == 0) {
+         strcpy(wcs->ctype[wcs->lng]+5, "SIN");
+         strcpy(wcs->ctype[wcs->lat]+5, "SIN");
+
+         if (wcs->npvmax < wcs->npv + 2) {
+            /* Allocate space for two more PVi_ja cards. */
+            if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
+               elsize = sizeof(struct pvcard);
+               if (!(wcs->pv = calloc(wcs->npv+2, elsize))) {
+                  wcs->pv = wcs->m_pv;
+                  return 2;
+               }
+
+               wcs->npvmax = wcs->npv + 2;
+               wcs->m_flag = WCSSET;
+
+               for (k = 0; k < wcs->npv; k++) {
+                  wcs->pv[k] = wcs->m_pv[k];
+               }
+
+               if (wcs->m_pv) free(wcs->m_pv);
+               wcs->m_pv = wcs->pv;
+
+            } else {
+               return 2;
+            }
+
+         }
+
+         wcs->pv[wcs->npv].i = wcs->lat + 1;
+         wcs->pv[wcs->npv].m = 1;
+         wcs->pv[wcs->npv].value = wcsprj->pv[1];
+         (wcs->npv)++;
+
+         wcs->pv[wcs->npv].i = wcs->lat + 1;
+         wcs->pv[wcs->npv].m = 2;
+         wcs->pv[wcs->npv].value = wcsprj->pv[2];
+         (wcs->npv)++;
+
+         return 0;
+
+      } else if (strcmp(wcs->ctype[wcs->lat]+5, "GLS") == 0) {
+         strcpy(wcs->ctype[wcs->lng]+5, "SFL");
+         strcpy(wcs->ctype[wcs->lat]+5, "SFL");
+         return 0;
+      }
+   }
+
+   return -1;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcfix(struct wcsprm *wcs)
+
+{
+   char *scode;
+   int  i, status;
+
+   /* Initialize if required. */
+   if (wcs == 0x0) return 1;
+   if (wcs->flag != WCSSET) {
+      if (status = wcsset(wcs)) return status;
+   }
+
+   if ((i = wcs->spec) < 0) {
+      /* Look for a linear spectral axis. */
+      for (i = 0; i < wcs->naxis; i++) {
+         if (wcs->types[i]/100 == 30) {
+            break;
+         }
+      }
+
+      if (i >= wcs->naxis) {
+         /* No spectral axis. */
+         return -1;
+      }
+   }
+
+   /* Was an AIPS-convention spectral type translated? */
+   scode = wcs->ctype[i] + 4;
+
+   if (strcmp(scode, "-LSR") == 0) {
+      strcpy(wcs->specsys, "LSRK");
+   } else if (strcmp(scode, "-HEL") == 0) {
+      strcpy(wcs->specsys, "BARYCENT");
+   } else if (strcmp(scode, "-OBS") == 0) {
+      strcpy(wcs->specsys, "TOPOCENT");
+   } else {
+      return -1;
+   }
+
+   strcpy(scode, "\0\0\0\0");
+
+   if (strcmp(wcs->ctype[i], "FELO") == 0) {
+      strcpy(wcs->ctype[i], "VOPT-F2W");
+   }
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int cylfix(const int naxis[], struct wcsprm *wcs)
 
 {
    unsigned short icnr, indx[NMAX], ncnr;
@@ -65,7 +389,7 @@ struct wcsprm *wcs;
           *pixj, theta[4], theta0, world[4][NMAX], x, y;
 
    /* Initialize if required. */
-   if (wcs == 0) return 1;
+   if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
       if (status = wcsset(wcs)) return status;
    }
