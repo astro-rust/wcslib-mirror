@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.c,v 4.0 2005/02/04 05:02:35 cal103 Exp $
+*   $Id: cel.c,v 4.1 2005/08/25 07:38:32 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -42,7 +42,7 @@ const int CELSET = 137;
 
 /* Map status return value to message. */
 const char *cel_errmsg[] = {
-   0,
+   "Success",
    "Null celprm pointer passed",
    "Invalid projection parameters",
    "Invalid coordinate transformation parameters",
@@ -59,7 +59,7 @@ struct celprm *cel;
 {
    register int k;
 
-   if (cel == 0) return 1;
+   if (cel == 0x0) return 1;
 
    cel->flag = 0;
 
@@ -68,10 +68,11 @@ struct celprm *cel;
    cel->theta0 = UNDEFINED;
    cel->ref[0] =   0.0;
    cel->ref[1] =   0.0;
-   cel->ref[2] = 999.0;
-   cel->ref[3] = 999.0;
+   cel->ref[2] = UNDEFINED;
+   cel->ref[3] = +90.0;
 
    for (k = 0; k < 5; cel->euler[k++] = 0.0);
+   cel->latpreq = -1;
 
    return prjini(&(cel->prj));
 }
@@ -85,7 +86,7 @@ const struct celprm *cel;
 {
    int i;
 
-   if (cel == 0) return 1;
+   if (cel == 0x0) return 1;
 
    printf("       flag: %d\n",  cel->flag);
    printf("     offset: %d\n",  cel->offset);
@@ -101,15 +102,26 @@ const struct celprm *cel;
    }
    printf("        ref:");
    for (i = 0; i < 4; i++) {
-      printf("  %- 11.4g", cel->ref[i]);
+      printf("  %- 11.5g", cel->ref[i]);
    }
    printf("\n");
    printf("        prj: (see below)\n");
+
    printf("      euler:");
    for (i = 0; i < 5; i++) {
-      printf("  %- 11.4g", cel->euler[i]);
+      printf("  %- 11.5g", cel->euler[i]);
    }
    printf("\n");
+   printf("    latpreq: %d", cel->latpreq);
+   if (cel->latpreq == 0) {
+      printf(" (not required)\n");
+   } else if (cel->latpreq == 1) {
+      printf(" (disambiguation)\n");
+   } else if (cel->latpreq == 2) {
+      printf(" (specification)\n");
+   } else {
+      printf(" (UNDEFINED)\n");
+   }
    printf("     isolat: %d\n", cel->isolat);
 
    printf("\n");
@@ -133,7 +145,7 @@ struct celprm *cel;
    double u, v, x, y, z;
    struct prjprm *celprj;
 
-   if (cel == 0) return 1;
+   if (cel == 0x0) return 1;
 
    /* Initialize the projection driver routines. */
    celprj = &(cel->prj);
@@ -177,7 +189,7 @@ struct celprm *cel;
    latp = cel->ref[3];
 
    /* Set default for native longitude of the celestial pole? */
-   if (phip == 999.0) {
+   if (undefined(phip) || phip == 999.0) {
       phip = (lat0 < cel->theta0) ? 180.0 : 0.0;
       phip += cel->phi0;
 
@@ -192,6 +204,7 @@ struct celprm *cel;
 
 
    /* Compute celestial coordinates of the native pole. */
+   cel->latpreq = 0;
    if (cel->theta0 == 90.0) {
       /* Fiducial point at the native pole. */
       lngp = lng0;
@@ -214,7 +227,8 @@ struct celprm *cel;
             return 3;
          }
 
-         /* latp determined by LATPOLEa in this case. */
+         /* latp determined solely by LATPOLEa in this case. */
+         cel->latpreq = 2;
          if (latp > 90.0) {
             latp = 90.0;
          } else if (latp < -90.0) {
@@ -241,6 +255,12 @@ struct celprm *cel;
             latp2 -= 360.0;
          } else if (latp2 < -180.0) {
             latp2 += 360.0;
+         }
+
+         if (fabs(latp1) < 90.0+tol &&
+             fabs(latp2) < 90.0+tol) {
+            /* There are two valid solutions for latp. */
+            cel->latpreq = 1;
          }
 
          if (fabs(latp-latp1) < fabs(latp-latp2)) {
@@ -345,7 +365,7 @@ int stat[];
 
 
    /* Initialize. */
-   if (cel == 0) return 1;
+   if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
       if (status = celset(cel)) return status;
    }
@@ -386,7 +406,7 @@ int stat[];
 
 
    /* Initialize. */
-   if (cel == 0) return 1;
+   if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
       if (status = celset(cel)) return status;
    }
