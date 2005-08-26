@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.inc,v 4.0 2005/02/04 12:35:50 cal103 Exp $
+*   $Id: lin.inc,v 4.1 2005/08/26 14:03:32 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -53,3 +53,10 @@
       PARAMETER (LIN_UNITY  = 200)
       PARAMETER (LIN_PIXIMG = 201)
       PARAMETER (LIN_IMGPIX = 202)
+
+      CHARACTER LIN_ERRMSG(0:3)*80
+      DATA LIN_ERRMSG /
+     :   'Success',
+     :   'Null linprm pointer passed',
+     :   'Memory allocation failed',
+     :   'PCi_ja matrix is singular'/
