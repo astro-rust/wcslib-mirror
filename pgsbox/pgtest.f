@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 4.1 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2005, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgtest.f,v 4.0 2005/02/04 12:22:47 cal103 Exp $
+*   $Id: pgtest.f,v 4.1 2005/08/26 12:54:06 cal103 Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -489,6 +489,7 @@
       STATUS = WCSPUT (WCS, WCS_CRVAL,  0D0, 1, 0)
       STATUS = WCSPUT (WCS, WCS_CRVAL, 60D0, 2, 0)
       STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
+      STATUS = WCSPUT (WCS, WCS_LATPOLE, 999D0, 0, 0)
 
 *     We just want to delineate the boundary, in green.
       CALL PGSCI (7)
@@ -1183,8 +1184,9 @@
 
 *-----------------------------------------------------------------------
 
+      STATUS = WCSFREE (WCS)
+
       CALL PGASK (0)
       CALL PGEND ()
-
 
       END
