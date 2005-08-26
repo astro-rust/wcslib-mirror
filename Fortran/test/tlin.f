@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.f,v 4.0 2005/02/04 12:43:02 cal103 Exp $
+*   $Id: tlin.f,v 4.1 2005/08/26 02:09:54 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -36,11 +36,12 @@
 *   TLIN tests the linear transformation routines supplied with WCSLIB.
 *
 *-----------------------------------------------------------------------
-      INTEGER   NAXIS, NELEM
-      PARAMETER (NAXIS = 5)
-      PARAMETER (NELEM = 9)
+      INTEGER   NAXIS, NCOORD, NELEM
+      PARAMETER (NAXIS  = 5)
+      PARAMETER (NCOORD = 2)
+      PARAMETER (NELEM  = 9)
 
-      INTEGER   I, J, STATUS
+      INTEGER   I, J, K, STATUS
       DOUBLE PRECISION CDELT(NAXIS), CRPIX(NAXIS), IMG(NELEM,2),
      :          PC(NAXIS,NAXIS), PIX(NELEM,2)
 
@@ -85,41 +86,45 @@
  30   CONTINUE
 
       WRITE (*, *)
-      WRITE (*, 40) 1, (PIX(J,1), J=1,NAXIS)
-      WRITE (*, 40) 2, (PIX(J,2), J=1,NAXIS)
- 40   FORMAT ('PIX',I2,':',10F14.8)
+      DO 50 K = 1, NCOORD
+         WRITE (*, 40) K, (PIX(J,K), J=1,NAXIS)
+ 40      FORMAT ('PIX',I2,':',10F14.8)
+ 50   CONTINUE
 
-      STATUS = LINP2X (LIN, 2, NELEM, PIX, IMG)
+      STATUS = LINP2X (LIN, NCOORD, NELEM, PIX, IMG)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 50) STATUS
- 50      FORMAT ('LINP2X ERROR',I3)
+         WRITE (*, 60) STATUS
+ 60      FORMAT ('LINP2X ERROR',I3)
          GO TO 999
       END IF
 
       WRITE (*, *)
-      WRITE (*, 60) 1, (IMG(J,1), J=1,NAXIS)
-      WRITE (*, 60) 2, (IMG(J,2), J=1,NAXIS)
- 60   FORMAT ('IMG',I2,':',10F14.8)
+      DO 80 K = 1, NCOORD
+         WRITE (*, 70) K, (IMG(J,K), J=1,NAXIS)
+ 70      FORMAT ('IMG',I2,':',10F14.8)
+ 80   CONTINUE
 
-      STATUS = LINX2P (LIN, 2, NELEM, IMG, PIX)
+      STATUS = LINX2P (LIN, NCOORD, NELEM, IMG, PIX)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 70) STATUS
- 70      FORMAT ('LINX2P ERROR',I3)
+         WRITE (*, 90) STATUS
+ 90      FORMAT ('LINX2P ERROR',I3)
          GO TO 999
       END IF
 
       WRITE (*, *)
-      WRITE (*, 40) 1, (PIX(J,1), J=1,NAXIS)
-      WRITE (*, 40) 2, (PIX(J,2), J=1,NAXIS)
+      DO 100 K = 1, NCOORD
+         WRITE (*, 40) K, (PIX(J,K), J=1,NAXIS)
+ 100  CONTINUE
 
-      STATUS = LINP2X (LIN, 2, NELEM, PIX, IMG)
+      STATUS = LINP2X (LIN, NCOORD, NELEM, PIX, IMG)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 50) STATUS
+         WRITE (*, 60) STATUS
          GO TO 999
       END IF
 
       WRITE (*, *)
-      WRITE (*, 60) 1, (IMG(J,1), J=1,NAXIS)
-      WRITE (*, 60) 2, (IMG(J,2), J=1,NAXIS)
+      DO 110 K = 1, NCOORD
+         WRITE (*, 70) K, (IMG(J,K), J=1,NAXIS)
+ 110  CONTINUE
 
  999  END
