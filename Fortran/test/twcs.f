@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,27 +27,28 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.f,v 4.0 2005/02/04 12:46:04 cal103 Exp $
+*   $Id: twcs.f,v 4.1 2005/08/26 13:56:46 cal103 Exp $
 *=======================================================================
 
-      PROGRAM TWCS1
+      PROGRAM TWCS
 *-----------------------------------------------------------------------
 *
-*   TWCS1 tests WCSS2P and WCSP2S for closure on the 1 degree celestial
-*   graticule for a number of selected projections.
+*   TWCS1 tests WCSS2P and WCSP2S for closure on an oblique 2-D slice
+*   through a 4-D image with celestial, spectral and logarithmic
+*   coordinate axes.
 *
 *-----------------------------------------------------------------------
+      DOUBLE PRECISION TOL
+      PARAMETER (TOL = 1D-10)
+
 *     Number of axes.
       INTEGER   N
       PARAMETER (N = 4)
 
-      INTEGER   I, J, K, NAXIS, NPV, PVI(4), PVM(4)
+      INTEGER   I, J, K, NAXIS, NPV, PVI(3), PVM(3)
       DOUBLE PRECISION CDELT(N), CRPIX(N), CRVAL(N), LATPOLE, LONPOLE,
-     :          PC(N,N), PV(4), RESTFRQ, RESTWAV
+     :          PC(N,N), PV(3), RESTFRQ, RESTWAV
       CHARACTER CTYPE(N)*72
-
-      DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1D-9)
 
       COMMON /HEADER/ NAXIS, NPV, CRPIX, PC, CDELT, CRVAL, LONPOLE,
      :                LATPOLE, RESTFRQ, RESTWAV, PVI, PVM, PV
@@ -62,30 +63,42 @@
      :                0D0,   0D0, 1.0D0,   0D0,
      :                0D0, 0.2D0,   0D0, 1.0D0/
       DATA (CDELT(I), I=1,N)
-     :             /-9.635265432D-6, 1D0, 1D0, -1D0/
+     :             /-9.635265432D-6, 1D0, 0.1D0, -1D0/
       DATA (CTYPE(I), I=1,N)
-     :           /'WAVE-F2W', 'XLAT-xxx ', 'TIME    ', 'XLON-xxx '/
+     :           /'WAVE-F2W', 'XLAT-BON', 'TIME-LOG', 'XLON-BON'/
       DATA (CRVAL(I), I=1,N)
-     :             /0.214982042D0, -30D0, -2D3, 150D0/
+     :             /0.214982042D0, -30D0, 1D0, 150D0/
       DATA LONPOLE /150D0/
       DATA LATPOLE /999D0/
       DATA RESTFRQ /1.42040575D9/
       DATA RESTWAV /0D0/
 
-*     Set PVi_m cards for the longitude axis (I = 4) so that the
-*     fiducial native coordinates are at the native pole, i.e.
-*     (phi0,theta0) = (0,90), but without any fiducial offset.  We do
-*     this as a test, and also so that all projections will be
-*     exercised with the same obliquity parameters.
+*     Set PVi_m cards for the longitude axis (I = 4).  For test
+*     purposes, these are set so that the fiducial native coordinates
+*     are at the native pole, i.e. so that (phi0,theta0) = (0,90), but
+*     without any fiducial offset, i.e. iwith PVi_0a == 0 (by default).
+      DATA NPV     /3/
       DATA (PVI(K), PVM(K), PV(K), K=1,2)
      :             /4, 1,  0D0,
      :              4, 2, 90D0/
 
-*     PVi_m cards for the latitude axis (I = 2).  Value may be reset
-*     below.
-      DATA (PVI(K), PVM(K), PV(K), K=3,4)
-     :             /2, 1, 0D0,
-     :              2, 2, 0D0/
+*     PVi_m cards for the latitude axis (I = 2).
+      DATA PVI(3), PVM(3), PV(3)
+     :             /2, 1, -30D0/
+
+      INTEGER   NELEM
+      PARAMETER (NELEM = 9)
+
+      INTEGER   LAT, LATIDX, LNG, LNGIDX, SPCIDX, STAT(0:360), STATUS
+      DOUBLE PRECISION DLAT, DLNG, FREQ, IMG(NELEM,0:360), LAT1, LNG1,
+     :          PHI(0:360), PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360),
+     :          R, RESID, RESMAX, THETA(0:360), TIME,
+     :          WORLD1(NELEM,0:360), WORLD2(NELEM,0:360)
+
+      INCLUDE 'wcs.inc'
+      INCLUDE 'cel.inc'
+      INCLUDE 'prj.inc'
+      INTEGER   WCS(WCSLEN)
 *-----------------------------------------------------------------------
 *     Uncomment the following two lines to raise SIGFPE on floating
 *     point exceptions for the Sun FORTRAN compiler.  This signal can
@@ -100,140 +113,12 @@
      :          '-----------------------')
 
 
-*     ARC: zenithal/azimuthal equidistant.
-      CTYPE(2)(6:8) = 'ARC'
-      CTYPE(4)(6:8) = 'ARC'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     ZEA: zenithal/azimuthal equal area.
-      CTYPE(2)(6:8) = 'ZEA'
-      CTYPE(4)(6:8) = 'ZEA'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     CYP: cylindrical perspective.
-      CTYPE(2)(6:8) = 'CYP'
-      CTYPE(4)(6:8) = 'CYP'
-      NPV = 4
-      PV(3) = 3D0
-      PV(4) = 0.8D0
-      CALL WCSEX (TOL)
-
-*     CEA: cylindrical equal area.
-      CTYPE(2)(6:8) = 'CEA'
-      CTYPE(4)(6:8) = 'CEA'
-      NPV = 3
-      PV(3) = 0.75D0
-      CALL WCSEX (TOL)
-
-*     CAR: plate carree.
-      CTYPE(2)(6:8) = 'CAR'
-      CTYPE(4)(6:8) = 'CAR'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     SFL: Sanson-Flamsteed.
-      CTYPE(2)(6:8) = 'SFL'
-      CTYPE(4)(6:8) = 'SFL'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     PAR: parabolic.
-      CTYPE(2)(6:8) = 'PAR'
-      CTYPE(4)(6:8) = 'PAR'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     MOL: Mollweide's projection.
-      CTYPE(2)(6:8) = 'MOL'
-      CTYPE(4)(6:8) = 'MOL'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     AIT: Hammer-Aitoff.
-      CTYPE(2)(6:8) = 'AIT'
-      CTYPE(4)(6:8) = 'AIT'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     COE: conic equal area.
-      CTYPE(2)(6:8) = 'COE'
-      CTYPE(4)(6:8) = 'COE'
-      NPV = 4
-      PV(3) = 60D0
-      PV(4) = 15D0
-      CALL WCSEX (TOL)
-
-*     COD: conic equidistant.
-      CTYPE(2)(6:8) = 'COD'
-      CTYPE(4)(6:8) = 'COD'
-      NPV = 4
-      PV(3) = 60D0
-      PV(4) = 15D0
-      CALL WCSEX (TOL)
-
-*     BON: Bonne's projection.
-      CTYPE(2)(6:8) = 'BON'
-      CTYPE(4)(6:8) = 'BON'
-      NPV = 3
-      PV(3) = 30D0
-      CALL WCSEX (TOL)
-
-*     PCO: polyconic.
-      CTYPE(2)(6:8) = 'PCO'
-      CTYPE(4)(6:8) = 'PCO'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     TSC: tangential spherical cube.
-      CTYPE(2)(6:8) = 'TSC'
-      CTYPE(4)(6:8) = 'TSC'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-*     QSC: quadrilateralized spherical cube.
-      CTYPE(1) = 'CUBEFACE'
-      CTYPE(2)(6:8) = 'QSC'
-      CTYPE(4)(6:8) = 'QSC'
-      NPV = 2
-      CALL WCSEX (TOL)
-
-      END
-
-
-*-----------------------------------------------------------------------
-      SUBROUTINE WCSEX (TOL)
-*-----------------------------------------------------------------------
-*   WCSEX tests closure of WCSS2P and WCSP2S.
-*
-*   Given:
-*      TOL      D        Reporting tolerance, degrees.
-*-----------------------------------------------------------------------
-      INTEGER   NELEM
-      PARAMETER (NELEM = 9)
-
-      INTEGER   K, LAT, LATIDX, LNGIDX, SPCIDX, STAT(0:360), STATUS
-      DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, FREQ,
-     :          IMG1(NELEM,0:360), IMG2(NELEM,0:360), LAT1, LNG1,
-     :          PHI1(0:360), PHI2(0:360), PIX(NELEM,0:360),
-     :          THETA1(0:360), THETA2(0:360), TOL, WORLD(NELEM,0:360)
-      CHARACTER PCODE*3
-
-      INCLUDE 'wcs.inc'
-      INCLUDE 'cel.inc'
-      INCLUDE 'prj.inc'
-      INTEGER   CEL(CELLEN), PRJ(PRJLEN), WCS(WCSLEN)
-*-----------------------------------------------------------------------
 *     This routine simulates the actions of a FITS header parser.
       STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
-      STATUS = WCSGET (WCS, WCS_CEL, CEL)
-      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
-      STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
-      WRITE (*, 10) PCODE, TOL
- 10   FORMAT (/,'Testing ',A,'; reporting tolerance',1PG8.1,' deg.')
+      WRITE (*, 20) TOL
+ 20   FORMAT (/,'Reporting tolerance',1PG8.1,' pixel.')
 
 
 *     Get indices.
@@ -242,76 +127,86 @@
       STATUS = WCSGET (WCS, WCS_SPEC, SPCIDX)
 
 *     Initialize non-celestial world coordinates.
+      TIME = 1D0
       FREQ = 1.42040595D9 - 180D0 * 62500D0
-      DO 20 K = 0, 360
-         WORLD(1,K) = 0D0
-         WORLD(2,K) = 0D0
-         WORLD(3,K) = 0D0
-         WORLD(4,K) = 0D0
+      DO 30 K = 0, 360
+         WORLD1(1,K) = 0D0
+         WORLD1(2,K) = 0D0
+         WORLD1(3,K) = 0D0
+         WORLD1(4,K) = 0D0
 
-         WORLD(SPCIDX,K) = 2.99792458D8 / FREQ
+         WORLD1(3,K) = TIME
+         TIME = 1.01D0 * TIME
+
+         WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
          FREQ = FREQ + 62500D0
- 20   CONTINUE
+ 30   CONTINUE
 
-      DLNGMX = 0D0
-      DLATMX = 0D0
-      DO 100 LAT = 90, -90, -1
+      RESMAX = 0D0
+      DO 110 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)
 
-         LNG1 = -180D0
-         DO 30 K = 0, 360
-            WORLD(LNGIDX,K) = LNG1
-            WORLD(LATIDX,K) = LAT1
-            LNG1 = LNG1 + 1D0
- 30      CONTINUE
+         K = 0
+         DO 40 LNG = -180, 180
+            LNG1 = DBLE(LNG)
 
-         STATUS = WCSS2P (WCS, 361, NELEM, WORLD, PHI1, THETA1, IMG1,
-     :                    PIX, STAT)
+            WORLD1(LNGIDX,K) = LNG1
+            WORLD1(LATIDX,K) = LAT1
+            K = K + 1
+ 40      CONTINUE
+
+         STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
+     :                    PIXEL1, STAT)
          IF (STATUS.NE.0) THEN
-            WRITE (*, 40) PCODE, LAT1, STATUS
- 40         FORMAT (3X,A3,': LAT1 =',F20.15, '  ERROR',I3)
-            GO TO 100
+            WRITE (*, 50) STATUS, LAT1
+ 50         FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
+            GO TO 110
          END IF
 
-         STATUS = WCSP2S (WCS, 361, NELEM, PIX, IMG2, PHI2, THETA2,
-     :                    WORLD, STAT)
+         STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
+     :                    WORLD2, STAT)
          IF (STATUS.NE.0) THEN
-            WRITE (*, 50) PCODE, LAT1, STATUS
- 50         FORMAT (3X,A3,': LAT1 =',F20.15,/, '  ERROR',I3)
-            GO TO 100
+            WRITE (*, 60) STATUS, LAT1
+ 60         FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
+            GO TO 110
          END IF
 
-         LNG1 = -180D0
-         DO 90 K = 0, 360
-            DLNG = ABS(WORLD(LNGIDX,K) - LNG1)
-            IF (DLNG.GT.180D0) DLNG = ABS(DLNG - 360D0)
-            IF (ABS(LAT).NE.90 .AND. DLNG.GT.DLNGMX) DLNGMX = DLNG
+         STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
+     :                    PIXEL2, STAT)
+         IF (STATUS.NE.0) THEN
+            WRITE (*, 70) STATUS, LAT1
+ 70         FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
+            GO TO 110
+         END IF
 
-            DLAT = ABS(WORLD(LATIDX,K) - LAT1)
-            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+         DO 100 K = 0, 360
+            RESID = 0D0
+            DO 80 I = 1, NAXIS
+               R = PIXEL2(I,K) - PIXEL1(I,K)
+               RESID = RESID + R*R
+ 80         CONTINUE
 
-            IF (DLAT.GT.TOL .OR.
-     :         (DLNG.GT.TOL .AND. ABS(LAT).NE.90)) THEN
-               WRITE (*, 60) PCODE, LNG1, LAT1, WORLD(LNGIDX,K),
-     :            WORLD(LATIDX,K)
- 60            FORMAT (8X,A3,': LNG1 =',F20.15,'    LAT1 =',F20.15,/,
-     :                 8X,'     LNG2 =',F20.15,'    LAT2 =',F20.15)
-               WRITE (*, 70) PHI1(K), THETA1(K), PHI2(K), THETA2(K)
- 70            FORMAT (8X,'     PHI1 =',F20.15,'  THETA1 =',F20.15,/,
-     :                 8X,'     PHI2 =',F20.15,'  THETA2 =',F20.15)
-               WRITE (*, 80) IMG1(LNGIDX,K), IMG1(LATIDX,K),
-     :                       IMG2(LNGIDX,K), IMG2(LATIDX,K)
- 80            FORMAT (8X,'       X1 =',F20.15,'      Y1 =',F20.15,/,
-     :                 8X,'       X2 =',F20.15,'      Y2 =',F20.15)
+            RESID = SQRT(RESID)
+            IF (RESID.GT.RESMAX) RESMAX = RESID
+
+            IF (RESID.GT.TOL) THEN
+               WRITE (*, 90) (WORLD1(I,K), I=1,NAXIS),
+     :                       (PIXEL1(I,K), I=1,NAXIS),
+     :                       (WORLD2(I,K), I=1,NAXIS),
+     :                       (PIXEL2(I,K), I=1,NAXIS)
+ 90            FORMAT (/,'Closure error:',/,
+     :                   'world1:',4F18.12,/,
+     :                   'pixel1:',4F18.12,/,
+     :                   'world2:',4F18.12,/,
+     :                   'pixel2:',4F18.12)
             END IF
 
             LNG1 = LNG1 + 1D0
- 90      CONTINUE
- 100  CONTINUE
+ 100     CONTINUE
+ 110  CONTINUE
 
-      WRITE (*, 110) DLNGMX, DLATMX
- 110  FORMAT ('     Maximum closure residual: lng',1P,G10.3,'   lat',
-     :        G10.3)
+      WRITE (*, 120) RESMAX
+ 120  FORMAT ('Maximum closure residual:',1P,G11.3,' pixel.')
 
       STATUS = WCSFREE(WCS)
 
@@ -334,9 +229,9 @@
       INTEGER   N
       PARAMETER (N = 4)
 
-      INTEGER   I, J, K, NAXIS, NPV, PVI(4), PVM(4), STATUS, WCS(*)
+      INTEGER   I, J, K, NAXIS, NPV, PVI(3), PVM(3), STATUS, WCS(*)
       DOUBLE PRECISION CDELT(N), CRPIX(N), CRVAL(N), LATPOLE, LONPOLE,
-     :          PC(N,N), PV(4), RESTFRQ, RESTWAV
+     :          PC(N,N), PV(3), RESTFRQ, RESTWAV
       CHARACTER CTYPE(N)*72
 
       INCLUDE 'wcs.inc'
