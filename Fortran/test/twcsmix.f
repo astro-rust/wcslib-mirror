@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.f,v 4.0 2005/02/04 12:46:04 cal103 Exp $
+*   $Id: twcsmix.f,v 4.1 2005/08/26 05:48:45 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -397,6 +397,8 @@
  70      CONTINUE
  80   CONTINUE
 
+      STATUS = WCSFREE (WCS)
+
       RETURN
       END
 
@@ -538,6 +540,7 @@
 
 
 *     Draw the native coordinate graticule faintly in the background.
+      STATUS = WCSPUT (NATIVE, WCS_FLAG, -1, 0, 0)
       STATUS = WCSCOPY (WCS, NATIVE)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
       STATUS = WCSPUT (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
@@ -621,6 +624,8 @@
 
          CALL PGLINE (K, IR, JR)
  90   CONTINUE
+
+      STATUS = WCSFREE (NATIVE)
 
 
 *     Draw a colour-coded celestial coordinate graticule.
@@ -770,6 +775,7 @@
      :                LATPOLE, RESTFRQ, RESTWAV, PVI, PVM, PV
       COMMON /HEADCH/ CTYPE
 *-----------------------------------------------------------------------
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
