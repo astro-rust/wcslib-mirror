@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj1.f,v 4.0 2005/02/04 12:45:05 cal103 Exp $
+*   $Id: tprj1.f,v 4.1 2005/08/26 13:43:27 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -169,6 +169,11 @@
 *     QSC: quadrilateralized spherical cube.
       CALL PROJEX ('QSC', PV, 90, -90, TOL)
 
+*     HPX: HEALPix projection.
+      PV(1) = 4D0
+      PV(2) = 3D0
+      CALL PROJEX ('HPX', PV, 90, -90, TOL)
+
       END
 
 
@@ -199,15 +204,15 @@
 *-----------------------------------------------------------------------
       STATUS = PRJINI(PRJ)
 
+      DO 10 J = 0, 29
+         STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
+ 10   CONTINUE
+
       STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
 
 *     Uncomment the next line to test alternative initializations of
 *     projection parameters.
-*     PRJ_R0 = 180D0/PI
-
-      DO 10 J = 0, 29
-         STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
- 10   CONTINUE
+*     STATUS = PRJPUT (PRJ, PRJ_R0, 180D0/PI, 0)
 
       WRITE (*, 20) PCODE, NORTH, SOUTH, TOL
  20   FORMAT ('Testing ',A3,'; latitudes',I3,' to',I4,
@@ -219,23 +224,23 @@
       DO 80 LAT = NORTH, SOUTH, -1
          LAT1 = DBLE(LAT)
 
-         LNG = -180
-         DO 30 J = 1, 361
+         J = 1
+         DO 30 LNG = -180, 180
             LNG1(J) = DBLE(LNG)
-            LNG = LNG + 1
+            J = J + 1
  30      CONTINUE
 
          STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG1, LAT1, X, Y, STAT1)
          IF (STATUS.EQ.1) THEN
             WRITE (*, 40) PCODE, STATUS
- 40         FORMAT (3X,A3,'(S2X):  ERROR',I2)
+ 40         FORMAT (3X,A3,'(S2X) ERROR',I2)
             GO TO 80
          END IF
 
          STATUS = PRJX2S (PRJ, 361, 0, 1, 1, X, Y, LNG2, LAT2, STAT2)
          IF (STATUS.EQ.1) THEN
             WRITE (*, 50) PCODE, STATUS
- 50         FORMAT (3X,A3,'(X2S):  ERROR',I2)
+ 50         FORMAT (3X,A3,'(X2S) ERROR',I2)
             GO TO 80
          END IF
 
