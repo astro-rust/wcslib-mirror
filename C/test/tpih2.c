@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,12 +27,16 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.c,v 4.0 2005/02/04 06:31:21 cal103 Exp $
+*   $Id: tpih2.c,v 4.1 2005/08/26 13:10:18 cal103 Exp $
 *=============================================================================
 *
 *   tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
 *   test header and using pgsbox() to plot coordinate graticules for the
 *   resulting wcsprm structs.
+*
+*   Input comes from file "test.fits" using either fits_hdr2str() from CFITSIO
+*   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
+*   otherwise.
 *
 *---------------------------------------------------------------------------*/
 
@@ -40,48 +44,97 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <fitsio.h>
+#ifdef DO_CFITSIO
+   #include <fitsio.h>
+#endif
+
 #include <cpgplot.h>
 #include <cpgsbox.h>
+
 #include <wcshdr.h>
 #include <wcs.h>
 
-int main(argc, argv)
-
-int argc;
-char *argv;
+int main()
 
 {
-   char infile[] = "wcs.fits";
-   char devtyp[16], *header, idents[3][80], nlcprm[1], opt[2];
+   char infile[] = "test.fits";
+   char devtyp[16], idents[3][80], nlcprm[1], opt[2];
    int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-   int  i, ic, gcode[2], naxis[2], nkeys, nreject, nwcs, relax, status;
+   int  i, ic, gcode[2], naxis[2], ncards, nreject, nwcs, relax, status;
    float  blc[2], trc[2];
-   double cache[257][4], grid1[9], grid2[9], nldprm[1];
+   double cache[257][4], grid1[1], grid2[1], nldprm[1];
    struct wcsprm *wcs;
-   fitsfile *fptr;
    nlfunc_t pgwcsl_;
+#ifdef DO_CFITSIO
+   char *header;
+   fitsfile *fptr;
+#else
+   char card[81], header[28801];
+   int  gotend, j, k;
+   FILE *fptr;
+#endif
 
    printf("\nTesting WCSLIB parser for FITS image headers\n"
           "--------------------------------------------\n\n");
 
+   /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
+#ifdef DO_CFITSIO
    status = 0;
+
    if (fits_open_file(&fptr, infile, READONLY, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
-   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeys, &status)) {
+
+   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
-   fits_close_file(fptr, &status);
 
-   fprintf(stderr, "Found %d non-comment keywords.\n", nkeys);
+   fits_close_file(fptr, &status);
+#else
+   if ((fptr = fopen(infile, "r")) == 0x0) {
+      printf("ERROR opening %s\n", infile);
+      return 1;
+   }
+
+   k = 0;
+   ncards = 0;
+   gotend = 0;
+   for (j = 0; j < 10; j++) {
+      for (i = 0; i < 36; i++) {
+         if (fgets(card, 81, fptr) == 0) {
+            break;
+         }
+
+         if (strncmp(card, "        ", 8) == 0) continue;
+         if (strncmp(card, "COMMENT ", 8) == 0) continue;
+         if (strncmp(card, "HISTORY ", 8) == 0) continue;
+
+         strncpy(header+k, card, 80);
+         k += 80;
+         ncards++;
+
+         if (strncmp(card, "END     ", 8) == 0) {
+            /* An END card was read, but read the rest of the block. */
+            gotend = 1;
+         }
+      }
+
+      if (gotend) break;
+   }
+   fclose(fptr);
+#endif
+
+   fprintf(stderr, "Found %d non-comment header cards.\n", ncards);
 
    relax = WCSHDR_all;
-   if (status = wcspih(header, nkeys, relax, 3, &nreject, &nwcs, &wcs)) {
-      fprintf(stderr, "wcspih ERROR %d, %s.\n", status, wcs_errmsg[status]);
+   if (status = wcspih(header, ncards, relax, 3, &nreject, &nwcs, &wcs)) {
+      fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
+#ifdef DO_CFITSIO
+   free(header);
+#endif
 
    /* Plot setup. */
    naxis[0] = 1024;
@@ -119,7 +172,7 @@ char *argv;
 
    for (i = 0; i < nwcs; i++) {
       if (status = wcsset(wcs+i)) {
-         fprintf(stderr, "wcsset ERROR %d, %s.\n", status,
+         fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
@@ -142,7 +195,6 @@ char *argv;
    }
 
    status = wcsvfree(&nwcs, &wcs);
-   free(header);
 
    return 0;
 }
