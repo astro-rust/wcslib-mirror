@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.f,v 4.0 2005/02/04 12:44:28 cal103 Exp $
+*   $Id: tpih2.f,v 4.1 2005/08/26 13:41:14 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -37,15 +37,16 @@
 *   reading a test header and using PGSBOX to plot coordinate graticules
 *   for the resulting WCSPRM structs.
 *
+*   Input comes from file 'test.fits'.
+*
 *-----------------------------------------------------------------------
-
-      INTEGER   C0(7), ERRLVL, GCODE(2), I, IC, IERR, K, NAXIS(2),
-     :          NKEYS, NREJECT, NWCS, RELAX, WCSP
+      LOGICAL   GOTEND
+      INTEGER   C0(7), GCODE(2), I, IC, IERR, J, K, NAXIS(2),
+     :          NCARDS, NREJECT, NWCS, RELAX, WCSP
       REAL      BLC(2), TRC(2)
-      DOUBLE PRECISION CACHE(4,0:256), GRID1(0:8), GRID2(0:8),
-     :          NLDPRM(8)
+      DOUBLE PRECISION CACHE(4,0:256), NLDPRM(8)
       CHARACTER CARD*80, DEVTYP*16, HEADER*28801, IDENTS(3)*80,
-     :          INFILE*8, NLCPRM(1)*1, OPT(2)*1, WCSNAME*72
+     :          INFILE*9, NLCPRM(1)*1, OPT(2)*1, WCSNAME*72
 
       INCLUDE 'wcshdr.inc'
       INCLUDE 'wcs.inc'
@@ -53,7 +54,7 @@
 
       EXTERNAL PGWCSL
 
-      DATA INFILE /'wcs.fits'/
+      DATA INFILE /'test.fits'/
       DATA C0     /7*-1/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
@@ -71,41 +72,49 @@
 
 *     Read in the header discarding COMMENT, &c. cards in the process.
       K = 1
-      NKEYS = 0
-      DO 40 I = 1, 360
-         READ (1, '(A80)', REC=I, IOSTAT=IERR) CARD
-         IF (IERR.NE.0) THEN
-            WRITE (*, 30) IERR
- 30         FORMAT ('ERROR',I3,' reading header.')
-            GO TO 999
-         END IF
+      NCARDS = 0
+      GOTEND = .FALSE.
+      DO 50 J = 0, 100
+         DO 40 I = 1, 36
+            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) CARD
+            IF (IERR.NE.0) THEN
+               WRITE (*, 30) IERR
+ 30            FORMAT ('ERROR',I3,' reading header.')
+               GO TO 999
+            END IF
 
-         IF (CARD(:8).EQ.'        ') GO TO 40
-         IF (CARD(:8).EQ.'COMMENT ') GO TO 40
-         IF (CARD(:8).EQ.'HISTORY ') GO TO 40
+            IF (CARD(:8).EQ.'        ') GO TO 40
+            IF (CARD(:8).EQ.'COMMENT ') GO TO 40
+            IF (CARD(:8).EQ.'HISTORY ') GO TO 40
 
-         HEADER(K:) = CARD
-         K = K + 80
-         NKEYS = NKEYS + 1
+            HEADER(K:) = CARD
+            K = K + 80
+            NCARDS = NCARDS + 1
 
-         IF (CARD(:8).EQ.'END     ') GO TO 50
- 40   CONTINUE
- 50   HEADER(K:K) = CHAR (0)
-      WRITE (*, 60) NKEYS
- 60   FORMAT ('Found',I4,' non-comment keywords.')
+            IF (CARD(:8).EQ.'END     ') THEN
+*              An END card was read, but read the rest of the block.
+               GOTEND = .TRUE.
+            END IF
+ 40      CONTINUE
 
-      CLOSE (UNIT=1)
+         IF (GOTEND) GO TO 60
+ 50   CONTINUE
+
+ 60   CLOSE (UNIT=1)
+
+      HEADER(K:K) = CHAR (0)
+      WRITE (*, 70) NCARDS
+ 70   FORMAT ('Found',I4,' non-comment header cards.')
 
 
 *     WCSPIH will allocate memory for an array of NWCS intialized WCSPRM
-*     structs.  This will be returned via a "pointer", WCSP, that may be
-*     passed to WCSVCOPY to extract a particular struct.
+*     structs.  This array will be returned via a "pointer", WCSP, that
+*     may be passed to WCSVCOPY to extract a particular struct.
       RELAX  = WCSHDR_all
-      ERRLVL = 3
-      IERR = WCSPIH (HEADER, NKEYS, RELAX, ERRLVL, NREJECT, NWCS, WCSP)
+      IERR = WCSPIH (HEADER, NCARDS, RELAX, 3, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
-         WRITE (*, 70) IERR
- 70      FORMAT ('WCSPIH ERROR',I2)
+         WRITE (*, 80) IERR
+ 80      FORMAT ('WCSPIH ERROR',I2,'.')
          GO TO 999
       END IF
 
@@ -140,17 +149,15 @@
       CALL PGSCI(1)
       GCODE(1) = 2
       GCODE(2) = 2
-      GRID1(1) = 0.0
-      GRID2(1) = 0.0
 
-      DO 90 I = 0, NWCS-1
-*        Copy into our WCSPRM struct (allocates memory).
+      DO 100 I = 0, NWCS-1
+*        Copy into our WCSPRM struct.
          IERR = WCSVCOPY (WCSP, I, WCS)
 
          IERR = WCSSET (WCS)
          IF (IERR.NE.0) THEN
-           WRITE (*, 80) IERR
- 80        FORMAT ('WCSSET ERROR',I2)
+           WRITE (*, 90) IERR
+ 90        FORMAT ('WCSSET ERROR',I2,'.')
            GO TO 999
          END IF
 
@@ -163,16 +170,16 @@
 *        world coordinate by specifying LABDEN = 1224.
          IC = -1
          CALL PGSBOX(BLC, TRC, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0,
-     :      GRID1, 0, GRID2, 0, PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :      0D0, 0, 0D0, 0, PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
      :      NLDPRM, 256, IC, CACHE, IERR)
 
 *        Draw the frame.
          CALL PGBOX('BC', 0.0, 0, 'BC', 0.0, 0)
          CALL PGPAGE()
 
-*        Free the memory allocated by WCSVCOPY.
+*        Free memory (doesn't free memory allocated by WCSPIH).
          IERR = WCSFREE (WCS)
- 90   CONTINUE
+ 100  CONTINUE
 
 *     Free the memory allocated by WCSPIH.
       IERR = WCSVFREE (NWCS, WCSP)
