@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.f,v 4.0 2005/02/04 12:45:05 cal103 Exp $
+*   $Id: tprj2.f,v 4.1 2005/08/26 13:45:18 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -208,6 +208,12 @@
       WRITE (*, 30) 'Quadrilateralized spherical cube'
       CALL PRJPLT ('QSC', 90, -90, PV)
 
+*     HPX: HEALPix projection.
+      PV(1) = 4D0
+      PV(2) = 3D0
+      WRITE (*, 40) 'HEALPix', (PV(J), J=1,2)
+      CALL PRJPLT ('HPX', 90, -90, PV)
+
       CALL PGASK (0)
       CALL PGEND
 
@@ -224,10 +230,10 @@
 *      SOUTH    I        Southern cutoff latitude, degrees.
 *      PV       D(0:29)  Projection parameters.
 *-----------------------------------------------------------------------
-      LOGICAL   CUBIC
-      INTEGER   CI, ILAT, ILNG, J, K, LEN, NORTH, SOUTH, STAT(361),
+      LOGICAL   CUBIC, HEALPX, INTRRP
+      INTEGER   CI, H, ILAT, ILNG, J, K, LEN, NORTH, SOUTH, STAT(361),
      :          STATUS
-      REAL      XR(512), YR(512)
+      REAL      HX, HY, SX, SY, XR(512), YR(512)
       DOUBLE PRECISION LAT(361), LNG(361), PV(0:29), X(361), X0, Y(361),
      :          Y0
       CHARACTER PCODE*3
@@ -237,24 +243,26 @@
 *-----------------------------------------------------------------------
       STATUS = PRJINI(PRJ)
 
-      STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
-
       DO 10 J = 0, 29
          STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
  10   CONTINUE
 
+      STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
+
       WRITE (*, 20) PCODE, NORTH, SOUTH
- 20   FORMAT ('Plotting ',A3,'; Latitudes',I3,' to',I4,'.')
+ 20   FORMAT ('Plotting ',A3,'; latitudes',I3,' to',I4,'.')
 
       CALL PGASK (0)
 
       STATUS = PRJSET(PRJ)
       STATUS = PRJGET (PRJ, PRJ_CATEGORY, J)
-      CUBIC  = J.EQ.7
+      CUBIC  = J.EQ.PRJ_QUADCUBE
+      HEALPX = J.EQ.PRJ_HEALPIX
       IF (CUBIC) THEN
+*        Draw the perimeter of the quadcube projection.
          CALL PGENV (-335.0, 65.0, -200.0, 200.0, 1, -2)
          CALL PGSCI (2)
-         CALL PGTEXT (-340.0, -220.0, PCODE//' - 15 degree graticule')
+         CALL PGTEXT (-340.0, -220.0, PCODE // ' - 15 degree graticule')
 
          CALL PGSCI (8)
 
@@ -279,15 +287,64 @@
          XR(9) =      45.0 + X0
          YR(9) =     -45.0 - Y0
          CALL PGLINE (9, XR, YR)
+
       ELSE
          CALL PGENV (-200.0, 200.0, -200.0, 200.0, 1, -2)
          CALL PGSCI (2)
          CALL PGTEXT (-240.0, -220.0, PCODE//' - 15 degree graticule')
+
+         IF (HEALPX) THEN
+*           Draw the perimeter of the HEALPix projection.
+            CALL PGSCI (8)
+
+            H = NINT(PV(1))
+            SX = 180.0 / H
+            SY = SX * NINT(PV(2) + 1D0) / 2.0
+
+            STATUS = PRJGET (PRJ, PRJ_X0, X0)
+            STATUS = PRJGET (PRJ, PRJ_Y0, Y0)
+            HX = 180.0 + X0
+            HY = SY - SX - Y0
+            CALL PGMOVE (HX, HY)
+
+            DO 30 J = 1, H
+               HX = HX - SX
+               HY = HY + SX
+               CALL PGDRAW (HX, HY)
+
+               HX = HX - SX
+               HY = HY - SX
+               CALL PGDRAW (HX, HY)
+ 30         CONTINUE
+
+            HX = 180.0 + X0
+            HY = -SY + SX - Y0
+
+            IF (MOD(INT(PV(2)),2).EQ.1) THEN
+               K = 1
+            ELSE
+               K = -1
+               HY = HY - SX
+            END IF
+
+            CALL PGMOVE (HX, HY)
+
+            DO 40 J = 1, H
+               HX = HX - SX
+               HY = HY - K*SX
+               CALL PGDRAW (HX, HY)
+
+               HX = HX - SX
+               HY = HY + K*SX
+               CALL PGDRAW (HX, HY)
+ 40         CONTINUE
+
+         END IF
       END IF
 
 
       CI = 1
-      DO 50 ILNG = -180, 180, 15
+      DO 70 ILNG = -180, 180, 15
          CI = CI + 1
          IF (CI.GT.7) CI = 2
 
@@ -299,21 +356,21 @@
             CALL PGSCI (CI)
          END IF
 
-         LEN  = NORTH - SOUTH + 1
-         ILAT = NORTH
-         DO 30 J = 1, LEN
+         J = 1
+         DO 50 ILAT = NORTH, SOUTH, -1
             LAT(J) = DBLE(ILAT)
-            ILAT = ILAT - 1
- 30      CONTINUE
+            J = J + 1
+ 50      CONTINUE
 
+         LEN  = NORTH - SOUTH + 1
          STATUS = PRJS2X (PRJ, 1, LEN, 1, 1, LNG, LAT, X, Y, STAT)
 
          K = 0
-         DO 40 J = 1, LEN
+         DO 60 J = 1, LEN
             IF (STAT(J).NE.0) THEN
                IF (K.GT.1) CALL PGLINE (K, XR, YR)
                K = 0
-               GO TO 40
+               GO TO 60
             END IF
 
             IF (CUBIC .AND. J.GT.0) THEN
@@ -322,23 +379,26 @@
                   IF (K.GT.1) CALL PGLINE (K, XR, YR)
                   K = 0
                END IF
+            ELSE IF (HEALPX .AND. ILNG.EQ.180) THEN
+               IF (X(J) > 180D0) GO TO 60
             END IF
 
             K = K + 1
             XR(K) = -X(J)
             YR(K) =  Y(J)
- 40      CONTINUE
+ 60      CONTINUE
 
          CALL PGLINE (K, XR, YR)
- 50   CONTINUE
+ 70   CONTINUE
 
       CI = 1
-      DO 80 ILAT = -90, 90, 15
+      INTRRP = CUBIC .OR. HEALPX
+      DO 100 ILAT = -90, 90, 15
          CI = CI + 1
          IF (CI.GT.7) CI = 2
 
-         IF (ILAT.GT.NORTH) GO TO 80
-         IF (ILAT.LT.SOUTH) GO TO 80
+         IF (ILAT.GT.NORTH) GO TO 100
+         IF (ILAT.LT.SOUTH) GO TO 100
 
          LAT(1) = DBLE(ILAT)
 
@@ -349,22 +409,22 @@
          END IF
 
          ILNG = -180
-         DO 60 J = 1, 361
+         DO 80 J = 1, 361
             LNG(J) = DBLE(ILNG)
             ILNG = ILNG + 1
- 60      CONTINUE
+ 80      CONTINUE
 
          STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG, LAT, X, Y, STAT)
 
          K = 0
-         DO 70 J = 1, 361
+         DO 90 J = 1, 361
             IF (STAT(J).NE.0) THEN
                IF (K.GT.1) CALL PGLINE (K, XR, YR)
                K = 0
-               GO TO 70
+               GO TO 90
             END IF
 
-            IF (CUBIC .AND. J.GT.0) THEN
+            IF (INTRRP .AND. J.GT.0) THEN
                IF (ABS(X(J) - X(J-1)).GT.2D0 .OR.
      :             ABS(Y(J) - Y(J-1)).GT.5D0) THEN
                   IF (K.GT.1) CALL PGLINE (K, XR, YR)
@@ -375,10 +435,10 @@
             K = K + 1
             XR(K) = -X(J)
             YR(K) =  Y(J)
- 70      CONTINUE
+ 90      CONTINUE
 
          CALL PGLINE (K, XR, YR)
- 80   CONTINUE
+ 100  CONTINUE
 
       CALL PGSCI(1)
       XR(1) = 0.0
