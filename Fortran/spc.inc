@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,11 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.inc,v 4.0 2005/02/04 12:37:09 cal103 Exp $
+*   $Id: spc.inc,v 4.1 2005/08/26 14:05:06 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   SPCINI, SPCPUT, SPCGET, SPCPRT, SPCSET, SPCX2S, SPCS2X
+      INTEGER   SPCGET, SPCINI, SPCPRT, SPCPUT, SPCS2X, SPCSET, SPCSPX,
+     :          SPCTRN, SPCTYP, SPCX2S, SPCXPS
 
 *     Length of the SPCPRM data structure (INTEGER array).
       INTEGER   SPCLEN
@@ -54,3 +55,11 @@
 
       PARAMETER (SPC_W       = 200)
       PARAMETER (SPC_ISGRISM = 201)
+
+      CHARACTER SPC_ERRMSG(0:4)*80
+      DATA SPC_ERRMSG /
+     :   'Success',
+     :   'Null spcprm pointer passed',
+     :   'Invalid spectral parameters',
+     :   'One or more of x coordinates were invalid',
+     :   'One or more of the spec coordinates were invalid'/
