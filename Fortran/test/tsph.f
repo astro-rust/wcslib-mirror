@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tsph.f,v 4.0 2005/02/04 12:45:34 cal103 Exp $
+*   $Id: tsph.f,v 4.1 2005/08/26 13:52:17 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPH
@@ -78,10 +78,10 @@
          LAT1 = DBLE(LAT)
          COSLAT = COS(LAT1*D2R)
 
-         LNG = -180
-         DO 30 J = 1, 361
+         J = 1
+         DO 30 LNG = -180, 180
             LNG1(J) = DBLE(LNG)
-            LNG = LNG + 1
+            J = J + 1
  30      CONTINUE
 
          STATUS = SPHS2X (EUL, 361, 1, 1, 1, LNG1, LAT1, PHI, THETA)
