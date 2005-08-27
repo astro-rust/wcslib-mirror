@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,10 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc_f.c,v 4.0 2005/02/04 12:37:24 cal103 Exp $
+*   $Id: spc_f.c,v 4.1 2005/08/27 01:31:38 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
+
+#include <wcsutil.h>
 #include <spc.h>
 
 #define SPC_FLAG    100
@@ -46,9 +48,7 @@
 
 /*--------------------------------------------------------------------------*/
 
-int spcini_(spc)
-
-int *spc;
+int spcini_(int *spc)
 
 {
    return spcini((struct spcprm *)spc);
@@ -56,12 +56,7 @@ int *spc;
 
 /*--------------------------------------------------------------------------*/
 
-int spcput_(spc, what, value, m)
-
-int *spc;
-const int *what;
-const void *value;
-const int *m;
+int spcput_(int *spc, const int *what, const void *value, const int *m)
 
 {
    const char *cvalp;
@@ -110,11 +105,7 @@ const int *m;
 
 /*--------------------------------------------------------------------------*/
 
-int spcget_(spc, what, value)
-
-const int *spc;
-const int *what;
-void *value;
+int spcget_(const int *spc, const int *what, void *value)
 
 {
    int m;
@@ -170,9 +161,7 @@ void *value;
 
 /*--------------------------------------------------------------------------*/
 
-int spcprt_(spc)
-
-int *spc;
+int spcprt_(int *spc)
 
 {
    return spcprt((struct spcprm *)spc);
@@ -180,9 +169,7 @@ int *spc;
 
 /*--------------------------------------------------------------------------*/
 
-int spcset_(spc)
-
-int *spc;
+int spcset_(int *spc)
 
 {
    return spcset((struct spcprm *)spc);
@@ -190,13 +177,14 @@ int *spc;
 
 /*--------------------------------------------------------------------------*/
 
-int spcx2s_(spc, nx, sx, sspec, x, spec, stat)
-
-int *spc;
-const int *nx, *sspec, *sx;
-const double x[];
-double spec[];
-int stat[];
+int spcx2s_(
+   int *spc,
+   const int *nx,
+   const int *sspec,
+   const int *sx,
+   const double x[],
+   double spec[],
+   int stat[])
 
 {
    return spcx2s((struct spcprm *)spc, *nx, *sx, *sspec, x, spec, stat);
@@ -204,14 +192,122 @@ int stat[];
 
 /*--------------------------------------------------------------------------*/
 
-int spcs2x_(spc, nspec, sspec, sx, spec, x, stat)
-
-int *spc;
-const int *nspec, *sspec, *sx;
-const double spec[];
-double x[];
-int stat[];
+int spcs2x_(
+   int *spc,
+   const int *nspec,
+   const int *sspec,
+   const int *sx,
+   const double spec[],
+   double x[],
+   int stat[])
 
 {
    return spcs2x((struct spcprm *)spc, *nspec, *sspec, *sx, spec, x, stat);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spctyp_(
+   const char ctypei[8],
+   char stype[4],
+   char scode[3],
+   char sname[21],
+   char units[7],
+   char ptype[1],
+   char xtype[1],
+   int *restreq)
+
+{
+   char ctypei_[9], scode_[4], sname_[22], stype_[5], units_[8];
+   int status;
+
+   strncpy(ctypei_, ctypei, 8);
+   ctypei_[8] = '\0';
+
+   status = spctyp(ctypei_, stype_, scode_, sname_, units_, ptype, xtype,
+                   restreq);
+
+   wcsutil_blank_fill( 5, stype_);
+   wcsutil_blank_fill( 4, scode_);
+   wcsutil_blank_fill(22, sname_);
+   wcsutil_blank_fill( 8, units_);
+
+   strncpy(stype, stype_, 4);
+   strncpy(scode, scode_, 3);
+   strncpy(sname, sname_, 21);
+   strncpy(units, units_, 7);
+
+   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcspx_(
+   const char ctypeS[8],
+   const double *crvalS,
+   const double *restfrq,
+   const double *restwav,
+   char ptype[1],
+   char xtype[1],
+   int *restreq,
+   double *crvalX,
+   double *dXdS)
+
+{
+   char ctypeS_[9];
+   strncpy(ctypeS_, ctypeS, 8);
+   ctypeS_[8] = '\0';
+
+   return spcspx(ctypeS_, *crvalS, *restfrq, *restwav, ptype, xtype, restreq,
+                 crvalX, dXdS);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcxps_(
+   const char ctypeS[8],
+   const double *crvalX,
+   const double *restfrq,
+   const double *restwav,
+   char ptype[1],
+   char xtype[1],
+   int *restreq,
+   double *crvalS,
+   double *dSdX)
+
+{
+   char ctypeS_[9];
+   strncpy(ctypeS_, ctypeS, 8);
+   ctypeS_[8] = '\0';
+
+   return spcxps(ctypeS_, *crvalX, *restfrq, *restwav, ptype, xtype, restreq,
+                 crvalS, dSdX);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spctrn_(
+   const char ctypeS1[8],
+   const double *crvalS1,
+   const double *cdeltS1,
+   const double *restfrq,
+   const double *restwav,
+   char   ctypeS2[8],
+   double *crvalS2,
+   double *cdeltS2)
+
+{
+   int status;
+   char ctypeS1_[9], ctypeS2_[9];
+
+   strncpy(ctypeS1_, ctypeS1, 8);
+   ctypeS1_[8] = '\0';
+
+   status = spctrn(ctypeS1_, *crvalS1, *cdeltS1, *restfrq, *restwav,
+                   ctypeS2_,  crvalS2,  cdeltS2);
+
+   wcsutil_blank_fill(9, ctypeS2_);
+   strncpy(ctypeS2, ctypeS2_, 8);
+
+   return status;
 }
