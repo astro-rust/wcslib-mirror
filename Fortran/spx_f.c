@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx_f.c,v 4.0 2005/02/04 12:38:25 cal103 Exp $
+*   $Id: spx_f.c,v 4.1 2005/08/27 01:33:58 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -36,11 +36,12 @@
 
 /*--------------------------------------------------------------------------*/
 
-int specx_(type, spec, restfrq, restwav, specs)
-
-const char *type;
-const double *spec, *restfrq, *restwav;
-double *specs;
+int specx_(
+   const char *type,
+   const double *spec,
+   const double *restfrq,
+   const double *restwav,
+   double *specs)
 
 {
    char stype[5];
@@ -52,16 +53,15 @@ double *specs;
 /*--------------------------------------------------------------------------*/
 
 #define SPX_FWRAP(SPEC) \
-   int SPEC##_(rest, n1, s1, s2, spec1, spec2, stat) \
-   const double *rest; \
-   const int *n1, *s1, *s2; \
-   const double spec1[]; \
-   double spec2[]; \
-   int stat[]; \
+   int SPEC##_( \
+      const double *rest, \
+      const int *n1, \
+      const int *s1, \
+      const int *s2, \
+      const double spec1[], \
+      double spec2[], \
+      int stat[]) \
    {return SPEC(*rest, *n1, *s1, *s2, spec1, spec2, stat);}
-
-SPX_FWRAP(speclog)
-SPX_FWRAP(logspec)
 
 SPX_FWRAP(freqafrq)
 SPX_FWRAP(afrqfreq)
