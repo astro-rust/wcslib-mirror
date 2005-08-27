@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj_f.c,v 4.0 2005/02/04 12:36:54 cal103 Exp $
+*   $Id: prj_f.c,v 4.1 2005/08/27 01:29:26 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -56,9 +56,7 @@
 
 /*--------------------------------------------------------------------------*/
 
-int prjini_(prj)
-
-int *prj;
+int prjini_(int *prj)
 
 {
    return prjini((struct prjprm *)prj);
@@ -66,12 +64,7 @@ int *prj;
 
 /*--------------------------------------------------------------------------*/
 
-int prjput_(prj, what, value, m)
-
-int *prj;
-const int *what;
-const void *value;
-const int *m;
+int prjput_(int *prj, const int *what, const void *value, const int *m)
 
 {
    const char *cvalp;
@@ -119,11 +112,7 @@ const int *m;
 
 /*--------------------------------------------------------------------------*/
 
-int prjget_(prj, what, value)
-
-const int *prj;
-const int *what;
-void *value;
+int prjget_(const int *prj, const int *what, void *value)
 
 {
    int m;
@@ -209,9 +198,7 @@ void *value;
 
 /*--------------------------------------------------------------------------*/
 
-int prjprt_(prj)
-
-int *prj;
+int prjprt_(int *prj)
 
 {
    return prjprt((struct prjprm *)prj);
@@ -220,28 +207,37 @@ int *prj;
 /*--------------------------------------------------------------------------*/
 
 #define PRJSET_FWRAP(PRJ) \
-   int PRJ##set_(prj) \
-   int *prj; \
+   int PRJ##set_(int *prj) \
    {return prjset((struct prjprm *)prj);}
 
 
 #define PRJS2X_FWRAP(PRJ) \
-   int PRJ##s2x_(prj, nphi, ntheta, spt, sxy, phi, theta, x, y, stat) \
-   int *prj; \
-   const int *nphi, *ntheta, *spt, *sxy; \
-   const double phi[], theta[]; \
-   double x[], y[]; \
-   int stat[]; \
+   int PRJ##s2x_( \
+      int *prj, \
+      const int *nphi, \
+      const int *ntheta, \
+      const int *spt, \
+      const int *sxy, \
+      const double phi[], \
+      const double theta[], \
+      double x[], \
+      double y[], \
+      int stat[]) \
    {return PRJ##s2x((struct prjprm *)prj, *nphi, *ntheta, *spt, *sxy, \
                      phi, theta, x, y, stat);}
 
 #define PRJX2S_FWRAP(PRJ) \
-   int PRJ##x2s_(prj, nx, ny, sxy, spt, x, y, phi, theta, stat) \
-   int *prj; \
-   const int *nx, *ny, *sxy, *spt; \
-   const double x[], y[]; \
-   double phi[], theta[]; \
-   int stat[]; \
+   int PRJ##x2s_( \
+      int *prj, \
+      const int *nx, \
+      const int *ny, \
+      const int *sxy, \
+      const int *spt, \
+      const double x[], \
+      const double y[], \
+      double phi[], \
+      double theta[], \
+      int stat[]) \
    {return PRJ##x2s((struct prjprm *)prj, *nx, *ny, *sxy, *spt, x, y, \
                      phi, theta, stat);}
 
