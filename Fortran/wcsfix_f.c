@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,15 +27,54 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix_f.c,v 4.0 2005/02/04 12:35:29 cal103 Exp $
+*   $Id: wcsfix_f.c,v 4.1 2005/08/27 01:22:43 cal103 Exp $
 *===========================================================================*/
 
-#include <cylfix.h>
+#include <wcsfix.h>
 
-int cylfix_(naxis, wcs)
+/*--------------------------------------------------------------------------*/
 
-const int naxis[];
-int *wcs;
+int wcsfix_(int *ctrl, const int naxis[], int *wcs, int stat[])
+
+{
+   return wcsfix(*ctrl, naxis, (struct wcsprm *)wcs, stat);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int datfix_(int *wcs)
+
+{
+   return datfix((struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int unitfix_(int *ctrl, int *wcs)
+
+{
+   return unitfix(*ctrl, (struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int celfix_(int *wcs)
+
+{
+   return celfix((struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcfix_(int *wcs)
+
+{
+   return spcfix((struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int cylfix_(const int naxis[], int *wcs)
 
 {
    return cylfix(naxis, (struct wcsprm *)wcs);
