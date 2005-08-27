@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,19 +27,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph_f.c,v 4.0 2005/02/04 12:37:43 cal103 Exp $
+*   $Id: sph_f.c,v 4.1 2005/08/27 01:32:34 cal103 Exp $
 *===========================================================================*/
 
 #include <sph.h>
 
 /*--------------------------------------------------------------------------*/
 
-int sphx2s_(eul, nphi, ntheta, spt, sll, phi, theta, lng, lat)
-
-const double eul[5];
-const int *nphi, *ntheta, *spt, *sll;
-const double phi[], theta[];
-double lng[], lat[];
+int sphx2s_(
+   const double eul[5],
+   const int *nphi,
+   const int *ntheta,
+   const int *spt,
+   const int *sll,
+   const double phi[],
+   const double theta[],
+   double lng[],
+   double lat[])
 
 {
    return sphx2s(eul, *nphi, *ntheta, *spt, *sll, phi, theta, lng, lat);
@@ -47,12 +51,16 @@ double lng[], lat[];
 
 /*--------------------------------------------------------------------------*/
 
-int sphs2x_(eul, nlng, nlat, sll, spt, lng, lat, phi, theta)
-
-const double eul[5];
-const int *nlat, *nlng, *sll, *spt;
-const double lat[], lng[];
-double phi[], theta[];
+int sphs2x_(
+   const double eul[5],
+   const int *nlng,
+   const int *nlat,
+   const int *sll,
+   const int *spt,
+   const double lng[],
+   const double lat[],
+   double phi[],
+   double theta[])
 
 {
    return sphs2x(eul, *nlng, *nlat, *sll, *spt, lng, lat, phi, theta);
