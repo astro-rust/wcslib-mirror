@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.h,v 4.0 2005/02/04 06:15:26 cal103 Exp $
+*   $Id: wcshdr.h,v 4.1 2005/08/28 06:17:40 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.0 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 4.1 - C routines that implement the FITS World Coordinate System
 *   (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -46,8 +46,42 @@
 *
 *   Summary of routines
 *   -------------------
+*   Routines in this suite are aimed at extracting WCS information from a FITS
+*   file.  They provide the high-level interface between the FITS file and the
+*   WCS coordinate transformation routines.  In brief, anticipated sequence of
+*   operations is as follows:
+*
+*      1: Open FITS file and read image header, e.g. using CFITSIO routine
+*         fits_hdr2str().
+*
+*      2: Parse the header using wcspih(); this will interpret -TAB header
+*         cards using wcstab().
+*
+*      3: Allocate memory for, and read -TAB arrays from the binary table
+*         extension, e.g. using CFITSIO routine fits_read_wcstab() - refer to
+*         the prologue of getwcstab.h.  wcsset() will automatically take
+*         control of this allocated memory, in particular causing it to be
+*         free'd by wcsfree().
+*
+*      4: Translate non-standard WCS usage using wcsfix(), see wcsfix.h.
+*
+*      5: Initialize wcsprm struct(s) using wcsset() and calculate coordinates
+*         using wcsp2s() and/or wcss2p().  Refer to the prologue of wcs.h for
+*         a description of these and other high-level WCS coordinate
+*         transformation routines.
+*
+*      6: Clean up by freeing memory with wcsvfree().
+*
+*   In detail:
+*
 *   wcspih() is a high-level FITS WCS routine that parses an image header.  It
-*   returns an array of up to 27 wcsprm structs.
+*   returns an array of up to 27 wcsprm structs on each of which it invokes
+*   wcstab().
+*
+*   wcstab() helps the user to fill in members of the wcsprm struct associated
+*   with coordinate lookup tables (-TAB).  These are based on arrays stored in
+*   a FITS binary table (BINTABLE) extension that are located by PVi_ma cards
+*   in the image header.
 *
 *   wcsidx() is a utility routine that returns the index for a specified
 *   alternate coordinate descriptor in the array of wcsprm structs returned
@@ -56,10 +90,6 @@
 *   wcsvfree() deallocates memory for an array of wcsprm structs, such as
 *   returned by wcspih().
 *
-*   Refer to the prologue of wcs.h for a description of the high level driver
-*   routines for the WCS linear, celestial, and spectral transformation
-*   routines.
-*
 *
 *   FITS WCS parser routine; wcspih()
 *   ---------------------------------
@@ -67,27 +97,41 @@
 *   either that of a primary HDU or of an image extension.  All WCS keywords
 *   defined in Papers I, II, and III are recognized, and also those used by
 *   the AIPS convention and certain other keywords that existed in early
-*   drafts of the WCS papers (see note 3 below).
+*   drafts of the WCS papers (see note 4 below).
 *
-*   Given a character array containing a FITS header wcspih() identifies and
+*   Given a character array containing a FITS header, wcspih() identifies and
 *   reads all WCS cards for the primary coordinate description and up to 26
 *   alternate descriptions.  It returns this information as an array of wcsprm
 *   structs.
 *
-*   Given:
+*   wcspih() invokes wcstab() on each of the wcsprm structs that it returns.
+*
+*   Given and returned:
 *      header   char[]   Character array containing the (entire) FITS header
 *                        from which to idenfify and construct the coordinate
 *                        representations, for example, as might be obtained
 *                        conveniently via the CFITSIO routine fits_hdr2str().
-*      nkeys    int      Number of keywords in the header.
+*
+*                        Each header "card" consists of exactly 80 7-bit ASCII
+*                        printing characters in the range 0x20 to 0x7e (which
+*                        excludes NUL, BS, TAB, LF, FF and CR) especially
+*                        noting that the cards are NOT null-terminated.
+*
+*                        For negative values of ctrl (see below), header[]
+*                        is modified so that WCS cards processed by wcspih()
+*                        are removed from it.
+*
+*   Given:
+*      ncards   int      Number of cards in header[].
 *      relax    int      Degree of permissiveness:
 *                           0: Recognize only FITS keywords defined by the
 *                              published WCS standard.
 *                           1: Admit all recognized informal extensions of the
 *                              WCS standard.
 *                        Fine-grained control of the degree of permissiveness
-*                        is also possible, see note 3 below.
-*      errlvl   int      Error reporting control:
+*                        is also possible, see note 4 below.
+*      ctrl  int         Error reporting and other control options for invalid
+*                        WCS and other header cards:
 *                           0: Do not report any rejected header cards.
 *                           1: Produce a one-line message stating the number
 *                              of WCS cards rejected (nreject).
@@ -98,10 +142,25 @@
 *                              coordinate representations (nwcs) found.
 *                        The report is written to stderr.
 *
+*                        For ctrl < 0, WCS cards processed by wcspih() are
+*                        removed from header[]:
+*                          -1: Remove only valid WCS cards whose values were
+*                              successfully extracted, nothing is reported.
+*                          -2: Also remove WCS cards that were rejected,
+*                              reporting each one and the reason that it was
+*                              rejected.
+*                          -3: As above, and also report the number of
+*                              coordinate representations (nwcs) found.
+*                        If any cards are removed from header[] it will be
+*                        null-terminated (NUL not being a legal FITS header
+*                        character), otherwise it will contain its original
+*                        complement of ncards cards and possibly not be null-
+*                        terminated.
+*
 *   Returned:
 *      nreject  int*     Number of WCS cards rejected for syntax errors,
 *                        illegal values, etc.  Cards not recognized as WCS
-*                        cards are simply ignored (but see also note 3 below).
+*                        cards are simply ignored (but see also note 4 below).
 *      nwcs     int*     Number of coordinate representations found.
 *      wcs      struct wcsprm**
 *                        Pointer to an array of wcsprm structs containing up
@@ -110,13 +169,13 @@
 *                        Memory for the array is allocated by wcspih() which
 *                        also invokes wcsini() for each struct to allocate
 *                        memory for internal arrays and initialize their
-*                        members to default values (but note that wcsset() is
-*                        not invoked on these structs).
+*                        members to default values (see note 6 below).  Note
+*                        that wcsset() is not invoked on these structs.
 *
 *                        This allocated memory must be freed by the caller,
 *                        first by invoking wcsfree() for each struct, and then
-*                        by freeing the array itself.  A service routine,
-*                        wcsvfree(), is provided to do this (see below).
+*                        by freeing the array itself.  A routine, wcsvfree(),
+*                        is provided to do this (see below).
 *
 *   Function return value:
 *               int      Status return value:
@@ -125,8 +184,50 @@
 *                           2: Memory allocation failed.
 *
 *
-*   Utility routine for indexing alternate coordinate descriptions; wcsidx()
-*   ------------------------------------------------------------------------
+*   Tabular construction routine; wcstab()
+*   --------------------------------------
+*   wcstab() assists in filling in the information in the wcsprm struct
+*   relating to coordinate lookup tables.
+*
+*   Tabular coordinates (-TAB) present certain difficulties in that the main
+*   components of the lookup table - the multidimensional coordinate array
+*   plus an index vector for each dimension - are stored in a FITS binary
+*   table (BINTABLE) extension.  Information required to locate these arrays
+*   is stored in PVi_ma and PSi_ma cards in the image header.
+*
+*   wcstab() parses the PVi_ma and PSi_ma cards associated with each -TAB axis
+*   and allocates memory in the wcsprm struct for the required number of
+*   tabprm structs.  It sets as much of the tabprm struct as can be gleaned
+*   from the image header, and also sets up an array of wtbarr structs
+*   (described in the prologue of wcs.h) to assist in extracting the required
+*   arrays from the BINTABLE extension(s).
+*
+*   It is then up to the user to allocate memory for, and copy arrays from the
+*   BINTABLE extension(s) into the tabprm structs.  A CFITSIO routine,
+*   fits_read_wcstab(), has been provided for this purpose, see getwcstab.h.
+*   wcsset() will automatically take control of this allocated memory, in
+*   particular causing it to be free'd by wcsfree(); the user must not attempt
+*   to free it after wcsset() has been called.
+*
+*   Note that wcspih() automatically invokes wcstab() on each of the wcsprm
+*   structs that it returns.
+*
+*   Given and returned:
+*      wcs      struct wcsprm*
+*                        Coordinate transformation parameters (see below).
+*
+*                        wcstab() sets ntab, tab, nwtb and wtb, allocating
+*                        memory for the tab and wtb arrays.  This allocated
+*                        memory will be free'd automatically by wcsfree().
+*
+*   Function return value:
+*               int      Status return value:
+*                           0: Success.
+*                           1: Null wcsprm pointer passed.
+*
+*
+*   Index alternate coordinate descriptions; wcsidx()
+*   -------------------------------------------------
 *   wcsidx() returns an array of 27 indices for the alternate coordinate
 *   descriptions in the array of wcsprm structs returned by wcspih().
 *
@@ -151,8 +252,8 @@
 *                           1: Null wcsprm pointer passed.
 *
 *
-*   Service routine for the array of wcsprm structs; wcsvfree()
-*   -----------------------------------------------------------
+*   Free the array of wcsprm structs; wcsvfree()
+*   --------------------------------------------
 *   wcsvfree() frees the memory allocated by wcspih() for the array of wcsprm
 *   structs, first invoking wcsfree() on each of the array members.
 *
@@ -171,17 +272,27 @@
 *
 *   Notes
 *   -----
-*    1) The parser enforces correct FITS "keyword = value" syntax with regard
+*    1) wcspih() determines the number of coordinate axes independently for
+*       each coordinate representation from the higher of
+*
+*         a) NAXIS,
+*         b) WCSAXESa,
+*         c) The highest axis number in any parameterized WCS card.
+*
+*       The number of axes, returned in each wcsprm struct, may differ for
+*       different coordinate representations of the same image.
+*
+*    2) wcspih() enforces correct FITS "keyword = value" syntax with regard
 *       to "= " occurring in columns 9 and 10.
 *
 *       However, it does recognize free-format character (NOST 100-2.0,
 *       Sect. 5.2.1), integer (Sect. 5.2.3), and floating-point values
 *       (Sect. 5.2.4) for all keywords.
 *
-*    2) Where CROTAn, CDi_ja, and PCi_ja occur together in one header the
-*       parser treats them as described in the prologue to wcs.h.
+*    3) Where CROTAn, CDi_ja, and PCi_ja occur together in one header wcspih()
+*       treats them as described in the prologue to wcs.h.
 *
-*    3) The parser interprets its "relax" argument as a vector of flag bits to
+*    4) wcspih() interprets its "relax" argument as a vector of flag bits to
 *       provide fine-grained control over what non-standard WCS cards to
 *       accept.  The flag bits are subject to change in future and should be
 *       set by using the preprocessor macros defined below for the purpose.
@@ -236,30 +347,34 @@
 *       A radio convention velocity is denoted by adding 256 to these,
 *       otherwise an optical velocity is indicated.
 *
-*       The parser does not currently recognize the AIPS-convention keywords
+*       wcspih() does not currently recognize the AIPS-convention keywords
 *       ALTRPIX or ALTRVAL which effectively define an alternative
 *       representation for a spectral axis.
 *
-*    4) The parser does not check for duplicated cards, it accepts the last
+*    5) wcspih() does not check for duplicated cards, it accepts the last
 *       encountered.
+*
+*    6) wcspih() uses wcsnpv() and wcsnps() (refer to the prologue of wcs.h)
+*       to match the size of the pv[] and ps[] arrays in the wcsprm structs to
+*       the number in the header.  Consequently there are no unused elements
+*       in the pv[] and ps[] arrays, indeed they will often be of zero length.
 *
 *
 *   Status return values
 *   --------------------
 *   Error messages to match the status value returned from each function are
-*   encoded in the wcs_errmsg character array.
+*   encoded in the wcshdr_errmsg character array.
 *
 *===========================================================================*/
 
 #ifndef WCSLIB_WCSHDR
 #define WCSLIB_WCSHDR
 
-#include "wcs.h"
+#include <wcs.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 
 #define WCSHDR_all      0x001
 #define WCSHDR_reject   0x002
@@ -271,8 +386,11 @@ extern "C" {
 #define WCSHDR_PROJPn   0x080
 #define WCSHDR_VSOURCEa 0x100
 
+extern const char *wcshdr_errmsg[];
+
 
 int wcspih(char *, int, int, int, int *, int *, struct wcsprm **);
+int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
 int wcsvfree(int *, struct wcsprm **);
 
