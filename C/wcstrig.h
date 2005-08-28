@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcstrig.h,v 4.0 2005/02/04 06:20:54 cal103 Exp $
+*   $Id: wcstrig.h,v 4.1 2005/08/28 06:17:40 cal103 Exp $
 *===========================================================================*/
 
 #ifndef WCSLIB_TRIG
@@ -41,7 +41,7 @@ extern "C" {
 #ifdef WCSTRIG_MACRO
 
 /* Macro implementation of the trigd functions. */
-#include "wcsmath.h"
+#include <wcsmath.h>
 
 #define cosd(X) cos((X)*D2R)
 #define sind(X) sin((X)*D2R)
