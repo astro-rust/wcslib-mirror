@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.h,v 4.0 2005/02/04 05:45:39 cal103 Exp $
+*   $Id: spc.h,v 4.1 2005/08/28 06:17:40 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.0 - C routines that implement the spectral coordinate systems
+*   WCSLIB 4.1 - C routines that implement the spectral coordinate systems
 *   recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -52,8 +52,8 @@
 *   members that must be set by the caller, and others that are maintained by
 *   these routines, somewhat like a C++ class but with no encapsulation.
 *
-*   A service routine, spcini(), is provided to initialize the spcprm struct
-*   with default values, and another, spcprt(), to print its contents.
+*   Routine spcini() is provided to initialize the spcprm struct with default
+*   values, and another, spcprt(), to print its contents.
 *
 *   A setup routine, spcset(), computes intermediate values in the spcprm
 *   struct from parameters in it that were supplied by the caller.  The
@@ -83,7 +83,8 @@
 *
 *   Default constructor for the spcprm struct; spcini()
 *   ---------------------------------------------------
-*   spcini() sets all members of a spcprm struct to default values.
+*   spcini() sets all members of a spcprm struct to default values.  It should
+*   be used to initialize every spcprm struct.
 *
 *   Given and returned:
 *      spc      struct spcprm*
@@ -140,12 +141,13 @@
 *
 *   Given:
 *      nx       int      Vector length, see below.
-*      sx,sspec int      Vector strides, see below.
+*      sx       int      Vector stride, see below.
+*      sspec    int      Vector stride, see below.
 *      x        const double[]
 *                        Intermediate world coordinates, in SI units.
 *
 *   Returned:
-*      spec     double[] Spectral coordinate, in SI units.
+*      spec     double[] Spectral coordinates, in SI units.
 *      stat     int[]    Status return value status for each vector element:
 *                           0: Success.
 *                           1: Invalid value of x.
@@ -170,10 +172,10 @@
 *
 *   Given:
 *      nspec    int      Vector length, see below.
-*      sspec    int
-*      sx       int      Vector strides, see below.
+*      sspec    int      Vector stride, see below.
+*      sx       int      Vector stride, see below.
 *      spec     const double[]
-*                        Spectral coordinate, in SI units.
+*                        Spectral coordinates, in SI units.
 *
 *   Returned:
 *      x        double[] Intermediate world coordinates, in SI units.
@@ -193,8 +195,13 @@
 *   Spectral CTYPEia keyword analysis; spctyp()
 *   -------------------------------------------
 *   spctyp() checks whether a CTYPEia keyvalue is a valid spectral axis type
-*   and if so return information derived from it relating to the associated
-*   S-, P-, and X-type spectral variables (explained below).
+*   and if so returns information derived from it relating to the associated
+*   S-, P-, and X-type spectral variables (explained below).  It recognizes
+*   and translates AIPS-convention spectral CTYPEia keyvalues.
+*
+*   The return arguments are guaranteed not be modified if CTYPEia is not a
+*   valid spectral type; zero-pointers may be specified for any that are not
+*   of interest.
 *
 *   Given:
 *      ctype    const char[9]
@@ -202,7 +209,16 @@
 *                        termination).
 *
 *   Returned:
-*      cname    char[]   Descriptive name of the S-type spectral variable.
+*      stype    char[]   The four-letter name of the S-type spectral variable
+*                        copied or translated from ctype.  If a non-zero
+*                        pointer is given, the array must accomodate a null-
+*                        terminated string of length 5.
+*      scode    char[]   The three-letter spectral algorithm code copied or
+*                        translated from ctype.  Logarithmic (LOG) and tabular
+*                        (TAB) codes are also recognized.  If a non-zero
+*                        pointer is given, the array must accomodate a null-
+*                        terminated string of length 4.
+*      sname    char[]   Descriptive name of the S-type spectral variable.
 *                        If a non-zero pointer is given, the array must
 *                        accomodate a null-terminated string of length 22.
 *      units    char[]   SI units of the S-type spectral variable.
@@ -213,7 +229,8 @@
 *      xtype    char*    Character code for the X-type spectral variable
 *                        derived from ctype, one of 'F', 'W', 'A', or 'V'.
 *                        Also, 'w' and 'a' are synonymous to 'W' and 'A' for
-*                        grisms in vacuo and air respectively.
+*                        grisms in vacuo and air respectively.  Set to 'L' or
+*                        'T' for logarithmic (LOG) and tabular (TAB) axes.
 *      restreq  int*     Multivalued flag that indicates whether rest
 *                        frequency or wavelength is required to compute
 *                        spectral variables for this CTYPEia:
@@ -233,13 +250,14 @@
 *   Function return value:
 *               int      Status return value:
 *                           0: Success.
-*                           2: Invalid spectral parameters.
+*                           2: Invalid spectral parameters (not a spectral
+*                              CTYPEia).
 *
 *
 *   Spectral keyword analysis; spcspx()
 *   -----------------------------------
 *   spcspx() analyses the CTYPEia and CRVALia FITS spectral axis keyword
-*   values and return information about the associated X-type spectral
+*   values and returns information about the associated X-type spectral
 *   variable.
 *
 *   Given:
@@ -257,8 +275,8 @@
 *                        set to zero.  Neither are required if the translation
 *                        is between wave-characteristic types, or between
 *                        velocity-characteristic types.  E.g., required for
-*                        'VELO-F2V' -> 'ZOPT-F2W', but not required for
-*                        'FREQ'     -> 'ZOPT-F2W'.
+*                        'FREQ'     -> 'ZOPT-F2W', but not required for
+*                        'VELO-F2V' -> 'ZOPT-F2W'.
 *
 *   Returned:
 *      ptype    char*    Character code for the P-type spectral variable
@@ -308,8 +326,8 @@
 *                        set to zero.  Neither are required if the translation
 *                        is between wave-characteristic types, or between
 *                        velocity-characteristic types.  E.g., required for
-*                        'VELO-F2V' -> 'ZOPT-F2W', but not required for
-*                        'FREQ'     -> 'ZOPT-F2W'.
+*                        'FREQ'     -> 'ZOPT-F2W', but not required for
+*                        'VELO-F2V' -> 'ZOPT-F2W'.
 *
 *   Returned:
 *      ptype    char*    Character code for the P-type spectral variable
@@ -325,8 +343,8 @@
 *                        reference point (i.e. the appropriate CRVALia
 *                        keyvalue), SI units.
 *      dSdX     double*  The derivative, dS/dX, evaluated at the reference
-*                        point, SI units.  Multiply the pixel spacing in the
-*                        X-type spectral coordinate by this to get the CDELTia
+*                        point, SI units.  Multiply this by the pixel spacing
+*                        in the X-type spectral coordinate to get the CDELTia
 *                        keyvalue.
 *
 *   Function return value:
@@ -348,7 +366,9 @@
 *                        axes, the character code for the P-type spectral
 *                        variable in the algorithm code (i.e. the eighth
 *                        character of CTYPEia) may be set to '?' (it will not
-*                        be reset).
+*                        be reset).  AIPS-convention spectral types are
+*                        accepted for ctypeS1 but the Doppler frame encoded
+*                        within them will not be used.
 *      crvalS1  double   Value of the S-type spectral variable at the
 *                        reference point, i.e. the CRVALia keyvalue, SI units.
 *      cdeltS1  double   Increment of the S-type spectral variable at the
@@ -358,8 +378,8 @@
 *                        set to zero.  Neither are required if the translation
 *                        is between wave-characteristic types, or between
 *                        velocity-characteristic types.  E.g., required for
-*                        'VELO-F2V' -> 'ZOPT-F2W', but not required for
-*                        'FREQ'     -> 'ZOPT-F2W'.
+*                        'FREQ'     -> 'ZOPT-F2W', but not required for
+*                        'VELO-F2V' -> 'ZOPT-F2W'.
 *
 *   Given and returned:
 *      ctypeS2  char[9]  Required spectral axis type (eight characters with
@@ -375,11 +395,14 @@
 *                        algorithm code will be substituted (applies for grism
 *                        axes as well as non-grism).
 *
+*                        AIPS-convention spectral types are not accepted for
+*                        ctypeS2.
+*
 *   Returned:
 *      crvalS2  double*  Value of the new S-type spectral variable at the
 *                        reference point, i.e. the new CRVALia keyvalue, SI
 *                        units.
-*      cdeltS1  double   Increment of the new S-type spectral variable at the
+*      cdeltS2  double*  Increment of the new S-type spectral variable at the
 *                        reference point, i.e. the new CDELTia keyvalue, SI
 *                        units.
 *
@@ -423,7 +446,8 @@
 *
 *              The S-type forms the first four characters of the CTYPEia
 *              keyvalue, and CRVALia and CDELTia are expressed as S-type
-*              quantities.
+*              quantities so that they provide a first-order approximation to
+*              the S-type variable at the reference point.
 *
 *      P-type: the basic spectral variable (F, W, A, or V) with which the
 *              S-type variable is associated, as in the above list.
@@ -484,10 +508,9 @@
 *
 *      double restfrq, restwav
 *         Rest frequency (Hz) and rest wavelength in vacuo (m), only one of
-*                        which need be given, the other should be set to zero.
-*                        Neither are required if the X and S spectral
-*                        variables are both wave-characteristic, or both
-*                        velocity-characteristic, types.
+*         which need be given, the other should be set to zero.  Neither are
+*         required if the X and S spectral variables are both wave-
+*         characteristic, or both velocity-characteristic, types.
 *
 *      double pv[7]
 *         Grism parameters for "-GRI" and "-GRA" algorithm codes:
@@ -576,7 +599,7 @@
 #ifndef WCSLIB_SPC
 #define WCSLIB_SPC
 
-#include "spx.h"
+#include <spx.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -589,9 +612,6 @@ extern const char *spc_errmsg[];
 #define spcset_errmsg spc_errmsg
 #define spcx2s_errmsg spc_errmsg
 #define spcs2x_errmsg spc_errmsg
-
-extern const int  spc_ncode;
-extern const char spc_codes[15][4];
 
 
 struct spcprm {
@@ -645,7 +665,8 @@ int spcprt(const struct spcprm *);
 int spcset(struct spcprm *);
 int spcx2s(struct spcprm *, int, int, int, const double[], double[], int[]);
 int spcs2x(struct spcprm *, int, int, int, const double[], double[], int[]);
-int spctyp(const char[], char[], char[], char *, char *, int *);
+int spctyp(const char[], char[], char[], char[], char[], char *, char *,
+           int *);
 int spcspx(const char[], double, double, double, char *, char *, int *,
            double *, double *);
 int spcxps(const char[], double, double, double, char *, char *, int *,
