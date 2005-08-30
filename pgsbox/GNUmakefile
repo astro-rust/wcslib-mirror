@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building PGSBOX 4.0.
+#   GNU makefile for building PGSBOX 4.1.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -13,14 +13,14 @@
 #
 #   Notes:
 #      1) In compiling the test programs, the makefile assumes that the
-#         WCSLIB 4.0 sources reside in ../C and ../FORTRAN (as in the
+#         WCSLIB 4.1 sources reside in ../C and ../FORTRAN (as in the
 #         distribution kit).
 #
 #      2) Refer to ../C/Makefile for an explanation of the FLAVOUR variable.
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.0 2005/02/04 12:14:15 cal103 Exp $
+#   $Id: GNUmakefile,v 4.1 2005/08/30 08:24:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # FORTRAN compiler and options.
   FC := g77
@@ -34,7 +34,6 @@
   RANLIB := ranlib
 
 # Linker options.
-  LD := g77
   LDFLAGS := -s
 
 # Libraries required for building the test programs.
@@ -53,8 +52,9 @@
 ifeq "$(FLAVOUR)" "SUN/GNU"
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
   CFLAGS  += -fPIC -Wall -Wno-parentheses
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11 \
+               -L/opt/SUNWspro/lib -lF77 -lM77
+  LIBS    := -lsunmath -lm -lg2c
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
@@ -62,36 +62,44 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
   CC      := gcc-3.1.1 -ansi
   CFLAGS  += -fPIC -Wall -Wno-parentheses
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11 \
+               -L/opt/SUNWspro/lib -lF77 -lM77
+  LIBS    := -lsunmath -lm -lg2c
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
   FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
   CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
   LDFLAGS := -pg -a -g
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11 \
+               -L/opt/SUNWspro/lib -lF77 -lM77
+  LIBS    := -lsunmath -lm -lg2c
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
 ifeq "$(FLAVOUR)" "SUN/Pure"
-  CC      := purify purecov gcc
+  FC      := purify gcc
+  FFLAGS  := -g -Wimplicit -Wno-globals -I.
+  CC      := purify gcc
   CFLAGS  := -g
   WCSTRIG := NATIVE
   LDFLAGS :=
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11 \
+               -L/opt/SUNWspro/lib -lF77 -lM77
+  LIBS    := -lsunmath -lm -lg2c
   override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
 endif
 
 ifeq "$(FLAVOUR)" "SUN/Quant"
+  FC      := quantify gcc
+  FFLAGS  := -g -Wimplicit -Wno-globals -I.
   CC      := quantify gcc
   CFLAGS  := -g
   WCSTRIG := NATIVE
   LDFLAGS :=
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lsunmath -lm
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11 \
+               -L/opt/SUNWspro/lib -lF77 -lM77
+  LIBS    := -lsunmath -lm -lg2c
   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
@@ -101,21 +109,21 @@ ifeq "$(FLAVOUR)" "SUN/ANSI"
   CC      := cc
   CFLAGS  += -KPIC -I/usr/local/include
   LD      := f77
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -lg2c -lX11
   LIBS    := -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "Linux"
   CFLAGS  += -fPIC -Wall -Wno-parentheses
   FFLAGS  += -fPIC -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11 -lg2c
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
   FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
   CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
   LDFLAGS := -pg -a -g
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -L/usr/X11R6/lib -lX11
+  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/X11R6/lib -lX11 -lg2c
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
@@ -123,7 +131,7 @@ endif
 # You shouldn't need to change anything below here.
 
 # Version.
-V := 4.0
+V := 4.1
 
 WCSLIB := ../C/libwcs-$V.a
 
@@ -196,11 +204,11 @@ install :
 
 pgtest : pgtest.o pgsbox.o pgcrfn.o lngvel.o fscan.o $(WCSLIB)
 	-@ rm -f $@
-	$(LD) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	$(FC) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 
 cpgtest : cpgtest.o cpgsbox.o pgsbox.o pgcrfn.o lngvel.o fscan.o $(WCSLIB)
 	-@ rm -f $@
-	$(LD) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 
 show_all :
 	-@ echo ""
@@ -223,7 +231,7 @@ show_all :
 
 cpgsbox.o : cpgsbox.h
 
-$(WCSLIB)(pgwcsl.o) : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h
+$(WCSLIB)(pgwcsl.o) : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h
 
 pgtest.o  : wcs.inc
-cpgtest.o : cel.h cpgsbox.h cylfix.h lin.h prj.h spc.h spx.h wcs.h
+cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h
