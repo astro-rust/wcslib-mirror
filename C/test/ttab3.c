@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab3.c,v 4.0 2005/02/04 06:50:22 cal103 Exp $
+*   $Id: ttab3.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
 *=============================================================================
 *
 *   ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -36,10 +36,12 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+#include <cpgplot.h>
 
 #include <prj.h>
 #include <tab.h>
@@ -58,17 +60,17 @@ int main()
    char text[80];
    int ci, i, ilat, ilng, j, k, m, stat[K2][K1], status;
    float xr[361], yr[361];
-   double *dp, world[361][2], x[K1], xy[361][2], y[K1];
+   double *dp, world[361][2], x[K1], xy[361][2], y[K2];
    struct tabprm tab;
    struct prjprm prj;
 
    printf("\nTesting WCSLIB inverse coordinate lookup table routines\n");
-   printf("---------------------------------------------------------\n");
+   printf("-------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of tab status return values:\n");
-   for (j = 1; j <= 4 ; j++) {
-      printf("   %d: %s.\n", j, tab_errmsg[j]);
+   for (status = 1; status <= 5; status++) {
+      printf("%4d: %s.\n", status, tab_errmsg[status]);
    }
 
    printf("\n");
@@ -96,7 +98,7 @@ int main()
    /* Set up the lookup table. */
    tab.flag = -1;
    if (status = tabini(1, M, K, &tab)) {
-      printf("tabini: %s.\n", tab_errmsg[status]);
+      printf("tabini ERROR %d: %s.\n", status, tab_errmsg[status]);
       return 1;
    }
 
@@ -155,7 +157,6 @@ int main()
                       (int *)stat);
 
       k = 0;
-      cpgbbuf();
       for (j = 0; j < 181; j++) {
          if (stat[0][j]) {
             if (k > 1) cpgline(k, xr, yr);
@@ -169,7 +170,6 @@ int main()
       }
 
       cpgline(k, xr, yr);
-      cpgebuf();
    }
 
 
@@ -188,7 +188,6 @@ int main()
                       (int *)stat);
 
       k = 0;
-      cpgbbuf();
       for (j = 0; j < 361; j++) {
          if (stat[0][j]) {
             if (k > 1) cpgline(k, xr, yr);
@@ -202,7 +201,6 @@ int main()
       }
 
       cpgline(k, xr, yr);
-      cpgebuf();
    }
 
    cpgend();
