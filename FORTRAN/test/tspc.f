@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspc.f,v 4.0 2005/02/04 12:45:34 cal103 Exp $
+*   $Id: tspc.f,v 4.1 2005/08/26 13:50:14 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -80,17 +80,17 @@
  20   FORMAT (/,'Linear frequency axis, span:',F4.1,' to',F4.1,
      :        ' (GHz), step:',F8.3,' (kHz)',/,'---------------------',
      :        '-----------------------------------------------------')
-      CALL CLOSURE('WAVE-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVE-F2W',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VOPT-F2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ZOPT-F2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ZOPT-F2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AWAV-F2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AWAV-F2A',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VELO-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VELO-F2V', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('BETA-F2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('BETA-F2V', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
 
@@ -104,21 +104,21 @@
  30   FORMAT (/,'Linear vacuum wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE('FREQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('FREQ-W2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AFRQ-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AFRQ-W2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ENER-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ENER-W2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVN-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVN-W2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VRAD-W2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VRAD-W2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AWAV-W2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AWAV-W2A',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VELO-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VELO-W2V',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('BETA-W2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('BETA-W2V',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
 
@@ -126,25 +126,25 @@
  40   FORMAT (/,'Linear air wavelength axis, span:',I4,' to',I4,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE('FREQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('FREQ-A2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AFRQ-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AFRQ-A2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ENER-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ENER-A2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVN-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVN-A2F',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VRAD-A2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VRAD-A2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVE-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVE-A2W',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VOPT-A2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ZOPT-A2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ZOPT-A2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VELO-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VELO-A2V',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('BETA-A2V', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('BETA-A2V',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
 
@@ -158,23 +158,23 @@
  50   FORMAT (/,'Linear velocity axis, span:',I11,' to',I10,
      :        ' m/s, step:',I6,' (m/s)',/,'-----------------------',
      :        '---------------------------------------------------')
-      CALL CLOSURE('FREQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('FREQ-V2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AFRQ-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AFRQ-V2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ENER-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ENER-V2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVN-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVN-V2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VRAD-V2F', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VRAD-V2F', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVE-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVE-V2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VOPT-V2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ZOPT-V2W', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ZOPT-V2W',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AWAV-V2A', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AWAV-V2A',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
 
@@ -188,27 +188,27 @@
  60   FORMAT (/,'Vacuum wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE('FREQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('FREQ-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AFRQ-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AFRQ-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ENER-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ENER-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVN-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVN-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VRAD-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VRAD-GRI', RESTFRQ,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('WAVE-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('WAVE-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VOPT-GRI',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('ZOPT-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('ZOPT-GRI',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('AWAV-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AWAV-GRI',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VELO-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VELO-GRI',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('BETA-GRI', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('BETA-GRI',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
 
@@ -227,9 +227,9 @@
  70   FORMAT (/,'Air wavelength grism axis, span:',I4,' to',I5,
      :        ' (nm), step:',F9.6,' (nm)',/,'----------------------',
      :        '----------------------------------------------------')
-      CALL CLOSURE('AWAV-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('AWAV-GRA',     0D0,     0D0, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
-      CALL CLOSURE('VELO-GRA', RESTFRQ, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
+      CALL CLOSURE('VELO-GRA',     0D0, RESTWAV, NAXISJ, CRPIXJ, CDELTX,
      :             CRVALX)
 
       CALL PGASK(0)
@@ -239,19 +239,19 @@
 
 *=======================================================================
 
-      SUBROUTINE CLOSURE (CTYPE, RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
+      SUBROUTINE CLOSURE (CTYPES, RESTFRQ, RESTWAV, NAXISJ, CRPIXJ,
      :   CDELTX, CRVALX)
 
       INTEGER   NSPEC
       PARAMETER (NSPEC = 10001)
 
-      INTEGER   J, NAXISJ, STAT1(NSPEC), STAT2(NSPEC), STATUS
+      INTEGER   J, NAXISJ, RESTREQ, STAT1(NSPEC), STAT2(NSPEC), STATUS
       REAL      TMP, X(NSPEC), XMIN, XMAX, Y(NSPEC), YMAX, YMIN
       DOUBLE PRECISION CDELTS, CDELTX, CLOS(NSPEC), CRPIXJ, CRVALS,
-     :          CRVALX, DQDX, DSDQ, MARS(0:6), RESID, RESIDMAX, RESTFRQ,
+     :          CRVALX, DSDX, MARS(0:6), RESID, RESIDMAX, RESTFRQ,
      :          RESTWAV, SPEC1(NSPEC), SPEC2(NSPEC), TOL
-      CHARACTER CTYPE*8, CTYPES*4, CTYPEX*4, QTYPE, STYPE*32, TITLE*80,
-     :          UNITS*8, XTYPE, YLAB*80
+      CHARACTER CTYPES*8, PTYPE, SCODE*3, SNAME*21, STYPE*4, TITLE*80,
+     :          UNITS*7, XTYPE, YLAB*80
 
       INCLUDE 'spx.inc'
       INCLUDE 'spc.inc'
@@ -261,19 +261,19 @@
 
       DATA TOL /1D-11/
 *-----------------------------------------------------------------------
+*     Get keyvalues for the required spectral axis type.
+      STATUS = SPCXPS (CTYPES, CRVALX, RESTFRQ, RESTWAV, PTYPE, XTYPE,
+     :                 RESTREQ, CRVALS, DSDX)
+      IF (STATUS.NE.0) THEN
+         WRITE (*, 5) STATUS, CTYPES
+ 5       FORMAT ('ERROR',I2,' from SPCXPS for',A,'.')
+         RETURN
+      END IF
+      CDELTS = CDELTX * DSDX
+
       STATUS = SPCINI(SPC)
 
-*     Construct a linear axis of the required X-type.
-      XTYPE = CTYPE(6:6)
-      IF (XTYPE.EQ.'F') THEN
-         CTYPEX = 'FREQ'
-      ELSE IF (XTYPE.EQ.'W') THEN
-         CTYPEX = 'WAVE'
-      ELSE IF (XTYPE.EQ.'A') THEN
-         CTYPEX = 'AWAV'
-      ELSE IF (XTYPE.EQ.'V') THEN
-         CTYPEX = 'VELO'
-      ELSE IF (XTYPE.EQ.'G') THEN
+      IF (CTYPES(6:6).EQ.'G') THEN
 *        KPNO MARS spectrograph grism parameters.
          STATUS = SPCPUT (SPC, SPC_PV, MARS(0), 0)
          STATUS = SPCPUT (SPC, SPC_PV, MARS(1), 1)
@@ -282,129 +282,7 @@
          STATUS = SPCPUT (SPC, SPC_PV, MARS(4), 4)
          STATUS = SPCPUT (SPC, SPC_PV, MARS(5), 5)
          STATUS = SPCPUT (SPC, SPC_PV, MARS(6), 6)
-
-*        CDELTX and CRVALX were given as wavelengths...
-         IF (CTYPE(8:8).EQ.'I') THEN
-*           ...in vacuum.
-            XTYPE  = 'W'
-            CTYPEX = 'WAVE'
-         ELSE
-*           ...in air.
-            XTYPE  = 'A'
-            CTYPEX = 'AWAV'
-         END IF
-      ELSE
-         RETURN
       END IF
-
-      STATUS = SPECX(CTYPEX, CRVALX, RESTFRQ, RESTWAV, SPX)
-
-*     What is the required spectral type?
-      CTYPES = CTYPE(1:4)
-      DSDQ   = 1D0
-      IF (CTYPES.EQ.'FREQ') THEN
-         STYPE  = 'Frequency'
-         UNITS  = '(Hz)'
-         CRVALS = SPX_FREQ
-         QTYPE  = 'F'
-      ELSE IF (CTYPES.EQ.'AFRQ') THEN
-         STYPE  = 'Angular frequency'
-         UNITS  = '(deg/s)'
-         CRVALS = SPX_AFRQ
-         DSDQ   = SPX_DAFRQFREQ
-         QTYPE  = 'F'
-      ELSE IF (CTYPES.EQ.'ENER') THEN
-         STYPE  = 'Photon energy'
-         UNITS  = '(J)'
-         CRVALS = SPX_ENER
-         DSDQ   = SPX_DENERFREQ
-         QTYPE  = 'F'
-      ELSE IF (CTYPES.EQ.'WAVN') THEN
-         STYPE  = 'Wavenumber'
-         UNITS  = '(1/m)'
-         CRVALS = SPX_WAVN
-         DSDQ   = SPX_DWAVNFREQ
-         QTYPE  = 'F'
-      ELSE IF (CTYPES.EQ.'VRAD') THEN
-         STYPE  = 'Radio velocity'
-         UNITS  = '(m/s)'
-         CRVALS = SPX_VRAD
-         DSDQ   = SPX_DVRADFREQ
-         QTYPE  = 'F'
-      ELSE IF (CTYPES.EQ.'WAVE') THEN
-         STYPE  = 'Vacuum wavelength'
-         UNITS  = '(m)'
-         CRVALS = SPX_WAVE
-         QTYPE  = 'W'
-      ELSE IF (CTYPES.EQ.'VOPT') THEN
-         STYPE  = 'Optical velocity'
-         UNITS  = '(m/s)'
-         CRVALS = SPX_VOPT
-         DSDQ   = SPX_DVOPTWAVE
-         QTYPE  = 'W'
-      ELSE IF (CTYPES.EQ.'ZOPT') THEN
-         STYPE  = 'Redshift'
-         UNITS  = ' '
-         CRVALS = SPX_ZOPT
-         DSDQ   = SPX_DZOPTWAVE
-         QTYPE  = 'W'
-      ELSE IF (CTYPES.EQ.'AWAV') THEN
-         STYPE  = 'Air wavelength'
-         UNITS  = '(m)'
-         CRVALS = SPX_AWAV
-         QTYPE  = 'A'
-      ELSE IF (CTYPES.EQ.'VELO') THEN
-         STYPE  = 'Relativistic velocity'
-         UNITS  = '(m/s)'
-         CRVALS = SPX_VELO
-         QTYPE  = 'V'
-      ELSE IF (CTYPES.EQ.'BETA') THEN
-         STYPE  = 'Velocity ratio (v/c)'
-         UNITS  = ' '
-         CRVALS = SPX_BETA
-         DSDQ   = SPX_DBETAVELO
-         QTYPE  = 'V'
-      ELSE
-         RETURN
-      END IF
-
-*     Find dQ/dX.
-      DQDX = 1D0
-      IF (XTYPE.EQ.'F') THEN
-         IF (QTYPE.EQ.'W') THEN
-            DQDX = SPX_DWAVEFREQ
-         ELSE IF (QTYPE.EQ.'A') THEN
-            DQDX = SPX_DAWAVFREQ
-         ELSE IF (QTYPE.EQ.'V') THEN
-            DQDX = SPX_DVELOFREQ
-         END IF
-      ELSE IF (XTYPE.EQ.'W') THEN
-         IF (QTYPE.EQ.'F') THEN
-            DQDX = SPX_DFREQWAVE
-         ELSE IF (QTYPE.EQ.'A') THEN
-            DQDX = SPX_DAWAVWAVE
-         ELSE IF (QTYPE.EQ.'V') THEN
-            DQDX = SPX_DVELOWAVE
-         END IF
-      ELSE IF (XTYPE.EQ.'A') THEN
-         IF (QTYPE.EQ.'F') THEN
-            DQDX = SPX_DFREQAWAV
-         ELSE IF (QTYPE.EQ.'W') THEN
-            DQDX = SPX_DWAVEAWAV
-         ELSE IF (QTYPE.EQ.'V') THEN
-            DQDX = SPX_DVELOAWAV
-         END IF
-      ELSE IF (XTYPE.EQ.'V') THEN
-         IF (QTYPE.EQ.'F') THEN
-            DQDX = SPX_DFREQVELO
-         ELSE IF (QTYPE.EQ.'W') THEN
-            DQDX = SPX_DWAVEVELO
-         ELSE IF (QTYPE.EQ.'A') THEN
-            DQDX = SPX_DAWAVVELO
-         END IF
-      END IF
-
-      CDELTS = DSDQ * DQDX * CDELTX
 
 *     Construct the axis.
       DO 10 J = 1, NAXISJ
@@ -423,13 +301,13 @@
       STATUS = SPCPUT (SPC, SPC_RESTFRQ, RESTFRQ, 0)
       STATUS = SPCPUT (SPC, SPC_RESTWAV, RESTWAV, 0)
       STATUS = SPCPUT (SPC, SPC_TYPE, CTYPES, 0)
-      STATUS = SPCPUT (SPC, SPC_CODE, CTYPE(6:8), 0)
+      STATUS = SPCPUT (SPC, SPC_CODE, CTYPES(6:8), 0)
 
 *     Convert the first to the second.
       STATUS = SPCX2S(SPC, NAXISJ, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
          WRITE (*, 30) STATUS
- 30      FORMAT ('SPCX2S: ERROR',I2,'.')
+ 30      FORMAT ('SPCX2S ERROR',I2,'.')
          RETURN
       END IF
 
@@ -437,22 +315,23 @@
       STATUS = SPCS2X(SPC, NAXISJ, 1, 1, SPEC2, CLOS, STAT2)
       IF (STATUS.NE.0) THEN
          WRITE (*, 40) STATUS
- 40      FORMAT ('SPCS2X: ERROR',I2,'.')
+ 40      FORMAT ('SPCS2X ERROR',I2,'.')
          RETURN
       END IF
 
       RESIDMAX = 0D0
 
 *     Test closure.
+      STATUS = SPCGET (SPC, SPC_TYPE, STYPE, 0)
       DO 80 J = 1, NAXISJ
          IF (STAT1(J).NE.0) THEN
-            WRITE (*, 50) CTYPE, SPEC1(J), CTYPES, STAT1(J)
+            WRITE (*, 50) CTYPES, SPEC1(J), STYPE, STAT1(J)
  50         FORMAT (A,': w =',1PE20.12,' -> ',A,' = ???, stat = ',I2)
             GO TO 80
          END IF
 
          IF (STAT2(J).NE.0) THEN
-            WRITE (*, 60) CTYPE, SPEC1(J), CTYPES, SPEC2(J), STAT2(J)
+            WRITE (*, 60) CTYPES, SPEC1(J), STYPE, SPEC2(J), STAT2(J)
  60         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,
      :              ' -> w = ???, stat = ',I2)
             GO TO 80
@@ -462,14 +341,14 @@
          IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
 
          IF (RESID.GT.TOL) THEN
-            WRITE (*, 70) CTYPE, SPEC1(J), CTYPES, SPEC2(J), CLOS(J),
+            WRITE (*, 70) CTYPES, SPEC1(J), STYPE, SPEC2(J), CLOS(J),
      :                    RESID
  70         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,' ->',/,
      :             '          w =',1PE20.12,',  resid =',1PE20.12)
          END IF
  80   CONTINUE
 
-      WRITE (*, 90) CTYPE, RESIDMAX
+      WRITE (*, 90) CTYPES, RESIDMAX
  90   FORMAT (A,': Maximum closure residual =',1PE19.12,' pixel')
 
 
@@ -501,11 +380,13 @@
       CALL PGSCI(1)
       CALL PGBOX('ABNTS', 0.0, 0, 'BNTS', 0.0, 0)
 
-      DO 110 J = 32, 1, -1
-         IF (STYPE(J:J).NE.' ') GO TO 120
+      STATUS = SPCTYP (CTYPES, STYPE, SCODE, SNAME, UNITS, PTYPE, XTYPE,
+     :                 RESTREQ)
+      DO 110 J = 21, 1, -1
+         IF (SNAME(J:J).NE.' ') GO TO 120
  110  CONTINUE
- 120  YLAB  = STYPE(:J) // ' - correction ' // UNITS
-      TITLE = CTYPE // ':  CRVALk + w ' // UNITS
+ 120  YLAB  = SNAME(:J) // ' - correction ' // UNITS
+      TITLE = CTYPES // ':  CRVALk + w ' // UNITS
       CALL PGLAB('Pixel coordinate', YLAB, TITLE)
 
       CALL PGAXIS('N', 0.0, YMAX, REAL(NAXISJ), YMAX, XMIN, XMAX, 0.0,

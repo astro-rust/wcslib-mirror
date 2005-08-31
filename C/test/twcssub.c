@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.c,v 4.0 2005/02/04 06:26:57 cal103 Exp $
+*   $Id: twcssub.c,v 4.1 2005/08/25 06:04:17 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
@@ -152,16 +152,17 @@ int main()
 
    /* Extract the coordinate description for a subimage. */
    nsub = 3;
+   wcsext.flag = -1;
    axes[0] = WCSSUB_LONGITUDE;
    axes[1] = WCSSUB_LATITUDE;
    axes[2] = -(WCSSUB_SPECTRAL | WCSSUB_STOKES);
    printf("\n\nExtracted contents of wcsprm struct:\n");
    if (status = wcssub(1, &wcs, &nsub, axes, &wcsext)) {
-      printf("wcssub ERROR %d, %s.\n", status, wcs_errmsg[status]);
+      printf("wcssub ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else if (nsub == 0) {
       printf("None of the requested subimage axes were found.\n");
    } else if (status = wcsset(&wcsext)) {
-      printf("wcsset ERROR %d, %s.\n", status, wcs_errmsg[status]);
+      printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else {
       wcsprt(&wcsext);
    }
@@ -180,6 +181,9 @@ int main()
          "subimage coordinate\nsystem, but received status %d instead.\n",
          status);
    }
+
+   wcsfree(&wcs);
+   wcsfree(&wcsext);
 
    return 0;
 }

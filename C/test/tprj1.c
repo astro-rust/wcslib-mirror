@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj1.c,v 4.0 2005/02/04 06:31:54 cal103 Exp $
+*   $Id: tprj1.c,v 4.1 2005/08/22 07:44:13 cal103 Exp $
 *=============================================================================
 *
 *   tproj1 tests spherical projections for closure.
@@ -47,7 +47,7 @@ int main()
 
 {
    void projex();
-   register int j;
+   int  status;
    const double tol = 1.0e-9;
    struct prjprm prj;
 
@@ -64,8 +64,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of prj status return values:\n");
-   for (j = 1; j <= 4 ; j++) {
-      printf("   %d: %s.\n", j, prj_errmsg[j]);
+   for (status = 1; status <= 4; status++) {
+      printf("%4d: %s.\n", status, prj_errmsg[status]);
    }
 
    printf("\n");
@@ -181,7 +181,7 @@ int main()
    /* QSC: quadrilateralized spherical cube. */
    projex("QSC", &prj, 90, -90, tol);
 
-   /* HPX: quadrilateralized spherical cube. */
+   /* HPX: HEALPix projection. */
    prj.pv[1] = 4.0;
    prj.pv[2] = 3.0;
    projex("HPX", &prj, 90, -90, tol);
@@ -240,12 +240,12 @@ struct prjprm *prj;
       }
 
       if (prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1) == 1) {
-         printf("   %3s(S2X): %s\n", pcode, prj_errmsg[1]);
+         printf("   %3s(S2X) ERROR 1: %s\n", pcode, prj_errmsg[1]);
          continue;
       }
 
       if (prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2) == 1) {
-         printf("   %3s(X2S): %s\n", pcode, prj_errmsg[1]);
+         printf("   %3s(X2S) ERROR 1: %s\n", pcode, prj_errmsg[1]);
          continue;
       }
 

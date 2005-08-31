@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.c,v 4.0 2005/02/04 06:26:28 cal103 Exp $
+*   $Id: twcsmix.c,v 4.1 2005/08/25 06:02:39 cal103 Exp $
 *=============================================================================
 *
 *   twcs2 tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -84,7 +84,7 @@ int main()
 
 {
    char   text[80];
-   register int j;
+   register int status;
 
    /* Uncomment the following two lines to raise SIGFPE on floating point
     * exceptions for the Sun FORTRAN compiler.  This signal can be caught
@@ -99,8 +99,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of wcs status return values:\n");
-   for (j = 1; j <= 11 ; j++) {
-      printf("   %2d: %s.\n", j, wcs_errmsg[j]);
+   for (status = 1; status <= 13; status++) {
+      printf("%4d: %s.\n", status, wcs_errmsg[status]);
    }
 
 
@@ -265,6 +265,7 @@ double imax, imin, jmax, jmin;
    double img[4], pix1[4], pix2[4], pix3[4], world[4];
    double pixlng, pixlat, *worldlat, *worldlng;
    struct wcsprm wcs;
+   struct prjprm *wcsprj = &(wcs.cel.prj);
 
 
    /* This routine simulates the actions of a FITS header parser. */
@@ -277,8 +278,7 @@ double imax, imin, jmax, jmin;
    if (skip_wcsmix) return;
 
 
-   printf("Testing %s; reporting tolerance %5.1g deg.\n", wcs.cel.prj.code,
-          tol);
+   printf("Testing %s; reporting tolerance %5.1g deg.\n", wcsprj->code, tol);
 
    /* Cache frequently used values. */
    wcslng = wcs.lng;
@@ -304,7 +304,7 @@ double imax, imin, jmax, jmin;
          if (status = wcss2p(&wcs, 1, 4, world, &phi, &theta, img, pix1,
                              &stat)) {
             printf("%3s(s2x): lng1 =%20.15f  lat1 =%20.15f  ERROR %3d\n",
-               wcs.cel.prj.code, lng1, lat1, status);
+               wcsprj->code, lng1, lat1, status);
             continue;
          }
 
@@ -330,14 +330,12 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslng, 1, latspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  A: wcsmix ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  A: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                  pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  A: wcss2p ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  A: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslng]-pixlng) > tol &&
                    (fabs(*worldlat-lat1)  > tol ||
@@ -355,14 +353,12 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslat, 1, latspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  B: wcsmix ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  B: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  B: wcss2p ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  B: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslat]-pixlat) > tol &&
                    (fabs(*worldlat-lat1)  > tol ||
@@ -381,14 +377,12 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslng, 2, lngspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  C: wcsmix ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  C: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  C: wcss2p ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  C: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslng]-pixlng) > tol &&
                    (fabs(*worldlng-lng1)  > tol ||
@@ -406,14 +400,12 @@ double imax, imin, jmax, jmin;
          if (status = wcsmix(&wcs, wcslat, 2, lngspan, 1.0, 0, world, &phi,
                              &theta, img, pix2)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  D: wcsmix ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  D: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
                                     pix3, &stat)) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
-            printf("  D: wcss2p ERROR %d, %s.\n", status,
-                   wcs_errmsg[status]);
+            printf("  D: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
          } else if (fabs(pix3[wcslat]-pixlat) > tol &&
                    (fabs(*worldlng-lng1)  > tol ||
@@ -429,9 +421,12 @@ double imax, imin, jmax, jmin;
       }
    }
 
+   wcsfree(&wcs);
+
    return;
 }
 
+/*--------------------------------------------------------------------------*/
 
 void id(wcs, doid, lng1, lat1, pixlng, pixlat)
 
@@ -442,13 +437,15 @@ double lng1, lat1, pixlng, pixlat;
 {
    float  ipt[1], jpt[1];
    double phi, theta;
+   struct celprm *wcscel = &(wcs->cel);
+   struct prjprm *wcsprj = &(wcscel->prj);
 
    if (*doid) {
       /* Compute native coordinates. */
-      sphs2x(wcs->cel.euler, 1, 1, 1, 1, &lng1, &lat1, &phi, &theta);
+      sphs2x(wcscel->euler, 1, 1, 1, 1, &lng1, &lat1, &phi, &theta);
 
-      printf("\n%3s:  lng1  =%20.15f   lat1  =%20.15f\n", wcs->cel.prj.code,
-         lng1, lat1);
+      printf("\n%3s:  lng1  =%20.15f   lat1  =%20.15f\n", wcsprj->code, lng1,
+         lat1);
       printf(  "       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
       printf(  "        i1  =%20.15f     j1  =%20.15f\n", pixlng, pixlat);
       *doid = 0;
@@ -480,6 +477,9 @@ double imax, imin, jmax, jmin;
           theta[361], world[361][NELEM];
    double *pixlat, *pixlng, *worldlat, *worldlng;
    struct wcsprm native;
+   struct celprm *wcscel = &(wcs->cel);
+   struct prjprm *wcsprj = &(wcscel->prj);
+   struct prjprm *ntvprj = &(native.cel.prj);
 
 
    /* Initialize non-celestial world coordinates. */
@@ -503,7 +503,7 @@ double imax, imin, jmax, jmin;
    cpgenv(fimin, fimax, fjmin, fjmax, 1, -2);
 
    /* Draw face boundaries of the quad-cube projections. */
-   if (wcs->cel.prj.category == QUADCUBE) {
+   if (wcsprj->category == QUADCUBE) {
       cpgsci(8);
 
       /* Draw the map boundary. */
@@ -514,24 +514,24 @@ double imax, imin, jmax, jmin;
          img[j][3] = 0.0;
       }
 
-      img[0][wcs->lng] = -wcs->cel.prj.w[0];
-      img[0][wcs->lat] =  wcs->cel.prj.w[0];
-      img[1][wcs->lng] = -wcs->cel.prj.w[0];
-      img[1][wcs->lat] =  wcs->cel.prj.w[0]*3.0;
-      img[2][wcs->lng] =  wcs->cel.prj.w[0];
-      img[2][wcs->lat] =  wcs->cel.prj.w[0]*3.0;
-      img[3][wcs->lng] =  wcs->cel.prj.w[0];
-      img[3][wcs->lat] = -wcs->cel.prj.w[0]*3.0;
-      img[4][wcs->lng] = -wcs->cel.prj.w[0];
-      img[4][wcs->lat] = -wcs->cel.prj.w[0]*3.0;
-      img[5][wcs->lng] = -wcs->cel.prj.w[0];
-      img[5][wcs->lat] =  wcs->cel.prj.w[0];
-      img[6][wcs->lng] =  wcs->cel.prj.w[0]*7.0;
-      img[6][wcs->lat] =  wcs->cel.prj.w[0];
-      img[7][wcs->lng] =  wcs->cel.prj.w[0]*7.0;
-      img[7][wcs->lat] = -wcs->cel.prj.w[0];
-      img[8][wcs->lng] = -wcs->cel.prj.w[0];
-      img[8][wcs->lat] = -wcs->cel.prj.w[0];
+      img[0][wcs->lng] = -wcsprj->w[0];
+      img[0][wcs->lat] =  wcsprj->w[0];
+      img[1][wcs->lng] = -wcsprj->w[0];
+      img[1][wcs->lat] =  wcsprj->w[0]*3.0;
+      img[2][wcs->lng] =  wcsprj->w[0];
+      img[2][wcs->lat] =  wcsprj->w[0]*3.0;
+      img[3][wcs->lng] =  wcsprj->w[0];
+      img[3][wcs->lat] = -wcsprj->w[0]*3.0;
+      img[4][wcs->lng] = -wcsprj->w[0];
+      img[4][wcs->lat] = -wcsprj->w[0]*3.0;
+      img[5][wcs->lng] = -wcsprj->w[0];
+      img[5][wcs->lat] =  wcsprj->w[0];
+      img[6][wcs->lng] =  wcsprj->w[0]*7.0;
+      img[6][wcs->lat] =  wcsprj->w[0];
+      img[7][wcs->lng] =  wcsprj->w[0]*7.0;
+      img[7][wcs->lat] = -wcsprj->w[0];
+      img[8][wcs->lng] = -wcsprj->w[0];
+      img[8][wcs->lat] = -wcsprj->w[0];
 
       linx2p(&(wcs->lin), 9, NELEM, img[0], pix[0]);
 
@@ -543,7 +543,7 @@ double imax, imin, jmax, jmin;
       cpgline(9, ir, jr);
    }
 
-   if (wcs->cel.prj.category == POLYCONIC) {
+   if (wcsprj->category == POLYCONIC) {
       step = 10.0;
    } else {
       step = 15.0;
@@ -551,6 +551,7 @@ double imax, imin, jmax, jmin;
 
 
    /* Draw the native coordinate graticule faintly in the background. */
+   native.flag = -1;
    (void)wcscopy(1, wcs, &native);
    native.crval[wcs->lng] =  0.0;
    native.crval[wcs->lat] = 90.0;
@@ -584,7 +585,7 @@ double imax, imin, jmax, jmin;
       pixlng = pix[0] + native.lng;
       pixlat = pix[0] + native.lat;
       for (ilat = -90; ilat <= 90; ilat++) {
-         if (native.cel.prj.category == QUADCUBE && k > 0) {
+         if (ntvprj->category == QUADCUBE && k > 0) {
             if (fabs(*pixlng - ir[k-1]) > 2.0 ||
                 fabs(*pixlat - jr[k-1]) > 5.0) {
                if (k > 1) cpgline(k, ir, jr);
@@ -630,7 +631,7 @@ double imax, imin, jmax, jmin;
       pixlng = pix[0] + native.lng;
       pixlat = pix[0] + native.lat;
       for (ilng = -180; ilng <= 180; ilng++) {
-         if (native.cel.prj.category == QUADCUBE && k > 0) {
+         if (ntvprj->category == QUADCUBE && k > 0) {
             if (fabs(*pixlng - ir[k-1]) > 2.0 ||
                 fabs(*pixlat - jr[k-1]) > 5.0) {
                if (k > 1) cpgline(k, ir, jr);
@@ -753,19 +754,19 @@ double imax, imin, jmax, jmin;
 
    /* Write a descriptive title. */
    cpgsci(1);
-   sprintf(text, "%s projection - 15 degree graticule", wcs->cel.prj.code);
+   sprintf(text, "%s projection - 15 degree graticule", wcsprj->code);
    printf("\n\n%s\n", text);
    fjmin = jmin - 10.0;
    cpgtext(fimin, fjmin, text);
 
    sprintf(text, "centered on celestial coordinates (%6.2f,%6.2f)",
-      wcs->cel.ref[0], wcs->cel.ref[1]);
+      wcscel->ref[0], wcscel->ref[1]);
    printf("%s\n", text);
    fjmin = jmin - 20.0;
    cpgtext(fimin, fjmin, text);
 
    sprintf(text, "with celestial pole at native coordinates (%7.2f,%7.2f)",
-      wcs->cel.ref[2], wcs->cel.ref[3]);
+      wcscel->ref[2], wcscel->ref[3]);
    printf("%s\n", text);
    fjmin = jmin - 30.0;
    cpgtext(fimin, fjmin, text);

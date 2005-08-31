@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 4.1 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2005, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.h,v 4.0 2005/02/04 12:23:20 cal103 Exp $
+*   $Id: pgwcsl.h,v 4.1 2005/08/19 13:40:10 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial

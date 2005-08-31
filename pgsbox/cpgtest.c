@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   PGSBOX 4.0 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 4.1 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2005, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cpgtest.c,v 4.0 2005/02/04 12:19:45 cal103 Exp $
+*   $Id: cpgtest.c,v 4.1 2005/08/26 12:54:06 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -40,8 +40,8 @@
 #include <cpgplot.h>
 
 #include <cpgsbox.h>
-#include <cylfix.h>
 #include <wcs.h>
+#include <wcsfix.h>
 
 int main()
 
@@ -339,6 +339,7 @@ int main()
 
    printf("\nSimple SIN projection\n");
 
+   wcs.flag = -1;
    status = wcsini(1, 2, &wcs);
 
    /* Set projection type to SIN. */
@@ -498,6 +499,7 @@ int main()
    wcs.crval[0] =   0.0;
    wcs.crval[1] =  60.0;
    wcs.lonpole  = 999.0;
+   wcs.latpole  = 999.0;
    status = wcsset(&wcs);
 
    /* We just want to delineate the boundary, in green. */
@@ -1195,6 +1197,8 @@ int main()
    cpgpage();
 
   /*------------------------------------------------------------------------*/
+
+   wcsfree(&wcs);
 
    cpgask(0);
    cpgend();

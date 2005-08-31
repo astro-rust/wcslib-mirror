@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel1.c,v 4.0 2005/02/04 06:24:20 cal103 Exp $
+*   $Id: tcel1.c,v 4.1 2005/08/22 07:29:13 cal103 Exp $
 *=============================================================================
 *
 *   tcel1 tests the spherical projection driver routines supplied with WCSLIB
@@ -48,7 +48,8 @@ int main()
 
 {
    char   text[80];
-   int    ci, crval1, crval2, ilat, ilng, j, k, latpole, lonpole, stat[361];
+   int    ci, crval1, crval2, ilat, ilng, j, k, latpole, lonpole, stat[361],
+          status;
    float  xr[512], yr[512];
    double lat[181], lng[361], phi[361], theta[361], x[361], y[361];
    struct celprm native, celestial;
@@ -59,8 +60,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of cel status return values:\n");
-   for (k = 1; k <= 6 ; k++) {
-      printf("   %d: %s.\n", k, cel_errmsg[k]);
+   for (status = 1; status <= 6; status++) {
+      printf("%4d: %s.\n", status, cel_errmsg[status]);
    }
 
    printf("\n");

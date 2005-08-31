@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx.inc,v 4.0 2005/02/04 12:38:07 cal103 Exp $
+*   $Id: spx.inc,v 4.1 2005/08/26 14:07:40 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,7 +38,7 @@
      :         FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
      :         WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
      :         WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
-     :         VELOBETA, BETAVELO, LOGSPEC,  SPECLOG
+     :         VELOBETA, BETAVELO
 
 *     Spectral data structure.
       INTEGER   SPX_WAVETYPE,  SPX_VELOTYPE
@@ -104,3 +104,11 @@
       EQUIVALENCE (SPXI,    SPX_TYPES)
       EQUIVALENCE (SPXI(1), SPX_WAVETYPE)
       EQUIVALENCE (SPXI(2), SPX_VELOTYPE)
+
+      CHARACTER SPX_ERRMSG(0:4)*80
+      DATA SPX_ERRMSG /
+     :   'Success',
+     :   'Null spxprm pointer passed',
+     :   'Invalid spectral parameters',
+     :   'Invalid spectral variable',
+     :   'One or more of the inspec coordinates were invalid'/

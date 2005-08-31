@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building the WCSLIB 4.0 FORTRAN wrappers.
+#   GNU makefile for building the WCSLIB 4.1 FORTRAN wrappers.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -36,7 +36,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: Makefile,v 4.0 2005/02/04 12:32:15 cal103 Exp $
+#   $Id: Makefile,v 4.1 2005/08/30 08:24:29 cal103 Exp $
 #-----------------------------------------------------------------------------
 # C compiler and options.
   CC := gcc -ansi
@@ -62,6 +62,10 @@
   DO_PLOTS  := 1
   PGPLOTLIB := -lpgplot -lpng -lz -lX11
 
+# CFITSIO definitions required for getwcstab_f.c and twcstab.
+  CFITSIOINC := /usr/local/include/cfitsio
+  CFITSIOLIB := -L/usr/local/lib -lcfitsio
+
 # Installation utilities.
   INSTALL := install
 
@@ -75,8 +79,9 @@
 ifeq "$(FLAVOUR)" "SUN/GNU"
   CFLAGS  += -Wall -Wno-parentheses
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11 -L/opt/SUNWspro/lib -lF77 -lM77
+  CFITSIOLIB += -lsocket
+  LIBS    := -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
@@ -84,16 +89,18 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
   CFLAGS  += -Wall -Wno-parentheses
   FC      := g77-3.1.1
   FFLAGS  += -Wimplicit -Wuninitialized -Wno-globals -I.
-  PGPLOTLIB := -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11 -L/opt/SUNWspro/lib -lF77 -lM77
+  CFITSIOLIB += -lsocket
+  LIBS    := -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
   CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses
   FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
   LDFLAGS := -pg -a -g
-  PGPLOTLIB := -lpgplot -lpng -lz -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11 -L/opt/SUNWspro/lib -lF77 -lM77
+  CFITSIOLIB += -lsocket
+  LIBS    := -lsunmath -lm
   override EXTRA_CLEAN := gmon.out bb.out
 endif
 
@@ -102,26 +109,33 @@ ifeq "$(FLAVOUR)" "SUN/ANSI"
   CFLAGS  += -I/usr/local/include
   FC      := f77 -erroff=WDECL_LOCAL_NOTUSED
   PGPLOTLIB := -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
+  CFITSIOLIB += -lsocket
   LIBS    := -lsunmath -lm
 endif
 
 ifeq "$(FLAVOUR)" "SUN/Pure"
-  CC      := purify purecov gcc
+  CC      := purify gcc
   CFLAGS  := -g
+  FC      := purify gcc
+  FFLAGS  := -g -Wimplicit -Wno-globals -I.
   WCSTRIG := NATIVE
   LDFLAGS :=
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
-  override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11 -L/opt/SUNWspro/lib -lF77 -lM77
+  CFITSIOLIB += -lsocket
+  LIBS    := -lsunmath -lm -lg2c
+  override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure ../C/*_pure_p*.[ao]
 endif
 
 ifeq "$(FLAVOUR)" "SUN/Quant"
   CC      := quantify gcc
   CFLAGS  := -g
+  FC      := quantify gcc
+  FFLAGS  := -g -Wimplicit -Wno-globals -I.
   WCSTRIG := NATIVE
   LDFLAGS :=
-  PGPLOTLIB := -lcpgplot -lpgplot -lpng -lz -L/usr/local/X11/lib -lX11
-  LIBS    := -L/opt/SUNWspro/lib -lF77 -lM77 -lsunmath -lm
+  PGPLOTLIB := -lpgplot -lpng -lz -lX11 -L/opt/SUNWspro/lib -lF77 -lM77
+  CFITSIOLIB += -lsocket
+  LIBS    := -lsunmath -lm -lg2c
   override EXTRA_CLEAN := *_pure_q*.[ao] .pure
 endif
 
@@ -143,26 +157,37 @@ endif
 # You shouldn't need to change anything below here.
 
 # Version.
-V := 4.0
+V := 4.1
 
 WCSLIB  := ../C/libwcs-$V.a
-MODULES := cylfix_f.o \
-           wcshdr_f.o \
-           wcs_f.o \
-           spc_f.o \
-           spx_f.o \
-           cel_f.o \
-           sph_f.o \
+MODULES := cel_f.o \
+           fitshdr_f.o \
+           getwcstab_f.o \
+           lin_f.o \
+           log_f.o \
            prj_f.o \
-           lin_f.o
+           spc_f.o \
+           sph_f.o \
+           spx_f.o \
+           tab_f.o \
+           wcs_f.o \
+           wcsfix_f.o \
+           wcshdr_f.o \
+           wcsunits_f.o
 
+# Test programs that don't require PGPLOT.
+TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tfitshdr tunits \
+          twcsfix
+
+# Test programs that do require PGPLOT.
+TEST_P := tspc tprj2 tcel1 ttab2 ttab3 twcsmix
+
+TESTS  := $(TEST_N)
 ifneq "$(DO_PLOTS)" ""
-  TPRJ2   := tprj2
-  TCEL    := tcel1
-  TSPC    := tspc
-  TWCSMIX := twcsmix
-  TPIH2   := tpih2
+  TESTS   += $(TEST_P) tpih2
 endif
+
+TESTS  += twcstab
 
 PGSBOX := ../pgsbox/pgsbox.o
 PGPLOTLIB := $(PGPLOTLIB)
@@ -174,7 +199,7 @@ vpath %.h ../C
 
 %.o : %.c
 	-@ echo ""
-	   $(CC) $(CFLAGS) -c -I../C $<
+	   $(CC) $(CFLAGS) -I../C -c $<
 
 %.i : %.c
 	-@ echo ""
@@ -189,6 +214,15 @@ vpath %.h ../C
 %.o : %.f
 	-@ echo ""
 	   $(FC) $(FFLAGS) -c $<
+
+run_% : %
+	-@ echo ""
+	 @ if [ "$<" = tunits ] ; then \
+	     $< < ../C/test/units_test ; \
+	   else \
+	     $< < /dev/null ; \
+	   fi
+	-@ echo ""
 
 # Static and static pattern rules
 #--------------------------------
@@ -206,6 +240,12 @@ $(WCSLIB) ::
 $(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
 	$(RANLIB) $(WCSLIB)
 
+$(WCSLIB)(getwcstab_f.o) : getwcstab_f.c
+	-@ echo ""
+	   $(CC) $(CFLAGS) -I../C -I$(CFITSIOINC) -c $<
+	   $(AR) r $(WCSLIB) getwcstab_f.o
+	-@ $(RM) getwcstab_f.o
+
 install : lib
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 CHANGES /usr/local/include/wcslib/CHANGES_FORTRAN
@@ -216,59 +256,21 @@ clean :
 	- $(RM) *.o *.i a.out core fort.* $(EXTRA_CLEAN)
 
 cleaner : clean
-	- $(RM) tlin tprj1 tprj2 tsph tcel1 tspx tspc
-	- $(RM) twcs twcssub twcsmix
-	- $(RM) tofits wcs.fits tpih1 tpih2
+	- $(RM) $(TEST_N)
+	- $(RM) $(TEST_P) tpih2 twcstab
+	- $(RM) tofits test.fits
 
 cleanest realclean : cleaner
 	- $(RM) $(WCSLIB)
 
-test : show_all tlin tprj1 $(TPRJ2) tsph $(TCEL) tspx $(TSPC) \
-       twcs twcssub $(TWCSMIX) wcs.fits tpih1 $(TPIH2)
-	-@ echo ""
-	-@ echo "Running WCSLIB FORTRAN test programs:"
-	-@ echo ""
-	-@ tlin
-	-@ echo ""
-	-@ tprj1
-        ifdef TPRJ2
-	   -@ echo ""
-	   -@ tprj2 < /dev/null
-        endif
-	-@ echo ""
-	-@ tsph
-        ifdef TCEL
-	   -@ echo ""
-	   -@ tcel1
-        endif
-	-@ echo ""
-	-@ tspx
-        ifdef TSPC
-	   -@ echo ""
-	   -@ tspc < /dev/null
-        endif
-	-@ echo ""
-	-@ twcs
-	-@ echo ""
-	-@ twcssub
-        ifdef TWCSMIX
-	   -@ echo ""
-	   -@ twcsmix < /dev/null
-        endif
-	-@ echo ""
-	-@ tpih1
-        ifdef TPIH2
-	   -@ echo ""
-	   -@ tpih2 < /dev/null
-	   -@ echo ""
-        endif
+test : show_all $(TESTS) $(TESTS:%=run_%)
 
-tlin tprj1 tsph tspx twcs twcssub tpih1 : % : test/%.f $(WCSLIB)
+$(TEST_N) : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	   $(RM) $@.o
 
-tprj2 tcel1 tspc twcsmix : % : test/%.f $(WCSLIB)
+$(TEST_P) : % : test/%.f $(WCSLIB)
 	-@ echo ""
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
@@ -278,6 +280,11 @@ tpih2 : % : test/%.f $(WCSLIB) $(PGSBOX) $(WCSLIB)(pgwcsl.o)
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOX) $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
+twcstab : test/twcstab.f ../C/wcstab.fits $(WCSLIB)
+	-@ echo ""
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(CFITSIOLIB) $(LIBS)
+	   $(RM) $@.o
+
 $(PGSBOX) $(WCSLIB)(pgwcsl.o) :
 	-@ echo ""
 	   $(MAKE) -C ../pgsbox show_all pgsbox.o wcslib
@@ -285,8 +292,8 @@ $(PGSBOX) $(WCSLIB)(pgwcsl.o) :
 tofits : ../C/test/tofits.c
 	$(CC) $(CFLAGS) -o $@ $<
 
-wcs.fits : ../C/test/wcs.cards tofits
-	tofits < $< > $@
+test.fits : ../C/test/wcs.cards tofits
+	sed '/^BADCARD/q' $< | tofits > $@
 
 show_all :
 	-@ echo ""
@@ -307,24 +314,37 @@ show_all :
 # Dependencies
 #-------------
 
-$(WCSLIB)(cel_f.o)    : cel.h prj.h
-$(WCSLIB)(cylfix_f.o) : cel.h cylfix.h lin.h prj.h spc.h spx.h wcs.h
-$(WCSLIB)(lin_f.o)    : lin.h
-$(WCSLIB)(prj_f.o)    : prj.h
-$(WCSLIB)(spc_f.o)    : spc.h spx.h
-$(WCSLIB)(sph_f.o)    : sph.h
-$(WCSLIB)(spx_f.o)    : spx.h
-$(WCSLIB)(wcs_f.o)    : cel.h lin.h prj.h spc.h spx.h wcs.h
-$(WCSLIB)(wcshdr_f.o) : cel.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h
+$(WCSLIB)(cel_f.o)      : cel.h prj.h
+$(WCSLIB)(fitshdr_f.o)  : fitshdr.h wcsutil.h
+$(WCSLIB)(getwcstab_f.o): getwcstab.h
+$(WCSLIB)(lin_f.o)      : lin.h
+$(WCSLIB)(log_f.o)      : log.h
+$(WCSLIB)(prj_f.o)      : prj.h
+$(WCSLIB)(spc_f.o)      : spc.h spx.h wcsutil.h
+$(WCSLIB)(sph_f.o)      : sph.h
+$(WCSLIB)(spx_f.o)      : spx.h
+$(WCSLIB)(tab_f.o)      : tab.h
+$(WCSLIB)(wcs_f.o)      : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsutil.h
+$(WCSLIB)(wcsfix_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h
+$(WCSLIB)(wcshdr_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
+$(WCSLIB)(wcsunits_f.o) : wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
+tfitshdr: fitshdr.inc test.fits
 tlin    : lin.inc
-tpih1   : wcs.inc wcshdr.inc
-tpih2   : wcs.inc wcshdr.inc
+tlog    : log.inc
+tpih1   : wcs.inc wcshdr.inc test.fits
+tpih2   : wcs.inc wcshdr.inc test.fits
 tprj1   : prj.inc
 tprj2   : prj.inc
 tspc    : spc.inc spx.inc
 tspx    : spx.inc
+ttab1   : tab.inc
+ttab2   : tab.inc
+ttab3   : prj.inc tab.inc
+tunits  : wcsunits.inc
 twcs    : cel.inc prj.inc wcs.inc
-twcssub : cel.inc prj.inc wcs.inc
+twcsfix : wcs.inc
 twcsmix : cel.inc lin.inc prj.inc wcs.inc
+twcssub : cel.inc prj.inc wcs.inc
+twcstab : getwcstab.inc wcs.inc wcshdr.inc

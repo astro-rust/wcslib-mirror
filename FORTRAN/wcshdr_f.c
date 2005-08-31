@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,11 +27,35 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr_f.c,v 4.0 2005/02/04 12:40:07 cal103 Exp $
+*   $Id: wcshdr_f.c,v 4.1 2005/08/27 01:52:16 cal103 Exp $
 *===========================================================================*/
 
 #include <wcshdr.h>
 #include <wcs.h>
+
+/*--------------------------------------------------------------------------*/
+
+int wcspih_(
+   char header[],
+   const int *nkeys,
+   const int *relax,
+   const int *errlvl,
+   int *nreject,
+   int *nwcs,
+   int *wcsp)
+
+{
+   return wcspih(header, *nkeys, *relax, *errlvl, nreject, nwcs,
+      (struct wcsprm **)wcsp);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcstab_(int *wcs)
+
+{
+   return wcstab((struct wcsprm *)wcs);
+}
 
 /*--------------------------------------------------------------------------*/
 
@@ -43,20 +67,36 @@ int wcsidx_(int *nwcs, int *wcsp, int alts[27])
 
 /*--------------------------------------------------------------------------*/
 
-int wcspih_(char *header, const int *nkeys, const int *relax,
-            const int *errlvl, int *nreject, int *nwcs, int *wcsp)
-
-{
-   return wcspih(header, *nkeys, *relax, *errlvl, nreject, nwcs,
-      (struct wcsprm **)wcsp);
-}
-
-/*--------------------------------------------------------------------------*/
-
 int wcsvcopy_(const int *wcspp, const int *i, int *wcs)
 
 {
-   return wcscopy(1, *((struct wcsprm **)wcspp) + *i, (struct wcsprm *)wcs);
+   struct wcsprm *wcsdst, *wcssrc;
+
+   /* Do a shallow copy. */
+   wcssrc = *((struct wcsprm **)wcspp) + *i;
+   wcsdst = (struct wcsprm *)wcs;
+   *wcsdst = *wcssrc;
+
+   /* Don't take memory. */
+   wcsdst->m_flag   = 0;
+   wcsdst->m_naxis  = 0;
+   wcsdst->m_crpix  = 0x0;
+   wcsdst->m_pc     = 0x0;
+   wcsdst->m_cdelt  = 0x0;
+   wcsdst->m_cunit  = 0x0;
+   wcsdst->m_ctype  = 0x0;
+   wcsdst->m_crval  = 0x0;
+   wcsdst->m_pv     = 0x0;
+   wcsdst->m_ps     = 0x0;
+   wcsdst->m_cd     = 0x0;
+   wcsdst->m_crota  = 0x0;
+   wcsdst->m_cname  = 0x0;
+   wcsdst->m_crder  = 0x0;
+   wcsdst->m_csyer  = 0x0;
+   wcsdst->m_wtb    = 0x0;
+   wcsdst->m_tab    = 0x0;
+
+   return 0;
 }
 
 /*--------------------------------------------------------------------------*/

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.f,v 4.0 2005/02/04 12:46:04 cal103 Exp $
+*   $Id: twcssub.f,v 4.1 2005/08/26 13:59:44 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -87,6 +87,7 @@
       DATA (PSI(K), PSM(K), PS(K), K=1,NPS)
      :             /2, 1, 'UTC'/
 *-----------------------------------------------------------------------
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
@@ -121,14 +122,14 @@
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
          WRITE (*, 50) STATUS
- 50      FORMAT ('WCSSET ERROR',I3)
+ 50      FORMAT ('WCSSET ERROR',I3,'.')
          GO TO 999
       END IF
 
       WRITE (*, 60)
  60   FORMAT (/,'Testing WCSLIB subimage extraction subroutine',/,
      :          '---------------------------------------------',/,
-     :        /,'Initial contents of wcsprm struct:') 
+     :        /,'Initial contents of wcsprm struct:')
       STATUS = WCSPRT (WCS)
 
 
@@ -139,16 +140,18 @@
       AXES(3) = -(WCSSUB_SPECTRAL + WCSSUB_STOKES)
       WRITE (6, 70)
  70   FORMAT (//,'Extracted contents of wcsprm struct:')
+
+      STATUS = WCSPUT (WCSEXT, WCS_FLAG, -1, 0, 0)
       STATUS = WCSSUB (WCS, NSUB, AXES, WCSEXT)
 
       IF (STATUS.NE.0) THEN
          WRITE (6, 80) STATUS
- 80      FORMAT ('WCSSUB ERROR', I3)
+ 80      FORMAT ('WCSSUB ERROR', I3,'.')
       ELSE
          STATUS = WCSSET (WCSEXT)
          IF (STATUS.NE.0) THEN
             WRITE (6, 90) STATUS
- 90         FORMAT ('WCSSET ERROR', I3)
+ 90         FORMAT ('WCSSET ERROR', I3,'.')
          ELSE
             STATUS = WCSPRT (WCSEXT)
          END IF
@@ -173,5 +176,7 @@
       END IF
 
 
- 999  CONTINUE
+      STATUS = WCSFREE (WCSEXT)
+ 999  STATUS = WCSFREE (WCS)
+
       END

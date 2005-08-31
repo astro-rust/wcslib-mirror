@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel1.f,v 4.0 2005/02/04 12:42:19 cal103 Exp $
+*   $Id: tcel1.f,v 4.1 2005/08/30 08:14:07 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -43,11 +43,12 @@
       REAL      XR(512), YR(512)
       DOUBLE PRECISION LAT(181), LNG(361), PHI(361), REF(4), THETA(361),
      :          X(361), Y(361)
-      CHARACTER TEXT*72
+      CHARACTER RET*1, TEXT*72
 
       INCLUDE 'cel.inc'
       INCLUDE 'prj.inc'
       INTEGER   CEL(CELLEN)
+      INTEGER   NTV(CELLEN)
       INTEGER   PRJ(PRJLEN)
 *-----------------------------------------------------------------------
       WRITE (*, 10)
@@ -57,13 +58,23 @@
      :          '--------')
 
 *     Initialize.
-      STATUS = CELINI (CEL)
+      STATUS = CELINI (NTV)
+
+*     Reference angles for the native graticule (in fact, the defaults).
+      STATUS = CELPUT (NTV, CEL_REF,   0D0, 1)
+      STATUS = CELPUT (NTV, CEL_REF,   0D0, 2)
 
 *     Set up Bonne's projection with conformal latitude at +35.
-      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
+      STATUS = CELGET (NTV, CEL_PRJ, PRJ)
       STATUS = PRJPUT (PRJ, PRJ_CODE, 'BON', 0)
       STATUS = PRJPUT (PRJ, PRJ_PV, 35D0, 1)
+      STATUS = CELPUT (NTV, CEL_PRJ, PRJ)
+
+
+*     Celestial graticule.
+      STATUS = CELINI (CEL)
       STATUS = CELPUT (CEL, CEL_PRJ, PRJ)
+
 
 *     PGPLOT initialization.
       CALL PGBEG (0, '/xwindow', 1, 1)
@@ -82,11 +93,12 @@
 *     Define PGPLOT viewport.
       CALL PGENV (-180.0, 180.0, -90.0, 140.0, 1, -2)
 
-*     Loop over CRVAL1, CRVAL2, LONPOLE and LATPOLE.
+*     Loop over CRVAL2, LONPOLE, and LATPOLE with CRVAL1 incrementing by
+*     15 degrees each time (it has an uninteresting effect).
       CRVAL1 = -180
-      DO 180 CRVAL2 = -90, 90, 30
-         DO 170 LNGPOL = -180, 180, 30
-            DO 160 LATPOL = -1, 1, 2
+      DO 190 CRVAL2 = -90, 90, 30
+         DO 180 LNGPOL = -180, 180, 30
+            DO 170 LATPOL = -1, 1, 2
 *              For the celestial graticule, set the celestial
 *              coordinates of the reference point of the projection
 *              (which for Bonne's projection is at the intersection of
@@ -103,11 +115,11 @@
 
 *              Skip invalid values of LONPOLE.
                STATUS = CELSET (CEL)
-               IF (STATUS.NE.0) GO TO 160
+               IF (STATUS.NE.0) GO TO 170
 
 *              Skip redundant values of LATPOLE.
                STATUS = CELGET (CEL, CEL_REF, REF)
-               IF (LATPOL.EQ.1 .AND. ABS(REF(4)).LT.0.1D0) GO TO 160
+               IF (LATPOL.EQ.1 .AND. ABS(REF(4)).LT.0.1D0) GO TO 170
 
 *              Buffer PGPLOT output.
                CALL PGBBUF ()
@@ -134,18 +146,11 @@
 *              Draw the native graticule faintly in the background.
                CALL PGSCI (8)
 
-*              Reference angles for the native graticule.
-               STATUS = CELPUT (CEL, CEL_FLAG, 0, 0)
-               STATUS = CELPUT (CEL, CEL_REF,   0D0, 1)
-               STATUS = CELPUT (CEL, CEL_REF,   0D0, 2)
-               STATUS = CELPUT (CEL, CEL_REF, 999D0, 3)
-               STATUS = CELPUT (CEL, CEL_REF, 999D0, 4)
-
 *              Draw native meridians of longitude.
-               ILAT = -90
-               DO 40 J = 1, 181
+               J = 1
+               DO 40 ILAT = -90, 90
                   LAT(J) = DBLE(ILAT)
-                  ILAT = ILAT + 1
+                  J = J + 1
  40            CONTINUE
 
                DO 60 ILNG = -180, 180, 15
@@ -159,7 +164,7 @@
                      CALL PGSLW (5)
                   END IF
 
-                  STATUS = CELS2X (CEL, 1, 181, 1, 1, LNG, LAT, PHI,
+                  STATUS = CELS2X (NTV, 1, 181, 1, 1, LNG, LAT, PHI,
      :                             THETA, X, Y, STAT)
 
                   K = 0
@@ -183,16 +188,17 @@
 *              Draw native parallels of latitude.
                LNG(1)   = -179.99D0
                LNG(361) = +179.99D0
+               J = 2
                ILNG = -179
-               DO 70 J = 2, 360
+               DO 70 ILNG = -179, 180
                   LNG(J) = DBLE(ILNG)
-                  ILNG = ILNG + 1
+                  J = J + 1
  70            CONTINUE
 
                DO 90 ILAT = -90, 90, 15
                   LAT(1) = DBLE(ILAT)
 
-                  STATUS = CELS2X (CEL, 361, 1, 1, 1, LNG, LAT, PHI,
+                  STATUS = CELS2X (NTV, 361, 1, 1, 1, LNG, LAT, PHI,
      :                             THETA, X, Y, STAT)
 
                   K = 0
@@ -215,18 +221,11 @@
 *              Draw a colour-coded celestial coordinate graticule.
                CI = 1
 
-*              Reference angles for the celestial graticule.
-               STATUS = CELPUT (CEL, CEL_FLAG, 0, 0)
-               STATUS = CELPUT (CEL, CEL_REF, DBLE(CRVAL1), 1)
-               STATUS = CELPUT (CEL, CEL_REF, DBLE(CRVAL2), 2)
-               STATUS = CELPUT (CEL, CEL_REF, DBLE(LNGPOL), 3)
-               STATUS = CELPUT (CEL, CEL_REF, DBLE(LATPOL), 4)
-
 *              Draw celestial meridians of longitude.
-               ILAT = -90
-               DO 100 J = 1, 181
+               J = 1
+               DO 100 ILAT = -90, 90
                   LAT(J) = DBLE(ILAT)
-                  ILAT = ILAT + 1
+                  J = J + 1
  100            CONTINUE
 
                DO 120 ILNG = -180, 180, 15
@@ -258,7 +257,7 @@
                      END IF
 
 *                    Test for discontinuities.
-                     IF (J.GT.0) THEN
+                     IF (J.GT.1) THEN
                         IF (ABS(X(J) - X(J-1)).GT.4D0 .OR.
      :                      ABS(Y(J) - Y(J-1)).GT.4D0) THEN
                            IF (K.GT.1) CALL PGLINE (K, XR, YR)
@@ -277,10 +276,10 @@
  120           CONTINUE
 
 *              Draw celestial parallels of latitude.
-               ILNG = -180
-               DO 130 J = 1, 361
+               J = 1
+               DO 130 ILNG = -180, 180
                   LNG(J) = DBLE(ILNG)
-                  ILNG = ILNG + 1
+                  J = J + 1
  130           CONTINUE
 
                CI = 1
@@ -313,7 +312,7 @@
                      END IF
 
 *                    Test for discontinuities.
-                     IF (J.GT.0) THEN
+                     IF (J.GT.1) THEN
                         IF (ABS(X(J) - X(J-1)).GT.4D0 .OR.
      :                      ABS(Y(J) - Y(J-1)).GT.4D0) THEN
                            IF (K.GT.1) CALL PGLINE (K, XR, YR)
@@ -333,16 +332,18 @@
 
 *              Flush PGPLOT buffer.
                CALL PGEBUF ()
+               WRITE (*, '(A,$)') ' Type <RETURN> for next page: '
+               READ (*, '(A)', END=160) RET
 
 *              Cycle through celestial longitudes.
-               CRVAL1 = CRVAL1 + 15
+ 160           CRVAL1 = CRVAL1 + 15
                IF (CRVAL1.GT.180) CRVAL1 = -180
 
 *              Skip boring celestial latitudes.
-               IF (CRVAL2.EQ.0) GO TO 180
- 160        CONTINUE
- 170     CONTINUE
- 180  CONTINUE
+               IF (CRVAL2.EQ.0) GO TO 190
+ 170        CONTINUE
+ 180     CONTINUE
+ 190  CONTINUE
 
       CALL PGASK (0)
       CALL PGEND

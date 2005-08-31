@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin_f.c,v 4.0 2005/02/04 12:36:08 cal103 Exp $
+*   $Id: lin_f.c,v 4.1 2005/08/27 01:27:51 cal103 Exp $
 *===========================================================================*/
 
 #include <lin.h>
@@ -44,10 +44,7 @@
 
 /*--------------------------------------------------------------------------*/
 
-int linini_(naxis, lin)
-
-const int *naxis;
-int *lin;
+int linini_(const int *naxis, int *lin)
 
 {
    return linini(1, *naxis, (struct linprm *)lin);
@@ -55,10 +52,7 @@ int *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int lincpy_(linsrc, lindst)
-
-const int *linsrc;
-int *lindst;
+int lincpy_(const int *linsrc, int *lindst)
 
 {
    return lincpy(1, (const struct linprm *)linsrc, (struct linprm *)lindst);
@@ -66,12 +60,12 @@ int *lindst;
 
 /*--------------------------------------------------------------------------*/
 
-int linput_(lin, what, value, i, j)
-
-int *lin;
-const int *what;
-const void *value;
-const int *i, *j;
+int linput_(
+   int *lin,
+   const int *what,
+   const void *value,
+   const int *i,
+   const int *j)
 
 {
    int i0, j0, k;
@@ -116,11 +110,7 @@ const int *i, *j;
 
 /*--------------------------------------------------------------------------*/
 
-int linget_(lin, what, value)
-
-const int *lin;
-const int *what;
-void *value;
+int linget_(const int *lin, const int *what, void *value)
 
 {
    int i, j, naxis;
@@ -195,9 +185,7 @@ void *value;
 
 /*--------------------------------------------------------------------------*/
 
-int linfree_(lin)
-
-int *lin;
+int linfree_(int *lin)
 
 {
    return linfree((struct linprm *)lin);
@@ -205,9 +193,7 @@ int *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int linprt_(lin)
-
-int *lin;
+int linprt_(int *lin)
 
 {
    return linprt((struct linprm *)lin);
@@ -215,9 +201,7 @@ int *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int linset_(lin)
-
-int *lin;
+int linset_(int *lin)
 
 {
    return linset((struct linprm *)lin);
@@ -225,12 +209,12 @@ int *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int linp2x_(lin, ncoord, nelem, pixcrd, imgcrd)
-
-int *lin;
-const int *ncoord, *nelem;
-const double pixcrd[];
-double imgcrd[];
+int linp2x_(
+   int *lin,
+   const int *ncoord,
+   const int *nelem,
+   const double pixcrd[],
+   double imgcrd[])
 
 {
    return linp2x((struct linprm *)lin, *ncoord, *nelem, pixcrd, imgcrd);
@@ -238,12 +222,12 @@ double imgcrd[];
 
 /*--------------------------------------------------------------------------*/
 
-int linx2p_(lin, ncoord, nelem, imgcrd, pixcrd)
-
-int *lin;
-const int *ncoord, *nelem;
-const double imgcrd[];
-double pixcrd[];
+int linx2p_(
+   int *lin,
+   const int *ncoord,
+   const int *nelem,
+   const double imgcrd[],
+   double pixcrd[])
 
 {
    return linx2p((struct linprm *)lin, *ncoord, *nelem, imgcrd, pixcrd);

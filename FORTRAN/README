@@ -1,23 +1,23 @@
 ------------------------------------------------------------------------------
-                                  WCSLIB 4.0
+                                  WCSLIB 4.1
 ------------------------------------------------------------------------------
-    WCSLIB 4.0 - an implementation of the FITS WCS standard.
+    WCSLIB 4.1 - an implementation of the FITS WCS standard.
     Copyright (C) 1995-2005, Mark Calabretta
- 
+
     WCSLIB is free software; you can redistribute it and/or modify it under
     the terms of the GNU General Public License as published by the Free
     Software Foundation; either version 2 of the License, or (at your option)
     any later version.
- 
+
     WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
     WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
     FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
     details.
- 
+
     You should have received a copy of the GNU General Public License along
     with WCSLIB; if not, write to the Free Software Foundation, Inc.,
     59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
- 
+
     Correspondence concerning WCSLIB may be directed to:
        Internet email: mcalabre@atnf.csiro.au
        Postal address: Dr. Mark Calabretta
@@ -34,53 +34,7 @@ This directory contains wrappers, written in C, that allow FORTRAN programs
 to use WCSLIB.
 
 
-Manifest
---------
-FORTRAN/
-   Makefile     GNU makefile for installing the WCSLIB FORTRAN wrappers.
-   README       This file.
-
-   lin_f.c      FORTRAN wrappers for lin.c.
-   lin.inc      FORTRAN include file for manipulating the linprm struct.
-
-   prj_f.c      FORTRAN wrappers for prj.c.
-   prj.inc      FORTRAN include file for manipulating the prjprm struct.
-
-   sph_f.c      FORTRAN wrappers for sph.c.
-
-   cel_f.c      FORTRAN wrappers for cel.c.
-   cel.inc      FORTRAN include file for manipulating the celprm struct.
-
-   spx_f.c      FORTRAN wrappers for spx.c.
-   spx.inc      FORTRAN include file for manipulating the spxprm struct.
-
-   spc_f.c      FORTRAN wrappers for spc.c.
-   spc.inc      FORTRAN include file for manipulating the spcprm struct.
-
-   wcs_f.c      FORTRAN wrappers for wcs.c.
-   wcs.inc      FORTRAN include file for manipulating the wcsprm struct.
-
-   wcshdr_f.c   FORTRAN wrappers for wcshdr.c.
-   wcshdr.inc   Function declarations.
-
-   cylfix_f.c   FORTRAN wrappers for cylfix.c.
-
-test/
-   tcel1.f      FORTRAN analogue of tcel1.c.
-   tlin.f       FORTRAN analogue of tlin.c.
-   tpih1.f      FORTRAN analogue of tpih1.c.
-   tpih2.f      FORTRAN analogue of tpih2.c.
-   tprj1.f      FORTRAN analogue of tprj1.c.
-   tprj2.f      FORTRAN analogue of tprj2.c.
-   tspc.f       FORTRAN analogue of tspc.c.
-   tsph.f       FORTRAN analogue of tsph.c.
-   tspx.f       FORTRAN analogue of tspx.c.
-   twcs.f       FORTRAN analogue of twcs.c.
-   twcsmix.f    FORTRAN analogue of twcsmix.c.
-   twcssub.f    FORTRAN analogue of twcssub.c.
-
-
-Usage
+USAGE
 -----
 A prerequisite for using these wrappers is an understanding of the usage of
 the associated C routines, in particular the data structures they are based
@@ -115,7 +69,9 @@ or two integer arguments of these routines specify 1-relative array indices
 (N.B. not 0-relative as in C).  The one exception is the pv array in prjprm.
 
 The *PUT routines also reset the flag element to signal that the struct needs
-to be reinitialized.
+to be reinitialized.  Therefore, if you wish to set the flag itself to -1
+prior to the first call to WCSINI, for example, then that WCSPUT must be the
+last one before the call.
 
 The *GET routines retrieve whole arrays at a time and expect array arguments
 of the appropriate length where necessary.  Note that they do not initialize
@@ -132,6 +88,7 @@ A basic coding fragment is
       INTEGER   WCS(WCSLEN)
 
 *     Allocate memory and set default values for 2 axes.
+      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (2, WCS)
 
 *     Set CRPIX1, and CRPIX2; WCS_CRPIX is defined in wcs.inc.
@@ -156,15 +113,18 @@ A basic coding fragment is
 *     Find the "longitude" axis.
       STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
 
+*     Free memory.
+      STATUS = WCSFREE (WCS)
+
 Refer to the various FORTRAN test programs for further programming examples.
 In particular, twcs and twcsmix show how to retrieve elements of the celprm
 and prjprm structs contained within the wcsprm struct.
 
-Note that the data type of third argument to the *PUT and *GET routines may
-differ depending on the data type of the corresponding C struct member; be it
-int, double, or char[].  It is essential that the FORTRAN data type match that
-of the C struct for int and double types, and be a CHARACTER variable of the
-correct length for char[] types.  Compilers (e.g. g77) may warn of
+Note that the data type of the third argument to the *PUT and *GET routines
+may differ depending on the data type of the corresponding C struct member; be
+it int, double, or char[].  It is essential that the FORTRAN data type match
+that of the C struct for int and double types, and be a CHARACTER variable of
+the correct length for char[] types.  Compilers (e.g. g77) may warn of
 inconsistent usage of this argument but this can (usually) be safely ignored.
 
 A basic assumption made by the wrappers is that an INTEGER variable is no less
@@ -197,4 +157,4 @@ Author
 Mark Calabretta, Australia Telescope National Facility
 mcalabre@atnf.csiro.au
 
-$Id: README,v 4.0 2005/02/04 12:33:53 cal103 Exp $
+$Id: README,v 4.1 2005/08/27 07:48:21 cal103 Exp $

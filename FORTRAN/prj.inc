@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.inc,v 4.0 2005/02/04 12:36:30 cal103 Exp $
+*   $Id: prj.inc,v 4.1 2005/08/26 14:04:05 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -79,3 +79,25 @@
       PARAMETER (PRJ_Y0        = 209)
       PARAMETER (PRJ_W         = 210)
       PARAMETER (PRJ_N         = 211)
+
+*     Projection categories.
+      INTEGER   PRJ_CONIC, PRJ_CONVENTIONAL, PRJ_CYLINDRICAL,
+     :          PRJ_HEALPIX, PRJ_POLYCONIC, PRJ_PSEUDOCYLINDRICAL,
+     :          PRJ_QUADCUBE, PRJ_ZENITHAL
+
+      PARAMETER (PRJ_ZENITHAL          = 1)
+      PARAMETER (PRJ_CYLINDRICAL       = 2)
+      PARAMETER (PRJ_PSEUDOCYLINDRICAL = 3)
+      PARAMETER (PRJ_CONVENTIONAL      = 4)
+      PARAMETER (PRJ_CONIC             = 5)
+      PARAMETER (PRJ_POLYCONIC         = 6)
+      PARAMETER (PRJ_QUADCUBE          = 7)
+      PARAMETER (PRJ_HEALPIX           = 8)
+
+      CHARACTER PRJ_ERRMSG(0:4)*80
+      DATA PRJ_ERRMSG /
+     :   'Success',
+     :   'Null prjprm pointer passed',
+     :   'Invalid projection parameters',
+     :   'One or more of the (x,y) coordinates were invalid',
+     :   'One or more of the (phi,theta) coordinates were invalid'/

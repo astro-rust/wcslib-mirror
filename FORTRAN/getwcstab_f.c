@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,16 +27,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cylfix_f.c,v 4.0 2005/02/04 12:35:29 cal103 Exp $
+*   $Id: getwcstab_f.c,v 4.1 2005/08/27 01:22:43 cal103 Exp $
 *===========================================================================*/
 
-#include <cylfix.h>
+#include <getwcstab.h>
 
-int cylfix_(naxis, wcs)
+/* CFITSIO global variable defined by/for the FITSIO wrappers that maps
+ * Fortran unit numbers to fitsfile *; see f77_wrap.h and f77_wrap1.c.  */
+extern fitsfile *gFitsFiles[];
 
-const int naxis[];
-int *wcs;
+/*--------------------------------------------------------------------------*/
+
+int ftwcst_(
+   int *unit,
+   int *nwtb,
+   int *wtb,
+   int *status)
 
 {
-   return cylfix(naxis, (struct wcsprm *)wcs);
+   return fits_read_wcstab(gFitsFiles[*unit], *nwtb, (void *)(*wtb), status);
 }

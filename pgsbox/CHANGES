@@ -1,3 +1,14 @@
+PGSBOX version 4.1 (2005/08/31)
+-------------------------------
+
+* Fixed a subtle though benign memory fault identified by 'purify'.
+
+* Reset LATPOLE in the COE example in cpgtest.f when drawing the second
+  (native) grid because it will have been set to a non-default value by
+  wcsset() when the first grid was drawn; set wcs.flag to -1 before wcsinit()
+  and call wcsfree() at the end.  Similarly for pgtest.f.
+
+
 PGSBOX version 4.0 (2005/02/07)
 -------------------------------
 
@@ -6,10 +17,12 @@ PGSBOX version 4.0 (2005/02/07)
 
 * Added an "install" target to the Makefile.
 
+
 PGSBOX version 3.6 (2004/08/25)
 -------------------------------
 
 * Further generalization of the Makefile, with numerous minor fixes.
+
 
 PGSBOX version 3.5 (2004/06/28)
 -------------------------------
@@ -28,11 +41,13 @@ PGSBOX version 3.5 (2004/06/28)
   The default target now simply compiles pgsbox.c and cpgsbox.c.  A separate
   target compiles pgwcsl.c and inserts it into ../C/libwcs.a.
 
+
 PGSBOX version 3.4 (2004/02/11)
 -------------------------------
 
 * No substantive changes were made; the version number was incremented solely
   to keep it in sync with WCSLIB.
+
 
 PGSBOX version 3.3 (2003/10/21)
 -------------------------------
@@ -67,12 +82,14 @@ PGSBOX version 3.3 (2003/10/21)
 
 * Added extra functionality to the Makefile.
 
+
 PGSBOX version 3.2 (2003/09/09)
 -------------------------------
 
 * Added an ENTRY point, PGLBOX, that provides a simplified interface to PGSBOX
   for linear axes without having to specify an NLFUNC or the associated
   parameters.
+
 
 PGSBOX version 3.1 (2003/04/29)
 -------------------------------
@@ -97,4 +114,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 4.0 2005/02/04 12:49:01 cal103 Exp $
+$Id: CHANGES,v 4.1 2005/08/30 08:16:14 cal103 Exp $

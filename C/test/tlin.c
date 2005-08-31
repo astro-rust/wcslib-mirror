@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.c,v 4.0 2005/02/04 06:24:55 cal103 Exp $
+*   $Id: tlin.c,v 4.1 2005/08/22 07:34:18 cal103 Exp $
 *=============================================================================
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
@@ -68,29 +68,24 @@ int main()
 
    /* List status return messages. */
    printf("\nList of lin status return values:\n");
-   for (j = 1; j <= 3 ; j++) {
-      printf("   %d: %s.\n", j, lin_errmsg[j]);
+   for (status = 1; status <= 3; status++) {
+      printf("%4d: %s.\n", status, lin_errmsg[status]);
    }
 
 
    lin.flag = -1;
    linini(1, NAXIS, &lin);
 
-   for (j = 0; j < lin.naxis; j++) {
-      lin.crpix[j] = CRPIX[j];
-   }
-
    pcij = lin.pc;
    for (i = 0; i < lin.naxis; i++) {
+      lin.crpix[i] = CRPIX[i];
+
       for (j = 0; j < lin.naxis; j++) {
          *(pcij++) = PC[i][j];
       }
-   }
 
-   for (i = 0; i < lin.naxis; i++) {
       lin.cdelt[i] = CDELT[i];
    }
-
 
    for (k = 0; k < NCOORD; k++) {
       printf("\nPIX %d:", k+1);

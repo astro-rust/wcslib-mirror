@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel_f.c,v 4.0 2005/02/04 12:35:06 cal103 Exp $
+*   $Id: cel_f.c,v 4.1 2005/08/27 01:26:05 cal103 Exp $
 *===========================================================================*/
 
 #include <cel.h>
@@ -40,13 +40,12 @@
 #define CEL_PRJ    105
 
 #define CEL_EULER  200
-#define CEL_ISOLAT 201
+#define CEL_LATPRQ 201
+#define CEL_ISOLAT 202
 
 /*--------------------------------------------------------------------------*/
 
-int celini_(cel)
-
-int *cel;
+int celini_(int *cel)
 
 {
    return celini((struct celprm *)cel);
@@ -54,12 +53,7 @@ int *cel;
 
 /*--------------------------------------------------------------------------*/
 
-int celput_(cel, what, value, i)
-
-int *cel;
-const int *what;
-const void *value;
-const int *i;
+int celput_(int *cel, const int *what, const void *value, const int *i)
 
 {
    int k;
@@ -107,11 +101,7 @@ const int *i;
 
 /*--------------------------------------------------------------------------*/
 
-int celget_(cel, what, value)
-
-const int *cel;
-const int *what;
-void *value;
+int celget_(const int *cel, const int *what, void *value)
 
 {
    int k;
@@ -155,6 +145,9 @@ void *value;
          *(dvalp++) = celp->euler[k];
       }
       break;
+   case CEL_LATPRQ:
+      *ivalp = celp->latpreq;
+      break;
    case CEL_ISOLAT:
       *ivalp = celp->isolat;
       break;
@@ -167,9 +160,7 @@ void *value;
 
 /*--------------------------------------------------------------------------*/
 
-int celprt_(cel)
-
-int *cel;
+int celprt_(int *cel)
 
 {
    return celprt((struct celprm *)cel);
@@ -177,9 +168,7 @@ int *cel;
 
 /*--------------------------------------------------------------------------*/
 
-int celset_(cel)
-
-int *cel;
+int celset_(int *cel)
 
 {
    return celset((struct celprm *)cel);
@@ -187,14 +176,19 @@ int *cel;
 
 /*--------------------------------------------------------------------------*/
 
-int celx2s_(cel, nx, ny, sxy, sll, x, y, phi, theta, lng, lat, stat)
-
-int *cel;
-const int *nx, *ny, *sxy, *sll;
-const double x[], y[];
-double phi[], theta[];
-double lng[], lat[];
-int stat[];
+int celx2s_(
+   int *cel,
+   const int *nx,
+   const int *ny,
+   const int *sxy,
+   const int *sll,
+   const double x[],
+   const double y[],
+   double phi[],
+   double theta[],
+   double lng[],
+   double lat[],
+   int stat[])
 
 {
    return celx2s((struct celprm *)cel, *nx, *ny, *sxy, *sll, x, y, phi, theta,
@@ -203,14 +197,19 @@ int stat[];
 
 /*--------------------------------------------------------------------------*/
 
-int cels2x_(cel, nlng, nlat, sll, sxy, lng, lat, phi, theta, x, y, stat)
-
-int *cel;
-const int *nlng, *nlat, *sll, *sxy;
-const double lng[], lat[];
-double phi[], theta[];
-double x[], y[];
-int stat[];
+int cels2x_(
+   int *cel,
+   const int *nlng,
+   const int *nlat,
+   const int *sll,
+   const int *sxy,
+   const double lng[],
+   const double lat[],
+   double phi[],
+   double theta[],
+   double x[],
+   double y[],
+   int stat[])
 
 {
    return cels2x((struct celprm *)cel, *nlng, *nlat, *sll, *sxy, lng, lat,

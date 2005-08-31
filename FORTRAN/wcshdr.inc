@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,11 +27,11 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.inc,v 4.0 2005/02/04 12:39:21 cal103 Exp $
+*   $Id: wcshdr.inc,v 4.1 2005/08/26 14:09:26 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   WCSIDX, WCSPIH, WCSVCOPY, WCSVFREE
+      INTEGER   WCSIDX, WCSPIH, WCSTAB, WCSVCOPY, WCSVFREE
 
 *     Flag bits for the RELAX argument.
       INTEGER   WCSHDR_all, WCSHDR_reject, WCSHDR_CD00i00j,
@@ -47,3 +47,10 @@
       PARAMETER (WCSHDR_PC00i00j =  64)
       PARAMETER (WCSHDR_PROJPn   = 128)
       PARAMETER (WCSHDR_VSOURCEa = 256)
+
+      CHARACTER WCSHDR_ERRMSG(0:3)*80
+      DATA WCSHDR_ERRMSG /
+     :   'Success',
+     :   'Null wcsprm pointer passed',
+     :   'Memory allocation failed',
+     :   'Invalid tabular parameters'/

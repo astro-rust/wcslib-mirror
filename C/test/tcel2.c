@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel2.c,v 4.0 2005/02/04 06:24:35 cal103 Exp $
+*   $Id: tcel2.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
 *=============================================================================
 *
 *   tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -52,7 +52,7 @@ int main()
 {
    char   answer[16], ctrl, text[80];
    int    ci, crval1, crval1_j, crval2, crval2_i, first, ilat, ilng, iprj, j,
-          k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361];
+          k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361], status;
    float  xr[512], yr[512];
    double alpha_p, lat[181], lng[361], phi[361], theta[361], x[361], y[361];
    struct celprm native, celestial;
@@ -63,8 +63,8 @@ int main()
 
    /* List status return messages. */
    printf("\nList of cel status return values:\n");
-   for (k = 1; k <= 6 ; k++) {
-      printf("   %d: %s.\n", k, cel_errmsg[k]);
+   for (status = 1; status <= 6; status++) {
+      printf("%4d: %s.\n", status, cel_errmsg[status]);
    }
 
    printf("\n\nLegend\n------");
@@ -92,6 +92,7 @@ int main()
           "       skip: skip past invalid values of LONPOLE\n"
           "      break: break out of  inner loop on LONPOLE\n"
           "   continue: cycle through inner loop on LONPOLE\n"
+          "       proj: skip to next projection\n"
           "        inc: LONPOLE++, preserving CRVAL1 & CRVAL2\n"
           "       jump: CRVAL2++,  preserving CRVAL1 & LONPOLE\n"
           "       exit: terminate execution\n"
@@ -212,17 +213,18 @@ int main()
                cpgsci(2);
 
                /* Write parameter summary. */
-               sprintf(text, "(CRVAL1, CRVAL2, LONPOLE): (%4d,%+4d,%4d)",
-                 crval1, crval2, lonpole);
+               sprintf(text, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, "
+                  "%+3.3d)", crval1, crval2, lonpole);
                cpgtext(-180.0f, 200.0f, text);
 
                /* Skip invalid values of LONPOLE. */
                if (celset(&celestial)) {
-                  sprintf(text, "INVALID VALUE OF LONPOLE (= %d)", lonpole);
+                  sprintf(text, "INVALID VALUE OF LONPOLE (= %+3.3d)",
+                     lonpole);
                   cpgtext(-90.0f, 0.0f, text);
 
                   sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
-                     "(%d,%+d)", native.prj.code, nint(celestial.phi0),
+                     "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
                      nint(celestial.theta0));
                   cpgtext(-180.0f, -200.0f, text);
 
@@ -236,22 +238,32 @@ int main()
 
                /* Write parameters. */
                sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
-                  "(%d,%+d) - green circle with red centre", native.prj.code,
-                  nint(celestial.phi0), nint(celestial.theta0));
+                  "(%+3.3d, %+2.2d) - green circle with red centre",
+                  native.prj.code, nint(celestial.phi0),
+                  nint(celestial.theta0));
                cpgtext(-180.0f, -200.0f, text);
 
-               sprintf(text, "(CRVAL1, CRVAL2): (%d,%+d) - dashed grid "
-                 "lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
+               sprintf(text, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed grid"
+                  " lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
                cpgtext(-180.0f, -213.0f, text);
 
-               sprintf(text, "(LONPOLE, LATPOLE): (%d,%+d) -> (%d,%+d) - "
-                 "open green circle, green tag", lonpole, latpole,
-                 nint(celestial.ref[2]), nint(celestial.ref[3]));
+               sprintf(text, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
+                  "(%+3.3d, %+2.2d) - open green circle, green tag", lonpole,
+                  latpole, nint(celestial.ref[2]), nint(celestial.ref[3]));
                cpgtext(-180.0f, -226.0f, text);
 
-               sprintf(text, "(\\ga\\dp\\u, \\gd\\dp\\u): (%d,%+d)",
-                 nint(celestial.euler[0]), nint(90.0-celestial.euler[1]));
+               sprintf(text, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
+                  nint(celestial.euler[0]), nint(90.0-celestial.euler[1]));
                cpgtext(-180.0f, -239.0f, text);
+
+               if (celestial.latpreq == 0) {
+                  sprintf(text, "(LATPOLE not required.)");
+               } else if (celestial.latpreq == 1) {
+                  sprintf(text, "(LATPOLE disambiguates.)");
+               } else if (celestial.latpreq == 2) {
+                  sprintf(text, "(LATPOLE IS DEFINITIVE.)");
+               }
+               cpgtext(-40.0f, -239.0f, text);
 
 
                /* Draw the native graticule faintly in the background. */
@@ -509,7 +521,7 @@ int main()
                   printf("Next, skip, break, continue, exit [%c]: ", ctrl);
                   fgets(answer, 16, stdin);
 
-                  if (index("bBcCeEiIjJnNqQsS", (int)answer[0]) != 0) {
+                  if (index("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
                      ctrl = answer[0];
                   }
                }
@@ -518,6 +530,12 @@ int main()
                   lonpole_i = 1;
                } else {
                   lonpole_i = 15;
+               }
+
+               if (ctrl == 'P') {
+                  /* There's no point in skipping all projections. */
+                  ctrl = 'p';
+                  break;
                }
 
                if (ctrl == 'b' || ctrl == 'B') break;

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.f,v 4.0 2005/02/04 12:45:34 cal103 Exp $
+*   $Id: tspx.f,v 4.1 2005/08/26 13:54:19 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPX
@@ -52,7 +52,7 @@
      :         FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
      :         WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
      :         WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
-     :         VELOBETA, BETAVELO, LOGSPEC,  SPECLOG
+     :         VELOBETA, BETAVELO
 
       DATA C /2.99792458D8/
 *-----------------------------------------------------------------------
@@ -76,29 +76,29 @@
       STATUS = SPECX('VELO', 4.3D5, RESTFRQ, RESTWAV, SPX)
 
       WRITE (*, 30) SPX(1), SPX(2), SPXI(1), SPXI(2), (SPX(J), J=4,14)
- 30   FORMAT ('    restfrq: ',1PE20.12,/,'    restwav: ',1PE20.12,/,
-     :        '   wavetype: ',I3,/,      '   velotype: ',I3,//,
-     :        '       freq: ',1PE20.12,/,'       afrq: ',1PE20.12,/,
-     :        '       ener: ',1PE20.12,/,'       wavn: ',1PE20.12,/,
-     :        '       vrad: ',1PE20.12,/,'       wave: ',1PE20.12,/,
-     :        '       vopt: ',1PE20.12,/,'       zopt: ',1PE20.12,/,
-     :        '       awav: ',1PE20.12,/,'       velo: ',1PE20.12,/,
-     :        '       beta: ',1PE20.12,/)
+ 30   FORMAT ('    restfrq:',1PE20.12,/,'    restwav:',1PE20.12,/,
+     :        '   wavetype:',I3,/,      '   velotype:',I3,//,
+     :        '       freq:',1PE20.12,/,'       afrq:',1PE20.12,/,
+     :        '       ener:',1PE20.12,/,'       wavn:',1PE20.12,/,
+     :        '       vrad:',1PE20.12,/,'       wave:',1PE20.12,/,
+     :        '       vopt:',1PE20.12,/,'       zopt:',1PE20.12,/,
+     :        '       awav:',1PE20.12,/,'       velo:',1PE20.12,/,
+     :        '       beta:',1PE20.12,/)
 
       WRITE (*, 40) (SPX(J), J=15,40)
- 40   FORMAT ('dfreq/dafrq: ',1PE20.12,/,'dafrq/dfreq: ',1PE20.12,/,
-     :        'dfreq/dener: ',1PE20.12,/,'dener/dfreq: ',1PE20.12,/,
-     :        'dfreq/dwavn: ',1PE20.12,/,'dwavn/dfreq: ',1PE20.12,/,
-     :        'dfreq/dvrad: ',1PE20.12,/,'dvrad/dfreq: ',1PE20.12,/,
-     :        'dfreq/dwave: ',1PE20.12,/,'dwave/dfreq: ',1PE20.12,/,
-     :        'dfreq/dawav: ',1PE20.12,/,'dawav/dfreq: ',1PE20.12,/,
-     :        'dfreq/dvelo: ',1PE20.12,/,'dvelo/dfreq: ',1PE20.12,/,
-     :        'dwave/dvopt: ',1PE20.12,/,'dvopt/dwave: ',1PE20.12,/,
-     :        'dwave/dzopt: ',1PE20.12,/,'dzopt/dwave: ',1PE20.12,/,
-     :        'dwave/dawav: ',1PE20.12,/,'dawav/dwave: ',1PE20.12,/,
-     :        'dwave/dvelo: ',1PE20.12,/,'dvelo/dwave: ',1PE20.12,/,
-     :        'dawav/dvelo: ',1PE20.12,/,'dvelo/dawav: ',1PE20.12,/,
-     :        'dvelo/dbeta: ',1PE20.12,/,'dbeta/dvelo: ',1PE20.12,/)
+ 40   FORMAT ('dfreq/dafrq:',1PE20.12,/,'dafrq/dfreq:',1PE20.12,/,
+     :        'dfreq/dener:',1PE20.12,/,'dener/dfreq:',1PE20.12,/,
+     :        'dfreq/dwavn:',1PE20.12,/,'dwavn/dfreq:',1PE20.12,/,
+     :        'dfreq/dvrad:',1PE20.12,/,'dvrad/dfreq:',1PE20.12,/,
+     :        'dfreq/dwave:',1PE20.12,/,'dwave/dfreq:',1PE20.12,/,
+     :        'dfreq/dawav:',1PE20.12,/,'dawav/dfreq:',1PE20.12,/,
+     :        'dfreq/dvelo:',1PE20.12,/,'dvelo/dfreq:',1PE20.12,/,
+     :        'dwave/dvopt:',1PE20.12,/,'dvopt/dwave:',1PE20.12,/,
+     :        'dwave/dzopt:',1PE20.12,/,'dzopt/dwave:',1PE20.12,/,
+     :        'dwave/dawav:',1PE20.12,/,'dawav/dwave:',1PE20.12,/,
+     :        'dwave/dvelo:',1PE20.12,/,'dvelo/dwave:',1PE20.12,/,
+     :        'dawav/dvelo:',1PE20.12,/,'dvelo/dawav:',1PE20.12,/,
+     :        'dvelo/dbeta:',1PE20.12,/,'dbeta/dvelo:',1PE20.12,/)
 
 *     Construct a linear velocity spectrum.
       STEP = (2D0*C/NSPEC) / 2D0
@@ -183,20 +183,6 @@
      :              SPC2)
 
 
-*     Construct a logarithmic spectrum and test closure.
-      STEP = (40D0/NSPEC) / 2D0
-      K = -NSPEC
-      DO 70 J = 1, NSPEC
-         SPC1(J) = K*STEP
-         K = K + 2
- 70   CONTINUE
-
-      WRITE (*, 80) SPC1(1), SPC1(NSPEC), SPC1(2) - SPC1(1)
- 80   FORMAT (/,'Logarithmic range:',F6.1,' to',F5.1,', step:',F4.1)
-
-      CALL CLOSURE ('log', 'spec', 0D0, LOGSPEC, SPECLOG, SPC1, SPC2)
-      CALL CLOSURE ('spec', 'log', 0D0, SPECLOG, LOGSPEC, SPC2, SPC1)
-
       END
 
 *=======================================================================
@@ -225,7 +211,7 @@
       STATUS = FWD(PARM, NSPEC, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
          WRITE (*, 10) FROM, TO, STATUS
- 10      FORMAT (A,A,': ERROR',I2,'.')
+ 10      FORMAT (A,A,' ERROR',I2,'.')
       END IF
 
 *     Convert the second back to the first.
@@ -241,7 +227,7 @@
          IF (STAT1(J).NE.0) THEN
             IF (SKIP) WRITE (*, *)
             WRITE (*, 20) FROM, TO, FROM, SPEC1(J), TO, STAT1(J)
- 20         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,
+ 20         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,
      :              ' = ???, stat = ',I2)
             SKIP = .FALSE.
             GO TO 50
@@ -249,9 +235,9 @@
 
          IF (STAT2(J).NE.0) THEN
             IF (SKIP) WRITE (*, *)
-            WRITE (*, 30) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
+            WRITE (*, 30) TO, FROM, FROM, SPEC1(J), TO, SPEC2(J), FROM,
      :                    STAT2(J)
- 30         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,' = ',1PE18.12,
+ 30         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
      :              ' -> ',A,' = ???, stat = ',I2)
             SKIP = .FALSE.
             GO TO 50
@@ -268,15 +254,15 @@
             IF (SKIP) WRITE (*, *)
             WRITE (*, 40) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
      :                    CLOS(J), RESID
- 40         FORMAT (A,A,': ',A,' = ',1PE18.12,' -> ',A,' = ',1PE18.12,
-     :              ' ->',/,'          ',A,' = ',1PE18.12,',  resid = ',
-     :              1PE18.12)
+ 40         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
+     :              ' ->',/,'          ',A,' =',1PE19.12,',  resid =',
+     :              1PE19.12)
             SKIP = .FALSE.
          END IF
  50   CONTINUE
 
       WRITE (*, 60) FROM, TO, RESIDMAX
- 60   FORMAT (A,A,': Maximum closure residual = ',1PE18.12)
+ 60   FORMAT (A,A,': Maximum closure residual =',1PE19.12)
       IF (RESIDMAX.GT.TOL) THEN
          WRITE (*, *)
          SKIP = .FALSE.

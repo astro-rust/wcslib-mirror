@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.inc,v 4.0 2005/02/04 12:34:33 cal103 Exp $
+*   $Id: cel.inc,v 4.1 2005/08/26 14:01:45 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -53,3 +53,13 @@
 
       PARAMETER (CEL_EULER  = 200)
       PARAMETER (CEL_ISOLAT = 201)
+
+      CHARACTER CEL_ERRMSG(0:6)*80
+      DATA CEL_ERRMSG /
+     :   'Success',
+     :   'Null celprm pointer passed',
+     :   'Invalid projection parameters',
+     :   'Invalid coordinate transformation parameters',
+     :   'Ill-conditioned coordinate transformation parameters',
+     :   'One or more of the (x,y) coordinates were invalid',
+     :   'One or more of the (lng,lat) coordinates were invalid'/

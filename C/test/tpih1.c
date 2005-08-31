@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.0 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,70 +27,122 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.0 2005/02/04 06:30:41 cal103 Exp $
+*   $Id: tpih1.c,v 4.1 2005/08/22 07:39:28 cal103 Exp $
 *=============================================================================
 *
-*   tpih1 tests wcspih(), the WCS FITS parser for image headers, by reading a
-*   test header and using wcsprt() to print the resulting wcsprm structs.
+*   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
+*   which translates non-standard constructs.  It reads a test header and uses
+*   wcsprt() to print the resulting wcsprm structs.
+*
+*   Input comes from file "test.fits" using either fits_hdr2str() from CFITSIO
+*   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
+*   otherwise.
 *
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
 #include <string.h>
 
-#include <wcshdr.h>
+#ifdef DO_CFITSIO
+   #include <fitsio.h>
+#endif
+
 #include <wcs.h>
+#include <wcshdr.h>
+#include <wcsfix.h>
 
-int main(argc, argv)
-
-int argc;
-char *argv;
+int main()
 
 {
-   char infile[] = "wcs.fits";
-   char a, card[81], header[28801];
-   int  alts[27], i, k, nkeys, nreject, nwcs, relax, status;
+   char infile[] = "test.fits";
+   char a, *hptr;
+   int  alts[27], ctrl, i, j, ncards, nreject, nwcs, relax, stat[NWCSFIX],
+        status;
    struct wcsprm *wcs;
+#ifdef DO_CFITSIO
+   char *header;
+   fitsfile *fptr;
+#else
+   char card[81], header[288001];
+   int  gotend, k;
    FILE *fptr;
+#endif
 
    printf("\nTesting WCSLIB parser for FITS image headers\n"
           "--------------------------------------------\n\n");
 
-   /* Open the FITS WCS test header. */
+   /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
+#ifdef DO_CFITSIO
+   status = 0;
+
+   if (fits_open_file(&fptr, infile, READONLY, &status)) {
+      fits_report_error(stderr, status);
+      return 1;
+   }
+
+   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) {
+      fits_report_error(stderr, status);
+      return 1;
+   }
+
+   fits_close_file(fptr, &status);
+#else
    if ((fptr = fopen(infile, "r")) == 0) {
       fprintf(stderr, "ERROR opening %s\n", infile);
       return 1;
    }
 
-   /* Read in the header discarding COMMENT, &c. cards in the process. */
    k = 0;
-   nkeys = 0;
-   for (i = 0; i < 360; i++) {
-      if (fgets(card, 81, fptr) == 0) {
-         break;
+   ncards = 0;
+   gotend = 0;
+   for (j = 0; j < 100; j++) {
+      for (i = 0; i < 36; i++) {
+         if (fgets(card, 81, fptr) == 0) {
+            break;
+         }
+
+         if (strncmp(card, "        ", 8) == 0) continue;
+         if (strncmp(card, "COMMENT ", 8) == 0) continue;
+         if (strncmp(card, "HISTORY ", 8) == 0) continue;
+
+         strncpy(header+k, card, 80);
+         k += 80;
+         ncards++;
+
+         if (strncmp(card, "END     ", 8) == 0) {
+            /* An END card was read, but read the rest of the block. */
+            gotend = 1;
+         }
       }
 
-      if (strncmp(card, "        ", 8) == 0) continue;
-      if (strncmp(card, "COMMENT ", 8) == 0) continue;
-      if (strncmp(card, "HISTORY ", 8) == 0) continue;
-
-      strncpy(header+k, card, 80);
-      k += 80;
-      nkeys++;
-
-      if (strncmp(card, "END     ", 8) == 0) break;
+      if (gotend) break;
    }
    fclose(fptr);
+#endif
 
-   fprintf(stderr, "Found %d non-comment keywords.\n", nkeys);
+   fprintf(stderr, "Found %d non-comment header cards.\n\n", ncards);
 
+   /* Cull all WCS cards from the header but report illegal ones. */
+   printf("\nIllegal-WCS header cards rejected by wcspih():\n");
    relax = WCSHDR_all;
-   if (status = wcspih(header, nkeys, relax, 3, &nreject, &nwcs, &wcs)) {
-      fprintf(stderr, "wcspih ERROR %d, %s.\n", status, wcs_errmsg[status]);
+   ctrl = -2;
+   if (status = wcspih(header, ncards, relax, ctrl, &nreject, &nwcs, &wcs)) {
+      fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 
+   /* List cards that were not consumed by wcspih(). */
+   printf("\n\nNon-WCS header cards not used by wcspih():\n");
+   hptr = header;
+   while (*hptr) {
+      printf("%.80s\n", hptr);
+      hptr += 80;
+   }
+#ifdef DO_CFITSIO
+   free(header);
+#endif
+
    status = wcsidx(nwcs, &wcs, alts);
-   printf("Index of alternate coordinate descriptions found:\n  ");
+   printf("\n\nIndex of alternate coordinate descriptions found:\n  ");
    for (a = 'A'; a <= 'Z'; a++) {
       printf("%2c", a);
    }
@@ -106,15 +158,25 @@ char *argv;
 
    for (i = 0; i < nwcs; i++) {
       printf("\n------------------------------------"
-           "------------------------------------\n");
+             "------------------------------------\n");
+
+      /* Fix non-standard WCS keyvalues. */
+      if (status = wcsfix(7, 0, wcs+i, stat)) {
+         printf("wcsfix ERROR, status returns: (");
+         for (j = 0; j < NWCSFIX; j++) {
+            printf(j ? ", %d" : "%d", stat[j]);
+         }
+         printf(")\n\n");
+      }
+
       if (status = wcsset(wcs+i)) {
-         fprintf(stderr, "wcsset ERROR %d, %s.\n", status,
+         fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
 
       if (status = wcsprt(wcs+i)) {
-         fprintf(stderr, "wcsprt ERROR %d, %s.\n", status,
+         fprintf(stderr, "wcsprt ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
       }
    }

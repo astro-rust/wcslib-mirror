@@ -1,3 +1,25 @@
+WCSLIB version 4.1 (2005/08/31)
+-------------------------------
+
+* The FORTRAN wrappers and test programs are now completely up-to-date with
+  respect to the C implementation.
+
+* New include files, wrappers, and test programs:
+  fitshdr.inc, fitshdr_f.c, getwcstab.inc, getwcstab_f.c, log.inc, log_f.c,
+  sph.inc, tab.inc, tab_f.c, tfitshdr.f, tlog.f, ttab1.f, ttab2.f, ttab3.f,
+  tunits.f, twcsfix.f, twcstab.f, wcsfix.inc, wcsfix_f.c, wcsunits.inc,
+  wcsunits_f.c.
+
+* Updates to reflect changes to the C library and test programs:
+  cel.inc, cel_f.c, prj.inc, spc.inc, spc_f.c, spx.inc, spx_f.c, tlin.f,
+  tpih1.f, tpih2.f, tprj1.f, tprj2.f, tspc.f, tsph.f, tspx.f, twcs.f,
+  twcsmix.f, twcssub.f, wcs.inc, wcs_f.c, wcshdr.inc, wcshdr_f.c.
+
+* Added *_ERRMSG arrays containing status messages to all include files.
+
+* Removed support for K&R C.
+
+
 WCSLIB version 4.0 (2005/02/07)
 -------------------------------
 
@@ -12,6 +34,7 @@ WCSLIB version 4.0 (2005/02/07)
   exercise test programs that require PGPLOT (reported by Bill Pence,
   NASA/Goddard).  Also added an "install" target.
 
+
 WCSLIB version 3.6 (2004/08/25)
 -------------------------------
 
@@ -21,6 +44,7 @@ WCSLIB version 3.6 (2004/08/25)
 
 * Worked over the C, FORTRAN, and PGSBOX makefiles, in particular to make them
   all consistent.
+
 
 WCSLIB version 3.5 (2004/06/28)
 -------------------------------
@@ -38,6 +62,7 @@ WCSLIB version 3.5 (2004/06/28)
 
 * Modified wcs.inc to support changes to the wcsprm struct.
 
+
 WCSLIB version 3.4 (2004/02/11)
 WCSLIB version 3.3 (2003/10/21)
 WCSLIB version 3.2 (2003/09/09)
@@ -52,6 +77,7 @@ WCSLIB version 2.9 (2002/04/03)
 -------------------------------
 
 * Fixed CUBEFACE handling in WCSSET.
+
 
 WCSLIB version 2.8 (2001/11/16)
 -------------------------------
@@ -76,6 +102,7 @@ WCSLIB version 2.8 (2001/11/16)
   routines PRJSET, PRJFWD and PRJREV.  PRJPLT also now uses the projection
   type encoded in PRJ(11).
 
+
 WCSLIB version 2.7 (2001/02/19)
 -------------------------------
 
@@ -95,6 +122,7 @@ WCSLIB version 2.7 (2001/02/19)
 * A bug in WCSMIX was fixed - it was relying on the WCS array to have
   been initialized beforehand.
 
+
 WCSLIB version 2.6 (2000/05/10)
 -------------------------------
 
@@ -102,6 +130,7 @@ WCSLIB version 2.6 (2000/05/10)
 
 * Declare COSD and SIND in WCSFWD and WCSREV, reported by Clive Page
   (cgp@star.le.ac.uk).
+
 
 WCSLIB version 2.5 (1999/12/14)
 -------------------------------
@@ -130,6 +159,7 @@ WCSLIB version 2.5 (1999/12/14)
 * Describe the two alternate representations of the quadcube projections
   (i.e. faces laid out or stacked) in the prologue of wcs.f.
 
+
 WCSLIB version 2.4 (1996/09/23)
 -------------------------------
 
@@ -145,6 +175,7 @@ WCSLIB version 2.4 (1996/09/23)
   It is now set and tested for a specific magic value rather than simply being
   non-zero.
 
+
 WCSLIB version 2.3 (1996/06/24)
 -------------------------------
 
@@ -152,6 +183,7 @@ WCSLIB version 2.3 (1996/06/24)
 
 * Added a new test program, TWCS1, to verify closure of WCSFWD and WCSREV.
   The old TWCS test program is now called TWCS2.
+
 
 WCSLIB version 2.2 (1996/01/18)
 -------------------------------
@@ -223,10 +255,11 @@ for WCSFWD and WCSREV as described below.
 * The test programs have been enhanced in various ways and the library has
   been validated on an SGI machine using both 32-bit and 64-bit compilers.
 
+
 WCSLIB version 1.0 (1995/01/31)
 -------------------------------
 
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 4.0 2005/02/04 12:48:00 cal103 Exp $
+$Id: CHANGES,v 4.1 2005/08/30 08:14:46 cal103 Exp $
