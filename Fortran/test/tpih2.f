@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.f,v 4.1 2005/08/26 13:41:14 cal103 Exp $
+*   $Id: tpih2.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -58,8 +58,9 @@
       DATA C0     /7*-1/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
- 10   FORMAT (/,'Testing WCSLIB parser for FITS image headers',/,
-     :          '--------------------------------------------',/)
+ 10   FORMAT (
+     :   'Testing WCSLIB parser for FITS image headers (tpih2.f)',/,
+     :   '------------------------------------------------------',/)
 
 *     Open the FITS WCS test header for formatted, direct I/O.
       OPEN (UNIT=1, FILE=INFILE, FORM='FORMATTED', ACCESS='DIRECT',
