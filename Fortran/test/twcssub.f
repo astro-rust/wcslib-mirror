@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.f,v 4.1 2005/08/26 13:59:44 cal103 Exp $
+*   $Id: twcssub.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -127,9 +127,10 @@
       END IF
 
       WRITE (*, 60)
- 60   FORMAT (/,'Testing WCSLIB subimage extraction subroutine',/,
-     :          '---------------------------------------------',/,
-     :        /,'Initial contents of wcsprm struct:')
+ 60   FORMAT (
+     :   'Testing WCSLIB subimage extraction subroutine (twcssub.f)',/,
+     :   '---------------------------------------------------------',/,
+     :   'Initial contents of wcsprm struct:')
       STATUS = WCSPRT (WCS)
 
 
