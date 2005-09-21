@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab1.f,v 4.1 2005/08/26 05:22:49 cal103 Exp $
+*   $Id: ttab1.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TTAB1
@@ -60,10 +60,11 @@
 *-----------------------------------------------------------------------
 
       WRITE (*, 10) TOL
- 10   FORMAT (/,
-     :   'Testing closure of WCSLIB tabular coordinate routines',/,
-     :   '-----------------------------------------------------',//,
-     :   'Reporting tolerance',1PG8.1,'.')
+ 10   FORMAT ('Testing closure of WCSLIB tabular coordinate routines ',
+     :        '(ttab1.f)',/,
+     :        '------------------------------------------------------',
+     :        '---------',//,
+     :        'Reporting tolerance',1PG8.1,'.')
 
 *     First a 1-dimensional table from Sect. 6.2.3 of Paper III.
       WRITE (*, '(/,A)') 'One-dimensional test:'
@@ -253,5 +254,5 @@
 
 
  999  STATUS = TABFREE (TAB)
- 
+
       END
