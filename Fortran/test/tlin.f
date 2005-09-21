@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.f,v 4.1 2005/08/26 02:09:54 cal103 Exp $
+*   $Id: tlin.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -62,15 +62,10 @@
      :           /303.0D0, 265.0D0, 112.4D0, 144.5D0,  28.2D0,
      :             19.0D0,  57.0D0,   2.0D0,  15.0D0,  42.0D0/
 *-----------------------------------------------------------------------
-*     Uncomment the following two lines to raise SIGFPE on floating
-*     point exceptions for the Sun FORTRAN compiler.  This signal can
-*     be caught within 'dbx' by issuing the command "catch FPE".
-*#include <f77_floatingpoint.h>
-*     call ieee_handler ('set', 'common', SIGFPE_ABORT)
-
       WRITE (*, 10)
- 10   FORMAT (/,'Testing WCSLIB linear transformation routines',/,
-     :          '---------------------------------------------')
+ 10   FORMAT (
+     :   'Testing WCSLIB linear transformation routines (tlin.f)',/,
+     :   '------------------------------------------------------')
 
       STATUS = LINPUT (LIN, LIN_FLAG, -1, 0, 0)
       STATUS = LININI (NAXIS, LIN)
