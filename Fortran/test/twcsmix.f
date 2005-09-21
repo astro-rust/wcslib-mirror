@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.f,v 4.1 2005/08/26 05:48:45 cal103 Exp $
+*   $Id: twcsmix.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -89,15 +89,9 @@
      :             /2, 1, 0D0,
      :              2, 2, 0D0/
 *-----------------------------------------------------------------------
-*     Uncomment the following two lines to raise SIGFPE on floating
-*     point exceptions for the Sun FORTRAN compiler.  This signal can
-*     be caught within 'dbx' by issuing the command "catch FPE".
-*#include <floatingpoint.h>
-*     call ieee_handler ('set', 'common', SIGFPE_ABORT)
-
-      WRITE (*, 5)
- 5    FORMAT (/,'Testing WCSLIB wcsmix routine',/,
-     :          '-----------------------------')
+      WRITE (*, 10)
+ 10   FORMAT ('Testing WCSLIB wcsmix routine (twcsmix.f)',/,
+     :        '-----------------------------------------')
 
 *     PGPLOT initialization.
       CALL PGBEG (0, '/xwindow', 1, 1)
