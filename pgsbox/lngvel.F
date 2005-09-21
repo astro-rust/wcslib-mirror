@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   PGSBOX 4.1 - a non-linear coordinate axis plotter for PGPLOT.
+*   PGSBOX 4.2 - a non-linear coordinate axis plotter for PGPLOT.
 *   Copyright (C) 1997-2005, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lngvel.F,v 4.1 2005/08/19 13:38:43 cal103 Exp $
+*   $Id: lngvel.F,v 4.2 2005/09/21 13:27:15 cal103 Exp $
 *=======================================================================
 *
 *   LNGVEL defines a longitude/velocity coordinate system for PGSBOX.
