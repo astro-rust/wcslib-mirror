@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab2.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
+*   $Id: ttab2.c,v 4.2 2005/09/22 01:52:59 cal103 Exp $
 *=============================================================================
 *
 *   ttab2 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -46,30 +46,31 @@
 
 #include <tab.h>
 
+#define K1 2
+#define K2 2
+
+/* Number of subdivisions on each side of the interpolation element. */
+#define NP 128
+
 int main()
 
 {
    /* Set up a 2 x 2 lookup table. */
-   const int M  = 2;
-   const int K1 = 2;
-   const int K2 = 2;
+   const int M = 2;
    const int K[] = {K1, K2};
    const int map[] = {0, 1};
    const double crval[] = {0.0, 0.0};
 
-   /* Number of subdivisions on each side of the interpolation element. */
-   const int NP = 128;
-
    char text[80];
-   int i, j, k, l, l1, l2, l3, m, stat[NP*NP], status;
-   float array[NP][NP], clev[11];
-   const float scl = 1.0f/(NP-1);
-   float ltm[] = {-scl, scl, 0.0f, -scl, 0.0f, scl};
-   double x[NP][NP][M], world[NP][NP][M];
+   int i, j, k, l, l1, l2, l3, lstep, m, stat[NP*NP], status;
+   float array[NP][NP], clev[31], v0, v1, w;
+   const float scl = 2.0f/(NP-1);
+   float ltm[6];
+   double x[NP][NP][2], world[NP][NP][2];
    struct tabprm tab;
 
-   printf("\nTesting WCSLIB coordinate lookup table routines\n");
-   printf("-----------------------------------------------\n");
+   printf("Testing WCSLIB coordinate lookup table routines (ttab2.c)\n"
+          "---------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of tab status return values:\n");
@@ -87,11 +88,18 @@ int main()
    cpgsch(0.7f);
 
    /* The viewport is slightly oversized. */
-   cpgwnad(-0.1f, 1.1f, -0.1f, 1.1f);
+   cpgwnad(-0.65f, 1.65f, -0.65f, 1.65f);
 
-   for (l = 0; l <= 10; l++) {
-      clev[l] = 0.1f*l;
+   for (l = 0; l <= 30; l++) {
+      clev[l] = 0.2f*(l-10);
    }
+
+   ltm[0] = -scl*(1.0f + (NP-1)/4.0f);
+   ltm[1] =  scl;
+   ltm[2] =  0.0f;
+   ltm[3] = -scl*(1.0f + (NP-1)/4.0f);
+   ltm[4] =  0.0f;
+   ltm[5] =  scl;
 
 
    /* Set up the lookup table. */
@@ -115,8 +123,8 @@ int main()
    /* Subdivide the interpolation element. */
    for (i = 0; i < NP; i++) {
       for (j = 0; j < NP; j++) {
-         x[i][j][0] = j*(K1-1.0)/(NP-1.0) - crval[0];
-         x[i][j][1] = i*(K2-1.0)/(NP-1.0) - crval[1];
+         x[i][j][0] = j*(K1-1.0)*scl - 0.5 - crval[0];
+         x[i][j][1] = i*(K2-1.0)*scl - 0.5 - crval[1];
       }
    }
 
@@ -134,16 +142,17 @@ int main()
       /* (k1,k2) = (1,1). */
       tab.coord[7] = 0.01 * l3;
 
-      for (l1 = 0; l1 <= 100; l1 += 20) {
+      for (l2 = 0; l2 <= 100; l2 += 20) {
          /* (k1,k2) = (0,1). */
-         tab.coord[3] = 0.01 * l1;
+         tab.coord[3] = 0.01 * l2;
 
          cpgpage();
-         for (l2 = 0; l2 <= 100; l2 += 2) {
+         for (l1 = 0; l1 <= 100; l1 += 2) {
             /* (k1,k2) = (1,0). */
-            tab.coord[5] = 0.01 * l2;
+            tab.coord[5] = 0.01 * l1;
 
             /* Compute coordinates within the interpolation element. */
+            tab.flag = 0;
             if (status = tabx2s(&tab, NP*NP, 2, (double *)x, (double *)world,
                                 stat)) {
                printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
@@ -153,53 +162,90 @@ int main()
             cpgbbuf();
             cpgeras();
             cpgsci(1);
+            cpgslw(3);
             cpgbox("BCNST", 0.0f, 0, "BCNSTV", 0.0f, 0);
+            cpgmtxt("T", 0.7f, 0.5f, 0.5f, "-TAB coordinates:  "
+               "linear interpolation / extrapolation in 2-D");
 
             /* Draw the boundary of the interpolation element in red. */
             cpgsci(2);
-            cpgmove(0.0f, 0.0f);
-            cpgdraw(1.0f, 0.0f);
-            cpgdraw(1.0f, 1.0f);
-            cpgdraw(0.0f, 1.0f);
-            cpgdraw(0.0f, 0.0f);
+            cpgmove(-0.5f,  0.0f);
+            cpgdraw( 1.5f,  0.0f);
+
+            cpgmove( 1.0f, -0.5f);
+            cpgdraw( 1.0f,  1.5f);
+
+            cpgmove( 1.5f,  1.0f);
+            cpgdraw(-0.5f,  1.0f);
+
+            cpgmove( 0.0f,  1.5f);
+            cpgdraw( 0.0f, -0.5f);
 
             /* Label the value of the coordinate element in each corner. */
             sprintf(text, "%.1f", tab.coord[1]);
-            cpgtext(-0.05f, -0.03f, text);
+            cpgtext(-0.09f, -0.05f, text);
             sprintf(text, "%.1f", tab.coord[3]);
-            cpgtext( 1.01f, -0.03f, text);
+            cpgtext( 1.02f, -0.05f, text);
             sprintf(text, "%.2f", tab.coord[5]);
-            cpgtext(-0.05f,  1.01f, text);
+            cpgtext(-0.13f,  1.02f, text);
             sprintf(text, "%.1f", tab.coord[7]);
-            cpgtext( 1.01f,  1.01f, text);
+            cpgtext( 1.02f,  1.02f, text);
 
-            cpgsci(5);
+            cpgsci(1);
             /* Contour labelling: bottom. */
-            for (l = 10; l < l1; l += 10) {
-               sprintf(text, "%.1f", l*0.01f);
-               cpgtext(((float)l)/l1 - 0.02f, -0.03f, text);
+            v0 = world[0][0][1];
+            v1 = world[0][NP-1][1];
+            if (v0 != v1) {
+               lstep = (abs((int)((v1-v0)/0.2f)) < 10) ? 20 : 40;
+               for (l = -200; l <= 300; l += lstep) {
+                  w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
+                  if (w < -0.5 || w > 1.5) continue;
+
+                  sprintf(text, "%4.1f", l*0.01f);
+                  cpgptxt(w+0.04f, -0.56f, 0.0f, 1.0f, text);
+               }
             }
 
             /* Contour labelling: left. */
-            for (l = 10; l < l2; l += 10) {
-               sprintf(text, "%.1f", l*0.01f);
-               cpgtext(-0.05f, ((float)l)/l2 - 0.01f, text);
+            v0 = world[0][0][1];
+            v1 = world[NP-1][0][1];
+            if (v0 != v1) {
+               lstep = (abs((int)((v1-v0)/0.2f)) < 10) ? 20 : 40;
+               for (l = -200; l <= 300; l += lstep) {
+                  w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
+                  if (w < -0.5 || w > 1.5) continue;
+
+                  sprintf(text, "%4.1f", l*0.01f);
+                  cpgptxt(-0.52f, w-0.02f, 0.0f, 1.0f, text);
+               }
             }
 
             /* Contour labelling: right. */
-            for (l = 10; l < 100; l += 10) {
-               if (l <= l1 && l <= l3) continue;
-               if (l >= l1 && l >= l3) continue;
-               sprintf(text, "%.1f", l*0.01f);
-               cpgtext(1.01f, ((float)(l-l1))/(l3-l1) - 0.01f, text);
+            v0 = world[0][NP-1][1];
+            v1 = world[NP-1][NP-1][1];
+            if (v0 != v1) {
+               lstep = (abs((int)((v1-v0)/0.2f)) < 10) ? 20 : 40;
+               for (l = -200; l <= 300; l += lstep) {
+                  w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
+                  if (w < -0.5 || w > 1.5) continue;
+
+                  sprintf(text, "%.1f", l*0.01f);
+                  cpgptxt(1.52f, w-0.02f, 0.0f, 0.0f, text);
+               }
             }
 
             /* Contour labelling: top. */
-            for (l = 10; l < 100; l += 10) {
-               if (l <= l2 && l <= l3) continue;
-               if (l >= l2 && l >= l3) continue;
-               sprintf(text, "%.1f", l*0.01f);
-               cpgtext(((float)(l-l2))/(l3-l2) - 0.02f, 1.01f, text);
+            v0 = world[NP-1][0][1];
+            v1 = world[NP-1][NP-1][1];
+            if (v0 != v1) {
+               lstep = (abs((int)((v1-v0)/0.2f)) < 10) ? 20 : 40;
+               for (l = -200; l <= 300; l += lstep) {
+                  w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
+                  if (w < -0.5 || w > 1.5) continue;
+
+                  sprintf(text, "%4.1f", l*0.01f);
+                  cpgptxt(w+0.04f, 1.52f, 0.0f, 1.0f, text);
+               }
             }
 
             /* Draw contours for the second coordinate element. */
@@ -209,8 +255,15 @@ int main()
                }
             }
 
-            cpgsci(m?5:1);
-            cpgcont(array[0], NP, NP, 1, NP, 1, NP, clev, 11, ltm);
+            cpgsci(4);
+            cpgslw(2);
+            cpgcont(array[0], NP, NP, 1, NP, 1, NP, clev, 10, ltm);
+
+            cpgsci(7);
+            cpgcont(array[0], NP, NP, 1, NP, 1, NP, clev+10, 1, ltm);
+
+            cpgsci(5);
+            cpgcont(array[0], NP, NP, 1, NP, 1, NP, clev+11, 20, ltm);
 
             cpgebuf();
          }
