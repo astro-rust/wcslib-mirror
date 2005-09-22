@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsulex.l,v 4.1 2005/08/25 07:26:29 cal103 Exp $
+*   $Id: wcsulex.l,v 4.2 2005/09/22 08:59:02 cal103 Exp $
 *=============================================================================
 *
 *   wcsulex.l is a Flex description file containing the definition of a
@@ -86,7 +86,6 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 %{
 #include <math.h>
 #include <stdio.h>
-#include <unistd.h>
 
 #include "wcsmath.h"
 #include "wcsunits.h"
