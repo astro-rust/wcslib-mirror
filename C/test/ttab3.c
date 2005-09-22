@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab3.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
+*   $Id: ttab3.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -46,13 +46,14 @@
 #include <prj.h>
 #include <tab.h>
 
+#define K1 271
+#define K2 235
+
 int main()
 
 {
    /* Set up the lookup table. */
    const int M  = 2;
-   const int K1 = 271;
-   const int K2 = 235;
    const int K[] = {K1, K2};
    const int map[] = {0, 1};
    const double crval[] = {135.0, 95.0};
@@ -64,8 +65,9 @@ int main()
    struct tabprm tab;
    struct prjprm prj;
 
-   printf("\nTesting WCSLIB inverse coordinate lookup table routines\n");
-   printf("-------------------------------------------------------\n");
+   printf(
+      "Testing WCSLIB inverse coordinate lookup table routines (ttab3.c)\n"
+      "-----------------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of tab status return values:\n");
