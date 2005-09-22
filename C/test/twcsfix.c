@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.c,v 4.1 2005/08/25 06:25:16 cal103 Exp $
+*   $Id: twcsfix.c,v 4.2 2005/09/22 02:03:02 cal103 Exp $
 *=============================================================================
 *
 *   twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -72,8 +72,8 @@ int main()
    int i, stat[NWCSFIX], status;
    struct wcsprm wcs;
 
-   printf("\nTesting WCSLIB translator for non-standard usage\n"
-          "------------------------------------------------\n\n");
+   printf("Testing WCSLIB translator for non-standard usage (twcsfix.c)\n"
+          "------------------------------------------------------------\n\n");
 
    wcs.flag = -1;
    parser(&wcs);
