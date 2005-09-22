@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.c,v 4.1 2005/08/26 13:12:51 cal103 Exp $
+*   $Id: twcs.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice
@@ -36,7 +36,6 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <malloc.h>
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -92,9 +91,10 @@ int main()
 /* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
-   printf("\nTesting closure of WCSLIB world coordinate transformation "
-          "routines\n--------------------------------------------------"
-          "----------------\n");
+   printf("Testing closure of WCSLIB world coordinate transformation "
+          "routines (twcs.c)\n"
+          "----------------------------------------------------------"
+          "-----------------\n");
 
    /* List status return messages. */
    printf("\nList of wcs status return values:\n");
