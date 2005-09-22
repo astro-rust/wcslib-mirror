@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: getwcstab.c,v 4.1 2005/08/30 07:32:42 cal103 Exp $
+*   $Id: getwcstab.c,v 4.2 2005/09/22 12:40:19 cal103 Exp $
 *===========================================================================*/
 
 #include <stdlib.h>
@@ -54,7 +54,7 @@ int fits_read_wcstab(
    if (*status) return *status;
 
    if (fptr == 0) {
-      return (*status = 115);
+      return (*status = NULL_INPUT_PTR);
    }
 
    if (nwtb == 0) return 0;
@@ -84,12 +84,12 @@ int fits_read_wcstab(
 
       /* Get the array dimensions and check for consistency. */
       if (wtbp->ndim < 1) {
-         *status = 323;
+         *status = NEG_AXIS;
          goto cleanup;
       }
 
       if (!(naxes = calloc(wtbp->ndim, sizeof(long)))) {
-         *status = 113;
+         *status = MEMORY_ALLOCATION;
          goto cleanup;
       }
 
@@ -98,8 +98,15 @@ int fits_read_wcstab(
       }
 
       if (naxis != wtbp->ndim) {
-         *status = 263;
-         goto cleanup;
+         if (wtbp->kind == 'c' && wtbp->ndim == 2) {
+            /* Allow TDIMn to be omitted for degenerate coordinate arrays. */
+            naxis = 2;
+            naxes[1] = naxes[0];
+            naxes[0] = 1;
+         } else {
+            *status = BAD_TDIM;
+            goto cleanup;
+         }
       }
 
       if (wtbp->kind == 'c') {
@@ -113,7 +120,7 @@ int fits_read_wcstab(
          /* Index vector; check length. */
          if ((nelem = naxes[0]) != *(wtbp->dimlen)) {
             /* N.B. coordinate array precedes the index vectors. */
-            *status = 263;
+            *status = BAD_TDIM;
             goto cleanup;
          }
       }
@@ -123,7 +130,7 @@ int fits_read_wcstab(
 
       /* Allocate memory for the array. */
       if (!(*wtbp->arrayp = calloc((size_t)nelem, sizeof(double)))) {
-         *status = 113;
+         *status = MEMORY_ALLOCATION;
          goto cleanup;
       }
 
