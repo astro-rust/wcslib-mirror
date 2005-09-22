@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel2.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
+*   $Id: tcel2.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -41,7 +41,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <strings.h>
+#include <string.h>
 
 #include <cel.h>
 
@@ -58,8 +58,9 @@ int main()
    struct celprm native, celestial;
 
 
-   printf("\nTesting WCSLIB celestial coordinate transformation routines\n");
-   printf("-----------------------------------------------------------\n");
+   printf(
+   "Testing WCSLIB celestial coordinate transformation routines (tcel2.c)\n"
+   "---------------------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of cel status return values:\n");
@@ -521,7 +522,7 @@ int main()
                   printf("Next, skip, break, continue, exit [%c]: ", ctrl);
                   fgets(answer, 16, stdin);
 
-                  if (index("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
+                  if (strchr("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
                      ctrl = answer[0];
                   }
                }
