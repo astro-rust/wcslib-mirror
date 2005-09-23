@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tunits.f,v 4.1 2005/08/26 01:52:41 cal103 Exp $
+*   $Id: tunits.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TUNITS
@@ -49,8 +49,8 @@
       INTRCT = ISATTY(5)
 
       WRITE (*, 10)
- 10   FORMAT (/,'Testing FITS unit specification parser',/,
-     :          '--------------------------------------')
+ 10   FORMAT ('Testing FITS unit specification parser (tunits.f)',/,
+     :        '-------------------------------------------------')
       IF (INTRCT) WRITE (*, 20)
  20   FORMAT (/,'To test WCSULEX, enter <CR> when prompted with "Unit ',
      :          'string (want):".')

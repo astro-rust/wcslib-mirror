@@ -1,5 +1,5 @@
 *-----------------------------------------------------------------------------
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -26,7 +26,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcstab.cards,v 4.1 2005/08/25 06:25:16 cal103 Exp $
+*   $Id: wcstab.cards,v 4.2 2005/09/22 08:09:57 cal103 Exp $
 *-----------------------------------------------------------------------------
 * List of FITS header cards used by 'twcstab' to construct a FITS file for
 * testing wcstab() and fits_read_wcstab().  The coordinate arrays and index
@@ -67,7 +67,7 @@ PC2_2   =          0.996194698 / 5 deg rotation matrix element
 CDELT1  =                  1.0 / Index (psi_m) changes by one per pixel
 CDELT2  =                  1.0 / Index (psi_m) changes by one per pixel
 CRVAL1  =                136.0 / Table index (Psi_m) at the reference point
-CRVAL2  =                 72.0 / Table index (Psi_m) at the reference point
+CRVAL2  =                 76.0 / Table index (Psi_m) at the reference point
 
 CTYPE1  = 'RA---TAB'           / Right ascension in lookup table
 CUNIT1  = 'deg'                / Right ascension units
@@ -98,8 +98,8 @@ PC3_3   =                  1.0 / Linear transformation matrix element
 PC3_4   =                  0.0 / Linear transformation matrix element
 PC4_3   =                  1.0 / Linear transformation matrix element
 PC4_4   =                  1.0 / Linear transformation matrix element
-CDELT1  =                  1.0 / Index (psi_m) changes by one per pixel
-CDELT2  =                  1.0 / Index (psi_m) changes by one per pixel
+CDELT3  =                  1.0 / Index (psi_m) changes by one per pixel
+CDELT4  =                  1.0 / Index (psi_m) changes by one per pixel
 CRVAL3  =                  0.5 / Table index (Psi_m) at the reference point
 CRVAL4  =                  0.0 / Table index (Psi_m) at the reference point
 

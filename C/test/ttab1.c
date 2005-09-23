@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab1.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
+*   $Id: ttab1.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   ttab1 tests the -TAB routines for closure.
@@ -42,21 +42,25 @@
 /* Reporting tolerance. */
 const double tol = 1.0e-8;
 
+#define K1 32
+#define K2 16
+
 int main()
 
 {
-   const int M  = 2;
-   const int K[] = {32, 16};
+   const int M = 2;
+   const int K[] = {K1, K2};
    const int map[] = {0, 1};
    const double crval[] = {1.0, -1.0};
 
    int i, j, k, k1, k2, m, n, stat0[128], stat1[128], status;
-   double crpix4, epsilon, resid, residmax, time[12], world[11][11][M],
-          xt0[12], xt1[12], x0[11][11][M], x1[11][11][M], z;
+   double crpix4, epsilon, resid, residmax, time[12], world[11][11][2],
+          xt0[12], xt1[12], x0[11][11][2], x1[11][11][2], z;
    struct tabprm tab;
 
-   printf("\nTesting closure of WCSLIB tabular coordinate routines\n");
-   printf("-----------------------------------------------------\n");
+   printf(
+      "Testing closure of WCSLIB tabular coordinate routines (ttab1.c)\n"
+      "---------------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of tab status return values:\n");
@@ -174,18 +178,18 @@ int main()
    }
 
    n = 0;
-   z = 1.0 / ((K[0]-1) * (K[1]-1));
-   for (k2 = 0; k2 < K[1]; k2++) {
-      for (k1 = 0; k1 < K[0]; k1++) {
+   z = 1.0 / ((K1-1) * (K2-1));
+   for (k2 = 0; k2 < K2; k2++) {
+      for (k1 = 0; k1 < K1; k1++) {
          tab.coord[n++] =  3.0*k1*k2*z;
-         tab.coord[n++] = -1.0*(K[0]-k1-1)*k2*z + 0.01*k1;
+         tab.coord[n++] = -1.0*(K1-k1-1)*k2*z + 0.01*k1;
       }
    }
 
    for (i = 0; i < 11; i++) {
       for (j = 0; j < 11; j++) {
-         x0[i][j][0] = j*(K[0]-1)/10.0 - crval[0];
-         x0[i][j][1] = i*(K[1]-1)/10.0 - crval[1];
+         x0[i][j][0] = j*(K1-1)/10.0 - crval[0];
+         x0[i][j][1] = i*(K2-1)/10.0 - crval[1];
       }
    }
 

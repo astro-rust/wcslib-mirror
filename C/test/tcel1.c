@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel1.c,v 4.1 2005/08/22 07:29:13 cal103 Exp $
+*   $Id: tcel1.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   tcel1 tests the spherical projection driver routines supplied with WCSLIB
@@ -55,8 +55,9 @@ int main()
    struct celprm native, celestial;
 
 
-   printf("\nTesting WCSLIB celestial coordinate transformation routines\n");
-   printf("-----------------------------------------------------------\n");
+   printf(
+   "Testing WCSLIB celestial coordinate transformation routines (tcel1.c)\n"
+   "---------------------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of cel status return values:\n");

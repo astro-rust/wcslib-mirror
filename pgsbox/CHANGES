@@ -1,3 +1,10 @@
+PGSBOX version 4.2 (2005/09/23)
+-------------------------------
+
+* No substantive changes were made; the version number was incremented solely
+  to keep it in sync with WCSLIB.
+
+
 PGSBOX version 4.1 (2005/08/31)
 -------------------------------
 
@@ -114,4 +121,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 4.1 2005/08/30 08:16:14 cal103 Exp $
+$Id: CHANGES,v 4.2 2005/09/23 04:23:56 cal103 Exp $

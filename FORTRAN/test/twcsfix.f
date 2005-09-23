@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.f,v 4.1 2005/08/26 01:52:41 cal103 Exp $
+*   $Id: twcsfix.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -54,7 +54,7 @@
      :          RESTWAV
       CHARACTER CTYPE(N)*72, CUNIT(N)*72, DATEOBS*72
 
-      COMMON /HEADER/ NAXIS, CRPIX, PC, CDELT, CRVAL, RESTFRQ, RESTWAV
+      COMMON /HEADER/ CRPIX, PC, CDELT, CRVAL, RESTFRQ, RESTWAV, NAXIS
       COMMON /HEADCH/ CTYPE, CUNIT, DATEOBS
 
       DATA NAXIS   /N/
@@ -84,11 +84,11 @@
       CHARACTER CTYPES*8
       INTEGER   WCS(WCSLEN)
 *-----------------------------------------------------------------------
-
       WRITE (*, 10)
- 10   FORMAT (/,'Testing WCSLIB translator for non-standard usage',
-     :        /,'------------------------------------------------',/)
-
+ 10   FORMAT ('Testing WCSLIB translator for non-standard usage ',
+     :        '(twcsfix.f)',/,
+     :        '-------------------------------------------------',
+     :        '-----------',/)
 
 *     This routine simulates the actions of a FITS header parser.
       STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
@@ -105,7 +105,7 @@
       IF (STATUS.NE.0) THEN
          WRITE (*, 30) (STAT(I), I=1,WCSFIX_NWCS)
  30      FORMAT ('WCSFIX ERROR, status returns: (',(I2,:,','),')')
-         RETURN
+         GO TO 999
       END IF
 
       STATUS = WCSPRT (WCS)
@@ -118,14 +118,14 @@
       IF (STATUS.NE.0) THEN
          WRITE (*, 40) STATUS
  40      FORMAT ('WCSPTR ERROR',I2,'.')
-         RETURN
+         GO TO 999
       END IF
 
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
          WRITE (*, 50) STATUS
  50      FORMAT ('WCSSET ERROR',I2,'.')
-         RETURN
+         GO TO 999
       END IF
 
       STATUS = WCSPRT (WCS)
@@ -133,7 +133,7 @@
       STATUS = WCSFREE (WCS)
 
 
-      RETURN
+ 999  CONTINUE
       END
 
 *-----------------------------------------------------------------------
@@ -156,7 +156,7 @@
      :          PC(N,N), RESTFRQ, RESTWAV
       CHARACTER CTYPE(N)*72, CUNIT(N)*72, DATEOBS*72
 
-      COMMON /HEADER/ NAXIS, CRPIX, PC, CDELT, CRVAL, RESTFRQ, RESTWAV
+      COMMON /HEADER/ CRPIX, PC, CDELT, CRVAL, RESTFRQ, RESTWAV, NAXIS
       COMMON /HEADCH/ CTYPE, CUNIT, DATEOBS
 
       INCLUDE 'wcsunits.inc'
@@ -175,7 +175,7 @@
          STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
 
 *        Translate non-standard units specifications.
-         STATUS = WCSUTRN (7, CUNIT(I));
+         STATUS = WCSUTRN (7, CUNIT(I))
          STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
 
          STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)

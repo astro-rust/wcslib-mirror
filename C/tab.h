@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.h,v 4.1 2005/08/25 12:25:27 cal103 Exp $
+*   $Id: tab.h,v 4.2 2005/09/22 08:59:02 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.1 - C routines that implement tabular coordinate systems as
+*   WCSLIB 4.2 - C routines that implement tabular coordinate systems as
 *   defined by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",

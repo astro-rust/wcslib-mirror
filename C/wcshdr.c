@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.1 2005/08/31 03:52:31 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2 2005/09/22 08:53:12 cal103 Exp $
 *===========================================================================*/
 
 #include <stdlib.h>
@@ -307,7 +307,6 @@ int wcstab(struct wcsprm *wcs)
             wtbp->extlev = PVi_2a[itabax];
             strcpy(wtbp->ttype, PSi_2a[itabax]);
             wtbp->row    = 1L;
-            wtbp->kind   = 0;
             wtbp->ndim   = 1;
             wtbp->dimlen = wcs->tab[itab].K + m;
             wtbp->arrayp = wcs->tab[itab].index + m;

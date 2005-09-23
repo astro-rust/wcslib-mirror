@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel1.f,v 4.1 2005/08/30 08:14:07 cal103 Exp $
+*   $Id: tcel1.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -52,10 +52,10 @@
       INTEGER   PRJ(PRJLEN)
 *-----------------------------------------------------------------------
       WRITE (*, 10)
- 10   FORMAT (/,'Testing WCSLIB celestial coordinate transformation ',
-     :          'routines',/,
-     :          '---------------------------------------------------',
-     :          '--------')
+ 10   FORMAT ('Testing WCSLIB celestial coordinate transformation ',
+     :        'routines (tcel1.f)',/,
+     :        '---------------------------------------------------',
+     :        '------------------')
 
 *     Initialize.
       STATUS = CELINI (NTV)

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlog.c,v 4.1 2005/08/31 04:08:59 cal103 Exp $
+*   $Id: tlog.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
@@ -54,8 +54,9 @@ int main()
    double crval = 3.3;
 
 
-   printf("\nTesting closure of WCSLIB logarithmic coordinate routines\n");
-   printf("---------------------------------------------------------\n");
+   printf(
+      "Testing closure of WCSLIB logarithmic coordinate routines (tlog.c)\n"
+      "------------------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of log status return values:\n");
@@ -111,10 +112,8 @@ int main()
       }
    }
 
+   if (residmax > tol) printf("\n");
    printf("logx2s: Maximum residual =%19.12E\n", residmax);
-   if (residmax > tol) {
-      printf("\n");
-   }
 
    return 0;
 }

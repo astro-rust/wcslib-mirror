@@ -1,3 +1,16 @@
+WCSLIB version 4.2 (2005/09/23)
+-------------------------------
+
+* Fixed handling of 64-bit integer keyvalues in keyget_().
+
+* Fixed output formatting of 64-bit integer keyvalues in tfitshdr.f.
+
+* Fixed minor syntax errors in twcsfix.f and tpih1.f reported by the Sun
+  Fortran compiler.
+
+* The output of each test program now identifies the source file.
+
+
 WCSLIB version 4.1 (2005/08/31)
 -------------------------------
 
@@ -262,4 +275,4 @@ WCSLIB version 1.0 (1995/01/31)
 Initial release.
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 4.1 2005/08/30 08:14:46 cal103 Exp $
+$Id: CHANGES,v 4.2 2005/09/23 04:24:19 cal103 Exp $

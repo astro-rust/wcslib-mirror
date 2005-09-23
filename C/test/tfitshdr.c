@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.1 2005/08/25 06:25:16 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2 2005/09/23 03:09:34 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -47,7 +47,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef DO_CFITSIO
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    #include <fitsio.h>
 #endif
 
@@ -65,7 +65,7 @@ int main()
    int  i, j, k, ncards, nkeyids, nreject, status;
    struct fitskey *keys, *kptr;
    struct fitskeyid keyids[8];
-#ifdef DO_CFITSIO
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
    fitsfile *fptr;
 #else
@@ -79,11 +79,11 @@ int main()
    int  ctrl, nwcs, relax;
 #endif
 
-   printf("\nTesting FITS image header parser\n"
-          "--------------------------------\n\n");
+   printf("Testing FITS image header parser (tfitshdr.c)\n"
+          "---------------------------------------------\n\n");
 
    /* Read in the FITS header. */
-#ifdef DO_CFITSIO
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    status = 0;
 
    if (fits_open_file(&fptr, infile, READONLY, &status)) {
@@ -166,7 +166,7 @@ int main()
    if (status = fitshdr(header, ncards, nkeyids, keyids, &nreject, &keys)) {
       printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
    }
-#ifdef DO_CFITSIO
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    free(header);
 #endif
 

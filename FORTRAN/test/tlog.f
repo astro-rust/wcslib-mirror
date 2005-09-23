@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlog.f,v 4.1 2005/08/31 04:13:00 cal103 Exp $
+*   $Id: tlog.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLOG
@@ -54,10 +54,10 @@
 *-----------------------------------------------------------------------
 
       WRITE (*, 10)
- 10   FORMAT (/,'Testing closure of WCSLIB logarithmic coordinate ',
-     :          'routines',/,
-     :          '-------------------------------------------------',
-     :          '--------')
+ 10   FORMAT ('Testing closure of WCSLIB logarithmic coordinate ',
+     :        'routines (tlog.f)',/,
+     :        '-------------------------------------------------',
+     :        '-----------------')
 
 
 *     Construct a logarithmic axis and test closure.
@@ -117,11 +117,10 @@
          END IF
  90   CONTINUE
 
-      WRITE (*, 100) RESMAX
- 100  FORMAT ('LOGX2S: Maximum residual =',1PE19.12)
       IF (RESMAX.GT.TOL) THEN
          WRITE (*, *)
       END IF
+      WRITE (*, 100) RESMAX
+ 100  FORMAT ('LOGX2S: Maximum residual =',1PE19.12)
 
-      RETURN
       END

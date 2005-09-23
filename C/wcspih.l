@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.1 2005/08/25 12:39:53 cal103 Exp $
+*   $Id: wcspih.l,v 4.2 2005/09/22 09:10:53 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -1092,7 +1092,7 @@ int wcspih_inits(
 
   if (*nwcs) {
     /* Allocate memory for the required number of wcsprm structs. */
-    if (!(*wcs = (struct wcsprm *)calloc(*nwcs, sizeof(struct wcsprm)))) {
+    if (!(*wcs = calloc(*nwcs, sizeof(struct wcsprm)))) {
       return 2;
     }
 

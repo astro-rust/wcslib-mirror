@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.f,v 4.1 2005/08/26 01:52:41 cal103 Exp $
+*   $Id: tfitshdr.f,v 4.2 2005/09/21 13:37:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -57,8 +57,8 @@
       DATA INFILE /'test.fits'/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
- 10   FORMAT (/,'Testing FITS image header parser',/,
-     :          '--------------------------------',/)
+ 10   FORMAT ('Testing FITS image header parser (tfitshdr.f)',/,
+     :        '---------------------------------------------',/)
 
 *     Open the FITS WCS test header for formatted, direct I/O.
       OPEN (UNIT=1, FILE=INFILE, FORM='FORMATTED', ACCESS='DIRECT',
@@ -182,7 +182,12 @@
          ELSE IF (KTYP.EQ.3) THEN
 *           64-bit signed integer.
             IERR = KEYGET (KEYS, I, KEY_KEYVALUE, IVAL, NC)
-            WRITE (TEXT, '(SP,I11,SS,I9.9)') IVAL(2), ABS(IVAL(1))
+            IF (IVAL(3).NE.0) THEN
+               WRITE (TEXT, '(SP,I11,SS,2I9.9)') IVAL(3), ABS(IVAL(2)),
+     :                ABS(IVAL(1))
+            ELSE
+               WRITE (TEXT, '(SP,I11,SS,I9.9)') IVAL(2), ABS(IVAL(1))
+            ENDIF
 
          ELSE IF (KTYP.EQ.4) THEN
 *           Very long integer.

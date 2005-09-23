@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,9 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr_f.c,v 4.1 2005/08/27 01:22:43 cal103 Exp $
+*   $Id: fitshdr_f.c,v 4.2 2005/09/21 13:52:59 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -117,9 +118,8 @@ int keyget_(
    int  *nc)
 
 {
-   char   *cvalp;
+   char   *cvalp, text[32];
    int    *ivalp, j;
-   int64  *kvalp;
    double *dvalp;
    const struct fitskey *keyp;
 
@@ -127,7 +127,6 @@ int keyget_(
    keyp  = *((const struct fitskey **)keys) + *i;
    cvalp = (char *)value;
    ivalp = (int *)value;
-   kvalp = (int64 *)value;
    dvalp = (double *)value;
 
    *nc = 1;
@@ -158,9 +157,20 @@ int keyget_(
          break;
       case 3:
          /* 64-bit integer. */
-         *nc = 2;
-         *(ivalp++) = keyp->keyvalue.k[0];
-         *(ivalp++) = keyp->keyvalue.k[1];
+         *nc = 3;
+         #ifdef WCS_INT64
+            sprintf(text, "%28.27Ld", keyp->keyvalue.k);
+            sscanf(text+1, "%9d%9d%9d", ivalp+2, ivalp+1, ivalp);
+            if (*text == '-') {
+               ivalp[0] *= -1;
+               ivalp[1] *= -1;
+               ivalp[2] *= -1;
+            }
+         #else
+            *(ivalp++) = keyp->keyvalue.k[0];
+            *(ivalp++) = keyp->keyvalue.k[1];
+            *(ivalp++) = keyp->keyvalue.k[2];
+         #endif
          break;
       case 4:
          /* Very long integer. */

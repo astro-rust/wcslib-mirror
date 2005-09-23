@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.c,v 4.1 2005/08/22 07:34:18 cal103 Exp $
+*   $Id: tlin.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
@@ -63,8 +63,8 @@ int main()
    struct linprm lin;
 
 
-   printf("\nTesting WCSLIB linear transformation routines\n");
-   printf("---------------------------------------------\n");
+   printf("Testing WCSLIB linear transformation routines (tlin.c)\n"
+          "------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of lin status return values:\n");

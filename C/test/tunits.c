@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tunits.c,v 4.1 2005/08/25 06:25:16 cal103 Exp $
+*   $Id: tunits.c,v 4.2 2005/09/22 02:03:02 cal103 Exp $
 *=============================================================================
 *
 *   tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units
@@ -51,8 +51,8 @@ int main()
 
    interactive = isatty(0);
 
-   printf("\nTesting FITS unit specification parser\n"
-          "--------------------------------------\n");
+   printf("Testing FITS unit specification parser (tunits.c)\n"
+          "-------------------------------------------------\n");
    if (interactive) printf("\nTo test wcsulex(), enter <CR> when prompted "
                            "with \"Unit string (want):\".\n");
 

@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsutrn.l,v 4.1 2005/08/25 07:26:29 cal103 Exp $
+*   $Id: wcsutrn.l,v 4.2 2005/09/22 08:59:02 cal103 Exp $
 *=============================================================================
 *
 *   wcsutrn.l is a Flex description file containing the definition of a
@@ -50,7 +50,6 @@
 %{
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "wcsunits.h"
 
@@ -147,7 +146,7 @@ D {
 	  BEGIN(NEXT);
 	}
 
-degree|degrees|DEG|DEGREE|DEGREES {
+degrees?|DEG|DEGREES? {
 	  /* Rule 011. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "deg");

@@ -26,7 +26,7 @@
 #define YY_FLEX_MINOR_VERSION 5
 
 #include <stdio.h>
-
+#include <errno.h>
 
 /* cfront 1.2 defines "c_plusplus" instead of "__cplusplus" */
 #ifdef c_plusplus
@@ -39,7 +39,15 @@
 #ifdef __cplusplus
 
 #include <stdlib.h>
+#ifndef _WIN32
 #include <unistd.h>
+#else
+#ifndef YY_ALWAYS_INTERACTIVE
+#ifndef YY_NEVER_INTERACTIVE
+extern int isatty YY_PROTO(( int ));
+#endif
+#endif
+#endif
 
 /* Use prototypes in function declarations. */
 #define YY_USE_PROTOS
@@ -7952,7 +7960,7 @@ char *yytext;
 #define INITIAL 0
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -7978,7 +7986,7 @@ char *yytext;
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.1 2005/08/25 12:39:53 cal103 Exp $
+*   $Id: wcspih.l,v 4.2 2005/09/22 09:10:53 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -8073,7 +8081,7 @@ int  wcspih_inits(int alts[], int npv[], int nps[], int *nwcs,
 int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
                   int *nwcs, struct wcsprm **wcs);
 
-#line 8077 "lex.wcspih.c"
+#line 8085 "lex.wcspih.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -8161,8 +8169,17 @@ YY_MALLOC_DECL
  */
 #ifndef YY_INPUT
 #define YY_INPUT(buf,result,max_size) \
-	if ( (result = read( fileno(yyin), (char *) buf, max_size )) < 0 ) \
-		YY_FATAL_ERROR( "input in flex scanner failed" );
+	errno=0; \
+	while ( (result = read( fileno(yyin), (char *) buf, max_size )) < 0 ) \
+	{ \
+		if( errno != EINTR) \
+		{ \
+			YY_FATAL_ERROR( "input in flex scanner failed" ); \
+			break; \
+		} \
+		errno=0; \
+		clearerr(yyin); \
+	}
 #endif
 
 /* No semi-colon after return; correct usage is to write "yyterminate();" -
@@ -8254,7 +8271,7 @@ YY_DECL
 	BEGIN(INITIAL);
 
 
-#line 8258 "lex.wcspih.c"
+#line 8275 "lex.wcspih.c"
 
 	if ( yy_init )
 		{
@@ -9449,7 +9466,7 @@ YY_RULE_SETUP
 #line 1030 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 9453 "lex.wcspih.c"
+#line 9470 "lex.wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -10008,9 +10025,13 @@ YY_BUFFER_STATE b;
 	}
 
 
+#ifndef _WIN32
+#include <unistd.h>
+#else
 #ifndef YY_ALWAYS_INTERACTIVE
 #ifndef YY_NEVER_INTERACTIVE
 extern int isatty YY_PROTO(( int ));
+#endif
 #endif
 #endif
 
@@ -10396,7 +10417,7 @@ int wcspih_inits(
 
   if (*nwcs) {
     /* Allocate memory for the required number of wcsprm structs. */
-    if (!(*wcs = (struct wcsprm *)calloc(*nwcs, sizeof(struct wcsprm)))) {
+    if (!(*wcs = calloc(*nwcs, sizeof(struct wcsprm)))) {
       return 2;
     }
 

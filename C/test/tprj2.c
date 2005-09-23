@@ -1,6 +1,6 @@
 /*============================================================================
 *
-*   WCSLIB 4.1 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.c,v 4.1 2005/08/22 07:45:05 cal103 Exp $
+*   $Id: tprj2.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
 *=============================================================================
 *
 *   tproj2 tests projection routines by plotting test graticules using PGPLOT.
@@ -52,8 +52,8 @@ int main()
    struct prjprm prj;
 
 
-   printf("\nTesting WCSLIB spherical projection routines\n");
-   printf("--------------------------------------------\n");
+   printf("Testing WCSLIB spherical projection routines (tprj2.c)\n"
+          "------------------------------------------------------\n");
 
    /* List status return messages. */
    printf("\nList of prj status return values:\n");
