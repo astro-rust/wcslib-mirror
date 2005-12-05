@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcslib.h,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcslib.h,v 4.2.1.2 2005/12/05 04:04:25 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -52,7 +52,6 @@
 #include "wcs.h"
 #include "wcsfix.h"
 #include "wcshdr.h"
-#include "wcslib.h"
 #include "wcsmath.h"
 #include "wcstrig.h"
 #include "wcsunits.h"
