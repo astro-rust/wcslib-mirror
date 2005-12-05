@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgtest.f,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+*   $Id: pgtest.f,v 4.2.1.2 2005/12/05 03:32:04 cal103 Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -947,6 +947,161 @@
       CALL PGSBOX (BLC, TRC, IDENTS, OPT, 2121, 1212, C0, GCODE, 0D0, 0,
      :   0D0, 0, 0D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
      :   256, IC, CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+
+*     Cylindrical perspective projection.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
+*        - BLC, TRC unrelated to pixel coordinates.
+*        - Demonstrate parameter definition for PGWCSL.
+*        - Reduced size lettering.
+*        - Manual and automatic choice of coordinate increments.
+*        - Suppression of common zero minute and second fields in
+*          sexagesimal time format.
+
+      WRITE (*, '(/,A)') 'Cylindrical perspective projection'
+
+      BLC(1) = -180.0
+      BLC(2) =  -90.0
+      TRC(1) =  180.0
+      TRC(2) =  +90.0
+
+*     Reset viewport for rectangular image.
+
+      IF (LARGE) THEN
+         CALL PGVSTD ()
+      ELSE
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
+      CALL PGWNAD (BLC(1), TRC(1), BLC(2), TRC(2))
+
+      STATUS = WCSINI (2, WCS)
+
+*     Set projection type to cylindrical perspective.
+      CTYPE(1) = 'RA---CYP'
+      CTYPE(2) = 'DEC--CYP'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
+
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 0D0, 2, 0)
+
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, -1D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT,  1D0, 2, 0)
+
+*     Set parameters to draw the native grid.
+      STATUS = WCSPUT (WCS, WCS_CRVAL,  45D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, -90D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
+
+*     mu and lambda projection parameters.
+      STATUS = WCSPUT (WCS, WCS_PV, 0D0, 2, 1)
+      STATUS = WCSPUT (WCS, WCS_PV, 1D0, 2, 2)
+
+*     Annotation.
+      IDENTS(1) = 'Right ascension'
+      IDENTS(2) = 'Declination'
+      IDENTS(3) = 'WCS cylindrical perspective projection'
+
+      OPT(1) = 'G'
+      OPT(2) = 'E'
+
+*     Reduced size lettering.
+      CALL PGSCH (0.7*SCL)
+
+*     Draw full grid lines.
+      GCODE(1) = 2
+      GCODE(2) = 2
+
+      CALL PGSCI (1)
+
+      IC = -1
+      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 2121, 1212, C0, GCODE, 0D0, 0,
+     :   0D0, 0, 0D0, .TRUE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
+     :   256, IC, CACHE, IERR)
+
+*     Draw the frame.
+      CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
+
+      CALL PGPAGE ()
+
+*-----------------------------------------------------------------------
+*     Gnomonic projection.
+*        - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
+*        - Demonstrate parameter definition for PGWCSL.
+*        - Reduced size lettering.
+*        - Manual and automatic choice of coordinate increments.
+*        - Suppression of common zero minute and second fields in
+*          sexagesimal time format.
+
+      WRITE (*, '(/,A)') 'TAN projection'
+
+      NAXIS(1) = 100
+      NAXIS(2) = 100
+
+      BLC(1) = 0.5
+      BLC(2) = 0.5
+      TRC(1) = NAXIS(1) + 0.5
+      TRC(2) = NAXIS(2) + 0.5
+
+*     Reset viewport for rectangular image.
+
+      IF (LARGE) THEN
+         CALL PGVSTD ()
+      ELSE
+         CALL PGVSIZ (1.0, 3.0, 1.0, 3.0)
+      END IF
+      CALL PGWNAD (0.0, 1.0, 0.0, REAL(NAXIS(2))/REAL(NAXIS(1)))
+
+      STATUS = WCSINI (2, WCS)
+
+*     Set projection type to gnomonic.
+      CTYPE(1) = 'RA---TAN'
+      CTYPE(2) = 'DEC--TAN'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(1), 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(2), 2, 0)
+
+*     Reference pixel coordinates.
+      STATUS = WCSPUT (WCS, WCS_CRPIX, 50.5D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRPIX,  1.0D0, 2, 0)
+
+*     Coordinate increments.
+      STATUS = WCSPUT (WCS, WCS_CDELT, 1D-3, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CDELT, 1D-3, 2, 0)
+
+*     Set parameters to draw the native grid.
+      STATUS = WCSPUT (WCS, WCS_CRVAL, -45.0D0, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CRVAL, -89.7D0, 2, 0)
+      STATUS = WCSPUT (WCS, WCS_LONPOLE, 999D0, 0, 0)
+
+*     Annotation.
+      IDENTS(1) = 'Right ascension'
+      IDENTS(2) = 'Declination'
+      IDENTS(3) = 'WCS TAN projection'
+
+      OPT(1) = 'E'
+      OPT(2) = 'E'
+
+*     Reduced size lettering.
+      CALL PGSCH (0.7*SCL)
+
+*     Draw full grid lines.
+      GCODE(1) = 2
+      GCODE(2) = 2
+
+      CALL PGSCI (1)
+
+      IC = -1
+      CALL PGSBOX (BLC, TRC, IDENTS, OPT, 0, 1212, C0, GCODE, 0D0, 0,
+     :   0D0, 0, 0D0, .FALSE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :   NLDPRM, 256, IC, CACHE, IERR)
 
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
