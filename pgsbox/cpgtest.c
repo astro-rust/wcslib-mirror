@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cpgtest.c,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+*   $Id: cpgtest.c,v 4.2.1.2 2005/12/05 03:45:06 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -958,6 +958,167 @@ int main()
    ic = -1;
    cpgsbox(blc, trc, idents, opt, 2121, 1212, c0, gcode, 0.0, 0, grid1, 0,
       grid2, 1, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(&wcs), nldprm, 256,
+      &ic, cache, &ierr);
+
+   /* Draw the frame. */
+   cpgbox("BC", 0.0f, 0, "BC", 0.0f, 0);
+
+   cpgpage();
+
+  /*--------------------------------------------------------------------------
+   * Cylindrical perspective projection.
+   *    - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
+   *    - BLC, TRC unrelated to pixel coordinates.
+   *    - Demonstrate parameter definition for PGWCSL.
+   *    - Reduced size lettering.
+   *    - Manual and automatic choice of coordinate increments.
+   *    - Suppression of common zero minute and second fields in
+   *      sexagesimal time format.
+   *------------------------------------------------------------------------*/
+
+   printf("\nCylindrical perspective projection\n");
+
+   blc[0] = -180.0;
+   blc[1] =  -90.0;
+   trc[0] =  180.0;
+   trc[1] =  +90.0;
+
+   /*  Reset viewport for rectangular image. */
+   if (large) {
+      cpgvstd();
+   } else {
+      cpgvsiz(1.0f, 3.0f, 1.0f, 3.0f);
+   }
+   cpgwnad (blc[0], trc[0], blc[1], trc[1]);
+
+   status = wcsini(1, 2, &wcs);
+
+   /* Set projection type to cylindrical perspective. */
+   strcpy(wcs.ctype[0], "RA---CYP");
+   strcpy(wcs.ctype[1], "DEC--CYP");
+
+   /* Reference pixel coordinates. */
+   wcs.crpix[0] = 0.0;
+   wcs.crpix[1] = 0.0;
+
+   /* Coordinate increments. */
+   wcs.cdelt[0] = -1.0;
+   wcs.cdelt[1] =  1.0;
+
+   /* Set parameters to draw the native grid. */
+   wcs.crval[0] =  45.0;
+   wcs.crval[1] = -90.0;
+   wcs.lonpole  = 999.0;
+
+   /* mu and lambda projection parameters. */
+   wcs.npv = 2;
+   wcs.pv[0].i = 2;
+   wcs.pv[0].m = 1;
+   wcs.pv[0].value = 0.0;
+   wcs.pv[1].i = 2;
+   wcs.pv[1].m = 2;
+   wcs.pv[1].value = 1.0;
+
+   /* Annotation. */
+   strcpy(idents[0], "Right ascension");
+   strcpy(idents[1], "Declination");
+   strcpy(idents[2], "WCS cylindrical perspective projection");
+
+   opt[0] = 'G';
+   opt[1] = 'E';
+
+   /* Reduced size lettering. */
+   cpgsch(0.7f*scl);
+
+   /* Draw full grid lines. */
+   gcode[0] = 2;
+   gcode[1] = 2;
+
+   cpgsci(1);
+
+   grid1[0] = 0.0;
+   grid2[0] = 0.0;
+
+   ic = -1;
+   cpgsbox(blc, trc, idents, opt, 2121, 1212, c0, gcode, 0.0, 0, grid1, 0,
+      grid2, 1, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(&wcs), nldprm, 256,
+      &ic, cache, &ierr);
+
+   /* Draw the frame. */
+   cpgbox("BC", 0.0f, 0, "BC", 0.0f, 0);
+
+   cpgpage();
+
+  /*--------------------------------------------------------------------------
+   * Gnomonic projection.
+   *    - PGSBOX uses subroutine PGWCSL to interface to WCSLIB.
+   *    - Demonstrate parameter definition for PGWCSL.
+   *    - Reduced size lettering.
+   *    - Manual and automatic choice of coordinate increments.
+   *    - Suppression of common zero minute and second fields in
+   *      sexagesimal time format.
+   *------------------------------------------------------------------------*/
+
+   printf("\nTAN projection\n");
+
+   naxis[0] = 100;
+   naxis[1] = 100;
+
+   blc[0] = 0.5;
+   blc[1] = 0.5;
+   trc[0] = naxis[0] + 0.5;
+   trc[1] = naxis[1] + 0.5;
+
+   /*  Reset viewport for rectangular image. */
+   if (large) {
+      cpgvstd();
+   } else {
+      cpgvsiz(1.0f, 3.0f, 1.0f, 3.0f);
+   }
+   cpgwnad(0.0f, 1.0f, 0.0f, ((float)naxis[1])/((float)naxis[0]));
+
+   status = wcsini(1, 2, &wcs);
+
+   /* Set projection type to gnomonic. */
+   strcpy(wcs.ctype[0], "RA---TAN");
+   strcpy(wcs.ctype[1], "DEC--TAN");
+
+   /* Reference pixel coordinates. */
+   wcs.crpix[0] = 50.5;
+   wcs.crpix[1] =  1.0;
+
+   /* Coordinate increments. */
+   wcs.cdelt[0] = 1e-3;
+   wcs.cdelt[1] = 1e-3;
+
+   /* Set parameters to draw the native grid. */
+   wcs.crval[0] =  45.0;
+   wcs.crval[1] = -89.7;
+   wcs.lonpole  = 999.0;
+
+   /* Annotation. */
+   strcpy(idents[0], "Right ascension");
+   strcpy(idents[1], "Declination");
+   strcpy(idents[2], "WCS TAN projection");
+
+   opt[0] = 'E';
+   opt[1] = 'E';
+
+   /* Reduced size lettering. */
+   cpgsch(0.7f*scl);
+
+   /* Draw full grid lines. */
+   gcode[0] = 2;
+   gcode[1] = 2;
+
+   cpgsci(1);
+
+   grid1[0] = 0.0;
+   grid2[0] = 0.0;
+
+   ic = -1;
+   cpgsbox(blc, trc, idents, opt, 0, 1212, c0, gcode, 0.0, 0, grid1, 0,
+      grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(&wcs), nldprm, 256,
       &ic, cache, &ierr);
 
    /* Draw the frame. */
