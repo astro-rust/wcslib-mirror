@@ -19,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 03:12:44 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 03:14:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -102,12 +102,12 @@ GNUmakefile : makedefs ;
 makedefs : makedefs.in config.status
 	-@ echo ''
 	-@ $(TIMER)
-	   config.status
+	   ./config.status
 
 config.status : configure
 	-@ echo ''
 	-@ $(TIMER)
-	   configure --no-create
+	   ./configure --no-create
 
 #-----------------------------------------------------------------------------
 # These are for code management.
