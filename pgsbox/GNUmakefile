@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building PGSBOX 4.2.
+#   GNU makefile for building PGSBOX 4.3.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -16,12 +16,12 @@
 #         instead and re-run configure.
 #
 #      2) In compiling the test programs, this makefile assumes that the
-#         WCSLIB 4.2 sources reside in ../C and ../FORTRAN (as in the
+#         WCSLIB 4.3 sources reside in ../C and ../FORTRAN (as in the
 #         distribution kit).
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2 2005/09/23 04:26:18 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 PIC := TRUE
