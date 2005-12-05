@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgsbox.f,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+*   $Id: pgsbox.f,v 4.2.1.2 2005/12/05 03:26:34 cal103 Exp $
 *=======================================================================
 *
 *   PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -659,7 +659,7 @@
 *                    Iron out jumps.
                      WJUMP = WORLD(1) - W1PREV
                      IF (ABS(WJUMP).GT.180D0) THEN
-                        WJUMP = WJUMP + SIGN(WJUMP,180D0)
+                        WJUMP = WJUMP + SIGN(180D0,WJUMP)
                         WJUMP = 360D0*INT(WJUMP/360D0)
                         WORLD(1) = WORLD(1) - WJUMP
                      END IF
@@ -679,7 +679,7 @@
 *                    Iron out jumps.
                      WJUMP = WORLD(2) - W2PREV
                      IF (ABS(WJUMP).GT.180D0) THEN
-                        WJUMP = WJUMP + SIGN(WJUMP,180D0)
+                        WJUMP = WJUMP + SIGN(180D0,WJUMP)
                         WJUMP = 360D0*INT(WJUMP/360D0)
                         WORLD(2) = WORLD(2) - WJUMP
                      END IF
