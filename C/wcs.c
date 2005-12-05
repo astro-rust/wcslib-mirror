@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.2 2005/12/05 02:43:23 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -72,7 +72,9 @@ const char *wcs_errmsg[] = {
    "Invalid subimage specification",
    "Non-separable subimage coordinate system"};
 
+#ifndef signbit
 #define signbit(X) ((X) < 0.0 ? 1 : 0)
+#endif
 
 /* Internal helper functions, not intended for general use. */
 int  wcs_types(struct wcsprm *);
