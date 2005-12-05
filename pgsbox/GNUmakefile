@@ -21,7 +21,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 03:25:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 PIC := TRUE
@@ -89,12 +89,12 @@ check test : tests
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the PGSBOX test program, PGTEST:'
-	-@ pgtest < /dev/null
+	-@ ./pgtest < /dev/null
 	-@ echo ''
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the cpgsbox() test program, cpgtest:'
-	-@ cpgtest < /dev/null
+	-@ ./cpgtest < /dev/null
 
 tests : wcslib pgtest cpgtest
 
