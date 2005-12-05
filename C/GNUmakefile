@@ -19,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 02:42:12 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -111,9 +111,9 @@ run_% : %
 	 @ if [ '$<' = tcel2 ] ; then \
 	     echo N | $< ; \
 	   elif [ '$<' = tunits ] ; then \
-	     $< < test/units_test ; \
+	     ./$< < test/units_test ; \
 	   elif [ '$<' != twcshdr ] ; then \
-	     $< < /dev/null 2>&1 ; \
+	     ./$< < /dev/null 2>&1 ; \
 	   fi
 	-@ echo ''
 
@@ -219,7 +219,7 @@ tofits : test/tofits.c
 	$(CC) $(CPPFLAGS) -I. $(CFLAGS) -o $@ $<
 
 test.fits : test/wcs.cards tofits
-	sed '/^BADCARD/q' $< | tofits > $@
+	sed '/^BADCARD/q' $< | ./tofits > $@
 
 check_s test_s : tests_s run_tlin_s run_tprj1_s $(TPRJ2_S:%=run_%) run_tsph_s ;
 
