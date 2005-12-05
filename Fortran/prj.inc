@@ -1,6 +1,6 @@
 *=======================================================================
 *
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
+*   WCSLIB 4.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.inc,v 4.2 2005/09/21 13:25:32 cal103 Exp $
+*   $Id: prj.inc,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
 *=======================================================================
 
 *     Functions.

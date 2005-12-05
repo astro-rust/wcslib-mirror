@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building the WCSLIB 4.2 FORTRAN wrappers.
+#   GNU makefile for building the WCSLIB 4.3 FORTRAN wrappers.
 #
 #   Summary of the main targets
 #   ---------------------------
@@ -15,12 +15,12 @@
 #      1) If you need to make changes then preferably modify ../makedefs.in
 #         instead and re-run configure.
 #
-#      2) This makefile assumes that the WCSLIB 4.2 sources reside in ../C
+#      2) This makefile assumes that the WCSLIB 4.3 sources reside in ../C
 #         (as in the distribution kit).
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2 2005/09/23 04:25:55 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs

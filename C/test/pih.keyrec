@@ -341,7 +341,7 @@ END
 BADCARD Illegal card following END card.
 
 
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
+*   WCSLIB 4.3 - an implementation of the FITS WCS standard.
 *   Copyright (C) 1995-2005, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
@@ -368,4 +368,4 @@ BADCARD Illegal card following END card.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2 2005/09/21 13:34:06 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
