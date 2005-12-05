@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 01:46:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -91,9 +91,9 @@ run_% : %
 	-@ echo ''
 	-@ $(TIMER)
 	 @ if [ "$<" = tunits ] ; then \
-	     $< < ../C/test/units_test ; \
+	     ./$< < ../C/test/units_test ; \
 	   else \
-	     $< < /dev/null 2>&1 ; \
+	     ./$< < /dev/null 2>&1 ; \
 	   fi
 	-@ echo ''
 
@@ -173,7 +173,7 @@ tofits : ../C/test/tofits.c
 	$(CC) $(CFLAGS) -o $@ $<
 
 test.fits : ../C/test/wcs.cards tofits
-	sed '/^BADCARD/q' $< | tofits > $@
+	sed '/^BADCARD/q' $< | ./tofits > $@
 
 GNUmakefile : ../makedefs ;
 
