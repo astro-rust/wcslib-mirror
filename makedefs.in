@@ -55,7 +55,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.1 2005/12/05 03:12:44 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.2 2005/12/15 03:07:49 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -229,6 +229,10 @@ endif
 all :
 
 show_all ::
+	-@ echo ''
+	-@ uname -a
+	-@ echo ''
+	-@ $(MAKE) --version | head -1
 	-@ echo ''
 	-@ echo 'For building and installing $(WCSLIBV)...'
 	-@ echo '  CPPFLAGS    := $(CPPFLAGS)'
