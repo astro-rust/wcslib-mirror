@@ -21,6 +21,8 @@ This will run 'configure' to generate "makedefs" which is included by the top-
 level GNUmakefile and those in each subdirectory, and then build 'libwcs.a',
 which includes both the C library and Fortran wrappers, and also libpgsbox.a.
 
+(WARNING: The build may fail with gmake 3.79, upgrade to 3.79.1 or later.)
+
 configure tries to determine the location of the PGPLOT and CFITSIO libraries
 required by some programs in the test suite.  If it fails to find them you
 can, if you wish, tailor the few variables found at the start of "makedefs".
@@ -73,7 +75,7 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: INSTALL,v 4.2.1.1 2005/12/05 03:12:44 cal103 Exp $
+$Id: INSTALL,v 4.2.1.2 2005/12/15 03:11:54 cal103 Exp $
 
 ==============================================================================
 
