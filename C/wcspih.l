@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.2 2005/12/16 03:28:21 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -882,7 +882,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	          k = (*wcs+a)->nps++;
 	          (*wcs+a)->ps[k].i = i;
 	          (*wcs+a)->ps[k].m = m;
-	          wptr = &((*wcs+a)->ps[k].value);
+	          wptr = (*wcs+a)->ps[k].value;
 	        }
 	
 	        /* Read the keyvalue. */
