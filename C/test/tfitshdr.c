@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2.1.2 2005/12/16 03:55:23 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -48,11 +48,11 @@
 #include <string.h>
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-   #include <fitsio.h>
+#include <fitsio.h>
 #endif
 
 #ifdef DO_WCSHDR
-   #include <wcshdr.h>
+#include <wcshdr.h>
 #endif
 
 #include <fitshdr.h>
@@ -194,9 +194,9 @@ int main()
          break;
       case 3:
          /* 64-bit signed integer. */
-         #ifdef WCS_INT64
+#ifdef WCS_INT64
             sprintf(text, "%+Ld", kptr->keyvalue.k);
-         #else
+#else
             if (kptr->keyvalue.k[2]) {
                sprintf(text, "%+d%09d%09d", kptr->keyvalue.k[2],
                                         abs(kptr->keyvalue.k[1]),
@@ -205,7 +205,7 @@ int main()
                sprintf(text, "%+d%09d",     kptr->keyvalue.k[1],
                                         abs(kptr->keyvalue.k[0]));
             }
-         #endif
+#endif
          break;
       case 4:
          /* Very long integer. */

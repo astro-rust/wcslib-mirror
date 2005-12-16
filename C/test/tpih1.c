@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tpih1.c,v 4.2.1.2 2005/12/16 03:55:23 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
@@ -44,7 +44,7 @@
 #include <string.h>
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-   #include <fitsio.h>
+#include <fitsio.h>
 #endif
 
 #include <wcs.h>
