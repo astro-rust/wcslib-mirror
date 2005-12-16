@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgtest.f,v 4.2.1.2 2005/12/05 03:32:04 cal103 Exp $
+*   $Id: pgtest.f,v 4.2.1.3 2005/12/16 03:42:59 cal103 Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -54,12 +54,6 @@
 
 *     A portability fix - does '\' itself need to be escaped?
       DATA ESCAPE /'\\'/
-*-----------------------------------------------------------------------
-*     Uncomment the following two lines to raise SIGFPE on floating
-*     point exceptions for the Sun FORTRAN compiler.  This signal can
-*     be caught within 'dbx' by issuing the command "catch FPE".
-*#include <f77_floatingpoint.h>
-*      call ieee_handler ('set', 'common', SIGFPE_ABORT)
 *-----------------------------------------------------------------------
 *     Setup.
       NAXIS(1) = 512
@@ -1052,7 +1046,6 @@
       TRC(2) = NAXIS(2) + 0.5
 
 *     Reset viewport for rectangular image.
-
       IF (LARGE) THEN
          CALL PGVSTD ()
       ELSE

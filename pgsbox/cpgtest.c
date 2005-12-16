@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cpgtest.c,v 4.2.1.2 2005/12/05 03:45:06 cal103 Exp $
+*   $Id: cpgtest.c,v 4.2.1.3 2005/12/16 03:42:59 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -56,13 +56,6 @@ int main()
    double cache[257][4], dec0, grid1[9], grid2[9], nldprm[8], rotn, tiklen;
    struct wcsprm wcs;
    nlfunc_t lngvel_, fscan_, pgcrfn_, pgwcsl_;
-
-   /* Uncomment the following two lines to raise SIGFPE on floating point
-    * exceptions for the Sun FORTRAN compiler.  This signal can be caught
-    * within 'dbx' by issuing the command "catch FPE".
-    */
-/* #include <floatingpoint.h> */
-/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
    /* Setup. */
    naxis[0] = 512;

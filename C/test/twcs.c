@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: twcs.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
 *=============================================================================
 *
 *   twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice
@@ -82,13 +82,6 @@ int main()
           pixel2[361][NELEM], r, resid, residmax, theta[361], time,
           world1[361][NELEM], world2[361][NELEM];
    struct wcsprm *wcs;
-
-   /* Uncomment the following two lines to raise SIGFPE on floating point
-    * exceptions for the Sun FORTRAN compiler.  This signal can be caught
-    * within 'dbx' by issuing the command "catch FPE".
-    */
-/* #include <floatingpoint.h> */
-/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("Testing closure of WCSLIB world coordinate transformation "

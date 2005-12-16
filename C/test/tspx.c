@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tspx.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -60,13 +60,6 @@ int main()
    struct spxprm spx;
 
    register int j, k;
-
-   /* Uncomment the following two lines to raise SIGFPE on floating point
-    * exceptions for the Sun FORTRAN compiler.  This signal can be caught
-    * within 'dbx' by issuing the command "catch FPE".
-    */
-/* #include <floatingpoint.h> */
-/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf(
