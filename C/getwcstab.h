@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2006, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: getwcstab.h,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: getwcstab.h,v 4.2.1.2 2006/04/26 05:13:13 cal103 Exp $
 *=============================================================================
 *
 *   IMPORTANT
@@ -84,13 +84,15 @@
 *       untagged struct with identical members.  This allows both wcs.h and
 *       fitsio.h to define a wtbarr data type without conflict by virtue of
 *       the fact that structure tags and typedef names share different
-*       namespaces in C.  Appendix A, Sect. 11.1 (p206) of the K&R ANSI
+*       namespaces in C.  Appendix A, Sect. 11.1 (p227) of the K&R ANSI
 *       edition states that:
 *
-*          ... identifiers associated with ordinary variables on the one hand
-*          and those associated with structure and union members and tags on
-*          the other form two disjoint classes which do not conflict.  [...]
-*          typedef names are in the same class as ordinary identifiers. [...]
+*          Identifiers fall into several name spaces that do not interfere
+*          with one another; the same identifier may be used for different
+*          purposes, even in the same scope, if the uses are in different
+*          name spaces.  These classes are: objects, functions, typedef names,
+*          and enum constants; labels; tags of structures, unions, and
+*          enumerations; and members of each structure or union individually.
 *
 *       Therefore, declarations within WCSLIB look like
 *
