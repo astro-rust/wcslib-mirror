@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2006, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcsfix.h,v 4.2.1.2 2006/05/23 01:32:52 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -40,8 +40,8 @@
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
 *      "Representations of spectral coordinates in FITS",
-*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L. 2005, A&A,
-*      (Paper III, in preparation)
+*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L.
+*      2006, A&A, 446, 747 (Paper III)
 *
 *
 *   Summary of routines
@@ -149,6 +149,17 @@
 *   Paper I, if any CDi_ja cards are given then those not given default to
 *   0.0.  This results in a singular matrix with an intersecting row and
 *   column of zeros.
+*
+*   Given and returned:
+*      wcs      struct wcsprm*
+*                        Coordinate transformation parameters (refer to the
+*                        prologue of wcs.h).
+*
+*   Function return value:
+*               int      Status return value:
+*                          -1: No change required (not an error).
+*                           0: Success.
+*                           1: Null wcsprm pointer passed.
 *
 *
 *   Translate DATE-OBS and derive MJD-OBS or vice versa
@@ -288,9 +299,9 @@
 *
 *   Notes
 *   -----
-*    1) The MJD algorithms used by datfix() are from D.A. Hatcher, QJRAS 25,
-*       53-55, as modified by P.T. Wallace for use in SLALIB subroutines CLDJ
-*       and DJCL.
+*    1) The MJD algorithms used by datfix() are from D.A. Hatcher, 1984,
+*       QJRAS, 25, 53-55, as modified by P.T. Wallace for use in SLALIB
+*       subroutines CLDJ and DJCL.
 *
 *
 *   Status return values
