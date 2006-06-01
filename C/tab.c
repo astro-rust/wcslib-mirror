@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.c,v 4.2.1.2 2006/06/01 07:34:15 cal103 Exp $
+*   $Id: tab.c,v 4.2.1.3 2006/06/01 07:47:53 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -529,7 +529,7 @@ int tabprt(const struct tabprm *tab)
    printf("         nc: %d\n", tab->nc);
 
    if (tab->sense == 0x0) {
-      printf("      sense: (null)\n");
+      printf("      sense: (nil)\n");
    } else {
       printf("      sense: %p\n", tab->sense);
       printf("            ");
@@ -540,7 +540,7 @@ int tabprt(const struct tabprm *tab)
    }
 
    if (tab->p0 == 0x0) {
-      printf("         p0: (null)\n");
+      printf("         p0: (nil)\n");
    } else {
       printf("         p0: %p\n", tab->p0);
       printf("            ");
@@ -551,7 +551,7 @@ int tabprt(const struct tabprm *tab)
    }
 
    if (tab->delta == 0x0) {
-      printf("      delta: (null)\n");
+      printf("      delta: (nil)\n");
    } else {
       printf("      delta: %p\n", tab->delta);
       printf("            ");
