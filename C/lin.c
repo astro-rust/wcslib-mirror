@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.c,v 4.2.1.2 2006/06/01 07:34:15 cal103 Exp $
+*   $Id: lin.c,v 4.2.1.3 2006/06/01 07:47:53 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -313,7 +313,7 @@ const struct linprm *lin;
    printf("      unity: %d\n", lin->unity);
 
    if (lin->piximg == 0x0) {
-      printf("     piximg: (null)\n");
+      printf("     piximg: (nil)\n");
    } else {
       k = 0;
       for (i = 0; i < lin->naxis; i++) {
@@ -326,7 +326,7 @@ const struct linprm *lin;
    }
 
    if (lin->imgpix == 0x0) {
-      printf("     imgpix: (null)\n");
+      printf("     imgpix: (nil)\n");
    } else {
       k = 0;
       for (i = 0; i < lin->naxis; i++) {
