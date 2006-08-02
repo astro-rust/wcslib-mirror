@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: getwcstab.h,v 4.2.1.3 2006/04/27 03:43:47 cal103 Exp $
+*   $Id: getwcstab.h,v 4.2.1.4 2006/08/02 00:14:58 cal103 Exp $
 *=============================================================================
 *
 *   NOTE
@@ -189,7 +189,7 @@ typedef struct {
 int fits_read_wcstab(fitsfile *, int, wtbarr *, int *);
 
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_GETWCSTAB */

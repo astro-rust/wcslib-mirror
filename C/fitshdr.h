@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2006, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr.h,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: fitshdr.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -375,7 +375,7 @@ int fitshdr(const char [], int, int, struct fitskeyid [], int *,
 
 
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_FITSHDR */

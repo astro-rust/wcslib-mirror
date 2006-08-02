@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 4.2.1.2 2006/05/23 01:32:52 cal103 Exp $
+*   $Id: wcsfix.h,v 4.2.1.3 2006/08/02 00:14:58 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -40,7 +40,7 @@
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
 *      "Representations of spectral coordinates in FITS",
-*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L.
+*      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
 *
@@ -341,7 +341,7 @@ int spcfix(struct wcsprm *);
 int cylfix(const int [], struct wcsprm *);
 
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_WCSFIX */
