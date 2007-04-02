@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.2 2005/12/15 03:08:18 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.3 2007/04/02 04:45:49 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.2 $])
+AC_REVISION([$Revision: 4.2.1.3 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -54,8 +54,8 @@ AC_CHECK_SIZEOF([int *])
 AC_CHECK_SIZEOF([long int])
 AC_CHECK_SIZEOF([long long int])
 
-# If sizeof(int) != sizeof(int *) we are in serious trouble.
-if test "x$ac_cv_sizeof_int" != "x$ac_cv_sizeof_int"; then
+# If sizeof(int) != sizeof(int *) we may be in some trouble.
+if test "x$ac_cv_sizeof_int" != "x$ac_cv_sizeof_int_p"; then
   AC_MSG_WARN([
     ---------------------------------------------------------------------
     WARNING: WCSLIB data structures require sizeof(int) == sizeof(int *);
@@ -77,7 +77,9 @@ AC_PROG_LN_S
 AC_PROG_INSTALL
 
 # Look for a Fortran compiler.
-AC_PROG_F77
+AC_PROG_F77([g77 f77 gfortran ifort xlf frt pgf77 fl32 af77 fort77 f90 xlf90 \
+             pgf90 epcf90 f95 fort xlf95 lf95 g95])
+
 if test "x$F77" = x; then
   AC_MSG_WARN([
     ---------------------------------------------------------------------
@@ -85,7 +87,10 @@ if test "x$F77" = x; then
     ---------------------------------------------------------------------])
 else
   if test "x$ac_cv_f77_compiler_gnu" = xyes ; then
-    FFLAGS="$FFLAGS -Wno-globals"
+    # Beware of gfortran!
+    if test "x$F77" = xg77 -o "x$F77" = xf77 ; then
+      FFLAGS="$FFLAGS -Wno-globals"
+    fi
   fi
 
   AC_MSG_CHECKING(whether $F77 accepts -I)
