@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   PGSBOX 4.3 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
+*   Copyright (C) 1997-2007, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.c,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+*   $Id: pgwcsl.c,v 4.2.1.2 2007/06/29 06:47:31 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -212,7 +212,7 @@ int *ierr;
          return;
       }
 
-      if (*ierr = wcsset(wcsp)) {
+      if ((*ierr = wcsset(wcsp))) {
          *ierr = *ierr <= 2 ? 1 : 2;
       }
 
