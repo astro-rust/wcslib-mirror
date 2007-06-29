@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: twcs.f,v 4.2.1.2 2007/06/29 06:54:29 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -90,10 +90,10 @@
       PARAMETER (NELEM = 9)
 
       INTEGER   LAT, LATIDX, LNG, LNGIDX, SPCIDX, STAT(0:360), STATUS
-      DOUBLE PRECISION DLAT, DLNG, FREQ, IMG(NELEM,0:360), LAT1, LNG1,
-     :          PHI(0:360), PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360),
-     :          R, RESID, RESMAX, THETA(0:360), TIME,
-     :          WORLD1(NELEM,0:360), WORLD2(NELEM,0:360)
+      DOUBLE PRECISION FREQ, IMG(NELEM,0:360), LAT1, LNG1, PHI(0:360),
+     :          PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360), R, RESID,
+     :          RESMAX, THETA(0:360), TIME, WORLD1(NELEM,0:360),
+     :          WORLD2(NELEM,0:360)
 
       INCLUDE 'wcs.inc'
       INCLUDE 'cel.inc'
