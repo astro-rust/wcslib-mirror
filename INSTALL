@@ -63,7 +63,7 @@ The makefile will automatically detect this and re-run config.status to
 re-generate a new makedefs. 
 
 By common convention the WCSLIB Fortran wrappers have names with an underscore
-("_") suffix.  If your C/FORTRAN compiler combination does not use the
+("_") suffix.  If your C/Fortran compiler combination does not use the
 underscore convention you may need to rename the wrapper functions.  This may
 be done conveniently with a C preprocessor macro.
 
@@ -75,7 +75,7 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: INSTALL,v 4.2.1.2 2005/12/15 03:11:54 cal103 Exp $
+$Id: INSTALL,v 4.2.1.3 2007/06/29 07:00:47 cal103 Exp $
 
 ==============================================================================
 
