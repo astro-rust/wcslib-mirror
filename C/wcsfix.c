@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcsfix.c,v 4.2.1.2 2007/06/29 00:58:20 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -108,7 +108,7 @@ int cdfix(struct wcsprm *wcs)
 
    if (wcs == 0x0) return 1;
 
-   if (wcs->altlin & 1 || wcs->altlin & 2 == 0) {
+   if ((wcs->altlin & 1) || !(wcs->altlin & 2)) {
       /* Either we have PCi_ja or there are no CDi_ja. */
       return -1;
    }
@@ -315,7 +315,7 @@ int celfix(struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Was an NCP or GLS projection code translated? */
@@ -382,7 +382,7 @@ int spcfix(struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    if ((i = wcs->spec) < 0) {
@@ -434,7 +434,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Check that we have a cylindrical projection. */
@@ -485,8 +485,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    phi0 = (phimin + phimax) / 2.0;
    theta0 = 0.0;
 
-   if (status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
-                       stat)) {
+   if ((status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
+                        stat))) {
       return (status == 2) ? 5 : 9;
    }
 
@@ -496,14 +496,14 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    img[0][wcs->lng] = x;
    img[0][wcs->lat] = y;
 
-   if (status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0])) {
+   if ((status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0]))) {
       return status;
    }
 
 
    /* Compute celestial coordinates at the new reference pixel. */
-   if (status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
-                       stat)) {
+   if ((status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
+                        stat))) {
       return status == 8 ? 10 : status;
    }
 
