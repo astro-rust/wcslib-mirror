@@ -5,6 +5,7 @@
 #   ---------------------------
 #      all:       Do 'make all' in each subdirectory.
 #      check:     Do 'make check' in each subdirectory.
+#      tests:     Do 'make tests' in each subdirectory.
 #      install:   Do 'make install' in each subdirectory.
 #      realclean (or cleanest): Do 'make realclean' in each subdirectory.
 #      show_all:  Print the values of all variables used in this GNUmakefile.
@@ -19,17 +20,17 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 03:14:52 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.3 2007/06/29 06:57:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
-SUBDIRS := C FORTRAN pgsbox
-TSTDIRS := C FORTRAN pgsbox
+SUBDIRS := C Fortran pgsbox
+TSTDIRS := C Fortran pgsbox
 
 # Is a Fortran compiler available?
 ifeq "$(FC)" ""
-  SUBDIRS := C FORTRAN
+  SUBDIRS := C Fortran
   TSTDIRS := C
 endif
 
@@ -117,8 +118,8 @@ config.status : configure
 dist : autoconf realclean
 	-@ echo $(WCSLIBV)/C/RCS       >  wcslib.X
 	-@ echo $(WCSLIBV)/C/test/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/FORTRAN/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/FORTRAN/test/RCS >> wcslib.X
+	-@ echo $(WCSLIBV)/Fortran/RCS >> wcslib.X
+	-@ echo $(WCSLIBV)/Fortran/test/RCS >> wcslib.X
 	-@ echo $(WCSLIBV)/makedefs    >> wcslib.X
 	-@ echo $(WCSLIBV)/RCS         >> wcslib.X
 	-@ echo $(WCSLIBV)/other       >> wcslib.X
