@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,13 +27,13 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2.1.2 2005/12/16 03:55:23 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2.1.3 2007/06/29 06:36:49 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
 *   test header and printing the resulting fitskey structs.
 *
-*   Input comes from file 'test.fits' using either fits_hdr2str() from CFITSIO
+*   Input comes from file 'pih.fits' using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
 *   otherwise.
 *
@@ -60,7 +60,7 @@
 int main()
 
 {
-   char infile[] = "test.fits";
+   char infile[] = "pih.fits";
    char text[80];
    int  i, j, k, ncards, nkeyids, nreject, status;
    struct fitskey *keys, *kptr;
@@ -78,6 +78,11 @@ int main()
    struct wcsprm *wcs;
    int  ctrl, nwcs, relax;
 #endif
+
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setlinebuf(stdout);
 
    printf("Testing FITS image header parser (tfitshdr.c)\n"
           "---------------------------------------------\n\n");
@@ -163,7 +168,7 @@ int main()
 
 
    /* Parse the header. */
-   if (status = fitshdr(header, ncards, nkeyids, keyids, &nreject, &keys)) {
+   if ((status = fitshdr(header, ncards, nkeyids, keyids, &nreject, &keys))) {
       printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
