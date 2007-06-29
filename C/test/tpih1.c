@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,14 +27,14 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.2.1.2 2005/12/16 03:55:23 cal103 Exp $
+*   $Id: tpih1.c,v 4.2.1.3 2007/06/29 06:40:50 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
 *   which translates non-standard constructs.  It reads a test header and uses
 *   wcsprt() to print the resulting wcsprm structs.
 *
-*   Input comes from file "test.fits" using either fits_hdr2str() from CFITSIO
+*   Input comes from file "pih.fits" using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
 *   otherwise.
 *
@@ -54,7 +54,7 @@
 int main()
 
 {
-   char infile[] = "test.fits";
+   char infile[] = "pih.fits";
    char a, *hptr;
    int  alts[27], ctrl, i, j, ncards, nreject, nwcs, relax, stat[NWCSFIX],
         status;
@@ -68,8 +68,14 @@ int main()
    FILE *fptr;
 #endif
 
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setlinebuf(stdout);
+
    printf("Testing WCSLIB parser for FITS image headers (tpih1.c)\n"
           "------------------------------------------------------\n\n");
+
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
 
@@ -126,13 +132,14 @@ int main()
    printf("\nIllegal-WCS header cards rejected by wcspih():\n");
    relax = WCSHDR_all;
    ctrl = -2;
-   if (status = wcspih(header, ncards, relax, ctrl, &nreject, &nwcs, &wcs)) {
+   if ((status = wcspih(header, ncards, relax, ctrl, &nreject, &nwcs,
+                        &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
    if (!nreject) fprintf(stderr, "(none)\n");
 
    /* List cards that were not consumed by wcspih(). */
-   printf("\n\nNon-WCS header cards not used by wcspih():\n");
+   printf("\n\nHeader cards not consumed by wcspih():\n");
    hptr = header;
    while (*hptr) {
       printf("%.80s\n", hptr);
@@ -162,7 +169,7 @@ int main()
              "------------------------------------\n");
 
       /* Fix non-standard WCS keyvalues. */
-      if (status = wcsfix(7, 0, wcs+i, stat)) {
+      if ((status = wcsfix(7, 0, wcs+i, stat))) {
          printf("wcsfix ERROR, status returns: (");
          for (j = 0; j < NWCSFIX; j++) {
             printf(j ? ", %d" : "%d", stat[j]);
@@ -170,13 +177,13 @@ int main()
          printf(")\n\n");
       }
 
-      if (status = wcsset(wcs+i)) {
+      if ((status = wcsset(wcs+i))) {
          fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
 
-      if (status = wcsprt(wcs+i)) {
+      if ((status = wcsprt(wcs+i))) {
          fprintf(stderr, "wcsprt ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
       }

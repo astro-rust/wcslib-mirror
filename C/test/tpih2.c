@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,14 +27,14 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.c,v 4.2.1.2 2005/12/16 03:55:23 cal103 Exp $
+*   $Id: tpih2.c,v 4.2.1.3 2007/06/29 06:41:30 cal103 Exp $
 *=============================================================================
 *
 *   tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
 *   test header and using pgsbox() to plot coordinate graticules for the
 *   resulting wcsprm structs.
 *
-*   Input comes from file "test.fits" using either fits_hdr2str() from CFITSIO
+*   Input comes from file "pih.fits" using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
 *   otherwise.
 *
@@ -57,7 +57,7 @@
 int main()
 
 {
-   char infile[] = "test.fits";
+   char infile[] = "pih.fits";
    char devtyp[16], idents[3][80], nlcprm[1], opt[2];
    int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
    int  i, ic, gcode[2], naxis[2], ncards, nreject, nwcs, relax, status;
@@ -73,6 +73,11 @@ int main()
    int  gotend, j, k;
    FILE *fptr;
 #endif
+
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setlinebuf(stdout);
 
    printf("Testing WCSLIB parser for FITS image headers (tpih2.c)\n"
           "------------------------------------------------------\n\n");
@@ -129,7 +134,7 @@ int main()
    fprintf(stderr, "Found %d non-comment header cards.\n", ncards);
 
    relax = WCSHDR_all;
-   if (status = wcspih(header, ncards, relax, 3, &nreject, &nwcs, &wcs)) {
+   if ((status = wcspih(header, ncards, relax, 3, &nreject, &nwcs, &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
@@ -171,7 +176,7 @@ int main()
    grid2[0] = 0.0;
 
    for (i = 0; i < nwcs; i++) {
-      if (status = wcsset(wcs+i)) {
+      if ((status = wcsset(wcs+i))) {
          fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
