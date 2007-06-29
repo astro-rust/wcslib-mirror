@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel2.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tcel2.c,v 4.2.1.2 2007/06/29 06:32:41 cal103 Exp $
 *=============================================================================
 *
 *   tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -515,7 +515,7 @@ int main()
             skip:
                cpgebuf();
                if ((ctrl >= 'A' && ctrl <= 'Z') ||
-                   (ctrl == 'c' || ctrl == 'b' || ctrl == 'j') && !first) {
+                  ((ctrl == 'c' || ctrl == 'b' || ctrl == 'j') && !first)) {
                   /* Keep going. */
 
                } else {
