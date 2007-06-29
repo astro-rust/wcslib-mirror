@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlog.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tlog.c,v 4.2.1.2 2007/06/29 06:37:46 cal103 Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
@@ -74,12 +74,12 @@ int main()
           x0[NCRD-1], x0[1] - x0[0]);
 
    /* Convert the first to the second. */
-   if (status = logx2s(crval, NCRD, 1, 1, x0, logc, stat1)) {
+   if ((status = logx2s(crval, NCRD, 1, 1, x0, logc, stat1))) {
       printf("logx2s ERROR %d: %s.\n", status, log_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
-   if (status = logs2x(crval, NCRD, 1, 1, logc, x1, stat2)) {
+   if ((status = logs2x(crval, NCRD, 1, 1, logc, x1, stat2))) {
       printf("logs2x ERROR %d: %s.\n", status, log_errmsg[status]);
    }
 

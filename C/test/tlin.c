@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tlin.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tlin.c,v 4.2.1.2 2007/06/29 06:37:30 cal103 Exp $
 *=============================================================================
 *
 *   tlin tests the linear transformation routines supplied with WCSLIB.
@@ -95,7 +95,7 @@ int main()
    }
    printf("\n");
 
-   if (status = linp2x(&lin, NCOORD, NELEM, pix[0], img[0])) {
+   if ((status = linp2x(&lin, NCOORD, NELEM, pix[0], img[0]))) {
       printf("linp2x ERROR %d\n", status);
       return 1;
    }
@@ -108,7 +108,7 @@ int main()
    }
    printf("\n");
 
-   if (status = linx2p(&lin, NCOORD, NELEM, img[0], pix[0])) {
+   if ((status = linx2p(&lin, NCOORD, NELEM, img[0], pix[0]))) {
       printf("linx2p ERROR %d\n", status);
       return 1;
    }
@@ -121,7 +121,7 @@ int main()
    }
    printf("\n");
 
-   if (status = linp2x(&lin, NCOORD, NELEM, pix[0], img[0])) {
+   if ((status = linp2x(&lin, NCOORD, NELEM, pix[0], img[0]))) {
       printf("linp2x ERROR %d\n", status);
       return 1;
    }
