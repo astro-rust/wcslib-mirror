@@ -2,7 +2,7 @@
                          WCSLIB 4.3 and PGSBOX 4.3
 ------------------------------------------------------------------------------
     WCSLIB 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2005, Mark Calabretta
+    Copyright (C) 1995-2007, Mark Calabretta
 
     WCSLIB is free software; you can redistribute it and/or modify it under
     the terms of the GNU General Public License as published by the Free
@@ -56,7 +56,7 @@ described in
 
   "Representations of spectral coordinates in FITS" (Paper III),
    Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
-   2005, A&A, (submitted)
+   2006, A&A, 446, 747 (Paper III)
 
 Paper IV, "Representations of distortions in FITS world coordinate systems",
 is in preparation.
@@ -393,7 +393,7 @@ Low level:
 WCSLIB FORTRAN WRAPPERS
 -----------------------
 
-The FORTRAN subdirectory contains wrappers, written in C, that allow Fortran
+The Fortran subdirectory contains wrappers, written in C, that allow Fortran
 programs to use WCSLIB.
 
 A prerequisite for using the wrappers is an understanding of the usage of the
@@ -533,4 +533,4 @@ g77.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: README,v 4.2.1.1 2005/12/05 03:12:44 cal103 Exp $
+$Id: README,v 4.2.1.2 2007/06/29 07:00:23 cal103 Exp $
