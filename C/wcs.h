@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.h,v 4.2.1.4 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: wcs.h,v 4.2.1.5 2007/06/29 01:58:03 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -82,8 +82,7 @@
 *   wcsini() optionally allocates memory for arrays in a wcsprm struct and
 *   sets all members of the struct to default values.  Memory is allocated for
 *   up to NPVMAX PVi_ma cards or NPSMAX PSi_ma cards per WCS representation.
-*   These *   may be changed via wcsnpv() and wcsnps() before wcsini() is
-*   called.
+*   These may be changed via wcsnpv() and wcsnps() before wcsini() is called.
 *
 *   N.B. every wcsprm struct should be initialized by wcsini(), possibly
 *   repeatedly.  On the first invokation, and only the first invokation, the
@@ -817,8 +816,14 @@
 *         array column in a FITS binary table, this variable may be used to
 *         record the relevant column number.
 *
-*         It should be set to zero for an image header, or a binary table for
-*         which there is no association with a specific column.
+*         It should be set to zero for an image header or pixel list.
+*
+*      int *colax
+*         Address of the first element of an array of int recording the column
+*         numbers for each axis in a pixel list.
+*
+*         The array elements should be set to zero for an image header or
+*         image array in a binary table.
 *
 *      char wcsname[72]
 *      char (*cname)[72]
@@ -1017,8 +1022,8 @@
 *   Memory allocation and deallocation
 *   ----------------------------------
 *   wcsini() optionally allocates memory for the crpix, pc, cdelt, crval,
-*   cunit, ctype, pv, ps, cd, crota, cname, crder, and csyer arrays in the
-*   wcsprm struct as described in the usage notes above.
+*   cunit, ctype, pv, ps, cd, crota, colax, cname, crder, and csyer arrays in
+*   the wcsprm struct as described in the usage notes above.
 *
 *   Note that wcsini() does not allocate memory for the tab array - refer to
 *   the usage notes for wcstab() in wcshdr.h.
@@ -1189,6 +1194,7 @@ struct wcsprm {
    /* Auxiliary coordinate system information, not used by WCSLIB.          */
    char   alt[4];
    int    colnum;
+   int    *colax;
    char   wcsname[72];
    char   (*cname)[72];
    double *crder;
@@ -1233,11 +1239,11 @@ struct wcsprm {
    struct pvcard *m_pv;
    struct pscard *m_ps;
    double *m_cd, *m_crota;
+   int    *m_colax;
    char  (*m_cname)[72];
    double *m_crder, *m_csyer;
    struct tabprm *m_tab;
    struct wtbarr *m_wtb;
-   int    padding2;		/* (Dummy inserted for alignment purposes.) */
 };
 
 #define WCSLEN (sizeof(struct wcsprm)/sizeof(int))

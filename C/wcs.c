@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.3 2006/06/01 07:31:33 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.4 2007/06/29 01:58:03 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -113,6 +113,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
       wcs->m_ps    = 0x0;
       wcs->m_cd    = 0x0;
       wcs->m_crota = 0x0;
+      wcs->m_colax = 0x0;
       wcs->m_cname = 0x0;
       wcs->m_crder = 0x0;
       wcs->m_csyer = 0x0;
@@ -139,6 +140,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
        (NPSMAX && wcs->ps == 0x0) ||
        wcs->cd    == 0x0 ||
        wcs->crota == 0x0 ||
+       wcs->colax == 0x0 ||
        wcs->cname == 0x0 ||
        wcs->crder == 0x0 ||
        wcs->csyer == 0x0) {
@@ -334,6 +336,23 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
          }
       }
 
+      if (alloc || wcs->colax == 0x0) {
+         if (wcs->m_colax) {
+            /* In case the caller fiddled with it. */
+            wcs->colax = wcs->m_colax;
+
+         } else {
+            if (!(wcs->colax = calloc(naxis, sizeof(int)))) {
+               wcsfree(wcs);
+               return 2;
+            }
+
+            wcs->m_flag  = WCSSET;
+            wcs->m_naxis = naxis;
+            wcs->m_colax = wcs->colax;
+         }
+      }
+
       if (alloc || wcs->cname == 0x0) {
          if (wcs->m_cname) {
             /* In case the caller fiddled with it. */
@@ -455,6 +474,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
    wcs->colnum = 0;
    memset(wcs->wcsname, 0, 72);
    for (i = 0; i < naxis; i++) {
+      wcs->colax[i] = 0;
       memset(wcs->cname[i], 0, 72);
       wcs->crder[i] = UNDEFINED;
       wcs->csyer[i] = UNDEFINED;
@@ -809,6 +829,7 @@ int wcssub(
    strncpy(wcsdst->wcsname, wcssrc->wcsname, 72);
    for (i = 0; i < *nsub; i++) {
       k = axes[i] - 1;
+      wcsdst->colax[i] = wcssrc->colax[k];
       strncpy(wcsdst->cname[i], wcssrc->cname[k], 72);
       wcsdst->crder[i] = wcssrc->crder[k];
       wcsdst->csyer[i] = wcssrc->csyer[k];
@@ -912,6 +933,7 @@ int wcsfree(struct wcsprm *wcs)
          if (wcs->ps    == wcs->m_ps)    wcs->ps    = 0x0;
          if (wcs->cd    == wcs->m_cd)    wcs->cd    = 0x0;
          if (wcs->crota == wcs->m_crota) wcs->crota = 0x0;
+         if (wcs->colax == wcs->m_colax) wcs->colax = 0x0;
          if (wcs->cname == wcs->m_cname) wcs->cname = 0x0;
          if (wcs->crder == wcs->m_crder) wcs->crder = 0x0;
          if (wcs->csyer == wcs->m_csyer) wcs->csyer = 0x0;
@@ -928,6 +950,7 @@ int wcsfree(struct wcsprm *wcs)
          if (wcs->m_ps)     free(wcs->m_ps);
          if (wcs->m_cd)     free(wcs->m_cd);
          if (wcs->m_crota)  free(wcs->m_crota);
+         if (wcs->m_colax)  free(wcs->m_colax);
          if (wcs->m_cname)  free(wcs->m_cname);
          if (wcs->m_crder)  free(wcs->m_crder);
          if (wcs->m_csyer)  free(wcs->m_csyer);
@@ -963,6 +986,7 @@ int wcsfree(struct wcsprm *wcs)
    wcs->m_ps     = 0x0;
    wcs->m_cd     = 0x0;
    wcs->m_crota  = 0x0;
+   wcs->m_colax  = 0x0;
    wcs->m_cname  = 0x0;
    wcs->m_crder  = 0x0;
    wcs->m_csyer  = 0x0;
@@ -1093,6 +1117,15 @@ int wcsprt(const struct wcsprm *wcs)
    /* Auxiliary coordinate system information. */
    printf("        alt: '%c'\n", wcs->alt[0]);
    printf("     colnum: %d\n", wcs->colnum);
+
+   printf("      colax: %p\n", wcs->colax);
+   if (wcs->colax) {
+      printf("           ");
+      for (i = 0; i < wcs->naxis; i++) {
+         printf("  %5d", wcs->colax[i]);
+      }
+      printf("\n");
+   }
 
    if (wcs->wcsname[0] == '\0') {
       printf("    wcsname: UNDEFINED\n");
@@ -1273,6 +1306,9 @@ int wcsprt(const struct wcsprm *wcs)
    printf("    m_crota: %p", wcs->m_crota);
    if (wcs->m_crota == wcs->crota) printf("  (= crota)");
    printf("\n");
+   printf("\n");
+   printf("    m_colax: %p", wcs->m_colax);
+   if (wcs->m_colax == wcs->colax) printf("  (= colax)");
    printf("    m_cname: %p", wcs->m_cname);
    if (wcs->m_cname == wcs->cname) printf("  (= cname)");
    printf("\n");
