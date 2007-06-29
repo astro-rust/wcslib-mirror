@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsunits.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcsunits.c,v 4.2.1.2 2007/06/29 00:59:28 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -93,11 +93,11 @@ int wcsunits(
   int    func1, func2, i, status;
   double scale1, scale2, units1[WCSUNITS_NTYPE], units2[WCSUNITS_NTYPE];
 
-  if (status = wcsulex(have, &func1, &scale1, units1)) {
+  if ((status = wcsulex(have, &func1, &scale1, units1))) {
     return status;
   }
 
-  if (status = wcsulex(want, &func2, &scale2, units2)) {
+  if ((status = wcsulex(want, &func2, &scale2, units2))) {
     return status;
   }
 

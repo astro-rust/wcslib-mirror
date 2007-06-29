@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.2 2007/06/29 00:58:57 cal103 Exp $
 *===========================================================================*/
 
 #include <stdlib.h>
@@ -214,7 +214,7 @@ int wcstab(struct wcsprm *wcs)
    }
 
    for (itab = 0; itab < wcs->ntab; itab++) {
-      if (status = tabini(1, wcs->tab[itab].M, 0, wcs->tab + itab)) {
+      if ((status = tabini(1, wcs->tab[itab].M, 0, wcs->tab + itab))) {
          goto cleanup;
       }
    }
