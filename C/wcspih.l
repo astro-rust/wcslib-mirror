@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.3 2007/06/26 04:42:00 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.4 2007/06/29 01:11:43 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -658,8 +658,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ja>{I0}{6} {
 	  /* Rule 063: This covers the defunct forms CD00i00j and PC00i00j. */
 	  if ((relax & WCSHDR_all) ||
-	      (relax & WCSHDR_PC00i00j) && altlin == 1 ||
-	      (relax & WCSHDR_CD00i00j) && altlin == 2) {
+	     ((relax & WCSHDR_PC00i00j) && (altlin == 1)) ||
+	     ((relax & WCSHDR_CD00i00j) && (altlin == 2))) {
 	    sscanf(yytext, "%3d%3d", &i, &j);
 	    a = ' ';
 	    if (pass == 2) {
@@ -992,8 +992,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <<EOF>> {
 	  /* Rule unnumbered: End-of-input. */
 	  if (pass == 1) {
-	    if (status = wcspih_inits(alts, npv, nps, nwcs, wcs) ||
-	        *nwcs == 0) {
+	    if ((status = wcspih_inits(alts, npv, nps, nwcs, wcs) ||
+	         *nwcs == 0)) {
 	      return status;
 	    }
 	
@@ -1024,8 +1024,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      fprintf(stderr, "%d WCS cards were rejected.\n", *nreject);
 	    }
 	
-	    if (status = wcspih_final(alts, epoch, velref, vsource, nwcs,
-	        wcs)) {
+	    if ((status = wcspih_final(alts, epoch, velref, vsource, nwcs,
+	         wcs))) {
 	      return status;
 	    }
 	
@@ -1114,7 +1114,7 @@ int wcspih_inits(
         wcsp->flag = -1;
         wcsnpv(npv[iax]);
         wcsnps(nps[iax]);
-        if (status = wcsini(1, alts[iax], wcsp)) {
+        if ((status = wcsini(1, alts[iax], wcsp))) {
           wcsvfree(nwcs, wcs);
           break;
         }
@@ -1184,7 +1184,7 @@ int wcspih_final(
     }
 
     /* Interpret -TAB header cards. */
-    if (status = wcstab(*wcs+iax)) {
+    if ((status = wcstab(*wcs+iax))) {
        wcsvfree(nwcs, wcs);
        return status;
     }
