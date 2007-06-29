@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: spx.c,v 4.2.1.2 2007/06/29 00:43:10 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -371,7 +371,7 @@ int stat[];
 {
    int status;
 
-   if (status = freqwave(dummy, nfreq, sfreq, sawav, freq, awav, stat)) {
+   if ((status = freqwave(dummy, nfreq, sfreq, sawav, freq, awav, stat))) {
       return status;
    }
 
@@ -391,7 +391,7 @@ int stat[];
 {
    int status;
 
-   if (status = awavwave(dummy, nawav, sawav, sfreq, awav, freq, stat)) {
+   if ((status = awavwave(dummy, nawav, sawav, sfreq, awav, freq, stat))) {
       return status;
    }
 
@@ -645,7 +645,7 @@ int stat[];
 {
    int status;
 
-   if (status = awavwave(dummy, nawav, sawav, svelo, awav, velo, stat)) {
+   if ((status = awavwave(dummy, nawav, sawav, svelo, awav, velo, stat))) {
       return status;
    }
 
@@ -665,7 +665,7 @@ int stat[];
 {
    int status;
 
-   if (status = velowave(dummy, nvelo, svelo, sawav, velo, awav, stat)) {
+   if ((status = velowave(dummy, nvelo, svelo, sawav, velo, awav, stat))) {
       return status;
    }
 

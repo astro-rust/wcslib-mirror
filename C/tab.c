@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.c,v 4.2.1.3 2006/06/01 07:47:53 cal103 Exp $
+*   $Id: tab.c,v 4.2.1.4 2007/06/29 00:43:47 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -235,7 +235,7 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
 
       if (K) {
          tab->K[m] = K[m];
-         if (dp = tab->index[m]) {
+         if ((dp = tab->index[m])) {
             for (k = 0; k < K[m]; k++) {
                *(dp++) = k;
             }
@@ -293,39 +293,39 @@ int tabmem(struct tabprm *tab)
    }
 
    if (tab->m_K == 0x0) {
-      if (tab->m_K = tab->K) {
+      if ((tab->m_K = tab->K)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_map == 0x0) {
-      if (tab->m_map = tab->map) {
+      if ((tab->m_map = tab->map)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_crval == 0x0) {
-      if (tab->m_crval = tab->crval) {
+      if ((tab->m_crval = tab->crval)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_index == 0x0) {
-      if (tab->m_index = tab->index) {
+      if ((tab->m_index = tab->index)) {
          tab->m_flag = TABSET;
       }
    }
 
    for (m = 0; m < tab->m_M; m++) {
       if (tab->m_indxs[m] == 0x0 || tab->m_indxs[m] == (double *)0x1) {
-         if (tab->m_indxs[m] = tab->index[m]) {
+         if ((tab->m_indxs[m] = tab->index[m])) {
             tab->m_flag = TABSET;
          }
       }
    }
 
    if (tab->m_coord == 0x0 || tab->m_coord == (double *)0x1) {
-      if (tab->m_coord = tab->coord) {
+      if ((tab->m_coord = tab->coord)) {
          tab->m_flag = TABSET;
       }
    }
@@ -350,7 +350,7 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
       return 2;
    }
 
-   if (status = tabini(alloc, M, tabsrc->K, tabdst)) {
+   if ((status = tabini(alloc, M, tabsrc->K, tabdst))) {
       return status;
    }
 
@@ -362,7 +362,7 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
    }
 
    for (m = 0; m < M; m++) {
-      if (srcp = tabsrc->index[m]) {
+      if ((srcp = tabsrc->index[m])) {
          dstp = tabdst->index[m];
          for (k = 0; k < tabsrc->K[m]; k++) {
             *(dstp++) = *(srcp++);
@@ -815,7 +815,7 @@ int tabx2s(
    /* Initialize if required. */
    if (tab == 0x0) return 1;
    if (tab->flag != TABSET) {
-      if (status = tabset(tab)) return status;
+      if ((status = tabset(tab))) return status;
    }
 
    /* This is used a lot. */
@@ -1027,7 +1027,7 @@ int tabs2x(
    /* Initialize if required. */
    if (tab == 0x0) return 1;
    if (tab->flag != TABSET) {
-      if (status = tabset(tab)) return status;
+      if ((status = tabset(tab))) return status;
    }
 
    /* This is used a lot. */

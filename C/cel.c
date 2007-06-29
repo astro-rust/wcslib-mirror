@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.c,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: cel.c,v 4.2.1.2 2007/06/29 00:41:51 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -158,7 +158,7 @@ struct celprm *cel;
       celprj->theta0 = UNDEFINED;
    }
 
-   if (status = prjset(celprj)) {
+   if ((status = prjset(celprj))) {
       return status;
    }
 
@@ -367,13 +367,13 @@ int stat[];
    /* Initialize. */
    if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
-      if (status = celset(cel)) return status;
+      if ((status = celset(cel))) return status;
    }
 
    /* Apply spherical deprojection. */
    celprj = &(cel->prj);
-   if (status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
-                               stat)) {
+   if ((status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
+                                stat))) {
       if (status == 3) {
          status = 5;
       } else {
@@ -408,7 +408,7 @@ int stat[];
    /* Initialize. */
    if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
-      if (status = celset(cel)) return status;
+      if ((status = celset(cel))) return status;
    }
 
    /* Compute native coordinates. */
@@ -425,8 +425,8 @@ int stat[];
 
    /* Apply the spherical projection. */
    celprj = &(cel->prj);
-   if (status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x, y,
-                               stat)) {
+   if ((status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x,
+                                y, stat))) {
       return status == 2 ? 2 : 6;
    }
 

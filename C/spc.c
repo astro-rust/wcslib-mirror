@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.c,v 4.2.1.2 2006/06/01 07:34:15 cal103 Exp $
+*   $Id: spc.c,v 4.2.1.3 2007/06/29 00:42:53 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -199,8 +199,8 @@ int spcset(struct spcprm *spc)
    sprintf(ctype, "%s-%s", spc->type, spc->code);
    restfrq = spc->restfrq;
    restwav = spc->restwav;
-   if (status = spcspx(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
-                       &restreq, &crvalX, &dXdS)) {
+   if ((status = spcspx(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
+                        &restreq, &crvalX, &dXdS))) {
       return status;
    }
 
@@ -500,8 +500,8 @@ int spcx2s(
    /* Apply the non-linear step of the algorithm chain to convert the    */
    /* X-type spectral variable to P-type intermediate spectral variable. */
    if (spc->spxX2P) {
-      if (statX2P = spc->spxX2P(spc->w[0], nx, sspec, sspec, spec, spec,
-                                stat)) {
+      if ((statX2P = spc->spxX2P(spc->w[0], nx, sspec, sspec, spec, spec,
+                                 stat))) {
          if (statX2P == 4) {
             status = 3;
          } else {
@@ -513,8 +513,8 @@ int spcx2s(
    /* Apply the linear step of the algorithm chain to convert P-type  */
    /* intermediate spectral variable to the required S-type variable. */
    if (spc->spxP2S) {
-      if (statP2S = spc->spxP2S(spc->w[0], nx, sspec, sspec, spec, spec,
-                                stat)) {
+      if ((statP2S = spc->spxP2S(spc->w[0], nx, sspec, sspec, spec, spec,
+                                 stat))) {
          if (statP2S == 4) {
             status = 3;
          } else {
@@ -555,7 +555,8 @@ int spcs2x(
    /* Apply the linear step of the algorithm chain to convert the S-type */
    /* spectral variable to P-type intermediate spectral variable.        */
    if (spc->spxS2P) {
-      if (statS2P = spc->spxS2P(spc->w[0], nspec, sspec, sx, spec, x, stat)) {
+      if ((statS2P = spc->spxS2P(spc->w[0], nspec, sspec, sx, spec, x,
+                                 stat))) {
          if (statS2P == 4) {
             status = 4;
          } else {
@@ -578,7 +579,7 @@ int spcs2x(
    /* Apply the non-linear step of the algorithm chain to convert P-type */
    /* intermediate spectral variable to X-type spectral variable. */
    if (spc->spxP2X) {
-      if (statP2X = spc->spxP2X(spc->w[0], nspec, sx, sx, x, x, stat)) {
+      if ((statP2X = spc->spxP2X(spc->w[0], nspec, sx, sx, x, x, stat))) {
          if (statP2X == 4) {
             status = 4;
          } else {
@@ -819,7 +820,7 @@ int spcspx(
 
    /* Compute all spectral parameters and their derivatives. */
    strcpy(type, stype);
-   if (status = specx(type, crvalS, restfrq, restwav, &spx)) {
+   if ((status = specx(type, crvalS, restfrq, restwav, &spx))) {
       return 2;
    }
 
@@ -968,7 +969,7 @@ int spcxps(
      strcpy(type, "VELO");
    }
 
-   if (status = specx(type, crvalX, restfrq, restwav, &spx)) {
+   if ((status = specx(type, crvalX, restfrq, restwav, &spx))) {
       return 2;
    }
 
@@ -1084,8 +1085,8 @@ int spctrn(
    int  restreq, status;
    double crvalX, dS2dX, dXdS1;
 
-   if (status = spcspx(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
-                       &restreq, &crvalX, &dXdS1)) {
+   if ((status = spcspx(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
+                        &restreq, &crvalX, &dXdS1))) {
       return status;
    }
 
@@ -1106,8 +1107,8 @@ int spctrn(
       }
    }
 
-   if (status = spcxps(ctypeS2, crvalX, restfrq, restwav, &ptype2, &xtype2,
-                       &restreq, crvalS2, &dS2dX)) {
+   if ((status = spcxps(ctypeS2, crvalX, restfrq, restwav, &ptype2, &xtype2,
+                        &restreq, crvalS2, &dS2dX))) {
       return status;
    }
 

@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.c,v 4.2.1.3 2006/06/01 07:47:53 cal103 Exp $
+*   $Id: lin.c,v 4.2.1.4 2007/06/29 00:42:28 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -197,7 +197,7 @@ struct linprm *lindst;
       return 2;
    }
 
-   if (status = linini(alloc, naxis, lindst)) {
+   if ((status = linini(alloc, naxis, lindst))) {
       return status;
    }
 
@@ -429,7 +429,7 @@ struct linprm *lin;
       }
 
       /* Compute the image-to-pixel transformation matrix. */
-      if (status = matinv(n, lin->piximg, lin->imgpix)) {
+      if ((status = matinv(n, lin->piximg, lin->imgpix))) {
          return status;
       }
    }
@@ -459,7 +459,7 @@ double imgcrd[];
    /* Initialize. */
    if (lin == 0x0) return 1;
    if (lin->flag != LINSET) {
-      if (status = linset(lin)) return status;
+      if ((status = linset(lin))) return status;
    }
 
    n = lin->naxis;
@@ -521,7 +521,7 @@ double pixcrd[];
    /* Initialize. */
    if (lin == 0x0) return 1;
    if (lin->flag != LINSET) {
-      if (status = linset(lin)) return status;
+      if ((status = linset(lin))) return status;
    }
 
    n = lin->naxis;
