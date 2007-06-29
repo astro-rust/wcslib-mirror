@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcs.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
+*   $Id: twcs.c,v 4.2.1.3 2007/06/29 06:43:47 cal103 Exp $
 *=============================================================================
 *
 *   twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice
@@ -187,20 +187,20 @@ int main()
          world1[k][wcs->lat] = lat1;
       }
 
-      if (status = wcss2p(wcs, 361, NELEM, world1[0], phi, theta, img[0],
-                          pixel1[0], stat)) {
+      if ((status = wcss2p(wcs, 361, NELEM, world1[0], phi, theta, img[0],
+                           pixel1[0], stat))) {
          printf("   wcss2p(1) ERROR %2d (lat1 = %f)\n", status, lat1);
          continue;
       }
 
-      if (status = wcsp2s(wcs, 361, NELEM, pixel1[0], img[0], phi, theta,
-                          world2[0], stat)) {
+      if ((status = wcsp2s(wcs, 361, NELEM, pixel1[0], img[0], phi, theta,
+                           world2[0], stat))) {
          printf("   wcsp2s ERROR %2d (lat1 = %f)\n", status, lat1);
          continue;
       }
 
-      if (status = wcss2p(wcs, 361, NELEM, world2[0], phi, theta, img[0],
-                          pixel2[0], stat)) {
+      if ((status = wcss2p(wcs, 361, NELEM, world2[0], phi, theta, img[0],
+                           pixel2[0], stat))) {
          printf("   wcss2p(2) ERROR %2d (lat1 = %f)\n", status, lat1);
          continue;
       }
@@ -294,7 +294,7 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       printf("wcsset ERROR%3d\n", status);
    }
 

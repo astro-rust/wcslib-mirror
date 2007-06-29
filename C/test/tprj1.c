@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj1.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
+*   $Id: tprj1.c,v 4.2.1.3 2007/06/29 06:41:51 cal103 Exp $
 *=============================================================================
 *
 *   tproj1 tests spherical projections for closure.
@@ -294,12 +294,13 @@ struct prjprm *prj;
       x1[0] = r*cosd(theta);
       y1[0] = r*sind(theta);
 
-      if (status = prj->prjx2s(prj, 1, 1, 1, 1, x1, y1, lng1, &lat1, stat2)) {
+      if ((status = prj->prjx2s(prj, 1, 1, 1, 1, x1, y1, lng1, &lat1,
+                                stat2))) {
          printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  ERROR%3d\n",
             pcode, x1[0], y1[0], status);
 
-      } else if (status = prj->prjs2x(prj, 1, 1, 1, 1, lng1, &lat1, x2, y2,
-                                      stat1)) {
+      } else if ((status = prj->prjs2x(prj, 1, 1, 1, 1, lng1, &lat1, x2, y2,
+                                       stat1))) {
          printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
             pcode, x1[0], y1[0]);
          printf("              lng =%20.15f   lat =%20.15f  ERROR%3d\n",

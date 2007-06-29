@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: twcssub.c,v 4.2.1.2 2007/06/29 06:44:21 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
@@ -157,11 +157,11 @@ int main()
    axes[1] = WCSSUB_LATITUDE;
    axes[2] = -(WCSSUB_SPECTRAL | WCSSUB_STOKES);
    printf("\n\nExtracted contents of wcsprm struct:\n");
-   if (status = wcssub(1, &wcs, &nsub, axes, &wcsext)) {
+   if ((status = wcssub(1, &wcs, &nsub, axes, &wcsext))) {
       printf("wcssub ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else if (nsub == 0) {
       printf("None of the requested subimage axes were found.\n");
-   } else if (status = wcsset(&wcsext)) {
+   } else if ((status = wcsset(&wcsext))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else {
       wcsprt(&wcsext);

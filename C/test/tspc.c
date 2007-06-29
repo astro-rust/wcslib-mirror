@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspc.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
+*   $Id: tspc.c,v 4.2.1.3 2007/06/29 06:42:12 cal103 Exp $
 *=============================================================================
 *
 *   tspc tests the spectral transformation driver routines for closure.
@@ -215,8 +215,8 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
 
 
    /* Get keyvalues for the required spectral axis type. */
-   if (status = spcxps(ctypeS, crvalX, restfrq, restwav, &ptype, &xtype,
-                       &restreq, &crvalS, &dSdX)) {
+   if ((status = spcxps(ctypeS, crvalX, restfrq, restwav, &ptype, &xtype,
+                        &restreq, &crvalS, &dSdX))) {
       printf("ERROR %d from spcxps() for %s.\n", status, ctypeS);
       return 1;
    }
@@ -254,12 +254,12 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
    strcpy(spc.code, ctypeS+5);
 
    /* Convert the first to the second. */
-   if (status = spcx2s(&spc, naxisj, 1, 1, spec1, spec2, stat1)) {
+   if ((status = spcx2s(&spc, naxisj, 1, 1, spec1, spec2, stat1))) {
       printf("spcx2s ERROR %d: %s.\n", status, spc_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
-   if (status = spcs2x(&spc, naxisj, 1, 1, spec2, clos, stat2)) {
+   if ((status = spcs2x(&spc, naxisj, 1, 1, spec2, clos, stat2))) {
       printf("spcs2x ERROR %d: %s.\n", status, spc_errmsg[status]);
    }
 

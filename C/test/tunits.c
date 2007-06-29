@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tunits.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tunits.c,v 4.2.1.2 2007/06/29 06:43:47 cal103 Exp $
 *=============================================================================
 *
 *   tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units
@@ -89,7 +89,7 @@ int main()
 
          printf("Conversion: \"%s\" -> \"%s\"\n", have, want);
 
-         if (status = wcsunits(have, want, &scale, &offset, &power)) {
+         if ((status = wcsunits(have, want, &scale, &offset, &power))) {
             printf("wcsunits ERROR %d: %s.\n", status,
                    wcsunits_errmsg[status]);
             continue;
@@ -117,7 +117,7 @@ int main()
          /* Parse the unit string. */
          printf("   Parsing: \"%s\"\n", have);
 
-         if (status = wcsulex(have, &func, &scale, units)) {
+         if ((status = wcsulex(have, &func, &scale, units))) {
             printf("wcsulex ERROR %d: %s.\n", status,
                    wcsunits_errmsg[status]);
             continue;

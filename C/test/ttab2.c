@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab2.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: ttab2.c,v 4.2.1.2 2007/06/29 06:42:54 cal103 Exp $
 *=============================================================================
 *
 *   ttab2 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -104,7 +104,7 @@ int main()
 
    /* Set up the lookup table. */
    tab.flag = -1;
-   if (status = tabini(1, M, K, &tab)) {
+   if ((status = tabini(1, M, K, &tab))) {
       printf("tabini ERROR %d: %s.\n", status, tab_errmsg[status]);
       return 1;
    }
@@ -153,8 +153,8 @@ int main()
 
             /* Compute coordinates within the interpolation element. */
             tab.flag = 0;
-            if (status = tabx2s(&tab, NP*NP, 2, (double *)x, (double *)world,
-                                stat)) {
+            if ((status = tabx2s(&tab, NP*NP, 2, (double *)x, (double *)world,
+                                 stat))) {
                printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
             }
 

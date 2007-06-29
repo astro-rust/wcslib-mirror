@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.c,v 4.2.1.2 2005/12/16 03:48:31 cal103 Exp $
+*   $Id: tspx.c,v 4.2.1.3 2007/06/29 06:42:29 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -78,7 +78,7 @@ int main()
 
    /* Exercise specx(). */
    printf("\nTesting spectral cross-conversions (specx).\n\n");
-   if (status = specx("VELO", 4.3e5, restfrq, restwav, &spx)) {
+   if ((status = specx("VELO", 4.3e5, restfrq, restwav, &spx))) {
       printf("specx ERROR %d: %s.\n", status, spx_errmsg[status]);
       return 1;
    }
@@ -214,12 +214,12 @@ double spec2[];
    double clos[NSPEC], resid, residmax;
 
    /* Convert the first to the second. */
-   if (status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1)) {
+   if ((status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1))) {
       printf("%s%s ERROR %d: %s.\n", from, to, status, spx_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
-   if (status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2)) {
+   if ((status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2))) {
       printf("%s%s ERROR %d: %s.\n", to, from, status, spx_errmsg[status]);
    }
 

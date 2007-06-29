@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: twcsfix.c,v 4.2.1.2 2007/06/29 06:43:47 cal103 Exp $
 *=============================================================================
 *
 *   twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -84,7 +84,7 @@ int main()
           "------------------------------------\n");
 
    /* Fix non-standard WCS keyvalues. */
-   if (status = wcsfix(7, 0, &wcs, stat)) {
+   if ((status = wcsfix(7, 0, &wcs, stat))) {
       printf("wcsfix error, status returns: (");
       for (i = 0; i < NWCSFIX; i++) {
          printf(i ? ", %d" : "%d", stat[i]);
@@ -100,12 +100,12 @@ int main()
    /* Should now have a 'VOPT-F2W' axis, translate it to frequency. */
    strcpy(ctypeS, "FREQ-???");
    i = -1;
-   if (status = wcssptr(&wcs, &i, ctypeS)) {
+   if ((status = wcssptr(&wcs, &i, ctypeS))) {
       printf("wcssptr ERROR %d: %s.n", status, wcs_errmsg[status]);
       return 1;
    }
 
-   if (status = wcsset(&wcs)) {
+   if ((status = wcsset(&wcs))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
@@ -184,7 +184,7 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 
