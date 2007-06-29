@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2.1.2 2006/06/01 07:34:15 cal103 Exp $
+*   $Id: prj.c,v 4.2.1.3 2007/06/29 01:45:55 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3446,7 +3446,7 @@ int stat[];
    for (iy = 0; iy < ny; iy++, yp += sxy) {
       t = prj->w[1]*(*yp + prj->y0);
 
-      for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+      for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = t;
          *(statp++) = 0;
       }
@@ -3629,7 +3629,7 @@ int stat[];
    for (iy = 0; iy < ny; iy++, yp += sxy) {
       t = 2.0*atand(exp((*yp + prj->y0)/prj->r0)) - 90.0;
 
-      for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+      for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = t;
          *(statp++) = 0;
       }
@@ -7598,6 +7598,7 @@ int stat[];
       phip   = phi + rowoff;
       thetap = theta + rowoff;
       for (iy = 0; iy < my; iy++) {
+         /* theta[] is used to hold (x - x_c). */
          *phip   = s;
          *thetap = t;
          phip   += rowlen;
@@ -7617,19 +7618,21 @@ int stat[];
 
       istat = 0;
       if (absy <= prj->w[5]) {
+         /* Equatorial regime. */
          t = asind(yr/prj->w[3]);
-         for (ix = 0; ix < mx; ix++, thetap += spt) {
+         for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
             *thetap = t;
             *(statp++) = 0;
          }
 
-      } else {
+      } else if (absy <= 90.0) {
+         /* Polar regime. */
          offset = (prj->n || *yp > 0.0) ? 0 : 1;
 
          sigma = prj->w[4] - absy / prj->w[6];
 
          if (sigma == 0.0) {
-            s = 0.0;
+            s = 1e9;
             t = 90.0;
 
          } else {
@@ -7640,7 +7643,7 @@ int stat[];
                istat  = 1;
                status = 3;
             } else {
-               s = 1.0/sigma - 1.0;
+               s = 1.0/sigma;
                t = asind(t);
             }
          }
@@ -7656,10 +7659,31 @@ int stat[];
                   *thetap += prj->w[6];
                }
             }
-            *phip += *thetap * s;
-            *thetap = t;
-            *(statp++) = istat;
+
+            /* Recall that theta[] holds (x - x_c). */
+            s *= *thetap;
+            if (fabs(s) <= prj->w[6]) {
+               if (s != 0.0) s -= *thetap;
+               *phip += s;
+               *thetap = t;
+               *(statp++) = istat;
+            } else {
+               /* Out-of-bounds. */
+               *phip   = 0.0;
+               *thetap = 0.0;
+               *(statp++) = 1;
+               status = 3;
+            }
          }
+
+      } else {
+         /* Beyond latitude range. */
+         for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+            *phip   = 0.0;
+            *thetap = 0.0;
+            *(statp++) = 1;
+         }
+         status = 3;
       }
    }
 
@@ -7712,6 +7736,7 @@ int stat[];
       xp = x + rowoff;
       yp = y + rowoff;
       for (itheta = 0; itheta < mtheta; itheta++) {
+         /* y[] is used to hold an intermediate value. */
          *xp = xi;
          *yp = t;
          xp += rowlen;
@@ -7730,6 +7755,7 @@ int stat[];
       abssin = fabs(sinthe);
 
       if (abssin <= prj->w[2]) {
+         /* Equatorial regime. */
          eta = prj->w[8] * sinthe - prj->y0;
          for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
             *yp = eta;
@@ -7737,6 +7763,7 @@ int stat[];
          }
 
       } else {
+         /* Polar regime. */
          offset = (prj->n || *thetap > 0.0) ? 0 : 1;
 
          sigma = sqrt(prj->pv[2]*(1.0 - abssin));
@@ -7756,6 +7783,8 @@ int stat[];
                   *yp += prj->w[9];
                }
             }
+
+            /* Recall that y[] holds an intermediate value. */
             *xp += *yp * xi;
             *yp = eta;
             *(statp++) = 0;
