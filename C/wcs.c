@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.4 2007/06/29 01:58:03 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.5 2007/06/29 02:11:55 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -415,7 +415,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
    wcs->lin.pc     = wcs->pc;
    wcs->lin.cdelt  = wcs->cdelt;
    wcs->lin.m_flag = 0;
-   if (status = linini(0, naxis, &(wcs->lin))) {
+   if ((status = linini(0, naxis, &(wcs->lin)))) {
       return status;
    }
 
@@ -547,7 +547,7 @@ int wcssub(
       *nsub = naxis;
    }
 
-   if (dealloc = (axes == 0x0)) {
+   if ((dealloc = (axes == 0x0))) {
       /* Construct an index array. */
       if (!(axes = calloc(naxis, sizeof(int)))) {
          free(map);
@@ -574,7 +574,7 @@ int wcssub(
          spectral  = k & WCSSUB_SPECTRAL;
          stokes    = k & WCSSUB_STOKES;
 
-         if (other = (axis < 0)) {
+         if ((other = (axis < 0))) {
             longitude = !longitude;
             latitude  = !latitude;
             cubeface  = !cubeface;
@@ -886,7 +886,7 @@ int wcssub(
          i = wcssrc->tab[itab].map[m];
 
          if (map[i-1]) {
-            if (status = tabcpy(1, wcssrc->tab + itab, tabp)) {
+            if ((status = tabcpy(1, wcssrc->tab + itab, tabp))) {
                goto cleanup;
             }
 
@@ -1326,7 +1326,7 @@ int wcsprt(const struct wcsprm *wcs)
    printf("\n");
 
    /* Tabular transformation parameters. */
-   if (wtbp = wcs->wtb) {
+   if ((wtbp = wcs->wtb)) {
       for (j = 0; j < wcs->nwtb; j++, wtbp++) {
          printf("\n");
          printf("wtb[%d].*\n", j);
@@ -1386,12 +1386,12 @@ int wcsset(struct wcsprm *wcs)
 
    /* Determine axis types from CTYPEia. */
    if (wcs == 0x0) return 1;
-   if (status = wcs_types(wcs)) {
+   if ((status = wcs_types(wcs))) {
       return status;
    }
 
    /* Convert to canonical units. */
-   if (status = wcs_units(wcs)) {
+   if ((status = wcs_units(wcs))) {
       return status;
    }
 
@@ -1469,7 +1469,7 @@ int wcsset(struct wcsprm *wcs)
 
       /* Initialize the celestial transformation routines. */
       wcsprj->r0 = 0.0;
-      if (status = celset(wcscel)) {
+      if ((status = celset(wcscel))) {
          return status + 3;
       }
 
@@ -1527,7 +1527,7 @@ int wcsset(struct wcsprm *wcs)
       }
 
       /* Initialize the spectral transformation routines. */
-      if (status = spcset(wcsspc)) {
+      if ((status = spcset(wcsspc))) {
          return status + 3;
       }
    }
@@ -1535,7 +1535,7 @@ int wcsset(struct wcsprm *wcs)
 
    /* Tabular axes present? */
    for (j = 0; j < wcs->ntab; j++) {
-      if (status = tabset(wcs->tab + j)) {
+      if ((status = tabset(wcs->tab + j))) {
          return status + 3;
       }
    }
@@ -1576,7 +1576,7 @@ int wcsset(struct wcsprm *wcs)
    wcs->lin.crpix  = wcs->crpix;
    wcs->lin.pc     = wcs->pc;
    wcs->lin.cdelt  = wcs->cdelt;
-   if (status = linset(&(wcs->lin))) {
+   if ((status = linset(&(wcs->lin)))) {
       return status;
    }
 
@@ -1910,7 +1910,7 @@ int wcsp2s(
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Sanity check. */
@@ -1918,7 +1918,7 @@ int wcsp2s(
 
 
    /* Apply pixel-to-world linear transformation. */
-   if (status = linp2x(&(wcs->lin), ncoord, nelem, pixcrd, imgcrd)) {
+   if ((status = linp2x(&(wcs->lin), ncoord, nelem, pixcrd, imgcrd))) {
       return status;
    }
 
@@ -2002,18 +2002,18 @@ int wcsp2s(
          nx = ncoord;
          ny = 0;
 
-         if (iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i)) {
+         if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
             nx = 1;
             ny = ncoord;
          }
-         if (iso_y = wcsutil_allEq(ncoord, nelem, imgcrd+wcs->lat)) {
+         if ((iso_y = wcsutil_allEq(ncoord, nelem, imgcrd+wcs->lat))) {
             ny = 1;
          }
 
          /* Transform projection plane coordinates to celestial coordinates. */
-         if (istat = celx2s(wcscel, nx, ny, nelem, nelem, imgcrd+i,
-                            imgcrd+wcs->lat, phi, theta, world+i,
-                            world+wcs->lat, istatp)) {
+         if ((istat = celx2s(wcscel, nx, ny, nelem, nelem, imgcrd+i,
+                             imgcrd+wcs->lat, phi, theta, world+i,
+                             world+wcs->lat, istatp))) {
             if (istat == 5) {
                status = 8;
             } else {
@@ -2039,7 +2039,7 @@ int wcsp2s(
       } else if (type == 3 || type == 4) {
          /* Check for constant x. */
          nx = ncoord;
-         if (iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i)) {
+         if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
             nx = 1;
          }
 
@@ -2135,7 +2135,7 @@ int wcss2p(
    status = 0;
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Sanity check. */
@@ -2171,18 +2171,18 @@ int wcss2p(
          nlng = ncoord;
          nlat = 0;
 
-         if (isolng = wcsutil_allEq(ncoord, nelem, world+i)) {
+         if ((isolng = wcsutil_allEq(ncoord, nelem, world+i))) {
             nlng = 1;
             nlat = ncoord;
          }
-         if (isolat = wcsutil_allEq(ncoord, nelem, world+wcs->lat)) {
+         if ((isolat = wcsutil_allEq(ncoord, nelem, world+wcs->lat))) {
             nlat = 1;
          }
 
          /* Transform celestial coordinates to projection plane coordinates. */
-         if (istat = cels2x(wcscel, nlng, nlat, nelem, nelem, world+i,
-                            world+wcs->lat, phi, theta, imgcrd+i,
-                            imgcrd+wcs->lat, istatp)) {
+         if ((istat = cels2x(wcscel, nlng, nlat, nelem, nelem, world+i,
+                             world+wcs->lat, phi, theta, imgcrd+i,
+                             imgcrd+wcs->lat, istatp))) {
             if (istat == 6) {
                status = 9;
             } else {
@@ -2243,7 +2243,7 @@ int wcss2p(
       } else if (type == 3 || type == 4) {
          /* Check for constancy. */
          nwrld = ncoord;
-         if (isospec = wcsutil_allEq(ncoord, nelem, world+i)) {
+         if ((isospec = wcsutil_allEq(ncoord, nelem, world+i))) {
             nwrld = 1;
          }
 
@@ -2309,7 +2309,7 @@ int wcss2p(
 
 
    /* Apply world-to-pixel linear transformation. */
-   if (istat = linx2p(&(wcs->lin), ncoord, nelem, imgcrd, pixcrd)) {
+   if ((istat = linx2p(&(wcs->lin), ncoord, nelem, imgcrd, pixcrd))) {
       status = istat;
       goto cleanup;
    }
@@ -2353,7 +2353,7 @@ int wcsmix(
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    worldlng = world + wcs->lng;
@@ -2399,8 +2399,8 @@ int wcsmix(
          /* Check whether the solution interval is a crossing interval. */
          lat0 = span[0];
          *worldlat = lat0;
-         if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
          d0 = pixcrd[mixpix] - pixmix;
@@ -2410,8 +2410,8 @@ int wcsmix(
 
          lat1 = span[1];
          *worldlat = lat1;
-         if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
          d1 = pixcrd[mixpix] - pixmix;
@@ -2437,8 +2437,8 @@ int wcsmix(
                lat0 -= step;
                if (lat0 < span[0]) lat0 = span[0];
                *worldlat = lat0;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d0 = pixcrd[mixpix] - pixmix;
@@ -2479,8 +2479,8 @@ int wcsmix(
                   dlat = lat1 - lat0;
                   lat = lat0 + lambda*dlat;
                   *worldlat = lat;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
 
@@ -2530,8 +2530,8 @@ int wcsmix(
                if (lat1 > span[1]) lat1 = span[1];
 
                *worldlat = lat0;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d0 = fabs(pixcrd[mixpix] - pixmix);
@@ -2539,8 +2539,8 @@ int wcsmix(
                d  = dmin;
 
                *worldlat = lat1;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d1 = fabs(pixcrd[mixpix] - pixmix);
@@ -2548,8 +2548,8 @@ int wcsmix(
                for (iter = 0; iter < niter; iter++) {
                   lat0m = (lat0 + lat)/2.0;
                   *worldlat = lat0m;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
                   d0m = fabs(pixcrd[mixpix] - pixmix);
@@ -2558,8 +2558,8 @@ int wcsmix(
 
                   lat1m = (lat1 + lat)/2.0;
                   *worldlat = lat1m;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
                   d1m = fabs(pixcrd[mixpix] - pixmix);
@@ -2592,8 +2592,8 @@ int wcsmix(
          /* Check whether the solution interval is a crossing interval. */
          lng0 = span[0];
          *worldlng = lng0;
-         if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
          d0 = pixcrd[mixpix] - pixmix;
@@ -2603,8 +2603,8 @@ int wcsmix(
 
          lng1 = span[1];
          *worldlng = lng1;
-         if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
          d1 = pixcrd[mixpix] - pixmix;
@@ -2629,8 +2629,8 @@ int wcsmix(
                lng0 -= step;
                if (lng0 < span[0]) lng0 = span[0];
                *worldlng = lng0;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d0 = pixcrd[mixpix] - pixmix;
@@ -2671,8 +2671,8 @@ int wcsmix(
                   dlng = lng1 - lng0;
                   lng = lng0 + lambda*dlng;
                   *worldlng = lng;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
 
@@ -2722,8 +2722,8 @@ int wcsmix(
                if (lng1 > span[1]) lng1 = span[1];
 
                *worldlng = lng0;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d0 = fabs(pixcrd[mixpix] - pixmix);
@@ -2731,8 +2731,8 @@ int wcsmix(
                d  = dmin;
 
                *worldlng = lng1;
-               if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                   pixcrd, stat)) {
+               if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                    pixcrd, stat))) {
                   return (status == 9) ? 10 : status;
                }
                d1 = fabs(pixcrd[mixpix] - pixmix);
@@ -2740,8 +2740,8 @@ int wcsmix(
                for (iter = 0; iter < niter; iter++) {
                   lng0m = (lng0 + lng)/2.0;
                   *worldlng = lng0m;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
                   d0m = fabs(pixcrd[mixpix] - pixmix);
@@ -2750,8 +2750,8 @@ int wcsmix(
 
                   lng1m = (lng1 + lng)/2.0;
                   *worldlng = lng1m;
-                  if (status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
-                                      pixcrd, stat)) {
+                  if ((status = wcss2p(wcs, 1, 0, world, phi, theta, imgcrd,
+                                       pixcrd, stat))) {
                      return (status == 9) ? 10 : status;
                   }
                   d1m = fabs(pixcrd[mixpix] - pixmix);
@@ -2818,8 +2818,8 @@ int wcsmix(
       /* Feed native coordinates to wcss2p() with cel0 set to unity. */
       *worldlng = -180.0;
       *worldlat = *theta;
-      if (status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                          stat)) {
+      if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                           stat))) {
          return (status == 9) ? 10 : status;
       }
       d0 = pixcrd[mixpix] - pixmix;
@@ -2837,8 +2837,8 @@ int wcsmix(
       for (k = -179; k <= 180; k++) {
          phi1 = (double) k;
          *worldlng = phi1;
-         if (status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
          d1 = pixcrd[mixpix] - pixmix;
@@ -2870,8 +2870,8 @@ int wcsmix(
 
          dphi = phi1 - phi0;
          *worldlng = phi0 + lambda*dphi;
-         if (status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
-                             stat)) {
+         if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
+                              stat))) {
             return (status == 9) ? 10 : status;
          }
 
@@ -2915,7 +2915,7 @@ int wcssptr(
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    if ((j = *i) < 0 && (j = wcs->spec) < 0) {
@@ -2935,9 +2935,9 @@ int wcssptr(
    }
 
    /* Translate the spectral axis. */
-   if (status = spctrn(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j],
-                       wcs->restfrq, wcs->restwav, ctype, &crval,
-                       &cdelt)) {
+   if ((status = spctrn(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j],
+                        wcs->restfrq, wcs->restwav, ctype, &crval,
+                        &cdelt))) {
       return 6;
    }
 
