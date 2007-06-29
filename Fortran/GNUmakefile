@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 01:46:36 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.3 2007/06/29 06:48:46 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -133,7 +133,7 @@ clean :
 cleaner : clean
 	- $(RM) $(TEST_N)
 	- $(RM) $(TEST_P) tpih2 twcstab
-	- $(RM) tofits test.fits
+	- $(RM) tofits pih.fits
 
 cleanest realclean : cleaner
 	- $(RM) $(LIBWCS)
@@ -145,25 +145,25 @@ tests : $(TESTS)
 $(TEST_N) : % : test/%.f $(LIBWCS)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 $(TEST_P) : % : test/%.f $(LIBWCS)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(PGPLOTLIB) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 tpih2 : % : test/%.f $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOXLIB) $(LIBWCS) \
 	     $(PGPLOTLIB) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 twcstab : test/twcstab.f ../C/wcstab.fits getwcstab_f.o getwcstab.inc \
           ../C/getwcstab.o $(LIBWCS)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< getwcstab_f.o \
 	     ../C/getwcstab.o $(LIBWCS) $(CFITSIOLIB) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 $(PGSBOXLIB) :
 	-@ echo ''
@@ -172,7 +172,7 @@ $(PGSBOXLIB) :
 tofits : ../C/test/tofits.c
 	$(CC) $(CFLAGS) -o $@ $<
 
-test.fits : ../C/test/wcs.cards tofits
+pih.fits : ../C/test/pih.cards tofits
 	sed '/^BADCARD/q' $< | ./tofits > $@
 
 GNUmakefile : ../makedefs ;
@@ -198,11 +198,11 @@ $(LIBWCS)(wcshdr_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
 $(LIBWCS)(wcsunits_f.o) : wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
-tfitshdr: fitshdr.inc test.fits
+tfitshdr: fitshdr.inc pih.fits
 tlin    : lin.inc
 tlog    : log.inc
-tpih1   : wcs.inc wcshdr.inc test.fits
-tpih2   : wcs.inc wcshdr.inc test.fits
+tpih1   : wcs.inc wcshdr.inc pih.fits
+tpih2   : wcs.inc wcshdr.inc pih.fits
 tprj1   : prj.inc
 tprj2   : prj.inc
 tspc    : spc.inc spx.inc
