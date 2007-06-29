@@ -19,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.3 2005/12/15 04:59:35 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.4 2007/06/29 01:19:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -36,6 +36,7 @@ MODULES := cel.o \
            spx.o \
            tab.o \
            wcs.o \
+           wcsbth.o \
            wcsfix.o \
            wcshdr.o \
            wcspih.o \
@@ -58,8 +59,8 @@ ifneq "$(DO_WCSHDR)" ""
 endif
 
 # Test programs that don't require PGPLOT.
-TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tfitshdr tunits \
-          twcsfix
+TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tbth1 tfitshdr \
+          tunits twcsfix
 
 # Test programs that do require PGPLOT.
 TEST_P := tspc tprj2 tcel1 tcel2 ttab2 ttab3 twcsmix
@@ -123,7 +124,7 @@ run_% : %
 
 all : show_all lib
 
-lib : fitshdr.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS)
+lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS)
 
 $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 	-@ echo ''
@@ -154,7 +155,7 @@ clean :
 cleaner : clean
 	- $(RM) $(TEST_N)
 	- $(RM) $(TEST_P) tpih2 twcstab twcshdr
-	- $(RM) tofits test.fits wcstab.fits
+	- $(RM) tofits bth.fits pih.fits wcstab.fits
 	- $(RM) t*_cfitsio
 	- $(RM) tlin_s tprj1_s tprj2_s tsph_s
 
@@ -183,7 +184,7 @@ tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) $(LIBS)
 	   $(RM) $@.o
 
-tfitshdr_cfitsio tpih1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
+tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
 	      $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(LIBWCS) $(LIBS)
@@ -216,7 +217,10 @@ $(PGSBOXLIB) :
 tofits : test/tofits.c
 	$(CC) $(CPPFLAGS) -I. $(CFLAGS) -o $@ $<
 
-test.fits : test/wcs.cards tofits
+pih.fits : test/pih.cards tofits
+	sed '/^BADCARD/q' $< | ./tofits > $@
+
+bth.fits : test/bth.cards tofits
 	sed '/^BADCARD/q' $< | ./tofits > $@
 
 check_s test_s : tests_s run_tlin_s run_tprj1_s $(TPRJ2_S:%=run_%) run_tsph_s ;
@@ -253,6 +257,8 @@ $(LIBWCS)(spx.o)      : spx.h
 $(LIBWCS)(tab.o)      : tab.h wcsmath.h
 $(LIBWCS)(wcs.o)      : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
                         wcs.h wcsmath.h wcstrig.h wcsunits.h wcsutil.h
+$(LIBWCS)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
+                        wcsmath.h
 $(LIBWCS)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
                         wcsfix.h wcsmath.h wcsunits.h
 $(LIBWCS)(wcshdr.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
@@ -265,16 +271,18 @@ $(LIBWCS)(wcsunits.o) : wcsunits.h
 $(LIBWCS)(wcsutil.o)  : wcsutil.h
 $(LIBWCS)(wcsutrn.o)  : wcsunits.h
 
+tbth1 tbth1_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h \
+                      wcshdr.h bth.fits
 tcel1   : cel.h prj.h
 tcel2   : cel.h prj.h
-tfitshdr tfitshdr_cfitsio : fitshdr.h test.fits
+tfitshdr tfitshdr_cfitsio : fitshdr.h pih.fits
 tlin    : lin.h
 tlin_s  : lin.h
 tlog    : log.h
 tpih1 tpih1_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h \
-                      wcshdr.h test.fits
+                      wcshdr.h pih.fits
 tpih2 tpih2_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
-                      test.fits
+                      pih.fits
 tprj1   : prj.h wcstrig.h
 tprj1_s : prj.h wcstrig.h
 tprj2   : prj.h
