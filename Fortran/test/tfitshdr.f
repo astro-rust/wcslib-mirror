@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: tfitshdr.f,v 4.2.1.2 2007/06/29 06:52:49 cal103 Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -36,7 +36,7 @@
 *   TFITSHDR tests FITSHDR, the FITS parser for image headers, by
 *   reading a test header and printing the resulting fitskey structs.
 *
-*   Input comes from file 'test.fits'.
+*   Input comes from file 'pih.fits'.
 *
 *   WCSHDR is called first to extract all WCS-related cards from the
 *   input header before passing it on to FITSHDR.
@@ -54,7 +54,7 @@
       INCLUDE 'fitshdr.inc'
       INTEGER KEYIDS(KEYIDLEN,8)
 
-      DATA INFILE /'test.fits'/
+      DATA INFILE /'pih.fits'/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT ('Testing FITS image header parser (tfitshdr.f)',/,

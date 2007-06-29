@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: tpih1.f,v 4.2.1.2 2007/06/29 06:53:40 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -37,7 +37,7 @@
 *   WCSFIX, which translates non-standard constructs.  It reads a test
 *   header and uses WCSPRT to print the resulting WCSPRM structs.
 *
-*   Input comes from file 'test.fits'.
+*   Input comes from file 'pih.fits'.
 *
 *-----------------------------------------------------------------------
       LOGICAL   GOTEND
@@ -50,7 +50,7 @@
       INCLUDE 'wcsfix.inc'
       INTEGER WCS(WCSLEN), STAT(WCSFIX_NWCS)
 
-      DATA INFILE /'test.fits'/
+      DATA INFILE /'pih.fits'/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT (
