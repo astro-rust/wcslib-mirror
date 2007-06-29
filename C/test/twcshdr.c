@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,13 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcshdr.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: twcshdr.c,v 4.2.1.2 2007/06/29 06:45:41 cal103 Exp $
 *=============================================================================
 *
-*   twcstab tests wcstab() and also provides sample code for using it in
-*   conjunction with wcspih() and fits_read_wcstab().  Although this example
-*   and fits_read_wcstab() are based on the CFITSIO library, wcstab() itself
-*   is completely independent of it.
+*   twcshdr illustrates the steps required to read WCS information (including
+*   -TAB coordinates) from a FITS header using the CFITSIO library.  It's only
+*   action is to print the wcsprm struct so constructed.
 *
 *   Input comes from a user-specified FITS file.
 *
@@ -62,7 +61,7 @@ int main(int argc, char *argv[])
 
    /* Open the FITS test file and read the primary header. */
    fits_open_file(&fptr, argv[1], READONLY, &status);
-   if (status = fits_hdr2str(fptr, 1, NULL, 0, &header, &ncard, &status)) {
+   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &ncard, &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -73,19 +72,20 @@ int main(int argc, char *argv[])
    /*-----------------------------------------------------------------------*/
 
    /* Parse the primary header of the FITS file. */
-   if (status = wcspih(header, ncard, WCSHDR_all, 2, &nreject, &nwcs, &wcs)) {
+   if ((status = wcspih(header, ncard, WCSHDR_all, 2, &nreject, &nwcs,
+                        &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
    }
 
    /* Read coordinate arrays from the binary table extension. */
-   if (status = fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb,
-       &status)) {
+   if ((status = fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb,
+                                  &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
 
    /* Translate non-standard WCS keyvalues. */
-   if (status = wcsfix(7, 0, wcs, stat)) {
+   if ((status = wcsfix(7, 0, wcs, stat))) {
       for (i = 0; i < NWCSFIX; i++) {
          if (stat[i] > 0) {
             fprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
@@ -106,13 +106,13 @@ int main(int argc, char *argv[])
 
    /* Initialize the wcsprm struct, also taking control of memory allocated by
     * fits_read_wcstab(). */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       fprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
 
    /* Print the struct. */
-   if (status = wcsprt(wcs)) {
+   if ((status = wcsprt(wcs))) {
       return 1;
    }
 
