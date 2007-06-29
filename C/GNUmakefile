@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.5 2007/06/29 01:25:41 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.6 2007/06/29 07:57:12 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -89,7 +89,8 @@ PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
 
 %.c : %.l
 	-@ echo ''
-	   $(FLEX) $(FLFLAGS) -P$* -o $@ -t $< | sed -e 's/^[	 ]*#/#/' > $@
+	-@ $(RM) $@
+	   $(FLEX) $(FLFLAGS) -t -o$@ -P$* $< | sed -e 's/^[	 ]*#/#/' > $@
 
 %.o : %.c
 	-@ echo ''
@@ -172,26 +173,26 @@ tests : $(TESTS)
 $(TEST_N) : % : test/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 $(TEST_P) : % : test/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. -I../pgsbox $(PGPLOTINC) $(CFLAGS) -c \
 	      -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
 	      $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
@@ -199,19 +200,19 @@ tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	      $(CFLAGS) -I../pgsbox -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) \
 	      $(CFITSIOLIB) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
-twcstab : test/twcstab.c test/wcstab.cards getwcstab.o $(LIBWCS)
+twcstab : test/twcstab.c test/wcstab.cards $(LIBWCS) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
-	      $(LDFLAGS) -o $@ $< getwcstab.o $(LIBWCS) $(CFITSIOLIB) $(LIBS)
-	   $(RM) $@.o
+	      $(LDFLAGS) -o $@ $< $(LIBWCS) $(GETWCSTAB) $(CFITSIOLIB) $(LIBS)
+	-@ $(RM) $@.o
 
-twcshdr : test/twcshdr.c getwcstab.o $(LIBWCS)
+twcshdr : test/twcshdr.c $(LIBWCS) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
-	      $(LDFLAGS) -o $@ $< getwcstab.o $(LIBWCS) $(CFITSIOLIB) $(LIBS)
-	   $(RM) $@.o
+	      $(LDFLAGS) -o $@ $< $(LIBWCS) $(GETWCSTAB) $(CFITSIOLIB) $(LIBS)
+	-@ $(RM) $@.o
 
 $(PGSBOXLIB) :
 	-@ echo ''
@@ -233,13 +234,13 @@ tests_s : tlin_s tprj1_s $(TPRJ2_S) tsph_s ;
 tlin_s tprj1_s tsph_s : % : test_s/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 tprj2_s : % : test_s/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(LIBWCS) $(LIBS)
-	   $(RM) $@.o
+	-@ $(RM) $@.o
 
 GNUmakefile : ../makedefs ;
 
