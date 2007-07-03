@@ -3,15 +3,21 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.3 2007/04/02 04:45:49 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.4 2007/07/03 08:43:56 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.3 $])
+AC_REVISION([$Revision: 4.2.1.4 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
+
+# Get the system type.
+AC_CANONICAL_BUILD
+ARCH=${build_cpu}-$build_os
+AC_SUBST([ARCH])
+
 
 # Look for an ANSI C compiler.
 AC_PROG_CC
@@ -99,15 +105,22 @@ else
   FFLAGS=-I.
   AC_TRY_COMPILE([], [], [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
     [FFLAGS="$FFLAGS_save"; AC_MSG_RESULT(no)])
-  AC_LANG_POP(Fortran 77)
+  AC_LANG_POP()
 fi
 
 
-# The following are required for building the test suite.
-# -------------------------------------------------------
+# System-dependent system libraries.
+#-----------------------------------
+# Darwin (stubs for long double).
+AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
+             [], [])
+
+
+# The following are required to build utilities and test programs.
+# ----------------------------------------------------------------
 AC_MSG_NOTICE([
 
-Looking for libraries etc. required to build the test suite...])
+Looking for libraries etc. required to build utilities and test suite...])
 
 # Check for other standard header files.
 AC_CHECK_HEADERS([unistd.h])
@@ -151,7 +164,9 @@ AC_CHECK_LIB([F77],     [f77_init],  [PGPLOTLIB="-lF77 $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 
 # PGPLOT compiled with a GNU compiler but linked with something else.
-AC_CHECK_LIB([g2c],     [gerror_],   [PGPLOTLIB="-lg2c $PGPLOTLIB"],
+AC_CHECK_LIB([frtbegin], [main],     [PGPLOTLIB="-lfrtbegin $PGPLOTLIB"],
+             [], [$PGPLOTLIB $LIBS])
+AC_CHECK_LIB([g2c],      [gerror_],  [PGPLOTLIB="-lg2c $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 
 # Search for X11 includes and libraries.
