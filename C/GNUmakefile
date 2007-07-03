@@ -3,7 +3,7 @@
 #
 #   Summary of the main targets
 #   ---------------------------
-#      all:       Build the library.
+#      build:     Build the library.
 #      clean:     Delete intermediate object files.
 #      cleaner:   clean, and also delete the test executables.
 #      realclean (or cleanest): cleaner, and also delete the object library
@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.7 2007/07/03 04:34:37 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.8 2007/07/03 08:36:23 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -121,10 +121,10 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all check check_s clean cleaner cleanest install lib realclean \
+.PHONY : build check check_s clean cleaner cleanest install lib realclean \
          run_% test test_s tests tests_s
 
-all : show_all lib
+build : lib
 
 lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS)
 
@@ -136,7 +136,7 @@ getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
-install : lib
+install : build
 	- if [ ! -d "$(LIBDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR) ; \
 	  fi

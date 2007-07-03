@@ -3,11 +3,10 @@
 #
 #   Summary of the main targets
 #   ---------------------------
-#      all:       Build the library
+#      build:     Build the library
 #      clean:     Delete intermediate object files.
 #      cleaner:   clean, and also delete the test executables.
-#      realclean (or cleanest): cleaner, and also delete the object library
-#                 and configure-generated files, config.h and GNUmakefile.
+#      realclean (or cleanest): cleaner, and also delete the object library.
 #      check (or test): Compile and run the test programs.
 #      tests:     Compile the test programs (but don't run them).
 #
@@ -20,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.3 2007/06/29 06:48:46 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.4 2007/07/03 08:37:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -100,9 +99,9 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all check clean cleaner cleanest install lib realclean test tests
+.PHONY : build check clean cleaner cleanest install lib realclean test tests
 
-all : show_all lib
+build : lib
 
 lib : $(LIBWCS)
 
@@ -122,7 +121,7 @@ getwcstab_f.o : getwcstab_f.c getwcstab.h
 	-@ echo ''
 	   $(MAKE) -C ../C getwcstab.o
 
-install : lib
+install : build
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_FORTRAN
 	$(INSTALL) -m 444 *.inc $(INCDIR)
