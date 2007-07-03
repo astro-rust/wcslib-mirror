@@ -3,11 +3,11 @@
 #
 #   Summary of the main targets
 #   ---------------------------
-#      all:       Build the library.
+#      build:     Build the library.
 #      clean:     Delete intermediate object files.
 #      cleaner:   clean, and also delete the test executables.
-#      realclean (or cleanest):  cleaner, and also delete the object library,
-#                 the WCSLIB object library, and GNUmakefile.
+#      realclean (or cleanest):  cleaner, and also delete the pgsbox and
+#                 WCSLIB object libraries.
 #      check (or test): Compile and run the test programs.
 #      tests:     Compile the test programs (but don't run them).
 #
@@ -16,12 +16,12 @@
 #         instead and re-run configure.
 #
 #      2) In compiling the test programs, this makefile assumes that the
-#         WCSLIB 4.3 sources reside in ../C and ../FORTRAN (as in the
+#         WCSLIB 4.3 sources reside in ../C and ../Fortran (as in the
 #         distribution kit).
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.2 2005/12/05 03:25:07 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.3 2007/07/03 07:09:57 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 PIC := TRUE
@@ -30,7 +30,7 @@ include ../makedefs
 LIBWCS := ../C/$(LIBWCS)
 
 vpath %.h   ../C
-vpath %.inc ../FORTRAN
+vpath %.inc ../Fortran
 
 PGSBOXLIB := libpgsbox-$V.a
 MODULES := pgsbox.o \
@@ -57,18 +57,19 @@ MODULES := pgsbox.o \
 
 %.o : %.F
 	-@ echo ''
-	   $(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
+	   $(FC) $(FFLAGS) -I../Fortran -c -o $@ $<
 
 %.o : %.f
 	-@ echo ''
-	   $(FC) $(FFLAGS) -I../FORTRAN -c -o $@ $<
+	   $(FC) $(FFLAGS) -I../Fortran -c -o $@ $<
 
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : all check clean cleaner cleanest install realclean test tests wcslib
+.PHONY : build check clean cleaner cleanest install realclean test tests \
+         wcslib
 
-all : show_all lib
+build : lib
 
 lib : $(PGSBOXLIB)
 
@@ -102,10 +103,10 @@ wcslib : $(LIBWCS)
 
 $(LIBWCS) :
 	-@ echo ''
-	   $(MAKE) -C ../FORTRAN lib
+	   $(MAKE) -C ../Fortran lib
 
-install : lib
-	$(MAKE) -C ../FORTRAN install
+install : build
+	$(MAKE) -C ../Fortran install
 	$(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR)
 	$(RM) $(LIBDIR)/libpgsbox.a
 	$(LN_S) $(LIBDIR)/$(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
