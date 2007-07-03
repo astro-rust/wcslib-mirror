@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.6 2007/06/29 07:57:12 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.7 2007/07/03 04:34:37 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -183,7 +183,7 @@ $(TEST_P) : % : test/%.c $(LIBWCS)
 
 tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) -I. -I../pgsbox $(PGPLOTINC) $(CFLAGS) -c \
+	   $(CC) $(CPPFLAGS) -I../pgsbox -I. $(PGPLOTINC) $(CFLAGS) -c \
 	      -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
@@ -196,10 +196,10 @@ tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
 
 tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
-	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I. $(CFITSIOINC) $(PGPLOTINC) \
-	      $(CFLAGS) -I../pgsbox -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) \
-	      $(CFITSIOLIB) $(LIBS)
+	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I. \
+	      $(PGPLOTINC) $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) \
+	      $(PGPLOTLIB) $(CFITSIOLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.c test/wcstab.cards $(LIBWCS) $(GETWCSTAB)
