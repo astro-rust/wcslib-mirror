@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.c,v 4.2.1.2 2007/06/29 00:41:51 cal103 Exp $
+*   $Id: cel.c,v 4.2.1.3 2007/07/03 04:40:43 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -140,7 +140,7 @@ struct celprm *cel;
 {
    int status;
    const double tol = 1.0e-10;
-   double clat0, cphip, cthe0, lat0, lng0, phip, slat0, sphip, sthe0;
+   double clat0, cphip, cthe0, lat0, lng0, phip, slat0, slz, sphip, sthe0;
    double latp, latp1, latp2, lngp;
    double u, v, x, y, z;
    struct prjprm *celprj;
@@ -236,12 +236,21 @@ struct celprm *cel;
          }
 
       } else {
-         if (fabs(slat0/z) > 1.0) {
-            return 3;
+         slz = slat0/z;
+         if (fabs(slz) > 1.0) {
+            if ((fabs(slz) - 1.0) < tol) {
+              if (slz > 0.0) {
+                 slz = 1.0;
+              } else {
+                 slz = -1.0;
+              }
+            } else {
+              return 3;
+            }
          }
 
          u = atan2d(y,x);
-         v = acosd(slat0/z);
+         v = acosd(slz);
 
          latp1 = u + v;
          if (latp1 > 180.0) {
