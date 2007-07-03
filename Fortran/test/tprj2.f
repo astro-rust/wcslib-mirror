@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tprj2.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: tprj2.f,v 4.2.1.2 2007/07/03 08:32:37 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -375,7 +375,7 @@
                   K = 0
                END IF
             ELSE IF (HEALPX .AND. ILNG.EQ.180) THEN
-               IF (X(J) > 180D0) GO TO 60
+               IF (X(J).GT.180D0) GO TO 60
             END IF
 
             K = K + 1
