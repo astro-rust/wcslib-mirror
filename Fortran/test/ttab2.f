@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab2.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: ttab2.f,v 4.2.1.2 2007/07/03 08:33:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TTAB2
@@ -61,8 +61,6 @@
       DOUBLE PRECISION X(M,NP,NP), WORLD(M,NP,NP)
       CHARACTER TEXT*80
 
-      DATA LTM /-SCL, SCL, 0.0, -SCL, 0.0, SCL/
-
       INCLUDE 'tab.inc'
       INTEGER   TAB(TABLEN)
 *-----------------------------------------------------------------------
@@ -77,6 +75,13 @@
       CALL PGBEG (0, '/xwindow', 1, 1)
       CALL PGVSTD ()
       CALL PGSCH (0.7)
+
+      LTM(1) = -SCL
+      LTM(2) =  SCL
+      LTM(3) =  0.0
+      LTM(4) = -SCL
+      LTM(5) =  0.0
+      LTM(6) =  SCL
 
 *     The viewport is slightly oversized.
       CALL PGWNAD (-0.1, 1.1, -0.1, 1.1)
