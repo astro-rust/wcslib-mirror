@@ -55,7 +55,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.3 2007/06/29 06:58:32 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.4 2007/07/03 08:47:20 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -88,6 +88,7 @@
   exec_prefix := @exec_prefix@
 
   LIBDIR  := @libdir@
+  BINDIR  := @bindir@
   INCDIR  := @includedir@/$(WCSLIBV)
   INCLINK := @includedir@/wcslib
 
@@ -95,8 +96,8 @@
   TIMER   := date +"%a %Y/%m/%d %X %z, executing on $$HOST"
 
 
-# The remaining options are only required for building the test suite.
-# --------------------------------------------------------------------
+# The remaining options are only for building utilities and test programs.
+# ------------------------------------------------------------------------
 # Linker options (use CC for linking).
   LD       = $(CC)
   LDFLAGS := @LDFLAGS@
@@ -227,9 +228,9 @@ endif
 
 # Common targets.
 
-.PHONY : all show_all
+.PHONY : all build show_all
 
-all :
+all : show_all build
 
 show_all ::
 	-@ echo ''
@@ -250,11 +251,12 @@ show_all ::
 	-@ echo '  LN_S        := $(LN_S)'
 	-@ echo '  INSTALL     := $(INSTALL)'
 	-@ echo '  LIBDIR      := $(LIBDIR)'
+	-@ echo '  BINDIR      := $(BINDIR)'
 	-@ echo '  INCDIR      := $(INCDIR)'
 	-@ echo '  INCLINK     := $(INCLINK)'
 	-@ echo '  TIMER       := $(TIMER)'
 	-@ echo ''
-	-@ echo 'For testing only...'
+	-@ echo 'To build utilities and test programs...'
 	-@ echo '  LD          := $(LD)'
 	-@ echo '  LDFLAGS     := $(LDFLAGS)'
 	-@ echo '  PGPLOTINC   := $(PGPLOTINC)'
