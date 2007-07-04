@@ -21,7 +21,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.3 2007/07/03 07:09:57 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.4 2007/07/04 07:16:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 PIC := TRUE
@@ -106,12 +106,13 @@ $(LIBWCS) :
 	   $(MAKE) -C ../Fortran lib
 
 install : build
-	$(MAKE) -C ../Fortran install
-	$(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR)
-	$(RM) $(LIBDIR)/libpgsbox.a
-	$(LN_S) $(LIBDIR)/$(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
-	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_PGSBOX
-	$(INSTALL) -m 444 *.h $(INCDIR)
+	   $(MAKE) -C ../Fortran install
+	   $(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR)
+	   $(RANLIB) $(LIBDIR)/$(PGSBOXLIB)
+	   $(RM) $(LIBDIR)/libpgsbox.a
+	   $(LN_S) $(LIBDIR)/$(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
+	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_PGSBOX
+	   $(INSTALL) -m 444 *.h $(INCDIR)
 
 pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 	-@ rm -f $@
@@ -120,12 +121,12 @@ pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 cpgtest : cpgtest.c lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 	-@ rm -f $@
 	   $(CC) $(CPPFLAGS) -I. -I../C $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
-	   -o $@ $^ $(PGPLOTLIB) $(LIBS)
+	     -o $@ $^ $(PGPLOTLIB) $(LIBS)
 
 GNUmakefile : ../makedefs ;
 
 ../makedefs : ../makedefs.in ../config.status
-	cd .. && config.status
+	   cd .. && config.status
 
 # Dependencies
 #-------------

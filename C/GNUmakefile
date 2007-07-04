@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.8 2007/07/03 08:36:23 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.9 2007/07/04 07:15:37 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -137,34 +137,35 @@ getwcstab.o : getwcstab.c getwcstab.h
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
 install : build
-	- if [ ! -d "$(LIBDIR)" ] ; then \
+	-  if [ ! -d "$(LIBDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR) ; \
-	  fi
-	  $(INSTALL) -m 644 $(LIBWCS) $(LIBDIR)
-	  $(RM) $(LIBDIR)/libwcs.a
-	  $(LN_S) $(LIBDIR)/$(LIBWCS) $(LIBDIR)/libwcs.a
-	- if [ ! -d "$(INCDIR)" ] ; then \
+	   fi
+	   $(INSTALL) -m 644 $(LIBWCS) $(LIBDIR)
+	   $(RANLIB) $(LIBDIR)/$(LIBWCS)
+	   $(RM) $(LIBDIR)/libwcs.a
+	   $(LN_S) $(LIBDIR)/$(LIBWCS) $(LIBDIR)/libwcs.a
+	-  if [ ! -d "$(INCDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(INCDIR) ; \
-	  fi
-	  $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_C
-	  $(INSTALL) -m 444 *.h $(INCDIR)
-	  $(RM) $(INCLINK)
-	  $(LN_S) $(INCDIR) $(INCLINK)
+	   fi
+	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_C
+	   $(INSTALL) -m 444 *.h $(INCDIR)
+	   $(RM) $(INCLINK)
+	   $(LN_S) $(INCDIR) $(INCLINK)
 
 clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
 
 cleaner : clean
-	- $(RM) $(TEST_N)
-	- $(RM) $(TEST_P) tpih2 twcstab twcshdr
-	- $(RM) tofits bth.fits pih.fits wcstab.fits
-	- $(RM) t*_cfitsio
-	- $(RM) tlin_s tprj1_s tprj2_s tsph_s
+	-  $(RM) $(TEST_N)
+	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr
+	-  $(RM) tofits bth.fits pih.fits wcstab.fits
+	-  $(RM) t*_cfitsio
+	-  $(RM) tlin_s tprj1_s tprj2_s tsph_s
 
 cleanest realclean : cleaner
-	- $(RM) config.h
-	- $(RM) fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c
-	- $(RM) $(LIBWCS)
+	-  $(RM) config.h
+	-  $(RM) fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c
+	-  $(RM) $(LIBWCS)
 
 check : tests $(TESTS:%=run_%)
 
@@ -219,13 +220,13 @@ $(PGSBOXLIB) :
 	   $(MAKE) -C ../pgsbox lib
 
 tofits : test/tofits.c
-	$(CC) $(CPPFLAGS) -I. $(CFLAGS) -o $@ $<
+	   $(CC) $(CPPFLAGS) -I. $(CFLAGS) -o $@ $<
 
 pih.fits : test/pih.cards tofits
-	sed '/^BADCARD/q' $< | ./tofits > $@
+	   sed '/^BADCARD/q' $< | ./tofits > $@
 
 bth.fits : test/bth.cards tofits
-	sed '/^BADCARD/q' $< | ./tofits > $@
+	   sed '/^BADCARD/q' $< | ./tofits > $@
 
 check_s test_s : tests_s run_tlin_s run_tprj1_s $(TPRJ2_S:%=run_%) run_tsph_s ;
 
@@ -245,7 +246,7 @@ tprj2_s : % : test_s/%.c $(LIBWCS)
 GNUmakefile : ../makedefs ;
 
 ../makedefs config.h : config.h.in ../makedefs.in ../config.status
-	cd .. && config.status
+	   cd .. && config.status
 
 # Dependencies
 #-------------
