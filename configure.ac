@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.4 2007/07/03 08:43:56 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.5 2007/07/04 06:46:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.4 $])
+AC_REVISION([$Revision: 4.2.1.5 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -126,29 +126,33 @@ Looking for libraries etc. required to build utilities and test suite...])
 AC_CHECK_HEADERS([unistd.h])
 
 
-# Extra places to look for third-party include files and libraries.
-INCDIRS="/usr/local/include \
-         /usr/local/pgplot  \
-         /usr/local/cfitsio \
+# Extra places to look for third-party libraries.
+LIBDIRS="/usr/local/pgplot  \
          /local/pgplot      \
-         /local/cfitsio"
-LIBDIRS="/usr/local/lib     \
-         /usr/local/pgplot  \
          /usr/local/cfitsio \
-         /local/lib         \
-         /local/pgplot      \
          /local/cfitsio     \
-         /opt/SUNWspro/lib"
+         /usr/local/lib     \
+         /local/lib         \
+         /opt/SUNWspro/lib  \
+         /opt/local/lib     \
+         /sw/lib"
 
 for LIBDIR in $LIBDIRS ; do
   AC_CHECK_FILE([$LIBDIR], [LDFLAGS="$LDFLAGS -L$LIBDIR"], [continue])
 done
 
+# Extra places to look for third-party include files.
+INCDIRS="/usr/local/include \
+         /local/include     \
+         /opt/local/include \
+         /sw/include        \
+         /local             \
+         /usr/include"
 
 # Search for PGPLOT.
-for INCDIR in /usr/include $INCDIRS ; do
-  AC_CHECK_FILE([$INCDIR/cpgplot.h], [PGPLOTINC=-I$INCDIR; break])
-  INCDIR=$INCDIR/pgplot
+for INCDIR in $INCDIRS ; do
+  AC_CHECK_FILE([$INCDIR/pgplot/cpgplot.h],
+                [PGPLOTINC=-I$INCDIR/pgplot; break])
   AC_CHECK_FILE([$INCDIR/cpgplot.h], [PGPLOTINC=-I$INCDIR; break])
 done
 
@@ -199,9 +203,9 @@ AC_SUBST([PGPLOTLIB])
 
 
 # Search for CFITSIO.
-for INCDIR in /usr/include $INCDIRS ; do
-  AC_CHECK_FILE([$INCDIR/fitsio.h], [CFITSIOINC=-I$INCDIR; break])
-  INCDIR=$INCDIR/cfitsio
+for INCDIR in $INCDIRS ; do
+  AC_CHECK_FILE([$INCDIR/cfitsio/fitsio.h],
+                [CFITSIOINC=-I$INCDIR/cfitsio; break])
   AC_CHECK_FILE([$INCDIR/fitsio.h], [CFITSIOINC=-I$INCDIR; break])
 done
 
