@@ -20,17 +20,17 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.3 2007/06/29 06:57:26 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.4 2007/07/04 06:34:40 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
-SUBDIRS := C Fortran pgsbox
+SUBDIRS := C Fortran pgsbox utils
 TSTDIRS := C Fortran pgsbox
 
 # Is a Fortran compiler available?
 ifeq "$(FC)" ""
-  SUBDIRS := C Fortran
+  SUBDIRS := C Fortran utils
   TSTDIRS := C
 endif
 
@@ -44,13 +44,13 @@ ifeq "$(PGPLOTLIB)" ""
 endif
 
 
-.PHONY : all check chmod cleanest install realclean show_all tests
+.PHONY : build check chmod cleanest install realclean show_all tests writable
 
-all : show_all
+build :
 	-@ for DIR in $(SUBDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
-	     $(MAKE) -k -C $$DIR lib ; \
+	     $(MAKE) -k -C $$DIR build ; \
 	   done
 
 check tests : show_all
@@ -58,25 +58,24 @@ check tests : show_all
 	-@ $(TIMER)
 	 @ for DIR in $(SUBDIRS) ; do \
 	     echo '' ; \
-	     $(MAKE) -i -C $$DIR FLAVOUR=$$FLAVOUR cleaner ; \
+	     $(MAKE) -i -C $$DIR cleaner ; \
 	   done
-	 @ for FLAVOUR in $(FLAVOURS) ; do \
-	     echo '' ; \
-	     for DIR in $(TSTDIRS) ; do \
-	       echo '' ; \
-	       $(TIMER) ; \
-	       $(MAKE) -k -C $$DIR FLAVOUR=$$FLAVOUR $@ ; \
-	     done ; \
+	-@ echo ''
+	   for DIR in $(TSTDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
-	     for DIR in $(SUBDIRS) ; do \
-	       echo '' ; \
-	       $(MAKE) -i -C $$DIR FLAVOUR=$$FLAVOUR cleaner ; \
-	     done ; \
-	   done
+	     $(MAKE) -k -C $$DIR $@ ; \
+	   done 
+	-@ echo ''
+	   $(TIMER) ; \
+	   for DIR in $(SUBDIRS) ; do \
+	     echo '' ; \
+	     $(MAKE) -i -C $$DIR cleaner ; \
+	   done 
 
 install :
 	$(MAKE) -k -C pgsbox $@
+	$(MAKE) -k -C utils $@
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
 
@@ -92,7 +91,6 @@ show_all ::
 	-@ echo 'Subdirectories to be built...'
 	-@ echo '  SUBDIRS     := $(SUBDIRS)'
 	-@ echo '  TSTDIRS     := $(TSTDIRS)'
-	-@ echo '  FLAVOURS    := $(FLAVOURS)'
 	-@ echo ''
 
 writable :
@@ -108,7 +106,18 @@ makedefs : makedefs.in config.status
 config.status : configure
 	-@ echo ''
 	-@ $(TIMER)
+	-@ echo ''
+	-@ echo 'Influential environment variables:'
+	-@ echo "  CC       = $${CC-(undefined)}"
+	-@ echo "  CFLAGS   = $${CFLAGS-(undefined)}"
+	-@ echo "  CPP      = $${CPP-(undefined)}"
+	-@ echo "  CPPFLAGS = $${CPPFLAGS-(undefined)}"
+	-@ echo "  F77      = $${F77-(undefined)}"
+	-@ echo "  FFLAGS   = $${FFLAGS-(undefined)}"
+	-@ echo "  LDFLAGS  = $${LDFLAGS-(undefined)}"
+	-@ echo ''
 	   ./configure --no-create
+
 
 #-----------------------------------------------------------------------------
 # These are for code management.
@@ -124,6 +133,7 @@ dist : autoconf realclean
 	-@ echo $(WCSLIBV)/RCS         >> wcslib.X
 	-@ echo $(WCSLIBV)/other       >> wcslib.X
 	-@ echo $(WCSLIBV)/pgsbox/RCS  >> wcslib.X
+	-@ echo $(WCSLIBV)/utils/RCS   >> wcslib.X
 	-@ echo $(WCSLIBV)/wcslib.X    >> wcslib.X
 	   tar cvfX ../$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
 	   mv ../$(WCSLIBV).tar ./$(WCSLIBV).tar
@@ -142,3 +152,7 @@ C/config.h.in : configure.ac
 	-@ echo ''
 	-@ $(TIMER)
 	   autoheader
+
+# Code development overrides must be included specifically before 'configure'
+# generates makedefs.
+-include flavours
