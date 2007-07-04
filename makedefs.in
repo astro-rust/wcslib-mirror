@@ -55,7 +55,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.4 2007/07/03 08:47:20 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.5 2007/07/04 06:30:21 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -63,6 +63,10 @@
 
 # System architecture.
   ARCH     := @ARCH@
+
+# Flex and options.
+  FLEX     := flex
+  FLFLAGS  :=
 
 # C preprocessor options.
   CPPFLAGS := @DEFS@
@@ -117,120 +121,16 @@
 #-----------------------------------------------------------------------------
 # You shouldn't need to change anything below here.
 #-----------------------------------------------------------------------------
-# Flex (generated .c files are distributed); add -d to FLFLAGS for debugging.
-FLEX    := flex
-FLFLAGS :=
 
 SHELL := /bin/sh
 
-#-----------------------------------------------------------------------------
-# Makefile overrides for various combinations of architecture, operating
-# system and compiler (used for WCSLIB development and testing).
-#-----------------------------------------------------------------------------
-
-# The list of FLAVOURs can be set on the command line.
-F := $(shell echo $(FLAVOURS) | tr a-z A-Z)
-ifeq "$F" ""
-  F := ""
-  FLAVOURS := ""
-endif
-
-ifeq "$F" "LINUX"
-  override FLAVOURS := "" Linux Linuxp
-endif
-
-ifeq "$F" "SUN"
-  override FLAVOURS := "" SUN/GNU SUN/GNU3 SUN/GNUp SUN/ANSI
-endif
-
-ifeq "$F" "PURE"
-  override FLAVOURS := SUN/Pure SUN/Quant
-endif
-
-
-ifeq "$(PIC)" "TRUE"
-  GPIC := -fPIC
-  KPIC := -KPIC
-endif
-
-
-# Linux with gcc/g77.
-ifeq "$(FLAVOUR)" "Linux"
-  CC      := gcc -ansi -pedantic
-  CFLAGS  := -g $(GPIC) -Wall -Wno-parentheses -Wno-long-long
-  FFLAGS  := -g $(GPIC) -Wimplicit -Wno-globals -I.
-endif
-
-ifeq "$(FLAVOUR)" "Linuxp"
-  CC      := gcc -ansi -pedantic
-  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses -Wno-long-long
-  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
-  LDFLAGS := -pg -a -g $(filter -L%, $(LDFLAGS))
-  override EXTRA_CLEAN := gmon.out bb.out
-endif
-
-
-# Solaris with gcc/g77.
-ifeq "$(FLAVOUR)" "SUN/GNU"
-  CC      := gcc -ansi -pedantic
-  CFLAGS  := -g $(GPIC) -Wall -Wno-parentheses -Wno-long-long
-  FFLAGS  := -g $(GPIC) -Wimplicit -Wno-globals -I.
-endif
-
-ifeq "$(FLAVOUR)" "SUN/GNU3"
-  CC      := gcc-3.1.1 -ansi
-  CFLAGS  := -g -Wall -Wno-parentheses -Wno-long-long
-  CFLAGS  := -g -Wall -Wno-parentheses -Wno-long-long
-  FC      := g77-3.1.1
-  FFLAGS  := -g -Wimplicit -Wno-globals -I.
-  LD      := gcc-3.1.1
-endif
-
-ifeq "$(FLAVOUR)" "SUN/GNUp"
-  CFLAGS  := -pg -a -g -O -Wall -Wno-parentheses -Wno-long-long
-  FFLAGS  := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
-  LDFLAGS := -pg -a -g $(filter -L%, $(LDFLAGS))
-  override EXTRA_CLEAN := gmon.out bb.out
-endif
-
-
-# Solaris with SUN cc/f77.
-ifeq "$(FLAVOUR)" "SUN/ANSI"
-  WCSTRIG := NATIVE
-  CC      := cc
-  CFLAGS  := -g $(KPIC) -I/usr/local/include
-  FC      := f77 -erroff=WDECL_LOCAL_NOTUSED
-  FFLAGS  := -g $(KPIC) -erroff=WDECL_LOCAL_NOTUSED
-  LD      := f77
-endif
-
-
-# Purify and quantify in Solaris.
-ifeq "$(FLAVOUR)" "SUN/Pure"
-  WCSTRIG := NATIVE
-  CC      := purify gcc
-  CFLAGS  := -g
-  FC      := purify gcc
-  FFLAGS  := -g -Wimplicit -Wno-globals -I.
-  LDFLAGS := $(filter -L%, $(LDFLAGS))
-  override EXTRA_CLEAN := *_pure_p*.[ao] *.pcv .pure ../C/*_pure_p*.[ao]
-endif
-
-ifeq "$(FLAVOUR)" "SUN/Quant"
-  WCSTRIG := NATIVE
-  CC      := quantify gcc
-  CFLAGS  := -g
-  FC      := quantify gcc
-  FFLAGS  := -g -Wimplicit -Wno-globals -I.
-  LDFLAGS := $(filter -L%, $(LDFLAGS))
-  override EXTRA_CLEAN := *_pure_q*.[ao] .pure
-endif
-
 # Common targets.
-
-.PHONY : all build show_all
+.PHONY : all build printenv show_all
 
 all : show_all build
+
+printenv :
+	-@ printenv | sort
 
 show_all ::
 	-@ echo ''
@@ -240,6 +140,8 @@ show_all ::
 	-@ echo ''
 	-@ echo 'For building and installing $(WCSLIBV)...'
 	-@ echo '  ARCH        := $(ARCH)'
+	-@ echo '  FLEX        := $(FLEX)'
+	-@ echo '  FLFLAGS     := $(FLFLAGS)'
 	-@ echo '  CPPFLAGS    := $(CPPFLAGS)'
 	-@ echo '  WCSTRIG     := $(WCSTRIG)'
 	-@ echo '  CC          := $(CC)'
@@ -265,9 +167,6 @@ show_all ::
 	-@ echo '  CFITSIOLIB  := $(CFITSIOLIB)'
 	-@ echo '  LIBS        := $(LIBS)'
 	-@ echo ''
-	-@ echo 'For code development...'
-	-@ echo '  FLEX        := $(FLEX)'
-	-@ echo '  FLFLAGS     := $(FLFLAGS)'
-	-@ echo '  FLAVOUR     := $(FLAVOUR)'
-	-@ echo '  EXTRA_CLEAN := $(EXTRA_CLEAN)'
-	-@ echo ''
+
+# Code development overrides, for use in the code subdirectories.
+-include ../flavours
