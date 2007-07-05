@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.6 2007/07/05 04:39:05 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.7 2007/07/05 07:18:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.6 $])
+AC_REVISION([$Revision: 4.2.1.7 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -101,6 +101,11 @@ else
   AC_TRY_COMPILE([], [], [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
     [FFLAGS="$FFLAGS_save"; AC_MSG_RESULT(no)])
   AC_LANG_POP()
+
+  # Libraries required by the Fortran compiler itself (sets FLIBS).  Required
+  # by utilities and test programs written in C that link to the pgsbox object
+  # library - this contains the only Fortran modules in the WCSLIB suite.
+  AC_F77_LIBRARY_LDFLAGS
 fi
 
 
@@ -204,10 +209,10 @@ for INCDIR in $INCDIRS ; do
   AC_CHECK_FILE([$INCDIR/cpgplot.h], [PGPLOTINC=-I$INCDIR; break])
 done
 
-# Only helps if the libraries were built using the same compiler(s).
-#AC_F77_LIBRARY_LDFLAGS
+# FLIBS (found above via AC_F77_LIBRARY_LDFLAGS) only helps if PGPLOT was
+# built using the same Fortran compiler that we are using here.
 
-# PGPLOT compiled with a SUN compiler but linked with something else.
+# PGPLOT compiled by the SUN Fortran compiler but linked with something else.
 AC_CHECK_LIB([sunmath], [cosd],      [PGPLOTLIB="-lsunmath $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 AC_CHECK_LIB([M77],     [iand_],     [PGPLOTLIB="-lM77 $PGPLOTLIB"],
@@ -215,11 +220,15 @@ AC_CHECK_LIB([M77],     [iand_],     [PGPLOTLIB="-lM77 $PGPLOTLIB"],
 AC_CHECK_LIB([F77],     [f77_init],  [PGPLOTLIB="-lF77 $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 
-# PGPLOT compiled with a GNU compiler but linked with something else.
+# PGPLOT compiled with g77 but linked with something else.
 AC_CHECK_LIB([frtbegin], [main],     [PGPLOTLIB="-lfrtbegin $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 AC_CHECK_LIB([g2c],      [gerror_],  [PGPLOTLIB="-lg2c $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
+
+# PGPLOT compiled with gfortran but linked with something else.
+AC_CHECK_LIB([gfortran], [_gfortran_abort],
+             [PGPLOTLIB="-lgfortran $PGPLOTLIB"], [], [$PGPLOTLIB $LIBS])
 
 # Search for X11 includes and libraries.
 AC_PATH_X
