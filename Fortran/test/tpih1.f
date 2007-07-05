@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.f,v 4.2.1.2 2007/06/29 06:53:40 cal103 Exp $
+*   $Id: tpih1.f,v 4.2.1.3 2007/07/05 07:15:16 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -149,8 +149,7 @@
          IERR = WCSFIX (7, 0, WCS, STAT)
          IF (IERR.NE.0) THEN
             WRITE (*, 160) (STAT(J), J=1,WCSFIX_NWCS)
- 160        FORMAT ($,'WCSFIX ERROR, status returns: (',(I2,:,','),')',
-     :              /)
+ 160        FORMAT ('WCSFIX ERROR, status returns: (',(I2,:,','),')',/)
          END IF
 
          IERR = WCSSET (WCS)

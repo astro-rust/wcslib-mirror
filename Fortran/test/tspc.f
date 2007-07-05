@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspc.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: tspc.f,v 4.2.1.2 2007/07/05 07:15:16 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -397,7 +397,7 @@
       CALL PGPT1(REAL(CRPIXJ), 0.0, 24)
       CALL PGEBUF()
 
-      WRITE (*, '($,A)') 'Type <RETURN> for next page: '
+      WRITE (*, '(A,$)') 'Type <RETURN> for next page: '
       READ (5, *, END=130)
  130  WRITE (*, *)
 

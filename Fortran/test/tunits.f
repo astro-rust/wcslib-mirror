@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tunits.f,v 4.2.1.2 2007/06/29 06:54:13 cal103 Exp $
+*   $Id: tunits.f,v 4.2.1.3 2007/07/05 07:15:16 cal103 Exp $
 *=======================================================================
 
       PROGRAM TUNITS
@@ -66,7 +66,7 @@
          IF (STATUS.GE.0) THEN
             NC = LNBLNK(HAVE)
             WRITE (*, 50) HAVE(:NC)
- 50         FORMAT ($,'       Translation: ',A)
+ 50         FORMAT ('       Translation: ',A,$)
             IF (STATUS.EQ.0) THEN
                WRITE (*, '()')
             ELSE
