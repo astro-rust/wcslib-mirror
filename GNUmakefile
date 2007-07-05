@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 04:35:43 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.6 2007/07/05 07:14:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -65,12 +65,6 @@ check tests : show_all
 	     echo '' ; \
 	     $(TIMER) ; \
 	     $(MAKE) -k -C $$DIR $@ ; \
-	   done 
-	-@ echo ''
-	   $(TIMER) ; \
-	   for DIR in $(SUBDIRS) ; do \
-	     echo '' ; \
-	     $(MAKE) -i -C $$DIR cleaner ; \
 	   done 
 
 install :
