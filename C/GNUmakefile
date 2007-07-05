@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.10 2007/07/05 04:41:58 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.11 2007/07/05 05:01:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -275,6 +275,7 @@ tprj2_s : % : test_s/%.c $(LIBWCS)
 GNUmakefile : ../makedefs ;
 
 ../makedefs config.h : config.h.in ../makedefs.in ../config.status
+	-@ $(RM) config.h
 	   cd .. && config.status
 
 # Dependencies
