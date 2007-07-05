@@ -21,7 +21,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.4 2007/07/04 07:16:10 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 07:13:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 PIC := TRUE
@@ -121,7 +121,7 @@ pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 cpgtest : cpgtest.c lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 	-@ rm -f $@
 	   $(CC) $(CPPFLAGS) -I. -I../C $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
-	     -o $@ $^ $(PGPLOTLIB) $(LIBS)
+	     -o $@ $^ $(PGPLOTLIB) $(FLIBS) $(LIBS)
 
 GNUmakefile : ../makedefs ;
 
