@@ -72,7 +72,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.6 2007/07/05 04:37:25 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.7 2007/07/05 07:19:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -137,6 +137,9 @@
   CFITSIOINC := @CFITSIOINC@
   CFITSIOLIB := @CFITSIOLIB@
 
+# Libraries required by the above Fortran compiler.
+  FLIBS := @FLIBS@
+
 # Libraries required by WCSLIB itself.
   LIBS := @LIBS@
 
@@ -192,6 +195,7 @@ show_all ::
 	-@ echo '  PGPLOTLIB   := $(PGPLOTLIB)'
 	-@ echo '  CFITSIOINC  := $(CFITSIOINC)'
 	-@ echo '  CFITSIOLIB  := $(CFITSIOLIB)'
+	-@ echo '  FLIBS       := $(FLIBS)'
 	-@ echo '  LIBS        := $(LIBS)'
 	-@ echo ''
 
