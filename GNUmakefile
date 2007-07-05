@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.4 2007/07/04 06:34:40 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 04:35:43 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -84,6 +84,7 @@ realclean cleanest :
 	   $(MAKE) -C $$DIR realclean ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
+	$(RM) confdefs.h conftest.*
 	$(RM) config.log config.status configure.lineno makedefs C/config.h
 	$(RM) *.log wcslib-*.tar.gz
 
