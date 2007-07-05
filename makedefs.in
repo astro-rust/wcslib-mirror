@@ -5,7 +5,8 @@
 #
 #   Targets defined here
 #   --------------------
-#      show_all:  Print the values of all variables used.
+#      printenv:  Print the environment as seen within makefile rules.
+#      show_all:  Print the values of all makefile variables used.
 #
 #   Notes:
 #      1) If you need to make changes then it may be preferable to modify
@@ -20,15 +21,31 @@
 #            WCSTRIG := WRAPPER
 #
 #         2: Use native trigd functions supplied in a mathematics library such
-#            as libsunmath (also add the library to the LIBS variable):
+#            as libsunmath (you will also need to add the library to the LIBS
+#            variable below):
 #            WCSTRIG := NATIVE
 #
 #         3: Use C preprocessor macro implementations of the trigd functions
 #            (this method is typically 20% faster but may lead to rounding
 #            errors near the poles):
-#            WCSTRIG := MACRO0
+#            WCSTRIG := MACRO
 #
-#      3) PGPLOT is Tim Pearson's Fortran graphics library with separate C
+#      3) Variables for creating the shared (dynamic) library are currently
+#         only set by 'configure' if the GNU C compiler is used.  However,
+#         you can set these variables by hand, preferably in makedefs.in.
+#
+#         Shared libraries require position-indepent code (PIC) which imposes
+#         a performance overhead.  Consequently the static libraries are
+#         compiled separately without this option.
+#
+#         The shared library will be installed with version number, e.g. as
+#         libwcs.so.4.3 or libwcs.4.3.dylib with or without the symlink
+#         required to make it visible to the linker (controlled by the SHRLN
+#         variable).  On Macs it is deliberately not created because its very
+#         existence precludes static linking with the cctools linker.
+#         Instead, you could link dynamically by using -lwcs.4.3.
+#
+#      4) PGPLOT is Tim Pearson's Fortran graphics library with separate C
 #         interface available from astro.caltech.edu.  It is only required by
 #         test programs that plot test grids (tprj2, tcel1, tcel2, tspc,
 #         ttab2, ttab3, twcsmix, and tpih2).  You can skip these by setting
@@ -40,7 +57,7 @@
 #         Therefore it is quite likely that you will need to add additional
 #         libraries to PGPLOTLIB.
 #
-#      4) CFITSIO is Bill Pence's FITS I/O library written in C with Fortran
+#      5) CFITSIO is Bill Pence's FITS I/O library written in C with Fortran
 #         wrappers, available from http://heasarc.gsfc.nasa.gov/fitsio.
 #
 #         CFITSIO is required to compile getwcstab.c which contains an
@@ -55,7 +72,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.5 2007/07/04 06:30:21 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.6 2007/07/05 04:37:25 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -73,44 +90,50 @@
   WCSTRIG  := WRAPPER
 
 # C compiler and options.
-  CC      := @CC@
-  CFLAGS  := @CFLAGS@
+  CC       := @CC@
+  CFLAGS   := @CFLAGS@
 
 # Fortran compiler and options.
-  FC      := @F77@
-  FFLAGS  := @FFLAGS@
+  FC       := @F77@
+  FFLAGS   := @FFLAGS@
 
-# Object library.
-  LIBWCS  := libwcs-$V.a
-  RANLIB  := @RANLIB@
+# Static object library.
+  LIBWCS   := libwcs-$V.a
+  RANLIB   := @RANLIB@
+
+# Shared (dynamic) library (see note 3 above).
+  SHRLIB   := @SHRLIB@
+  SHRFLAGS := @SHRFLAGS@
+  SHRLD    := @SHRLD@
+  SHRLN    := @SHRLN@
 
 # Installation utilities and locations.
-  LN_S    := @LN_S@
-  INSTALL := @INSTALL@
+  LN_S     := @LN_S@
+  INSTALL  := @INSTALL@
 
-  prefix  := @prefix@
+  prefix   := @prefix@
   exec_prefix := @exec_prefix@
 
-  LIBDIR  := @libdir@
-  BINDIR  := @bindir@
-  INCDIR  := @includedir@/$(WCSLIBV)
-  INCLINK := @includedir@/wcslib
+  LIBDIR   := @libdir@
+  BINDIR   := @bindir@
+  INCDIR   := @includedir@/$(WCSLIBV)
+  INCLINK  := @includedir@/wcslib
 
 # For putting timestamps in the build log.
-  TIMER   := date +"%a %Y/%m/%d %X %z, executing on $$HOST"
+  TIMER    := date +"%a %Y/%m/%d %X %z, executing on $$HOST"
 
 
-# The remaining options are only for building utilities and test programs.
-# ------------------------------------------------------------------------
+# The remaining options are for building utilities and test programs.
+# -------------------------------------------------------------------
 # Linker options (use CC for linking).
   LD       = $(CC)
   LDFLAGS := @LDFLAGS@
 
-# PGPLOT (see note 3 above).
+# PGPLOT (see note 4 above).
   PGPLOTINC := @PGPLOTINC@
   PGPLOTLIB := @PGPLOTLIB@
 
-# CFITSIO (see note 4 above).
+# CFITSIO (see note 5 above).
   CFITSIOINC := @CFITSIOINC@
   CFITSIOLIB := @CFITSIOLIB@
 
@@ -150,6 +173,10 @@ show_all ::
 	-@ echo '  FFLAGS      := $(FFLAGS)'
 	-@ echo '  LIBWCS      := $(LIBWCS)'
 	-@ echo '  RANLIB      := $(RANLIB)'
+	-@ echo '  SHRLIB      := $(SHRLIB)'
+	-@ echo '  SHRFLAGS    := $(SHRFLAGS)'
+	-@ echo '  SHRLD       := $(SHRLD)'
+	-@ echo '  SHRLN       := $(SHRLN)'
 	-@ echo '  LN_S        := $(LN_S)'
 	-@ echo '  INSTALL     := $(INSTALL)'
 	-@ echo '  LIBDIR      := $(LIBDIR)'
