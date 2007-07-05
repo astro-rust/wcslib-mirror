@@ -19,12 +19,13 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.4 2007/07/03 08:37:26 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 04:42:53 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-LIBWCS  := ../C/$(LIBWCS)
+vpath %.h ../C
+
 MODULES := cel_f.o \
            fitshdr_f.o \
            lin_f.o \
@@ -39,6 +40,17 @@ MODULES := cel_f.o \
            wcshdr_f.o \
            wcsunits_f.o
 
+LIBWCS := ../C/$(LIBWCS)
+
+# Build the sharable library?
+ifneq "$(SHRLIB)" ""
+  PICLIB := ../C/libwcs-PIC.a
+  SHRLIB := ../C/$(SHRLIB)
+endif
+
+
+# For building and exercising the test suite
+# ------------------------------------------
 # Test programs that don't require PGPLOT.
 TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tfitshdr tunits \
           twcsfix
@@ -63,22 +75,27 @@ endif
 PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
 PGPLOTLIB := $(PGPLOTLIB)
 
-vpath %.h ../C
 
 # Pattern rules
 #--------------
 
 %.o : %.c
 	-@ echo ''
-	   $(CC) $(CFLAGS) -I../C -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -I../C -c $<
+
+$(PICLIB)(%.o) : %.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -I../C -c $<
+	   $(AR) r $(PICLIB) $%
+	-@ $(RM) $%
 
 %.i : %.c
 	-@ echo ''
-	   $(CC) $(CFLAGS) -E -I../C -o $@ $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -E -I../C -o $@ $<
 
 %.d : %.c
 	-@ echo ''
-	-@ $(CC) $(CFLAGS) -E -I../C $< | \
+	-@ $(CC) $(CPPFLAGS) $(CFLAGS) -E -I../C $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
@@ -103,7 +120,7 @@ run_% : %
 
 build : lib
 
-lib : $(LIBWCS)
+lib : $(LIBWCS) $(SHRLIB)
 
 $(LIBWCS) ::
 	-@ echo ''
@@ -112,6 +129,18 @@ $(LIBWCS) ::
 $(LIBWCS) :: $(MODULES:%=$(LIBWCS)(%))
 	-@ echo ''
 	   $(RANLIB) $(LIBWCS)
+
+$(SHRLIB) : $(PICLIB)
+	-@ echo ''
+	-@ $(RM) -r tmp
+	   mkdir tmp
+	   cd tmp && \
+	     $(AR) x ../$(PICLIB) && \
+	     $(SHRLD) -o $(@F) *.o && \
+	     mv $(@F) ../../C
+	-  $(RM) -r tmp
+
+$(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h
 	-@ echo ''
@@ -135,7 +164,7 @@ cleaner : clean
 	- $(RM) tofits pih.fits
 
 cleanest realclean : cleaner
-	- $(RM) $(LIBWCS)
+	- $(RM) $(LIBWCS) $(PICLIB) $(SHRLIB)
 
 check test : tests $(TESTS:%=run_%)
 
@@ -169,15 +198,15 @@ $(PGSBOXLIB) :
 	   $(MAKE) -C ../pgsbox lib
 
 tofits : ../C/test/tofits.c
-	$(CC) $(CFLAGS) -o $@ $<
+	   $(CC) $(CFLAGS) -o $@ $<
 
 pih.fits : ../C/test/pih.cards tofits
-	sed '/^BADCARD/q' $< | ./tofits > $@
+	   sed '/^BADCARD/q' $< | ./tofits > $@
 
 GNUmakefile : ../makedefs ;
 
 ../makedefs : ../makedefs.in ../config.status
-	cd .. && config.status
+	   cd .. && config.status
 
 # Dependencies
 #-------------

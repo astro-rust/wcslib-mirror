@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.9 2007/07/04 07:15:37 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.10 2007/07/05 04:41:58 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -54,6 +54,14 @@ else
   endif
 endif
 
+# Build the sharable library?
+ifneq "$(SHRLIB)" ""
+  PICLIB := libwcs-PIC.a
+endif
+
+
+# For building and exercising the test suite
+# ------------------------------------------
 # Signals tfitshdr to use wcshdr().
 ifneq "$(DO_WCSHDR)" ""
   CPPFLAGS += -DDO_WCSHDR
@@ -81,8 +89,8 @@ ifneq "$(CFITSIOLIB)" ""
 endif
 endif
 
-
 PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
+
 
 # Pattern rules
 #--------------
@@ -95,6 +103,12 @@ PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
 %.o : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
+
+$(PICLIB)(%.o) : %.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
+	   $(AR) r $(PICLIB) $%
+	-@ $(RM) $%
 
 %.i : %.c
 	-@ echo ''
@@ -126,11 +140,20 @@ run_% : %
 
 build : lib
 
-lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS)
+lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS) $(SHRLIB)
 
 $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 	-@ echo ''
 	   $(RANLIB) $@
+
+$(SHRLIB) : $(PICLIB)
+	-@ echo ''
+	-@ $(RM) -r tmp
+	   mkdir tmp
+	   cd tmp && $(AR) x ../$(PICLIB) && $(SHRLD) -o $@ *.o && mv $@ ..
+	-  $(RM) -r tmp
+
+$(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
 getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
@@ -144,6 +167,12 @@ install : build
 	   $(RANLIB) $(LIBDIR)/$(LIBWCS)
 	   $(RM) $(LIBDIR)/libwcs.a
 	   $(LN_S) $(LIBDIR)/$(LIBWCS) $(LIBDIR)/libwcs.a
+	-  if [ "$(SHRLIB)" != "" ] ; then \
+	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
+	     if [ "$(SHRLN)" != "" ] ; then \
+	       $(LN_S) $(LIBDIR)/$(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
+	     fi ; \
+	   fi
 	-  if [ ! -d "$(INCDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(INCDIR) ; \
 	   fi
@@ -165,7 +194,7 @@ cleaner : clean
 cleanest realclean : cleaner
 	-  $(RM) config.h
 	-  $(RM) fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c
-	-  $(RM) $(LIBWCS)
+	-  $(RM) $(LIBWCS) $(PICLIB) $(SHRLIB)
 
 check : tests $(TESTS:%=run_%)
 
