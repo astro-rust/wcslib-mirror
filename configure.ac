@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.5 2007/07/04 06:46:05 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.6 2007/07/05 04:39:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.5 $])
+AC_REVISION([$Revision: 4.2.1.6 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -77,11 +77,6 @@ elif test "x$ac_cv_sizeof_long_long_int" = x8; then
 AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
 fi
 
-# Utilities.
-AC_PROG_RANLIB
-AC_PROG_LN_S
-AC_PROG_INSTALL
-
 # Look for a Fortran compiler.
 AC_PROG_F77([g77 f77 gfortran ifort xlf frt pgf77 fl32 af77 fort77 f90 xlf90 \
              pgf90 epcf90 f95 fort xlf95 lf95 g95])
@@ -111,9 +106,62 @@ fi
 
 # System-dependent system libraries.
 #-----------------------------------
-# Darwin (stubs for long double).
+# Darwin (contains stubs for long double).
 AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
              [], [])
+
+
+# Library and installation utilities.
+#------------------------------------
+# Static library generation.
+AC_PROG_RANLIB
+
+# Shared library generation.
+if test "x$ac_cv_c_compiler_gnu" = xyes ; then
+  # Note that -fPIC is on by default for Macs, this just makes it obvious.
+  SHRFLAGS="$CFLAGS -fPIC"
+  SHRLD="\$(CC) \$(SHRFLAGS)"
+
+  V=$PACKAGE_VERSION
+  case "$build_os" in
+  darwin*)
+    SHRLIB=libwcs.$V.dylib
+    SHRLD="$SHRLD -dynamiclib -single_module"
+    SHRLD="$SHRLD -compatibility_version $V -current_version $V"
+    SHRLN=
+
+    case "$build_cpu" in
+    powerpc*)
+      # Switch off -fPIC (not applicable for Intel Macs).
+      CFLAGS="$CFLAGS -mdynamic-no-pic"
+      ;;
+    esac
+    ;;
+  *)
+    # Covers Linux and Solaris at least.
+    SHRLIB=libwcs.so.$V
+    SHRLD="$SHRLD -shared -Wl,-h\$(SHRLIB)"
+    SHRLN=libwcs.so
+    ;;
+  esac
+
+else
+  SHRLIB=
+  SHRFLAGS=
+  SHRLD=
+  SHRSFX=
+  SHRLN=
+fi
+
+AC_SUBST([SHRLIB])
+AC_SUBST([SHRFLAGS])
+AC_SUBST([SHRLD])
+AC_SUBST([SHRSFX])
+AC_SUBST([SHRLN])
+
+# Installation utilities.
+AC_PROG_LN_S
+AC_PROG_INSTALL
 
 
 # The following are required to build utilities and test programs.
