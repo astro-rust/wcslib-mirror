@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.7 2007/07/05 07:18:08 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.8 2007/07/06 07:09:53 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.7 $])
+AC_REVISION([$Revision: 4.2.1.8 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -180,14 +180,14 @@ AC_CHECK_HEADERS([unistd.h])
 
 
 # Extra places to look for third-party libraries.
-LIBDIRS="/usr/local/pgplot  \
-         /local/pgplot      \
-         /usr/local/cfitsio \
+LIBDIRS="/local/pgplot      \
          /local/cfitsio     \
-         /usr/local/lib     \
          /local/lib         \
-         /opt/SUNWspro/lib  \
+         /usr/local/pgplot  \
+         /usr/local/cfitsio \
+         /usr/local/lib     \
          /opt/local/lib     \
+         /opt/SUNWspro/lib  \
          /sw/lib"
 
 for LIBDIR in $LIBDIRS ; do
@@ -195,8 +195,8 @@ for LIBDIR in $LIBDIRS ; do
 done
 
 # Extra places to look for third-party include files.
-INCDIRS="/usr/local/include \
-         /local/include     \
+INCDIRS="/local/include \
+         /usr/local/include \
          /opt/local/include \
          /sw/include        \
          /local             \
@@ -232,8 +232,11 @@ AC_CHECK_LIB([gfortran], [_gfortran_abort],
 
 # Search for X11 includes and libraries.
 AC_PATH_X
-if test "x$ac_x_libraries" != x; then
-  LDFLAGS="$LDFLAGS -L$ac_x_libraries"
+if test "x$no_x" = x; then
+  if test "x$ac_x_libraries" != x ; then
+    # Not needed for systems that keep the X11 libraries in /usr/lib.
+    LDFLAGS="$LDFLAGS -L$ac_x_libraries"
+  fi
   PGPLOTLIB="-lX11 $PGPLOTLIB"
 fi
 
@@ -275,10 +278,19 @@ if test "x$CFITSIOINC" = x -o "x$CFITSIOLIB" = x; then
 else
   AC_MSG_NOTICE([CFITSIO appears to be available.])
   AC_DEFINE([HAVE_CFITSIO], [1], [Define to 1 if CFITSIO is available.])
+
+  # Check for fits_read_wcstab, present in CFITSIO 3.004beta and later.
+  AC_CHECK_LIB([cfitsio], [fits_read_wcstab], [], [GETWCSTAB=getwcstab.o],
+             [$CFITSIOLIB $LIBS])
+  if test "x$GETWCSTAB" != x ; then
+    AC_MSG_WARN([fits_read_wcstab not found in CFITSIO, will use
+                    getwcstab.c to compile test programs.])
+  fi
 fi
 
 AC_SUBST([CFITSIOINC])
 AC_SUBST([CFITSIOLIB])
+AC_SUBST([GETWCSTAB])
 
 
 AC_CONFIG_FILES([makedefs])
