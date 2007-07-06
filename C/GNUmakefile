@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.12 2007/07/05 07:11:57 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.13 2007/07/06 07:04:02 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -155,10 +155,6 @@ $(SHRLIB) : $(PICLIB)
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
-getwcstab.o : getwcstab.c getwcstab.h
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
-
 install : build
 	-  if [ ! -d "$(LIBDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR) ; \
@@ -215,7 +211,7 @@ tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I../pgsbox -I. $(PGPLOTINC) $(CFLAGS) -c \
 	     -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) $(PGPLOTLIB) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) $(LIBWCS) \
 	     $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -229,21 +225,25 @@ tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I. \
 	     $(PGPLOTINC) $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(LIBWCS) \
-	     $(PGPLOTLIB) $(CFITSIOLIB) $(FLIBS) $(LIBS)
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) \
+	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.c test/wcstab.cards $(LIBWCS) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
-	      $(LDFLAGS) -o $@ $< $(LIBWCS) $(GETWCSTAB) $(CFITSIOLIB) $(LIBS)
+	      $(LDFLAGS) -o $@ $< $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
 twcshdr : test/twcshdr.c $(LIBWCS) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I. $(CFITSIOINC) $(CFLAGS) \
-	      $(LDFLAGS) -o $@ $< $(LIBWCS) $(GETWCSTAB) $(CFITSIOLIB) $(LIBS)
+	      $(LDFLAGS) -o $@ $< $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
+
+getwcstab.o : getwcstab.c getwcstab.h
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
 $(PGSBOXLIB) :
 	-@ echo ''
