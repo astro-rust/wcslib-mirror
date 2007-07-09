@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.13 2007/07/06 07:04:02 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.14 2007/07/09 06:52:40 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -95,10 +95,17 @@ PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
 # Pattern rules
 #--------------
 
-%.c : %.l
+ifeq "$(FLEX)" "flex"
+  %.c : %.l
 	-@ echo ''
 	-@ $(RM) $@
 	   $(FLEX) $(FLFLAGS) -t -o$@ -P$* $< | sed -e 's/^[	 ]*#/#/' > $@
+else
+  %.c : %.l
+	-@ echo ''
+	-@ $(RM) $@
+	   cp flexed/$@ .
+endif
 
 %.o : %.c
 	-@ echo ''
