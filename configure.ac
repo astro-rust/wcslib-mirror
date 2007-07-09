@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.9 2007/07/09 06:50:35 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.10 2007/07/09 08:44:11 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.9 $])
+AC_REVISION([$Revision: 4.2.1.10 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -126,6 +126,11 @@ else
   # by utilities and test programs written in C that link to the pgsbox object
   # library - this contains the only Fortran modules in the WCSLIB suite.
   AC_F77_LIBRARY_LDFLAGS
+
+  # F77 name mangling; typically a Fortran subroutine name like "CELINI"
+  # (case-insensitive) will become something like "celini_" (case-sensitive).
+  # Therefore the Fortran wrappers must have names that match the latter.
+  AC_F77_WRAPPERS
 fi
 
 
