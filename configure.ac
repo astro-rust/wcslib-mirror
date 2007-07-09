@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.8 2007/07/06 07:09:53 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.9 2007/07/09 06:50:35 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.8 $])
+AC_REVISION([$Revision: 4.2.1.9 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -17,6 +17,26 @@ AC_CONFIG_AUX_DIR([config])
 AC_CANONICAL_BUILD
 ARCH=${build_cpu}-$build_os
 AC_SUBST([ARCH])
+
+
+# Look for Flex.
+AC_CHECK_PROG([FLEX], [flex], [flex], [], [], [])
+if test "x$FLEX" = xflex ; then
+  # Version 2.5.4 or later is required.
+  V=`flex --version | awk '{print $2}'`
+  W=`echo $V | awk -F. '{if ((($1*100 + $2)*100 + $3) < 20504) print "no"}'`
+  if test "x$W" != x ; then
+    AC_MSG_NOTICE([Flex version $V is too old, ignored.])
+    FLEX=
+  else
+    AC_MSG_NOTICE([Using Flex version $V.])
+  fi
+fi
+
+if test "x$FLEX" = x ; then
+  AC_MSG_WARN([Flex version 2.5.4 or later does not appear to be
+           available, will use pre-generated sources.])
+fi
 
 
 # Look for an ANSI C compiler.
