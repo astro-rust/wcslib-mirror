@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,11 +27,18 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: prj_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 #include <prj.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define prjini_ F77_FUNC(prjini, PRJINI)
+#define prjput_ F77_FUNC(prjput, PRJPUT)
+#define prjget_ F77_FUNC(prjget, PRJGET)
+#define prjprt_ F77_FUNC(prjprt, PRJPRT)
 
 #define PRJ_FLAG      100
 #define PRJ_CODE      101
@@ -206,13 +213,13 @@ int prjprt_(int *prj)
 
 /*--------------------------------------------------------------------------*/
 
-#define PRJSET_FWRAP(PRJ) \
-   int PRJ##set_(int *prj) \
+#define PRJSET_FWRAP(pcode, PCODE) \
+   int F77_FUNC(pcode##set, PCODE##SET)(int *prj) \
    {return prjset((struct prjprm *)prj);}
 
 
-#define PRJS2X_FWRAP(PRJ) \
-   int PRJ##s2x_( \
+#define PRJS2X_FWRAP(pcode, PCODE) \
+   int F77_FUNC(pcode##s2x, PCODE##S2X)( \
       int *prj, \
       const int *nphi, \
       const int *ntheta, \
@@ -223,11 +230,11 @@ int prjprt_(int *prj)
       double x[], \
       double y[], \
       int stat[]) \
-   {return PRJ##s2x((struct prjprm *)prj, *nphi, *ntheta, *spt, *sxy, \
+   {return prj##s2x((struct prjprm *)prj, *nphi, *ntheta, *spt, *sxy, \
                      phi, theta, x, y, stat);}
 
-#define PRJX2S_FWRAP(PRJ) \
-   int PRJ##x2s_( \
+#define PRJX2S_FWRAP(pcode, PCODE) \
+   int F77_FUNC(pcode##x2s, PRJ##X2S)( \
       int *prj, \
       const int *nx, \
       const int *ny, \
@@ -238,38 +245,39 @@ int prjprt_(int *prj)
       double phi[], \
       double theta[], \
       int stat[]) \
-   {return PRJ##x2s((struct prjprm *)prj, *nx, *ny, *sxy, *spt, x, y, \
+   {return pcode##x2s((struct prjprm *)prj, *nx, *ny, *sxy, *spt, x, y, \
                      phi, theta, stat);}
 
-#define PRJ_FWRAP(PRJ) \
-   PRJSET_FWRAP(PRJ)   \
-   PRJS2X_FWRAP(PRJ)   \
-   PRJX2S_FWRAP(PRJ)
+#define PRJ_FWRAP(pcode, PCODE) \
+   PRJSET_FWRAP(pcode, PCODE)   \
+   PRJS2X_FWRAP(pcode, PCODE)   \
+   PRJX2S_FWRAP(pcode, PCODE)
 
-PRJ_FWRAP(prj)
-PRJ_FWRAP(azp)
-PRJ_FWRAP(szp)
-PRJ_FWRAP(tan)
-PRJ_FWRAP(stg)
-PRJ_FWRAP(sin)
-PRJ_FWRAP(arc)
-PRJ_FWRAP(zpn)
-PRJ_FWRAP(zea)
-PRJ_FWRAP(air)
-PRJ_FWRAP(cyp)
-PRJ_FWRAP(cea)
-PRJ_FWRAP(car)
-PRJ_FWRAP(mer)
-PRJ_FWRAP(sfl)
-PRJ_FWRAP(par)
-PRJ_FWRAP(mol)
-PRJ_FWRAP(ait)
-PRJ_FWRAP(cop)
-PRJ_FWRAP(coe)
-PRJ_FWRAP(cod)
-PRJ_FWRAP(coo)
-PRJ_FWRAP(bon)
-PRJ_FWRAP(pco)
-PRJ_FWRAP(tsc)
-PRJ_FWRAP(csc)
-PRJ_FWRAP(qsc)
+PRJ_FWRAP(prj, PRJ)
+PRJ_FWRAP(azp, AZP)
+PRJ_FWRAP(szp, SZP)
+PRJ_FWRAP(tan, TAN)
+PRJ_FWRAP(stg, STG)
+PRJ_FWRAP(sin, SIN)
+PRJ_FWRAP(arc, ARC)
+PRJ_FWRAP(zpn, ZPN)
+PRJ_FWRAP(zea, ZEA)
+PRJ_FWRAP(air, AIR)
+PRJ_FWRAP(cyp, CYP)
+PRJ_FWRAP(cea, CEA)
+PRJ_FWRAP(car, CAR)
+PRJ_FWRAP(mer, MER)
+PRJ_FWRAP(sfl, SFL)
+PRJ_FWRAP(par, PAR)
+PRJ_FWRAP(mol, MOL)
+PRJ_FWRAP(ait, AIT)
+PRJ_FWRAP(cop, COP)
+PRJ_FWRAP(coe, COE)
+PRJ_FWRAP(cod, COD)
+PRJ_FWRAP(coo, COO)
+PRJ_FWRAP(bon, BON)
+PRJ_FWRAP(pco, PCO)
+PRJ_FWRAP(tsc, TSC)
+PRJ_FWRAP(csc, CSC)
+PRJ_FWRAP(qsc, QSC)
+PRJ_FWRAP(hpx, HPX)

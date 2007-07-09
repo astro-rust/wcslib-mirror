@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,12 +27,16 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: spx_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 
 #include <spx.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define specx_ F77_FUNC(specx, SPECX)
 
 /*--------------------------------------------------------------------------*/
 
@@ -52,8 +56,8 @@ int specx_(
 
 /*--------------------------------------------------------------------------*/
 
-#define SPX_FWRAP(SPEC) \
-   int SPEC##_( \
+#define SPX_FWRAP(scode, SCODE) \
+   int F77_FUNC(scode, SCODE)( \
       const double *rest, \
       const int *n1, \
       const int *s1, \
@@ -61,43 +65,43 @@ int specx_(
       const double spec1[], \
       double spec2[], \
       int stat[]) \
-   {return SPEC(*rest, *n1, *s1, *s2, spec1, spec2, stat);}
+   {return scode(*rest, *n1, *s1, *s2, spec1, spec2, stat);}
 
-SPX_FWRAP(freqafrq)
-SPX_FWRAP(afrqfreq)
+SPX_FWRAP(freqafrq, FREQAFRQ)
+SPX_FWRAP(afrqfreq, AFRQFREQ)
 
-SPX_FWRAP(freqener)
-SPX_FWRAP(enerfreq)
+SPX_FWRAP(freqener, FREQENER)
+SPX_FWRAP(enerfreq, ENERFREQ)
 
-SPX_FWRAP(freqwavn)
-SPX_FWRAP(wavnfreq)
+SPX_FWRAP(freqwavn, FREQWAVN)
+SPX_FWRAP(wavnfreq, WAVNFREQ)
 
-SPX_FWRAP(freqvrad)
-SPX_FWRAP(vradfreq)
+SPX_FWRAP(freqvrad, FREQVRAD)
+SPX_FWRAP(vradfreq, VRADFREQ)
 
-SPX_FWRAP(freqwave)
-SPX_FWRAP(wavefreq)
+SPX_FWRAP(freqwave, FREQWAVE)
+SPX_FWRAP(wavefreq, WAVEFREQ)
 
-SPX_FWRAP(freqawav)
-SPX_FWRAP(awavfreq)
+SPX_FWRAP(freqawav, FREQAWAV)
+SPX_FWRAP(awavfreq, AWAVFREQ)
 
-SPX_FWRAP(freqvelo)
-SPX_FWRAP(velofreq)
+SPX_FWRAP(freqvelo, FREQVELO)
+SPX_FWRAP(velofreq, VELOFREQ)
 
-SPX_FWRAP(wavevopt)
-SPX_FWRAP(voptwave)
+SPX_FWRAP(wavevopt, WAVEVOPT)
+SPX_FWRAP(voptwave, VOPTWAVE)
 
-SPX_FWRAP(wavezopt)
-SPX_FWRAP(zoptwave)
+SPX_FWRAP(wavezopt, WAVEZOPT)
+SPX_FWRAP(zoptwave, ZOPTWAVE)
 
-SPX_FWRAP(waveawav)
-SPX_FWRAP(awavwave)
+SPX_FWRAP(waveawav, WAVEAWAV)
+SPX_FWRAP(awavwave, AWAVWAVE)
 
-SPX_FWRAP(wavevelo)
-SPX_FWRAP(velowave)
+SPX_FWRAP(wavevelo, WAVEVELO)
+SPX_FWRAP(velowave, VELOWAVE)
 
-SPX_FWRAP(awavvelo)
-SPX_FWRAP(veloawav)
+SPX_FWRAP(awavvelo, AWAVVELO)
+SPX_FWRAP(veloawav, VELOAWAV)
 
-SPX_FWRAP(velobeta)
-SPX_FWRAP(betavelo)
+SPX_FWRAP(velobeta, VELOBETA)
+SPX_FWRAP(betavelo, BETAVELO)

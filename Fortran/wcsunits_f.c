@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsunits_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: wcsunits_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -35,6 +35,11 @@
 #include <wcsutil.h>
 #include <wcsunits.h>
 
+/* Fortran name mangling. */
+#include <config.h>
+#define wcsunits_ F77_FUNC(wcsunits, WCSUNITS)
+#define wcsutrn_  F77_FUNC(wcsutrn,  WCSUTRN)
+#define wcsulex_  F77_FUNC(wcsulex,  WCSULEX)
 
 /*--------------------------------------------------------------------------*/
 

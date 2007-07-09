@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,10 +27,22 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: lin_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <lin.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define linini_  F77_FUNC(linini,  LININI)
+#define lincpy_  F77_FUNC(lincpy,  LINCPY)
+#define linput_  F77_FUNC(linput,  LINPUT)
+#define linget_  F77_FUNC(linget,  LINGET)
+#define linfree_ F77_FUNC(linfree, LINFREE)
+#define linprt_  F77_FUNC(linprt,  LINPRT)
+#define linset_  F77_FUNC(linset,  LINSET)
+#define linp2x_  F77_FUNC(linp2x,  LINP2X)
+#define linx2p_  F77_FUNC(linx2p,  LINX2P)
 
 #define LIN_FLAG   100
 #define LIN_NAXIS  101

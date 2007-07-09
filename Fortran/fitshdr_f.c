@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr_f.c,v 4.2.1.2 2005/12/16 03:52:33 cal103 Exp $
+*   $Id: fitshdr_f.c,v 4.2.1.3 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -36,6 +36,14 @@
 
 #include <wcsutil.h>
 #include <fitshdr.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define keyidput_ F77_FUNC(keyidput, KEYIDPUT)
+#define keyidget_ F77_FUNC(keyidget, KEYIDGET)
+#define keyget_   F77_FUNC(keyget,   KEYGET)
+#define fitshdr_  F77_FUNC(fitshdr,  FITSHDR)
+#define freekeys_ F77_FUNC(freekeys, FREEKEYS)
 
 #define KEYID_NAME   100
 #define KEYID_COUNT  101

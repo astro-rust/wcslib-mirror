@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,13 +27,27 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: spc_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 
 #include <wcsutil.h>
 #include <spc.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define spcini_ F77_FUNC(spcini, SPCINI)
+#define spcput_ F77_FUNC(spcput, SPCPUT)
+#define spcget_ F77_FUNC(spcget, SPCGET)
+#define spcprt_ F77_FUNC(spcprt, SPCPRT)
+#define spcset_ F77_FUNC(spcset, SPCSET)
+#define spcx2s_ F77_FUNC(spcx2s, SPCX2S)
+#define spcs2x_ F77_FUNC(spcs2x, SPCS2X)
+#define spctyp_ F77_FUNC(spctyp, SPCTYP)
+#define spcspx_ F77_FUNC(spcspx, SPCSPX)
+#define spcxps_ F77_FUNC(spcxps, SPCXPS)
+#define spctrn_ F77_FUNC(spctrn, SPCTRN)
 
 #define SPC_FLAG    100
 #define SPC_TYPE    101

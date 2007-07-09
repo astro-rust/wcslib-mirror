@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,10 +27,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: tab_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <tab.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define tabini_  F77_FUNC(tabini,  TABINI)
+#define tabmem_  F77_FUNC(tabmem,  TABMEM)
+#define tabcpy_  F77_FUNC(tabcpy,  TABCPY)
+#define tabput_  F77_FUNC(tabput,  TABPUT)
+#define tabget_  F77_FUNC(tabget,  TABGET)
+#define tabfree_ F77_FUNC(tabfree, TABFREE)
+#define tabprt_  F77_FUNC(tabprt,  TABPRT)
+#define tabset_  F77_FUNC(tabset,  TABSET)
+#define tabx2s_  F77_FUNC(tabx2s,  TABX2S)
+#define tabs2x_  F77_FUNC(tabs2x,  TABS2X)
 
 #define TAB_FLAG     100
 #define TAB_M        101

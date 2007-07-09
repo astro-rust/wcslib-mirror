@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,13 +27,30 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs_f.c,v 4.2.1.1 2005/12/05 01:43:47 cal103 Exp $
+*   $Id: wcs_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 
 #include <wcsutil.h>
 #include <wcs.h>
+
+/* Fortran name mangling. */
+#include <config.h>
+#define wcsnpv_  F77_FUNC(wcsnpv,  WCSNPV)
+#define wcsnps_  F77_FUNC(wcsnps,  WCSNPS)
+#define wcsini_  F77_FUNC(wcsini,  WCSINI)
+#define wcssub_  F77_FUNC(wcssub,  WCSSUB)
+#define wcscopy_ F77_FUNC(wcscopy, WCSCOPY)
+#define wcsput_  F77_FUNC(wcsput,  WCSPUT)
+#define wcsget_  F77_FUNC(wcsget,  WCSGET)
+#define wcsfree_ F77_FUNC(wcsfree, WCSFREE)
+#define wcsprt_  F77_FUNC(wcsprt,  WCSPRT)
+#define wcsset_  F77_FUNC(wcsset,  WCSSET)
+#define wcsp2s_  F77_FUNC(wcsp2s,  WCSP2S)
+#define wcss2p_  F77_FUNC(wcss2p,  WCSS2P)
+#define wcsmix_  F77_FUNC(wcsmix,  WCSMIX)
+#define wcssptr_ F77_FUNC(wcssptr, WCSSPTR)
 
 #define WCS_FLAG     100
 #define WCS_NAXIS    101
