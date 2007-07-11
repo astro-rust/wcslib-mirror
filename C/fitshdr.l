@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: fitshdr.l,v 4.2.1.2 2007/07/11 08:47:57 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -131,12 +131,14 @@ void fitshdr_nullfill(char cptr[], int len);
 	keyno = 0;
 	
 	if (keys == 0x0) {
+	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 1;
 	}
 	
 	/* Allocate memory for the required number of fitskey structs. */
 	/* Note that calloc() initializes allocated memory to zero.    */
 	if (!(kptr = *keys = calloc(ncards, sizeof(struct fitskey)))) {
+	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 2;
 	}
 	
@@ -529,6 +531,7 @@ void fitshdr_nullfill(char cptr[], int len);
 
 <<EOF>> {
 	  /* Rule unnumbered: End-of-input. */
+	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 0;
 	}
 
