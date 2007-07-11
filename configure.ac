@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.10 2007/07/09 08:44:11 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.11 2007/07/11 02:25:24 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.10 $])
+AC_REVISION([$Revision: 4.2.1.11 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -23,7 +23,7 @@ AC_SUBST([ARCH])
 AC_CHECK_PROG([FLEX], [flex], [flex], [], [], [])
 if test "x$FLEX" = xflex ; then
   # Version 2.5.4 or later is required.
-  V=`flex --version | awk '{print $2}'`
+  V=`flex --version | awk '{print $NF}'`
   W=`echo $V | awk -F. '{if ((($1*100 + $2)*100 + $3) < 20504) print "no"}'`
   if test "x$W" != x ; then
     AC_MSG_NOTICE([Flex version $V is too old, ignored.])
@@ -90,11 +90,11 @@ if test "x$ac_cv_sizeof_int" != "x$ac_cv_sizeof_int_p"; then
 fi
 
 if test "x$ac_cv_sizeof_int" = x8; then
-AC_DEFINE([WCS_INT64], [int], [64-bit integer data type.])
+  AC_DEFINE([WCS_INT64], [int], [64-bit integer data type.])
 elif test "x$ac_cv_sizeof_long_int" = x8; then
-AC_DEFINE([WCS_INT64], [long int], [64-bit integer data type.])
+  AC_DEFINE([WCS_INT64], [long int], [64-bit integer data type.])
 elif test "x$ac_cv_sizeof_long_long_int" = x8; then
-AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
+  AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
 fi
 
 # Look for a Fortran compiler.
@@ -106,6 +106,11 @@ if test "x$F77" = x; then
     ---------------------------------------------------------------------
     Fortran compiler not found, will skip PGSBOX and Fortran test suite.
     ---------------------------------------------------------------------])
+
+  # Best guess at Fortran name mangling for use if a compiler does ever become
+  # available.
+  AC_DEFINE([F77_FUNC(name,NAME)], [name ## _])
+
 else
   if test "x$ac_cv_f77_compiler_gnu" = xyes ; then
     # Beware of gfortran!
@@ -127,9 +132,7 @@ else
   # library - this contains the only Fortran modules in the WCSLIB suite.
   AC_F77_LIBRARY_LDFLAGS
 
-  # F77 name mangling; typically a Fortran subroutine name like "CELINI"
-  # (case-insensitive) will become something like "celini_" (case-sensitive).
-  # Therefore the Fortran wrappers must have names that match the latter.
+  # F77 name mangling (defines the F77_FUNC preprocessor macro).
   AC_F77_WRAPPERS
 fi
 
@@ -202,6 +205,10 @@ Looking for libraries etc. required to build utilities and test suite...])
 
 # Check for other standard header files.
 AC_CHECK_HEADERS([unistd.h])
+
+# Large file support.
+AC_FUNC_FSEEKO
+AC_SYS_LARGEFILE
 
 
 # Extra places to look for third-party libraries.
@@ -280,7 +287,6 @@ if test "x$PGPLOTLIB" = x; then
   AC_MSG_WARN([PGPLOT not found, skipping PGPLOT-dependent tests.])
 else
   AC_MSG_NOTICE([PGPLOT appears to be available.])
-  AC_DEFINE([HAVE_PGPLOT], [1], [Define to 1 if PGPLOT is available.])
 fi
 
 AC_SUBST([PGPLOTINC])
@@ -319,5 +325,5 @@ AC_SUBST([GETWCSTAB])
 
 
 AC_CONFIG_FILES([makedefs])
-AC_CONFIG_HEADER([C/config.h])
+AC_CONFIG_HEADERS([C/config.h])
 AC_OUTPUT
