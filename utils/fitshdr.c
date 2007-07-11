@@ -8,17 +8,14 @@
 * which has a block size of 2560 (rather than 2880) but otherwise looks like
 * FITS.
 *
-* Handles large files (>2GiB) using explicit LFS function calls, i.e. with
-* _LARGEFILE64_SOURCE defined, but apparently Macs support large files
-* natively, c.f. http://developer.apple.com/documentation/Darwin/Reference/-
-* Manpages/man3/freopen.3.html in the "Compatibility" section, in which case
-* these are defined back to vanilla stdio calls.
+* Handles large files (>2GiB) via macros in config.h.
 *
 * Original: 2006/06/28 by Mark Calabretta, ATNF
-* $Id: fitshdr.c,v 0.0.1.1 2007/07/11 02:19:10 cal103 Exp $
+* $Id: fitshdr.c,v 0.0.1.2 2007/07/11 02:20:47 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
-#define _LARGEFILE64_SOURCE
+/* Get LFS definitions for stdio.h. */
+#include <config.h>
 
 #include <errno.h>
 #include <stdio.h>
@@ -26,12 +23,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef __APPLE__
-/* Macs handle large files natively. */
-#define freopen64 freopen
-#define fseeko64  fseeko
-#define off64_t   off_t
-#endif
 
 int main(int argc, char **argv)
 
@@ -56,7 +47,7 @@ int main(int argc, char **argv)
       return 2;
     }
 
-    if (freopen64(argv[1], "r", stdin) == NULL) {
+    if (freopen(argv[1], "r", stdin) == NULL) {
       perror(argv[1]);
       return 2;
     }
@@ -170,7 +161,11 @@ int main(int argc, char **argv)
       } else {
         /* Seek past it if possible. */
         if (seekable) {
-          if (fseeko64(stdin, (off64_t)(blksiz-10), SEEK_CUR)) {
+#ifdef HAVE_FSEEKO
+          if (fseeko(stdin, (off_t)(blksiz-10), SEEK_CUR)) {
+#else
+          if (fseek(stdin, (long)(blksiz-10), SEEK_CUR)) {
+#endif
             if (errno == ESPIPE || errno == EBADF) {
               seekable = 0;
             } else {
