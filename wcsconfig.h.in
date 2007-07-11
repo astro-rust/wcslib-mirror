@@ -1,103 +1,60 @@
-/* C/config.h.in.  Generated from configure.ac by autoheader.  */
+/*============================================================================
+*
+*   C preprocessor definitions for building WCSLIB 4.3.
+*
+*   config.h is generated from config.h.in by 'configure'.  It contains C
+*   preprocessor macro definitions for compiling WCSLIB.
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcsconfig.h.in,v 4.2.1.2 2007/07/11 01:58:25 cal103 Exp $
+*===========================================================================*/
 
-/* Define to 1 if you have the <errno.h> header file. */
-#undef HAVE_ERRNO_H
+/*----------------------------------------------------------------------------
+ * C language features.
+ *--------------------------------------------------------------------------*/
 
-/* Define to 1 if you have the `floor' function. */
-#undef HAVE_FLOOR
+/* Define to empty if 'const' does not conform to ANSI C. */
+#undef const
 
-/* Define to 1 if you have the <inttypes.h> header file. */
-#undef HAVE_INTTYPES_H
-
-/* Define to 1 if you have the `m' library (-lm). */
-#undef HAVE_LIBM
-
-/* Define to 1 if you have the <limits.h> header file. */
-#undef HAVE_LIMITS_H
-
-/* Define to 1 if your system has a working `malloc' function. */
-#undef HAVE_MALLOC
-
-/* Define to 1 if you have the <math.h> header file. */
-#undef HAVE_MATH_H
-
-/* Define to 1 if you have the <memory.h> header file. */
-#undef HAVE_MEMORY_H
-
-/* Define to 1 if you have the `memset' function. */
-#undef HAVE_MEMSET
-
-/* Define to 1 if you have the `pow' function. */
-#undef HAVE_POW
-
-/* Define to 1 if you have the `sqrt' function. */
-#undef HAVE_SQRT
-
-/* Define to 1 if you have the <stdint.h> header file. */
-#undef HAVE_STDINT_H
-
-/* Define to 1 if you have the <stdio.h> header file. */
-#undef HAVE_STDIO_H
-
-/* Define to 1 if you have the <stdlib.h> header file. */
-#undef HAVE_STDLIB_H
-
-/* Define to 1 if you have the `strchr' function. */
-#undef HAVE_STRCHR
-
-/* Define to 1 if you have the <strings.h> header file. */
-#undef HAVE_STRINGS_H
-
-/* Define to 1 if you have the <string.h> header file. */
-#undef HAVE_STRING_H
-
-/* Define to 1 if you have the `strstr' function. */
-#undef HAVE_STRSTR
-
-/* Define to 1 if you have the <sys/stat.h> header file. */
-#undef HAVE_SYS_STAT_H
-
-/* Define to 1 if you have the <sys/types.h> header file. */
-#undef HAVE_SYS_TYPES_H
-
-/* Define to 1 if you have the <unistd.h> header file. */
-#undef HAVE_UNISTD_H
-
-/* Define to the address where bug reports for this package should be sent. */
-#undef PACKAGE_BUGREPORT
-
-/* Define to the full name of this package. */
-#undef PACKAGE_NAME
-
-/* Define to the full name and version of this package. */
-#undef PACKAGE_STRING
-
-/* Define to the one symbol short name of this package. */
-#undef PACKAGE_TARNAME
-
-/* Define to the version of this package. */
-#undef PACKAGE_VERSION
-
-/* The size of a `int', as computed by sizeof. */
-#undef SIZEOF_INT
-
-/* The size of a `int *', as computed by sizeof. */
-#undef SIZEOF_INT_P
-
-/* The size of a `long int', as computed by sizeof. */
-#undef SIZEOF_LONG_INT
-
-/* The size of a `long long int', as computed by sizeof. */
-#undef SIZEOF_LONG_LONG_INT
-
-/* Define to 1 if you have the ANSI C header files. */
-#undef STDC_HEADERS
+/* Define to 'unsigned' if not defined by <sys/types.h>. */
+#undef size_t
 
 /* 64-bit integer data type. */
 #undef WCS_INT64
 
-/* Define to empty if `const' does not conform to ANSI C. */
-#undef const
+/*----------------------------------------------------------------------------
+ * For the Fortran wrappers.
+ *--------------------------------------------------------------------------*/
 
-/* Define to `unsigned' if <sys/types.h> does not define. */
-#undef size_t
+/* Macro for mangling Fortran subroutine names that do not contain
+ * underscores.  Typically a name like "WCSINI" (case-insensitive) will become
+ * something like "wcsini_" (case-sensitive).  The Fortran wrappers, which are
+ * written in C, are preprocessed into names that match the latter.  The macro
+ * takes two arguments which specify the name in lower and upper case. */
+#undef F77_FUNC
+
+/*----------------------------------------------------------------------------
+ * Definitions for Large File Support (LFS), i.e. file larger than 2GiB for
+ * the fitshdr utility.
+ *--------------------------------------------------------------------------*/
+
+/* Define to 1 if fseeko() is available (for small or large files). */
+#undef HAVE_FSEEKO
+
+/* Number of bits in a file offset (off_t) on systems where it can be set. */
+#undef _FILE_OFFSET_BITS
+
+/* Define to 1 to get prototypes from stdio.h for the large file functions
+ * fseeko() and ftello() which use an off_t argument in place of a long. */
+#undef _LARGEFILE_SOURCE
+
+/* Define for large files needed on AIX-type systems. */
+#undef _LARGE_FILES
+
+/*----------------------------------------------------------------------------
+ * For the C test/demo programs.
+ *--------------------------------------------------------------------------*/
+
+/* Define to 1 if the CFITSIO library is available. */
+#undef HAVE_CFITSIO
