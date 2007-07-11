@@ -21,22 +21,21 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 07:13:36 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.6 2007/07/11 02:07:35 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
-PIC := TRUE
 include ../makedefs
 
-LIBWCS := ../C/$(LIBWCS)
+PGSBOXLIB := libpgsbox-$V.a
+MODULES   := pgsbox.o \
+             cpgsbox.o \
+             pgwcsl.o \
+             pgcrfn.o
+
+LIBWCS    := ../C/$(LIBWCS)
 
 vpath %.h   ../C
 vpath %.inc ../Fortran
-
-PGSBOXLIB := libpgsbox-$V.a
-MODULES := pgsbox.o \
-           cpgsbox.o \
-           pgwcsl.o \
-           pgcrfn.o
 
 # Pattern rules
 #--------------
