@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.c,v 4.2.1.3 2007/06/29 06:41:30 cal103 Exp $
+*   $Id: tpih2.c,v 4.2.1.4 2007/07/11 08:23:40 cal103 Exp $
 *=============================================================================
 *
 *   tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
@@ -39,6 +39,8 @@
 *   otherwise.
 *
 *---------------------------------------------------------------------------*/
+
+#include <config_tests.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -134,7 +136,7 @@ int main()
    fprintf(stderr, "Found %d non-comment header cards.\n", ncards);
 
    relax = WCSHDR_all;
-   if ((status = wcspih(header, ncards, relax, 3, &nreject, &nwcs, &wcs))) {
+   if ((status = wcspih(header, ncards, relax, 2, &nreject, &nwcs, &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
