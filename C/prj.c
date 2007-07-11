@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2.1.3 2007/06/29 01:45:55 cal103 Exp $
+*   $Id: prj.c,v 4.2.1.4 2007/07/11 02:01:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -236,9 +236,9 @@ const struct prjprm *prj;
    }
    printf("\n");
    printf("          n: %d\n", prj->n);
-   printf("     prjx2s: %p\n", prj->prjx2s);
-   printf("     prjs2x: %p\n", prj->prjs2x);
-   printf("          p: %p  (= pv)\n", prj->p);
+   printf("     prjx2s: %p\n", (void *)prj->prjx2s);
+   printf("     prjs2x: %p\n", (void *)prj->prjs2x);
+   printf("          p: %p  (= pv)\n", (void *)prj->p);
 
    return 0;
 }

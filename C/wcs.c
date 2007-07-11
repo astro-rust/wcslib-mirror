@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.5 2007/06/29 02:11:55 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.6 2007/07/11 02:01:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1020,7 +1020,7 @@ int wcsprt(const struct wcsprm *wcs)
 
    printf("       flag: %d\n", wcs->flag);
    printf("      naxis: %d\n", wcs->naxis);
-   printf("      crpix: %p\n", wcs->crpix);
+   printf("      crpix: %p\n", (void *)wcs->crpix);
    printf("            ");
    for (i = 0; i < wcs->naxis; i++) {
       printf("  %- 11.5g", wcs->crpix[i]);
@@ -1029,7 +1029,7 @@ int wcsprt(const struct wcsprm *wcs)
 
    /* Linear transformation. */
    k = 0;
-   printf("         pc: %p\n", wcs->pc);
+   printf("         pc: %p\n", (void *)wcs->pc);
    for (i = 0; i < wcs->naxis; i++) {
       printf("    pc[%d][]:", i);
       for (j = 0; j < wcs->naxis; j++) {
@@ -1038,7 +1038,7 @@ int wcsprt(const struct wcsprm *wcs)
       printf("\n");
    }
 
-   printf("      cdelt: %p\n", wcs->cdelt);
+   printf("      cdelt: %p\n", (void *)wcs->cdelt);
    printf("            ");
    for (i = 0; i < wcs->naxis; i++) {
       printf("  %- 11.5g", wcs->cdelt[i]);
@@ -1046,7 +1046,7 @@ int wcsprt(const struct wcsprm *wcs)
    printf("\n");
 
    /* Coordinate reference value. */
-   printf("      crval: %p\n", wcs->crval);
+   printf("      crval: %p\n", (void *)wcs->crval);
    printf("            ");
    for (i = 0; i < wcs->naxis; i++) {
       printf("  %- 11.5g", wcs->crval[i]);
@@ -1054,12 +1054,12 @@ int wcsprt(const struct wcsprm *wcs)
    printf("\n");
 
    /* Coordinate units and type. */
-   printf("      cunit: %p\n", wcs->cunit);
+   printf("      cunit: %p\n", (void *)wcs->cunit);
    for (i = 0; i < wcs->naxis; i++) {
       printf("             \"%s\"\n", wcs->cunit[i]);
    }
 
-   printf("      ctype: %p\n", wcs->ctype);
+   printf("      ctype: %p\n", (void *)wcs->ctype);
    for (i = 0; i < wcs->naxis; i++) {
       printf("             \"%s\"\n", wcs->ctype[i]);
    }
@@ -1075,16 +1075,16 @@ int wcsprt(const struct wcsprm *wcs)
    printf("    restwav: %f\n", wcs->restwav);
 
    /* Parameter values. */
-   printf("        npv: %d\n",  wcs->npv);
-   printf("     npvmax: %d\n",  wcs->npvmax);
-   printf("         pv: %p\n", wcs->pv);
+   printf("        npv: %d\n", wcs->npv);
+   printf("     npvmax: %d\n", wcs->npvmax);
+   printf("         pv: %p\n", (void *)wcs->pv);
    for (i = 0; i < wcs->npv; i++) {
       printf("             %3d%4d  %- 11.5g\n", (wcs->pv[i]).i,
          (wcs->pv[i]).m, (wcs->pv[i]).value);
    }
-   printf("        nps: %d\n",  wcs->nps);
-   printf("     npsmax: %d\n",  wcs->npsmax);
-   printf("         ps: %p\n", wcs->ps);
+   printf("        nps: %d\n", wcs->nps);
+   printf("     npsmax: %d\n", wcs->npsmax);
+   printf("         ps: %p\n", (void *)wcs->ps);
    for (i = 0; i < wcs->nps; i++) {
       printf("             %3d%4d  %s\n", (wcs->ps[i]).i,
          (wcs->ps[i]).m, (wcs->ps[i]).value);
@@ -1094,7 +1094,7 @@ int wcsprt(const struct wcsprm *wcs)
    printf("     altlin: %d\n", wcs->altlin);
 
    k = 0;
-   printf("         cd: %p\n", wcs->cd);
+   printf("         cd: %p\n", (void *)wcs->cd);
    if (wcs->cd) {
       for (i = 0; i < wcs->naxis; i++) {
          printf("    cd[%d][]:", i);
@@ -1105,7 +1105,7 @@ int wcsprt(const struct wcsprm *wcs)
       }
    }
 
-   printf("      crota: %p\n", wcs->crota);
+   printf("      crota: %p\n", (void *)wcs->crota);
    if (wcs->crota) {
       printf("            ");
       for (i = 0; i < wcs->naxis; i++) {
@@ -1118,7 +1118,7 @@ int wcsprt(const struct wcsprm *wcs)
    printf("        alt: '%c'\n", wcs->alt[0]);
    printf("     colnum: %d\n", wcs->colnum);
 
-   printf("      colax: %p\n", wcs->colax);
+   printf("      colax: %p\n", (void *)wcs->colax);
    if (wcs->colax) {
       printf("           ");
       for (i = 0; i < wcs->naxis; i++) {
@@ -1133,7 +1133,7 @@ int wcsprt(const struct wcsprm *wcs)
       printf("    wcsname: \"%s\"\n", wcs->wcsname);
    }
 
-   printf("      cname: %p\n", wcs->cname);
+   printf("      cname: %p\n", (void *)wcs->cname);
    if (wcs->cname) {
       for (i = 0; i < wcs->naxis; i++) {
          if (wcs->cname[i][0] == '\0') {
@@ -1144,7 +1144,7 @@ int wcsprt(const struct wcsprm *wcs)
       }
    }
 
-   printf("      crder: %p\n", wcs->crder);
+   printf("      crder: %p\n", (void *)wcs->crder);
    if (wcs->crder) {
       printf("           ");
       for (i = 0; i < wcs->naxis; i++) {
@@ -1157,7 +1157,7 @@ int wcsprt(const struct wcsprm *wcs)
       printf("\n");
    }
 
-   printf("      csyer: %p\n", wcs->csyer);
+   printf("      csyer: %p\n", (void *)wcs->csyer);
    if (wcs->csyer) {
       printf("           ");
       for (i = 0; i < wcs->naxis; i++) {
@@ -1247,16 +1247,16 @@ int wcsprt(const struct wcsprm *wcs)
    }
 
    printf("       ntab: %d\n", wcs->ntab);
-   printf("        tab: %p", wcs->tab);
+   printf("        tab: %p", (void *)wcs->tab);
    if (wcs->tab != 0x0) printf("  (see below)");
    printf("\n");
    printf("       nwtb: %d\n", wcs->nwtb);
-   printf("        wtb: %p", wcs->wtb);
+   printf("        wtb: %p", (void *)wcs->wtb);
    if (wcs->wtb != 0x0) printf("  (see below)");
    printf("\n");
 
    /* Derived values. */
-   printf("      types: %p\n           ", wcs->types);
+   printf("      types: %p\n           ", (void *)wcs->types);
    for (i = 0; i < wcs->naxis; i++) {
       printf("%5d", wcs->types[i]);
    }
@@ -1276,52 +1276,52 @@ int wcsprt(const struct wcsprm *wcs)
    /* Memory management. */
    printf("     m_flag: %d\n", wcs->m_flag);
    printf("    m_naxis: %d\n", wcs->m_naxis);
-   printf("    m_crpix: %p", wcs->m_crpix);
+   printf("    m_crpix: %p", (void *)wcs->m_crpix);
    if (wcs->m_crpix == wcs->crpix) printf("  (= crpix)");
    printf("\n");
-   printf("       m_pc: %p", wcs->m_pc);
+   printf("       m_pc: %p", (void *)wcs->m_pc);
    if (wcs->m_pc == wcs->pc) printf("  (= pc)");
    printf("\n");
-   printf("    m_cdelt: %p", wcs->m_cdelt);
+   printf("    m_cdelt: %p", (void *)wcs->m_cdelt);
    if (wcs->m_cdelt == wcs->cdelt) printf("  (= cdelt)");
    printf("\n");
-   printf("    m_crval: %p", wcs->m_crval);
+   printf("    m_crval: %p", (void *)wcs->m_crval);
    if (wcs->m_crval == wcs->crval) printf("  (= crval)");
    printf("\n");
-   printf("    m_cunit: %p", wcs->m_cunit);
+   printf("    m_cunit: %p", (void *)wcs->m_cunit);
    if (wcs->m_cunit == wcs->cunit) printf("  (= cunit)");
    printf("\n");
-   printf("    m_ctype: %p", wcs->m_ctype);
+   printf("    m_ctype: %p", (void *)wcs->m_ctype);
    if (wcs->m_ctype == wcs->ctype) printf("  (= ctype)");
    printf("\n");
-   printf("       m_pv: %p", wcs->m_pv);
+   printf("       m_pv: %p", (void *)wcs->m_pv);
    if (wcs->m_pv == wcs->pv) printf("  (= pv)");
    printf("\n");
-   printf("       m_ps: %p", wcs->m_ps);
+   printf("       m_ps: %p", (void *)wcs->m_ps);
    if (wcs->m_ps == wcs->ps) printf("  (= ps)");
    printf("\n");
-   printf("       m_cd: %p", wcs->m_cd);
+   printf("       m_cd: %p", (void *)wcs->m_cd);
    if (wcs->m_cd == wcs->cd) printf("  (= cd)");
    printf("\n");
-   printf("    m_crota: %p", wcs->m_crota);
+   printf("    m_crota: %p", (void *)wcs->m_crota);
    if (wcs->m_crota == wcs->crota) printf("  (= crota)");
    printf("\n");
    printf("\n");
-   printf("    m_colax: %p", wcs->m_colax);
+   printf("    m_colax: %p", (void *)wcs->m_colax);
    if (wcs->m_colax == wcs->colax) printf("  (= colax)");
-   printf("    m_cname: %p", wcs->m_cname);
+   printf("    m_cname: %p", (void *)wcs->m_cname);
    if (wcs->m_cname == wcs->cname) printf("  (= cname)");
    printf("\n");
-   printf("    m_crder: %p", wcs->m_crder);
+   printf("    m_crder: %p", (void *)wcs->m_crder);
    if (wcs->m_crder == wcs->crder) printf("  (= crder)");
    printf("\n");
-   printf("    m_csyer: %p", wcs->m_csyer);
+   printf("    m_csyer: %p", (void *)wcs->m_csyer);
    if (wcs->m_csyer == wcs->csyer) printf("  (= csyer)");
    printf("\n");
-   printf("      m_tab: %p", wcs->m_tab);
+   printf("      m_tab: %p", (void *)wcs->m_tab);
    if (wcs->m_tab == wcs->tab) printf("  (= tab)");
    printf("\n");
-   printf("      m_wtb: %p", wcs->m_wtb);
+   printf("      m_wtb: %p", (void *)wcs->m_wtb);
    if (wcs->m_wtb == wcs->wtb) printf("  (= wtb)");
    printf("\n");
 
@@ -1339,8 +1339,9 @@ int wcsprt(const struct wcsprm *wcs)
          printf("      ttype: %s\n", wtbp->ttype);
          printf("        row: %ld\n", wtbp->row);
          printf("       ndim: %d\n", wtbp->ndim);
-         printf("     dimlen: %p\n", wtbp->dimlen);
-         printf("     arrayp: %p -> %p\n", wtbp->arrayp, (*(wtbp->arrayp)));
+         printf("     dimlen: %p\n", (void *)wtbp->dimlen);
+         printf("     arrayp: %p -> %p\n", (void *)wtbp->arrayp,
+                                           (void *)(*(wtbp->arrayp)));
       }
    }
 

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.c,v 4.2.1.4 2007/06/29 00:42:28 cal103 Exp $
+*   $Id: lin.c,v 4.2.1.5 2007/07/11 02:01:30 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -286,7 +286,7 @@ const struct linprm *lin;
 
    printf("       flag: %d\n", lin->flag);
    printf("      naxis: %d\n", lin->naxis);
-   printf("      crpix: %p\n", lin->crpix);
+   printf("      crpix: %p\n", (void *)lin->crpix);
    printf("            ");
    for (i = 0; i < lin->naxis; i++) {
       printf("  %- 11.5g", lin->crpix[i]);
@@ -294,7 +294,7 @@ const struct linprm *lin;
    printf("\n");
 
    k = 0;
-   printf("         pc: %p\n", lin->pc);
+   printf("         pc: %p\n", (void *)lin->pc);
    for (i = 0; i < lin->naxis; i++) {
       printf("    pc[%d][]:", i);
       for (j = 0; j < lin->naxis; j++) {
@@ -303,7 +303,7 @@ const struct linprm *lin;
       printf("\n");
    }
 
-   printf("      cdelt: %p\n", lin->cdelt);
+   printf("      cdelt: %p\n", (void *)lin->cdelt);
    printf("            ");
    for (i = 0; i < lin->naxis; i++) {
       printf("  %- 11.5g", lin->cdelt[i]);
@@ -340,13 +340,13 @@ const struct linprm *lin;
 
    printf("     m_flag: %d\n", lin->m_flag);
    printf("    m_naxis: %d\n", lin->m_naxis);
-   printf("    m_crpix: %p", lin->m_crpix);
+   printf("    m_crpix: %p", (void *)lin->m_crpix);
    if (lin->m_crpix == lin->crpix) printf("  (= crpix)");
    printf("\n");
-   printf("       m_pc: %p", lin->m_pc);
+   printf("       m_pc: %p", (void *)lin->m_pc);
    if (lin->m_pc == lin->pc) printf("  (= pc)");
    printf("\n");
-   printf("    m_cdelt: %p", lin->m_cdelt);
+   printf("    m_cdelt: %p", (void *)lin->m_cdelt);
    if (lin->m_cdelt == lin->cdelt) printf("  (= cdelt)");
    printf("\n");
 

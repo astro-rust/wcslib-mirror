@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.c,v 4.2.1.3 2007/06/29 00:42:53 cal103 Exp $
+*   $Id: spc.c,v 4.2.1.4 2007/07/11 02:01:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -166,10 +166,10 @@ int spcprt(const struct spcprm *spc)
    }
 
    printf("    isGrism: %d\n", spc->isGrism);
-   printf("     spxX2P: %p\n", spc->spxX2P);
-   printf("     spxP2S: %p\n", spc->spxP2S);
-   printf("     spxS2P: %p\n", spc->spxS2P);
-   printf("     spxP2X: %p\n", spc->spxP2X);
+   printf("     spxX2P: %p\n", (void *)spc->spxX2P);
+   printf("     spxP2S: %p\n", (void *)spc->spxP2S);
+   printf("     spxS2P: %p\n", (void *)spc->spxS2P);
+   printf("     spxP2X: %p\n", (void *)spc->spxP2X);
 
    return 0;
 }
