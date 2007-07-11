@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.1 2007/07/11 00:24:27 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.2 2007/07/11 01:13:43 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -93,6 +93,8 @@ int main(int argc, char **argv)
 
   /* Parse options. */
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
+    if (!argv[i][1]) break;
+
     switch (argv[i][1]) {
     case 'c':
       crdsys = toupper(argv[i][2]);
@@ -165,9 +167,10 @@ int HEALPixIn(struct healpix *hpxdat)
 
 {
   char   crdsys[32], ordering[32];
-  int    anynul, hdutype, iaxis, irow, nfound, nelem, status;
-  long   naxis, *naxes, nrow, nside;
-  float    nulval;
+  int    anynul, hdutype, iaxis, irow, nfound, status;
+  long   firstpix, ipix, lastpix, naxis, *naxes = 0x0, nelem, npix = 0,
+         nrow = 0, nside = 0;
+  float  *datap, nulval;
   fitsfile *fptr;
 
   status = 0;
@@ -191,46 +194,69 @@ int HEALPixIn(struct healpix *hpxdat)
   if (fits_read_keys_lng(fptr, "NAXIS", 1, (int)naxis, naxes, &nfound,
                          &status)) goto fitserr;
 
-  nrow = 0;
   if (hdutype == IMAGE_HDU) {
-    /* Look for the first non-degenerate axis. */
+    /* Look for the first non-degenerate image axis. */
     for (iaxis = 0; iaxis < nfound; iaxis++) {
       if (naxes[iaxis] > 1) {
-        nrow = naxes[iaxis];
+        /* Assume for now that it is the total number of pixels. */
+        npix = naxes[iaxis];
+	break;
       }
     }
-    
+
   } else if (hdutype == BINARY_TBL) {
     /* Binary tables are simpler. */
     if (nfound > 1) nrow = naxes[1];
+
+    /* The data is assumed to be in column 1. */
+    if (fits_get_coltype(fptr, 1, 0x0, &nelem, 0x0, &status)) goto fitserr;
   }
 
-  if (!nrow) {
+  if (!npix && !nrow) {
     fprintf(stderr, "ERROR: Could not determine image size.\n");
     goto cleanup;
   }
 
 
   /* Number of pixels per side of each base-resolution pixel. */
-  nside = 0;
   if (fits_read_key_lng(fptr, "NSIDE", &nside, 0x0, &status)) {
     /* Some HEALPix files, e.g. SFD dust maps, don't record NSIDE. */
     if (status != KEY_NO_EXIST) goto fitserr;
     status = 0;
   }
 
-  if (!nside) {
-    /* Deduce NSIDE. */
-    nside = (int)(sqrt((double)(nrow / 12)) + 0.5);
+  /* FIRSTPIX and LASTPIX, if present, record the 0-relative pixel numbers of
+   * the first and last pixels stored in the data. */
+  firstpix = -1;
+  if (fits_read_key_lng(fptr, "FIRSTPIX", &firstpix, 0x0, &status)) {
+    if (status != KEY_NO_EXIST) goto fitserr;
+    status = 0;
   }
 
-  /* Sanity check: total number of pixels must be a multiple of NAXIS2. */
-  if ((hpxdat->npix = 12*nside*nside)%nrow != 0) {
-    fprintf(stderr, "ERROR: 12*NSIDE*NSIDE is not a multiple of NAXIS2.\n");
-    goto cleanup;
+  lastpix = -1;
+  if (fits_read_key_lng(fptr, "LASTPIX", &lastpix, 0x0, &status)) {
+    if (status != KEY_NO_EXIST) goto fitserr;
+    status = 0;
+  }
+
+  if (!nside) {
+    /* Deduce NSIDE. */
+    if (lastpix >= 0) {
+      /* If LASTPIX is present without NSIDE we can only assume it's npix. */
+      nside = (int)(sqrt((double)((lastpix+1) / 12)) + 0.5);
+    } else if (npix) {
+      nside = (int)(sqrt((double)(npix / 12)) + 0.5);
+    } else if (nrow) {
+      nside = (int)(sqrt((double)((nrow * nelem) / 12)) + 0.5);
+    }
   }
 
   hpxdat->nside = (int)nside;
+  hpxdat->npix  = 12*nside*nside;
+
+  /* Ensure that FIRSTPIX and LASTPIX are set. */
+  if (firstpix < 0) firstpix = 0;
+  if (lastpix  < 0) lastpix  = hpxdat->npix - 1;
 
 
   /* Any sign of a coordinate system identifier? */
@@ -248,11 +274,9 @@ int HEALPixIn(struct healpix *hpxdat)
 
   /* Ring or nested ordering? */
   if (fits_read_key(fptr, TSTRING, "ORDERING", ordering, 0x0, &status)) {
+    /* Some HEALPix files, e.g. SFD dust maps, don't record ORDERING. */
     if (status != KEY_NO_EXIST) goto fitserr;
     status = 0;
-
-    /* Some HEALPix files, e.g. SFD dust maps, don't record ORDERING. */
-    hpxdat->ordering = '?';
 
   } else if (strcmp(ordering, "RING") == 0) {
     hpxdat->ordering = 'R';
@@ -261,7 +285,6 @@ int HEALPixIn(struct healpix *hpxdat)
     hpxdat->ordering = 'N';
 
   } else {
-    hpxdat->ordering = '?';
     fprintf(stderr, "WARNING: Invalid ORDERING keyword: %s.\n", ordering);
   }
 
@@ -273,16 +296,26 @@ int HEALPixIn(struct healpix *hpxdat)
   }
 
   nulval = HEALPIX_NULLVAL;
+  datap = hpxdat->data;
+  for (ipix = 0; ipix < firstpix; ipix++) {
+    *(datap++) = nulval;
+  }
+
   if (hdutype == IMAGE_HDU) {
-    if (fits_read_img(fptr, TFLOAT, 1l, nrow, &nulval, hpxdat->data, &anynul,
+    if (fits_read_img(fptr, TFLOAT, 1l, npix, &nulval, datap, &anynul,
         &status)) goto fitserr;
 
   } else if (hdutype == BINARY_TBL) {
-    nelem = (hpxdat->npix) / nrow;
     for (irow = 0; irow < nrow; irow++) {
-      if (fits_read_col(fptr, TFLOAT, 1l, irow+1, 1l, nelem, &nulval,
-          hpxdat->data + irow*nelem, &anynul, &status)) goto fitserr;
+      if (fits_read_col(fptr, TFLOAT, 1l, irow+1, 1l, nelem, &nulval, datap,
+          &anynul, &status)) goto fitserr;
+      datap += nelem;
     }
+  }
+
+  datap = hpxdat->data + (lastpix + 1);
+  for (ipix = (lastpix+1); ipix < hpxdat->npix; ipix++) {
+    *(datap++) = nulval;
   }
 
   /* Clean up. */
@@ -293,6 +326,7 @@ int HEALPixIn(struct healpix *hpxdat)
 fitserr:
   fits_report_error(stderr, status);
 cleanup:
+  if (naxes) free(naxes);
   if (hpxdat->data) free(hpxdat->data);
   hpxdat->data = 0x0;
   return 1;
@@ -410,6 +444,8 @@ int HPXout(struct healpix *hpxdat)
   /* Write history. */
   sprintf(history, "Original input file: %s", hpxdat->infile);
   fits_write_history(fptr, history, &status);
+  sprintf(history, "     Original NSIDE: %d", hpxdat->nside);
+  fits_write_history(fptr, history, &status);
   sprintf(history, "  Original ordering: %s",
     (hpxdat->ordering == 'N') ? "NESTED" : "RING");
   if (hpxdat->ordering == 'r') strcat(history, " (assumed)");
@@ -513,13 +549,16 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
   fits_write_record(fptr, " ", &status);
   fits_write_comment(fptr,
-    "Celestial map with FITS-standard HPX coordinate system generated",
+    "Celestial map with FITS-standard HPX coordinate system generated by",
     &status);
   fits_write_comment(fptr,
-    "by 'HPXcvt' which reorganises HEALPix data without interpolation.",
+    "'HPXcvt' which reorganises HEALPix data without interpolation as",
     &status);
   fits_write_comment(fptr,
-    "See http://www.atnf.csiro.au/people/mcalabre", &status);
+    "described in \"Mapping on the HEALPix grid\" by Mark Calabretta and",
+    &status);
+  fits_write_comment(fptr,
+    "Boud Roukema.  See http://www.atnf.csiro.au/people/mcalabre", &status);
 
   return status;
 }
