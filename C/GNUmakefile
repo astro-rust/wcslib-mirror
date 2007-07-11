@@ -20,12 +20,10 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.14 2007/07/09 06:52:40 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.15 2007/07/11 01:53:19 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
-
-VPATH := .:./test
 
 MODULES := cel.o \
            fitshdr.o \
@@ -58,6 +56,8 @@ endif
 ifneq "$(SHRLIB)" ""
   PICLIB := libwcs-PIC.a
 endif
+
+VPATH := .:./test
 
 
 # For building and exercising the test suite
@@ -282,7 +282,7 @@ tprj2_s : % : test_s/%.c $(LIBWCS)
 
 GNUmakefile : ../makedefs ;
 
-../makedefs config.h : config.h.in ../makedefs.in ../config.status
+../makedefs config.h : ../makedefs.in config.h.in ../config.status
 	-@ $(RM) config.h
 	   cd .. && config.status
 
