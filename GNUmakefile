@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.6 2007/07/05 07:14:10 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.7 2007/07/11 02:11:19 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -61,7 +61,7 @@ check tests : show_all
 	     $(MAKE) -i -C $$DIR cleaner ; \
 	   done
 	-@ echo ''
-	   for DIR in $(TSTDIRS) ; do \
+	 @ for DIR in $(TSTDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
 	     $(MAKE) -k -C $$DIR $@ ; \
@@ -102,7 +102,7 @@ config.status : configure
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo ''
-	-@ echo 'Influential environment variables:'
+	-@ echo "Environment variables that affect 'configure':"
 	-@ echo "  CC       = $${CC-(undefined)}"
 	-@ echo "  CFLAGS   = $${CFLAGS-(undefined)}"
 	-@ echo "  CPP      = $${CPP-(undefined)}"
@@ -117,36 +117,30 @@ config.status : configure
 #-----------------------------------------------------------------------------
 # These are for code management.
 
-.PHONY : autoconf dist
+.PHONY : dist
 
-dist : autoconf realclean
-	-@ echo $(WCSLIBV)/C/RCS       >  wcslib.X
-	-@ echo $(WCSLIBV)/C/test/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/Fortran/RCS >> wcslib.X
+dist : realclean
+	-@ echo $(WCSLIBV)/C/RCS        >  wcslib.X
+	-@ echo $(WCSLIBV)/C/flexed/RCS >> wcslib.X
+	-@ echo $(WCSLIBV)/C/test/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/Fortran/RCS  >> wcslib.X
 	-@ echo $(WCSLIBV)/Fortran/test/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/makedefs    >> wcslib.X
-	-@ echo $(WCSLIBV)/RCS         >> wcslib.X
-	-@ echo $(WCSLIBV)/other       >> wcslib.X
-	-@ echo $(WCSLIBV)/pgsbox/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/utils/RCS   >> wcslib.X
-	-@ echo $(WCSLIBV)/wcslib.X    >> wcslib.X
+	-@ echo $(WCSLIBV)/makedefs     >> wcslib.X
+	-@ echo $(WCSLIBV)/other        >> wcslib.X
+	-@ echo $(WCSLIBV)/pgsbox/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/RCS          >> wcslib.X
+	-@ echo $(WCSLIBV)/utils/RCS    >> wcslib.X
+	-@ echo $(WCSLIBV)/wcslib.X     >> wcslib.X
 	   tar cvfX ../$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
 	   mv ../$(WCSLIBV).tar ./$(WCSLIBV).tar
 	   rm -f wcslib.X $(WCSLIBV).tar.gz
 	   gzip --best $(WCSLIBV).tar
 	   chmod 444 $(WCSLIBV).tar.gz
 
-autoconf : configure C/config.h.in
-
 configure : configure.ac
 	-@ echo ''
 	-@ $(TIMER)
 	   autoconf
-
-C/config.h.in : configure.ac
-	-@ echo ''
-	-@ $(TIMER)
-	   autoheader
 
 # Code development overrides must be included specifically before 'configure'
 # generates makedefs.
