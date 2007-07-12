@@ -19,12 +19,10 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.5 2007/07/05 04:42:53 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.6 2007/07/12 01:38:43 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
-
-vpath %.h ../C
 
 MODULES := cel_f.o \
            fitshdr_f.o \
@@ -47,6 +45,11 @@ ifneq "$(SHRLIB)" ""
   PICLIB := ../C/libwcs-PIC.a
   SHRLIB := ../C/$(SHRLIB)
 endif
+
+CPPFLAGS += -I.. -I../C
+
+vpath %.h  ..:../C
+vpath %.in ..
 
 
 # For building and exercising the test suite
@@ -79,23 +82,26 @@ PGPLOTLIB := $(PGPLOTLIB)
 # Pattern rules
 #--------------
 
-%.o : %.c
+$(LIBWCS)(%.o) : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -I../C -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
+	   $(AR) r $(LIBWCS) $%
+	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -I../C -c $<
+	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
 	   $(AR) r $(PICLIB) $%
 	-@ $(RM) $%
 
 %.i : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -E -I../C -o $@ $<
+	-@ $(RM) $@
+	   $(CPP) $(CPPFLAGS) $(CFLAGS) $< > $@
 
 %.d : %.c
 	-@ echo ''
-	-@ $(CC) $(CPPFLAGS) $(CFLAGS) -E -I../C $< | \
+	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
@@ -144,7 +150,7 @@ $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h
 	-@ echo ''
-	   $(CC) $(CFLAGS) -I../C $(CFITSIOINC) -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
 ../C/getwcstab.o ::
 	-@ echo ''
@@ -205,25 +211,31 @@ pih.fits : ../C/test/pih.cards tofits
 
 GNUmakefile : ../makedefs ;
 
-../makedefs : ../makedefs.in ../config.status
+../makedefs ../config.h ../config_f77.h : makedefs.in config.h.in \
+    config_f77.h.in ../config.status
+	-@ $(RM) ../config.h ../config_f77.h
 	   cd .. && config.status
 
 # Dependencies
 #-------------
 
-$(LIBWCS)(cel_f.o)      : cel.h prj.h
-$(LIBWCS)(fitshdr_f.o)  : fitshdr.h wcsutil.h
-$(LIBWCS)(lin_f.o)      : lin.h
-$(LIBWCS)(log_f.o)      : log.h
-$(LIBWCS)(prj_f.o)      : prj.h
-$(LIBWCS)(spc_f.o)      : spc.h spx.h wcsutil.h
-$(LIBWCS)(sph_f.o)      : sph.h
-$(LIBWCS)(spx_f.o)      : spx.h
-$(LIBWCS)(tab_f.o)      : tab.h
-$(LIBWCS)(wcs_f.o)      : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsutil.h
-$(LIBWCS)(wcsfix_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h
-$(LIBWCS)(wcshdr_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
-$(LIBWCS)(wcsunits_f.o) : wcsunits.h wcsutil.h
+$(LIBWCS)(cel_f.o)      : cel.h config.h config_f77.h prj.h
+$(LIBWCS)(fitshdr_f.o)  : config.h config_f77.h fitshdr.h wcsutil.h
+$(LIBWCS)(getwcstab_f.o): config.h config_f77.h getwcstab.h
+$(LIBWCS)(lin_f.o)      : config.h config_f77.h lin.h
+$(LIBWCS)(log_f.o)      : config.h config_f77.h log.h
+$(LIBWCS)(prj_f.o)      : config.h config_f77.h prj.h
+$(LIBWCS)(spc_f.o)      : config.h config_f77.h spc.h spx.h wcsutil.h
+$(LIBWCS)(sph_f.o)      : config.h config_f77.h sph.h
+$(LIBWCS)(spx_f.o)      : config.h config_f77.h spx.h
+$(LIBWCS)(tab_f.o)      : config.h config_f77.h tab.h
+$(LIBWCS)(wcs_f.o)      : cel.h config.h config_f77.h lin.h prj.h spc.h \
+                          spx.h tab.h wcs.h wcsutil.h
+$(LIBWCS)(wcsfix_f.o)   : cel.h config.h config_f77.h lin.h prj.h spc.h \
+                          spx.h tab.h wcs.h wcsfix.h
+$(LIBWCS)(wcshdr_f.o)   : cel.h config.h config_f77.h lin.h prj.h spc.h \
+                          spx.h tab.h wcs.h wcshdr.h
+$(LIBWCS)(wcsunits_f.o) : config.h config_f77.h wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
 tfitshdr: fitshdr.inc pih.fits
