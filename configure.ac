@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.11 2007/07/11 02:25:24 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.12 2007/07/12 01:04:46 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.11 $])
+AC_REVISION([$Revision: 4.2.1.12 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -40,6 +40,7 @@ fi
 
 
 # Look for an ANSI C compiler.
+AC_PROG_CPP
 AC_PROG_CC
 AC_PROG_CC_STDC
 AC_C_CONST
@@ -137,8 +138,8 @@ else
 fi
 
 
-# System-dependent system libraries.
-#-----------------------------------
+# System-dependent system libraries (for building the sharable library).
+#-----------------------------------------------------------------------
 # Darwin (contains stubs for long double).
 AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
              [], [])
@@ -211,6 +212,11 @@ AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
 
 
+# System libraries that may be required by WCSLIB itself.
+# SunOS, extra maths functions.
+AC_CHECK_LIB([sunmath], [cosd], [LIBS="-lsunmath $LIBS"], [], [])
+
+
 # Extra places to look for third-party libraries.
 LIBDIRS="/local/pgplot      \
          /local/cfitsio     \
@@ -245,8 +251,6 @@ done
 # built using the same Fortran compiler that we are using here.
 
 # PGPLOT compiled by the SUN Fortran compiler but linked with something else.
-AC_CHECK_LIB([sunmath], [cosd],      [PGPLOTLIB="-lsunmath $PGPLOTLIB"],
-             [], [$PGPLOTLIB $LIBS])
 AC_CHECK_LIB([M77],     [iand_],     [PGPLOTLIB="-lM77 $PGPLOTLIB"],
              [], [$PGPLOTLIB $LIBS])
 AC_CHECK_LIB([F77],     [f77_init],  [PGPLOTLIB="-lF77 $PGPLOTLIB"],
@@ -311,8 +315,8 @@ else
   AC_DEFINE([HAVE_CFITSIO], [1], [Define to 1 if CFITSIO is available.])
 
   # Check for fits_read_wcstab, present in CFITSIO 3.004beta and later.
-  AC_CHECK_LIB([cfitsio], [fits_read_wcstab], [], [GETWCSTAB=getwcstab.o],
-             [$CFITSIOLIB $LIBS])
+  AC_CHECK_LIB([cfitsio], [fits_read_wcstab], [GETWCSTAB=],
+               [GETWCSTAB=getwcstab.o], [$CFITSIOLIB $LIBS])
   if test "x$GETWCSTAB" != x ; then
     AC_MSG_WARN([fits_read_wcstab not found in CFITSIO, will use
                     getwcstab.c to compile test programs.])
@@ -325,5 +329,5 @@ AC_SUBST([GETWCSTAB])
 
 
 AC_CONFIG_FILES([makedefs])
-AC_CONFIG_HEADERS([C/config.h])
+AC_CONFIG_HEADERS([config.h config_f77.h config_tests.h config_utils.h])
 AC_OUTPUT
