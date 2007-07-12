@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.h,v 4.2.1.5 2007/06/29 01:58:03 cal103 Exp $
+*   $Id: wcs.h,v 4.2.1.6 2007/07/12 08:40:38 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -1188,6 +1188,7 @@ struct wcsprm {
 				/*   Bit 0: PCi_ja  is present,             */
 				/*   Bit 1: CDi_ja  is present,             */
 				/*   Bit 2: CROTAia is present.             */
+   int    padding;		/* (Dummy inserted for alignment purposes.) */
    double *cd;			/* CDi_ja linear transformation matrix.     */
    double *crota;		/* CROTAia cards for each coordinate axis.  */
 
@@ -1215,9 +1216,8 @@ struct wcsprm {
    /* Coordinate lookup tables (see the prologue above).                    */
    /*-----------------------------------------------------------------------*/
    int    ntab;			/* Number of separate tables.               */
-   struct tabprm *tab;		/* Tabular transformation parameters.       */
-
    int    nwtb;			/* Number of wtbarr structs.                */
+   struct tabprm *tab;		/* Tabular transformation parameters.       */
    struct wtbarr *wtb;		/* Array of wtbarr structs.                 */
 
    /* Information derived from the FITS header cards by wcsset().           */
@@ -1227,7 +1227,6 @@ struct wcsprm {
    int    lng, lat, spec;	/* Longitude, latitude and spectral axis    */
                                 /* indices (0-relative).                    */
    int    cubeface;		/* True if there is a CUBEFACE axis.        */
-   int    padding1;		/* (Dummy inserted for alignment purposes.) */
 
    struct linprm lin;		/* Linear    transformation parameters.     */
    struct celprm cel;		/* Celestial transformation parameters.     */
