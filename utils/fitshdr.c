@@ -8,14 +8,14 @@
 * which has a block size of 2560 (rather than 2880) but otherwise looks like
 * FITS.
 *
-* Handles large files (>2GiB) via macros in config.h.
+* Handles large files (>2GiB) via macros in config_utils.h.
 *
 * Original: 2006/06/28 by Mark Calabretta, ATNF
-* $Id: fitshdr.c,v 0.0.1.2 2007/07/11 02:20:47 cal103 Exp $
+* $Id: fitshdr.c,v 0.0.1.3 2007/07/12 01:48:49 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
 /* Get LFS definitions for stdio.h. */
-#include <config.h>
+#include <config_utils.h>
 
 #include <errno.h>
 #include <stdio.h>
