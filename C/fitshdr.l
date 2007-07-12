@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2.1.2 2007/07/11 08:47:57 cal103 Exp $
+*   $Id: fitshdr.l,v 4.2.1.3 2007/07/12 03:53:28 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -277,7 +277,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	    kptr->type = 3;
 	    #ifdef WCS_INT64
 	      /* Native long long int is available. */
-	      if (sscanf(yytext, "%Ld", &(kptr->keyvalue.k)) < 1) {
+	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
@@ -330,7 +330,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	    #ifdef WCS_INT64
 	      /* Native long long int is available. */
 	      kptr->keyvalue.l[2] = 0;
-	      if (sscanf(yytext, "%Ld", &(kptr->keyvalue.k)) < 1) {
+	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
