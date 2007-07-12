@@ -74,7 +74,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: makedefs.in,v 4.2.1.10 2007/07/11 02:24:03 cal103 Exp $
+#   $Id: makedefs.in,v 4.2.1.11 2007/07/12 01:09:06 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -87,7 +87,8 @@
   FLEX     := @FLEX@
   FLFLAGS  :=
 
-# C preprocessor options.
+# C preprocessor and options.
+  CPP      := @CPP@
   CPPFLAGS := @DEFS@
   WCSTRIG  := WRAPPER
 
@@ -172,6 +173,7 @@ show_all ::
 	-@ echo '  ARCH        := $(ARCH)'
 	-@ echo '  FLEX        := $(FLEX)'
 	-@ echo '  FLFLAGS     := $(FLFLAGS)'
+	-@ echo '  CPP         := $(CPP)'
 	-@ echo '  CPPFLAGS    := $(CPPFLAGS)'
 	-@ echo '  WCSTRIG     := $(WCSTRIG)'
 	-@ echo '  CC          := $(CC)'
