@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.7 2007/07/11 02:11:19 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.8 2007/07/12 00:39:25 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -79,8 +79,9 @@ realclean cleanest :
 	done
 	$(RM) -r autom4te.cache autoscan.log
 	$(RM) confdefs.h conftest.*
-	$(RM) config.log config.status configure.lineno makedefs C/config.h
-	$(RM) *.log wcslib-*.tar.gz
+	$(RM) config.log config.status configure.lineno
+	$(RM) config.h config_*.h makedefs
+	$(RM) wcslib-*.tar.gz
 
 show_all ::
 	-@ echo 'Subdirectories to be built...'
