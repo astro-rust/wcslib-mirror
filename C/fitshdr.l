@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2.1.4 2007/07/12 04:06:04 cal103 Exp $
+*   $Id: fitshdr.l,v 4.2.1.5 2007/07/12 07:22:06 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -137,7 +137,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	}
 	
 	/* Allocate memory for the required number of fitskey structs. */
-	/* Note that calloc() initializes allocated memory to zero.    */
+	/* Recall that calloc() initializes allocated memory to zero.  */
 	if (!(kptr = *keys = calloc(ncards, sizeof(struct fitskey)))) {
 	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 2;
@@ -277,13 +277,13 @@ void fitshdr_nullfill(char cptr[], int len);
 	    /* 64-bit signed integer. */
 	    kptr->type = 3;
 	    #ifdef WCS_INT64
-	      /* Native long long int is available. */
+	      /* Native 64-bit integer is available. */
 	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
 	    #else
-	      /* long long int (up to 18 digits) implemented as int[3]. */
+	      /* 64-bit integer (up to 18 digits) implemented as int[3]. */
 	      kptr->keyvalue.k[2] = 0;
 	
 	      sprintf(ctmp, "%%%dd%%9d", yyleng-9);
@@ -329,7 +329,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	    kptr->type = 3;
 	
 	    #ifdef WCS_INT64
-	      /* Native long long int is available. */
+	      /* Native 64-bit integer is available. */
 	      kptr->keyvalue.l[2] = 0;
 	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
