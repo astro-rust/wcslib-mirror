@@ -27,14 +27,14 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
+*   $Id: prj_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 #include <prj.h>
 
 /* Fortran name mangling. */
-#include <config.h>
+#include <config_f77.h>
 #define prjini_ F77_FUNC(prjini, PRJINI)
 #define prjput_ F77_FUNC(prjput, PRJPUT)
 #define prjget_ F77_FUNC(prjget, PRJGET)

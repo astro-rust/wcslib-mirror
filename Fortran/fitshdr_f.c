@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr_f.c,v 4.2.1.3 2007/07/09 08:48:47 cal103 Exp $
+*   $Id: fitshdr_f.c,v 4.2.1.4 2007/07/12 01:41:04 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -38,7 +38,7 @@
 #include <fitshdr.h>
 
 /* Fortran name mangling. */
-#include <config.h>
+#include <config_f77.h>
 #define keyidput_ F77_FUNC(keyidput, KEYIDPUT)
 #define keyidget_ F77_FUNC(keyidget, KEYIDGET)
 #define keyget_   F77_FUNC(keyget,   KEYGET)

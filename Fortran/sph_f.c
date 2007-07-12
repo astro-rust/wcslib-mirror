@@ -27,13 +27,13 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph_f.c,v 4.2.1.2 2007/07/09 08:48:47 cal103 Exp $
+*   $Id: sph_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
 *===========================================================================*/
 
 #include <sph.h>
 
 /* Fortran name mangling. */
-#include <config.h>
+#include <config_f77.h>
 #define sphx2s_ F77_FUNC(sphx2s, SPHX2S)
 #define sphs2x_ F77_FUNC(sphs2x, SPHS2X)
 
