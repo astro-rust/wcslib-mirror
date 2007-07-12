@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: tab.h,v 4.2.1.3 2007/07/12 08:20:07 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement tabular coordinate systems as
@@ -487,6 +487,7 @@ struct tabprm {
    /*-----------------------------------------------------------------------*/
    int    nc;			/* Number of coordinate vectors (of length  */
 				/* M) in the coordinate array.              */
+   int    padding;		/* (Dummy inserted for alignment purposes.) */
    int    *sense;		/* Vector of M flags that indicate whether  */
 				/* the Mth indexing vector is monotonic     */
 				/* increasing, or else decreasing.          */
@@ -496,9 +497,9 @@ struct tabprm {
 				/* extrema.                                 */
 
    int    m_flag, m_M, m_N;	/* The remainder are for memory management. */
+   int    set_M;
    int    *m_K, *m_map;
    double *m_crval, **m_index, **m_indxs, *m_coord;
-   int    set_M;
 };
 
 #define TABLEN (sizeof(struct tabprm)/sizeof(int))
