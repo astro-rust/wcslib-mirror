@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.4 2007/06/29 01:11:43 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.5 2007/07/12 00:28:04 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -133,7 +133,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
         char a;
 	int  i, j, m;
 
-	char *cptr, errmsg[80], *hptr;
+	char *cptr, errmsg[80], *hptr, *keep;
 	int  altlin, alts[27], iax, idx, ipx, ix, jx, naxis, *npptr,
 	     nps[27], npv[27], pass, status, type, velref[27], voff;
 	double epoch[27], vsource[27];
@@ -154,13 +154,14 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	wcspih_ncards = ncards;
 	
 	hptr = header;
+	keep = 0x0;
 	*nreject = 0;
 	*nwcs = 0;
 	*wcs  = 0x0;
 	
 	pass = 1;
-	i = j = m = 0;
 	a = ' ';
+	i = j = m = 0;
 	idx  = -1;
 	type = -1;
 	altlin = 0;
@@ -486,6 +487,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 034. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo;
 	  type = FLOAT;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -493,6 +495,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 035. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo + 1;
 	  type = FLOAT;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -500,6 +503,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 036. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo + 2;
 	  type = FLOAT;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -507,6 +511,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 037. */
 	  if (pass == 2) vptr = (*wcs)->dateobs;
 	  type = STRING;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -514,6 +519,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 038. */
 	  if (pass == 2) vptr = (*wcs)->dateavg;
 	  type = STRING;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -521,6 +527,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 039. */
 	  if (pass == 2) vptr = &((*wcs)->mjdobs);
 	  type = FLOAT;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -528,6 +535,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 040 */
 	  if (pass == 2) vptr = &((*wcs)->mjdavg);
 	  type = FLOAT;
+	  keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -947,10 +955,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  if (pass == 2) {
 	    if (ctrl < 0) {
 	      /* Preserve discards. */
-	      if (hptr < wcspih_hdr-80) {
-	        strncpy(hptr, wcspih_hdr-80, 80);
-	      }
-	      hptr += 80;
+	      keep = wcspih_hdr - 80;
 	
 	    } else if (ctrl > 2) {
 	      fprintf(stderr, "%.80s\n  Discarded.\n", wcspih_hdr-80);
@@ -964,11 +969,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  (*nreject)++;
 	  if (pass == 2) {
 	    if (ctrl == -1) {
-	      if (hptr < wcspih_hdr-80) {
-	        /* Preserve rejects. */
-	        strncpy(hptr, wcspih_hdr-80, 80);
-	      }
-	      hptr += 80;
+	      /* Preserve rejects. */
+	      keep = wcspih_hdr - 80;
 	    }
 	
 	    if (abs(ctrl) > 1) {
@@ -981,9 +983,17 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <FLUSH>.*\n {
 	  /* Rule 092. */
+	  if (pass == 2 && keep) {
+	    if (hptr < keep) {
+	      strncpy(hptr, keep, 80);
+	    }
+	    hptr += 80;
+	  }
+	
 	  i = j = m = 0;
 	  a = ' ';
 	  type = -1;
+	  keep = 0x0;
 	  altlin = 0;
 	  npptr = 0x0;
 	  BEGIN(INITIAL);
@@ -994,6 +1004,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  if (pass == 1) {
 	    if ((status = wcspih_inits(alts, npv, nps, nwcs, wcs) ||
 	         *nwcs == 0)) {
+	      yy_delete_buffer(YY_CURRENT_BUFFER);
 	      return status;
 	    }
 	
@@ -1024,11 +1035,9 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      fprintf(stderr, "%d WCS cards were rejected.\n", *nreject);
 	    }
 	
-	    if ((status = wcspih_final(alts, epoch, velref, vsource, nwcs,
-	         wcs))) {
-	      return status;
-	    }
+	    status = wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
 	
+	    yy_delete_buffer(YY_CURRENT_BUFFER);
 	    return 0;
 	  }
 	}
