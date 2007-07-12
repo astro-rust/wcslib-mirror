@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsutrn.l,v 4.2.1.1 2005/12/05 02:39:43 cal103 Exp $
+*   $Id: wcsutrn.l,v 4.2.1.2 2007/07/12 00:30:38 cal103 Exp $
 *=============================================================================
 *
 *   wcsutrn.l is a Flex description file containing the definition of a
@@ -336,9 +336,8 @@ years?|YR|YEARS? {
 	    strcat(unitstr, subs);
 	    if (strcmp(orig, subs)) status = 0;
 	  }
-
-	  yy_delete_buffer(inbuff);
-
+	
+	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return unsafe ? 12 : status;
 	}
 
