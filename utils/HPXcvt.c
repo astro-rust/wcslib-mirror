@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.3 2007/07/12 01:50:01 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.4 2007/07/12 08:50:35 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -70,6 +70,7 @@ struct healpix {
   char  *outfile;	/* Output file.                               */
   char  crdsys;		/* G(alactic), E(cliptic), or (e)Q(uatorial). */
   char  ordering;	/* R(ing) or N(ested).                        */
+  char  padding[2];     /* (Dummy inserted for alignment purposes.)   */
   int   nside;		/* Dimension of a base-resolution pixel.      */
   long  npix;		/* Total number of pixels in the data array.  */
   float *data;		/* Pointer to memory allocated to hold data.  */
