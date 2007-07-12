@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.13 2007/07/12 07:24:28 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.14 2007/07/12 08:53:28 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.13 $])
+AC_REVISION([$Revision: 4.2.1.14 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -77,18 +77,8 @@ AC_CHECK_FUNCS([floor memset pow sqrt strchr strstr])
 
 # Check the size and availability of integer data types.
 AC_CHECK_SIZEOF([int])
-AC_CHECK_SIZEOF([int *])
 AC_CHECK_SIZEOF([long int])
 AC_CHECK_SIZEOF([long long int])
-
-# If sizeof(int) != sizeof(int *) we may be in some trouble.
-if test "x$ac_cv_sizeof_int" != "x$ac_cv_sizeof_int_p"; then
-  AC_MSG_WARN([
-    ---------------------------------------------------------------------
-    WARNING: WCSLIB data structures require sizeof(int) == sizeof(int *);
-             structs may be misaligned.
-    ---------------------------------------------------------------------])
-fi
 
 # 64-bit integer data type; use long long int preferentially since that
 # accords with "%lld" formatting used in fitshdr.l, e.g.
