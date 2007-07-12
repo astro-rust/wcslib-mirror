@@ -6,7 +6,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 0.0.1.1 2007/07/11 02:23:36 cal103 Exp $
+# $Id: flavours,v 0.0.1.2 2007/07/12 01:09:28 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -29,18 +29,24 @@ ifeq "$F" "PURE"
 endif
 
 
-# Linux with gcc/g77.  _XOPEN_SOURCE is needed to get off_t when -ansi is
-# specified.
+ifeq "$(notdir $(shell pwd))" "utils"
+  # To get off_t for fseeko() usage in fitshdr when gcc is invoked with the
+  # -std=c89 (same as -ansi) or the -std=c99 options.
+  XOPEN_SOURCE := -D_XOPEN_SOURCE
+endif
+
+
+# Linux with gcc/g77.
 ifeq "$(FLAVOUR)" "Linux"
-  export CC       := gcc -ansi -pedantic
-  export CPPFLAGS := -D_XOPEN_SOURCE
+  export CC       := gcc -std=c89 -pedantic
+  export CPPFLAGS := $(XOPEN_SOURCE)
   export CFLAGS   := -g -Wall -Wpadded -Wno-long-long
   export FFLAGS   := -g -Wimplicit -Wno-globals -I.
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
-  export CC       := gcc -ansi -pedantic
-  export CPPFLAGS := -D_XOPEN_SOURCE
+  export CC       := gcc -std=c89 -pedantic
+  export CPPFLAGS := $(XOPEN_SOURCE)
   export CFLAGS   := -pg -g -O -Wall -Wpadded -Wno-long-long
   export FFLAGS   := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
   export LDFLAGS  := -pg -g $(filter -L%, $(LDFLAGS))
@@ -50,15 +56,15 @@ endif
 
 # Solaris with gcc/g77.
 ifeq "$(FLAVOUR)" "SUN/GNU"
-  export CC       := gcc -ansi -pedantic
-  export CPPFLAGS := -D_XOPEN_SOURCE
+  export CC       := gcc -std=c89 -pedantic
+  export CPPFLAGS := $(XOPEN_SOURCE)
   export CFLAGS   := -g -Wall -Wpadded -Wno-long-long
   export FFLAGS   := -g -Wimplicit -Wno-globals -I.
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNU3"
-  export CC       := gcc-3.1.1 -ansi
-  export CPPFLAGS := -D_XOPEN_SOURCE
+  export CC       := gcc-3.1.1 -std=c89
+  export CPPFLAGS := $(XOPEN_SOURCE)
   export CFLAGS   := -g -Wall -Wpadded -Wno-long-long
   export F77      := g77-3.1.1
   export FFLAGS   := -g -Wimplicit -Wno-globals -I.
@@ -66,8 +72,8 @@ ifeq "$(FLAVOUR)" "SUN/GNU3"
 endif
 
 ifeq "$(FLAVOUR)" "SUN/GNUp"
-  export CC       := gcc -ansi -pedantic
-  export CPPFLAGS := -D_XOPEN_SOURCE
+  export CC       := gcc -std=c89 -pedantic
+  export CPPFLAGS := $(XOPEN_SOURCE)
   export CFLAGS   := -pg -a -g -O -Wall -Wpadded -Wno-long-long
   export FFLAGS   := -pg -a -g -O -Wimplicit -Wuninitialized -Wno-globals -I.
   export LDFLAGS  := -pg -a -g $(filter -L%, $(LDFLAGS))
