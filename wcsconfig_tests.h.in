@@ -1,0 +1,15 @@
+/*============================================================================
+*
+*   config_test.h is generated from config_test.h.in by 'configure'.  It
+*   contains C preprocessor definitions for compiling the WCSLIB 4.3 test/demo
+*   programs.
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcsconfig_tests.h.in,v 0.0.1.1 2007/07/12 00:52:54 cal103 Exp $
+*===========================================================================*/
+
+#include <config.h>
+
+/* Define to 1 if the CFITSIO library is available. */
+#undef HAVE_CFITSIO

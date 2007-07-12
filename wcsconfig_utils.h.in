@@ -1,0 +1,28 @@
+/*============================================================================
+*
+*   config_utils.h is generated from config_utils.h.in by 'configure'.  It
+*   contains C preprocessor macro definitions for compiling the WCSLIB 4.3
+*   utilities.
+*
+*   Author: Mark Calabretta, Australia Telescope National Facility
+*   http://www.atnf.csiro.au/~mcalabre/index.html
+*   $Id: wcsconfig_utils.h.in,v 0.0.1.1 2007/07/12 00:52:54 cal103 Exp $
+*===========================================================================*/
+
+#include <config.h>
+
+/* Definitions for Large File Support (LFS), i.e. files larger than 2GiB, for
+ * the fitshdr utility. */
+
+/* Define to 1 if fseeko() is available (for small or large files). */
+#undef HAVE_FSEEKO
+
+/* Number of bits in a file offset (off_t) on systems where it can be set. */
+#undef _FILE_OFFSET_BITS
+
+/* Define to 1 to get prototypes from stdio.h for the LFS functions fseeko()
+ * and ftello() which use an off_t argument in place of a long. */
+#undef _LARGEFILE_SOURCE
+
+/* Define for large files needed on AIX-type systems. */
+#undef _LARGE_FILES
