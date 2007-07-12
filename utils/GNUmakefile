@@ -17,7 +17,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 0.0.1.1 2007/07/11 02:16:07 cal103 Exp $
+#   $Id: GNUmakefile,v 0.0.1.2 2007/07/12 01:43:59 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -31,7 +31,11 @@ ifneq "$(GETWCSTAB)" ""
   GETWCSTAB := ../C/$(GETWCSTAB)
 endif
 
-vpath %.h ../C ../pgsbox
+CPPFLAGS += -I.. -I../C
+
+vpath %.h  ..:../C:../pgsbox
+vpath %.in ..
+
 
 # Static and static pattern rules
 #--------------------------------
@@ -42,7 +46,7 @@ build : $(UTILS)
 
 fitshdr : fitshdr.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) -I../C $(CFLAGS) -c -o $@.o $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@.o $<
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -82,9 +86,10 @@ install : build
 
 GNUmakefile : ../makedefs ;
 
-../makedefs ../C/config.h : ../makedefs.in ../C/config.h.in ../config.status
-	-@ $(RM) ../C/config.h
+../makedefs ../config.h ../config_utils.h : makedefs.in config.h.in \
+    config_utils.h.in ../config.status
+	-@ $(RM) ../config.h ../config_utils.h
 	   cd .. && config.status
 
-fitshdr : config.h
+fitshdr : config.h config_utils.h
 wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h
