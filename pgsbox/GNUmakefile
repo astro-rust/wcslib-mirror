@@ -21,7 +21,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.6 2007/07/11 02:07:35 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.7 2007/07/12 01:34:46 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -32,7 +32,9 @@ MODULES   := pgsbox.o \
              pgwcsl.o \
              pgcrfn.o
 
-LIBWCS    := ../C/$(LIBWCS)
+LIBWCS   := ../C/$(LIBWCS)
+
+CPPFLAGS += -I. -I../C
 
 vpath %.h   ../C
 vpath %.inc ../Fortran
@@ -42,15 +44,16 @@ vpath %.inc ../Fortran
 
 %.o : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -I. -I../C $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
 
 %.i : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -E -I. -I../C -o $@ $<
+	-@ $(RM) $@
+	   $(CPP) $(CPPFLAGS) $(CFLAGS) $< > $@
 
 %.d : %.c
 	-@ echo ''
-	-@ $(CC) $(CPPFLAGS) $(CFLAGS) -E -I. -I../C $< | \
+	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
@@ -119,7 +122,7 @@ pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 
 cpgtest : cpgtest.c lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 	-@ rm -f $@
-	   $(CC) $(CPPFLAGS) -I. -I../C $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
+	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
 	     -o $@ $^ $(PGPLOTLIB) $(FLIBS) $(LIBS)
 
 GNUmakefile : ../makedefs ;
