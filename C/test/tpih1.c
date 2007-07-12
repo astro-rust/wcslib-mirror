@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.2.1.4 2007/07/11 08:02:44 cal103 Exp $
+*   $Id: tpih1.c,v 4.2.1.5 2007/07/12 02:35:59 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
@@ -73,7 +73,7 @@ int main()
 
    /* Set line buffering in case stdout is redirected to a file, otherwise
     * stdout and stderr messages will be jumbled (stderr is unbuffered). */
-   setlinebuf(stdout);
+   setvbuf(stdout, NULL, _IOLBF, 0);
 
    printf("Testing WCSLIB parser for FITS image headers (tpih1.c)\n"
           "------------------------------------------------------\n\n");

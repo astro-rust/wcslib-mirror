@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcstab.c,v 4.2.1.2 2007/06/29 06:46:14 cal103 Exp $
+*   $Id: twcstab.c,v 4.2.1.3 2007/07/12 02:35:59 cal103 Exp $
 *=============================================================================
 *
 *   twcstab tests wcstab() and also provides sample code for using it in
@@ -65,7 +65,7 @@ int main()
 
    /* Set line buffering in case stdout is redirected to a file, otherwise
     * stdout and stderr messages will be jumbled (stderr is unbuffered). */
-   setlinebuf(stdout);
+   setvbuf(stdout, NULL, _IOLBF, 0);
 
    printf("Testing -TAB interpreter (twcstab.c)\n"
           "------------------------------------\n\n");

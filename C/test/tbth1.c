@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tbth1.c,v 0.0.1.1 2007/07/11 08:27:04 cal103 Exp $
+*   $Id: tbth1.c,v 0.0.1.2 2007/07/12 02:35:59 cal103 Exp $
 *=============================================================================
 *
 *   tbth1 tests wcsbth(), the WCS FITS parser for pixel list headers, and
@@ -73,7 +73,7 @@ int main()
 
    /* Set line buffering in case stdout is redirected to a file, otherwise
     * stdout and stderr messages will be jumbled (stderr is unbuffered). */
-   setlinebuf(stdout);
+   setvbuf(stdout, NULL, _IOLBF, 0);
 
    printf("Testing WCSLIB parser for FITS bintable headers (tbth1.c)\n"
           "---------------------------------------------------------\n\n");
