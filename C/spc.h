@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: spc.h,v 4.2.1.3 2007/07/12 08:10:28 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spectral coordinate systems
@@ -646,6 +646,7 @@ struct spcprm {
 				/* The remainder are grism intermediates.   */
 
    int isGrism;			/* Grism coordinates?  1: vacuum, 2: air.   */
+   int padding;			/* (Dummy inserted for alignment purposes.) */
 
    int (*spxX2P)(SPX_ARGS);	/* Pointers to the transformation functions */
    int (*spxP2S)(SPX_ARGS);	/* in the two-step algorithm chain in the   */
@@ -654,7 +655,6 @@ struct spcprm {
    int (*spxS2P)(SPX_ARGS);	/* Pointers to the transformation functions */
    int (*spxP2X)(SPX_ARGS);	/* in the two-step algorithm chain in the   */
 				/* spectral-to-pixel direction.             */
-   int padding;			/* (Dummy inserted for alignment purposes.) */
 };
 
 #define SPCLEN (sizeof(struct spcprm)/sizeof(int))
