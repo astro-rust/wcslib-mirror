@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   PGSBOX 4.3 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
+*   Copyright (C) 1997-2007, Mark Calabretta
 *
 *   PGSBOX is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,23 +27,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.h,v 4.2.1.1 2005/12/05 03:23:34 cal103 Exp $
+*   $Id: pgwcsl.h,v 4.2.1.2 2007/07/12 08:07:35 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
-*   coordinate systems by interfacing to WCSLIB 3.x.
+*   coordinate systems by interfacing to WCSLIB 4.x.
 *
-*   Since WCSLIB 3.x is a C library, pgwcsl_() is written in C.  However, as
+*   Since WCSLIB 4.x is a C library, pgwcsl_() is written in C.  However, as
 *   PGSBOX expects NLFUNC to be a FORTRAN subroutine, its interfaces
 *   necessarily emulate those of a FORTRAN subroutine.  Hence the trailing
 *   underscore in the name of the function and the pointer (reference)
 *   argument list.
 *
-*   The wcsprm struct on which WCSLIB 3.x is based is passed as an integer
+*   The wcsprm struct on which WCSLIB 4.x is based is passed as an integer
 *   array of size WCSLEN at least (WCSLEN is defined in wcs.h).  While the
 *   contents of this array are not interpretable in FORTRAN, it may be
 *   constructed and interrogated by service routines (WCSPUT and WCSGET)
-*   provided with the FORTRAN wrappers for WCSLIB 3.x.  The array is cast to
+*   provided with the FORTRAN wrappers for WCSLIB 4.x.  The array is cast to
 *   (struct wcsprm *) for use here and in WCSLIB.
 *
 *   Given:
@@ -111,7 +111,8 @@
 *       initialization with opcode == 0.
 *
 *    3) pgwcsl_() doesn't properly handle discontinuities between the faces
-*       of the quadcube projections.
+*       of the quadcube projections nor in the polar region of the HPX
+*       projection.
 *
 *
 *===========================================================================*/
