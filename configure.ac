@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.12 2007/07/12 01:04:46 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.13 2007/07/12 07:24:28 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.12 $])
+AC_REVISION([$Revision: 4.2.1.13 $])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -90,12 +90,18 @@ if test "x$ac_cv_sizeof_int" != "x$ac_cv_sizeof_int_p"; then
     ---------------------------------------------------------------------])
 fi
 
-if test "x$ac_cv_sizeof_int" = x8; then
-  AC_DEFINE([WCS_INT64], [int], [64-bit integer data type.])
+# 64-bit integer data type; use long long int preferentially since that
+# accords with "%lld" formatting used in fitshdr.l, e.g.
+#                int   size_t  long int  long long int
+#                ---   ------  --------  -------------
+#   gcc x86:      32     32       32          64
+#   gcc x86_64:   32     64       64          64
+if test "x$ac_cv_sizeof_long_long_int" = x8; then
+  AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
 elif test "x$ac_cv_sizeof_long_int" = x8; then
   AC_DEFINE([WCS_INT64], [long int], [64-bit integer data type.])
-elif test "x$ac_cv_sizeof_long_long_int" = x8; then
-  AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
+elif test "x$ac_cv_sizeof_int" = x8; then
+  AC_DEFINE([WCS_INT64], [int], [64-bit integer data type.])
 fi
 
 # Look for a Fortran compiler.
@@ -204,7 +210,7 @@ AC_MSG_NOTICE([
 
 Looking for libraries etc. required to build utilities and test suite...])
 
-# Check for other standard header files.
+# Check for other quasi-standard header files.
 AC_CHECK_HEADERS([unistd.h])
 
 # Large file support.
