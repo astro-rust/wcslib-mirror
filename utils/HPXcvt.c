@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.2 2007/07/11 01:13:43 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.3 2007/07/12 01:50:01 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -365,8 +365,8 @@ int HPXout(struct healpix *hpxdat)
 
   /* Allocate arrays. */
   if ((pixcrd  = malloc(3 * nside * sizeof(int[2]))) == NULL ||
-      (healidx = malloc(3 * nside * sizeof(long)))    == NULL ||
-      (row     = malloc(5 * nside * sizeof(float)))   == NULL) {
+      (healidx = malloc(3 * nside * sizeof(long)))   == NULL ||
+      (row     = malloc(5 * nside * sizeof(float)))  == NULL) {
     perror("HPXcvt");
     goto cleanup;
   }
@@ -421,9 +421,6 @@ int HPXout(struct healpix *hpxdat)
       healp = healidx;
       for (i = i1; i < i2; i++) {
         *(rowp++) = hpxdat->data[*(healp++)];
-#if 0
-*(rowp++) = *(healp++);
-#endif
       }
 
       for (i = i2; i < nspan; i++) {
