@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2.1.3 2007/07/12 03:53:28 cal103 Exp $
+*   $Id: fitshdr.l,v 4.2.1.4 2007/07/12 04:06:04 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -42,6 +42,7 @@
 /* Options. */
 %option full
 %option never-interactive
+%option nounput
 %option noyywrap
 
 /* Keywords. */
