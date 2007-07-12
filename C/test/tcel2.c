@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tcel2.c,v 4.2.1.2 2007/06/29 06:32:41 cal103 Exp $
+*   $Id: tcel2.c,v 4.2.1.3 2007/07/12 02:45:59 cal103 Exp $
 *=============================================================================
 *
 *   tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -92,8 +92,8 @@ int main()
           "       next: do next plot\n"
           "       skip: skip past invalid values of LONPOLE\n"
           "      break: break out of  inner loop on LONPOLE\n"
-          "   continue: cycle through inner loop on LONPOLE\n"
-          "       proj: skip to next projection\n"
+          "   continue: cycle through inner loop on LONPOLE\n");
+   printf("       proj: skip to next projection\n"
           "        inc: LONPOLE++, preserving CRVAL1 & CRVAL2\n"
           "       jump: CRVAL2++,  preserving CRVAL1 & LONPOLE\n"
           "       exit: terminate execution\n"
