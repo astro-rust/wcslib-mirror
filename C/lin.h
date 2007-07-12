@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: lin.h,v 4.2.1.3 2007/07/12 08:03:29 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -385,13 +385,13 @@ struct linprm {
 
    /* Information derived from the parameters supplied.                     */
    /*-----------------------------------------------------------------------*/
-   int unity;			/* True if the PCi_ja matrix is unity.      */
    double *piximg;		/* Product of CDELTia and PCi_ja matrices.  */
    double *imgpix;		/* Inverse of the piximg matrix.            */
+   int unity;			/* True if the PCi_ja matrix is unity.      */
 
-   int m_flag, m_naxis;		/* The remainder are for memory management. */
+   int i_naxis;			/* The remainder are for memory management. */
+   int m_flag, m_naxis;
    double *m_crpix, *m_pc, *m_cdelt;
-   int i_naxis;
 };
 
 #define LINLEN (sizeof(struct linprm)/sizeof(int))
