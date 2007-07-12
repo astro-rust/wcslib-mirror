@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: prj.h,v 4.2.1.3 2007/07/12 08:02:46 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spherical map projections
@@ -503,6 +503,7 @@ struct prjprm {
 
    double w[10];		/* Intermediate values.                     */
    int    n;			/* Intermediate value.                      */
+   int    padding;		/* (Dummy inserted for alignment purposes.) */
 
    int (*prjx2s)(PRJX2S);	/* Pointers to the spherical projection and */
    int (*prjs2x)(PRJS2X);	/* deprojection functions.                  */
