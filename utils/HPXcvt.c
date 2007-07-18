@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.4 2007/07/12 08:50:35 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.5 2007/07/18 08:01:09 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -36,7 +36,8 @@
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: HPXcvt [-c<sys>] [-n|-r] [<infile> [<outfile>]]\n"
+"Usage: HPXcvt [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>] [<infile> "
+"[<outfile>]]\n"
 "\n"
 "HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate\n"
 "system.  The input data may be stored in a FITS file as a primary image\n"
@@ -51,7 +52,12 @@ char usage[] =
 "               e (ecliptic) or q (equatorial).\n"
 "\n"
 "  -n|-r        Assume n(ested) or r(ing) organization if the ORDERING\n"
-"               keyword is absent from the input FITS header.\n";
+"               keyword is absent from the input FITS header.\n"
+"\n"
+"  -q<quad>     Recentre longitude at quad(mod 4) x 90 degrees, where\n"
+"               quad(rant) is an integer.\n"
+"\n"
+"  -x<n|s>      Use a north-polar or south-polar layout.\n";
 
 #include <ctype.h>
 #include <errno.h>
@@ -70,7 +76,11 @@ struct healpix {
   char  *outfile;	/* Output file.                               */
   char  crdsys;		/* G(alactic), E(cliptic), or (e)Q(uatorial). */
   char  ordering;	/* R(ing) or N(ested).                        */
-  char  padding[2];     /* (Dummy inserted for alignment purposes.)   */
+  char  layout;		/* Required output layout,                    */
+                        /*   0: equatorial (default),                 */
+                        /*   1: north, or                             */
+                        /*   2: south.                                */
+  char  quad;		/* Recentre longitude on quadrant (modulo 4). */
   int   nside;		/* Dimension of a base-resolution pixel.      */
   long  npix;		/* Total number of pixels in the data array.  */
   float *data;		/* Pointer to memory allocated to hold data.  */
@@ -79,18 +89,20 @@ struct healpix {
 int HEALPixIn(struct healpix *hpxdat);
 int HPXout(struct healpix *hpxdat);
 int HPXhdr(fitsfile *fptr, struct healpix *hpxdat);
-int RINGidx(int nside, long ncoord, int *pixcrd, long *healidx);
-int NESTidx(int nside, long ncoord, int *pixcrd, long *healidx);
+int NESTidx(int nside, int facet, int rotn, int row, long *healidx);
+int RINGidx(int nside, int facet, int rotn, int row, long *healidx);
 
 
 int main(int argc, char **argv)
 
 {
-  int crdsys, i, status;
+  int crdsys, i, layout, quad, status;
   struct healpix hpxdat;
 
   hpxdat.crdsys   = '?';
   hpxdat.ordering = '?';
+  hpxdat.layout   = 0;
+  hpxdat.quad     = 0;
 
   /* Parse options. */
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
@@ -109,8 +121,24 @@ int main(int argc, char **argv)
     case 'n':
       hpxdat.ordering = 'N';
       break;
+    case 'q':
+      quad = atoi(argv[i]+2)%4;
+      if (quad < 0) quad += 4;
+      hpxdat.quad = (char)quad;
+      break;
     case 'r':
       hpxdat.ordering = 'R';
+      break;
+    case 'x':
+      layout = toupper(argv[i][2]);
+      switch (layout) {
+      case 'N':
+        hpxdat.layout = 1;
+        break;
+      case 'S':
+        hpxdat.layout = 2;
+        break;
+      };
       break;
     default:
       fprintf(stderr, "%s", usage);
@@ -168,10 +196,10 @@ int HEALPixIn(struct healpix *hpxdat)
 
 {
   char   crdsys[32], ordering[32];
-  int    anynul, hdutype, iaxis, irow, nfound, status;
-  long   firstpix, ipix, lastpix, naxis, *naxes = 0x0, nelem, npix = 0,
-         nrow = 0, nside = 0;
+  int    anynul, hdutype, iaxis, nfound, status;
+  long   firstpix, ipix, lastpix, naxis, *naxes = 0x0, nside = 0, repeat;
   float  *datap, nulval;
+  LONGLONG firstelem, irow, nelem, npix = 0, nrow = 0;
   fitsfile *fptr;
 
   status = 0;
@@ -201,7 +229,7 @@ int HEALPixIn(struct healpix *hpxdat)
       if (naxes[iaxis] > 1) {
         /* Assume for now that it is the total number of pixels. */
         npix = naxes[iaxis];
-	break;
+        break;
       }
     }
 
@@ -209,8 +237,10 @@ int HEALPixIn(struct healpix *hpxdat)
     /* Binary tables are simpler. */
     if (nfound > 1) nrow = naxes[1];
 
-    /* The data is assumed to be in column 1. */
-    if (fits_get_coltype(fptr, 1, 0x0, &nelem, 0x0, &status)) goto fitserr;
+    /* The data is assumed to be in column 1.  (Note that fits_get_coltypell()
+     * is not available in cfitsio 2.x.) */
+    if (fits_get_coltype(fptr, 1, 0x0, &repeat, 0x0, &status)) goto fitserr;
+    nelem = (LONGLONG)repeat;
   }
 
   if (!npix && !nrow) {
@@ -261,7 +291,7 @@ int HEALPixIn(struct healpix *hpxdat)
 
 
   /* Any sign of a coordinate system identifier? */
-  if (fits_read_key(fptr, TSTRING, "COORDSYS", crdsys, 0x0, &status)) {
+  if (fits_read_key_str(fptr, "COORDSYS", crdsys, 0x0, &status)) {
     if (status != KEY_NO_EXIST) goto fitserr;
     status = 0;
   } else if (crdsys[0] == 'G') {
@@ -274,7 +304,7 @@ int HEALPixIn(struct healpix *hpxdat)
   }
 
   /* Ring or nested ordering? */
-  if (fits_read_key(fptr, TSTRING, "ORDERING", ordering, 0x0, &status)) {
+  if (fits_read_key_str(fptr, "ORDERING", ordering, 0x0, &status)) {
     /* Some HEALPix files, e.g. SFD dust maps, don't record ORDERING. */
     if (status != KEY_NO_EXIST) goto fitserr;
     status = 0;
@@ -302,13 +332,14 @@ int HEALPixIn(struct healpix *hpxdat)
     *(datap++) = nulval;
   }
 
+  firstelem = (LONGLONG)1;
   if (hdutype == IMAGE_HDU) {
-    if (fits_read_img(fptr, TFLOAT, 1l, npix, &nulval, datap, &anynul,
+    if (fits_read_img_flt(fptr, 0l, firstelem, npix, nulval, datap, &anynul,
         &status)) goto fitserr;
 
   } else if (hdutype == BINARY_TBL) {
     for (irow = 0; irow < nrow; irow++) {
-      if (fits_read_col(fptr, TFLOAT, 1l, irow+1, 1l, nelem, &nulval, datap,
+      if (fits_read_col_flt(fptr, 1, irow+1, firstelem, nelem, nulval, datap,
           &anynul, &status)) goto fitserr;
       datap += nelem;
     }
@@ -338,25 +369,98 @@ cleanup:
 int HPXout(struct healpix *hpxdat)
 
 {
-  const int I1[] = {0, 0, 1, 2, 3};
-  const int J1[] = {0, 1, 2, 3, 4};
-  const int I2[] = {2, 3, 4, 5, 5};
-  const int J2[] = {1, 2, 3, 4, 5};
+  /* Number of facets on a side of each layout. */
+  const int NFACET[] = {5, 4, 4};
+
+  /* Arrays that define the facet location and rotation for each recognised
+   * layout.  Bear in mind that these appear to be upside-down, i.e. the top
+   * line contains facets numbers for the bottom row of the output image.
+   * Facets numbered -1 are blank. */
+
+                              /* Equatorial (diagonal) facet layout. */
+  const int FACETS[][5][5] = {{{ 6,  9, -1, -1, -1},
+                               { 1,  5,  8, -1, -1},
+                               {-1,  0,  4, 11, -1},
+                               {-1, -1,  3,  7, 10},
+                               {-1, -1, -1,  2,  6}},
+                              /* North polar (X) facet layout. */
+                              {{ 8,  4,  4, 11, -1},
+                               { 5,  0,  3,  7, -1},
+                               { 5,  1,  2,  7, -1},
+                               { 9,  6,  6, 10, -1},
+                               {-1, -1, -1, -1, -1}},
+                              /* South polar (X) facet layout. */
+                              {{ 1,  6,  6,  2, -1},
+                               { 5,  9, 10,  7, -1},
+                               { 5,  8, 11,  7, -1},
+                               { 0,  4,  4,  3, -1},
+                               {-1, -1, -1, -1, -1}}};
+
+  /* All facets of the equatorial layout are rotated by +45 degrees with
+   * respect to the normal orientation, i.e. that with the equator running
+   * horizontally.  The rotation recorded for the polar facets is the number
+   * of additional positive (anti-clockwise) 90 degree turns with respect to
+   * the equatorial layout. */
+
+                              /* Equatorial (diagonal), no facet rotation. */
+  const int FROTAT[][5][5] = {{{ 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0}},
+                              /* North polar (X) facet rotation. */
+                              {{ 3,  3,  0,  0,  0},
+                               { 3,  3,  0,  0,  0},
+                               { 2,  2,  1,  1,  0},
+                               { 2,  2,  1,  1,  0},
+                               { 0,  0,  0,  0,  0}},
+                              /* South polar (X) facet rotation. */
+                              {{ 1,  1,  2,  2,  0},
+                               { 1,  1,  2,  2,  0},
+                               { 0,  0,  3,  3,  0},
+                               { 0,  0,  3,  3,  0},
+                               { 0,  0,  0,  0,  0}}};
+
+  /* Facet halving codes.  0: the facet is whole (or wholly blank),
+   * 1: blanked bottom-right, 2: top-right, 3: top-left, 4: bottom-left.
+   * Positive values mean that the diagonal is included, otherwise not. */
+
+                              /* Equatorial (diagonal), no facet halving. */
+  const int FHALVE[][5][5] = {{{ 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0},
+                               { 0,  0,  0,  0,  0}},
+                              /* North polar (X) facet halving. */
+                              {{ 0,  1, -4,  0,  0},
+                               {-3,  0,  0,  2,  0},
+                               { 4,  0,  0, -1,  0},
+                               { 0, -2,  3,  0,  0},
+                               { 0,  0,  0,  0,  0}},
+                              /* South polar (X) facet halving. */
+                              {{ 0,  1, -4,  0,  0},
+                               {-3,  0,  0,  2,  0},
+                               { 4,  0,  0, -1,  0},
+                               { 0, -2,  3,  0,  0},
+                               { 0,  0,  0,  0,  0}}};
 
   char  history[72];
-  int   iband, i, i1, i2, j, j0, j1, j2, nside, *pc, *pixcrd = 0x0, status;
-  long  fpixel, *healidx = 0x0, *healp, naxes[2], ncoord, nspan;
+  int   facet, halve, i, i1, i2, ifacet, j, jfacet, layout, nfacet, nside,
+        rotn, status;
+  long  *healidx = 0x0, *healp, naxes[2];
   float nulval = HEALPIX_NULLVAL, *row = 0x0, *rowp;
+  LONGLONG fpixel, group, nelem;
   fitsfile *fptr;
 
-  status = 0;
 
-  nside = hpxdat->nside;
-  nspan = 5 * nside;
+  nside  = hpxdat->nside;
+  layout = hpxdat->layout;
+  nfacet = NFACET[layout];
 
   /* Create the output FITS file. */
-  naxes[0] = nspan;
-  naxes[1] = nspan;
+  status = 0;
+  naxes[0] = nfacet * nside;
+  naxes[1] = naxes[0];
   if (fits_create_file(&fptr, hpxdat->outfile, &status)) goto fitserr;
   if (fits_create_img(fptr, FLOAT_IMG, 2, naxes, &status)) goto fitserr;
 
@@ -365,77 +469,99 @@ int HPXout(struct healpix *hpxdat)
 
 
   /* Allocate arrays. */
-  if ((pixcrd  = malloc(3 * nside * sizeof(int[2]))) == NULL ||
-      (healidx = malloc(3 * nside * sizeof(long)))   == NULL ||
-      (row     = malloc(5 * nside * sizeof(float)))  == NULL) {
+  if ((healidx = malloc(nside * sizeof(long)))   == NULL ||
+      (row     = malloc(nside * sizeof(float)))  == NULL) {
     perror("HPXcvt");
     goto cleanup;
   }
 
-  /* Loop band-by-band. */
-  j0 = (2 * nside) + 1;
+  /* Loop vertically facet-by-facet. */
   fpixel = 1;
-  for (iband = 0; iband < 5; iband++) {
-    /* Set row bounds for this band. */
-    i1 = nside * I1[iband];
-    i2 = nside * I2[iband];
-    j1 = nside * J1[iband];
-    j2 = nside * J2[iband];
-
-    /* Number of non-blank pixels in each row of this band. */
-    ncoord = i2 - i1;
-
+  group  = 0;
+  nelem  = nside;
+  for (jfacet = 0; jfacet < nfacet; jfacet++) {
     /* Loop row-by-row. */
-    for (j = j1; j < j2; j++) {
-      /* Get HEALPix pixel indices from pixel coordinates. */
-      if (hpxdat->ordering == 'N') {
-        /* Set pixel coordinates for this row of the output map. */
-        pc = pixcrd;
-        for (i = i1; i < i2; i++) {
-          /* Output pixel coordinates for this row. */
-          *(pc++) = i;
-          *(pc++) = j;
+    for (j = 0; j < nside; j++) {
+      /* Loop horizontally facet-by-facet. */
+      for (ifacet = 0; ifacet < nfacet; ifacet++) {
+        facet = FACETS[layout][jfacet][ifacet];
+        rotn  = FROTAT[layout][jfacet][ifacet];
+        halve = FHALVE[layout][jfacet][ifacet];
+
+        /* Recentre longitude? */
+        if (hpxdat->quad && facet >= 0) {
+          if (facet <= 3) {
+            facet += hpxdat->quad;
+            if (facet > 3) facet -= 4;
+          } else if (facet <= 7) {
+            facet += hpxdat->quad;
+            if (facet > 7) facet -= 4;
+          } else {
+            facet += hpxdat->quad;
+            if (facet > 11) facet -= 4;
+          }
         }
 
-	/* Transform to nested indices. */
-        status = NESTidx(nside, ncoord, pixcrd, healidx);
+        /* Write out the data. */
+        if (facet < 0) {
+          /* A blank facet. */
+          if (fits_write_img_null(fptr, group, fpixel, nelem, &status)) {
+            goto fitserr;
+          }
 
-      } else {
-        /* Set pixel coordinates for this row of the output map. */
-        pc = pixcrd;
-        for (i = i1; i < i2; i++) {
-          /* Double-pixelisation pixel coordinates for this row. */
-          *(pc++) = nspan - j - i;
-          *(pc++) = j0 + j - i;
+        } else {
+          if (hpxdat->ordering == 'N') {
+            /* Get nested indices. */
+            status = NESTidx(nside, facet, rotn, j, healidx);
+          } else {
+            /* Get ring indices. */
+            status = RINGidx(nside, facet, rotn, j, healidx);
+          }
+
+          /* Gather data into the output vector. */
+          healp = healidx;
+          for (rowp = row; rowp < row + nside; rowp++) {
+            *rowp = hpxdat->data[*(healp++)];
+          }
+
+          /* Apply blanking to halved facets. */
+          if (halve) {
+            if (abs(halve) == 1) {
+              /* Blank bottom-right. */
+              i1 = j;
+              i2 = nside;
+              if (halve > 0) i1++;
+            } else if (abs(halve) == 2) {
+              /* Blank top-right. */
+              i1 = nside - j;
+              i2 = nside;
+              if (halve < 0) i1--;
+            } else if (abs(halve) == 3) {
+              /* Blank top-left. */
+              i1 = 0;
+              i2 = j;
+              if (halve < 0) i2++;
+            } else {
+              /* Blank bottom-left. */
+              i1 = 0;
+              i2 = nside - j;
+              if (halve > 0) i2--;
+            }
+
+            for (rowp = row + i1; rowp < row + i2; rowp++) {
+              *rowp = nulval;
+            }
+          }
+
+          /* Write out this facet's contribution to this row of the map. */
+          if (fits_write_imgnull_flt(fptr, group, fpixel, nelem, row, nulval,
+                                     &status)) {
+            goto fitserr;
+          }
         }
 
-	/* Transform to ring indices. */
-        status = RINGidx(nside, ncoord, pixcrd, healidx);
+        fpixel += nelem;
       }
-
-      /* Gather data into the output vector. */
-      rowp = row;
-      for (i = 0; i < i1; i++) {
-        *(rowp++) = nulval;
-      }
-
-      healp = healidx;
-      for (i = i1; i < i2; i++) {
-        *(rowp++) = hpxdat->data[*(healp++)];
-      }
-
-      for (i = i2; i < nspan; i++) {
-        *(rowp++) = nulval;
-      }
-
-      /* Write out this row. */
-      status = 0;
-      if (fits_write_imgnull(fptr, TFLOAT, fpixel, nspan, row, &nulval,
-                             &status)) {
-        goto fitserr;
-      }
-
-      fpixel += nspan;
     }
   }
 
@@ -458,7 +584,6 @@ int HPXout(struct healpix *hpxdat)
 fitserr:
   fits_report_error(stderr, status);
 cleanup:
-  if (pixcrd)  free(pixcrd);
   if (healidx) free(healidx);
   if (row)     free(row);
   return 1;
@@ -469,86 +594,123 @@ cleanup:
 int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
 {
-  int    ival, status;
-  float  fval;
-  double dval;
+  char   comment[64], cval[16], *ctype1, *ctype2, *descr1, *descr2, *pcode;
+  int    status;
+  float  crpix1, crpix2, crval1, crval2;
+  double cdelt1, cdelt2;
 
   status = 0;
 
-  ival = 0;
-  fits_update_key(fptr, TLOGICAL, "EXTEND", &ival,
+  fits_update_key_log(fptr, "EXTEND", 0,
     "No FITS extensions are present", &status);
   fits_write_date(fptr, &status);
 
-  fval = (5 * hpxdat->nside + 1) / 2.0f;
-  fits_write_key(fptr, TFLOAT, "CRPIX1", &fval,
+  /* Set pixel transformation parameters. */
+  if (hpxdat->layout == 0) {
+    crpix1 = (5 * hpxdat->nside + 1) / 2.0f;
+  } else {
+    crpix1 = (4 * hpxdat->nside + 1) / 2.0f;
+  }
+  crpix2 = crpix1;
+
+  fits_write_key(fptr, TFLOAT, "CRPIX1", &crpix1,
     "Coordinate reference pixel", &status);
-  fits_write_key(fptr, TFLOAT, "CRPIX2", &fval,
+  fits_write_key(fptr, TFLOAT, "CRPIX2", &crpix2,
     "Coordinate reference pixel", &status);
 
-  fval =  0.5f;
-  fits_write_key(fptr, TFLOAT, "PC1_1", &fval,
-    "Transformation matrix element", &status);
-  fval =  0.5f;
-  fits_write_key(fptr, TFLOAT, "PC1_2", &fval,
-    "Transformation matrix element", &status);
-  fval = -0.5f;
-  fits_write_key(fptr, TFLOAT, "PC2_1", &fval,
-    "Transformation matrix element", &status);
-  fval =  0.5f;
-  fits_write_key(fptr, TFLOAT, "PC2_2", &fval,
-    "Transformation matrix element", &status);
+  if (hpxdat->layout == 0) {
+    fits_write_key_flt(fptr, "PC1_1",  0.5f, -1,
+      "Transformation matrix element", &status);
+    fits_write_key_flt(fptr, "PC1_2",  0.5f, -1,
+      "Transformation matrix element", &status);
+    fits_write_key_flt(fptr, "PC2_1", -0.5f, -1,
+      "Transformation matrix element", &status);
+    fits_write_key_flt(fptr, "PC2_2",  0.5f, -1,
+      "Transformation matrix element", &status);
+  }
 
-  dval = -90.0 / hpxdat->nside;
-  fits_write_key(fptr, TDOUBLE, "CDELT1", &dval,
+  cdelt1 = -90.0 / hpxdat->nside;
+  cdelt2 = -cdelt1;
+  fits_write_key_dbl(fptr, "CDELT1", cdelt1, -8,
     "[deg] Coordinate increment", &status);
-  dval = -dval;
-  fits_write_key(fptr, TDOUBLE, "CDELT2", &dval,
+  fits_write_key_dbl(fptr, "CDELT2", cdelt2, -8,
     "[deg] Coordinate increment", &status);
+
+
+  /* Celestial transformation parameters. */
+  if (hpxdat->layout == 0) {
+    pcode = "HPX";
+  } else {
+    pcode = "XPH";
+  }
 
   if (hpxdat->crdsys == 'G') {
     /* Galactic. */
-    fits_write_key(fptr, TSTRING, "CTYPE1", "GLON-HPX",
-      "Galactic coordinates in an HPX projection", &status);
-    fits_write_key(fptr, TSTRING, "CTYPE2", "GLAT-HPX",
-      "Galactic coordinates in an HPX projection", &status);
+    ctype1 = "GLON";
+    ctype2 = "GLAT";
+    descr1 = "Galactic longitude";
+    descr2 = "Galactic  latitude";
   } else if (hpxdat->crdsys == 'E') {
     /* Ecliptic, who-knows-what. */
-    fits_write_key(fptr, TSTRING, "CTYPE1", "ELON-HPX",
-      "Ecliptic coordinates in an HPX projection", &status);
-    fits_write_key(fptr, TSTRING, "CTYPE2", "ELAT-HPX",
-      "Ecliptic coordinates in an HPX projection", &status);
+    ctype1 = "ELON";
+    ctype2 = "ELAT";
+    descr1 = "Ecliptic longitude";
+    descr2 = "Ecliptic  latitude";
   } else if (hpxdat->crdsys == 'Q') {
     /* Equatorial, who-knows-what. */
-    fits_write_key(fptr, TSTRING, "CTYPE1", "RA---HPX",
-      "Equatorial coordinates in an HPX projection", &status);
-    fits_write_key(fptr, TSTRING, "CTYPE2", "DEC--HPX",
-      "Equatorial coordinates in an HPX projection", &status);
+    ctype1 = "RA--";
+    ctype2 = "DEC-";
+    descr1 = "Right ascension";
+    descr2 = "Declination";
   } else {
     /* Unknown. */
-    fits_write_key(fptr, TSTRING, "CTYPE1", "XLON-HPX",
-      "Unknown coordinates in an HPX projection", &status);
-    fits_write_key(fptr, TSTRING, "CTYPE2", "XLAT-HPX",
-      "Unknown coordinates in an HPX projection", &status);
+    ctype1 = "XLON";
+    ctype2 = "XLAT";
+    descr1 = "Longitude";
+    descr2 = " Latitude";
   }
 
-  fval = 0.0;
-  fits_write_key(fptr, TFLOAT, "CRVAL1", &fval,
-    "[deg] Coordinate reference value", &status);
-  fits_write_key(fptr, TFLOAT, "CRVAL2", &fval,
-    "[deg] Coordinate reference value", &status);
+  sprintf(cval, "%s-%s", ctype1, pcode);
+  sprintf(comment, "%s in an %s projection", descr1, pcode);
+  fits_write_key_str(fptr, "CTYPE1", cval, comment, &status);
+  sprintf(cval, "%s-%s", ctype2, pcode);
+  sprintf(comment, "%s in an %s projection", descr2, pcode);
+  fits_write_key_str(fptr, "CTYPE2", cval, comment, &status);
 
-  ival = 4;
-  fits_write_key(fptr, TINT, "PV2_1", &ival, "HPX H parameter (longitude)",
-                 &status);
-  ival = 3;
-  fits_write_key(fptr, TINT, "PV2_2", &ival, "HPX K parameter  (latitude)",
-                 &status);
 
+  crval1 = 0.0f + 90.0f * hpxdat->quad;
+  if (hpxdat->layout == 0) {
+    crval2 =   0.0f;
+  } else if (hpxdat->layout == 1) {
+    crval2 =  90.0f;
+  } else {
+    crval2 = -90.0f;
+  }
+
+  sprintf(comment, "[deg] %s at the reference point", descr1);
+  fits_write_key(fptr, TFLOAT, "CRVAL1", &crval1, comment, &status);
+  sprintf(comment, "[deg] %s at the reference point", descr2);
+  fits_write_key(fptr, TFLOAT, "CRVAL2", &crval2, comment, &status);
+
+  if (hpxdat->layout == 0) {
+    fits_write_key_lng(fptr, "PV2_1", (LONGLONG)4,
+      "HPX H parameter (longitude)", &status);
+    fits_write_key_lng(fptr, "PV2_2", (LONGLONG)3,
+      "HPX K parameter  (latitude)", &status);
+  }
+
+  /* Commentary. */
   fits_write_record(fptr, " ", &status);
-  fits_write_comment(fptr,
-    "Celestial map with FITS-standard HPX coordinate system generated by",
-    &status);
+  if (hpxdat->layout == 0) {
+    fits_write_comment(fptr,
+      "Celestial map with FITS-standard HPX coordinate system generated by",
+      &status);
+  } else {
+    fits_write_comment(fptr,
+      "Celestial map with experimental XPH coordinate system generated by",
+      &status);
+  }
+
   fits_write_comment(fptr,
     "'HPXcvt' which reorganises HEALPix data without interpolation as",
     &status);
@@ -563,41 +725,60 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
 /*--------------------------------------------------------------------------*/
 
-int RINGidx(int nside, long ncoord, int *pixcrd, long *healidx)
+/* (imap,jmap) pixel coordinates are as described above for NESTidx().  This
+ * function computes the double-pixelisation index then converts it to the
+ * regular ring index. */
+
+int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
 
 {
-  int  i, icoord, j, jpole, jxn, jxs, n2side, n8side, npj, npole, *pc;
+  const int I0[] = { 1,  3, -3, -1,  0,  2,  4, -2,  1,  3, -3, -1};
+  const int J0[] = { 1,  1,  1,  1,  0,  0,  0,  0, -1, -1, -1, -1};
+
+  int  i, i0, imap, j, j0, n2side, n8side, npj, npole, nside1;
   long *hp;
 
   n2side = 2 * nside;
   n8side = 8 * nside;
 
-  /* Index of the last pixel in the north polar cap. */
+  /* Double-pixelisation index of the last pixel in the north polar cap. */
   npole = (n2side - 1) * (n2side - 1) - 1;
 
-  /* j-coordinate of the pole. */
-  jpole = 4 * nside + 1;
+  /* Double-pixelisation pixel coordinates of the centre of the facet. */
+  i0 = nside * I0[facet];
+  j0 = nside * J0[facet];
 
-  /* j-coordinate at the transition latitudes. */
-  jxs = nside + 1;
-  jxn = jxs + n2side;
-
-  pc = pixcrd;
+  nside1 = nside - 1;
   hp = healidx;
-  for (icoord = 0; icoord < ncoord; icoord++, hp++) {
-    /* Zero-relative pixel coordinates. */
-    i = *(pc++);
-    j = *(pc++);
+  for (imap = 0; imap < nside; imap++, hp++) {
+    /* (i,j) are 0-relative, double-pixelisation pixel coordinates.  The
+     * origin is at the intersection of the equator and prime meridian,
+     * i increases to the east (N.B.) and j to the north. */
+    if (rotn == 0) {
+      i = i0 + nside1 - (jmap + imap);
+      j = j0 + jmap - imap;
+    } else if (rotn == 1) {
+      i = i0 + imap - jmap;
+      j = j0 + nside1 - (imap + jmap);
+    } else if (rotn == 2) {
+      i = i0 + (imap + jmap) - nside1;
+      j = j0 + imap - jmap;
+    } else if (rotn == 3) {
+      i = i0 + jmap - imap;
+      j = j0 + jmap + imap - nside1;
+    }
 
+    /* Convert i for counting pixels. */
     if (i < 0) i += n8side;
+    i++;
 
-    if (j > jxn) {
+    if (j > nside) {
       /* North polar regime. */
-      if (j == jpole) {
+      if (j == n2side) {
         *hp = 0;
       } else {
         /* Number of pixels in a polar facet with this value of j. */
-        npj = 2 * (jpole - j);
+        npj = 2 * (n2side - j);
 
         /* Index of the last pixel in the row above this. */
         *hp = (npj - 1) * (npj - 1) - 1;
@@ -606,20 +787,20 @@ int RINGidx(int nside, long ncoord, int *pixcrd, long *healidx)
         *hp += npj * (i/n2side);
 
         /* Pixel number in this polar facet. */
-        *hp += i%n2side - (j - jxn) - 1;
+        *hp += i%n2side - (j - nside) - 1;
       }
 
-    } else if (j >= jxs) {
+    } else if (j >= -nside) {
       /* Equatorial regime. */
-      *hp = npole + n8side * (jxn - j) + i;
+      *hp = npole + n8side * (nside - j) + i;
 
     } else {
       /* South polar regime. */
       *hp = 24 * nside * nside + 1;
 
-      if (j > 1) {
+      if (j > -n2side) {
         /* Number of pixels in a polar facet with this value of j. */
-        npj = 2 * (j - 1);
+        npj = 2 * (j + n2side);
 
         /* Total number of pixels in this row or below it. */
         *hp -= (npj + 1) * (npj + 1);
@@ -628,7 +809,7 @@ int RINGidx(int nside, long ncoord, int *pixcrd, long *healidx)
         *hp += npj * (i/n2side);
 
         /* Pixel number in this polar facet. */
-        *hp += i%n2side - (jxs - j) - 1;
+        *hp += i%n2side + (nside + j) - 1;
       }
     }
 
@@ -642,42 +823,52 @@ int RINGidx(int nside, long ncoord, int *pixcrd, long *healidx)
 
 /*--------------------------------------------------------------------------*/
 
-int NESTidx(int nside, long ncoord, int *pixcrd, long *healidx)
+/* (imap,jmap) are 0-relative pixel coordinates in the output map with origin
+ * at the bottom-left corner of the specified facet which is rotated by
+ * (45 + rotn * 90) degrees from its natural orientation; imap increases to
+ * the right and jmap upwards. */
+
+int NESTidx(int nside, int facet, int rotn, int jmap, long *healidx)
 
 {
-  const int FACETS[][5] = {{ 6,  9, -1, -1, -1},
-                           { 1,  5,  8, -1, -1},
-                           {-1,  0,  4, 11, -1},
-                           {-1, -1,  3,  7, 10},
-                           {-1, -1, -1,  2,  6}};
-  int  i, icoord, j, nside2, p2, *pc;
+  int  h, i, imap, j, nside1, bit;
   long *hp;
 
-  nside2 = nside * nside;
+  /* Nested index (0-relative) of the first pixel in this facet. */
+  h = facet * nside * nside;
 
-  pc = pixcrd;
+  nside1 = nside - 1;
   hp = healidx;
-  for (icoord = 0; icoord < ncoord; icoord++, hp++) {
-    /* Zero-relative pixel coordinates. */
-    i = *(pc++);
-    j = *(pc++);
-
-    /* Pixel index of the first pixel in this facet. */
-    *hp = nside2 * FACETS[j/nside][i/nside];
-
-    /* Pixel coordinates relative to the southern corner of this facet. */
-    i = nside - i%nside - 1;
-    j =         j%nside;
-
-    p2 = 1;
-    while (i || j) {
-      *hp += p2 * (i%2);
-      p2  *= 2;
-      *hp += p2 * (j%2);
-      p2  *= 2;
-      i /= 2;
-      j /= 2;
+  for (imap = 0; imap < nside; imap++, hp++) {
+    /* (i,j) are 0-relative pixel coordinates with origin in the southern
+     * corner of the facet; i increases to the north-east and j to the
+     * north-west. */
+    if (rotn == 0) {
+      i = nside1 - imap;
+      j = jmap;
+    } else if (rotn == 1) {
+      i = nside1 - jmap;
+      j = nside1 - imap;
+    } else if (rotn == 2) {
+      i = imap;
+      j = nside1 - jmap;
+    } else if (rotn == 3) {
+      i = jmap;
+      j = imap;
     }
+
+    *hp = 0;
+    bit = 1;
+    while (i || j) {
+      if (i & 1) *hp |= bit;
+      bit <<= 1;
+      if (j & 1) *hp |= bit;
+      bit <<= 1;
+      i >>= 1;
+      j >>= 1;
+    }
+
+    *hp += h;
   }
 
   return 0;
