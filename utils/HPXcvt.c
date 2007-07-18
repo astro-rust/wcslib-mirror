@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.5 2007/07/18 08:01:09 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.6 2007/07/18 08:06:03 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -41,7 +41,7 @@ char usage[] =
 "\n"
 "HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate\n"
 "system.  The input data may be stored in a FITS file as a primary image\n"
-"or image extension, or as a binary table extension.  Both RING and NESTED\n"
+"or image extension, or as a binary table extension.  Both NESTED and RING\n"
 "pixel indices are supported.  The input and output files may be omitted or\n"
 "specified as \"-\" to indicate stdin and stdout respectively.\n"
 "\n"
@@ -88,9 +88,9 @@ struct healpix {
 
 int HEALPixIn(struct healpix *hpxdat);
 int HPXout(struct healpix *hpxdat);
-int HPXhdr(fitsfile *fptr, struct healpix *hpxdat);
 int NESTidx(int nside, int facet, int rotn, int row, long *healidx);
 int RINGidx(int nside, int facet, int rotn, int row, long *healidx);
+int HPXhdr(fitsfile *fptr, struct healpix *hpxdat);
 
 
 int main(int argc, char **argv)
@@ -303,17 +303,17 @@ int HEALPixIn(struct healpix *hpxdat)
     hpxdat->crdsys = 'Q';
   }
 
-  /* Ring or nested ordering? */
+  /* Nested or ring ordering? */
   if (fits_read_key_str(fptr, "ORDERING", ordering, 0x0, &status)) {
     /* Some HEALPix files, e.g. SFD dust maps, don't record ORDERING. */
     if (status != KEY_NO_EXIST) goto fitserr;
     status = 0;
 
-  } else if (strcmp(ordering, "RING") == 0) {
-    hpxdat->ordering = 'R';
-
   } else if (strcmp(ordering, "NESTED") == 0) {
     hpxdat->ordering = 'N';
+
+  } else if (strcmp(ordering, "RING") == 0) {
+    hpxdat->ordering = 'R';
 
   } else {
     fprintf(stderr, "WARNING: Invalid ORDERING keyword: %s.\n", ordering);
@@ -591,6 +591,157 @@ cleanup:
 
 /*--------------------------------------------------------------------------*/
 
+/* (imap,jmap) are 0-relative pixel coordinates in the output map with origin
+ * at the bottom-left corner of the specified facet which is rotated by
+ * (45 + rotn * 90) degrees from its natural orientation; imap increases to
+ * the right and jmap upwards. */
+
+int NESTidx(int nside, int facet, int rotn, int jmap, long *healidx)
+
+{
+  int  h, i, imap, j, nside1, bit;
+  long *hp;
+
+  /* Nested index (0-relative) of the first pixel in this facet. */
+  h = facet * nside * nside;
+
+  nside1 = nside - 1;
+  hp = healidx;
+  for (imap = 0; imap < nside; imap++, hp++) {
+    /* (i,j) are 0-relative pixel coordinates with origin in the southern
+     * corner of the facet; i increases to the north-east and j to the
+     * north-west. */
+    if (rotn == 0) {
+      i = nside1 - imap;
+      j = jmap;
+    } else if (rotn == 1) {
+      i = nside1 - jmap;
+      j = nside1 - imap;
+    } else if (rotn == 2) {
+      i = imap;
+      j = nside1 - jmap;
+    } else if (rotn == 3) {
+      i = jmap;
+      j = imap;
+    }
+
+    *hp = 0;
+    bit = 1;
+    while (i || j) {
+      if (i & 1) *hp |= bit;
+      bit <<= 1;
+      if (j & 1) *hp |= bit;
+      bit <<= 1;
+      i >>= 1;
+      j >>= 1;
+    }
+
+    *hp += h;
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+/* (imap,jmap) pixel coordinates are as described above for NESTidx().  This
+ * function computes the double-pixelisation index then converts it to the
+ * regular ring index. */
+
+int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
+
+{
+  const int I0[] = { 1,  3, -3, -1,  0,  2,  4, -2,  1,  3, -3, -1};
+  const int J0[] = { 1,  1,  1,  1,  0,  0,  0,  0, -1, -1, -1, -1};
+
+  int  i, i0, imap, j, j0, n2side, n8side, npj, npole, nside1;
+  long *hp;
+
+  n2side = 2 * nside;
+  n8side = 8 * nside;
+
+  /* Double-pixelisation index of the last pixel in the north polar cap. */
+  npole = (n2side - 1) * (n2side - 1) - 1;
+
+  /* Double-pixelisation pixel coordinates of the centre of the facet. */
+  i0 = nside * I0[facet];
+  j0 = nside * J0[facet];
+
+  nside1 = nside - 1;
+  hp = healidx;
+  for (imap = 0; imap < nside; imap++, hp++) {
+    /* (i,j) are 0-relative, double-pixelisation pixel coordinates.  The
+     * origin is at the intersection of the equator and prime meridian,
+     * i increases to the east (N.B.) and j to the north. */
+    if (rotn == 0) {
+      i = i0 + nside1 - (jmap + imap);
+      j = j0 + jmap - imap;
+    } else if (rotn == 1) {
+      i = i0 + imap - jmap;
+      j = j0 + nside1 - (imap + jmap);
+    } else if (rotn == 2) {
+      i = i0 + (imap + jmap) - nside1;
+      j = j0 + imap - jmap;
+    } else if (rotn == 3) {
+      i = i0 + jmap - imap;
+      j = j0 + jmap + imap - nside1;
+    }
+
+    /* Convert i for counting pixels. */
+    if (i < 0) i += n8side;
+    i++;
+
+    if (j > nside) {
+      /* North polar regime. */
+      if (j == n2side) {
+        *hp = 0;
+      } else {
+        /* Number of pixels in a polar facet with this value of j. */
+        npj = 2 * (n2side - j);
+
+        /* Index of the last pixel in the row above this. */
+        *hp = (npj - 1) * (npj - 1) - 1;
+
+        /* Number of pixels in this row in the polar facets before this. */
+        *hp += npj * (i/n2side);
+
+        /* Pixel number in this polar facet. */
+        *hp += i%n2side - (j - nside) - 1;
+      }
+
+    } else if (j >= -nside) {
+      /* Equatorial regime. */
+      *hp = npole + n8side * (nside - j) + i;
+
+    } else {
+      /* South polar regime. */
+      *hp = 24 * nside * nside + 1;
+
+      if (j > -n2side) {
+        /* Number of pixels in a polar facet with this value of j. */
+        npj = 2 * (j + n2side);
+
+        /* Total number of pixels in this row or below it. */
+        *hp -= (npj + 1) * (npj + 1);
+
+        /* Number of pixels in this row in the polar facets before this. */
+        *hp += npj * (i/n2side);
+
+        /* Pixel number in this polar facet. */
+        *hp += i%n2side + (nside + j) - 1;
+      }
+    }
+
+    /* Convert double-pixelisation index to regular. */
+    *hp -= 1;
+    *hp /= 2;
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
 int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
 {
@@ -721,155 +872,4 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
     "Boud Roukema.  See http://www.atnf.csiro.au/people/mcalabre", &status);
 
   return status;
-}
-
-/*--------------------------------------------------------------------------*/
-
-/* (imap,jmap) pixel coordinates are as described above for NESTidx().  This
- * function computes the double-pixelisation index then converts it to the
- * regular ring index. */
-
-int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
-
-{
-  const int I0[] = { 1,  3, -3, -1,  0,  2,  4, -2,  1,  3, -3, -1};
-  const int J0[] = { 1,  1,  1,  1,  0,  0,  0,  0, -1, -1, -1, -1};
-
-  int  i, i0, imap, j, j0, n2side, n8side, npj, npole, nside1;
-  long *hp;
-
-  n2side = 2 * nside;
-  n8side = 8 * nside;
-
-  /* Double-pixelisation index of the last pixel in the north polar cap. */
-  npole = (n2side - 1) * (n2side - 1) - 1;
-
-  /* Double-pixelisation pixel coordinates of the centre of the facet. */
-  i0 = nside * I0[facet];
-  j0 = nside * J0[facet];
-
-  nside1 = nside - 1;
-  hp = healidx;
-  for (imap = 0; imap < nside; imap++, hp++) {
-    /* (i,j) are 0-relative, double-pixelisation pixel coordinates.  The
-     * origin is at the intersection of the equator and prime meridian,
-     * i increases to the east (N.B.) and j to the north. */
-    if (rotn == 0) {
-      i = i0 + nside1 - (jmap + imap);
-      j = j0 + jmap - imap;
-    } else if (rotn == 1) {
-      i = i0 + imap - jmap;
-      j = j0 + nside1 - (imap + jmap);
-    } else if (rotn == 2) {
-      i = i0 + (imap + jmap) - nside1;
-      j = j0 + imap - jmap;
-    } else if (rotn == 3) {
-      i = i0 + jmap - imap;
-      j = j0 + jmap + imap - nside1;
-    }
-
-    /* Convert i for counting pixels. */
-    if (i < 0) i += n8side;
-    i++;
-
-    if (j > nside) {
-      /* North polar regime. */
-      if (j == n2side) {
-        *hp = 0;
-      } else {
-        /* Number of pixels in a polar facet with this value of j. */
-        npj = 2 * (n2side - j);
-
-        /* Index of the last pixel in the row above this. */
-        *hp = (npj - 1) * (npj - 1) - 1;
-
-        /* Number of pixels in this row in the polar facets before this. */
-        *hp += npj * (i/n2side);
-
-        /* Pixel number in this polar facet. */
-        *hp += i%n2side - (j - nside) - 1;
-      }
-
-    } else if (j >= -nside) {
-      /* Equatorial regime. */
-      *hp = npole + n8side * (nside - j) + i;
-
-    } else {
-      /* South polar regime. */
-      *hp = 24 * nside * nside + 1;
-
-      if (j > -n2side) {
-        /* Number of pixels in a polar facet with this value of j. */
-        npj = 2 * (j + n2side);
-
-        /* Total number of pixels in this row or below it. */
-        *hp -= (npj + 1) * (npj + 1);
-
-        /* Number of pixels in this row in the polar facets before this. */
-        *hp += npj * (i/n2side);
-
-        /* Pixel number in this polar facet. */
-        *hp += i%n2side + (nside + j) - 1;
-      }
-    }
-
-    /* Convert double-pixelisation index to regular. */
-    *hp -= 1;
-    *hp /= 2;
-  }
-
-  return 0;
-}
-
-/*--------------------------------------------------------------------------*/
-
-/* (imap,jmap) are 0-relative pixel coordinates in the output map with origin
- * at the bottom-left corner of the specified facet which is rotated by
- * (45 + rotn * 90) degrees from its natural orientation; imap increases to
- * the right and jmap upwards. */
-
-int NESTidx(int nside, int facet, int rotn, int jmap, long *healidx)
-
-{
-  int  h, i, imap, j, nside1, bit;
-  long *hp;
-
-  /* Nested index (0-relative) of the first pixel in this facet. */
-  h = facet * nside * nside;
-
-  nside1 = nside - 1;
-  hp = healidx;
-  for (imap = 0; imap < nside; imap++, hp++) {
-    /* (i,j) are 0-relative pixel coordinates with origin in the southern
-     * corner of the facet; i increases to the north-east and j to the
-     * north-west. */
-    if (rotn == 0) {
-      i = nside1 - imap;
-      j = jmap;
-    } else if (rotn == 1) {
-      i = nside1 - jmap;
-      j = nside1 - imap;
-    } else if (rotn == 2) {
-      i = imap;
-      j = nside1 - jmap;
-    } else if (rotn == 3) {
-      i = jmap;
-      j = imap;
-    }
-
-    *hp = 0;
-    bit = 1;
-    while (i || j) {
-      if (i & 1) *hp |= bit;
-      bit <<= 1;
-      if (j & 1) *hp |= bit;
-      bit <<= 1;
-      i >>= 1;
-      j >>= 1;
-    }
-
-    *hp += h;
-  }
-
-  return 0;
 }
