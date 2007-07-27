@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.h,v 4.2.1.3 2007/07/12 00:24:11 cal103 Exp $
+*   $Id: wcshdr.h,v 4.2.1.4 2007/07/27 08:47:26 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -48,8 +48,12 @@
 *   -------------------
 *   Routines in this suite are aimed at extracting WCS information from a FITS
 *   file.  They provide the high-level interface between the FITS file and the
-*   WCS coordinate transformation routines.  In brief, anticipated sequence of
-*   operations is as follows:
+*   WCS coordinate transformation routines.
+*
+*   Additionally, function wcshdo() is provided to write out the contents of a
+*   wcsprm struct as FITS header cards.
+*
+*   In brief, the anticipated sequence of operations is as follows:
 *
 *      1: Open the FITS file and read the image or binary table header, e.g.
 *         using CFITSIO routine fits_hdr2str().
@@ -92,6 +96,8 @@
 *
 *   wcsvfree() deallocates memory for an array of wcsprm structs, such as
 *   returned by wcspih() or wcsbth().
+*
+*   wcshdo() writes out a wcsprm struct as FITS header cards.
 *
 *
 *   FITS WCS parser routine for image headers; wcspih()
@@ -289,6 +295,71 @@
 *      wcs      struct wcsprm**
 *                        Pointer to the array of wcsprm structs; set to 0 on
 *                        return.
+*
+*   Function return value:
+*               int      Status return value:
+*                           0: Success.
+*                           1: Null wcsprm pointer passed.
+*
+*
+*   Write out a wcsprm struct as FITS header cards; wcshdo()
+*   --------------------------------------------------------
+*   wcshdo() translates a wcsprm struct into FITS header cards.  If the colnum
+*   member of the struct is non-zero then binary table image array cards will
+*   be produced.  Otherwise, if the colax[] member of the struct is set non-
+*   zero then pixel list cards will be produced.  Otherwise, primary image or
+*   image extension header cards will be produced.
+*
+*   If the struct was originally constructed from a header, e.g. by wcspih,
+*   the output cards will almost certainly differ in a number of respects:
+*
+*     1) The output header only contains WCS-related cards.  In particular, it
+*        does not contain syntactically-required cards such as SIMPLE, NAXIS,
+*        BITPIX, or END.
+*
+*     2) Deprecated (e.g. CROTAn) or non-standard usage will be translated to
+*        standard (this is partially dependent on whether wcsfix() was
+*        applied).
+*
+*     3) Quantities will be converted to the units used internally, basically
+*        SI with the addition of degrees.
+*
+*     4) Floating-point quantities may be given to a different decimal
+*        precision.
+*
+*     5) Elements of the PCi_j matrix will be written if and only if they
+*        differ from the unit matrix.  Thus, if the matrix is unity then no
+*        elements will be written.
+*
+*     6) Additional keywords such as WCSAXES, CUNITia, LONPOLEa and LATPOLEa
+*        may appear.
+*
+*     7) The original inline comments will be lost, although wcshdo() does try
+*        to write meaningful comments.
+*
+*     8) Card order may be changed.
+*
+*   Cards can be translated between the image array, binary table, and pixel
+*   lists forms by manipulating the colnum or colax[] members of the wcsprm
+*   struct.
+*
+*   Given and returned:
+*      wcs      struct wcsprm*
+*                        Pointer to a wcsprm struct containing coordinate
+*                        transformation parameters.  Will be initialized if
+*                        necessary.
+*
+*   Returned:
+*      ncards   int*     Number of FITS header cards returned in the 'header'
+*                        array.
+*      header   char**   Pointer to an array of char holding the header cards.
+*                        Storage for the array is allocated by wcshdo() in
+*                        blocks of 2880 bytes (32 x 80-character cards) and
+*                        must be free'd by the user to avoid memory leaks.
+*
+*                        Each card is 80 characters long and is *NOT* null-
+*                        terminated, so the first card starts at (*header)[0],
+*                        the second at (*header)[80], etc.
 *
 *   Function return value:
 *               int      Status return value:
@@ -579,6 +650,7 @@ int wcsbth(char *, int, int, int, int *, int *, struct wcsprm **);
 int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
 int wcsvfree(int *, struct wcsprm **);
+int wcshdo(struct wcsprm *, int *, char **);
 
 
 #ifdef __cplusplus
