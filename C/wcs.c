@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.7 2007/07/27 04:32:14 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.8 2007/07/27 08:43:10 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1506,7 +1506,7 @@ int wcsset(struct wcsprm *wcs)
    /* Non-linear spectral axis present? */
    if (wcs->spec >= 0 && wcs->types[wcs->spec] == 3300) {
       spcini(wcsspc);
-      spctyp(wcs->ctype[wcs->spec], stype, scode, 0, 0, 0, 0, 0);
+      spctyp(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0, 0x0, 0x0, 0x0);
       strcpy(wcsspc->type, stype);
       strcpy(wcsspc->code, scode);
 
@@ -1688,7 +1688,7 @@ int wcs_types(struct wcsprm *wcs)
                return 4;
             }
 
-         } else if (spctyp(ctypei, 0, 0, 0, 0, 0, 0, 0) == 0) {
+         } else if (spctyp(ctypei, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0) == 0) {
             /* Spectral axis. */
             if (wcs->spec < 0) wcs->spec = i;
             wcs->types[i] += 3000;
@@ -1699,7 +1699,7 @@ int wcs_types(struct wcsprm *wcs)
 
 
       /* CTYPEia is in "4-3" form; is it a recognized spectral type? */
-      if (spctyp(ctypei, 0, scode, 0, 0, 0, 0, 0) == 0) {
+      if (spctyp(ctypei, 0x0, scode, 0x0, 0x0, 0x0, 0x0, 0x0) == 0) {
          /* Spectral axis found (possibly linear, e.g. FREQ-LSR). */
          wcs->types[i] = 3000;
 
@@ -1854,7 +1854,7 @@ int wcs_units(struct wcsprm *wcs)
          /* Spectral axis. */
          strncpy(ctype, wcs->ctype[i], 8);
          ctype[8] = '\0';
-         spctyp(ctype, 0, 0, 0, units, 0, 0, 0);
+         spctyp(ctype, 0x0, 0x0, 0x0, units, 0x0, 0x0, 0x0);
          break;
 
       default:
@@ -2951,7 +2951,7 @@ int wcssptr(
    wcs->flag = 0;
    wcs->cdelt[j] = cdelt;
    wcs->crval[j] = crval;
-   spctyp(ctype, 0, 0, 0, wcs->cunit[j], 0, 0, 0);
+   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
 
    /* Extract the Doppler frame from AIPS-convention types. */
    code = wcs->ctype[j] + 4;

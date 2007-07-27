@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.c,v 4.2.1.4 2007/07/11 02:01:30 cal103 Exp $
+*   $Id: spc.c,v 4.2.1.5 2007/07/27 08:43:10 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -804,7 +804,7 @@ int spcspx(
    struct spxprm spx;
 
    /* Analyse the spectral axis code. */
-   if (spctyp(ctypeS, stype, scode, 0, 0, ptype, xtype, restreq)) {
+   if (spctyp(ctypeS, stype, scode, 0x0, 0x0, ptype, xtype, restreq)) {
       return 2;
    }
 
@@ -944,7 +944,7 @@ int spcxps(
    struct spxprm spx;
 
    /* Analyse the spectral axis type. */
-   if (spctyp(ctypeS, stype, scode, 0, 0, ptype, xtype, restreq)) {
+   if (spctyp(ctypeS, stype, scode, 0x0, 0x0, ptype, xtype, restreq)) {
       return 2;
    }
 
