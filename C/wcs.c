@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.6 2007/07/11 02:01:30 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.7 2007/07/27 04:32:14 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1038,6 +1038,7 @@ int wcsprt(const struct wcsprm *wcs)
       printf("\n");
    }
 
+   /* Coordinate increment at reference point. */
    printf("      cdelt: %p\n", (void *)wcs->cdelt);
    printf("            ");
    for (i = 0; i < wcs->naxis; i++) {
@@ -1045,7 +1046,7 @@ int wcsprt(const struct wcsprm *wcs)
    }
    printf("\n");
 
-   /* Coordinate reference value. */
+   /* Coordinate value at reference point. */
    printf("      crval: %p\n", (void *)wcs->crval);
    printf("            ");
    for (i = 0; i < wcs->naxis; i++) {
@@ -1881,6 +1882,9 @@ int wcs_units(struct wcsprm *wcs)
 
             strcpy(wcs->cunit[i], units);
          }
+
+      } else {
+         strcpy(wcs->cunit[i], units);
       }
    }
 
