@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2.1.5 2007/07/27 00:44:21 cal103 Exp $
+*   $Id: prj.c,v 4.2.1.6 2007/07/27 05:50:38 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -144,7 +144,7 @@ struct prjprm *prj;
    prj->theta0 = UNDEFINED;
    prj->bounds = 1;
 
-   strcpy(prj->name, "Undefined");
+   strcpy(prj->name, "undefined");
    prj->category  = 0;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -434,7 +434,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Zenithal/azimuthal perspective");
+   strcpy(prj->name, "zenithal/azimuthal perspective");
    prj->category  = ZENITHAL;
    prj->pvrange   = 102;
    prj->simplezen = prj->pv[2] == 0.0;
@@ -746,7 +746,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[3])) prj->pv[3] = 90.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Slant zenithal perspective");
+   strcpy(prj->name, "slant zenithal perspective");
    prj->category  = ZENITHAL;
    prj->pvrange   = 103;
    prj->simplezen = prj->pv[3] == 90.0;
@@ -1059,7 +1059,7 @@ struct prjprm *prj;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Gnomonic");
+   strcpy(prj->name, "gnomonic");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -1269,7 +1269,7 @@ struct prjprm *prj;
    prj->flag = STG;
    strcpy(prj->code, "STG");
 
-   strcpy(prj->name, "Stereographic");
+   strcpy(prj->name, "stereographic");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -1491,7 +1491,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Orthographic/synthesis");
+   strcpy(prj->name, "orthographic/synthesis");
    prj->category  = ZENITHAL;
    prj->pvrange   = 102;
    prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
@@ -1814,7 +1814,7 @@ struct prjprm *prj;
    prj->flag = ARC;
    strcpy(prj->code, "ARC");
 
-   strcpy(prj->name, "Zenithal/azimuthal equidistant");
+   strcpy(prj->name, "zenithal/azimuthal equidistant");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -2028,7 +2028,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[3])) prj->pv[3] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Zenithal/azimuthal polynomial");
+   strcpy(prj->name, "zenithal/azimuthal polynomial");
    prj->category  = ZENITHAL;
    prj->pvrange   = 30;
    prj->simplezen = 1;
@@ -2401,7 +2401,7 @@ struct prjprm *prj;
    prj->flag = ZEA;
    strcpy(prj->code, "ZEA");
 
-   strcpy(prj->name, "Zenithal/azimuthal equal area");
+   strcpy(prj->name, "zenithal/azimuthal equal area");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -2932,7 +2932,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
    if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
 
-   strcpy(prj->name, "Cylindrical perspective");
+   strcpy(prj->name, "cylindrical perspective");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -3159,7 +3159,7 @@ struct prjprm *prj;
 
    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
 
-   strcpy(prj->name, "Cylindrical equal area");
+   strcpy(prj->name, "cylindrical equal area");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 101;
    prj->simplezen = 0;
@@ -3368,7 +3368,7 @@ struct prjprm *prj;
    prj->flag = CAR;
    strcpy(prj->code, "CAR");
 
-   strcpy(prj->name, "Plate caree");
+   strcpy(prj->name, "plate caree");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -3945,7 +3945,7 @@ struct prjprm *prj;
    prj->flag = PAR;
    strcpy(prj->code, "PAR");
 
-   strcpy(prj->name, "Parabolic");
+   strcpy(prj->name, "parabolic");
    prj->category  = PSEUDOCYLINDRICAL;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -4700,7 +4700,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic perspective");
+   strcpy(prj->name, "conic perspective");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -4949,7 +4949,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic equal area");
+   strcpy(prj->name, "conic equal area");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5202,7 +5202,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic equidistant");
+   strcpy(prj->name, "conic equidistant");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5428,7 +5428,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic orthomorphic");
+   strcpy(prj->name, "conic orthomorphic");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5909,7 +5909,7 @@ struct prjprm *prj;
    prj->flag = PCO;
    strcpy(prj->code, "PCO");
 
-   strcpy(prj->name, "Polyconic");
+   strcpy(prj->name, "polyconic");
    prj->category  = POLYCONIC;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -6175,7 +6175,7 @@ struct prjprm *prj;
    prj->flag = TSC;
    strcpy(prj->code, "TSC");
 
-   strcpy(prj->name, "Tangential spherical cube");
+   strcpy(prj->name, "tangential spherical cube");
    prj->category  = QUADCUBE;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -6975,7 +6975,7 @@ struct prjprm *prj;
    prj->flag = QSC;
    strcpy(prj->code, "QSC");
 
-   strcpy(prj->name, "Quadrilateralized spherical cube");
+   strcpy(prj->name, "quadrilateralized spherical cube");
    prj->category  = QUADCUBE;
    prj->pvrange   = 0;
    prj->simplezen = 0;
