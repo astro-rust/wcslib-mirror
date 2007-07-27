@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2.1.4 2007/07/11 02:01:30 cal103 Exp $
+*   $Id: prj.c,v 4.2.1.5 2007/07/27 00:44:21 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -250,70 +250,72 @@ int prjset(prj)
 struct prjprm *prj;
 
 {
+   int status;
+
    if (prj == 0x0) return 1;
 
    /* Invoke the relevant initialization routine. */
    prj->code[3] = '\0';
    if (strcmp(prj->code, "AZP") == 0) {
-      azpset(prj);
+      status = azpset(prj);
    } else if (strcmp(prj->code, "SZP") == 0) {
-      szpset(prj);
+      status = szpset(prj);
    } else if (strcmp(prj->code, "TAN") == 0) {
-      tanset(prj);
+      status = tanset(prj);
    } else if (strcmp(prj->code, "STG") == 0) {
-      stgset(prj);
+      status = stgset(prj);
    } else if (strcmp(prj->code, "SIN") == 0) {
-      sinset(prj);
+      status = sinset(prj);
    } else if (strcmp(prj->code, "ARC") == 0) {
-      arcset(prj);
+      status = arcset(prj);
    } else if (strcmp(prj->code, "ZPN") == 0) {
-      zpnset(prj);
+      status = zpnset(prj);
    } else if (strcmp(prj->code, "ZEA") == 0) {
-      zeaset(prj);
+      status = zeaset(prj);
    } else if (strcmp(prj->code, "AIR") == 0) {
-      airset(prj);
+      status = airset(prj);
    } else if (strcmp(prj->code, "CYP") == 0) {
-      cypset(prj);
+      status = cypset(prj);
    } else if (strcmp(prj->code, "CEA") == 0) {
-      ceaset(prj);
+      status = ceaset(prj);
    } else if (strcmp(prj->code, "CAR") == 0) {
-      carset(prj);
+      status = carset(prj);
    } else if (strcmp(prj->code, "MER") == 0) {
-      merset(prj);
+      status = merset(prj);
    } else if (strcmp(prj->code, "SFL") == 0) {
-      sflset(prj);
+      status = sflset(prj);
    } else if (strcmp(prj->code, "PAR") == 0) {
-      parset(prj);
+      status = parset(prj);
    } else if (strcmp(prj->code, "MOL") == 0) {
-      molset(prj);
+      status = molset(prj);
    } else if (strcmp(prj->code, "AIT") == 0) {
-      aitset(prj);
+      status = aitset(prj);
    } else if (strcmp(prj->code, "COP") == 0) {
-      copset(prj);
+      status = copset(prj);
    } else if (strcmp(prj->code, "COE") == 0) {
-      coeset(prj);
+      status = coeset(prj);
    } else if (strcmp(prj->code, "COD") == 0) {
-      codset(prj);
+      status = codset(prj);
    } else if (strcmp(prj->code, "COO") == 0) {
-      cooset(prj);
+      status = cooset(prj);
    } else if (strcmp(prj->code, "BON") == 0) {
-      bonset(prj);
+      status = bonset(prj);
    } else if (strcmp(prj->code, "PCO") == 0) {
-      pcoset(prj);
+      status = pcoset(prj);
    } else if (strcmp(prj->code, "TSC") == 0) {
-      tscset(prj);
+      status = tscset(prj);
    } else if (strcmp(prj->code, "CSC") == 0) {
-      cscset(prj);
+      status = cscset(prj);
    } else if (strcmp(prj->code, "QSC") == 0) {
-      qscset(prj);
+      status = qscset(prj);
    } else if (strcmp(prj->code, "HPX") == 0) {
-      hpxset(prj);
+      status = hpxset(prj);
    } else {
       /* Unrecognized projection code. */
-      return 2;
+      status = 2;
    }
 
-   return 0;
+   return status;
 }
 
 /*--------------------------------------------------------------------------*/
