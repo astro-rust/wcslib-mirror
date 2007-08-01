@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.h,v 4.2.1.4 2007/07/27 08:47:26 cal103 Exp $
+*   $Id: wcshdr.h,v 4.2.1.5 2007/08/01 08:21:23 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -343,6 +343,15 @@
 *   lists forms by manipulating the colnum or colax[] members of the wcsprm
 *   struct.
 *
+*   Given:
+*      relax    int      Degree of permissiveness:
+*                           0: Recognize only FITS keywords defined by the
+*                              published WCS standard.
+*                          -1: Admit all informal extensions of the WCS
+*                              standard.
+*                        Fine-grained control of the degree of permissiveness
+*                        is also possible, see note 5 below.
+*
 *   Given and returned:
 *      wcs      struct wcsprm*
 *                        Pointer to a wcsprm struct containing coordinate
@@ -480,6 +489,9 @@
 *       should be set by using the preprocessor macros defined below for the
 *       purpose.
 *
+*         WCSHDR_none: Don't accept any extensions, treat non-conformant cards
+*               as though they did not exist in the header.
+*
 *         WCSHDR_all: Accept all extensions recognized by the parser (the
 *               other flag bits are ignored).
 *
@@ -570,6 +582,7 @@
 *                  VELANGLa   VANGna
 *                  VELREFa      -     ... No column-specific form.
 *                  VSOURCEa   VSOUna  ... Only if WCSHDR_VSOURCE is set.
+*        WCSAXESa?
 *                  WCSNAMEa   TWCSna
 *                  ZSOURCEa   ZSOUna
 *
@@ -612,6 +625,96 @@
 *       elements in the pv[] and ps[] arrays, indeed they will often be of
 *       zero length.
 *
+*    8) wcshdo() interprets the "relax" argument as a vector of flag bits to
+*       provide fine-grained control over what non-standard WCS cards to
+*       write.  The flag bits are subject to change in future and should be
+*       set by using the preprocessor macros defined below for the purpose.
+*
+*         WCSHDO_none: Don't use any extensions.
+*
+*         WCSHDO_all: Write all recognized extensions, equivalent to setting
+*               each flag bit.
+*
+*         WCSHDO_safe: Write all extensions that are considered to be safe and
+*               recommended.
+*
+*         WCSHDO_DOBS: Write DOBSn, the column-specific analogue of DATE-OBS
+*               for use in binary tables and pixel lists.  WCS Paper III
+*               introduced DATE-AVG and DAVGn but by an oversight DOBSn (the
+*               obvious analogy) was never formally defined by the standard. 
+*               The alternative to using DOBSn is to write DATE-OBS which
+*               applies to the whole table.  This usage is considered to be
+*               safe and is recommended.
+*
+*         WCSHDO_TPC: Paper I defined
+*
+*                 TPn_ka and TCn_ka for pixel lists
+*
+*               but Paper II uses TPCn_ka in one example and subsequently the
+*               errata for the WCS papers legitimized the use of
+*
+*                 TPCn_ka and TCDn_ka for pixel lists
+*
+*               provided that the keyword does not exceed eight characters.
+*               This usage is considered to be safe and is recommended because
+*               of the non-mnemonic terseness of the shorter forms.
+*
+*         WCSHDO_PV: Paper I defined
+*
+*                 iVn_ma and iSn_ma for bintables and
+*                 TVn_ma and TSn_ma for pixel lists
+*
+*               but Paper II uses iPVn_ma and TPVn_ma in the examples and
+*               subsequently the errata for the WCS papers legitimized the
+*               use of
+*
+*                 iPVn_ma and iPSn_ma for bintables and
+*                 TPVn_ma and TPSn_ma for pixel lists
+*
+*               provided that the keyword does not exceed eight characters.
+*               This usage is considered to be safe and is recommended because
+*               of the non-mnemonic terseness of the shorter forms.
+*
+*         WCSHDO_CRPX: For historical reasons Paper I defined
+*
+*                 jCRPXn, iCDLTn, iCRVLn, iCUNIn, and iCTYPn for bintables and
+*                 TCRPXn, TCDLTn, TCRVLn, TCUNIn, and TCTYPn for pixel lists
+*
+*               for use without an alternate version specifier.  However,
+*               subject to the eight-character keyword constraint, in order to
+*               accommodate column numbers greater than 99 it also defined
+*
+*                 jCRPna, iCDEna, iCRVna, iCUNna, and iCTYna for bintables and
+*                 TCRPna, TCDEna, TCRVna, TCUNna, and TCTYna for pixel lists
+*
+*               for use with an alternate version specifier (the 'a').  Like
+*               the PC, CD, PV, and PS keywords there is an obvious tendency
+*               to confuse these two forms for column numbers up to 99.  It
+*               is very unlikely that a parser would reject keywords in the
+*               first set with a non-blank alternate version specifier so this
+*               usage is considered to be safe and is recommended.
+*
+*         WCSHDO_CNAM: Papers I and III defined
+*
+*                 iCNAna,  iCRDna,  and iCSYna  for bintables and
+*                 TCNAna,  TCRDna,  and TCSYna  for pixel lists
+*
+*               By analogy with the above the long forms would be
+*
+*                 iCNAMna, iCRDEna, and iCSYEna for bintables and
+*                 TCNAMna, TCRDEna, and TCSYEna for pixel lists
+*
+*               This usage is potentially unsafe and is not recommended at
+*               this time.
+*
+*         WCSHDO_WCSN: Paper I mistakenly defined the pixel list form of
+*               WCSNAMEa as TWCSna instead of WCSNna; the 'T' is meant to
+*               substitute for the axis number in the binary table form of the
+*               keyword - note that keywords defined in Papers II and III that
+*               are not parameterised by axis number have identical forms for
+*               binary tables and pixel lists.  This usage is potentially
+*               unsafe and is not recommended at this time.
+*
 *
 *   Status return values
 *   --------------------
@@ -629,6 +732,7 @@
 extern "C" {
 #endif
 
+#define WCSHDR_none     0x000
 #define WCSHDR_all      0x001
 #define WCSHDR_reject   0x002
 #define WCSHDR_CROTAia  0x004
@@ -642,6 +746,17 @@ extern "C" {
 #define WCSHDR_LONGKEY  0x400
 #define WCSHDR_TSCOPE   0x800
 
+#define WCSHDO_none 0x00
+#define WCSHDO_all  0xFF
+#define WCSHDO_safe 0x0F
+#define WCSHDO_DOBS 0x01
+#define WCSHDO_TPC  0x02
+#define WCSHDO_PV   0x04
+#define WCSHDO_CRPX 0x08
+#define WCSHDO_CNAM 0x10
+#define WCSHDO_WCSN 0x20
+
+
 extern const char *wcshdr_errmsg[];
 
 
@@ -650,7 +765,7 @@ int wcsbth(char *, int, int, int, int *, int *, struct wcsprm **);
 int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
 int wcsvfree(int *, struct wcsprm **);
-int wcshdo(struct wcsprm *, int *, char **);
+int wcshdo(int, struct wcsprm *, int *, char **);
 
 
 #ifdef __cplusplus
