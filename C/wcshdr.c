@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.3 2007/07/27 07:23:45 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.4 2007/08/01 08:23:46 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -35,9 +35,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "wcsutil.h"
 #include "wcsmath.h"
 #include "wcshdr.h"
-#include "wcsutil.h"
 #include "tab.h"
 #include "wcs.h"
 
@@ -49,6 +49,10 @@ const char *wcshdr_errmsg[] = {
    "Null wcsprm pointer passed",
    "Memory allocation failed",
    "Invalid tabular parameters"};
+
+void wcshdo_util(int, const char [], const char [], int, const char [], int,
+   int, int, char, int, int [], char [], const char [], int *, char **,
+   int *);
 
 /*--------------------------------------------------------------------------*/
 
@@ -399,12 +403,15 @@ int wcsvfree(int *nwcs, struct wcsprm **wcs)
 
 /*--------------------------------------------------------------------------*/
 
-int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
+int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
+
+/* CUBEFACE and STOKES handling? */
 
 {
-   char alt, comment[72], keyvalue[72], keyword[8], ptype, xtype,
-        xyz[] = "XYZ";
-   int  i, j, k, naxis, status;
+   char alt, comment[72], keyvalue[72], keyword[16], obsg[8] = "OBSG?",
+        obsgeo[8] = "OBSGEO-?", ptype, xtype, xyz[] = "XYZ";
+   int  bintab, col0, *colax, colnum, i, j, k, naxis, pixlist, primage,
+        status;
    struct wtbarr *wtbp;
 
    *ncards = 0;
@@ -422,17 +429,40 @@ int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
       return 0;
    }
 
+
+   /* These are mainly for convenience. */
    alt = wcs->alt[0];
+   if (alt == ' ') alt = '\0';
+   colnum = wcs->colnum;
+   colax  = wcs->colax;
 
-   sprintf(keyword,  "WCSAXES%c", alt);
-   sprintf(keyvalue, "%20d", naxis);
-   wcsutil_hdr("Number of coordinate axes", keyword, keyvalue, ncards, header,
-      &status);
+   primage = 0;
+   bintab  = 0;
+   pixlist = 0;
+   if (colnum) {
+      bintab  = 1;
+      col0 = colnum;
+   } else if (colax[0]) {
+      pixlist = 1;
+      col0 = colax[0];
+   } else {
+      primage = 1;
+   }
 
+
+   /* WCS dimension. */
+   if (!pixlist) {
+      sprintf(keyvalue, "%20d", naxis);
+      wcshdo_util(relax, "WCSAXES", "WCAX", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Number of coordinate axes",
+         ncards, header, &status);
+   }
+
+   /* Reference pixel coordinates. */
    for (j = 0; j < naxis; j++) {
-      sprintf(keyword,  "CRPIX%d%c", j+1, alt);
       sprintf(keyvalue, "%20.12g", wcs->crpix[j]);
-      wcsutil_hdr("Pixel coordinate of reference point", keyword, keyvalue,
+      wcshdo_util(relax, "CRPIX", "CRP", WCSHDO_CRPX, "CRPX", 0, j+1, 0, alt,
+         colnum, colax, keyvalue, "Pixel coordinate of reference point",
          ncards, header, &status);
    }
 
@@ -445,46 +475,49 @@ int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
          } else {
            if (wcs->pc[k] == 0.0) continue;
          }
-         sprintf(keyword,  "PC%d_%d%c", i+1, j+1, alt);
+
          sprintf(keyvalue, "%20.12g", wcs->pc[k]);
-         wcsutil_hdr("Coordinate transformation matrix element", keyword,
-            keyvalue, ncards, header, &status);
+         wcshdo_util(relax, "PC", bintab ? "PC" : "P", WCSHDO_TPC,
+            bintab ? 0x0 : "PC", i+1, j+1, 0, alt, colnum, colax, keyvalue,
+            "Coordinate transformation matrix element",
+            ncards, header, &status);
       }
    }
 
    /* Coordinate increment at reference point. */
    for (i = 0; i < naxis; i++) {
-      sprintf(keyword,  "CDELT%d%c", i+1, alt);
       sprintf(keyvalue, "%20.12g", wcs->cdelt[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate increment at reference point");
-      wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
+      wcshdo_util(relax, "CDELT", "CDE", WCSHDO_CRPX, "CDLT", i+1, 0, 0, alt,
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
    /* Coordinate value at reference point. */
    for (i = 0; i < naxis; i++) {
-      sprintf(keyword,  "CRVAL%d%c", i+1, alt);
       sprintf(keyvalue, "%20.12g", wcs->crval[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate value at reference point");
-      wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
+      wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPX, "CRVL", i+1, 0, 0, alt,
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
    /* Units of coordinate increment and reference value. */
    for (i = 0; i < naxis; i++) {
       if (wcs->cunit[i][0] == '\0') continue;
-      sprintf(keyword,  "CUNIT%d%c", i+1, alt);
+
       sprintf(keyvalue, "'%s'", wcs->cunit[i]);
-      wcsutil_hdr("Units of coordinate increment and value",
-         keyword, keyvalue, ncards, header, &status);
+      wcshdo_util(relax, "CUNIT", "CUN", WCSHDO_CRPX, "CUNI", i+1, 0, 0, alt,
+         colnum, colax, keyvalue, "Units of coordinate increment and value",
+         ncards, header, &status);
    }
 
    /* Coordinate type. */
    for (i = 0; i < naxis; i++) {
       if (wcs->ctype[i][0] == '\0') continue;
-      sprintf(keyword,  "CTYPE%d%c", i+1, alt);
+
       sprintf(keyvalue, "'%s'", wcs->ctype[i]);
       strcpy(comment, "Coordinate type code");
       if (i == wcs->lng || i == wcs->lat) {
@@ -536,41 +569,13 @@ int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
             }
          }
       }
-      wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
-   }
 
-   /* Celestial and spectral transformation parameters. */
-   if (!undefined(wcs->lonpole)) {
-      sprintf(keyword,  "LONPOLE%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->lonpole);
-      wcsutil_hdr("[deg] Native longitude of celestial pole", keyword,
-         keyvalue, ncards, header, &status);
-   }
-
-   if (!undefined(wcs->latpole)) {
-      sprintf(keyword,  "LATPOLE%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->latpole);
-      wcsutil_hdr("[deg] Native latitude of celestial pole", keyword,
-         keyvalue, ncards, header, &status);
-   }
-
-   if (!undefined(wcs->restfrq)) {
-      sprintf(keyword,  "RESTFRQ%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->restfrq);
-      wcsutil_hdr("[Hz] Line rest frequency", keyword, keyvalue, ncards,
-         header, &status);
-   }
-
-   if (!undefined(wcs->restwav)) {
-      sprintf(keyword,  "RESTWAV%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->restwav);
-      wcsutil_hdr("[m] Line rest wavelength", keyword, keyvalue, ncards,
-         header, &status);
+      wcshdo_util(relax, "CTYPE", "CTY", WCSHDO_CRPX, "CTYP", i+1, 0, 0, alt,
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
    /* Parameter values. */
    for (k = 0; k < wcs->npv; k++) {
-      sprintf(keyword,  "PV%d_%d%c", (wcs->pv[k]).i, (wcs->pv[k]).m, alt);
       sprintf(keyvalue, "%20.12g", (wcs->pv[k]).value);
       if ((wcs->pv[k]).i == (wcs->lng + 1)) {
          switch ((wcs->pv[k]).m) {
@@ -581,12 +586,24 @@ int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
             strcpy(comment, "[deg] Native latitude  of the reference point");
             break;
          case 3:
-            sprintf(comment, "[deg] alias for LONPOLE%c (has precedence)",
-                    alt);
+            if (primage) {
+               sprintf(keyword, "LONPOLE%c", alt);
+            } else if (bintab) {
+               sprintf(keyword, "LONP%d%c", colnum, alt);
+            } else {
+               sprintf(keyword, "LONP%d%c", colax[(wcs->pv[k]).i - 1], alt);
+            }
+            sprintf(comment, "[deg] alias for %s (has precedence)", keyword);
             break;
          case 4:
-            sprintf(comment, "[deg] alias for LATPOLE%c (has precedence)",
-                    alt);
+            if (primage) {
+               sprintf(keyword, "LATPOLE%c", alt);
+            } else if (bintab) {
+               sprintf(keyword, "LATP%d%c", colnum, alt);
+            } else {
+               sprintf(keyword, "LATP%d%c", colax[(wcs->pv[k]).i - 1], alt);
+            }
+            sprintf(comment, "[deg] alias for %s (has precedence)", keyword);
             break;
          }
       } else if ((wcs->pv[k]).i == (wcs->lat + 1)) {
@@ -594,155 +611,396 @@ int wcshdo(struct wcsprm *wcs, int *ncards, char **header)
       } else {
         strcpy(comment, "Coordinate transformation parameter");
       }
-      wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
-   }
 
-   for (k = 0; k < wcs->nps; k++) {
-      sprintf(keyword,  "PS%d_%d%c", (wcs->ps[k]).i, (wcs->ps[k]).m, alt);
-      sprintf(keyvalue, "'%s'", (wcs->ps[k]).value);
-      wcsutil_hdr("Coordinate transformation parameter", keyword, keyvalue,
+      wcshdo_util(relax, "PV", "V", WCSHDO_PV, "PV", wcs->pv[k].i, -1,
+         wcs->pv[k].m, alt, colnum, colax, keyvalue, comment,
          ncards, header, &status);
    }
 
-   if (wcs->wcsname[0]) {
-      sprintf(keyword,  "WCSNAME%c", alt);
-      sprintf(keyvalue, "'%s'", wcs->wcsname);
-      wcsutil_hdr("Coordinate system title", keyword, keyvalue, ncards,
-         header, &status);
+   for (k = 0; k < wcs->nps; k++) {
+      sprintf(keyvalue, "'%s'", (wcs->ps[k]).value);
+
+      wcshdo_util(relax, "PS", "S", WCSHDO_PV, "PS", wcs->ps[k].i, -1,
+         wcs->ps[k].m, alt, colnum, colax, keyvalue,
+         "Coordinate transformation parameter",
+         ncards, header, &status);
    }
 
-   if (wcs->cname) {
-      for (i = 0; i < naxis; i++) {
-         if (wcs->cname[i][0] == '\0') continue;
-         sprintf(keyword,  "CNAME%d%c", i+1, alt);
-         sprintf(keyvalue, "'%s'", wcs->cname[i]);
-         wcsutil_hdr("Axis name for labelling purposes", keyword, keyvalue,
+   /* Celestial and spectral transformation parameters. */
+   if (!undefined(wcs->lonpole)) {
+      sprintf(keyvalue, "%20.12g", wcs->lonpole);
+      wcshdo_util(relax, "LONPOLE", "LONP", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[deg] Native longitude of celestial pole",
+         ncards, header, &status);
+   }
+
+   if (!undefined(wcs->latpole)) {
+      sprintf(keyvalue, "%20.12g", wcs->latpole);
+      wcshdo_util(relax, "LATPOLE", "LATP", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[deg] Native latitude of celestial pole",
+         ncards, header, &status);
+   }
+
+   if (!undefined(wcs->restfrq)) {
+      sprintf(keyvalue, "%20.12g", wcs->restfrq);
+      wcshdo_util(relax, "RESTFRQ", "RFRQ", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[Hz] Line rest frequency",
+         ncards, header, &status);
+   }
+
+   if (!undefined(wcs->restwav)) {
+      sprintf(keyvalue, "%20.12g", wcs->restwav);
+      wcshdo_util(relax, "RESTWAV", "RWAV", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[Hz] Line rest wavelength",
+         ncards, header, &status);
+   }
+
+   /* Coordinate system title. */
+   if (wcs->wcsname[0]) {
+      sprintf(keyvalue, "'%s'", wcs->wcsname);
+      if (bintab) {
+         wcshdo_util(relax, "WCSNAME", "WCSN", 0, 0x0, 0, 0, 0, alt,
+            colnum, colax, keyvalue, "Coordinate system title",
+            ncards, header, &status);
+      } else {
+         /* TWCS was a mistake. */
+         wcshdo_util(relax, "WCSNAME", "TWCS", WCSHDO_WCSN, "WCSN", 0, 0, 0,
+            alt, colnum, colax, keyvalue, "Coordinate system title",
             ncards, header, &status);
       }
    }
 
+   /* Coordinate axis title. */
+   if (wcs->cname) {
+      for (i = 0; i < naxis; i++) {
+         if (wcs->cname[i][0] == '\0') continue;
+
+         sprintf(keyvalue, "'%s'", wcs->cname[i]);
+         wcshdo_util(relax, "CNAME", "CNA", WCSHDO_CNAM, "CNAM", i+1, 0, 0,
+            alt, colnum, colax, keyvalue, "Axis name for labelling purposes",
+            ncards, header, &status);
+      }
+   }
+
+   /* Random error in coordinate. */
    if (wcs->crder) {
       for (i = 0; i < naxis; i++) {
          if (undefined(wcs->crder[i])) continue;
-         sprintf(keyword,  "CRDER%d%c", i+1, alt);
+
          sprintf(keyvalue, "%20.12g", wcs->crder[i]);
          comment[0] = '\0';
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Random error in coordinate");
-         wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
+         wcshdo_util(relax, "CRDER", "CRD", WCSHDO_CNAM, "CRDE", i+1, 0, 0,
+            alt, colnum, colax, keyvalue, comment, ncards, header, &status);
       }
    }
 
+   /* Systematic error in coordinate. */
    if (wcs->csyer) {
       for (i = 0; i < naxis; i++) {
          if (undefined(wcs->csyer[i])) continue;
-         sprintf(keyword,  "CSYER%d%c", i+1, alt);
+
          sprintf(keyvalue, "%20.12g", wcs->csyer[i]);
          comment[0] = '\0';
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Systematic error in coordinate");
-         wcsutil_hdr(comment, keyword, keyvalue, ncards, header, &status);
+         wcshdo_util(relax, "CSYER", "CSY", WCSHDO_CNAM, "CSYE", i+1, 0, 0,
+            alt, colnum, colax, keyvalue, comment, ncards, header, &status);
       }
    }
 
+   /* Equatorial coordinate system type. */
    if (wcs->radesys[0]) {
-      sprintf(keyword,  "RADESYS%c", alt);
       sprintf(keyvalue, "'%s'", wcs->radesys);
-      wcsutil_hdr("Equatorial coordinate system", keyword, keyvalue, ncards,
-         header, &status);
+      wcshdo_util(relax, "RADESYS", "RADE", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Equatorial coordinate system", 
+         ncards, header, &status);
    }
 
+   /* Equinox of equatorial coordinate system. */
    if (!undefined(wcs->equinox)) {
-      sprintf(keyword,  "EQUINOX%c", alt);
       sprintf(keyvalue, "%20.12g", wcs->equinox);
-      wcsutil_hdr("[yr] Equinox of equatorial coordinates", keyword, keyvalue,
+      wcshdo_util(relax, "EQUINOX", "EQUI", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[yr] Equinox of equatorial coordinates",
          ncards, header, &status);
    }
 
+   /* Reference frame of spectral coordinates. */
    if (wcs->specsys[0]) {
-      sprintf(keyword,  "SPECSYS%c", alt);
       sprintf(keyvalue, "'%s'", wcs->specsys);
-      wcsutil_hdr("Reference frame of spectral coordinates", keyword,
-         keyvalue, ncards, header, &status);
-   }
-
-   if (wcs->ssysobs[0]) {
-      sprintf(keyword,  "SSYSOBS%c", alt);
-      sprintf(keyvalue, "'%s'", wcs->ssysobs);
-      wcsutil_hdr("Reference frame of spectral observation", keyword,
-         keyvalue, ncards, header, &status);
-   }
-
-   if (!undefined(wcs->velosys)) {
-      sprintf(keyword,  "VELOSYS%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->velosys);
-      wcsutil_hdr("[m/s] Velocity towards source", keyword, keyvalue, ncards,
-         header, &status);
-   }
-
-   if (wcs->ssyssrc[0]) {
-      sprintf(keyword,  "SSYSSRC%c", alt);
-      sprintf(keyvalue, "'%s'", wcs->ssyssrc);
-      wcsutil_hdr("Reference frame of source redshift", keyword, keyvalue,
+      wcshdo_util(relax, "SPECSYS", "SPEC", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Reference frame of spectral coordinates",
          ncards, header, &status);
    }
 
-   if (!undefined(wcs->zsource)) {
-      sprintf(keyword,  "ZSOURCE%c", alt);
-      sprintf(keyvalue, "%20.12g", wcs->zsource);
-      wcsutil_hdr("Redshift of the source", keyword, keyvalue, ncards,
-         header, &status);
+   /* Reference frame of spectral observation. */
+   if (wcs->ssysobs[0]) {
+      sprintf(keyvalue, "'%s'", wcs->ssysobs);
+      wcshdo_util(relax, "SSYSOBS", "SOBS", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Reference frame of spectral observation",
+         ncards, header, &status);
    }
 
+   /* Observer's velocity towards source. */
+   if (!undefined(wcs->velosys)) {
+      sprintf(keyvalue, "%20.12g", wcs->velosys);
+      wcshdo_util(relax, "VELOSYS", "VSYS", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "[m/s] Velocity towards source",
+         ncards, header, &status);
+   }
+
+   /* Reference frame of source redshift. */
+   if (wcs->ssyssrc[0]) {
+      sprintf(keyvalue, "'%s'", wcs->ssyssrc);
+      wcshdo_util(relax, "SSYSSRC", "SSRC", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Reference frame of source redshift",
+         ncards, header, &status);
+   }
+
+   /* Redshift of the source. */
+   if (!undefined(wcs->zsource)) {
+      sprintf(keyvalue, "%20.12g", wcs->zsource);
+      wcshdo_util(relax, "ZSOURCE", "ZSOU", 0, 0x0, 0, 0, 0, alt,
+         colnum, colax, keyvalue, "Redshift of the source",
+         ncards, header, &status);
+   }
+
+   /* Observatory coordinates. */
    for (k = 0; k < 3; k++) {
       if (undefined(wcs->obsgeo[k])) continue;
-      sprintf(keyword,  "OBSGEO-%c%c", xyz[k], alt);
+
       sprintf(keyvalue, "%20.12g", wcs->obsgeo[k]);
-      wcsutil_hdr("[m] ITRF observatory coordinates", keyword, keyvalue,
-         ncards, header, &status);
+      sprintf(comment, "[m] ITRF observatory %c-coordinate", xyz[k]);
+      obsgeo[7] = xyz[k];
+      obsg[4]   = xyz[k];
+      wcshdo_util(relax, obsgeo, obsg, 0, 0x0, 0, 0, 0, ' ',
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
+   /* MJD of observation. */
    if (!undefined(wcs->mjdobs)) {
-      sprintf(keyword,  "MJD-OBS");
       sprintf(keyvalue, "%20.12g", wcs->mjdobs);
-      wcsutil_hdr("[d] MJD(UTC) at start of observation", keyword, keyvalue,
-         ncards, header, &status);
+
+      strcpy(comment, "[d] MJD of observation");
+      if (wcs->dateobs[0]) {
+         if (primage || (relax & 1) == 0) {
+            sprintf(comment+22, " matching DATE-OBS", alt);
+         } else {
+            sprintf(comment+22, " matching DOBS%d", col0);
+         }
+      }
+
+      wcshdo_util(relax, "MJD-OBS", "MJDOB", 0, 0x0, 0, 0, 0, ' ',
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
+   /* MJD mid-observation time. */
    if (!undefined(wcs->mjdavg)) {
-      sprintf(keyword,  "MJD-AVG");
       sprintf(keyvalue, "%20.12g", wcs->mjdavg);
-      wcsutil_hdr("[d] MJD(UTC) mid-observation time", keyword, keyvalue,
-         ncards, header, &status);
+
+      strcpy(comment, "[d] MJD mid-observation");
+      if (wcs->dateavg[0]) {
+         if (primage) {
+            sprintf(comment+23, " matching DATE-AVG", alt);
+         } else {
+            sprintf(comment+23, " matching DAVG%d", col0);
+         }
+      }
+
+      wcshdo_util(relax, "MJD-AVG", "MJDA", 0, 0x0, 0, 0, 0, ' ',
+         colnum, colax, keyvalue, comment, ncards, header, &status);
    }
 
-   if (wcs->dateavg[0]) {
-      sprintf(keyword,  "DATE-AVG");
-      sprintf(keyvalue, "'%s'", wcs->dateavg);
-      wcsutil_hdr("ISO-8601 UTC date corresponding to MJD-AVG", keyword,
-         keyvalue, ncards, header, &status);
-   }
-
+   /* ISO-8601 date corresponding to MJD-OBS. */
    if (wcs->dateobs[0]) {
-      sprintf(keyword,  "DATE-OBS");
       sprintf(keyvalue, "'%s'", wcs->dateobs);
-      wcsutil_hdr("ISO-8601 UTC date corresponding to MJD-OBS", keyword,
-         keyvalue, ncards, header, &status);
+
+      strcpy(comment, "ISO-8601 observation date");
+      if (!undefined(wcs->mjdobs)) {
+         if (primage) {
+            sprintf(comment+25, " matching MJD-OBS", alt);
+         } else {
+            sprintf(comment+25, " matching MJDOB%d", col0);
+         }
+      }
+
+      if (relax & 1) {
+         /* Allow DOBSn. */
+         wcshdo_util(relax, "DATE-OBS", "DOBS", WCSHDO_DOBS, 0x0, 0, 0, 0,
+            ' ', colnum, colax, keyvalue, comment, ncards, header, &status);
+      } else {
+         /* Force DATE-OBS. */
+         wcshdo_util(relax, "DATE-OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0,
+            0x0, keyvalue, comment, ncards, header, &status);
+      }
    }
 
-   /* Derived values. */
-   printf("      types: %p\n           ", (void *)wcs->types);
-   for (i = 0; i < naxis; i++) {
-      printf("%5d", wcs->types[i]);
-   }
-   printf("\n");
+   /* ISO-8601 date corresponding to MJD-OBS. */
+   if (wcs->dateavg[0]) {
+      sprintf(keyvalue, "'%s'", wcs->dateavg);
 
-   printf("     lngtyp: \"%s\"\n", wcs->lngtyp);
-   printf("     lattyp: \"%s\"\n", wcs->lattyp);
-   printf("        lng: %d\n", wcs->lng);
-   printf("        lat: %d\n", wcs->lat);
-   printf("       spec: %d\n", wcs->spec);
-   printf("   cubeface: %d\n", wcs->cubeface);
+      strcpy(comment, "ISO-8601 mid-observation date");
+      if (!undefined(wcs->mjdavg)) {
+         if (primage) {
+            sprintf(comment+29, " matching MJD-AVG", alt);
+         } else {
+            sprintf(comment+29, " matching MJDA%d", col0);
+         }
+      }
+
+      wcshdo_util(relax, "DATE-AVG", "DAVG", 0, 0x0, 0, 0, 0, ' ',
+         colnum, colax, keyvalue, comment, ncards, header, &status);
+   }
 
    return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+void wcshdo_util(
+   int relax,
+   const char pikey[],
+   const char tbkey[],
+   int level,
+   const char tlkey[],
+   int i,
+   int j,
+   int m,
+   char alt,
+   int  btcol,
+   int  plcol[],
+   char keyvalue[],
+   const char keycomment[],
+   int  *ncards,
+   char **header,
+   int  *status)
+
+{
+   char ch0, ch1, *hptr, keyword[16], *kptr;
+   int  nbyte, nc = 47, nv;
+
+   if (*status) return;
+
+   /* Reallocate memory in blocks of 2880 bytes. */
+   if ((*ncards)%32 == 0) {
+      nbyte = ((*ncards)/32 + 1) * 2880;
+      if (!(hptr = realloc(*header, nbyte))) {
+         *status = 2;
+         return;
+      }
+
+      *header = hptr;
+   }
+
+   /* Construct the keyword. */
+   if (alt == ' ') alt = '\0';
+   if (btcol) {
+      /* Binary table image array. */
+      if (i > 0 && j) {
+         if (j > 0) {
+            sprintf(keyword, "%d%d%s%d%c", i, j, tbkey, btcol, alt);
+         } else {
+            sprintf(keyword, "%d%s%d_%d%c", i, tbkey, btcol, m, alt);
+         }
+      } else if (i > 0) {
+         sprintf(keyword, "%d%s%d%c", i, tbkey, btcol, alt);
+      } else if (j > 0) {
+         sprintf(keyword, "%d%s%d%c", j, tbkey, btcol, alt);
+      } else {
+         sprintf(keyword, "%s%d%c", tbkey, btcol, alt);
+      }
+
+      if ((strlen(keyword) < 8) && tlkey && (relax & level)) {
+         /* Use the long form. */
+         if (i > 0 && j) {
+            if (j > 0) {
+               sprintf(keyword, "%d%d%s%d%c", i, j, tlkey, btcol, alt);
+            } else {
+               sprintf(keyword, "%d%s%d_%d%c", i, tlkey, btcol, m, alt);
+            }
+         } else if (i > 0) {
+            sprintf(keyword, "%d%s%d%c", i, tlkey, btcol, alt);
+         } else if (j > 0) {
+            sprintf(keyword, "%d%s%d%c", j, tlkey, btcol, alt);
+         } else {
+            sprintf(keyword, "%s%d%c", tlkey, btcol, alt);
+         }
+      }
+
+   } else if (plcol && plcol[0]) {
+      /* Pixel list. */
+      if (i > 0 && j) {
+         if (j > 0) {
+            sprintf(keyword, "T%s%d_%d%c", tbkey, plcol[i-1], plcol[j-1], alt);
+         } else {
+            sprintf(keyword, "T%s%d_%d%c", tbkey, plcol[i-1], m, alt);
+         }
+      } else if (i > 0) {
+         sprintf(keyword, "T%s%d%c", tbkey, plcol[i-1], alt);
+      } else if (j > 0) {
+         sprintf(keyword, "T%s%d%c", tbkey, plcol[j-1], alt);
+      } else {
+         sprintf(keyword, "%s%d%c", tbkey, plcol[0], alt);
+      }
+
+      if ((strlen(keyword) < 8) && tlkey && (relax & level)) {
+         /* Use the long form. */
+         if (i > 0 && j) {
+            if (j > 0) {
+               sprintf(keyword, "T%s%d_%d%c", tlkey, plcol[i-1], plcol[j-1],
+                  alt);
+            } else {
+               sprintf(keyword, "T%s%d_%d%c", tlkey, plcol[i-1], m, alt);
+            }
+         } else if (i > 0) {
+            sprintf(keyword, "T%s%d%c", tlkey, plcol[i-1], alt);
+         } else if (j > 0) {
+            sprintf(keyword, "T%s%d%c", tlkey, plcol[j-1], alt);
+         } else {
+            sprintf(keyword, "%s%d%c", tlkey, plcol[0], alt);
+         }
+      }
+   } else {
+      if (i > 0 && j) {
+         if (j > 0) {
+            sprintf(keyword, "%s%d_%d%c", pikey, i, j, alt);
+         } else {
+            sprintf(keyword, "%s%d_%d%c", pikey, i, m, alt);
+         }
+      } else if (i > 0) {
+         sprintf(keyword, "%s%d%c", pikey, i, alt);
+      } else if (j > 0) {
+         sprintf(keyword, "%s%d%c", pikey, j, alt);
+      } else {
+         sprintf(keyword, "%s%c", pikey, alt);
+      }
+   }
+
+   /* Double-up single-quotes in the keyvalue. */
+   hptr = keyvalue + 1;
+   while (*hptr) {
+      if (*hptr == '\'') {
+         kptr = hptr++;
+         if (*hptr) {
+            ch0 = *kptr;
+            while (*kptr) {
+               ch1 = *(++kptr);
+               *kptr = ch0;
+               ch0 = ch1;
+            }
+         }
+      }
+
+      hptr++;
+   }
+
+   if ((nv = strlen(keyvalue) > 20)) {
+      /* Rob the inline comment to make space for the keyvalue. */
+      nc -= (nv - 20);
+   }
+
+   hptr = *header + (80 * ((*ncards)++));
+   sprintf(hptr, "%-8.8s= %-20s / %-*.*s", keyword, keyvalue, nc, nc,
+      keycomment);
 }
