@@ -4,7 +4,7 @@ NAXIS   =                    0 / No image data
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT  Use 'tofits' (supplied) to convert this file to FITS format via
-COMMENT     sed '/^END$/q' wcs.cards | tofits
+COMMENT     sed '/^END$/q' wcstab.keyrec | tofits
 COMMENT  -----------------------------------------------------------------------
 COMMENT
 COMMENT                        WARNING  WARNING  WARNING
@@ -25,14 +25,14 @@ COMMENT  For compatibility testing, the header also contains a number of non-
 COMMENT  standard keywords and constructs: the AIPS keywords CROTAn, EPOCH, and
 COMMENT  VELREF retrofitted with alternate version codes, and PROJPn, a
 COMMENT  forerunner of PVi_ma.  However, non-standard CD00i00j and PC00i00j
-COMMENT  cards, while recognized, are not included since they can only apply to
-COMMENT  the primary representation which is used here to test the AIPS
+COMMENT  keywords, while recognized, are not included since they can only apply
+COMMENT  to the primary representation which is used here to test the AIPS
 COMMENT  convention.
 COMMENT
 COMMENT  A simple TAN projection used in the primary representation is
 COMMENT  expressed as an equivalent SZP projection in the "A" representation,
 COMMENT  and approximated by a ZPN in the "I" representation.  A bulk image
-COMMENT  rotation of 15 deg applied by the defunct CROTAn card in the AIPS
+COMMENT  rotation of 15 deg applied by the defunct CROTAn keyword in the AIPS
 COMMENT  convention is replaced in the alternates by an equivalent bulk image
 COMMENT  rotation of 30 deg applied by the linear transformation matrix,
 COMMENT  together with an effective bulk rotation of -15 deg applied by
@@ -55,18 +55,18 @@ COMMENT  ----------------------
 COMMENT
 COMMENT  In the AIPS convention CROTAn associated with the latitude axis
 COMMENT  defines a bulk image rotation.  Strictly speaking, the representation
-COMMENT  here is illegal since it mixes new WCS cards (WCSAXESa and WCSNAMEa)
-COMMENT  with CROTAn, an older AIPS convention card.  WCSAXES is used here
-COMMENT  because setting NAXIS non-zero would require that this FITS file
-COMMENT  contain a data section.
+COMMENT  here is illegal since it mixes new WCS keywords (WCSAXESa and
+COMMENT  WCSNAMEa) with CROTAn, an older AIPS convention keyword.  WCSAXES is
+COMMENT  used here because setting NAXIS non-zero would require that this FITS
+COMMENT  file contain a data section.
 COMMENT
-COMMENT  Several PROJPn cards (non-standard) are also included here for test
-COMMENT  purposes; they were never part of the AIPS convention and only
+COMMENT  Several PROJPn keyrecords (non-standard) are also included here for
+COMMENT  test purposes; they were never part of the AIPS convention and only
 COMMENT  appeared in early drafts of the WCS papers.  Their values are not
 COMMENT  actually used in the TAN projection.
 COMMENT
 COMMENT  -----------------------------------------------------------------------
-COMMENT  The following two cards are not part of the AIPS convention.
+COMMENT  The following two keyrecords are not part of the AIPS convention.
 WCSAXES =                    3 / Three coordinate axes
 WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
 
@@ -91,7 +91,7 @@ ALTRPIX =                  0.0 / Alternate reference pixel (not handled)
 ALTRVAL =                  0.0 / Alternate reference value (not handled)
 RESTFREQ=         1.42040575e9 / HI rest frequency
 
-COMMENT  As explained above, the following cards are non-standard.
+COMMENT  As explained above, the following keyrecords are non-standard.
 PROJP0  =                  0.0 / Projection parameter (not used)
 PROJP1  =                  0.0 / Projection parameter (not used)
 PROJP2  =                  0.0 / Projection parameter (not used)
@@ -103,7 +103,7 @@ COMMENT
 COMMENT  This coordinate representation utilizing a PCi_ja matrix expresses the
 COMMENT  above gnomonic (TAN) projection as a slant zenithal perspective
 COMMENT  projection (SZP) in order to test the reading of a number of PVi_ma
-COMMENT  cards.  It also includes a linear time axis.
+COMMENT  keywords.  It also includes a linear time axis.
 COMMENT
 COMMENT  This representation contains only standard keywords and usage.
 COMMENT
@@ -168,10 +168,10 @@ COMMENT  -----------------------------------------------------------------------
 COMMENT  Alternate representation 'I'
 COMMENT  ----------------------------
 COMMENT
-COMMENT  In the IRAF representation, if one CDi_ja card is given then the
-COMMENT  default is zero for any that are omitted.  CDELTia and CROTAn cards
-COMMENT  are included for informational purposes only and otherwise are to be
-COMMENT  ignored.
+COMMENT  In the IRAF representation, if one CDi_ja keyword is given then the
+COMMENT  default is zero for any that are omitted.  CDELTia and CROTAn
+COMMENT  keywords are included for informational purposes only and otherwise
+COMMENT  are to be ignored.
 COMMENT
 COMMENT  Strictly speaking, alternate version codes are not defined for CROTAn
 COMMENT  (e.g. CROTA2I below), EPOCHa or VELREFa.  The latter two should be
@@ -235,16 +235,16 @@ VELOSYSI=               1500.0 / [m/s] Bary-topo velocity towards the source
 SSYSSRCI= 'LSRK'               / Reference frame of source redshift
 VSOURCEI=             748544.3 / [m/s] Apparent radial velocity of the source
 
-COMMENT  As explained above, the following cards are non-standard.
+COMMENT  As explained above, the following keyrecords are non-standard.
 CROTA2I =     30.0             / [deg] Bulk image rotation
 EPOCHI  =   2000               / [yr] Equinox of equatorial coordinates
 VELREFI =    258               / Barycentric radio velocity
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-COMMENT  The following cards have no alternates; they apply to each coordinate
-COMMENT  representation, even that of the AIPS convention for which, strictly,
-COMMENT  only the DATE-OBS card should be recognized.
+COMMENT  The following keywords have no alternates; they apply to each
+COMMENT  coordinate representation, even that of the AIPS convention for
+COMMENT  which, strictly, only the DATE-OBS keyword should be recognized.
 COMMENT
 COMMENT  The inline comments for OBSGEO-Y and OBSGEO-Z have been omitted
 COMMENT  deliberately for test purposes.
@@ -260,7 +260,7 @@ DATE-AVG= '1957-02-14T16:48:00'/ UTC date corresponding to MJD-AVG
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-COMMENT  The following look a little like WCS cards but should be discarded:
+COMMENT  The following look a little like WCS keywords but should be discarded:
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT
@@ -281,7 +281,7 @@ VELREF1 =                  0.0 / Furphy, not VELREF
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-COMMENT  The following illegal WCS cards should be rejected by wcspih():
+COMMENT  The following illegal WCS keyrecords should be rejected by wcspih():
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT
@@ -292,7 +292,7 @@ EPOCH   = '2000.0'             / Illegal, EPOCH must be numeric
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT
-COMMENT  The following cards are for testing fitshdr():
+COMMENT  The following keyrecords are for testing fitshdr():
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT
@@ -334,11 +334,11 @@ BADSTR  =          'BAD' 'STR' / Syntax error, invalid string keyvalue
 BADFLT  =              49 + 94 / Syntax error, invalid keyvalue
 BADFLT  =                 1D99 / Syntax error, invalid keyvalue
 BADCOMM =                  999   Syntax error, invalid inline comment
-END     =            'ILLEGAL' / Illegal END card
+END     =            'ILLEGAL' / Illegal END keyrecord
 
 END
 
-BADCARD Illegal card following END card.
+BADKEYREC Illegal keyrecord following END keyrecord.
 
 
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
@@ -368,4 +368,4 @@ BADCARD Illegal card following END card.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2.1.2 2007/06/29 06:31:57 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.3 2007/08/02 07:12:49 cal103 Exp $

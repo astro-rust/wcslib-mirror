@@ -19,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.6 2007/07/12 01:38:43 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.7 2007/08/02 07:05:51 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -206,8 +206,8 @@ $(PGSBOXLIB) :
 tofits : ../C/test/tofits.c
 	   $(CC) $(CFLAGS) -o $@ $<
 
-pih.fits : ../C/test/pih.cards tofits
-	   sed '/^BADCARD/q' $< | ./tofits > $@
+pih.fits : ../C/test/pih.keyrec tofits
+	   sed '/^BADKEYREC/q' $< | ./tofits > $@
 
 GNUmakefile : ../makedefs ;
 

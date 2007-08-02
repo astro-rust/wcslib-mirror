@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr_f.c,v 4.2.1.5 2007/07/12 03:54:57 cal103 Exp $
+*   $Id: fitshdr_f.c,v 4.2.1.6 2007/08/02 07:05:25 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -228,14 +228,14 @@ int keyget_(
 
 int fitshdr_(
    const char header[],
-   const int *ncards,
+   const int *nkeyrec,
    const int *nkeyids,
    int *keyids,
    int *nreject,
    int *keys)
 
 {
-   return fitshdr(header, *ncards, *nkeyids, (struct fitskeyid *)keyids,
+   return fitshdr(header, *nkeyrec, *nkeyids, (struct fitskeyid *)keyids,
                   nreject, (struct fitskey **)keys);
 }
 
