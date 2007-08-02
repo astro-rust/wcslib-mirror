@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.h,v 4.2.1.2 2007/06/29 01:37:11 cal103 Exp $
+*   $Id: cel.h,v 4.2.1.3 2007/08/02 04:24:46 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -238,7 +238,7 @@
 *         set in ref[3] and the solution closest to this value is used to
 *         reset ref[3].  It is therefore legitimate, for example, to set
 *         ref[3] to +90.0 to choose the more northerly solution - the default
-*         if the LATPOLEa card is omitted from the FITS header.  For the
+*         if the LATPOLEa keyword is omitted from the FITS header.  For the
 *         special case where the fiducial point of the projection is at native
 *         latitude zero, its celestial latitude is zero, and LONPOLEa = +/- 90
 *         then the celestial latitude of the native pole is not determined by
@@ -259,8 +259,8 @@
 *         of the X-Euler angle.
 *
 *      int latpreq
-*         For informational purposes, this indicates how the LATPOLEa card was
-*         used
+*         For informational purposes, this indicates how the LATPOLEa keyword
+*         was used
 *            0: Not required, theta_p (== delta_p) was determined uniquely by
 *               the CRVALia and LONPOLEa keywords.
 *            1: Required to select between two valid solutions of theta_p.

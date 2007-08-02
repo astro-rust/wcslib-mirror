@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.c,v 4.2.1.2 2007/06/29 00:58:20 cal103 Exp $
+*   $Id: wcsfix.c,v 4.2.1.3 2007/08/02 04:27:06 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -326,7 +326,7 @@ int celfix(struct wcsprm *wcs)
          strcpy(wcs->ctype[wcs->lat]+5, "SIN");
 
          if (wcs->npvmax < wcs->npv + 2) {
-            /* Allocate space for two more PVi_ja cards. */
+            /* Allocate space for two more PVi_ja keyvalues. */
             if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
                if (!(wcs->pv = calloc(wcs->npv+2, sizeof(struct pvcard)))) {
                   wcs->pv = wcs->m_pv;

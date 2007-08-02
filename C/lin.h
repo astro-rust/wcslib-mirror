@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.h,v 4.2.1.3 2007/07/12 08:03:29 cal103 Exp $
+*   $Id: lin.h,v 4.2.1.4 2007/08/02 04:26:39 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -379,9 +379,9 @@ struct linprm {
    /* Parameters to be provided (see the prologue above).                   */
    /*-----------------------------------------------------------------------*/
    int naxis;			/* The number of axes, given by NAXIS.      */
-   double *crpix;		/* CRPIXja cards for each pixel axis.       */
+   double *crpix;		/* CRPIXja keywords for each pixel axis.    */
    double *pc;			/* PCi_ja  linear transformation matrix.    */
-   double *cdelt;		/* CDELTia cards for each coordinate axis.  */
+   double *cdelt;		/* CDELTia keywords for each coord axis.    */
 
    /* Information derived from the parameters supplied.                     */
    /*-----------------------------------------------------------------------*/
