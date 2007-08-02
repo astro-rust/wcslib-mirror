@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.h,v 4.2.1.6 2007/07/12 08:40:38 cal103 Exp $
+*   $Id: wcs.h,v 4.2.1.7 2007/08/02 04:29:03 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -81,8 +81,9 @@
 *   ---------------------------------------------------
 *   wcsini() optionally allocates memory for arrays in a wcsprm struct and
 *   sets all members of the struct to default values.  Memory is allocated for
-*   up to NPVMAX PVi_ma cards or NPSMAX PSi_ma cards per WCS representation.
-*   These may be changed via wcsnpv() and wcsnps() before wcsini() is called.
+*   up to NPVMAX PVi_ma keywords or NPSMAX PSi_ma keywords per WCS
+*   representation.  These may be changed via wcsnpv() and wcsnps() before
+*   wcsini() is called.
 *
 *   N.B. every wcsprm struct should be initialized by wcsini(), possibly
 *   repeatedly.  On the first invokation, and only the first invokation, the
@@ -125,7 +126,7 @@
 *   --------------------------------------------------------------
 *   wcsnpv() and wcsnps() change the values of NPVMAX (default 64) and NPSMAX
 *   (default 8).  These global variables control the number of PVi_ma and
-*   PSi_ma cards that wcsini() should allocate space for.
+*   PSi_ma keywords that wcsini() should allocate space for.
 *
 *   Given:
 *      n        int      Value of NPVMAX or NPSMAX; ignored if < 0.
@@ -266,7 +267,7 @@
 *   wcsset() recognizes the NCP projection and converts it to the equivalent
 *   SIN projection and it also recognizes GLS as a synonym for SFL.  It does
 *   alias translation for the AIPS spectral types ('FREQ-LSR', 'FELO-HEL',
-*   etc.) but without changing the input header cards.
+*   etc.) but without changing the input header keywords.
 *
 *   Note that this routine need not be called directly; it will be invoked by
 *   wcsp2s() and wcss2p() if the "flag" struct member is anything other than a
@@ -497,7 +498,7 @@
 *                        Coordinate transformation parameters (see below).
 *      i        int*     Index of the spectral axis (0-rel).  If given < 0 it
 *                        will be set to the first spectral axis identified
-*                        from the ctype[] cards in the wcsprm struct.
+*                        from the ctype[] keyvalues in the wcsprm struct.
 *      ctype    char[9]  Required spectral CTYPEia.  Wildcarding may be used
 *                        as for the ctypeS2 argument to spctrn() as described
 *                        in the prologue of spc.h, i.e. if the final three
@@ -589,12 +590,13 @@
 *   supplied and others that are computed from them.
 *
 *   In practice, it is expected that a FITS header parser would scan the FITS
-*   header until it encountered the NAXIS (or WCSAXESa) card which must occur
-*   near the start of the header before any of the WCS keywords.  It would
-*   then use wcsini() to allocate memory for arrays in the wcsprm struct and
-*   set default values.  Then as it read and identified each WCS header card
-*   it would load the value into the relevant wcsprm array element.  This is
-*   essentially what wcspih() does - refer to the prologue of wcshdr.h.
+*   header until it encountered the NAXIS (or WCSAXESa) keyword which must
+*   occur near the start of the header before any of the WCS keywords.  It
+*   would then use wcsini() to allocate memory for arrays in the wcsprm struct
+*   and set default values.  Then as it read and identified each WCS header
+*   keyword record it would load the value into the relevant wcsprm array
+*   element.  This is essentially what wcspih() does - refer to the prologue
+*   of wcshdr.h.
 *
 *   As the final step, wcsset() is invoked, either directly or indirectly, to
 *   set the derived members of the wcsprm struct.  wcsset() strips off
@@ -612,7 +614,7 @@
 *
 *      int naxis
 *         Number of pixel and world coordinate elements, given by the NAXIS or
-*         WCSAXESa keywords.
+*         WCSAXESa keyvalues.
 *
 *      double *crpix
 *         Address of the first element of an array of double containing the
@@ -654,15 +656,15 @@
 *
 *      char (*cunit)[72]
 *         Address of the first element of an array of char[72] containing the
-*         CUNITia cards which define the units of measurement of the CRVALia,
-*         CDELTia, and CDi_ja cards.
+*         CUNITia keyvalues which define the units of measurement of the
+*         CRVALia, CDELTia, and CDi_ja keywords.
 *
-*         As CUNITia is an optional header card, cunit[][72] may be left blank
-*         but otherwise is expected to contain a standard units specification
-*         as defined by WCS Paper I.  Utility function wcsutrn(), described in
-*         wcsunits.h, is available to translate commonly used non-standard
-*         units specifications but this must be done as a separate step before
-*         invoking wcsset().
+*         As CUNITia is an optional header keyword, cunit[][72] may be left
+*         blank but otherwise is expected to contain a standard units
+*         specification as defined by WCS Paper I.  Utility function
+*         wcsutrn(), described in wcsunits.h, is available to translate
+*         commonly used non-standard units specifications but this must be
+*         done as a separate step before invoking wcsset().
 *
 *         For celestial axes, if cunit[][72] is not blank, wcsset() uses
 *         wcsunits() to parse it and scale cdelt[], crval[], and cd[][*] to
@@ -718,9 +720,9 @@
 *               double value;		...Parameter value.
 *            };
 *
-*         As a FITS header parser encounters each PVi_ma card it should load
-*         it into a pvcard struct in the array and increment npv.  wcsset()
-*         interprets these as required.
+*         As a FITS header parser encounters each PVi_ma keyword it should
+*         load it into a pvcard struct in the array and increment npv.
+*         wcsset() interprets these as required.
 *
 *         npvmax will be set by wcsini() if it allocates memory for pv[],
 *         otherwise it must be set by the caller.  See also wcsnpv() above.
@@ -738,10 +740,10 @@
 *               char value[72];		...Parameter value.
 *            };
 *
-*         As a FITS header parser encounters each PSi_ma card it should load
-*         it into a pscard struct in the array and increment nps.  wcsset()
-*         interprets these as required (currently no PSi_ma cards are
-*         recognized).
+*         As a FITS header parser encounters each PSi_ma keyword it should
+*         load it into a pscard struct in the array and increment nps.
+*         wcsset() interprets these as required (currently no PSi_ma keyvalues
+*         are recognized).
 *
 *         npsmax will be set by wcsini() if it allocates memory for ps[],
 *         otherwise it must be set by the caller.  See also wcsnps() above.
@@ -751,22 +753,22 @@
 *      double *crota
 *         For historical compatibility, the wcsprm struct supports two
 *         alternate specifications of the linear transformation matrix, those
-*         associated with the CDi_ja and CROTAia cards.  Although these may
+*         associated with the CDi_ja and CROTAia keywords.  Although these may
 *         not formally co-exist with PCi_ja, the approach here is simply to
 *         ignore them if given in conjunction with PCi_ja.
 *
-*         altlin is a bit flag that denotes which of these cards are present
-*         in the header:
+*         altlin is a bit flag that denotes which of these keywords are
+*         present in the header:
 *
 *         Bit 0: PCi_ja is present.
 *
 *         Bit 1: CDi_ja is present.  Matrix elements in the IRAF convention
 *                are equivalent to the product CDi_ja = CDELTia * PCi_ja, but
 *                the defaults differ from that of the PCi_ja matrix.  If one
-*                or more CDi_ja cards are present then all unspecified CDi_ja
-*                default to zero.  If no CDi_ja (or CROTAia) cards are
-*                present, then the header is assumed to be in PCi_ja form
-*                whether or not any PCi_ja cards are present since this
+*                or more CDi_ja keywords are present then all unspecified
+*                CDi_ja default to zero.  If no CDi_ja (or CROTAia) keywords
+*                are present, then the header is assumed to be in PCi_ja form
+*                whether or not any PCi_ja keywords are present since this
 *                results in an interpretation of CDELTia consistent with the
 *                original FITS specification.
 *
@@ -776,19 +778,19 @@
 *         Bit 2: CROTAia is present.  In the AIPS convention, CROTAia may only
 *                be associated with the latitude axis of a celestial axis
 *                pair.  It specifies a rotation in the image plane that is
-*                applied AFTER the CDELTia; any other CROTAia cards are
+*                applied AFTER the CDELTia; any other CROTAia keywords are
 *                ignored.
 *
 *                CROTAia may not formally co-exist with PCi_ja.  CROTAia and
 *                CDELTia may formally co-exist with CDi_ja but if so are to be
 *                ignored.
 *
-*         CDi_ja and CROTAia cards, if found, are to be stored in the cd and
-*         crota arrays which are dimensioned similarly to pc and cdelt.  FITS
-*         header parsers should use the following precedure:
-*            Whenever a PCi_ja  card is encountered: altlin |= 1;
-*            Whenever a CDi_ja  card is encountered: altlin |= 2;
-*            Whenever a CROTAia card is encountered: altlin |= 4;
+*         CDi_ja and CROTAia keywords, if found, are to be stored in the cd
+*         and crota arrays which are dimensioned similarly to pc and cdelt.
+*         FITS header parsers should use the following precedure:
+*            Whenever a PCi_ja  keyword is encountered: altlin |= 1;
+*            Whenever a CDi_ja  keyword is encountered: altlin |= 2;
+*            Whenever a CROTAia keyword is encountered: altlin |= 4;
 *         If none of these bits are set the PCi_ja representation results,
 *         i.e. pc and cdelt will be used as given.
 *
@@ -800,8 +802,9 @@
 *         PCi_ja matrix.
 *
 *   The following members of the wcsprm struct are provided solely so that it
-*   may contain a complete copy of all WCS cards associated with a particular
-*   coordinate representation.  They are not used by any WCSLIB routines.
+*   may contain a complete copy of all WCS keywords associated with a
+*   particular coordinate representation.  They are not used by any WCSLIB
+*   routines.
 *
 *      char alt[4]
 *         Character code for alternate coordinate descriptions (i.e. the "a"
@@ -867,7 +870,7 @@
 *      char dateobs[72], dateavg[72]
 *         The date of observation in ISO format, yyyy-mm-ddThh:mm:ss.
 *         DATE-OBS refers to the start of the observation unless otherwise
-*         explained in the comment field of the DATE-OBS card, and DATE-AVG
+*         explained in the comment field of the DATE-OBS keyword, and DATE-AVG
 *         refers to a representative mid-point of the observation.
 *
 *      double mjdobs, mjdavg
@@ -1118,14 +1121,14 @@ extern const char *wcs_errmsg[];
 #define wcss2p_errmsg wcs_errmsg
 #define wcsmix_errmsg wcs_errmsg
 
-				/* Struct used for storing PVi_ma cards.    */
+				/* Struct used for storing PVi_ma keywords. */
 struct pvcard {
    int i;			/* Axis number, as in PVi_ma (1-relative).  */
    int m;			/* Parameter number, ditto  (0-relative).   */
    double value;		/* Parameter value.                         */
 };
 
-				/* Struct used for storing PSi_ma cards.    */
+				/* Struct used for storing PSi_ma keywords. */
 struct pscard {
    int i;			/* Axis number, as in PSi_ma (1-relative).  */
    int m;			/* Parameter number, ditto  (0-relative).   */
@@ -1157,32 +1160,32 @@ struct wcsprm {
    /*-----------------------------------------------------------------------*/
    int    flag;			/* Set to zero to force initialization.     */
 
-   /* FITS header cards to be provided (see the prologue above).            */
+   /* FITS header keyvalues to be provided (see the prologue above).        */
    /*-----------------------------------------------------------------------*/
    int    naxis;		/* Number of axes (pixel and coordinate).   */
-   double *crpix;		/* CRPIXja cards for each pixel axis.       */
+   double *crpix;		/* CRPIXja keyvalues for each pixel axis.       */
    double *pc;			/* PCi_ja  linear transformation matrix.    */
-   double *cdelt;		/* CDELTia cards for each coordinate axis.  */
-   double *crval;		/* CRVALia cards for each coordinate axis.  */
+   double *cdelt;		/* CDELTia keyvalues for each coord axis.   */
+   double *crval;		/* CRVALia keyvalues for each coord axis.   */
 
-   char   (*cunit)[72];		/* CUNITia cards for each coordinate axis.  */
-   char   (*ctype)[72];		/* CTYPEia cards for each coordinate axis.  */
+   char   (*cunit)[72];		/* CUNITia keyvalues for each coord axis.   */
+   char   (*ctype)[72];		/* CTYPEia keyvalues for each coord axis.   */
 
-   double lonpole;		/* LONPOLEa card.                           */
-   double latpole;		/* LATPOLEa card.                           */
+   double lonpole;		/* LONPOLEa keyvalue.                       */
+   double latpole;		/* LATPOLEa keyvalue.                       */
 
-   double restfrq;		/* RESTFRQa card.                           */
-   double restwav;		/* RESTWAVa card.                           */
+   double restfrq;		/* RESTFRQa keyvalue.                       */
+   double restwav;		/* RESTWAVa keyvalue.                       */
 
-   int    npv;			/* Number of PVi_ma cards, and the          */
+   int    npv;			/* Number of PVi_ma keywords, and the       */
    int    npvmax;		/* number for which space was allocated.    */
-   struct pvcard *pv;		/* PVi_ma cards for each i and m.           */
+   struct pvcard *pv;		/* PVi_ma keywords for each i and m.        */
 
-   int    nps;			/* Number of PSi_ma cards, and the          */
+   int    nps;			/* Number of PSi_ma keywords, and the       */
    int    npsmax;		/* number for which space was allocated.    */
-   struct pscard *ps;		/* PSi_ma cards for each i and m.           */
+   struct pscard *ps;		/* PSi_ma keywords for each i and m.        */
 
-   /* Alternative header cards (see the prologue above).                    */
+   /* Alternative header keyvalues (see the prologue above).                */
    /*-----------------------------------------------------------------------*/
    int    altlin;		/* Alternative representations              */
 				/*   Bit 0: PCi_ja  is present,             */
@@ -1190,7 +1193,7 @@ struct wcsprm {
 				/*   Bit 2: CROTAia is present.             */
    int    padding;		/* (Dummy inserted for alignment purposes.) */
    double *cd;			/* CDi_ja linear transformation matrix.     */
-   double *crota;		/* CROTAia cards for each coordinate axis.  */
+   double *crota;		/* CROTAia keyvalues for each coord axis.   */
 
    /* Auxiliary coordinate system information, not used by WCSLIB.          */
    char   alt[4];
@@ -1220,7 +1223,7 @@ struct wcsprm {
    struct tabprm *tab;		/* Tabular transformation parameters.       */
    struct wtbarr *wtb;		/* Array of wtbarr structs.                 */
 
-   /* Information derived from the FITS header cards by wcsset().           */
+   /* Information derived from the FITS header keyvalues by wcsset().      */
    /*-----------------------------------------------------------------------*/
    int    *types;		/* Coordinate type codes for each axis.     */
    char   lngtyp[8], lattyp[8];	/* Celestial axis types, e.g. RA, DEC.      */

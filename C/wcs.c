@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.c,v 4.2.1.8 2007/07/27 08:43:10 cal103 Exp $
+*   $Id: wcs.c,v 4.2.1.9 2007/08/02 04:28:32 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -51,7 +51,7 @@
 
 const int WCSSET = 137;
 
-/* Maximum number of PVi_ma and PSi_ma cards. */
+/* Maximum number of PVi_ma and PSi_ma keywords. */
 int NPVMAX = 64;
 int NPSMAX =  8;
 
@@ -1402,19 +1402,19 @@ int wcsset(struct wcsprm *wcs)
    if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
       celini(wcscel);
 
-      /* CRVALia, LONPOLEa, and LATPOLEa cards. */
+      /* CRVALia, LONPOLEa, and LATPOLEa keyvalues. */
       wcscel->ref[0] = wcs->crval[wcs->lng];
       wcscel->ref[1] = wcs->crval[wcs->lat];
       wcscel->ref[2] = wcs->lonpole;
       wcscel->ref[3] = wcs->latpole;
 
-      /* PVi_ma cards. */
+      /* PVi_ma keyvalues. */
       for (k = 0; k < wcs->npv; k++) {
          i = wcs->pv[k].i - 1;
          m = wcs->pv[k].m;
 
          if (i == 0) {
-            /* From a PROJPn card. */
+            /* From a PROJPn keyword. */
             i = wcs->lat;
          }
 
@@ -1437,11 +1437,11 @@ int wcsset(struct wcsprm *wcs)
                wcscel->theta0 = wcs->pv[k].value;
                break;
             case 3:
-               /* If present, overrides the LONPOLEa card. */
+               /* If present, overrides LONPOLEa. */
                wcscel->ref[2] = wcs->pv[k].value;
                break;
             case 4:
-               /* If present, overrides the LATPOLEa card. */
+               /* If present, overrides LATPOLEa. */
                wcscel->ref[3] = wcs->pv[k].value;
                break;
             default:
@@ -1475,7 +1475,7 @@ int wcsset(struct wcsprm *wcs)
          return status + 3;
       }
 
-      /* Update LONPOLE, LATPOLE, and PVi_ma cards. */
+      /* Update LONPOLE, LATPOLE, and PVi_ma keyvalues. */
       wcs->lonpole = wcscel->ref[2];
       wcs->latpole = wcscel->ref[3];
 
@@ -1510,12 +1510,12 @@ int wcsset(struct wcsprm *wcs)
       strcpy(wcsspc->type, stype);
       strcpy(wcsspc->code, scode);
 
-      /* CRVALia, RESTFRQa, and RESTWAVa cards. */
+      /* CRVALia, RESTFRQa, and RESTWAVa keyvalues. */
       wcsspc->crval = wcs->crval[wcs->spec];
       wcsspc->restfrq = wcs->restfrq;
       wcsspc->restwav = wcs->restwav;
 
-      /* PVi_ma cards. */
+      /* PVi_ma keyvalues. */
       for (k = 0; k < wcs->npv; k++) {
          i = wcs->pv[k].i - 1;
          m = wcs->pv[k].m;
@@ -1614,7 +1614,7 @@ int wcs_types(struct wcsprm *wcs)
 
    if (wcs == 0x0) return 1;
 
-   /* Parse the CTYPEia cards. */
+   /* Parse the CTYPEia keyvalues. */
    pcode[0]  = '\0';
    requir[0] = '\0';
    wcs->lng  = -1;
@@ -2947,7 +2947,7 @@ int wcssptr(
    }
 
 
-   /* Translate keyword values. */
+   /* Translate keyvalues. */
    wcs->flag = 0;
    wcs->cdelt[j] = cdelt;
    wcs->crval[j] = crval;

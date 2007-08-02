@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 4.2.1.3 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: wcsfix.h,v 4.2.1.4 2007/08/02 04:27:54 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -79,15 +79,15 @@
 *      nor are any other non-standard keywords since these routines work only
 *      on the contents of a wcsprm struct and do not deal with FITS headers
 *      per se.  In particular, they do not identify or translate CD00i00j,
-*      PC00i00j, PROJPn, EPOCH, VELREF or VSOURCEa header cards; this may be
-*      done by the FITS WCS header parser supplied with WCSLIB, refer to the
+*      PC00i00j, PROJPn, EPOCH, VELREF or VSOURCEa keywords; this may be done
+*      by the FITS WCS header parser supplied with WCSLIB, refer to the
 *      prologue of wcshdr.h.
 *
 *   wcsfix() applies all of the corrections handled by the following specific
 *   functions which may also be invoked separately:
 *
 *      cdfix(): Sets the diagonal element of the CDi_ja matrix 1.0 if all
-*         CDi_ja cards associated with a particular axis are omitted.
+*         CDi_ja keywords associated with a particular axis are omitted.
 *
 *      datfix(): recast an older DATE-OBS date format in dateobs to year-2000
 *         standard form and derive mjdobs from it if not already set.
@@ -103,9 +103,8 @@
 *      spcfix(): translate AIPS-convention spectral types, FREQ-LSR, FELO-HEL,
 *         etc., in ctype[] as set from CTYPEia.
 *
-*      cylfix(): fixes WCS FITS header cards for malformed cylindrical
-*         projections that suffer from the problem described in Sect. 7.3.4 of
-*         Paper I.
+*      cylfix(): fixes WCS keyvalues for malformed cylindrical projections
+*         that suffer from the problem described in Sect. 7.3.4 of Paper I.
 *
 *
 *   Translate a non-standard WCS struct
@@ -142,11 +141,11 @@
 *                              returned an error.
 *
 *
-*   Fix erroneously omitted CDi_ja cards
-*   ------------------------------------
+*   Fix erroneously omitted CDi_ja keywords
+*   ---------------------------------------
 *   cdfix() sets the diagonal element of the CDi_ja matrix to 1.0 if all
-*   CDi_ja cards associated with a given axis were omitted.  According to
-*   Paper I, if any CDi_ja cards are given then those not given default to
+*   CDi_ja keywords associated with a given axis were omitted.  According to
+*   Paper I, if any CDi_ja keywords are given then those not given default to
 *   0.0.  This results in a singular matrix with an intersecting row and
 *   column of zeros.
 *
@@ -212,10 +211,10 @@
 *   and -GLS, set in the ctype[] member of the wcsprm struct.  The ctype[]
 *   and/or pv[] members of the wcsprm struct may be changed.
 *
-*   Two additional pv[] cards are created when translating -NCP.  If the pv[]
-*   array was initially allocated by wcsini() then the array will be expanded
-*   if necessary.  Otherwise, error 2 will be returned if two empty slots are
-*   not already available for use.
+*   Two additional pv[] keyvalues are created when translating -NCP.  If the
+*   pv[] array was initially allocated by wcsini() then the array will be
+*   expanded if necessary.  Otherwise, error 2 will be returned if two empty
+*   slots are not already available for use.
 *
 *   Given and returned:
 *      wcs      struct wcsprm*
@@ -266,8 +265,8 @@
 *
 *   Fix malformed cylindrical projections
 *   -------------------------------------
-*   cylfix() fixes WCS FITS header cards for malformed cylindrical projections
-*   that suffer from the problem described in Sect. 7.3.4 of Paper I.
+*   cylfix() fixes WCS keyvalues for malformed cylindrical projections that
+*   suffer from the problem described in Sect. 7.3.4 of Paper I.
 *
 *   Given:
 *      naxis    const int []
