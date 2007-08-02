@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.4 2007/08/01 08:23:46 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.5 2007/08/02 04:53:25 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -114,7 +114,7 @@ int wcstab(struct wcsprm *wcs)
    }
 
 
-   /* Collect information from the PSi_ma and PVi_ma cards. */
+   /* Collect information from the PSi_ma and PVi_ma keyvalues. */
    if (!((PSi_0a = calloc(ntabax, sizeof(char[72]))) &&
          (PVi_1a = calloc(ntabax, sizeof(int)))      &&
          (PVi_2a = calloc(ntabax, sizeof(int)))      &&
@@ -403,7 +403,7 @@ int wcsvfree(int *nwcs, struct wcsprm **wcs)
 
 /*--------------------------------------------------------------------------*/
 
-int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
+int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
 /* CUBEFACE and STOKES handling? */
 
@@ -414,8 +414,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
         status;
    struct wtbarr *wtbp;
 
-   *ncards = 0;
-   *header = 0x0;
+   *nkeyrec = 0;
+   *header  = 0x0;
 
    if (wcs == 0x0) {
       return 1;
@@ -455,7 +455,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20d", naxis);
       wcshdo_util(relax, "WCSAXES", "WCAX", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "Number of coordinate axes",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Reference pixel coordinates. */
@@ -463,7 +463,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20.12g", wcs->crpix[j]);
       wcshdo_util(relax, "CRPIX", "CRP", WCSHDO_CRPX, "CRPX", 0, j+1, 0, alt,
          colnum, colax, keyvalue, "Pixel coordinate of reference point",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Linear transformation matrix. */
@@ -480,7 +480,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
          wcshdo_util(relax, "PC", bintab ? "PC" : "P", WCSHDO_TPC,
             bintab ? 0x0 : "PC", i+1, j+1, 0, alt, colnum, colax, keyvalue,
             "Coordinate transformation matrix element",
-            ncards, header, &status);
+            nkeyrec, header, &status);
       }
    }
 
@@ -491,7 +491,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate increment at reference point");
       wcshdo_util(relax, "CDELT", "CDE", WCSHDO_CRPX, "CDLT", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Coordinate value at reference point. */
@@ -501,7 +501,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate value at reference point");
       wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPX, "CRVL", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Units of coordinate increment and reference value. */
@@ -511,7 +511,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "'%s'", wcs->cunit[i]);
       wcshdo_util(relax, "CUNIT", "CUN", WCSHDO_CRPX, "CUNI", i+1, 0, 0, alt,
          colnum, colax, keyvalue, "Units of coordinate increment and value",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Coordinate type. */
@@ -571,7 +571,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       }
 
       wcshdo_util(relax, "CTYPE", "CTY", WCSHDO_CRPX, "CTYP", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Parameter values. */
@@ -614,7 +614,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
 
       wcshdo_util(relax, "PV", "V", WCSHDO_PV, "PV", wcs->pv[k].i, -1,
          wcs->pv[k].m, alt, colnum, colax, keyvalue, comment,
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    for (k = 0; k < wcs->nps; k++) {
@@ -623,7 +623,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       wcshdo_util(relax, "PS", "S", WCSHDO_PV, "PS", wcs->ps[k].i, -1,
          wcs->ps[k].m, alt, colnum, colax, keyvalue,
          "Coordinate transformation parameter",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Celestial and spectral transformation parameters. */
@@ -631,28 +631,28 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20.12g", wcs->lonpole);
       wcshdo_util(relax, "LONPOLE", "LONP", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[deg] Native longitude of celestial pole",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    if (!undefined(wcs->latpole)) {
       sprintf(keyvalue, "%20.12g", wcs->latpole);
       wcshdo_util(relax, "LATPOLE", "LATP", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[deg] Native latitude of celestial pole",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    if (!undefined(wcs->restfrq)) {
       sprintf(keyvalue, "%20.12g", wcs->restfrq);
       wcshdo_util(relax, "RESTFRQ", "RFRQ", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[Hz] Line rest frequency",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    if (!undefined(wcs->restwav)) {
       sprintf(keyvalue, "%20.12g", wcs->restwav);
       wcshdo_util(relax, "RESTWAV", "RWAV", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[Hz] Line rest wavelength",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Coordinate system title. */
@@ -661,12 +661,12 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       if (bintab) {
          wcshdo_util(relax, "WCSNAME", "WCSN", 0, 0x0, 0, 0, 0, alt,
             colnum, colax, keyvalue, "Coordinate system title",
-            ncards, header, &status);
+            nkeyrec, header, &status);
       } else {
          /* TWCS was a mistake. */
          wcshdo_util(relax, "WCSNAME", "TWCS", WCSHDO_WCSN, "WCSN", 0, 0, 0,
             alt, colnum, colax, keyvalue, "Coordinate system title",
-            ncards, header, &status);
+            nkeyrec, header, &status);
       }
    }
 
@@ -678,7 +678,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
          sprintf(keyvalue, "'%s'", wcs->cname[i]);
          wcshdo_util(relax, "CNAME", "CNA", WCSHDO_CNAM, "CNAM", i+1, 0, 0,
             alt, colnum, colax, keyvalue, "Axis name for labelling purposes",
-            ncards, header, &status);
+            nkeyrec, header, &status);
       }
    }
 
@@ -692,7 +692,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Random error in coordinate");
          wcshdo_util(relax, "CRDER", "CRD", WCSHDO_CNAM, "CRDE", i+1, 0, 0,
-            alt, colnum, colax, keyvalue, comment, ncards, header, &status);
+            alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       }
    }
 
@@ -706,7 +706,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Systematic error in coordinate");
          wcshdo_util(relax, "CSYER", "CSY", WCSHDO_CNAM, "CSYE", i+1, 0, 0,
-            alt, colnum, colax, keyvalue, comment, ncards, header, &status);
+            alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       }
    }
 
@@ -714,8 +714,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
    if (wcs->radesys[0]) {
       sprintf(keyvalue, "'%s'", wcs->radesys);
       wcshdo_util(relax, "RADESYS", "RADE", 0, 0x0, 0, 0, 0, alt,
-         colnum, colax, keyvalue, "Equatorial coordinate system", 
-         ncards, header, &status);
+         colnum, colax, keyvalue, "Equatorial coordinate system",
+         nkeyrec, header, &status);
    }
 
    /* Equinox of equatorial coordinate system. */
@@ -723,7 +723,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20.12g", wcs->equinox);
       wcshdo_util(relax, "EQUINOX", "EQUI", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[yr] Equinox of equatorial coordinates",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Reference frame of spectral coordinates. */
@@ -731,7 +731,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "'%s'", wcs->specsys);
       wcshdo_util(relax, "SPECSYS", "SPEC", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "Reference frame of spectral coordinates",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Reference frame of spectral observation. */
@@ -739,7 +739,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "'%s'", wcs->ssysobs);
       wcshdo_util(relax, "SSYSOBS", "SOBS", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "Reference frame of spectral observation",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Observer's velocity towards source. */
@@ -747,7 +747,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20.12g", wcs->velosys);
       wcshdo_util(relax, "VELOSYS", "VSYS", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "[m/s] Velocity towards source",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Reference frame of source redshift. */
@@ -755,7 +755,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "'%s'", wcs->ssyssrc);
       wcshdo_util(relax, "SSYSSRC", "SSRC", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "Reference frame of source redshift",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Redshift of the source. */
@@ -763,7 +763,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       sprintf(keyvalue, "%20.12g", wcs->zsource);
       wcshdo_util(relax, "ZSOURCE", "ZSOU", 0, 0x0, 0, 0, 0, alt,
          colnum, colax, keyvalue, "Redshift of the source",
-         ncards, header, &status);
+         nkeyrec, header, &status);
    }
 
    /* Observatory coordinates. */
@@ -775,7 +775,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       obsgeo[7] = xyz[k];
       obsg[4]   = xyz[k];
       wcshdo_util(relax, obsgeo, obsg, 0, 0x0, 0, 0, 0, ' ',
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* MJD of observation. */
@@ -792,7 +792,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       }
 
       wcshdo_util(relax, "MJD-OBS", "MJDOB", 0, 0x0, 0, 0, 0, ' ',
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* MJD mid-observation time. */
@@ -809,7 +809,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       }
 
       wcshdo_util(relax, "MJD-AVG", "MJDA", 0, 0x0, 0, 0, 0, ' ',
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* ISO-8601 date corresponding to MJD-OBS. */
@@ -828,11 +828,11 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       if (relax & 1) {
          /* Allow DOBSn. */
          wcshdo_util(relax, "DATE-OBS", "DOBS", WCSHDO_DOBS, 0x0, 0, 0, 0,
-            ' ', colnum, colax, keyvalue, comment, ncards, header, &status);
+            ' ', colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       } else {
          /* Force DATE-OBS. */
          wcshdo_util(relax, "DATE-OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0,
-            0x0, keyvalue, comment, ncards, header, &status);
+            0x0, keyvalue, comment, nkeyrec, header, &status);
       }
    }
 
@@ -850,7 +850,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *ncards, char **header)
       }
 
       wcshdo_util(relax, "DATE-AVG", "DAVG", 0, 0x0, 0, 0, 0, ' ',
-         colnum, colax, keyvalue, comment, ncards, header, &status);
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    return 0;
@@ -872,7 +872,7 @@ void wcshdo_util(
    int  plcol[],
    char keyvalue[],
    const char keycomment[],
-   int  *ncards,
+   int  *nkeyrec,
    char **header,
    int  *status)
 
@@ -883,8 +883,8 @@ void wcshdo_util(
    if (*status) return;
 
    /* Reallocate memory in blocks of 2880 bytes. */
-   if ((*ncards)%32 == 0) {
-      nbyte = ((*ncards)/32 + 1) * 2880;
+   if ((*nkeyrec)%32 == 0) {
+      nbyte = ((*nkeyrec)/32 + 1) * 2880;
       if (!(hptr = realloc(*header, nbyte))) {
          *status = 2;
          return;
@@ -1000,7 +1000,7 @@ void wcshdo_util(
       nc -= (nv - 20);
    }
 
-   hptr = *header + (80 * ((*ncards)++));
+   hptr = *header + (80 * ((*nkeyrec)++));
    sprintf(hptr, "%-8.8s= %-20s / %-*.*s", keyword, keyvalue, nc, nc,
       keycomment);
 }

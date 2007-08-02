@@ -26,11 +26,11 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsbth.l,v 0.0.1.2 2007/08/02 04:34:40 cal103 Exp $
+*   $Id: wcsbth.l,v 0.0.1.3 2007/08/02 04:49:30 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing a lexical scanner
-*   definition for extracting the WCS cards for a pixel list from a FITS
+*   definition for parsing the WCS keyrecords for a pixel list from a FITS
 *   header.
 *
 *   It requires Flex v2.5.4 or later.
@@ -44,14 +44,14 @@
 *   Hence the scanner must be implemented in two passes.  A first pass is
 *   required to determine the number of coordinate representations (up to 27)
 *   and the number of coordinate axes in each; it also counts the number of
-*   TVk_ma and TSk_ma cards in each representation.
+*   TVk_ma and TSk_ma keywords in each representation.
 *
 *   On completion of the first pass, the association between column number and
 *   axis number is defined for each representation.  Memory is allocated for
 *   an array of the required number of wcsprm structs and each of these is
 *   initialized appropriately.  These structs are filled in the second pass.
 *
-*   The parser does not check for duplicated cards, it accepts the last
+*   The parser does not check for duplicated keywords, it accepts the last
 *   encountered.
 *
 *===========================================================================*/
@@ -96,16 +96,16 @@ STRING	'([^']|'')*'
 #define FLOAT   1
 #define STRING  2
 
-#define YY_DECL int wcsbth(char *header, int ncards, int relax, int ctrl, \
+#define YY_DECL int wcsbth(char *header, int nkeyrec, int relax, int ctrl, \
                            int *nreject, int *nwcs, struct wcsprm **wcs)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (wcsbth_ncards) { \
+	  if (wcsbth_nkeyrec) { \
 	    strncpy(inbuff, wcsbth_hdr, 80); \
 	    inbuff[80] = '\n'; \
 	    wcsbth_hdr += 80; \
-	    wcsbth_ncards--; \
+	    wcsbth_nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
@@ -119,7 +119,7 @@ STRING	'([^']|'')*'
 
 /* These global variables are required by YY_INPUT. */
 char *wcsbth_hdr;
-int  wcsbth_ncards;
+int  wcsbth_nkeyrec;
 
 void wcsbth_naxes(int n, int k, char a, int alts[], int colalt[], int *npptr);
 int  wcsbth_inits(int colalt[], int npv[], int nps[], int *nwcs,
@@ -152,7 +152,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 	
 	wcsbth_hdr = header;
-	wcsbth_ncards = ncards;
+	wcsbth_nkeyrec = nkeyrec;
 	
 	hptr = header;
 	*nreject = 0;
@@ -715,8 +715,8 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 ^END" "{77} {
 	  /* Rule 071. */
 	  yyless(0);
-	  if (wcsbth_ncards) {
-	    sprintf(errmsg, "Illegal cards following END card");
+	  if (wcsbth_nkeyrec) {
+	    sprintf(errmsg, "Illegal keyrecords following END keyrecord");
 	    BEGIN(ERROR);
 	  } else {
 	    BEGIN(DISCARD);
@@ -1235,7 +1235,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	    }
 	
 	    wcsbth_hdr = header;
-	    wcsbth_ncards = ncards;
+	    wcsbth_nkeyrec = nkeyrec;
 	    *nreject = 0;
 	
 	    pass = 2;
@@ -1249,7 +1249,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
-	      fprintf(stderr, "%d WCS cards were rejected.\n", *nreject);
+	      fprintf(stderr, "%d WCS keyrecords were rejected.\n", *nreject);
 	    }
 	
 	    status = wcsbth_final(alts, epoch, velref, vsource, nwcs, wcs);
@@ -1263,7 +1263,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 /*----------------------------------------------------------------------------
 *   Determine the number of coordinate representations (up to 27) and the
 *   table columns associated with in each, and count the number of TVn_ma and
-*   TSn_ma cards in each representation.
+*   TSn_ma keywords in each representation.
 *---------------------------------------------------------------------------*/
 
 void wcsbth_naxes(int n, int k, char a, int alts[], int colalt[], int *npptr)
@@ -1420,7 +1420,8 @@ int wcsbth_colax(struct wcsprm **wcs, int alts[], int n, char a)
 
 
 /*----------------------------------------------------------------------------
-*   Interpret any VELREF cards encountered for each coordinate representation.
+*   Interpret any VELREF keywords encountered for each coordinate
+*   representation.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_final(
@@ -1462,7 +1463,7 @@ int wcsbth_final(
       (*wcs+iax)->zsource = (1.0+beta)/sqrt(1.0 - beta*beta) - 1.0;
     }
 
-    /* Interpret -TAB header cards. */
+    /* Interpret -TAB header keywords. */
     if ((status = wcstab(*wcs+iax))) {
        wcsvfree(nwcs, wcs);
        return status;

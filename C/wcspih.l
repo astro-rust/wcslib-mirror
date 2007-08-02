@@ -26,11 +26,11 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.6 2007/08/02 04:29:43 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.7 2007/08/02 04:40:35 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
-*   definition for extracting the WCS cards for a primary image or image
+*   definition for parsing the WCS keyrecords for a primary image or image
 *   extension from a FITS header.
 *
 *   It requires Flex v2.5.4 or later.
@@ -42,13 +42,13 @@
 *   forces the scanner to be implemented in two passes.  A first pass is
 *   required to determine the number of coordinate representations (up to 27)
 *   and the number of coordinate axes in each; it also counts the number of
-*   PVi_ma and PSi_ma cards in each representation.
+*   PVi_ma and PSi_ma keywords in each representation.
 *
 *   On completion of the first pass, memory is allocated for an array of the
 *   required number of wcsprm structs and each of these is initialized
 *   appropriately.  These structs are filled in the second pass.
 *
-*   The parser does not check for duplicated cards, it accepts the last
+*   The parser does not check for duplicated keywords, it accepts the last
 *   encountered.
 *
 *===========================================================================*/
@@ -95,16 +95,16 @@ STRING	'([^']|'')*'
 #define FLOAT   1
 #define STRING  2
 
-#define YY_DECL int wcspih(char *header, int ncards, int relax, int ctrl, \
+#define YY_DECL int wcspih(char *header, int nkeyrec, int relax, int ctrl, \
                            int *nreject, int *nwcs, struct wcsprm **wcs)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (wcspih_ncards) { \
+	  if (wcspih_nkeyrec) { \
 	    strncpy(inbuff, wcspih_hdr, 80); \
 	    inbuff[80] = '\n'; \
 	    wcspih_hdr += 80; \
-	    wcspih_ncards--; \
+	    wcspih_nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
@@ -118,7 +118,7 @@ STRING	'([^']|'')*'
 
 /* These global variables are required by YY_INPUT. */
 char *wcspih_hdr;
-int  wcspih_ncards;
+int  wcspih_nkeyrec;
 
 void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr);
 int  wcspih_inits(int alts[], int npv[], int nps[], int *nwcs,
@@ -151,7 +151,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 	
 	wcspih_hdr = header;
-	wcspih_ncards = ncards;
+	wcspih_nkeyrec = nkeyrec;
 	
 	hptr = header;
 	keep = 0x0;
@@ -542,8 +542,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 ^END" "{77} {
 	  /* Rule 041. */
 	  yyless(0);
-	  if (wcspih_ncards) {
-	    sprintf(errmsg, "Illegal cards following END card");
+	  if (wcspih_nkeyrec) {
+	    sprintf(errmsg, "Illegal keyrecords following END keyrecord");
 	    BEGIN(ERROR);
 	  } else {
 	    BEGIN(DISCARD);
@@ -1017,7 +1017,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    }
 	
 	    wcspih_hdr = header;
-	    wcspih_ncards = ncards;
+	    wcspih_nkeyrec = nkeyrec;
 	    *nreject = 0;
 	
 	    pass = 2;
@@ -1031,7 +1031,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
-	      fprintf(stderr, "%d WCS cards were rejected.\n", *nreject);
+	      fprintf(stderr, "%d WCS keyrecords were rejected.\n",
+                *nreject);
 	    }
 	
 	    status = wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
@@ -1046,7 +1047,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 /*----------------------------------------------------------------------------
 *   Determine the number of coordinate representations (up to 27) and the
 *   number of coordinate axes in each, and count the number of PVi_ma and
-*   PSi_ma cards in each representation.
+*   PSi_ma keywords in each representation.
 *---------------------------------------------------------------------------*/
 
 void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr)
@@ -1149,7 +1150,8 @@ int wcspih_inits(
 
 
 /*----------------------------------------------------------------------------
-*   Interpret any VELREF cards encountered for each coordinate representation.
+*   Interpret any VELREF keywords encountered for each coordinate
+*   representation.
 *---------------------------------------------------------------------------*/
 
 int wcspih_final(
@@ -1191,7 +1193,7 @@ int wcspih_final(
       (*wcs+iax)->zsource = (1.0+beta)/sqrt(1.0 - beta*beta) - 1.0;
     }
 
-    /* Interpret -TAB header cards. */
+    /* Interpret -TAB header keywords. */
     if ((status = wcstab(*wcs+iax))) {
        wcsvfree(nwcs, wcs);
        return status;

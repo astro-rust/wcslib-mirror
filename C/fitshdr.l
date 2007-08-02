@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2.1.5 2007/07/12 07:22:06 cal103 Exp $
+*   $Id: fitshdr.l,v 4.2.1.6 2007/08/02 04:55:13 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -82,17 +82,17 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 
 #include "fitshdr.h"
 
-#define YY_DECL int fitshdr(const char header[], int ncards, int nkeyids, \
+#define YY_DECL int fitshdr(const char header[], int nkeyrec, int nkeyids, \
                             struct fitskeyid keyids[], int *nreject, \
                             struct fitskey **keys)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (fitshdr_ncards) { \
+	  if (fitshdr_nkeyrec) { \
 	    strncpy(inbuff, fitshdr_hdr, 80); \
 	    inbuff[80] = '\n'; \
 	    fitshdr_hdr += 80; \
-	    fitshdr_ncards--; \
+	    fitshdr_nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
@@ -106,7 +106,7 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 
 /* These global variables are required by YY_INPUT. */
 const char *fitshdr_hdr;
-int  fitshdr_ncards;
+int  fitshdr_nkeyrec;
 
 /* Map status return value to message. */
 const char *fitshdr_errmsg[] = {
@@ -126,7 +126,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	struct fitskeyid *iptr;
 	
 	fitshdr_hdr = header;
-	fitshdr_ncards = ncards;
+	fitshdr_nkeyrec = nkeyrec;
 	
 	*nreject = 0;
 	keyno = 0;
@@ -138,7 +138,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	
 	/* Allocate memory for the required number of fitskey structs. */
 	/* Recall that calloc() initializes allocated memory to zero.  */
-	if (!(kptr = *keys = calloc(ncards, sizeof(struct fitskey)))) {
+	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
 	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 2;
 	}
@@ -158,7 +158,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	BEGIN(INITIAL);
 
 ^" "{80} {
-	  /* Rule 001: A completely blank card. */
+	  /* Rule 001: A completely blank keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  yyless(0);
 	  blank = 1;
@@ -179,14 +179,14 @@ void fitshdr_nullfill(char cptr[], int len);
 	}
 
 ^END" "{5}=" "+ {
-	  /* Rule 004: Illegal END card. */
+	  /* Rule 004: Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_CARD;
 	  BEGIN(VALUE);
 	}
 
 ^END" "{5} {
-	  /* Rule 005: Illegal END card. */
+	  /* Rule 005: Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_CARD;
 	  BEGIN(COMMENT);
@@ -517,7 +517,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	    kptr->type = (kptr-1)->type + 10;
 	  }
 	
-	  /* Check for cards following the END card. */
+	  /* Check for keyrecords following the END keyrecord. */
 	  if (end && (end++ > 1) && !blank) {
 	    kptr->status |= FITSHDR_TRAILER;
 	  }

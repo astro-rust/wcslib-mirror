@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsunits.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: wcsunits.h,v 4.2.1.3 2007/08/02 04:56:39 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -120,9 +120,9 @@
 *                        specification to be translated.
 *
 *                        Inline units specifications in the comment field of
-*                        a FITS header card are also handled.  If the first
-*                        non-blank character in unitstr is '[' then the unit
-*                        string is delimited by its matching ']'.  Blanks
+*                        a FITS header keyrecord are also handled.  If the
+*                        first non-blank character in unitstr is '[' then the
+*                        unit string is delimited by its matching ']'.  Blanks
 *                        preceding '[' will be stripped off, but text
 *                        following the closing bracket will be preserved
 *                        without modification.
