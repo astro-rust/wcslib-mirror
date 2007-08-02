@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.16 2007/07/11 08:36:54 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.17 2007/08/02 06:52:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -241,7 +241,7 @@ tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.c test/wcstab.cards $(LIBWCS) $(GETWCSTAB)
+twcstab : test/twcstab.c test/wcstab.keyrec $(LIBWCS) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) $(LDFLAGS) -o $@ $< \
 	     $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
@@ -264,11 +264,11 @@ $(PGSBOXLIB) :
 tofits : test/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
-pih.fits : test/pih.cards tofits
-	   sed '/^BADCARD/q' $< | ./tofits > $@
+pih.fits : test/pih.keyrec tofits
+	   sed '/^BADKEYREC/q' $< | ./tofits > $@
 
-bth.fits : test/bth.cards tofits
-	   sed '/^BADCARD/q' $< | ./tofits > $@
+bth.fits : test/bth.keyrec tofits
+	   sed '/^BADKEYREC/q' $< | ./tofits > $@
 
 check_s test_s : tests_s run_tlin_s run_tprj1_s $(TPRJ2_S:%=run_%) run_tsph_s ;
 
