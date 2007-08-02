@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcsbth.l,v 0.0.1.1 2007/07/11 02:05:52 cal103 Exp $
+*   $Id: wcsbth.l,v 0.0.1.2 2007/08/02 04:34:40 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing a lexical scanner
@@ -224,7 +224,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  type = FLOAT;
 	
 	  if (yyleng == 3) {
-	    if (relax & (WCSHDR_all | WCSHDR_LONGKEY)) {
+	    if (relax & WCSHDR_LONGKEY) {
 	      BEGIN(CCCn_ka);
 	    } else if (relax & WCSHDR_reject) {
 	      sprintf(errmsg, "Non-standard TPCn_ka keyword rejected");
@@ -247,7 +247,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  type = FLOAT;
 	
 	  if (yyleng == 3) {
-	    if (relax & (WCSHDR_all | WCSHDR_LONGKEY)) {
+	    if (relax & WCSHDR_LONGKEY) {
 	      BEGIN(CCCn_ka);
 	    } else if (relax & WCSHDR_reject) {
 	      sprintf(errmsg, "Non-standard TCDn_ka keyword rejected");
@@ -362,7 +362,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  if (*wcs) vptr = &((*wcs)->pv);
 	  type = FLOAT;
 	  if (yyleng == 3) {
-	    if (relax & (WCSHDR_all | WCSHDR_LONGKEY)) {
+	    if (relax & WCSHDR_LONGKEY) {
 	      BEGIN(CCCn_ma);
 	    } else if (relax & WCSHDR_reject) {
 	      sprintf(errmsg, "Non-standard TPVn_ma keyword rejected");
@@ -390,7 +390,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  if (*wcs) vptr = &((*wcs)->ps);
 	  type = STRING;
 	  if (yyleng == 3) {
-	    if (relax & (WCSHDR_all | WCSHDR_LONGKEY)) {
+	    if (relax & WCSHDR_LONGKEY) {
 	      BEGIN(CCCn_ma);
 	    } else if (relax & WCSHDR_reject) {
 	      sprintf(errmsg, "Non-standard TPSn_ma keyword rejected");
@@ -463,7 +463,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 039. */
 	  sscanf(yytext, "EPOCH%c", &a);
 	
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_EPOCHa)) {
+	  if (a == ' ' || relax & WCSHDR_EPOCHa) {
 	    if (*wcs) {
 	      vptr = epoch;
 	      if (a >= 'A') {
@@ -545,7 +545,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 049. */
 	  sscanf(yytext, "VELREF%c", &a);
 	
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_VELREFa)) {
+	  if (a == ' ' || relax & WCSHDR_VELREFa) {
 	    if (*wcs) {
 	      vptr = velref;
 	      if (a >= 'A') {
@@ -595,7 +595,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 054. */
 	  sscanf(yytext, "VSOURCE%c", &a);
 	
-	  if (relax & (WCSHDR_all | WCSHDR_VSOURCEa)) {
+	  if (relax & WCSHDR_VSOURCEa) {
 	    if (*wcs) {
 	      vptr = vsource;
 	      if (a >= 'A') {
@@ -733,7 +733,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 <TCROTn>{I2}{ALT} {
 	  /* Rules 073-074. */
 	  sscanf(yytext, "%d%c", &n, &a);
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_CROTAia)) {
+	  if (a == ' ' || relax & WCSHDR_CROTAia) {
 	    if (pass == 2) {
 	      i = wcsbth_colax(wcs, alts, n, a);
 	      idx = i - 1;
@@ -768,7 +768,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <PROJPm>{I0}"  " {
 	  /* Rule 077. */
-	  if (relax & (WCSHDR_all | WCSHDR_PROJPn)) {
+	  if (relax & WCSHDR_PROJPn) {
 	    sscanf(yytext, "%d", &m);
 	    i = 0;
 	    a = ' ';
@@ -794,7 +794,7 @@ int  wcsbth_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rules 079-080. */
 	  sscanf(yytext, "%d%c", &n, &a);
 
-	  if (a == ' ' || (relax & (WCSHDR_all | WCSHDR_LONGKEY))) {
+	  if (a == ' ' || (relax & WCSHDR_LONGKEY)) {
 	    if (pass == 2) {
 	      i = wcsbth_colax(wcs, alts, n, a);
 	      idx = i - 1;

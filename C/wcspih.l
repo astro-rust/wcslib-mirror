@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.5 2007/07/12 00:28:04 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.6 2007/08/02 04:29:43 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -353,7 +353,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 023. */
 	  sscanf(yytext, "EPOCH%c", &a);
 	
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_EPOCHa)) {
+	  if (a == ' ' || relax & WCSHDR_EPOCHa) {
 	    if (pass == 2) {
 	      vptr = epoch;
 	      if (a >= 'A') {
@@ -415,7 +415,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 029. */
 	  sscanf(yytext, "VELREF%c", &a);
 	
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_VELREFa)) {
+	  if (a == ' ' || relax & WCSHDR_VELREFa) {
 	    if (pass == 2) {
 	      vptr = velref;
 	      if (a >= 'A') {
@@ -455,7 +455,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 032. */
 	  sscanf(yytext, "VSOURCE%c", &a);
 	
-	  if (relax & (WCSHDR_all | WCSHDR_VSOURCEa)) {
+	  if (relax & WCSHDR_VSOURCEa) {
 	    if (pass == 2) {
 	      vptr = vsource;
 	      if (a >= 'A') {
@@ -560,7 +560,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CROTAi>{I2}{ALT} {
 	  /* Rules 043-044. */
 	  sscanf(yytext, "%d%c", &i, &a);
-	  if (a == ' ' || relax & (WCSHDR_all | WCSHDR_CROTAia)) {
+	  if (a == ' ' || relax & WCSHDR_CROTAia) {
 	    idx = i - 1;
 	    BEGIN(VALUE);
 	
@@ -589,7 +589,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <PROJPn>{I0}"  " {
 	  /* Rule 047. */
-	  if (relax & (WCSHDR_all | WCSHDR_PROJPn)) {
+	  if (relax & WCSHDR_PROJPn) {
 	    sscanf(yytext, "%d", &m);
 	    i = 0;
 	    a = ' ';
@@ -665,9 +665,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <CCi_ja>{I0}{6} {
 	  /* Rule 063: This covers the defunct forms CD00i00j and PC00i00j. */
-	  if ((relax & WCSHDR_all) ||
-	     ((relax & WCSHDR_PC00i00j) && (altlin == 1)) ||
-	     ((relax & WCSHDR_CD00i00j) && (altlin == 2))) {
+	  if (((relax & WCSHDR_PC00i00j) && (altlin == 1)) ||
+	      ((relax & WCSHDR_CD00i00j) && (altlin == 2))) {
 	    sscanf(yytext, "%3d%3d", &i, &j);
 	    a = ' ';
 	    if (pass == 2) {
