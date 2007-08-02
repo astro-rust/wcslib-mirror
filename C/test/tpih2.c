@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.c,v 4.2.1.5 2007/07/12 02:35:59 cal103 Exp $
+*   $Id: tpih2.c,v 4.2.1.6 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
@@ -62,7 +62,7 @@ int main()
    char infile[] = "pih.fits";
    char devtyp[16], idents[3][80], nlcprm[1], opt[2];
    int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-   int  i, ic, gcode[2], naxis[2], ncards, nreject, nwcs, relax, status;
+   int  i, ic, gcode[2], naxis[2], nkeyrec, nreject, nwcs, relax, status;
    float  blc[2], trc[2];
    double cache[257][4], grid1[1], grid2[1], nldprm[1];
    struct wcsprm *wcs;
@@ -71,7 +71,7 @@ int main()
    char *header;
    fitsfile *fptr;
 #else
-   char card[81], header[28801];
+   char keyrec[81], header[28801];
    int  gotend, j, k;
    FILE *fptr;
 #endif
@@ -84,7 +84,7 @@ int main()
    printf("Testing WCSLIB parser for FITS image headers (tpih2.c)\n"
           "------------------------------------------------------\n\n");
 
-   /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
+   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    status = 0;
 
@@ -93,7 +93,7 @@ int main()
       return 1;
    }
 
-   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) {
+   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -106,24 +106,24 @@ int main()
    }
 
    k = 0;
-   ncards = 0;
+   nkeyrec = 0;
    gotend = 0;
    for (j = 0; j < 10; j++) {
       for (i = 0; i < 36; i++) {
-         if (fgets(card, 81, fptr) == 0) {
+         if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
 
-         if (strncmp(card, "        ", 8) == 0) continue;
-         if (strncmp(card, "COMMENT ", 8) == 0) continue;
-         if (strncmp(card, "HISTORY ", 8) == 0) continue;
+         if (strncmp(keyrec, "        ", 8) == 0) continue;
+         if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
+         if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-         strncpy(header+k, card, 80);
+         strncpy(header+k, keyrec, 80);
          k += 80;
-         ncards++;
+         nkeyrec++;
 
-         if (strncmp(card, "END     ", 8) == 0) {
-            /* An END card was read, but read the rest of the block. */
+         if (strncmp(keyrec, "END     ", 8) == 0) {
+            /* An END keyrecord was read, but read the rest of the block. */
             gotend = 1;
          }
       }
@@ -133,10 +133,10 @@ int main()
    fclose(fptr);
 #endif
 
-   fprintf(stderr, "Found %d non-comment header cards.\n", ncards);
+   fprintf(stderr, "Found %d non-comment header keyrecords.\n", nkeyrec);
 
    relax = WCSHDR_all;
-   if ((status = wcspih(header, ncards, relax, 2, &nreject, &nwcs, &wcs))) {
+   if ((status = wcspih(header, nkeyrec, relax, 2, &nreject, &nwcs, &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO

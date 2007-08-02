@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.c,v 4.2.1.2 2007/06/29 06:43:47 cal103 Exp $
+*   $Id: twcsfix.c,v 4.2.1.3 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -128,10 +128,10 @@ struct wcsprm *wcs;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
-   /* the NAXIS card which must occur near the start of the header before   */
-   /* any of the WCS keywords.  It would then use wcsini() to allocate      */
-   /* memory for arrays in the wcsprm struct and set default values.        */
-   /* In this simulation the header keyvalues are set as global variables.  */
+   /* the NAXIS keyword which must occur near the start, before any of the  */
+   /* WCS keywords.  It would then use wcsini() to allocate memory for      */
+   /* arrays in the wcsprm struct and set default values.  In this          */
+   /* simulation the header keyvalues are set as global variables.          */
    wcsnpv(2);
    wcsini(1, NAXIS, wcs);
 

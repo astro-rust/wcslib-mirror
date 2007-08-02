@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,10 +27,10 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tofits.c,v 4.2.1.1 2005/12/05 01:39:15 cal103 Exp $
+*   $Id: tofits.c,v 4.2.1.2 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
-*   tofits turns a list of FITS header cards, one per line, into a proper
+*   tofits turns a list of FITS header keyrecords, one per line, into a proper
 *   FITS header by padding them with blanks to 80 characters and stripping
 *   out newline characters.  It also pads the header to an integral number
 *   of 2880-byte blocks if necessary.
@@ -46,16 +46,16 @@
 int main()
 
 {
-  int c, i = 0, ncard = 0;
+  int c, i = 0, nkeyrec = 0;
 
   while ((c = getchar()) != EOF) {
     if (c == '\n') {
-      /* Blank-fill the card. */
+      /* Blank-fill the keyrecord. */
       while (i++ < 80) {
         putchar(' ');
       }
       i = 0;
-      ncard++;
+      nkeyrec++;
 
     } else {
       putchar(c);
@@ -64,8 +64,8 @@ int main()
   }
 
   /* Pad to a multiple of 2880-bytes. */
-  if (ncard %= 36) {
-    while (ncard++ < 36) {
+  if (nkeyrec %= 36) {
+    while (nkeyrec++ < 36) {
       i = 0;
       while (i++ < 80) {
         putchar(' ');

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.c,v 4.2.1.2 2007/06/29 06:44:21 cal103 Exp $
+*   $Id: twcssub.c,v 4.2.1.3 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
@@ -41,7 +41,7 @@
 #include <wcs.h>
 
 
-/* In real life these would be encoded as FITS header cards. */
+/* In real life these would be encoded as FITS header keyrecords. */
 const int NAXIS = 4;
 const double CRPIX[4] =  { 1025.0,  64.0, 512.0, 513.0};
 const double PC[4][4] = {{    1.1,   0.0,   0.0,   0.0},

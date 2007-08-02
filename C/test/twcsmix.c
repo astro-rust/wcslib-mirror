@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.c,v 4.2.1.3 2007/06/29 06:44:21 cal103 Exp $
+*   $Id: twcsmix.c,v 4.2.1.4 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   twcs2 tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -58,7 +58,7 @@ const int skip_wcsmix = 0;
 const double tol = 1.0e-9;
 
 
-/* In real life these would be encoded as FITS header cards. */
+/* In real life these would be encoded as FITS header keyrecords. */
 const int NAXIS = 4;
 const double CRPIX[4] =  {  513.0,  0.0,  0.0,  0.0};
 const double PC[4][4] = {{    1.1,  0.0,  0.0,  0.0},
@@ -115,11 +115,12 @@ int main()
 
 
    /*----------------------------------------------------------*/
-   /* Set the PVi_m cards for the longitude axis so that the   */
-   /* fiducial native coordinates are at the native pole, i.e. */
-   /* (phi0,theta0) = (0,90), but without any fiducial offset. */
-   /* We do this as a test, and also so that all projections   */
-   /* will be exercised with the same obliquity parameters.    */
+   /* Set the PVi_m keyvalues for the longitude axis so that   */
+   /* the fiducial native coordinates are at the native pole,  */
+   /* i.e. (phi0,theta0) = (0,90), but without any fiducial    */
+   /* offset.  We do this as a test, and also so that all      */
+   /* projections will be exercised with the same obliquity    */
+   /* parameters.                                              */
    /*----------------------------------------------------------*/
    PV[0].i = 4;			/* Longitude is on axis 4.     */
    PV[0].m = 1;			/* Parameter number 1.         */
@@ -129,7 +130,7 @@ int main()
    PV[1].m = 2;			/* Parameter number 2.         */
    PV[1].value = 90.0;		/* Fiducial native latitude.   */
 
-   /* Set the PVi_m cards for the latitude axis.               */
+   /* Set the PVi_m keyvalues for the latitude axis.           */
    PV[2].i = 2;			/* Latitude is on axis 2.      */
    PV[2].m = 1;			/* Parameter number 1.         */
    PV[2].value = 0.0;		/* PVi_1 (set below).          */
@@ -781,10 +782,10 @@ struct wcsprm *wcs;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
-   /* the NAXIS card which must occur near the start of the header before   */
-   /* any of the WCS keywords.  It would then use wcsini() to allocate      */
-   /* memory for arrays in the wcsprm struct and set default values.        */
-   /* In this simulation the header keyvalues are set as global variables.  */
+   /* the NAXIS keyword which must occur near the start, before any of the  */
+   /* WCS keywords.  It would then use wcsini() to allocate memory for      */
+   /* arrays in the wcsprm struct and set default values.  In this          */
+   /* simulation the header keyvalues are set as global variables.          */
    wcsini(1, NAXIS, wcs);
 
 

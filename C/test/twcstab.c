@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcstab.c,v 4.2.1.3 2007/07/12 02:35:59 cal103 Exp $
+*   $Id: twcstab.c,v 4.2.1.4 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   twcstab tests wcstab() and also provides sample code for using it in
@@ -36,7 +36,7 @@
 *   is completely independent of it.
 *
 *   The input FITS file is constructed by create_input() from a list of header
-*   cards in wcstab.cards together with some hard-coded parameters.  The
+*   keyrecords in wcstab.keyrec together with some hard-coded parameters.  The
 *   output fits file, wcstab.fits, is left for inspection.
 *
 *===========================================================================*/
@@ -58,7 +58,7 @@ int main()
 
 {
    char *header;
-   int  i, ncard, nreject, nwcs, stat[NWCSFIX], status = 0;
+   int  i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
    fitsfile *fptr;
    struct wcsprm *wcs;
 
@@ -78,7 +78,8 @@ int main()
 
    /* Open the FITS test file and read the primary header. */
    fits_open_file(&fptr, "wcstab.fits", READONLY, &status);
-   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &ncard, &status))) {
+   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec,
+                              &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -89,7 +90,7 @@ int main()
    /*-----------------------------------------------------------------------*/
 
    /* Parse the primary header of the FITS file. */
-   if ((status = wcspih(header, ncard, WCSHDR_all, 2, &nreject, &nwcs,
+   if ((status = wcspih(header, nkeyrec, WCSHDR_all, 2, &nreject, &nwcs,
                         &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
    }
@@ -144,8 +145,8 @@ int create_input()
 {
    const double TWOPI = 2.0 * 3.14159265358979323846;
 
-   /* These must match wcstab.cards. */
-   const char infile[] = "test/wcstab.cards";
+   /* These must match wcstab.keyrec. */
+   const char infile[] = "test/wcstab.keyrec";
    const long NAXIS1 = 256;
    const long NAXIS2 = 128;
    const long NAXIS3 =   4;
@@ -168,7 +169,7 @@ int create_input()
                       2001.59234, 2001.59239, 2002.18265, 2002.18301};
    double tindex[] = {0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0};
 
-   char   card[84];
+   char   keyrec[84];
    int    i, status;
    long   dummy, firstelem, k1, k2, p1, p2, p3;
    float  array[2*K1*K2], *fp, image[256];
@@ -176,7 +177,7 @@ int create_input()
    FILE   *stream;
    fitsfile *fptr;
 
-   /* Look for the input header cards. */
+   /* Look for the input header keyrecords. */
    if ((stream = fopen(infile+5, "r")) == 0x0) {
       if ((stream = fopen(infile, "r")) == 0x0) {
          printf("ERROR opening %s\n", infile);
@@ -188,16 +189,16 @@ int create_input()
    status = 0;
    fits_create_file(&fptr, "!wcstab.fits", &status);
 
-   /* Convert header cards to FITS. */
-   while (fgets(card, 82, stream) != NULL) {
+   /* Convert header keyrecords to FITS. */
+   while (fgets(keyrec, 82, stream) != NULL) {
       /* Ignore meta-comments (copyright information, etc.). */
-      if (card[0] == '*') continue;
+      if (keyrec[0] == '*') continue;
 
       /* Strip off the newline. */
-      i = strlen(card) - 1;
-      if (card[i] == '\n') card[i] = '\0';
+      i = strlen(keyrec) - 1;
+      if (keyrec[i] == '\n') keyrec[i] = '\0';
 
-      fits_write_record(fptr, card, &status);
+      fits_write_record(fptr, keyrec, &status);
    }
 
    /* Create and write some phoney image data. */
@@ -228,10 +229,10 @@ int create_input()
       "WCS Coordinate lookup table", &status);
    fits_insert_key_lng(fptr, "EXTVER", 1L, "Table number 1", &status);
 
-   /* Write the TDIM1 card after TFORM1. */
-   fits_read_key_str(fptr, "TFORM1", card, NULL, &status);
-   sprintf(card, "(2,%ld,%ld)", K1, K2);
-   fits_insert_key_str(fptr, "TDIM1", card, "Dimensions of 3-D array",
+   /* Write the TDIM1 keyrecord after TFORM1. */
+   fits_read_key_str(fptr, "TFORM1", keyrec, NULL, &status);
+   sprintf(keyrec, "(2,%ld,%ld)", K1, K2);
+   fits_insert_key_str(fptr, "TDIM1", keyrec, "Dimensions of 3-D array",
       &status);
 
    /* Plate carree projection with a bit of noise for the sake of realism. */
@@ -280,13 +281,13 @@ int create_input()
       "WCS Coordinate lookup table", &status);
    fits_insert_key_lng(fptr, "EXTVER", 2L, "Table number 2", &status);
 
-   /* Write the TDIM2 card after TFORM2. */
-   fits_read_key_str(fptr, "TFORM2", card, NULL, &status);
+   /* Write the TDIM2 keyrecord after TFORM2. */
+   fits_read_key_str(fptr, "TFORM2", keyrec, NULL, &status);
    fits_insert_key_str(fptr, "TDIM2", "(1,8)", "Dimensions of 2-D array",
       &status);
 
-   /* Write the TDIM4 card after TFORM4. */
-   fits_read_key_str(fptr, "TFORM4", card, NULL, &status);
+   /* Write the TDIM4 keyrecord after TFORM4. */
+   fits_read_key_str(fptr, "TFORM4", keyrec, NULL, &status);
    fits_insert_key_str(fptr, "TDIM4", "(1,8)", "Dimensions of 2-D array",
       &status);
 

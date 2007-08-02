@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2.1.6 2007/07/12 03:54:38 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2.1.7 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -38,7 +38,7 @@
 *   otherwise.
 *
 *   If the DO_WCSHDR preprocessor macro is defined, wcshdr() will be called
-*   first to extract all WCS-related cards from the input header before
+*   first to extract all WCS-related keyrecords from the input header before
 *   passing it on to fitshdr().
 *
 *---------------------------------------------------------------------------*/
@@ -64,14 +64,14 @@ int main()
 {
    char infile[] = "pih.fits";
    char text[80];
-   int  i, j, k, ncards, nkeyids, nreject, status;
+   int  i, j, k, nkeyrec, nkeyids, nreject, status;
    struct fitskey *keys, *kptr;
    struct fitskeyid keyids[8];
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
    fitsfile *fptr;
 #else
-   char card[81], header[288001];
+   char keyrec[81], header[288001];
    int  end;
    FILE *fptr;
 #endif
@@ -98,7 +98,7 @@ int main()
       return 1;
    }
 
-   if (fits_hdr2str(fptr, 0, NULL, 0, &header, &ncards, &status)) {
+   if (fits_hdr2str(fptr, 0, NULL, 0, &header, &nkeyrec, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -112,19 +112,19 @@ int main()
 
    k = 0;
    end = 0;
-   ncards = 0;
+   nkeyrec = 0;
    for (j = 0; j < 100; j++) {
       for (i = 0; i < 36; i++) {
-         if (fgets(card, 81, fptr) == 0) {
+         if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
 
-         strncpy(header+k, card, 80);
+         strncpy(header+k, keyrec, 80);
          k += 80;
-         ncards++;
+         nkeyrec++;
 
-         if (strncmp(card, "END     ", 8) == 0) {
-            /* An END card was read, but read the rest of the block. */
+         if (strncmp(keyrec, "END     ", 8) == 0) {
+            /* An END keyrecord was read, but read the rest of the block. */
             end = 1;
          }
       }
@@ -134,20 +134,20 @@ int main()
    fclose(fptr);
 #endif
 
-   printf("Found %d header cards.\n", ncards);
+   printf("Found %d header keyrecords.\n", nkeyrec);
 
 
 #ifdef DO_WCSHDR
-   /* Cull all recognized, syntactically valid WCS cards from the header. */
+   /* Cull recognized, syntactically valid WCS keyrecords from the header. */
    relax = WCSHDR_all;
    ctrl = -1;
-   if (status = wcspih(header, ncards, relax, ctrl, &nreject, &nwcs, &wcs)) {
+   if (status = wcspih(header, nkeyrec, relax, ctrl, &nreject, &nwcs, &wcs)) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
 
    /* Number remaining. */
-   ncards = strlen(header) / 80;
+   nkeyrec = strlen(header) / 80;
 #endif
 
 
@@ -162,7 +162,7 @@ int main()
    nkeyids = 7;
 
    if (nkeyids) {
-      printf("\nThe following cards will not be listed:\n");
+      printf("\nThe following keyrecords will not be listed:\n");
       for (i = 0; i < nkeyids; i++) {
          printf("  \"%8s\"\n", keyids[i].name);
       }
@@ -170,7 +170,8 @@ int main()
 
 
    /* Parse the header. */
-   if ((status = fitshdr(header, ncards, nkeyids, keyids, &nreject, &keys))) {
+   if ((status = fitshdr(header, nkeyrec, nkeyids, keyids, &nreject,
+                         &keys))) {
       printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
@@ -178,14 +179,14 @@ int main()
 #endif
 
    /* Report the results. */
-   printf("\n%d header cards parsed by fitshdr(), %d rejected:\n\n", ncards,
-      nreject);
+   printf("\n%d header keyrecords parsed by fitshdr(), %d rejected:\n\n",
+      nkeyrec, nreject);
    kptr = keys;
-   for (i = 0; i < ncards; i++, kptr++) {
-      /* Skip syntactically valid cards that were indexed. */
+   for (i = 0; i < nkeyrec; i++, kptr++) {
+      /* Skip syntactically valid keyrecords that were indexed. */
       if (kptr->keyno < 0 && !kptr->status) continue;
 
-      /* Basic card info. */
+      /* Basic keyrecord info. */
       printf("%4d%5d  %-8s%3d", kptr->keyno, kptr->status, kptr->keyword,
                                kptr->type);
 
@@ -267,7 +268,7 @@ int main()
          printf(" %.*s", kptr->ulen-2, kptr->comment+1);
       }
 
-      /* Comment text or reject card. */
+      /* Comment text or reject keyrecord. */
       printf("\n%s\n", kptr->comment);
    }
 

@@ -27,14 +27,15 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcshdr.c,v 4.2.1.3 2007/08/01 08:25:47 cal103 Exp $
+*   $Id: twcshdr.c,v 4.2.1.4 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   twcshdr illustrates the steps required to read WCS information (including
-*   -TAB coordinates) from a FITS header using the CFITSIO library.  It's only
-*   action is to print the wcsprm struct so constructed.  If the '-h' option
-*   is specified it uses wcshdo() to construct header cards and prints them,
-*   otherwise it uses wcsprt() to print the wcsprm struct.
+*   -TAB coordinates) from a FITS header using the CFITSIO library
+*
+*   If the '-h' option is specified it uses wcshdo() to translate the wcsprm
+*   struct into a FITS header and prints it, otherwise it uses wcsprt() to
+*   print the wcsprm struct itself.
 *
 *   Input comes from a user-specified FITS file.
 *
@@ -51,7 +52,7 @@ int main(int argc, char *argv[])
 
 {
    char *header, *hptr;
-   int  dohdr = 0, i, ncards, nreject, nwcs, stat[NWCSFIX], status = 0;
+   int  dohdr = 0, i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
    fitsfile *fptr;
    struct wcsprm *wcs;
 
@@ -77,7 +78,8 @@ int main(int argc, char *argv[])
 
    /* Open the FITS test file and read the primary header. */
    fits_open_file(&fptr, argv[i], READONLY, &status);
-   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status))) {
+   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec,
+                              &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -88,7 +90,7 @@ int main(int argc, char *argv[])
    /*-----------------------------------------------------------------------*/
 
    /* Parse the primary header of the FITS file. */
-   if ((status = wcspih(header, ncards, WCSHDR_all, 2, &nreject, &nwcs,
+   if ((status = wcspih(header, nkeyrec, WCSHDR_all, 2, &nreject, &nwcs,
                         &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
    }
@@ -128,13 +130,13 @@ int main(int argc, char *argv[])
    }
 
    if (dohdr) {
-      if ((status = wcshdo(WCSHDO_none, wcs+1, &ncards, &header))) {
+      if ((status = wcshdo(WCSHDO_none, wcs+1, &nkeyrec, &header))) {
          return 1;
       }
 
       hptr = header;
       printf("\n\n");
-      for (i = 0; i < ncards; i++, hptr += 80) {
+      for (i = 0; i < nkeyrec; i++, hptr += 80) {
          printf("%.80s\n", hptr);
       }
 

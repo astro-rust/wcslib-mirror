@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tbth1.c,v 0.0.1.2 2007/07/12 02:35:59 cal103 Exp $
+*   $Id: tbth1.c,v 0.0.1.3 2007/08/02 05:58:54 cal103 Exp $
 *=============================================================================
 *
 *   tbth1 tests wcsbth(), the WCS FITS parser for pixel list headers, and
@@ -58,14 +58,14 @@ int main()
 {
    char infile[] = "bth.fits";
    char a, *hptr;
-   int  alts[27], ctrl, i, j, ncards, nreject, nwcs, relax, stat[NWCSFIX],
+   int  alts[27], ctrl, i, j, nkeyrec, nreject, nwcs, relax, stat[NWCSFIX],
         status;
    struct wcsprm *wcs;
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
    fitsfile *fptr;
 #else
-   char card[81], header[288001];
+   char keyrec[81], header[288001];
    int  gotend, k;
    FILE *fptr;
 #endif
@@ -78,7 +78,7 @@ int main()
    printf("Testing WCSLIB parser for FITS bintable headers (tbth1.c)\n"
           "---------------------------------------------------------\n\n");
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-   /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
+   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
 
    status = 0;
 
@@ -87,7 +87,7 @@ int main()
       return 1;
    }
 
-   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) {
+   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -100,24 +100,24 @@ int main()
    }
 
    k = 0;
-   ncards = 0;
+   nkeyrec = 0;
    gotend = 0;
    for (j = 0; j < 100; j++) {
       for (i = 0; i < 36; i++) {
-         if (fgets(card, 81, fptr) == 0) {
+         if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
 
-         if (strncmp(card, "        ", 8) == 0) continue;
-         if (strncmp(card, "COMMENT ", 8) == 0) continue;
-         if (strncmp(card, "HISTORY ", 8) == 0) continue;
+         if (strncmp(keyrec, "        ", 8) == 0) continue;
+         if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
+         if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-         strncpy(header+k, card, 80);
+         strncpy(header+k, keyrec, 80);
          k += 80;
-         ncards++;
+         nkeyrec++;
 
-         if (strncmp(card, "END     ", 8) == 0) {
-            /* An END card was read, but read the rest of the block. */
+         if (strncmp(keyrec, "END     ", 8) == 0) {
+            /* An END keyrecord was read, but read the rest of the block. */
             gotend = 1;
          }
       }
@@ -127,20 +127,20 @@ int main()
    fclose(fptr);
 #endif
 
-   fprintf(stderr, "Found %d non-comment header cards.\n\n", ncards);
+   fprintf(stderr, "Found %d non-comment header keyrecords.\n\n", nkeyrec);
 
-   /* Cull all WCS cards from the header but report illegal ones. */
-   printf("\nIllegal-WCS header cards rejected by wcsbth():\n");
+   /* Cull all WCS keyrecords from the header but report illegal ones. */
+   printf("\nIllegal-WCS header keyrecords rejected by wcsbth():\n");
    relax = WCSHDR_all;
    ctrl = -2;
-   if ((status = wcsbth(header, ncards, relax, ctrl, &nreject, &nwcs,
+   if ((status = wcsbth(header, nkeyrec, relax, ctrl, &nreject, &nwcs,
                         &wcs))) {
       fprintf(stderr, "wcsbth ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
    if (!nreject) fprintf(stderr, "(none)\n");
 
-   /* List cards that were not consumed by wcsbth(). */
-   printf("\n\nNon-WCS header cards not used by wcsbth():\n");
+   /* List keyrecords that were not consumed by wcsbth(). */
+   printf("\n\nNon-WCS header keyrecords not used by wcsbth():\n");
    hptr = header;
    while (*hptr) {
       printf("%.80s\n", hptr);
