@@ -2,7 +2,7 @@
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
 * List headers from a FITS file specified on the command line, or else on
-* stdin, printing them as 80-character cards without trailing blanks.
+* stdin, printing them as 80-character keyrecords without trailing blanks.
 *
 * If invoked as 'rpfhdr' rather than 'fitshdr' it also handles RPFITS format
 * which has a block size of 2560 (rather than 2880) but otherwise looks like
@@ -11,7 +11,7 @@
 * Handles large files (>2GiB) via macros in config_utils.h.
 *
 * Original: 2006/06/28 by Mark Calabretta, ATNF
-* $Id: fitshdr.c,v 0.0.1.3 2007/07/12 01:48:49 cal103 Exp $
+* $Id: fitshdr.c,v 0.0.1.4 2007/08/02 05:23:41 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
 /* Get LFS definitions for stdio.h. */
@@ -184,7 +184,7 @@ int main(int argc, char **argv)
 
     if (inhdr) {
       for (cptr = cbuff; cptr < cbuff + blksiz; cptr += 80) {
-        /* Write out a card without trailing blanks. */
+        /* Write out a keyrecord without trailing blanks. */
         for (len = 80; len > 0; len--) {
           if (cptr[len-1] != ' ') break;
         }

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsgrid.c,v 0.0.1.1 2007/07/11 02:22:59 cal103 Exp $
+*   $Id: wcsgrid.c,v 0.0.1.2 2007/08/02 05:27:04 cal103 Exp $
 *=============================================================================
 *
 *   wcsgrid extracts the WCS keywords for an image from the specified FITS
@@ -72,8 +72,8 @@ int main(int argc, char **argv)
   char alt = ' ', devtyp[16], *header, idents[3][80], *infile, nlcprm[1],
        opt[2];
   int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-  int  gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2], ncards, nreject,
-       nwcs, stat[NWCSFIX], status;
+  int  gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2], nkeyrec,
+       nreject, nwcs, stat[NWCSFIX], status;
   float  blc[2], trc[2];
   double cache[257][4], grid1[1], grid2[1], nldprm[1];
   struct wcsprm *wcs;
@@ -111,7 +111,7 @@ int main(int argc, char **argv)
 
   /* Check accessibility of the input file. */
   if (strcmp(infile, "-") && access(infile, R_OK) == -1) {
-    printf("HPXcvt: Cannot access %s.\n", infile);
+    printf("wcsgrid: Cannot access %s.\n", infile);
     return 1;
   }
 
@@ -149,12 +149,14 @@ int main(int argc, char **argv)
     return 1;
   }
 
-  /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
-  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) goto fitserr;
+  /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
+  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
+    goto fitserr;
+  }
 
 
   /* Interpret the WCS keywords. */
-  if ((status = wcspih(header, ncards, WCSHDR_all, -3, &nreject, &nwcs,
+  if ((status = wcspih(header, nkeyrec, WCSHDR_all, -3, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcshdr_errmsg[status]);
     return 1;

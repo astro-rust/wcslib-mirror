@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.6 2007/07/18 08:06:03 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.7 2007/08/02 05:22:45 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -464,7 +464,7 @@ int HPXout(struct healpix *hpxdat)
   if (fits_create_file(&fptr, hpxdat->outfile, &status)) goto fitserr;
   if (fits_create_img(fptr, FLOAT_IMG, 2, naxes, &status)) goto fitserr;
 
-  /* Write WCS cards. */
+  /* Write WCS keyrecords. */
   if ((status = HPXhdr(fptr, hpxdat))) goto fitserr;
 
 
