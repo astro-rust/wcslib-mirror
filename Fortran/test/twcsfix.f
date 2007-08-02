@@ -1,21 +1,21 @@
 *=======================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it
+*   under the terms of the GNU General Public License as published by
+*   the Free Software Foundation; either version 2 of the License, or
+*   (at your option) any later version.
 *
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
+*   WCSLIB is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   General Public License for more details.
 *
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+*   You should have received a copy of the GNU General Public License
+*   along with WCSLIB; if not, write to the Free Software Foundation,
+*   Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.f,v 4.2.1.1 2005/12/05 01:37:43 cal103 Exp $
+*   $Id: twcsfix.f,v 4.2.1.2 2007/08/02 06:43:42 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -140,9 +140,9 @@
       SUBROUTINE PARSER (WCS)
 *-----------------------------------------------------------------------
 * In practice a parser would read the FITS header until it encountered
-* the NAXIS card which must occur near the start of the header, before
-* any of the WCS keywords.  It would then use WCSINI to allocate memory
-* for arrays in the WCSPRM "data structure" and set default values.
+* the NAXIS keyword which must occur near the start, before any of the
+* WCS keywords.  It would then use WCSINI to allocate memory for arrays
+* in the WCSPRM "data structure" and set default values.
 *
 * In this simulation the header keyvalues are set in the main program in
 * variables passed in COMMON.

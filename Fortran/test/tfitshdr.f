@@ -3,19 +3,19 @@
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2007, Mark Calabretta
 *
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it
+*   under the terms of the GNU General Public License as published by
+*   the Free Software Foundation; either version 2 of the License, or
+*   (at your option) any later version.
 *
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
+*   WCSLIB is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   General Public License for more details.
 *
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+*   You should have received a copy of the GNU General Public License
+*   along with WCSLIB; if not, write to the Free Software Foundation,
+*   Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.f,v 4.2.1.2 2007/06/29 06:52:49 cal103 Exp $
+*   $Id: tfitshdr.f,v 4.2.1.3 2007/08/02 06:43:42 cal103 Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -38,16 +38,16 @@
 *
 *   Input comes from file 'pih.fits'.
 *
-*   WCSHDR is called first to extract all WCS-related cards from the
-*   input header before passing it on to FITSHDR.
+*   WCSHDR is called first to extract all WCS-related keyrecords from
+*   the input header before passing it on to FITSHDR.
 *
 *-----------------------------------------------------------------------
       LOGICAL  GOTEND
       INTEGER  CTRL, I, IERR, IVAL(8), J, K, KEYNO, KEYS, KEYTYP, KTYP,
-     :         NC, NCARDS, NKEYID, NREJECT, NWCS, RELAX, STATUS, ULEN,
+     :         NC, NKEYRC, NKEYID, NREJECT, NWCS, RELAX, STATUS, ULEN,
      :         WCSP
       DOUBLE PRECISION FVAL(2)
-      CHARACTER CARD*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*9,
+      CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*9,
      ;         TEXT*84
 
       INCLUDE 'wcshdr.inc'
@@ -69,25 +69,25 @@
          GO TO 999
       END IF
 
-*     Read in the header discarding COMMENT, &c. cards in the process.
+*     Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
       K = 1
-      NCARDS = 0
+      NKEYRC = 0
       GOTEND = .FALSE.
       DO 50 J = 0, 100
          DO 40 I = 1, 36
-            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) CARD
+            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) KEYREC
             IF (IERR.NE.0) THEN
                WRITE (*, 30) IERR
  30            FORMAT ('ERROR',I3,' reading header.')
                GO TO 999
             END IF
 
-            HEADER(K:) = CARD
+            HEADER(K:) = KEYREC
             K = K + 80
-            NCARDS = NCARDS + 1
+            NKEYRC = NKEYRC + 1
 
-            IF (CARD(:8).EQ.'END     ') THEN
-*              An END card was read, but read the rest of the block.
+            IF (KEYREC(:8).EQ.'END     ') THEN
+*              An END keyrecord was read, read the rest of the block.
                GOTEND = .TRUE.
             END IF
  40      CONTINUE
@@ -98,15 +98,16 @@
  60   CLOSE (UNIT=1)
 
       HEADER(K:K) = CHAR (0)
-      WRITE (*, 70) NCARDS
- 70   FORMAT ('Found',I4,' header cards.')
+      WRITE (*, 70) NKEYRC
+ 70   FORMAT ('Found',I4,' header keyrecords.')
 
 
-*     Cull all recognized, syntactically valid WCS cards from the header.
+*     Cull all recognized, syntactically valid WCS keyrecords from the
+*     header.
       RELAX = WCSHDR_all
       CTRL = -1
 *     WCSPIH will allocate memory for NWCS intialized WCSPRM structs.
-      IERR = WCSPIH (HEADER, NCARDS, RELAX, CTRL, NREJECT, NWCS, WCSP)
+      IERR = WCSPIH (HEADER, NKEYRC, RELAX, CTRL, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
          WRITE (*, 80) IERR
  80      FORMAT ('WCSPIH ERROR',I2,'.')
@@ -118,7 +119,7 @@
          IF (HEADER(I:I).EQ.CHAR(0)) GO TO 100
  90   CONTINUE
 
- 100  NCARDS = I / 80
+ 100  NKEYRC = I / 80
 
 
 *     Specific keywords to be located or culled.
@@ -132,7 +133,8 @@
       NKEYID = 7
 
       IF (NKEYID.GT.0) THEN
-         WRITE (*, '(/,A)') 'The following cards will not be listed:'
+         WRITE (*, '(/,A)')
+     :      'The following keyrecords will not be listed:'
          DO 120 I = 0, NKEYID-1
             IERR = KEYIDGET (KEYIDS, I, KEYID_NAME, TEXT)
             WRITE (*, 110) TEXT
@@ -142,22 +144,23 @@
 
 
 *     Parse the header.
-      IERR = FITSHDR (HEADER, NCARDS, NKEYID, KEYIDS, NREJECT, KEYS)
+      IERR = FITSHDR (HEADER, NKEYRC, NKEYID, KEYIDS, NREJECT, KEYS)
       IF (IERR.NE.0) THEN
          WRITE (*, 130) IERR
  130     FORMAT ('FITSKEY ERROR',I2)
       END IF
 
 *     Report the results.
-      WRITE (*, 140) NCARDS, NREJECT
- 140  FORMAT(/,I3,' header cards parsed by FITSHDR,',I3,' rejected:',/)
-      DO 200 I = 0, NCARDS-1
-*        Skip syntactically valid cards that were indexed.
+      WRITE (*, 140) NKEYRC, NREJECT
+ 140  FORMAT(/,I3,' header keyrecords parsed by FITSHDR,',I3,
+     :       ' rejected:',/)
+      DO 200 I = 0, NKEYRC-1
+*        Skip syntactically valid keyrecords that were indexed.
          IERR = KEYGET (KEYS, I, KEY_KEYNO, KEYNO, NC)
          IERR = KEYGET (KEYS, I, KEY_STATUS, STATUS, NC)
          IF (KEYNO.LT.0 .AND. STATUS.EQ.0) GO TO 200
 
-*        Basic card info.
+*        Basic keyrecord info.
          IERR = KEYGET (KEYS, I, KEY_KEYWORD, KEYWRD, NC)
          IERR = KEYGET (KEYS, I, KEY_TYPE, KEYTYP, NC)
          WRITE (*, '(I4,I5,2X,A,I3,$)') KEYNO, STATUS, KEYWRD(:8),
@@ -262,7 +265,7 @@
             WRITE (*, '(X,A,$)') TEXT(2:ULEN-2)
          END IF
 
-*        Comment text or reject card.
+*        Comment text or reject keyrecord.
          WRITE (*, '(/,A)') TEXT(:NC)
  200  CONTINUE
 

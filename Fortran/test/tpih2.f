@@ -3,19 +3,19 @@
 *   WCSLIB 4.3 - an implementation of the FITS WCS convention.
 *   Copyright (C) 1995-2007, Mark Calabretta
 *
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
+*   WCSLIB is free software; you can redistribute it and/or modify it
+*   under the terms of the GNU General Public License as published by
+*   the Free Software Foundation; either version 2 of the License, or
+*   (at your option) any later version.
 *
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
+*   WCSLIB is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+*   General Public License for more details.
 *
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+*   You should have received a copy of the GNU General Public License
+*   along with WCSLIB; if not, write to the Free Software Foundation,
+*   Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
 *
 *   Correspondence concerning WCSLIB may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.f,v 4.2.1.2 2007/06/29 06:53:40 cal103 Exp $
+*   $Id: tpih2.f,v 4.2.1.3 2007/08/02 06:43:42 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -42,10 +42,10 @@
 *-----------------------------------------------------------------------
       LOGICAL   GOTEND
       INTEGER   C0(7), GCODE(2), I, IC, IERR, J, K, NAXIS(2),
-     :          NCARDS, NREJECT, NWCS, RELAX, WCSP
+     :          NKEYRC, NREJECT, NWCS, RELAX, WCSP
       REAL      BLC(2), TRC(2)
       DOUBLE PRECISION CACHE(4,0:256), NLDPRM(8)
-      CHARACTER CARD*80, DEVTYP*16, HEADER*28801, IDENTS(3)*80,
+      CHARACTER KEYREC*80, DEVTYP*16, HEADER*28801, IDENTS(3)*80,
      :          INFILE*9, NLCPRM(1)*1, OPT(2)*1, WCSNAME*72
 
       INCLUDE 'wcshdr.inc'
@@ -71,29 +71,29 @@
          GO TO 999
       END IF
 
-*     Read in the header discarding COMMENT, &c. cards in the process.
+*     Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
       K = 1
-      NCARDS = 0
+      NKEYRC = 0
       GOTEND = .FALSE.
       DO 50 J = 0, 100
          DO 40 I = 1, 36
-            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) CARD
+            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) KEYREC
             IF (IERR.NE.0) THEN
                WRITE (*, 30) IERR
  30            FORMAT ('ERROR',I3,' reading header.')
                GO TO 999
             END IF
 
-            IF (CARD(:8).EQ.'        ') GO TO 40
-            IF (CARD(:8).EQ.'COMMENT ') GO TO 40
-            IF (CARD(:8).EQ.'HISTORY ') GO TO 40
+            IF (KEYREC(:8).EQ.'        ') GO TO 40
+            IF (KEYREC(:8).EQ.'COMMENT ') GO TO 40
+            IF (KEYREC(:8).EQ.'HISTORY ') GO TO 40
 
-            HEADER(K:) = CARD
+            HEADER(K:) = KEYREC
             K = K + 80
-            NCARDS = NCARDS + 1
+            NKEYRC = NKEYRC + 1
 
-            IF (CARD(:8).EQ.'END     ') THEN
-*              An END card was read, but read the rest of the block.
+            IF (KEYREC(:8).EQ.'END     ') THEN
+*              An END keyrecord was read, read the rest of the block.
                GOTEND = .TRUE.
             END IF
  40      CONTINUE
@@ -104,15 +104,15 @@
  60   CLOSE (UNIT=1)
 
       HEADER(K:K) = CHAR (0)
-      WRITE (*, 70) NCARDS
- 70   FORMAT ('Found',I4,' non-comment header cards.')
+      WRITE (*, 70) NKEYRC
+ 70   FORMAT ('Found',I4,' non-comment header keyrecords.')
 
 
 *     WCSPIH will allocate memory for an array of NWCS intialized WCSPRM
 *     structs.  This array will be returned via a "pointer", WCSP, that
 *     may be passed to WCSVCOPY to extract a particular struct.
       RELAX  = WCSHDR_all
-      IERR = WCSPIH (HEADER, NCARDS, RELAX, 3, NREJECT, NWCS, WCSP)
+      IERR = WCSPIH (HEADER, NKEYRC, RELAX, 3, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
          WRITE (*, 80) IERR
  80      FORMAT ('WCSPIH ERROR',I2,'.')
