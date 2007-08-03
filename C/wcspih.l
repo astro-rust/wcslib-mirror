@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.9 2007/08/03 05:17:55 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.10 2007/08/03 09:02:47 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -133,7 +133,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
         char a;
 	int  i, j, m;
 
-	char *cptr, errmsg[80], *hptr, *keep;
+	char *cptr, *errmsg, errtxt[80], *hptr, *keep;
 	int  altlin, alts[27], iax, idx, ipx, ix, jx, naxis, *npptr,
 	     nps[27], npv[27], pass, status, type, velref[27], voff;
 	double epoch[27], vsource[27];
@@ -178,6 +178,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  }
 	
 	  if (naxis < 0) {
+	    errmsg = errtxt;
 	    sprintf(errmsg, "Negative value of NAXIS ignored: %d", naxis);
 	    naxis = 0;
 	    BEGIN(ERROR);
@@ -336,7 +337,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(CCCCCCCa);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "RADECSYS is non-standard, use RADESYSa");
+	    errmsg = "RADECSYS is non-standard, use RADESYSa";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -375,8 +376,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(CCCCCCCa);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "EPOCH keyword may not have an alternate "
-	                    "version code");
+	    errmsg = "EPOCH keyword may not have an alternate version code";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -437,8 +437,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(CCCCCCCa);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "VELREF keyword may not have an alternate "
-	                    "version code");
+	    errmsg = "VELREF keyword may not have an alternate version code";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -477,7 +476,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(CCCCCCCa);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "Deprecated VSOURCEa keyword rejected");
+	    errmsg = "Deprecated VSOURCEa keyword rejected";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -552,7 +551,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 041. */
 	  yyless(0);
 	  if (wcspih_nkeyrec) {
-	    sprintf(errmsg, "Illegal keyrecords following END keyrecord");
+	    errmsg = "Illegal keyrecords following END keyrecord";
 	    BEGIN(ERROR);
 	  } else {
 	    BEGIN(DISCARD);
@@ -574,8 +573,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "CROTAn keyword may not have an alternate "
-	                    "version code");
+	    errmsg = "CROTAn keyword may not have an alternate version code";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -606,7 +604,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    sprintf(errmsg, "Defunct PROJPn keyword rejected");
+	    errmsg = "Defunct PROJPn keyword rejected";
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -684,6 +682,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
+            errmsg = errtxt;
 	    sprintf(errmsg, "Defunct form of %si_ja keyword",
 	                     (altlin==1) ? "PC" : "CD");
 	    BEGIN(ERROR);
@@ -755,6 +754,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  } else if (type == STRING) {
 	    BEGIN(STRING_VAL);
 	  } else {
+	    errmsg = errtxt;
 	    sprintf(errmsg, "Internal parser ERROR, bad data type: %d", type);
 	    BEGIN(ERROR);
 	  }
@@ -762,7 +762,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <VALUE>. {
 	  /* Rule 080. */
-	  sprintf(errmsg, "Invalid KEYWORD = VALUE syntax");
+	  errmsg = "Invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
 	}
 
@@ -802,7 +802,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      BEGIN(COMMENT);
 	
 	    } else {
-	      sprintf(errmsg, "Internal parser ERROR, null int pointer");
+	      errmsg = "Internal parser ERROR, null int pointer";
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -810,7 +810,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <INTEGER_VAL>. {
 	  /* Rule 082. */
-	  sprintf(errmsg, "An integer value was expected");
+	  errmsg = "An integer value was expected";
 	  BEGIN(ERROR);
 	}
 
@@ -862,7 +862,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      BEGIN(COMMENT);
 	
 	    } else {
-	      sprintf(errmsg, "Internal parser ERROR, null float pointer");
+	      errmsg = "Internal parser ERROR, null float pointer";
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -870,7 +870,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <FLOAT_VAL>. {
 	  /* Rule 084. */
-	  sprintf(errmsg, "A floating-point value was expected");
+	  errmsg = "A floating-point value was expected";
 	  BEGIN(ERROR);
 	}
 
@@ -934,7 +934,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      BEGIN(COMMENT);
 	
 	    } else {
-	      sprintf(errmsg, "Internal parser ERROR, null string pointer");
+	      errmsg = "Internal parser ERROR, null string pointer";
 	      BEGIN(ERROR);
 	    }
 	  }
@@ -942,7 +942,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <STRING_VAL>. {
 	  /* Rule 086. */
-	  sprintf(errmsg, "A string value was expected");
+	  errmsg = "A string value was expected";
 	  BEGIN(ERROR);
 	}
 
@@ -954,7 +954,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 <COMMENT>. {
 	  /* Rule 089. */
-	  sprintf(errmsg, "Malformed inline comment");
+	  errmsg = "Malformed inline comment";
 	  BEGIN(ERROR);
 	}
 
