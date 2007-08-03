@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.7 2007/08/02 04:40:35 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.8 2007/08/03 01:28:53 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -329,10 +329,19 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 ^RADECSYS {
 	  /* Rule 020. */
-	  unput(' ');
-	  if (pass == 2) vptr = (*wcs)->radesys;
-	  type = STRING;
-	  BEGIN(CCCCCCCa);
+	  if (relax & WCSHDR_RADECSYS) {
+	    unput(' ');
+	    if (pass == 2) vptr = (*wcs)->radesys;
+	    type = STRING;
+	    BEGIN(CCCCCCCa);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    sprintf(errmsg, "RADECSYS is non-standard, use RADESYSa");
+	    BEGIN(ERROR);
+	
+	  } else {
+	    BEGIN(DISCARD);
+	  }
 	}
 
 ^RADESYS {
