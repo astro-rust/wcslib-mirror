@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.6 2007/08/03 04:34:28 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.7 2007/08/03 09:01:28 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -494,16 +494,6 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
-   /* Coordinate value at reference point. */
-   for (i = 0; i < naxis; i++) {
-      sprintf(keyvalue, "%20.12g", wcs->crval[i]);
-      comment[0] = '\0';
-      if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
-      strcat(comment, "Coordinate value at reference point");
-      wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPX, "CRVL", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
-   }
-
    /* Units of coordinate increment and reference value. */
    for (i = 0; i < naxis; i++) {
       if (wcs->cunit[i][0] == '\0') continue;
@@ -571,6 +561,16 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       }
 
       wcshdo_util(relax, "CTYPE", "CTY", WCSHDO_CRPX, "CTYP", i+1, 0, 0, alt,
+         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
+   }
+
+   /* Coordinate value at reference point. */
+   for (i = 0; i < naxis; i++) {
+      sprintf(keyvalue, "%20.12g", wcs->crval[i]);
+      comment[0] = '\0';
+      if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
+      strcat(comment, "Coordinate value at reference point");
+      wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPX, "CRVL", i+1, 0, 0, alt,
          colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
