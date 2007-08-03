@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.8 2007/08/03 01:28:53 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.9 2007/08/03 05:17:55 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -496,7 +496,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 034. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo;
 	  type = FLOAT;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -504,7 +504,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 035. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo + 1;
 	  type = FLOAT;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -512,7 +512,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 036. */
 	  if (pass == 2) vptr = (*wcs)->obsgeo + 2;
 	  type = FLOAT;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -520,7 +520,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 037. */
 	  if (pass == 2) vptr = (*wcs)->dateobs;
 	  type = STRING;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -528,7 +528,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 038. */
 	  if (pass == 2) vptr = (*wcs)->dateavg;
 	  type = STRING;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -536,7 +536,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 039. */
 	  if (pass == 2) vptr = &((*wcs)->mjdobs);
 	  type = FLOAT;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -544,7 +544,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 040 */
 	  if (pass == 2) vptr = &((*wcs)->mjdavg);
 	  type = FLOAT;
-	  keep = wcspih_hdr - 80;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
 	  BEGIN(CCCCCCCC);
 	}
 
@@ -976,12 +976,12 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  /* Rule 091. */
 	  (*nreject)++;
 	  if (pass == 2) {
-	    if (ctrl == -1) {
+	    if (ctrl%10 == -1) {
 	      /* Preserve rejects. */
 	      keep = wcspih_hdr - 80;
 	    }
 	
-	    if (abs(ctrl) > 1) {
+	    if (abs(ctrl%10) > 1) {
 	      fprintf(stderr, "%.80s\n%4d: %s.\n", wcspih_hdr-80, *nreject,
 	        errmsg);
 	    }
@@ -1016,7 +1016,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	      return status;
 	    }
 	
-	    if (abs(ctrl) > 2) {
+	    if (abs(ctrl%10) > 2) {
 	      if (*nwcs == 1) {
 	        fprintf(stderr, "Found one coordinate representation.\n");
 	      } else {
