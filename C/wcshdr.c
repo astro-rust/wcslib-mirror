@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.5 2007/08/02 04:53:25 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.6 2007/08/03 04:34:28 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -411,7 +411,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
    char alt, comment[72], keyvalue[72], keyword[16], obsg[8] = "OBSG?",
         obsgeo[8] = "OBSGEO-?", ptype, xtype, xyz[] = "XYZ";
    int  bintab, col0, *colax, colnum, i, j, k, naxis, pixlist, primage,
-        status;
+        status = 0;
    struct wtbarr *wtbp;
 
    *nkeyrec = 0;
@@ -853,7 +853,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
-   return 0;
+   return status;
 }
 
 /*--------------------------------------------------------------------------*/
