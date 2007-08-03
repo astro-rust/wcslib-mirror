@@ -43,9 +43,10 @@ COMMENT  linear frequency axis, is recast as non-linear wavelength and redshift
 COMMENT  axes in the alternates.
 COMMENT
 COMMENT  Although the parser handles free-format character string, integer, and
-COMMENT  floating-point keyvalues (NOST 100-2.0, Sect. 5.2) most values in this
-COMMENT  header are given in the conventional fixed-format, with only WCSNAME,
-COMMENT  PS4_0A, CROTA2I, EPOCHI, and VELREFI as exceptions for testing.
+COMMENT  floating-point keyvalues (NOST 100-2.0, Sect. 5.2) most numeric values
+COMMENT  in this header are given in the conventional fixed-format, with only
+COMMENT  CROTA2I, EPOCHI, and VELREFI as exceptions for testing.  Most string
+COMMENT  values are free-format, only those in the "A" representation are fixed.
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 
@@ -67,12 +68,13 @@ COMMENT  actually used in the TAN projection.
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT  The following two keyrecords are not part of the AIPS convention.
-WCSAXES =                    3 / Three coordinate axes
+WCSAXES =                    4 / Three coordinate axes
 WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
 
 CRPIX1  =                513.0 / Pixel coordinate of reference point
 CRPIX2  =                513.0 / Pixel coordinate of reference point
 CRPIX3  =               1025.0 / Pixel coordinate of reference point
+CRPIX4  =                  1.0 / Pixel coordinate of reference point
 
 CDELT1  =                -0.10 / x-scale
 CDELT2  =                 0.10 / y-scale
@@ -90,6 +92,10 @@ VELREF  =                  258 / Barycentric radio velocity
 ALTRPIX =                  0.0 / Alternate reference pixel (not handled)
 ALTRVAL =                  0.0 / Alternate reference value (not handled)
 RESTFREQ=         1.42040575e9 / HI rest frequency
+
+CDELT4  =                  1.0 / Stokes increment
+CTYPE4  = 'STOKES  '           / Stokes convention axis (I, Q, U, V)
+CRVAL4  =                  1.0 / Stokes I
 
 COMMENT  As explained above, the following keyrecords are non-standard.
 PROJP0  =                  0.0 / Projection parameter (not used)
@@ -121,7 +127,7 @@ PC2_1A  =         -0.500000000 / Linear transformation matrix element
 PC2_2A  =          0.866025404 / Linear transformation matrix element
 
 CDELT1A =                -0.10 / [deg] x-scale
-CUNIT1A = 'deg     '           / Degree units are required
+CUNIT1A = 'deg'                / Degree units are required
 CTYPE1A = 'RA---SZP'           / Right ascension in slant zenithal projection
 CRVAL1A =                150.0 / [deg] Right ascension at the reference point
 CNAME1A = 'Right ascension (J2000)' / Axis name for labelling purposes
@@ -368,4 +374,4 @@ BADKEYREC Illegal keyrecord following END keyrecord.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2.1.3 2007/08/02 07:12:49 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.4 2007/08/03 04:32:56 cal103 Exp $
