@@ -3,12 +3,14 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.14 2007/07/12 08:53:28 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.15 2007/08/08 04:18:02 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.14 $])
+AC_REVISION([$Revision: 4.2.1.15 $])
+WCSLIB_VERSION=PACKAGE_VERSION
+AC_SUBST([WCSLIB_VERSION])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -87,11 +89,11 @@ AC_CHECK_SIZEOF([long long int])
 #   gcc x86:      32     32       32          64
 #   gcc x86_64:   32     64       64          64
 if test "x$ac_cv_sizeof_long_long_int" = x8; then
-  AC_DEFINE([WCS_INT64], [long long int], [64-bit integer data type.])
+  AC_DEFINE([WCSLIB_INT64], [long long int], [64-bit integer data type.])
 elif test "x$ac_cv_sizeof_long_int" = x8; then
-  AC_DEFINE([WCS_INT64], [long int], [64-bit integer data type.])
+  AC_DEFINE([WCSLIB_INT64], [long int], [64-bit integer data type.])
 elif test "x$ac_cv_sizeof_int" = x8; then
-  AC_DEFINE([WCS_INT64], [int], [64-bit integer data type.])
+  AC_DEFINE([WCSLIB_INT64], [int], [64-bit integer data type.])
 fi
 
 # Look for a Fortran compiler.
