@@ -19,7 +19,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.7 2007/08/02 07:05:51 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.8 2007/08/08 04:38:13 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -211,31 +211,31 @@ pih.fits : ../C/test/pih.keyrec tofits
 
 GNUmakefile : ../makedefs ;
 
-../makedefs ../config.h ../config_f77.h : makedefs.in config.h.in \
-    config_f77.h.in ../config.status
-	-@ $(RM) ../config.h ../config_f77.h
+../makedefs ../wcsconfig.h ../wcsconfig_f77.h : makedefs.in wcsconfig.h.in \
+    wcsconfig_f77.h.in ../config.status
+	-@ $(RM) ../wcsconfig.h ../wcsconfig_f77.h
 	   cd .. && config.status
 
 # Dependencies
 #-------------
 
-$(LIBWCS)(cel_f.o)      : cel.h config.h config_f77.h prj.h
-$(LIBWCS)(fitshdr_f.o)  : config.h config_f77.h fitshdr.h wcsutil.h
-$(LIBWCS)(getwcstab_f.o): config.h config_f77.h getwcstab.h
-$(LIBWCS)(lin_f.o)      : config.h config_f77.h lin.h
-$(LIBWCS)(log_f.o)      : config.h config_f77.h log.h
-$(LIBWCS)(prj_f.o)      : config.h config_f77.h prj.h
-$(LIBWCS)(spc_f.o)      : config.h config_f77.h spc.h spx.h wcsutil.h
-$(LIBWCS)(sph_f.o)      : config.h config_f77.h sph.h
-$(LIBWCS)(spx_f.o)      : config.h config_f77.h spx.h
-$(LIBWCS)(tab_f.o)      : config.h config_f77.h tab.h
-$(LIBWCS)(wcs_f.o)      : cel.h config.h config_f77.h lin.h prj.h spc.h \
-                          spx.h tab.h wcs.h wcsutil.h
-$(LIBWCS)(wcsfix_f.o)   : cel.h config.h config_f77.h lin.h prj.h spc.h \
-                          spx.h tab.h wcs.h wcsfix.h
-$(LIBWCS)(wcshdr_f.o)   : cel.h config.h config_f77.h lin.h prj.h spc.h \
-                          spx.h tab.h wcs.h wcshdr.h
-$(LIBWCS)(wcsunits_f.o) : config.h config_f77.h wcsunits.h wcsutil.h
+$(LIBWCS)(cel_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h prj.h
+$(LIBWCS)(fitshdr_f.o)  : wcsconfig.h wcsconfig_f77.h fitshdr.h wcsutil.h
+$(LIBWCS)(getwcstab_f.o): wcsconfig.h wcsconfig_f77.h getwcstab.h
+$(LIBWCS)(lin_f.o)      : wcsconfig.h wcsconfig_f77.h lin.h
+$(LIBWCS)(log_f.o)      : wcsconfig.h wcsconfig_f77.h log.h
+$(LIBWCS)(prj_f.o)      : wcsconfig.h wcsconfig_f77.h prj.h
+$(LIBWCS)(spc_f.o)      : wcsconfig.h wcsconfig_f77.h spc.h spx.h wcsutil.h
+$(LIBWCS)(sph_f.o)      : wcsconfig.h wcsconfig_f77.h sph.h
+$(LIBWCS)(spx_f.o)      : wcsconfig.h wcsconfig_f77.h spx.h
+$(LIBWCS)(tab_f.o)      : wcsconfig.h wcsconfig_f77.h tab.h
+$(LIBWCS)(wcs_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+                          spc.h spx.h tab.h wcs.h wcsutil.h
+$(LIBWCS)(wcsfix_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+                          spc.h spx.h tab.h wcs.h wcsfix.h
+$(LIBWCS)(wcshdr_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+                          spc.h spx.h tab.h wcs.h wcshdr.h
+$(LIBWCS)(wcsunits_f.o) : wcsconfig.h wcsconfig_f77.h wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
 tfitshdr: fitshdr.inc pih.fits
