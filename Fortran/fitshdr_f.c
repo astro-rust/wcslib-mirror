@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr_f.c,v 4.2.1.6 2007/08/02 07:05:25 cal103 Exp $
+*   $Id: fitshdr_f.c,v 4.2.1.7 2007/08/08 04:16:34 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -166,7 +166,7 @@ int keyget_(
       case 3:
          /* 64-bit integer. */
          *nc = 3;
-#ifdef WCS_INT64
+#ifdef WCSLIB_INT64
             sprintf(text, "%28.27lld", keyp->keyvalue.k);
             sscanf(text+1, "%9d%9d%9d", ivalp+2, ivalp+1, ivalp);
             if (*text == '-') {

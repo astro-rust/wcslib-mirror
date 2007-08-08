@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr.h,v 4.2.1.3 2007/08/02 05:09:40 cal103 Exp $
+*   $Id: fitshdr.h,v 4.2.1.4 2007/08/08 04:15:53 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -245,10 +245,10 @@
 *               -9223372036854775808 <= int64 <  -2147483648
 *            or          +2147483647 <  int64 <= +9223372036854775807.
 *            A native 64-bit data type may be defined via preprocessor macro
-*            WCS_INT64 defined in config.h, e.g. as 'long long int'; this will
-*            be typedef'd to 'int64' here.  If WCS_INT64 is not set, then
-*            int64 is typedef'd to int[3] instead and the keyvalue is to be
-*            computed as
+*            WCSLIB_INT64 defined in config.h, e.g. as 'long long int'; this
+*            will be typedef'd to 'int64' here.  If WCSLIB_INT64 is not set,
+*            then int64 is typedef'd to int[3] instead and the keyvalue is to
+*            be computed as
 *
 *                    ((keyvalue.k[2]) * 1000000000 +
 *                      keyvalue.k[1]) * 1000000000 +
@@ -341,8 +341,8 @@ extern "C" {
 
 extern const char *fitshdr_errmsg[];
 
-#ifdef WCS_INT64
-   typedef WCS_INT64 int64;
+#ifdef WCSLIB_INT64
+   typedef WCSLIB_INT64 int64;
 #else
    typedef int int64[3];
 #endif

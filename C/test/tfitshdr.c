@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2.1.7 2007/08/02 05:58:54 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2.1.8 2007/08/08 04:15:14 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -202,7 +202,7 @@ int main()
          break;
       case 3:
          /* 64-bit signed integer. */
-#ifdef WCS_INT64
+#ifdef WCSLIB_INT64
             sprintf(text, "%+lld", kptr->keyvalue.k);
 #else
             if (kptr->keyvalue.k[2]) {
