@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.h,v 4.2.1.3 2007/08/02 04:24:46 cal103 Exp $
+*   $Id: cel.h,v 4.2.1.4 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -39,9 +39,12 @@
 *      "Representations of celestial coordinates in FITS",
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the cel* routines
+*   ----------------------------
 *   These routines implement the part of the FITS World Coordinate System
 *   (WCS) standard that deals with celestial coordinates.  They define
 *   methods to be used for computing celestial world coordinates from

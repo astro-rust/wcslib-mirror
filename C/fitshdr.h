@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr.h,v 4.2.1.5 2007/08/08 04:33:16 cal103 Exp $
+*   $Id: fitshdr.h,v 4.2.1.6 2007/08/08 08:42:22 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -38,6 +38,9 @@
 *
 *   which formalizes NOST 100-2.0, a document produced by the NASA/Science
 *   Office of Standards and Technology, see http://fits.gsfc.nasa.gov.
+*
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
 *
 *   FITS header parser routine; fitshdr()

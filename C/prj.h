@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.h,v 4.2.1.4 2007/08/08 07:20:03 cal103 Exp $
+*   $Id: prj.h,v 4.2.1.5 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spherical map projections
@@ -39,9 +39,12 @@
 *      "Representations of celestial coordinates in FITS",
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the prj routines
+*   ---------------------------
 *   These routines implement the spherical map projections defined by the FITS
 *   WCS standard.  They are based on the prjprm struct, described in detail
 *   below, which contains all information needed for the computations.  The

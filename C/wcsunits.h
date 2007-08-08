@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsunits.h,v 4.2.1.3 2007/08/02 04:56:39 cal103 Exp $
+*   $Id: wcsunits.h,v 4.2.1.4 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -45,9 +45,12 @@
 *   which formalizes NOST 100-2.0, a document produced by the NASA/Science
 *   Office of Standards and Technology, see http://fits.gsfc.nasa.gov.
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the wcsunits routines
+*   --------------------------------
 *   Routines in this suite deal with units specifications and conversions:
 *
 *      wcsunits(): given two unit specifications, derive the conversion from

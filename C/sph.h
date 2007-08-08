@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.h,v 4.2.1.3 2007/08/08 07:20:03 cal103 Exp $
+*   $Id: sph.h,v 4.2.1.4 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spherical coordinate
@@ -40,9 +40,12 @@
 *      "Representations of celestial coordinates in FITS",
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the sph* routines
+*   ----------------------------
 *   The WCS spherical coordinate transformations are implemented via separate
 *   functions for the transformation in each direction.
 *

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.h,v 4.2.1.5 2007/08/08 07:20:03 cal103 Exp $
+*   $Id: lin.h,v 4.2.1.6 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -36,9 +36,12 @@
 *      "Representations of world coordinates in FITS",
 *      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (Paper I)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the lin* routines
+*   ----------------------------
 *   These routines apply the linear transformation defined by the FITS WCS
 *   standard.  They are based on the linprm struct, described in detail
 *   below, which contains all information needed for the computations.  The

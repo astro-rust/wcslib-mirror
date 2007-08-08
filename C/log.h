@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: log.h,v 4.2.1.2 2006/08/02 00:14:58 cal103 Exp $
+*   $Id: log.h,v 4.2.1.3 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement logarithmic coordinate systems as
@@ -40,9 +40,12 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the log* routines
+*   ----------------------------
 *   These routines implement the part of the FITS WCS standard that deals with
 *   logarithmic coordinates.  They define methods to be used for computing
 *   logarithmic world coordinates from intermediate world coordinates (a

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spc.h,v 4.2.1.3 2007/07/12 08:10:28 cal103 Exp $
+*   $Id: spc.h,v 4.2.1.4 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spectral coordinate systems
@@ -40,9 +40,12 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the spc* routines
+*   ----------------------------
 *   These routines implement the part of the FITS WCS standard that deals
 *   with spectral coordinates.  They define methods to be used for computing
 *   spectral world coordinates from intermediate world coordinates (a linear

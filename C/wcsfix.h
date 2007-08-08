@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 4.2.1.4 2007/08/02 04:27:54 cal103 Exp $
+*   $Id: wcsfix.h,v 4.2.1.5 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -43,9 +43,12 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the wcsfix routines
+*   ------------------------------
 *   Routines in this suite identify and translate various forms of non-
 *   standard construct that are known to occur in FITS WCS headers.  These
 *   range from the translation of non-standard values for standard WCS

@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.h,v 4.2.1.3 2007/07/12 08:20:07 cal103 Exp $
+*   $Id: tab.h,v 4.2.1.4 2007/08/08 08:40:48 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement tabular coordinate systems as
@@ -40,9 +40,12 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the tab* routines
+*   ----------------------------
 *   These routines implement the part of the FITS WCS standard that deals with
 *   tabular coordinates, i.e. coordinates that are defined via a lookup table.
 *   They define methods to be used for computing tabular world coordinates
