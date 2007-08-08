@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.h,v 4.2.1.7 2007/08/02 04:29:03 cal103 Exp $
+*   $Id: wcs.h,v 4.2.1.8 2007/08/08 08:59:46 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -43,9 +43,12 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of the wcs* routines
+*   ----------------------------
 *   These routines implement the FITS World Coordinate System (WCS) standard
 *   which defines methods to be used for computing world coordinates from
 *   image pixel coordinates, and vice versa.  They are based on the wcsprm
@@ -828,11 +831,9 @@
 *         The array elements should be set to zero for an image header or
 *         image array in a binary table.
 *
-*      char wcsname[72]
 *      char (*cname)[72]
-*         The name given to the coordinate representation WCSNAMEa, and the
-*         address of the first element of an array of char[72] containing the
-*         coordinate axis names, CNAMEia.
+*         The address of the first element of an array of char[72] containing
+*         the coordinate axis names, CNAMEia.
 *
 *         These variables accomodate the longest allowed string-valued FITS
 *         keyword, being limited to 68 characters, plus the null-terminating
@@ -843,11 +844,26 @@
 *         random and systematic error in the coordinate value, CRDERia and
 *         CSYERia.
 *
-*      char radesys[72]
+*      char dateavg[72], dateobs[72]
+*         The date of observation in ISO format, yyyy-mm-ddThh:mm:ss.
+*         DATE-AVG refers to a representative mid-point of the observation and
+*         DATE-OBS refers to the start of the observation unless otherwise
+*         explained in the comment field of the DATE-OBS keyword.
+*
 *      double equinox
-*         The equatorial or ecliptic coordinate system type, RADESYSa, and for
-*         the dynamical systems, the associated equinox, EQUINOXa (or EPOCH in
-*         older headers).
+*         The equinox associated with dynamical equatorial or ecliptic
+*         coordinate systems, EQUINOXa (or EPOCH in older headers).
+*
+*      double mjdavg, mjdobs
+*         Modified Julian Date (MJD = JD - 2400000.5), MJD-AVG and MJD-OBS,
+*         corresponding to DATE-AVG and DATE-OBS.
+*
+*      double obsgeo[3]
+*         Location of the observer in a standard terrestrial reference frame,
+*         OBSGEO-X, OBSGEO-Y, OBSGEO-Z (in metres).
+*
+*      char radesys[72]
+*         The equatorial or ecliptic coordinate system type, RADESYSa.
 *
 *      char specsys[72], ssysobs[72]
 *      double velosys
@@ -863,19 +879,14 @@
 *         The redshift, ZSOURCEa, of the source and the spectral reference
 *         frame (standard of rest) in which this was measured, SSYSSRCa.
 *
-*      double obsgeo[3]
-*         Location of the observer in a standard terrestrial reference frame,
-*         OBSGEO-X, OBSGEO-Y, OBSGEO-Z (in metres).
+*      double velangle
+*         The angle in degrees that should be used to decompose an observed
+*         velocity into radial and transverse components.
 *
-*      char dateobs[72], dateavg[72]
-*         The date of observation in ISO format, yyyy-mm-ddThh:mm:ss.
-*         DATE-OBS refers to the start of the observation unless otherwise
-*         explained in the comment field of the DATE-OBS keyword, and DATE-AVG
-*         refers to a representative mid-point of the observation.
-*
-*      double mjdobs, mjdavg
-*         Modified Julian Date (MJD = JD - 2400000.5), MJD-OBS and MJD-AVG,
-*         corresponding to DATE-OBS and DATE-AVG.
+*      char wcsname[72]
+*         The name given to the coordinate representation WCSNAMEa.  This
+*         variable accomodates the longest allowed string-valued FITS keyword,
+*         being limited to 68 characters, plus the null-terminating character.
 *
 *
 *   The tabprm structs contain some members that must be supplied and others
@@ -1137,7 +1148,7 @@ struct pscard {
 
 				/* For extracting wcstab arrays.            */
 #ifdef __cplusplus
-#define wtbarr wtbarr_s		/* See prologue above.			    */
+#define wtbarr wtbarr_s		/* See prologue above.                      */
 #endif
 struct wtbarr {
    int  i;			/* Image axis number.                       */
@@ -1163,7 +1174,7 @@ struct wcsprm {
    /* FITS header keyvalues to be provided (see the prologue above).        */
    /*-----------------------------------------------------------------------*/
    int    naxis;		/* Number of axes (pixel and coordinate).   */
-   double *crpix;		/* CRPIXja keyvalues for each pixel axis.       */
+   double *crpix;		/* CRPIXja keyvalues for each pixel axis.   */
    double *pc;			/* PCi_ja  linear transformation matrix.    */
    double *cdelt;		/* CDELTia keyvalues for each coord axis.   */
    double *crval;		/* CRVALia keyvalues for each coord axis.   */
@@ -1199,22 +1210,24 @@ struct wcsprm {
    char   alt[4];
    int    colnum;
    int    *colax;
-   char   wcsname[72];
+
    char   (*cname)[72];
    double *crder;
    double *csyer;
-   char   radesys[72];
+   char   dateavg[72];
+   char   dateobs[72];
    double equinox;
+   double mjdavg;
+   double mjdobs;
+   double obsgeo[3];
+   char   radesys[72];
    char   specsys[72];
    char   ssysobs[72];
-   double velosys;
    char   ssyssrc[72];
+   double velangl;
+   double velosys;
+   char   wcsname[72];
    double zsource;
-   double obsgeo[3];
-   char   dateobs[72];
-   char   dateavg[72];
-   double mjdobs;
-   double mjdavg;
 
    /* Coordinate lookup tables (see the prologue above).                    */
    /*-----------------------------------------------------------------------*/
@@ -1223,7 +1236,7 @@ struct wcsprm {
    struct tabprm *tab;		/* Tabular transformation parameters.       */
    struct wtbarr *wtb;		/* Array of wtbarr structs.                 */
 
-   /* Information derived from the FITS header keyvalues by wcsset().      */
+   /* Information derived from the FITS header keyvalues by wcsset().       */
    /*-----------------------------------------------------------------------*/
    int    *types;		/* Coordinate type codes for each axis.     */
    char   lngtyp[8], lattyp[8];	/* Celestial axis types, e.g. RA, DEC.      */
