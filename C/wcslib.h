@@ -1,7 +1,7 @@
 /*============================================================================
 *
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2006, Mark Calabretta
+*   Copyright (C) 1995-2007, Mark Calabretta
 *
 *   WCSLIB is free software; you can redistribute it and/or modify it under
 *   the terms of the GNU General Public License as published by the Free
@@ -27,11 +27,11 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcslib.h,v 4.2.1.3 2006/08/02 00:06:34 cal103 Exp $
+*   $Id: wcslib.h,v 4.2.1.4 2007/08/08 08:42:58 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
-*   (WCS) standard.  Refer to
+*   (WCS) standard.
 *
 *   This header file includes all WCSLIB headers.
 *
