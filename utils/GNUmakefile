@@ -17,7 +17,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 0.0.1.2 2007/07/12 01:43:59 cal103 Exp $
+#   $Id: GNUmakefile,v 0.0.1.3 2007/08/08 04:42:25 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -86,10 +86,10 @@ install : build
 
 GNUmakefile : ../makedefs ;
 
-../makedefs ../config.h ../config_utils.h : makedefs.in config.h.in \
-    config_utils.h.in ../config.status
-	-@ $(RM) ../config.h ../config_utils.h
+../makedefs ../wcsconfig.h ../wcsconfig_utils.h : makedefs.in wcsconfig.h.in \
+    wcsconfig_utils.h.in ../config.status
+	-@ $(RM) ../wcsconfig.h ../wcsconfig_utils.h
 	   cd .. && config.status
 
-fitshdr : config.h config_utils.h
+fitshdr : wcsconfig.h wcsconfig_utils.h
 wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h
