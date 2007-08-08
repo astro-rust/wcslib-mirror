@@ -27,13 +27,13 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
+*   $Id: cel_f.c,v 4.2.1.4 2007/08/08 04:41:08 cal103 Exp $
 *===========================================================================*/
 
 #include <cel.h>
 
 /* Fortran name mangling. */
-#include <config_f77.h>
+#include <wcsconfig_f77.h>
 #define celini_ F77_FUNC(celini, CELINI)
 #define celput_ F77_FUNC(celput, CELPUT)
 #define celget_ F77_FUNC(celget, CELGET)

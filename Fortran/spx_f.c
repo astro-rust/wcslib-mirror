@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: spx_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
+*   $Id: spx_f.c,v 4.2.1.4 2007/08/08 04:41:08 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -35,7 +35,7 @@
 #include <spx.h>
 
 /* Fortran name mangling. */
-#include <config_f77.h>
+#include <wcsconfig_f77.h>
 #define specx_ F77_FUNC(specx, SPECX)
 
 /*--------------------------------------------------------------------------*/

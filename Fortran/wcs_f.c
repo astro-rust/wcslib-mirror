@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
+*   $Id: wcs_f.c,v 4.2.1.4 2007/08/08 04:41:08 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -36,7 +36,7 @@
 #include <wcs.h>
 
 /* Fortran name mangling. */
-#include <config_f77.h>
+#include <wcsconfig_f77.h>
 #define wcsnpv_  F77_FUNC(wcsnpv,  WCSNPV)
 #define wcsnps_  F77_FUNC(wcsnps,  WCSNPS)
 #define wcsini_  F77_FUNC(wcsini,  WCSINI)

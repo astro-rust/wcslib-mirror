@@ -27,14 +27,14 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr_f.c,v 4.2.1.3 2007/07/12 01:41:04 cal103 Exp $
+*   $Id: wcshdr_f.c,v 4.2.1.4 2007/08/08 04:41:08 cal103 Exp $
 *===========================================================================*/
 
 #include <wcshdr.h>
 #include <wcs.h>
 
 /* Fortran name mangling. */
-#include <config_f77.h>
+#include <wcsconfig_f77.h>
 #define wcspih_   F77_FUNC(wcspih,   WCSPIH)
 #define wcstab_   F77_FUNC(wcstab,   WCSTAB)
 #define wcsidx_   F77_FUNC(wcsidx,   WCSIDX)
