@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.15 2007/08/08 04:18:02 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.16 2007/08/08 04:46:28 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.15 $])
+AC_REVISION([$Revision: 4.2.1.16 $])
 WCSLIB_VERSION=PACKAGE_VERSION
 AC_SUBST([WCSLIB_VERSION])
 
@@ -327,5 +327,6 @@ AC_SUBST([GETWCSTAB])
 
 
 AC_CONFIG_FILES([makedefs])
-AC_CONFIG_HEADERS([config.h config_f77.h config_tests.h config_utils.h])
+AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h \
+                   wcsconfig_utils.h])
 AC_OUTPUT
