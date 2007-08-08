@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tbth1.c,v 0.0.1.3 2007/08/02 05:58:54 cal103 Exp $
+*   $Id: tbth1.c,v 0.0.1.4 2007/08/08 04:28:57 cal103 Exp $
 *=============================================================================
 *
 *   tbth1 tests wcsbth(), the WCS FITS parser for pixel list headers, and
@@ -40,7 +40,7 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <config_tests.h>
+#include <wcsconfig_tests.h>
 
 #include <stdio.h>
 #include <string.h>

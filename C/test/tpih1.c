@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.2.1.6 2007/08/02 05:58:54 cal103 Exp $
+*   $Id: tpih1.c,v 4.2.1.7 2007/08/08 04:28:57 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
@@ -40,7 +40,7 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <config_tests.h>
+#include <wcsconfig_tests.h>
 
 #include <stdio.h>
 #include <string.h>

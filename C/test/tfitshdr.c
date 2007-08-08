@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2.1.8 2007/08/08 04:15:14 cal103 Exp $
+*   $Id: tfitshdr.c,v 4.2.1.9 2007/08/08 04:28:57 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -43,7 +43,7 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <config_tests.h>
+#include <wcsconfig_tests.h>
 
 #include <stdio.h>
 #include <stdlib.h>
