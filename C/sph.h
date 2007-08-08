@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.h,v 4.2.1.2 2007/06/29 01:37:11 cal103 Exp $
+*   $Id: sph.h,v 4.2.1.3 2007/08/08 07:20:03 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the spherical coordinate
@@ -195,13 +195,6 @@ int sphx2s(const double[], int, int, int, int,
 int sphs2x(const double[], int, int, int, int,
            const double[], const double [],
            double[], double[]);
-
-
-/* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
-#define sphrev(phi, theta, eul, lng, lat) \
-        sphx2s(eul, 1, 1, 1, 1, &(phi), &(theta), lng, lat)
-#define sphfwd(lng, lat, eul, phi, theta) \
-        sphs2x(eul, 1, 1, 1, 1, &(lng), &(lat), phi, theta)
 
 
 #ifdef __cplusplus

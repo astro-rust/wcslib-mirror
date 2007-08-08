@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.h,v 4.2.1.4 2007/08/02 04:26:39 cal103 Exp $
+*   $Id: lin.h,v 4.2.1.5 2007/08/08 07:20:03 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -411,13 +411,6 @@ int linp2x(struct linprm *, int, int, const double[], double[]);
 int linx2p(struct linprm *, int, int, const double[], double[]);
 
 int matinv(int, const double [], double []);
-
-
-/* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
-#define linrev_errmsg lin_errmsg
-#define linfwd_errmsg lin_errmsg
-#define linrev(pixcrd, lin, imgcrd) linp2x(lin, 1, 1, pixcrd, imgcrd)
-#define linfwd(imgcrd, lin, pixcrd) linx2p(lin, 1, 1, imgcrd, pixcrd)
 
 
 #ifdef __cplusplus

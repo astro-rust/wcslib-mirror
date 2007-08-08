@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2.1.6 2007/07/27 05:50:38 cal103 Exp $
+*   $Id: prj.c,v 4.2.1.7 2007/08/08 07:20:03 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -98,8 +98,6 @@ const char *prj_errmsg[] = {
    "One or more of the (x,y) coordinates were invalid",
    "One or more of the (phi,theta) coordinates were invalid"};
 
-int prj_stat;
-
 
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
 
@@ -156,8 +154,6 @@ struct prjprm *prj;
    prj->y0 = 0.0;
    for (k = 0; k < 10; prj->w[k++] = 0.0);
    prj->n = 0;
-
-   prj->p = prj->pv;
 
    return 0;
 }
