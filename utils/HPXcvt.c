@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: HPXcvt.c,v 0.0.1.7 2007/08/02 05:22:45 cal103 Exp $
+*   $Id: HPXcvt.c,v 0.0.1.8 2007/11/21 06:27:56 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -36,8 +36,8 @@
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: HPXcvt [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>] [<infile> "
-"[<outfile>]]\n"
+"Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]\n"
+"              [<infile> [<outfile>]]\n"
 "\n"
 "HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate\n"
 "system.  The input data may be stored in a FITS file as a primary image\n"
@@ -46,6 +46,9 @@ char usage[] =
 "specified as \"-\" to indicate stdin and stdout respectively.\n"
 "\n"
 "Options:\n"
+"  -C<col>      Binary table column number from which to read data,\n"
+"               default 1 (n.b. WMAP exclusion masks are in column 2).\n"
+"\n"
 "  -c<sys>      Specify the coordinate system to be used to label the\n"
 "               output map if the COORDSYS keyword is absent from the input\n"
 "               FITS header.  Recognised values are g (galactic),\n"
@@ -74,6 +77,7 @@ char usage[] =
 struct healpix {
   char  *infile;	/* Input file.                                */
   char  *outfile;	/* Output file.                               */
+  int   col;		/* Input binary table column number.          */
   char  crdsys;		/* G(alactic), E(cliptic), or (e)Q(uatorial). */
   char  ordering;	/* R(ing) or N(ested).                        */
   char  layout;		/* Required output layout,                    */
@@ -99,6 +103,7 @@ int main(int argc, char **argv)
   int crdsys, i, layout, quad, status;
   struct healpix hpxdat;
 
+  hpxdat.col      = 1;
   hpxdat.crdsys   = '?';
   hpxdat.ordering = '?';
   hpxdat.layout   = 0;
@@ -109,6 +114,10 @@ int main(int argc, char **argv)
     if (!argv[i][1]) break;
 
     switch (argv[i][1]) {
+    case 'C':
+      hpxdat.col = atoi(argv[i]+2);
+      if (hpxdat.col < 1) hpxdat.col = 1;
+      break;
     case 'c':
       crdsys = toupper(argv[i][2]);
       switch (crdsys) {
@@ -237,9 +246,10 @@ int HEALPixIn(struct healpix *hpxdat)
     /* Binary tables are simpler. */
     if (nfound > 1) nrow = naxes[1];
 
-    /* The data is assumed to be in column 1.  (Note that fits_get_coltypell()
-     * is not available in cfitsio 2.x.) */
-    if (fits_get_coltype(fptr, 1, 0x0, &repeat, 0x0, &status)) goto fitserr;
+    /* (Note that fits_get_coltypell() is not available in cfitsio 2.x.) */
+    if (fits_get_coltype(fptr, hpxdat->col, 0x0, &repeat, 0x0, &status)) {
+      goto fitserr;
+    }
     nelem = (LONGLONG)repeat;
   }
 
@@ -339,8 +349,8 @@ int HEALPixIn(struct healpix *hpxdat)
 
   } else if (hdutype == BINARY_TBL) {
     for (irow = 0; irow < nrow; irow++) {
-      if (fits_read_col_flt(fptr, 1, irow+1, firstelem, nelem, nulval, datap,
-          &anynul, &status)) goto fitserr;
+      if (fits_read_col_flt(fptr, hpxdat->col, irow+1, firstelem, nelem,
+          nulval, datap, &anynul, &status)) goto fitserr;
       datap += nelem;
     }
   }
