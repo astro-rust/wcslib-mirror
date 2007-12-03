@@ -4,7 +4,7 @@ NAXIS   =                    0 / No image data
 
 COMMENT  -----------------------------------------------------------------------
 COMMENT  Use 'tofits' (supplied) to convert this file to FITS format via
-COMMENT     sed '/^END$/q' wcstab.keyrec | tofits
+COMMENT     sed '/^END$/q' pih.keyrec | tofits
 COMMENT  -----------------------------------------------------------------------
 COMMENT
 COMMENT                        WARNING  WARNING  WARNING
@@ -68,7 +68,7 @@ COMMENT  actually used in the TAN projection.
 COMMENT
 COMMENT  -----------------------------------------------------------------------
 COMMENT  The following two keyrecords are not part of the AIPS convention.
-WCSAXES =                    4 / Three coordinate axes
+WCSAXES =                    4 / Four coordinate axes
 WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
 
 CRPIX1  =                513.0 / Pixel coordinate of reference point
@@ -374,4 +374,4 @@ BADKEYREC Illegal keyrecord following END keyrecord.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2.1.4 2007/08/03 04:32:56 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.5 2007/12/03 05:07:19 cal103 Exp $
