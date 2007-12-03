@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.14 2007/12/03 08:07:22 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.15 2007/12/03 08:16:53 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -200,7 +200,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    naxis = 0;
 	    BEGIN(ERROR);
 	  } else {
-	    yyless(0);
 	    BEGIN(DISCARD);
 	  }
 	}
@@ -526,7 +525,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^END" "{77} {
-	  yyless(0);
 	  if (wcspih_nkeyrec) {
 	    errmsg = "Illegal keyrecords following END keyrecord";
 	    BEGIN(ERROR);
@@ -536,7 +534,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^.	{
-	  yyless(0);
 	  BEGIN(DISCARD);
 	}
 
@@ -637,21 +634,21 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  BEGIN(DISCARD);
 	}
 
-<CCCCCCCa>{ALT} {
+<CCCCCCCa>{ALT} |
+<CCCCCCCC>. {
 	  idx = -1;
-	  sscanf(yytext, "%c", &a);
+	
+	  if (YY_START == CCCCCCCa) {
+	    sscanf(yytext, "%c", &a);
+	  } else {
+	    unput(yytext[0]);
+	    a = 0;
+	  }
 	  BEGIN(VALUE);
 	}
 
 <CCCCCCCa>. {
 	  BEGIN(DISCARD);
-	}
-
-<CCCCCCCC>. {
-	  unput(yytext[0]);
-	  idx = -1;
-	  a = 0;
-	  BEGIN(VALUE);
 	}
 
 <CCi_ma>{I1}_{I0}{ALT}"  " |
@@ -700,7 +697,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <VALUE>=" "+ {
-	  /* Do checks on i, k & m. */
+	  /* Do checks on i, j & m. */
 	  if (i > 99 || j > 99 || m > 99) {
 	    if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
@@ -1026,6 +1023,10 @@ void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr)
   /* for each of the 27 possible alternate coordinate descriptions.   */
   int iax, *ip;
 
+  if (a == 0) {
+    return;
+  }
+
   iax = 0;
   if (a != ' ') {
     iax = a - 'A' + 1;
@@ -1132,8 +1133,8 @@ int wcspih_final(
   struct wcsprm **wcs)
 
 {
-  static char *specsys[] = {"LSRK", "BARYCENT", "TOPOCENT",
-                            "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
+  const char *specsys[] = {"LSRK", "BARYCENT", "TOPOCENT",
+                           "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
   int iax, ivf, status;
   double beta, c = 299792458.0;
 
