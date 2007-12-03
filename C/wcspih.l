@@ -26,23 +26,37 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.12 2007/12/03 07:42:08 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.13 2007/12/03 07:50:12 cal103 Exp $
 *=============================================================================
 *
-*   wcspih.l is a Flex description file containing a lexical scanner
-*   definition for parsing the WCS keyrecords for a primary image or image
-*   extension from a FITS header.
+*   wcspih.l is a Flex description file containing the definition of a lexical
+*   scanner for parsing the WCS keyrecords from a FITS primary image or image
+*   extension header.
 *
-*   It requires Flex v2.5.4 or later.
+*   wcspih.l requires Flex v2.5.4 or later.  Refer to wcshdr.h for a
+*   description of the user interface and operating notes.
 *
-*   Refer to wcshdr.h for a description of the user interface and operating
-*   notes.
+*   Implementation notes
+*   --------------------
+*   Because the WCSAXESa keyword is not mandatory, its default value of "the
+*   larger of NAXIS and the largest index of these keywords [CRPIXj, PCi_j or
+*   CDi_j, CDELTi, CTYPEi, CRVALi, and CUNITi] found in the FITS header"
+*   effectively invalidates the use of NAXIS for determining the number of
+*   coordinate axes and forces a preliminary pass through the header to
+*   determine the "largest index" in headers where WCSAXESa was omitted.
+*   Also since the use of WCSAXESa is optional there is no way to determine
+*   the number of coordinate representations (the "a" value) other than by
+*   parsing all of the WCS keywords in the header; even if WCSAXESa is
+*   specified for some representations it cannot be known in advance whether
+*   it was specified for all of those present in the header.  Hence the
+*   scanner must be implemented in two passes.
 *
-*   The flawed definition of WCSAXESa and its nullifying effect on NAXIS
-*   forces the scanner to be implemented in two passes.  A first pass is
-*   required to determine the number of coordinate representations (up to 27)
-*   and the number of coordinate axes in each; it also counts the number of
-*   PVi_ma and PSi_ma keywords in each representation.
+*   The first pass is used to determine the number of coordinate
+*   representations (up to 27) and the number of coordinate axes in each.
+*   Effectively WCSAXESa is ignored unless it exceeds the "largest index" in
+*   which case the keywords for the extra axes assume their default values.
+*   The number of PVi_ma and PSi_ma keywords in each representation is also
+*   counted in the first pass.
 *
 *   On completion of the first pass, memory is allocated for an array of the
 *   required number of wcsprm structs and each of these is initialized
@@ -124,8 +138,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 %}
 
 %%
-        /* Keyword indices, as used in the WCS papers, e.g. PCi_ja, PVi_ma. */
-        char a;
+	/* Keyword indices, as used in the WCS papers, e.g. PCi_ja, PVi_ma. */
+	char a;
 	int  i, j, m;
 	
 	char *cptr, *errmsg, errtxt[80], *hptr, *keep;
@@ -145,24 +159,33 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  vsource[iax] = UNDEFINED;
 	}
 	
+	/* Parameters used to implement YY_INPUT. */
 	wcspih_hdr = header;
 	wcspih_nkeyrec = nkeyrec;
 	
+	/* Our handle on the input stream. */
 	hptr = header;
 	keep = 0x0;
 	*nreject = 0;
+	
+	/* Keyword parameters. */
+	i = j = m = 0;
+	a = ' ';
+	
+	/* For decoding the keyvalue. */
+	valtype = -1;
+	idx     = -1;
+	vptr    = 0x0;
+	
+	/* For keywords that require special handling. */
+	altlin = 0;
+	npptr  = 0x0;
+	
+	/* The data structures produced. */
 	*nwcs = 0;
 	*wcs  = 0x0;
 	
 	pass = 1;
-	a = ' ';
-	i = j = m = 0;
-	idx  = -1;
-	valtype = -1;
-	altlin = 0;
-	npptr = 0x0;
-	vptr  = 0x0;
-	
 	BEGIN(INITIAL);
 
 
