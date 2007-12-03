@@ -27,15 +27,24 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcshdr.c,v 4.2.1.4 2007/08/02 05:58:54 cal103 Exp $
+*   $Id: twcshdr.c,v 4.2.1.5 2007/12/03 05:17:51 cal103 Exp $
 *=============================================================================
 *
 *   twcshdr illustrates the steps required to read WCS information (including
 *   -TAB coordinates) from a FITS header using the CFITSIO library
 *
-*   If the '-h' option is specified it uses wcshdo() to translate the wcsprm
-*   struct into a FITS header and prints it, otherwise it uses wcsprt() to
-*   print the wcsprm struct itself.
+*   Options:
+*     -h: Uses wcshdo() to translate the wcsprm struct into a FITS header and
+*         prints it.
+*
+*     -p: Asks the user for a pixel coordinate which it transforms to world
+*         coordinates and prints.
+*
+*     -w: Asks the user for a world coordinate which it transforms to pixel
+*         coordinates and prints.
+*
+*   If none of the above options are specified it uses wcsprt() to print the
+*   wcsprm struct itself.
 *
 *   Input comes from a user-specified FITS file.
 *
@@ -52,7 +61,9 @@ int main(int argc, char *argv[])
 
 {
    char *header, *hptr;
-   int  dohdr = 0, i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
+   int  dohdr = 0, dopixel = 0, doworld = 0;
+   int  i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
+   double imgcrd[2], phi, pixcrd[2], theta, world[2];
    fitsfile *fptr;
    struct wcsprm *wcs;
 
@@ -65,14 +76,20 @@ int main(int argc, char *argv[])
       case 'h':
          dohdr = 1;
          break;
+      case 'p':
+         dopixel = 1;
+         break;
+      case 'w':
+         doworld = 1;
+         break;
       default:
-         fprintf(stderr, "Usage: twcshdr [-h] <file>\n");
+         fprintf(stderr, "Usage: twcshdr [-h | -p | -w] <file>\n");
          return 1;
       }
    }
 
    if (i != (argc-1)) {
-      fprintf(stderr, "Usage: twcshdr [-h] <file>\n");
+      fprintf(stderr, "Usage: twcshdr [-h | -p | -w] <file>\n");
       return 1;
    }
 
@@ -130,7 +147,7 @@ int main(int argc, char *argv[])
    }
 
    if (dohdr) {
-      if ((status = wcshdo(WCSHDO_none, wcs+1, &nkeyrec, &header))) {
+      if ((status = wcshdo(WCSHDO_all, wcs+2, &nkeyrec, &header))) {
          return 1;
       }
 
@@ -141,6 +158,24 @@ int main(int argc, char *argv[])
       }
 
       free(header);
+
+   } else if (dopixel) {
+      while (1) {
+        printf("Enter pixel coordinates: ");
+        if (scanf("%lf%*[ ,]%lf", pixcrd, pixcrd+1) != wcs->naxis) break;
+        status = wcsp2s(wcs, 1, 2, pixcrd, imgcrd, &phi, &theta, world, stat);
+        printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
+          pixcrd[0], pixcrd[1], world[0], world[1]);
+      }
+
+   } else if (doworld) {
+      while (1) {
+        printf("Enter world coordinates: ");
+        if (scanf("%lf%*[ ,]%lf", world, world+1) != wcs->naxis) break;
+        status = wcss2p(wcs, 1, 2, world, imgcrd, &phi, &theta, pixcrd, stat);
+        printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
+          world[0], world[1], pixcrd[0], pixcrd[1]);
+      }
 
    } else {
       /* Print the struct. */
