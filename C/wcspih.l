@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.10 2007/08/03 09:02:47 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.11 2007/12/03 07:21:00 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing a lexical scanner
@@ -111,11 +111,6 @@ STRING	'([^']|'')*'
 	  } \
 	}
 
-#ifdef DEBUG
-  /* Print text as it is matched. */
-  #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
-#endif
-
 /* These global variables are required by YY_INPUT. */
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
@@ -172,7 +167,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 
 
 ^NAXIS"   = "" "*{INTEGER} {
-	  /* Rule 001. */
 	  if (pass == 1) {
 	    sscanf(yytext, "NAXIS   = %d", &naxis);
 	  }
@@ -189,7 +183,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^WCSAXES{ALT}=" "" "*{INTEGER} {
-	  /* Rule 002. */
 	  if (pass == 1) {
 	    sscanf(yytext, "WCSAXES%c= %d", &a, &i);
 	    wcspih_naxes(naxis, i, 0, a, alts, 0);
@@ -197,22 +190,13 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  BEGIN(FLUSH);
 	}
 
-^WCSNAME {
-	  /* Rule 003. */
-	  if (pass == 2) vptr = (*wcs)->wcsname;
-	  type = STRING;
-	  BEGIN(CCCCCCCa);
-	}
-
 ^CRPIX	{
-	  /* Rule 004. */
 	  if (pass == 2) vptr = &((*wcs)->crpix);
 	  type = FLOAT;
 	  BEGIN(CCCCCia);
 	}
 
 ^PC	{
-	  /* Rule 005. */
 	  if (pass == 2) {
 	    vptr = &((*wcs)->pc);
 	    altlin = 1;
@@ -222,7 +206,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^CD	{
-	  /* Rule 006. */
 	  if (pass == 2) {
 	    vptr = &((*wcs)->cd);
 	    altlin = 2;
@@ -232,14 +215,12 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^CDELT	{
-	  /* Rule 007. */
 	  if (pass == 2) vptr = &((*wcs)->cdelt);
 	  type = FLOAT;
 	  BEGIN(CCCCCia);
 	}
 
 ^CROTA	{
-	  /* Rule 008. */
 	  if (pass == 2) {
 	    vptr = &((*wcs)->crota);
 	    altlin = 4;
@@ -249,49 +230,55 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^CUNIT	{
-	  /* Rule 009. */
 	  if (pass == 2) vptr = &((*wcs)->cunit);
 	  type = STRING;
 	  BEGIN(CCCCCia);
 	}
 
 ^CTYPE	{
-	  /* Rule 010. */
 	  if (pass == 2) vptr = &((*wcs)->ctype);
 	  type = STRING;
 	  BEGIN(CCCCCia);
 	}
 
 ^CRVAL	{
-	  /* Rule 011. */
 	  if (pass == 2) vptr = &((*wcs)->crval);
 	  type = FLOAT;
 	  BEGIN(CCCCCia);
 	}
 
-^CNAME	{
-	  /* Rule 012. */
-	  if (pass == 2) vptr = &((*wcs)->cname);
-	  type = STRING;
-	  BEGIN(CCCCCia);
+^LONPOLE {
+	  if (pass == 2) vptr = &((*wcs)->lonpole);
+	  type = FLOAT;
+	  BEGIN(CCCCCCCa);
 	}
 
-^CRDER	{
-	  /* Rule 013. */
-	  if (pass == 2) vptr = &((*wcs)->crder);
+^LATPOLE {
+	  if (pass == 2) vptr = &((*wcs)->latpole);
 	  type = FLOAT;
-	  BEGIN(CCCCCia);
+	  BEGIN(CCCCCCCa);
 	}
 
-^CSYER	{
-	  /* Rule 014. */
-	  if (pass == 2) vptr = &((*wcs)->csyer);
+^RESTFRQ {
+	  if (pass == 2) vptr = &((*wcs)->restfrq);
 	  type = FLOAT;
-	  BEGIN(CCCCCia);
+	  BEGIN(CCCCCCCa);
+	}
+
+^RESTFREQ {
+	  unput(' ');
+	  if (pass == 2) vptr = &((*wcs)->restfrq);
+	  type = FLOAT;
+	  BEGIN(CCCCCCCa);
+	}
+
+^RESTWAV {
+	  if (pass == 2) vptr = &((*wcs)->restwav);
+	  type = FLOAT;
+	  BEGIN(CCCCCCCa);
 	}
 
 ^PV	{
-	  /* Rule 015. */
 	  npptr = npv;
 	  if (pass == 2) vptr = &((*wcs)->pv);
 	  type = FLOAT;
@@ -299,7 +286,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^PROJP	{
-	  /* Rule 016. */
 	  npptr = npv;
 	  if (pass == 2) vptr = &((*wcs)->pv);
 	  type = FLOAT;
@@ -307,60 +293,45 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^PS	{
-	  /* Rule 017. */
 	  npptr = nps;
 	  if (pass == 2) vptr = &((*wcs)->ps);
 	  type = STRING;
 	  BEGIN(CCi_ma);
 	}
 
-^LONPOLE {
-	  /* Rule 018. */
-	  if (pass == 2) vptr = &((*wcs)->lonpole);
-	  type = FLOAT;
-	  BEGIN(CCCCCCCa);
-	}
-
-^LATPOLE {
-	  /* Rule 019. */
-	  if (pass == 2) vptr = &((*wcs)->latpole);
-	  type = FLOAT;
-	  BEGIN(CCCCCCCa);
-	}
-
-^RADECSYS {
-	  /* Rule 020. */
-	  if (relax & WCSHDR_RADECSYS) {
-	    unput(' ');
-	    if (pass == 2) vptr = (*wcs)->radesys;
-	    type = STRING;
-	    BEGIN(CCCCCCCa);
-	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "RADECSYS is non-standard, use RADESYSa";
-	    BEGIN(ERROR);
-	
-	  } else {
-	    BEGIN(DISCARD);
-	  }
-	}
-
-^RADESYS {
-	  /* Rule 021. */
-	  if (pass == 2) vptr = (*wcs)->radesys;
+^CNAME	{
+	  if (pass == 2) vptr = &((*wcs)->cname);
 	  type = STRING;
-	  BEGIN(CCCCCCCa);
+	  BEGIN(CCCCCia);
 	}
 
-^EQUINOX {
-	  /* Rule 022. */
-	  if (pass == 2) vptr = &((*wcs)->equinox);
+^CRDER	{
+	  if (pass == 2) vptr = &((*wcs)->crder);
 	  type = FLOAT;
-	  BEGIN(CCCCCCCa);
+	  BEGIN(CCCCCia);
+	}
+
+^CSYER	{
+	  if (pass == 2) vptr = &((*wcs)->csyer);
+	  type = FLOAT;
+	  BEGIN(CCCCCia);
+	}
+
+^DATE-AVG {
+	  if (pass == 2) vptr = (*wcs)->dateavg;
+	  type = STRING;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^DATE-OBS {
+	  if (pass == 2) vptr = (*wcs)->dateobs;
+	  type = STRING;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
 	}
 
 ^EPOCH{ALT}"  " {
-	  /* Rule 023. */
 	  sscanf(yytext, "EPOCH%c", &a);
 	
 	  if (a == ' ' || relax & WCSHDR_EPOCHa) {
@@ -384,44 +355,94 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  }
 	}
 
-^RESTFREQ {
-	  /* Rule 024. */
-	  unput(' ');
-	  if (pass == 2) vptr = &((*wcs)->restfrq);
+^EQUINOX {
+	  if (pass == 2) vptr = &((*wcs)->equinox);
 	  type = FLOAT;
 	  BEGIN(CCCCCCCa);
 	}
 
-^RESTFRQ {
-	  /* Rule 025. */
-	  if (pass == 2) vptr = &((*wcs)->restfrq);
+^MJD-AVG" " {
+	  if (pass == 2) vptr = &((*wcs)->mjdavg);
 	  type = FLOAT;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^MJD-OBS" " {
+	  if (pass == 2) vptr = &((*wcs)->mjdobs);
+	  type = FLOAT;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^OBSGEO-X {
+	  if (pass == 2) vptr = (*wcs)->obsgeo;
+	  type = FLOAT;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^OBSGEO-Y {
+	  if (pass == 2) vptr = (*wcs)->obsgeo + 1;
+	  type = FLOAT;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^OBSGEO-Z {
+	  if (pass == 2) vptr = (*wcs)->obsgeo + 2;
+	  type = FLOAT;
+	  if (ctrl < -10) keep = wcspih_hdr - 80;
+	  BEGIN(CCCCCCCC);
+	}
+
+^RADESYS {
+	  if (pass == 2) vptr = (*wcs)->radesys;
+	  type = STRING;
 	  BEGIN(CCCCCCCa);
 	}
 
-^RESTWAV {
-	  /* Rule 026. */
-	  if (pass == 2) vptr = &((*wcs)->restwav);
-	  type = FLOAT;
-	  BEGIN(CCCCCCCa);
+^RADECSYS {
+	  if (relax & WCSHDR_RADECSYS) {
+	    unput(' ');
+	    if (pass == 2) vptr = (*wcs)->radesys;
+	    type = STRING;
+	    BEGIN(CCCCCCCa);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    errmsg = "RADECSYS is non-standard, use RADESYSa";
+	    BEGIN(ERROR);
+	
+	  } else {
+	    BEGIN(DISCARD);
+	  }
 	}
 
 ^SPECSYS {
-	  /* Rule 027. */
 	  if (pass == 2) vptr = (*wcs)->specsys;
 	  type = STRING;
 	  BEGIN(CCCCCCCa);
 	}
 
 ^SSYSOBS {
-	  /* Rule 028. */
 	  if (pass == 2) vptr = (*wcs)->ssysobs;
 	  type = STRING;
 	  BEGIN(CCCCCCCa);
 	}
 
+^SSYSSRC {
+	  if (pass == 2) vptr = (*wcs)->ssyssrc;
+	  type = STRING;
+	  BEGIN(CCCCCCCa);
+	}
+
+^VELOSYS {
+	  if (pass == 2) vptr = &((*wcs)->velosys);
+	  type = FLOAT;
+	  BEGIN(CCCCCCCa);
+	}
+
 ^VELREF{ALT}" " {
-	  /* Rule 029. */
 	  sscanf(yytext, "VELREF%c", &a);
 	
 	  if (a == ' ' || relax & WCSHDR_VELREFa) {
@@ -445,22 +466,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  }
 	}
 
-^VELOSYS {
-	  /* Rule 030. */
-	  if (pass == 2) vptr = &((*wcs)->velosys);
-	  type = FLOAT;
-	  BEGIN(CCCCCCCa);
-	}
-
-^SSYSSRC {
-	  /* Rule 031. */
-	  if (pass == 2) vptr = (*wcs)->ssyssrc;
-	  type = STRING;
-	  BEGIN(CCCCCCCa);
-	}
-
 ^VSOURCE{ALT} {
-	  /* Rule 032. */
 	  sscanf(yytext, "VSOURCE%c", &a);
 	
 	  if (relax & WCSHDR_VSOURCEa) {
@@ -484,71 +490,19 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  }
 	}
 
+^WCSNAME {
+	  if (pass == 2) vptr = (*wcs)->wcsname;
+	  type = STRING;
+	  BEGIN(CCCCCCCa);
+	}
+
 ^ZSOURCE {
-	  /* Rule 033. */
 	  if (pass == 2) vptr = &((*wcs)->zsource);
 	  type = FLOAT;
 	  BEGIN(CCCCCCCa);
 	}
 
-^OBSGEO-X {
-	  /* Rule 034. */
-	  if (pass == 2) vptr = (*wcs)->obsgeo;
-	  type = FLOAT;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^OBSGEO-Y {
-	  /* Rule 035. */
-	  if (pass == 2) vptr = (*wcs)->obsgeo + 1;
-	  type = FLOAT;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^OBSGEO-Z {
-	  /* Rule 036. */
-	  if (pass == 2) vptr = (*wcs)->obsgeo + 2;
-	  type = FLOAT;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^DATE-OBS {
-	  /* Rule 037. */
-	  if (pass == 2) vptr = (*wcs)->dateobs;
-	  type = STRING;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^DATE-AVG {
-	  /* Rule 038. */
-	  if (pass == 2) vptr = (*wcs)->dateavg;
-	  type = STRING;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^MJD-OBS" " {
-	  /* Rule 039. */
-	  if (pass == 2) vptr = &((*wcs)->mjdobs);
-	  type = FLOAT;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
-^MJD-AVG" " {
-	  /* Rule 040 */
-	  if (pass == 2) vptr = &((*wcs)->mjdavg);
-	  type = FLOAT;
-	  if (ctrl < -10) keep = wcspih_hdr - 80;
-	  BEGIN(CCCCCCCC);
-	}
-
 ^END" "{77} {
-	  /* Rule 041. */
 	  yyless(0);
 	  if (wcspih_nkeyrec) {
 	    errmsg = "Illegal keyrecords following END keyrecord";
@@ -559,74 +513,18 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^.	{
-	  /* Rule 042. */
 	  yyless(0);
-	  BEGIN(DISCARD);
-	}
-
-<CROTAi>{I1}{ALT}" " |
-<CROTAi>{I2}{ALT} {
-	  /* Rules 043-044. */
-	  sscanf(yytext, "%d%c", &i, &a);
-	  if (a == ' ' || relax & WCSHDR_CROTAia) {
-	    idx = i - 1;
-	    BEGIN(VALUE);
-	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "CROTAn keyword may not have an alternate version code";
-	    BEGIN(ERROR);
-	
-	  } else {
-	    BEGIN(DISCARD);
-	  }
-	}
-
-<CROTAi>{I3} {
-	  /* Rule 045. */
-	  sscanf(yytext, "%d", &i);
-	  a = ' ';
-	  idx = i - 1;
-	  BEGIN(VALUE);
-	}
-
-<CROTAi>. {
-	  /* Rule 046. */
-	  BEGIN(DISCARD);
-	}
-
-<PROJPn>{I0}"  " {
-	  /* Rule 047. */
-	  if (relax & WCSHDR_PROJPn) {
-	    sscanf(yytext, "%d", &m);
-	    i = 0;
-	    a = ' ';
-	    idx = -1;
-	    BEGIN(VALUE);
-	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "Defunct PROJPn keyword rejected";
-	    BEGIN(ERROR);
-	
-	  } else {
-	    BEGIN(DISCARD);
-	  }
-	}
-
-<PROJPn>. {
-	  /* Rule 048. */
 	  BEGIN(DISCARD);
 	}
 
 <CCCCCia>{I1}{ALT}" " |
 <CCCCCia>{I2}{ALT} {
-	  /* Rules 049-050. */
 	  sscanf(yytext, "%d%c", &i, &a);
 	  idx = i - 1;
 	  BEGIN(VALUE);
 	}
 
 <CCCCCia>{I3} {
-	  /* Rule 051. */
 	  sscanf(yytext, "%3d", &i);
 	  a = ' ';
 	  idx = i - 1;
@@ -634,7 +532,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <CCCCCia>. {
-	  /* Rule 052. */
 	  BEGIN(DISCARD);
 	}
 
@@ -644,7 +541,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ja>{I1}_{I3}{ALT} |
 <CCi_ja>{I2}_{I2}{ALT} |
 <CCi_ja>{I3}_{I1}{ALT} {
-	  /* Rules 053-058. */
 	  sscanf(yytext, "%d_%d%c", &i, &j, &a);
 	  if (pass == 2) {
 	    wcsp = *wcs;
@@ -661,7 +557,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ja>{I2}_{I3} |
 <CCi_ja>{I3}_{I2} |
 <CCi_ja>{I4}_{I1} {
-	  /* Rules 059-062. */
 	  sscanf(yytext, "%d_%d", &i, &j);
 	  a = ' ';
 	  if (pass == 2) {
@@ -671,7 +566,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <CCi_ja>{I0}{6} {
-	  /* Rule 063: This covers the defunct forms CD00i00j and PC00i00j. */
+	  /* This covers the defunct forms CD00i00j and PC00i00j. */
 	  if (((relax & WCSHDR_PC00i00j) && (altlin == 1)) ||
 	      ((relax & WCSHDR_CD00i00j) && (altlin == 2))) {
 	    sscanf(yytext, "%3d%3d", &i, &j);
@@ -693,8 +588,51 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <CCi_ja>. {
-	  /* Rule 064. */
 	  BEGIN(DISCARD);
+	}
+
+<CROTAi>{I1}{ALT}" " |
+<CROTAi>{I2}{ALT} {
+	  sscanf(yytext, "%d%c", &i, &a);
+	  if (a == ' ' || relax & WCSHDR_CROTAia) {
+	    idx = i - 1;
+	    BEGIN(VALUE);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    errmsg = "CROTAn keyword may not have an alternate version code";
+	    BEGIN(ERROR);
+	
+	  } else {
+	    BEGIN(DISCARD);
+	  }
+	}
+
+<CROTAi>{I3} {
+	  sscanf(yytext, "%d", &i);
+	  a = ' ';
+	  idx = i - 1;
+	  BEGIN(VALUE);
+	}
+
+<CROTAi>. {
+	  BEGIN(DISCARD);
+	}
+
+<CCCCCCCa>{ALT} {
+	  idx = -1;
+	  sscanf(yytext, "%c", &a);
+	  BEGIN(VALUE);
+	}
+
+<CCCCCCCa>. {
+	  BEGIN(DISCARD);
+	}
+
+<CCCCCCCC>. {
+	  unput(yytext[0]);
+	  idx = -1;
+	  a = 0;
+	  BEGIN(VALUE);
 	}
 
 <CCi_ma>{I1}_{I0}{ALT}"  " |
@@ -703,7 +641,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ma>{I1}_{I3}{ALT} |
 <CCi_ma>{I2}_{I2}{ALT} |
 <CCi_ma>{I3}_{I0}{ALT} {
-	  /* Rules 065-070. */
 	  sscanf(yytext, "%d_%d%c", &i, &m, &a);
 	  idx = -1;
 	  BEGIN(VALUE);
@@ -713,7 +650,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ma>{I2}_{I3} |
 <CCi_ma>{I3}_{I2} |
 <CCi_ma>{I4}_{I0} {
-	  /* Rules 071-074. */
 	  sscanf(yytext, "%d_%d", &i, &m);
 	  a = ' ';
 	  idx = -1;
@@ -721,32 +657,31 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <CCi_ma>. {
-	  /* Rule 075. */
 	  BEGIN(DISCARD);
 	}
 
-<CCCCCCCa>{ALT} {
-	  /* Rule 076. */
-	  idx = -1;
-	  sscanf(yytext, "%c", &a);
-	  BEGIN(VALUE);
+<PROJPn>{I0}"  " {
+	  if (relax & WCSHDR_PROJPn) {
+	    sscanf(yytext, "%d", &m);
+	    i = 0;
+	    a = ' ';
+	    idx = -1;
+	    BEGIN(VALUE);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    errmsg = "Defunct PROJPn keyword rejected";
+	    BEGIN(ERROR);
+	
+	  } else {
+	    BEGIN(DISCARD);
+	  }
 	}
 
-<CCCCCCCa>. {
-	  /* Rule 077. */
+<PROJPn>. {
 	  BEGIN(DISCARD);
-	}
-
-<CCCCCCCC>. {
-	  /* Rule 078. */
-	  unput(yytext[0]);
-	  idx = -1;
-	  a = 0;
-	  BEGIN(VALUE);
 	}
 
 <VALUE>=" "+ {
-	  /* Rule 079. */
 	  if (type == INTEGER) {
 	    BEGIN(INTEGER_VAL);
 	  } else if (type == FLOAT) {
@@ -761,13 +696,11 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <VALUE>. {
-	  /* Rule 080. */
 	  errmsg = "Invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
 	}
 
 <INTEGER_VAL>{INTEGER} {
-	  /* Rule 081. */
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, a, alts, npptr);
 	    BEGIN(FLUSH);
@@ -809,13 +742,11 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <INTEGER_VAL>. {
-	  /* Rule 082. */
 	  errmsg = "An integer value was expected";
 	  BEGIN(ERROR);
 	}
 
 <FLOAT_VAL>{FLOAT} {
-	  /* Rule 083. */
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, a, alts, npptr);
 	    BEGIN(FLUSH);
@@ -869,13 +800,11 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <FLOAT_VAL>. {
-	  /* Rule 084. */
 	  errmsg = "A floating-point value was expected";
 	  BEGIN(ERROR);
 	}
 
 <STRING_VAL>{STRING} {
-	  /* Rule 085. */
 	  if (pass == 1) {
 	    wcspih_naxes(naxis, i, j, a, alts, npptr);
 	    BEGIN(FLUSH);
@@ -941,25 +870,21 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <STRING_VAL>. {
-	  /* Rule 086. */
 	  errmsg = "A string value was expected";
 	  BEGIN(ERROR);
 	}
 
 <COMMENT>" "*\/.* |
 <COMMENT>" "* {
-	  /* Rules 087-088. */
 	  BEGIN(FLUSH);
 	}
 
 <COMMENT>. {
-	  /* Rule 089. */
 	  errmsg = "Malformed inline comment";
 	  BEGIN(ERROR);
 	}
 
 <DISCARD>.* {
-	  /* Rule 090. */
 	  if (pass == 2) {
 	    if (ctrl < 0) {
 	      /* Preserve discards. */
@@ -973,7 +898,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <ERROR>.* {
-	  /* Rule 091. */
 	  (*nreject)++;
 	  if (pass == 2) {
 	    if (ctrl%10 == -1) {
@@ -990,7 +914,6 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <FLUSH>.*\n {
-	  /* Rule 092. */
 	  if (pass == 2 && keep) {
 	    if (hptr < keep) {
 	      strncpy(hptr, keep, 80);
@@ -1008,7 +931,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <<EOF>> {
-	  /* Rule unnumbered: End-of-input. */
+	  /* End-of-input. */
 	  if (pass == 1) {
 	    if ((status = wcspih_inits(alts, npv, nps, nwcs, wcs) ||
 	         *nwcs == 0)) {
