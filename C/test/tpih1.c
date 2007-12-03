@@ -27,12 +27,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih1.c,v 4.2.1.7 2007/08/08 04:28:57 cal103 Exp $
+*   $Id: tpih1.c,v 4.2.1.8 2007/12/03 05:27:47 cal103 Exp $
 *=============================================================================
 *
-*   tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
-*   which translates non-standard constructs.  It reads a test header and uses
-*   wcsprt() to print the resulting wcsprm structs.
+*   tpih1 tests wcspih(), the WCS FITS parser for image headers, and
+*   wcsfix(), which translates non-standard constructs.  It reads a test
+*   header and uses wcsprt() to print the resulting wcsprm structs.
 *
 *   Input comes from file "pih.fits" using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
@@ -78,11 +78,9 @@ int main()
    printf("Testing WCSLIB parser for FITS image headers (tpih1.c)\n"
           "------------------------------------------------------\n\n");
 
-#if defined HAVE_CFITSIO && defined DO_CFITSIO
    /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
-
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    status = 0;
-
    if (fits_open_file(&fptr, infile, READONLY, &status)) {
       fits_report_error(stderr, status);
       return 1;
@@ -130,18 +128,22 @@ int main()
 
    fprintf(stderr, "Found %d non-comment header keyrecords.\n\n", nkeyrec);
 
-   /* Cull all WCS keyrecords from the header but report illegal ones. */
-   printf("\nIllegal-WCS header keyrecords rejected by wcspih():\n");
+
+   /* Parse the header, allowing all recognized non-standard WCS keywords and
+    * usage.  All WCS keyrecords are culled from the header, illegal ones are
+    * reported. */
    relax = WCSHDR_all;
-   ctrl = -2;
+   ctrl  = -2;
+   fprintf(stderr, "\nIllegal-WCS header keyrecords rejected by wcspih():\n");
    if ((status = wcspih(header, nkeyrec, relax, ctrl, &nreject, &nwcs,
                         &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
    if (!nreject) fprintf(stderr, "(none)\n");
 
-   /* List keyrecords that were not consumed by wcspih(). */
-   printf("\n\nHeader keyrecords not consumed by wcspih():\n");
+
+   /* List the remaining keyrecords. */
+   printf("\n\nNon-WCS header keyrecords not used by wcspih():\n");
    hptr = header;
    while (*hptr) {
       printf("%.80s\n", hptr);
@@ -166,6 +168,8 @@ int main()
    }
    printf("\n");
 
+
+   /* Fix non-standard usage and print each of the wcsprm structs. */
    for (i = 0; i < nwcs; i++) {
       printf("\n------------------------------------"
              "------------------------------------\n");
