@@ -26,7 +26,7 @@
 *                      AUSTRALIA
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: wcspih.l,v 4.2.1.13 2007/12/03 07:50:12 cal103 Exp $
+*   $Id: wcspih.l,v 4.2.1.14 2007/12/03 08:07:22 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -453,6 +453,12 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  BEGIN(CCCCCCCa);
 	}
 
+^VELANGL {
+	  valtype = FLOAT;
+	  if (pass == 2) vptr = &((*wcs)->velangl);
+	  BEGIN(CCCCCCCa);
+	}
+
 ^VELOSYS {
 	  valtype = FLOAT;
 	  if (pass == 2) vptr = &((*wcs)->velosys);
@@ -542,9 +548,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <CCCCCia>{I3} {
+	  /* Invalid axis number will be caught by <VALUE>. */
 	  sscanf(yytext, "%3d", &i);
-	  a = ' ';
-	  idx = i - 1;
 	  BEGIN(VALUE);
 	}
 
@@ -555,9 +560,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ja>{I1}_{I1}{ALT}"  " |
 <CCi_ja>{I1}_{I2}{ALT}" " |
 <CCi_ja>{I2}_{I1}{ALT}" " |
-<CCi_ja>{I1}_{I3}{ALT} |
-<CCi_ja>{I2}_{I2}{ALT} |
-<CCi_ja>{I3}_{I1}{ALT} {
+<CCi_ja>{I2}_{I2}{ALT} {
 	  sscanf(yytext, "%d_%d%c", &i, &j, &a);
 	  if (pass == 2) {
 	    wcsp = *wcs;
@@ -570,15 +573,14 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  BEGIN(VALUE);
 	}
 
+<CCi_ja>{I1}_{I3}{ALT} |
+<CCi_ja>{I3}_{I1}{ALT} |
 <CCi_ja>{I1}_{I4} |
 <CCi_ja>{I2}_{I3} |
 <CCi_ja>{I3}_{I2} |
 <CCi_ja>{I4}_{I1} {
+	  /* Invalid axis number will be caught by <VALUE>. */
 	  sscanf(yytext, "%d_%d", &i, &j);
-	  a = ' ';
-	  if (pass == 2) {
-	    idx = (i-1)*((*wcs)->naxis) + j - 1;
-	  }
 	  BEGIN(VALUE);
 	}
 
@@ -655,21 +657,20 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ma>{I1}_{I0}{ALT}"  " |
 <CCi_ma>{I1}_{I2}{ALT}" " |
 <CCi_ma>{I2}_{I0}{ALT}" " |
-<CCi_ma>{I1}_{I3}{ALT} |
-<CCi_ma>{I2}_{I2}{ALT} |
-<CCi_ma>{I3}_{I0}{ALT} {
+<CCi_ma>{I2}_{I2}{ALT} {
 	  sscanf(yytext, "%d_%d%c", &i, &m, &a);
 	  idx = -1;
 	  BEGIN(VALUE);
 	}
 
+<CCi_ma>{I1}_{I3}{ALT} |
+<CCi_ma>{I3}_{I0}{ALT} |
 <CCi_ma>{I1}_{I4} |
 <CCi_ma>{I2}_{I3} |
 <CCi_ma>{I3}_{I2} |
 <CCi_ma>{I4}_{I0} {
+	  /* Invalid parameter will be caught by <VALUE>. */
 	  sscanf(yytext, "%d_%d", &i, &m);
-	  a = ' ';
-	  idx = -1;
 	  BEGIN(VALUE);
 	}
 
@@ -699,17 +700,35 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <VALUE>=" "+ {
-	  if (valtype == INTEGER) {
-	    BEGIN(INTEGER_VAL);
-	  } else if (valtype == FLOAT) {
-	    BEGIN(FLOAT_VAL);
-	  } else if (valtype == STRING) {
-	    BEGIN(STRING_VAL);
+	  /* Do checks on i, k & m. */
+	  if (i > 99 || j > 99 || m > 99) {
+	    if (relax & WCSHDR_reject) {
+	      errmsg = errtxt;
+	      if (i > 99 || j > 99) {
+	        sprintf(errmsg, "Axis number exceeds 99");
+	      } else if (m > 99) {
+	        sprintf(errmsg, "Parameter number exceeds 99");
+	      }
+	      BEGIN(ERROR);
+	
+	    } else {
+	      /* Pretend we don't recognize it. */
+	      BEGIN(DISCARD);
+	    }
+	
 	  } else {
-	    errmsg = errtxt;
-	    sprintf(errmsg, "Internal parser ERROR, bad data type: %d",
-              valtype);
-	    BEGIN(ERROR);
+	    if (valtype == INTEGER) {
+	      BEGIN(INTEGER_VAL);
+	    } else if (valtype == FLOAT) {
+	      BEGIN(FLOAT_VAL);
+	    } else if (valtype == STRING) {
+	      BEGIN(STRING_VAL);
+	    } else {
+	      errmsg = errtxt;
+	      sprintf(errmsg, "Internal parser ERROR, bad data type: %d",
+	        valtype);
+	      BEGIN(ERROR);
+	    }
 	  }
 	}
 
