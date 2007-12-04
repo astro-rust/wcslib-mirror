@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.h,v 4.2.1.10 2007/12/04 04:21:41 cal103 Exp $
+    $Id: wcshdr.h,v 4.2.1.11 2007/12/04 04:59:09 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -57,13 +57,13 @@
 *   Additionally, function wcshdo() is provided to write out the contents of a
 *   wcsprm struct as a FITS header.
 *
-*   In brief, the anticipated sequence of operations is as follows:
+*   Briefly, the anticipated sequence of operations is as follows:
 *
 *      1: Open the FITS file and read the image or binary table header, e.g.
 *         using CFITSIO routine fits_hdr2str().
 *
-*      2: Parse the header using wcspih() or wcsbth(); they will interpret
-*         -TAB header keywords using wcstab().
+*      2: Parse the header using wcspih() or wcsbth(); they will automatically
+*         interpret -TAB header keywords using wcstab().
 *
 *      3: Allocate memory for, and read -TAB arrays from the binary table
 *         extension, e.g. using CFITSIO routine fits_read_wcstab() - refer to
@@ -225,15 +225,15 @@
 *   in early drafts of the WCS papers (see note 4 below).
 *
 *   wcsbth() sets the colnum or colax[] members of the wcsprm structs that it
-*   returns to contain the column number of an image array or the column
-*   numbers associated with each pixel coordinate element in a pixel list.
-*   wcsprm structs that are not associated with any particular column, as may
-*   be derived from image header keywords, have colnum == 0.
+*   returns with the column number of an image array or the column numbers
+*   associated with each pixel coordinate element in a pixel list.  wcsprm
+*   structs that are not associated with any particular column, as may be
+*   derived from image header keywords, have colnum == 0.
 *
 *   Note 5 below discusses the number of wcsprm structs returned by wcsbth(),
 *   and the circumstances in which image header keywords cause a struct to be
-*   created.  wcsbth() attempts to separate pixel lists into subimages where
-*   necessary, refer to note 8 below.
+*   created.  See also note 8 concerning the number of separate images that
+*   may be stored in a pixel list.
 *
 *   The API to wcsbth() is similar to that of wcspih() except for the addition
 *   of extra arguments that may be used to restrict its operation.  Like
@@ -815,7 +815,7 @@
 *       representation for a spectral axis.
 *
 *    5) Depending on what flags have been set in its 'relax' argument,
-*       wcsbth() could return as many as 53973 wcsprm structs:
+*       wcsbth() could return as many as 27027 wcsprm structs:
 *
 *         * Up to 27 unattached representations derived from image header
 *           keywords.
@@ -823,14 +823,12 @@
 *         * Up to 27 structs for each of up to 999 columns containing an image
 *           arrays.
 *
-*         * Up to 27 structs for each of up to 999 columns containing a pixel
-*           list, where each column cannot be aggregated with any other, e.g.
-*           if each contained a spectrum.
+*         * Up to 27 structs for a pixel list.
 *
 *       Note that it is considered legitimate for a column to contain an image
 *       array and also form part of a pixel list, and in particular that
-*       wcsbth() does not (currently) check the the TFORM keyword for a pixel
-*       list column to check that it is scalar.
+*       wcsbth() does not check the the TFORM keyword for a pixel list column
+*       to check that it is scalar.
 *
 *       In practice, of course, a realistic binary table header is unlikely to
 *       contain more than a handful of images.
@@ -868,86 +866,17 @@
 *       In practice, however, pixel lists have been used to store multiple
 *       images.  Besides not specifying how to identify columns, the pixel
 *       list convention is also silent on the method to be used to associate
-*       table columns with image axes.  If wcsbth() were simply to collect all
-*       WCS keywords for a particular coordinate representation (i.e. the "a"
-*       value in TCTYna) into one wcsprm struct then it could happen that the
-*       struct contained more than two celestial axes.
+*       table columns with image axes.
 *
-*       However, the WCS keywords can also help here, at least in part.  While
-*       pixel coordinate columns may be identifed simply by the presence of a
-*       WCS keyword for that column, they can also to be "tied" into a single
-*       image via WCS keywords and/or keyvalues; specifically via TPn_ka or
-*       TCn_ka keywords, or via TCTYna keyvalues as a celestial axis pair.
-*
-*       For example, the presence of TP11_12 in a header identifies columns
-*       11 and 22 as containing pixel coordinates and directly ties them
-*       together.  If TP12_22 was also present then the combination of the two
-*       TPn_ka keywords would indirectly tie columns 11 and 22.  Therefore,
-*       these three columns must form part of a single image.
-*
-*       Where the header contains a single celestial axis pair, e.g. with
-*       TCTYna keyvalues 'RA---SIN' and 'DEC--SIN', then the tie is obvious.
-*       If there are multiple celestial axis pairs and they are
-*       distinguishable, e.g. with TCTYna keyvalues 'RA---SIN' and 'DEC--SIN'
-*       on the one hand and 'GLON-ZEA' and 'GLAT-ZEA' on the other, then the
-*       ties are also obvious.  However, if they are indistinguishable, e.g.
-*       two pairs of 'RA---ZPN'/'DEC--ZPN' then it may not be so obvious how
-*       to pair them.  wcsbth() associates the longitude and latitude columns
-*
-*         1: firstly by any TPn_ka or TCn_ka keywords that may connect them,
-*
-*         2: if that fails, then by proximity, i.e. by having consecutive
-*            column numbers.
-*
-*       If an association cannot be deduced as above, then all of the columns
-*       are considered to be part of one image, but wcsbth() returns a warning
-*       status because wcsset() cannot handle multiple celestial pairs and
-*       would return an error status for the resulting wcsprm struct.  The
-*       celestial axis pairs would have to be separated (based on a priori
-*       knowledge) using wcssub().
-*
-*       In similar vein, two columns may be "anti-tied" if they have an
-*       auxiliary WCS keyword of the same form with the same alternate "a"
-*       but with differing keyvalue, i.e.
-*
-*            DAVGn  EQUIna LATPna LONPna MJDAn  MJDOBn OBSGXn OBSGYn
-*            OBSGZn RADEna RFRQna RWAVna SOBSna SPECna SSRCna TWCSna
-*            VANGna VSYSna ZSOUna
-*
-*       These columns cannot form part of a single image because the WCS
-*       standard (and the WCSLIB implementation) does not provide for more
-*       than one of these keywords per image.  Likewise, the standard does
-*       not provide for multiple celestial axis pairs or spectral axes in a
-*       single image.  If multiples occur in one pixel list header then the
-*       related columns are also anti-tied.
-*
-*       wcsbth() returns an error status if it finds two columns that are both
-*       tied and anti-tied.
-*
-*       Finally there may be columns that are neither tied nor anti-tied.
-*       In order to avoid de facto inheritance of auxiliary keyvalues by
-*       association in the wcsprm struct, those columns with an auxiliary WCS
-*       keyword are considered to form a one-dimensional image.  The remainder
-*       are all collected into a single image.
-*
-*       These rules are best illustrated by example.  Consider a header
-*       containing the following keywords (among others):
-*
-*         TP1_2, RFRQ1, TWCS1,
-*         RFRQ7,
-*         TWCS16, TP15_16, CTYP16='RA---SIN', CTYP17='DEC--SIN'
-*         CTYP21='RA---SIN', CTYP22='DEC--SIN'
-*
-*       Separate images are defined by columns [1,2], [7], [15,16,17] and
-*       [21,22].  Columns 1 and 2 are tied via TP1_2.  If RFRQ1 and RFRQ7 have
-*       differing keyvalues then columns 1 and 7 are anti-tied; it would be an
-*       error for TP2_7 also to be present in this header.  Columns 16 and 17
-*       are tied via the CTYP16 and CTYP17 keyvalues and in turn column 15 is
-*       tied them via TP15_16.  It would also be an error for column 1 to be
-*       tied to either column 15, 16, or 17 unless TWCS1 and TWCS16 had the
-*       same keyvalue.  The celestial axes in columns 21 and 22 are considered
-*       to be paired by proximity and form a separate image because the others
-*       all have an auxiliary keyword.
+*       wcsbth() simply collects all WCS keywords for a particular coordinate
+*       representation (i.e. the "a" value in TCTYna) into one wcsprm struct.
+*       However, these alternates need not be associated with the same table
+*       columns and this allows a pixel list to contain up to 27 separate
+*       images.  As usual, if one of these representations happened to contain
+*       more than two celestial axes, for example, then an error would result
+*       when wcsset() is invoked on it.  In this case the ::: argument could
+*       be used to restrict the columns used to construct the representation
+*       so that it only contained one pair of celestial axes.
 *
 *    9) wcshdo() interprets the "relax" argument as a vector of flag bits to
 *       provide fine-grained control over what non-standard WCS keywords to
