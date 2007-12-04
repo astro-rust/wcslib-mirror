@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.h,v 4.2.1.6 2007/12/04 01:50:10 cal103 Exp $
+*   $Id: wcshdr.h,v 4.2.1.7 2007/12/04 03:11:40 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -43,15 +43,18 @@
 *      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
 *      2006, A&A, 446, 747 (Paper III)
 *
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
-*   Summary of routines
-*   -------------------
+*
+*   Summary of wcshdr routines
+*   --------------------------
 *   Routines in this suite are aimed at extracting WCS information from a FITS
 *   file.  They provide the high-level interface between the FITS file and the
 *   WCS coordinate transformation routines.
 *
 *   Additionally, function wcshdo() is provided to write out the contents of a
-*   wcsprm struct as FITS header cards.
+*   wcsprm struct as a FITS header.
 *
 *   In brief, the anticipated sequence of operations is as follows:
 *
@@ -59,7 +62,7 @@
 *         using CFITSIO routine fits_hdr2str().
 *
 *      2: Parse the header using wcspih() or wcsbth(); they will interpret
-*         -TAB header cards using wcstab().
+*         -TAB header keywords using wcstab().
 *
 *      3: Allocate memory for, and read -TAB arrays from the binary table
 *         extension, e.g. using CFITSIO routine fits_read_wcstab() - refer to
@@ -85,10 +88,10 @@
 *   wcsbth() is the analogue of wcspih() for use with binary tables.
 *   Currently it only handles pixel lists.
 *
-*   wcstab() helps the user to fill in members of the wcsprm struct associated
+*   wcstab() assists in filling in members of the wcsprm struct associated
 *   with coordinate lookup tables (-TAB).  These are based on arrays stored in
-*   a FITS binary table (BINTABLE) extension that are located by PVi_ma cards
-*   in the image header.
+*   a FITS binary table (BINTABLE) extension that are located by PVi_ma
+*   keywords in the image header.
 *
 *   wcsidx() and wcsbdx() are utility routines that return the index for a
 *   specified alternate coordinate descriptor in the array of wcsprm structs
@@ -97,7 +100,7 @@
 *   wcsvfree() deallocates memory for an array of wcsprm structs, such as
 *   returned by wcspih() or wcsbth().
 *
-*   wcshdo() writes out a wcsprm struct as FITS header cards.
+*   wcshdo() writes out a wcsprm struct as a FITS header.
 *
 *
 *   FITS WCS parser routine for image headers; wcspih()
@@ -109,9 +112,9 @@
 *   drafts of the WCS papers (see note 5 below).
 *
 *   Given a character array containing a FITS image header, wcspih()
-*   identifies and reads all WCS cards for the primary coordinate description
-*   and up to 26 alternate descriptions.  It returns this information as an
-*   array of wcsprm structs.
+*   identifies and reads all WCS keywords for the primary coordinate
+*   representation and up to 26 alternate representations.  It returns this
+*   information as an array of wcsprm structs.
 *
 *   wcspih() invokes wcstab() on each of the wcsprm structs that it returns.
 *
@@ -122,17 +125,18 @@
 *                        obtained conveniently via the CFITSIO routine
 *                        fits_hdr2str().
 *
-*                        Each header "card" consists of exactly 80 7-bit ASCII
-*                        printing characters in the range 0x20 to 0x7e (which
-*                        excludes NUL, BS, TAB, LF, FF and CR) especially
-*                        noting that the cards are NOT null-terminated.
+*                        Each header "keyrecord" (formerly "card image")
+*                        consists of exactly 80 7-bit ASCII printing
+*                        characters in the range 0x20 to 0x7e (which excludes
+*                        NUL, BS, TAB, LF, FF and CR) especially noting that
+*                        the keyrecords are NOT null-terminated.
 *
 *                        For negative values of ctrl (see below), header[] is
-*                        modified so that WCS cards processed by wcspih() are
-*                        removed from it.
+*                        modified so that WCS keyrecords processed by wcspih()
+*                        are removed from it.
 *
 *   Given:
-*      ncards   int      Number of cards in header[].
+*      nkeyrec  int      Number of keyrecords in header[].
 *      relax    int      Degree of permissiveness:
 *                           0: Recognize only FITS keywords defined by the
 *                              published WCS standard.
@@ -140,39 +144,41 @@
 *                              WCS standard.
 *                        Fine-grained control of the degree of permissiveness
 *                        is also possible, see note 5 below.
-*      ctrl  int         Error reporting and other control options for invalid
-*                        WCS and other header cards:
-*                           0: Do not report any rejected header cards.
+*      ctrl     int      Error reporting and other control options for invalid
+*                        WCS and other header keyrecords:
+*                           0: Do not report any rejected header keyrecords.
 *                           1: Produce a one-line message stating the number
-*                              of WCS cards rejected (nreject).
-*                           2: Report each rejected card and the reason why it
-*                              was rejected.
-*                           3: As above, but also report all non-WCS cards
-*                              that were discarded, and the number of
-*                              coordinate representations (nwcs) found.
+*                              of WCS keyrecords rejected (nreject).
+*                           2: Report each rejected keyrecord and the reason
+*                              why it was rejected.
+*                           3: As above, but also report all non-WCS
+*                              keyrecords that were discarded, and the number
+*                              of coordinate representations (nwcs) found.
 *                        The report is written to stderr.
 *
-*                        For ctrl < 0, WCS cards processed by wcspih() are
-*                        removed from header[]:
-*                          -1: Remove only valid WCS cards whose values were
-*                              successfully extracted, nothing is reported.
-*                              Exceptions: basic cards {DATE,MJD}-{OBS,AVG}
-*                              and OBSGEO-{X,Y,Z} are preserved.
-*                          -2: Also remove WCS cards that were rejected,
+*                        For ctrl < 0, WCS keyrecords processed by wcspih()
+*                        are removed from header[]:
+*                          -1: Remove only valid WCS keyrecords whose values
+*                              were successfully extracted, nothing is
+*                              reported.  Exceptions: basic keyrecords
+*                              {DATE,MJD}-{OBS,AVG} and OBSGEO-{X,Y,Z} are
+*                              preserved.
+*                          -2: Also remove WCS keyrecords that were rejected,
 *                              reporting each one and the reason that it was
 *                              rejected.
 *                          -3: As above, and also report the number of
 *                              coordinate representations (nwcs) found.
-*                        If any cards are removed from header[] it will be
-*                        null-terminated (NUL not being a legal FITS header
+*                        If any keyrecords are removed from header[] it will
+*                        be null-terminated (NUL not being a legal FITS header
 *                        character), otherwise it will contain its original
-*                        complement of ncards cards and possibly not be null-
-*                        terminated.
+*                        complement of nkeyrec keyrecords and possibly not be
+*                        null-terminated.
 *
 *   Returned:
-*      nreject  int*     Number of WCS cards rejected for syntax errors,
-*                        illegal values, etc.  Cards not recognized as WCS
-*                        cards are simply ignored (but see also note 5 below).
+*      nreject  int*     Number of WCS keywords rejected for syntax errors,
+*                        illegal values, etc.  Keywords not recognized as WCS
+*                        keywords are simply ignored (but see also note 5
+*                        below).
 *      nwcs     int*     Number of coordinate representations found.
 *      wcs      struct wcsprm**
 *                        Pointer to an array of wcsprm structs containing up
@@ -181,8 +187,8 @@
 *                        Memory for the array is allocated by wcspih() which
 *                        also invokes wcsini() for each struct to allocate
 *                        memory for internal arrays and initialize their
-*                        members to default values (see note 7 below).  Note
-*                        that wcsset() is not invoked on these structs.
+*                        members to default values (see also note 7 below).
+*                        Note that wcsset() is not invoked on these structs.
 *
 *                        This allocated memory must be freed by the caller,
 *                        first by invoking wcsfree() for each struct, and then
@@ -223,10 +229,10 @@
 *   components of the lookup table - the multidimensional coordinate array
 *   plus an index vector for each dimension - are stored in a FITS binary
 *   table (BINTABLE) extension.  Information required to locate these arrays
-*   is stored in PVi_ma and PSi_ma cards in the image header.
+*   is stored in PVi_ma and PSi_ma keywords in the image header.
 *
-*   wcstab() parses the PVi_ma and PSi_ma cards associated with each -TAB axis
-*   and allocates memory in the wcsprm struct for the required number of
+*   wcstab() parses the PVi_ma and PSi_ma keywords associated with each -TAB
+*   axis and allocates memory in the wcsprm struct for the required number of
 *   tabprm structs.  It sets as much of the tabprm struct as can be gleaned
 *   from the image header, and also sets up an array of wtbarr structs
 *   (described in the prologue of wcs.h) to assist in extracting the required
@@ -256,8 +262,8 @@
 *                           1: Null wcsprm pointer passed.
 *
 *
-*   Index alternate coordinate descriptions; wcsidx()
-*   -------------------------------------------------
+*   Index alternate coordinate representations; wcsidx()
+*   ----------------------------------------------------
 *   wcsidx() returns an array of 27 indices for the alternate coordinate
 *   representations in the array of wcsprm structs returned by wcspih().  For
 *   the array returned by wcsbth() it returns indices for the unattached
@@ -268,17 +274,18 @@
 *   Given:
 *      nwcs     int      Number of coordinate representations in the array.
 *      wcs      const struct wcsprm**
-*                        Pointer to an array of wcsprm structs containing up
-*                        to 27 coordinate representations.
+*                        Pointer to an array of wcsprm structs returned by
+*                        wcspih() or wcsbth().
 *
 *   Returned:
-*      alts     int[27]  Index of each alternate coordinate description in the
-*                        array: alts[0] for the primary, alts[1] for 'A',
-*                        etc., set to -1 if not present.  For example, the
-*                        address of the wcsprm struct for the 'P' description
-*                        would be wcs + alts['P'-'A'+1].  If the 'P'
-*                        description was not present then alts['P'-'A'+1]
-*                        would be set to -1.
+*      alts     int[27]  Index of each alternate coordinate representation in
+*                        the array: alts[0] for the primary, alts[1] for 'A',
+*                        etc., set to -1 if not present.
+*
+*                        For example, if there was no 'P' representation then
+*                        alts['P'-'A'+1] would be set to -1.  Otherwise,
+*                        the address of its wcsprm struct would be
+*                        wcs + alts['P'-'A'+1].
 *
 *   Function return value:
 *               int      Status return value:
@@ -287,7 +294,7 @@
 *
 *
 *   Index alternate coordinate representions; wcsbdx()
-*   -------------------------------------------------
+*   --------------------------------------------------
 *   wcsbdx() returns an array of 999 x 27 indices for the alternate coordinate
 *   representions for binary table image arrays xor pixel lists in the array
 *   of wcsprm structs returned by wcsbth().  Use wcsidx() for the unattached
@@ -332,20 +339,20 @@
 *                           1: Null wcsprm pointer passed.
 *
 *
-*   Write out a wcsprm struct as FITS header cards; wcshdo()
-*   --------------------------------------------------------
-*   wcshdo() translates a wcsprm struct into FITS header cards.  If the colnum
-*   member of the struct is non-zero then binary table image array cards will
-*   be produced.  Otherwise, if the colax[] member of the struct is set non-
-*   zero then pixel list cards will be produced.  Otherwise, primary image or
-*   image extension header cards will be produced.
+*   Write out a wcsprm struct as a FITS header; wcshdo()
+*   ----------------------------------------------------
+*   wcshdo() translates a wcsprm struct into a FITS header.  If the colnum
+*   member of the struct is non-zero then a binary table image array header
+*   will be produced.  Otherwise, if the colax[] member of the struct is set
+*   non-zero then a pixel list header will be produced.  Otherwise, a primary
+*   image or image extension header will be produced.
 *
 *   If the struct was originally constructed from a header, e.g. by wcspih,
-*   the output cards will almost certainly differ in a number of respects:
+*   the output header will almost certainly differ in a number of respects:
 *
-*     1) The output header only contains WCS-related cards.  In particular, it
-*        does not contain syntactically-required cards such as SIMPLE, NAXIS,
-*        BITPIX, or END.
+*     1) The output header only contains WCS-related keywords.  In particular,
+*        it does not contain syntactically-required keywords such as SIMPLE,
+*        NAXIS, BITPIX, or END.
 *
 *     2) Deprecated (e.g. CROTAn) or non-standard usage will be translated to
 *        standard (this is partially dependent on whether wcsfix() was
@@ -367,11 +374,11 @@
 *     7) The original inline comments will be lost, although wcshdo() does try
 *        to write meaningful comments.
 *
-*     8) Card order may be changed.
+*     8) Keyword order may be changed.
 *
-*   Cards can be translated between the image array, binary table, and pixel
-*   lists forms by manipulating the colnum or colax[] members of the wcsprm
-*   struct.
+*   Keywords can be translated between the image array, binary table, and
+*   pixel lists forms by manipulating the colnum or colax[] members of the
+*   wcsprm struct.
 *
 *   Given:
 *      relax    int      Degree of permissiveness:
@@ -389,16 +396,16 @@
 *                        necessary.
 *
 *   Returned:
-*      ncards   int*     Number of FITS header cards returned in the 'header'
-*                        array.
-*      header   char**   Pointer to an array of char holding the header cards.
+*      nkeyrec  int*     Number of FITS header keyrecords returned in the
+*                        "header" array.
+*      header   char**   Pointer to an array of char holding the header.
 *                        Storage for the array is allocated by wcshdo() in
-*                        blocks of 2880 bytes (32 x 80-character cards) and
-*                        must be free'd by the user to avoid memory leaks.
+*                        blocks of 2880 bytes (32 x 80-character keyrecords)
+*                        and must be free'd by the user to avoid memory leaks.
 *
-*                        Each card is 80 characters long and is *NOT* null-
-*                        terminated, so the first card starts at (*header)[0],
-*                        the second at (*header)[80], etc.
+*                        Each keyrecord is 80 characters long and is *NOT*
+*                        null-terminated, so the first keyrecord starts at
+*                        (*header)[0], the second at (*header)[80], etc.
 *
 *   Function return value:
 *               int      Status return value:
@@ -415,8 +422,8 @@
 *         a) NAXIS,
 *         b) WCSAXESa,
 *         c) The highest axis number in any parameterized WCS keyword.  The
-*            card's keyvalue, as well as the keyword, must be syntactically
-*            valid otherwise it will not be considered.
+*            keyrecord's keyvalue, as well as the keyword, must be
+*            syntactically valid otherwise it will not be considered.
 *
 *       The number of axes, which is returned as a member of the wcsprm
 *       struct, may differ for different coordinate representations of the
@@ -515,20 +522,20 @@
 *
 *    5) wcspih() and wcsbth() interpret the "relax" argument as a vector of
 *       flag bits to provide fine-grained control over what non-standard WCS
-*       cards to accept.  The flag bits are subject to change in future and
+*       keyrecords to accept.  The flag bits are subject to change in future and
 *       should be set by using the preprocessor macros defined below for the
 *       purpose.
 *
-*         WCSHDR_none: Don't accept any extensions, treat non-conformant cards
-*               as though they did not exist in the header.
+*         WCSHDR_none: Don't accept any extensions, treat non-conformant
+*               keyrecords as though they did not exist in the header.
 *
 *         WCSHDR_all: Accept all extensions recognized by the parser (the
 *               other flag bits are ignored).
 *
-*         WCSHDR_reject: Reject non-standard cards (that are not otherwise
-*               accepted) and increment nreject.  This signals the presence of
-*               such cards, otherwise they are simply discarded as though they
-*               did not exist in the header.
+*         WCSHDR_reject: Reject non-standard keyrecords (that are not
+*               otherwise accepted) and increment nreject.  This signals the
+*               presence of such keyrecords, otherwise they are simply
+*               discarded as though they did not exist in the header.
 *
 *         WCSHDR_CROTAia: Accept CROTAia (wcspih) or TCROTna (wcsbth).
 *         WCSHDR_EPOCHa:  Accept EPOCHa.
@@ -646,8 +653,8 @@
 *       keywords ALTRPIX or ALTRVAL which effectively define an alternative
 *       representation for a spectral axis.
 *
-*    6) Neither wcspih() nor wcsbth() check for duplicated cards, they accept
-*       the last encountered.
+*    6) Neither wcspih() nor wcsbth() check for duplicated keywords, they
+*       accept the last encountered.
 *
 *    7) wcspih() and wcsbth() use wcsnpv() and wcsnps() (refer to the prologue
 *       of wcs.h) to match the size of the pv[] and ps[] arrays in the wcsprm
@@ -671,7 +678,7 @@
 *         WCSHDO_DOBSn: Write DOBSn, the column-specific analogue of DATE-OBS
 *               for use in binary tables and pixel lists.  WCS Paper III
 *               introduced DATE-AVG and DAVGn but by an oversight DOBSn (the
-*               obvious analogy) was never formally defined by the standard. 
+*               obvious analogy) was never formally defined by the standard.
 *               The alternative to using DOBSn is to write DATE-OBS which
 *               applies to the whole table.  This usage is considered to be
 *               safe and is recommended.
