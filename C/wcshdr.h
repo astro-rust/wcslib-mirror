@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.h,v 4.2.1.5 2007/08/01 08:21:23 cal103 Exp $
+*   $Id: wcshdr.h,v 4.2.1.6 2007/12/04 01:50:10 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -90,9 +90,9 @@
 *   a FITS binary table (BINTABLE) extension that are located by PVi_ma cards
 *   in the image header.
 *
-*   wcsidx() is a utility routine that returns the index for a specified
-*   alternate coordinate descriptor in the array of wcsprm structs returned
-*   by wcspih() or wcsbth().
+*   wcsidx() and wcsbdx() are utility routines that return the index for a
+*   specified alternate coordinate descriptor in the array of wcsprm structs
+*   returned by wcspih() or wcsbth().
 *
 *   wcsvfree() deallocates memory for an array of wcsprm structs, such as
 *   returned by wcspih() or wcsbth().
@@ -259,8 +259,11 @@
 *   Index alternate coordinate descriptions; wcsidx()
 *   -------------------------------------------------
 *   wcsidx() returns an array of 27 indices for the alternate coordinate
-*   descriptions in the array of wcsprm structs returned by wcspih() or
-*   wcsbth().
+*   representations in the array of wcsprm structs returned by wcspih().  For
+*   the array returned by wcsbth() it returns indices for the unattached
+*   (colnum == 0) representations derived from image header keywords - use
+*   wcsbdx() for those derived from binary table image arrays or pixel lists
+*   keywords.
 *
 *   Given:
 *      nwcs     int      Number of coordinate representations in the array.
@@ -281,6 +284,33 @@
 *               int      Status return value:
 *                           0: Success.
 *                           1: Null wcsprm pointer passed.
+*
+*
+*   Index alternate coordinate representions; wcsbdx()
+*   -------------------------------------------------
+*   wcsbdx() returns an array of 999 x 27 indices for the alternate coordinate
+*   representions for binary table image arrays xor pixel lists in the array
+*   of wcsprm structs returned by wcsbth().  Use wcsidx() for the unattached
+*   representations derived from image header keywords.
+*
+*   Given:
+*      nwcs     int      Number of coordinate representations in the array.
+*      wcs      const struct wcsprm**
+*                        Pointer to an array of wcsprm structs returned by
+*                        wcsbth().
+*      type     int      Set this to zero to get indices for binary table
+*                        image arrays, else pixel lists.
+*
+*   Returned:
+*      alts     int[999][27]
+*                        Index of each alternate coordinate represention in
+*                        the array: alts[col][0] for the primary, alts[col][1]
+*                        for 'A', etc., set to -1 if not present.
+*
+*                        For example, if there was no 'P' represention for
+*                        column 13 then alts[13]['P'-'A'+1] would be set
+*                        to -1.  Otherwise, the address of its wcsprm struct
+*                        would be wcs + alts[13]['P'-'A'+1].
 *
 *
 *   Free the array of wcsprm structs; wcsvfree()
@@ -626,7 +656,7 @@
 *       zero length.
 *
 *    8) wcshdo() interprets the "relax" argument as a vector of flag bits to
-*       provide fine-grained control over what non-standard WCS cards to
+*       provide fine-grained control over what non-standard WCS keywords to
 *       write.  The flag bits are subject to change in future and should be
 *       set by using the preprocessor macros defined below for the purpose.
 *
@@ -638,7 +668,7 @@
 *         WCSHDO_safe: Write all extensions that are considered to be safe and
 *               recommended.
 *
-*         WCSHDO_DOBS: Write DOBSn, the column-specific analogue of DATE-OBS
+*         WCSHDO_DOBSn: Write DOBSn, the column-specific analogue of DATE-OBS
 *               for use in binary tables and pixel lists.  WCS Paper III
 *               introduced DATE-AVG and DAVGn but by an oversight DOBSn (the
 *               obvious analogy) was never formally defined by the standard. 
@@ -646,12 +676,12 @@
 *               applies to the whole table.  This usage is considered to be
 *               safe and is recommended.
 *
-*         WCSHDO_TPC: Paper I defined
+*         WCSHDO_TPCn_ka: WCS Paper I defined
 *
 *                 TPn_ka and TCn_ka for pixel lists
 *
-*               but Paper II uses TPCn_ka in one example and subsequently the
-*               errata for the WCS papers legitimized the use of
+*               but WCS Paper II uses TPCn_ka in one example and subsequently
+*               the errata for the WCS papers legitimized the use of
 *
 *                 TPCn_ka and TCDn_ka for pixel lists
 *
@@ -659,12 +689,12 @@
 *               This usage is considered to be safe and is recommended because
 *               of the non-mnemonic terseness of the shorter forms.
 *
-*         WCSHDO_PV: Paper I defined
+*         WCSHDO_PVn_ma: WCS Paper I defined
 *
 *                 iVn_ma and iSn_ma for bintables and
 *                 TVn_ma and TSn_ma for pixel lists
 *
-*               but Paper II uses iPVn_ma and TPVn_ma in the examples and
+*               but WCS Paper II uses iPVn_ma and TPVn_ma in the examples and
 *               subsequently the errata for the WCS papers legitimized the
 *               use of
 *
@@ -675,26 +705,27 @@
 *               This usage is considered to be safe and is recommended because
 *               of the non-mnemonic terseness of the shorter forms.
 *
-*         WCSHDO_CRPX: For historical reasons Paper I defined
+*         WCSHDO_CRPXna: For historical reasons WCS Paper I defined
 *
-*                 jCRPXn, iCDLTn, iCRVLn, iCUNIn, and iCTYPn for bintables and
-*                 TCRPXn, TCDLTn, TCRVLn, TCUNIn, and TCTYPn for pixel lists
+*                 jCRPXn, iCDLTn, iCUNIn, iCTYPn, and iCRVLn, for bintables and
+*                 TCRPXn, TCDLTn, TCUNIn, TCTYPn, and TCRVLn for pixel lists
 *
 *               for use without an alternate version specifier.  However,
-*               subject to the eight-character keyword constraint, in order to
-*               accommodate column numbers greater than 99 it also defined
+*               because of the eight-character keyword constraint, in order to
+*               accommodate column numbers greater than 99 WCS Paper I also
+*               defined
 *
-*                 jCRPna, iCDEna, iCRVna, iCUNna, and iCTYna for bintables and
-*                 TCRPna, TCDEna, TCRVna, TCUNna, and TCTYna for pixel lists
+*                 jCRPna, iCDEna, iCUNna, iCTYna and iCRVna for bintables and
+*                 TCRPna, TCDEna, TCUNna, TCTYna and TCRVna for pixel lists
 *
-*               for use with an alternate version specifier (the 'a').  Like
+*               for use with an alternate version specifier (the "a").  Like
 *               the PC, CD, PV, and PS keywords there is an obvious tendency
 *               to confuse these two forms for column numbers up to 99.  It
-*               is very unlikely that a parser would reject keywords in the
+*               is very unlikely that any parser would reject keywords in the
 *               first set with a non-blank alternate version specifier so this
 *               usage is considered to be safe and is recommended.
 *
-*         WCSHDO_CNAM: Papers I and III defined
+*         WCSHDO_CNAMna: WCS Papers I and III defined
 *
 *                 iCNAna,  iCRDna,  and iCSYna  for bintables and
 *                 TCNAna,  TCRDna,  and TCSYna  for pixel lists
@@ -704,15 +735,17 @@
 *                 iCNAMna, iCRDEna, and iCSYEna for bintables and
 *                 TCNAMna, TCRDEna, and TCSYEna for pixel lists
 *
-*               This usage is potentially unsafe and is not recommended at
-*               this time.
+*               Note that these keywords provide auxiliary information only,
+*               none of them are needed to compute world coordinates.  This
+*               usage is potentially unsafe and is not recommended at this
+*               time.
 *
-*         WCSHDO_WCSN: Paper I mistakenly defined the pixel list form of
+*         WCSHDO_WCSNna: WCS Paper I mistakenly defined the pixel list form of
 *               WCSNAMEa as TWCSna instead of WCSNna; the 'T' is meant to
 *               substitute for the axis number in the binary table form of the
-*               keyword - note that keywords defined in Papers II and III that
-*               are not parameterised by axis number have identical forms for
-*               binary tables and pixel lists.  This usage is potentially
+*               keyword - note that keywords defined in WCS Papers II and III
+*               that are not parameterised by axis number have identical forms
+*               for binary tables and pixel lists.  This usage is potentially
 *               unsafe and is not recommended at this time.
 *
 *
@@ -746,15 +779,15 @@ extern "C" {
 #define WCSHDR_LONGKEY  0x400
 #define WCSHDR_TSCOPE   0x800
 
-#define WCSHDO_none 0x00
-#define WCSHDO_all  0xFF
-#define WCSHDO_safe 0x0F
-#define WCSHDO_DOBS 0x01
-#define WCSHDO_TPC  0x02
-#define WCSHDO_PV   0x04
-#define WCSHDO_CRPX 0x08
-#define WCSHDO_CNAM 0x10
-#define WCSHDO_WCSN 0x20
+#define WCSHDO_none     0x00
+#define WCSHDO_all      0xFF
+#define WCSHDO_safe     0x0F
+#define WCSHDO_DOBSn    0x01
+#define WCSHDO_TPCn_ka  0x02
+#define WCSHDO_PVn_ma   0x04
+#define WCSHDO_CRPXna   0x08
+#define WCSHDO_CNAMna   0x10
+#define WCSHDO_WCSNna   0x20
 
 
 extern const char *wcshdr_errmsg[];
@@ -764,6 +797,7 @@ int wcspih(char *, int, int, int, int *, int *, struct wcsprm **);
 int wcsbth(char *, int, int, int, int *, int *, struct wcsprm **);
 int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
+int wcsbdx(int, struct wcsprm **, int, int [999][27]);
 int wcsvfree(int *, struct wcsprm **);
 int wcshdo(int, struct wcsprm *, int *, char **);
 
