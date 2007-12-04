@@ -27,7 +27,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.c,v 4.2.1.7 2007/08/03 09:01:28 cal103 Exp $
+*   $Id: wcshdr.c,v 4.2.1.8 2007/12/04 01:01:39 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -351,7 +351,7 @@ cleanup:
 int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
 
 {
-   int a, i;
+   int a, iwcs;
    struct wcsprm *wcsp;
 
    for (a = 0; a < 27; a++) {
@@ -363,14 +363,57 @@ int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
    }
 
    wcsp = *wcs;
-   for (i = 0; i < nwcs; i++, wcsp++) {
+   for (iwcs = 0; iwcs < nwcs; iwcs++, wcsp++) {
+      if (wcsp->colnum || wcsp->colax[0]) continue;
+
       if (wcsp->alt[0] == ' ') {
          a = 0;
       } else {
          a = wcsp->alt[0] - 'A' + 1;
       }
 
-      alts[a] = i;
+      alts[a] = iwcs;
+   }
+
+   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsbdx(int nwcs, struct wcsprm **wcs, int type, int alts[999][27])
+
+{
+   int a, i, iwcs, *ip;
+   struct wcsprm *wcsp;
+
+   for (ip = alts[0]; ip < alts[0] + 27*999; ip++) {
+      *ip = -1;
+   }
+
+   if (wcs == 0x0) {
+      return 1;
+   }
+
+   wcsp = *wcs;
+   for (iwcs = 0; iwcs < nwcs; iwcs++, wcsp++) {
+      if (wcsp->alt[0] == ' ') {
+         a = 0;
+      } else {
+         a = wcsp->alt[0] - 'A' + 1;
+      }
+
+      if (type) {
+         /* Pixel list. */
+         if (wcsp->colax[0]) {
+            for (i = 0; i < wcsp->naxis; i++) {
+               alts[wcsp->colax[i] - 1][a] = iwcs;
+            }
+         }
+
+      } else {
+         /* Binary table image array. */
+         if (wcsp->colnum) alts[wcsp->colnum - 1][a] = iwcs;
+      }
    }
 
    return 0;
@@ -461,8 +504,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
    /* Reference pixel coordinates. */
    for (j = 0; j < naxis; j++) {
       sprintf(keyvalue, "%20.12g", wcs->crpix[j]);
-      wcshdo_util(relax, "CRPIX", "CRP", WCSHDO_CRPX, "CRPX", 0, j+1, 0, alt,
-         colnum, colax, keyvalue, "Pixel coordinate of reference point",
+      wcshdo_util(relax, "CRPIX", "CRP", WCSHDO_CRPXna, "CRPX", 0, j+1, 0,
+         alt, colnum, colax, keyvalue, "Pixel coordinate of reference point",
          nkeyrec, header, &status);
    }
 
@@ -477,7 +520,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          }
 
          sprintf(keyvalue, "%20.12g", wcs->pc[k]);
-         wcshdo_util(relax, "PC", bintab ? "PC" : "P", WCSHDO_TPC,
+         wcshdo_util(relax, "PC", bintab ? "PC" : "P", WCSHDO_TPCn_ka,
             bintab ? 0x0 : "PC", i+1, j+1, 0, alt, colnum, colax, keyvalue,
             "Coordinate transformation matrix element",
             nkeyrec, header, &status);
@@ -490,8 +533,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       comment[0] = '\0';
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate increment at reference point");
-      wcshdo_util(relax, "CDELT", "CDE", WCSHDO_CRPX, "CDLT", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
+      wcshdo_util(relax, "CDELT", "CDE", WCSHDO_CRPXna, "CDLT", i+1, 0, 0,
+         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Units of coordinate increment and reference value. */
@@ -499,9 +542,9 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       if (wcs->cunit[i][0] == '\0') continue;
 
       sprintf(keyvalue, "'%s'", wcs->cunit[i]);
-      wcshdo_util(relax, "CUNIT", "CUN", WCSHDO_CRPX, "CUNI", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, "Units of coordinate increment and value",
-         nkeyrec, header, &status);
+      wcshdo_util(relax, "CUNIT", "CUN", WCSHDO_CRPXna, "CUNI", i+1, 0, 0,
+         alt, colnum, colax, keyvalue,
+         "Units of coordinate increment and value", nkeyrec, header, &status);
    }
 
    /* Coordinate type. */
@@ -560,8 +603,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          }
       }
 
-      wcshdo_util(relax, "CTYPE", "CTY", WCSHDO_CRPX, "CTYP", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
+      wcshdo_util(relax, "CTYPE", "CTY", WCSHDO_CRPXna, "CTYP", i+1, 0, 0,
+         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Coordinate value at reference point. */
@@ -570,8 +613,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       comment[0] = '\0';
       if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Coordinate value at reference point");
-      wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPX, "CRVL", i+1, 0, 0, alt,
-         colnum, colax, keyvalue, comment, nkeyrec, header, &status);
+      wcshdo_util(relax, "CRVAL", "CRV", WCSHDO_CRPXna, "CRVL", i+1, 0, 0,
+         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
    }
 
    /* Parameter values. */
@@ -612,7 +655,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
         strcpy(comment, "Coordinate transformation parameter");
       }
 
-      wcshdo_util(relax, "PV", "V", WCSHDO_PV, "PV", wcs->pv[k].i, -1,
+      wcshdo_util(relax, "PV", "V", WCSHDO_PVn_ma, "PV", wcs->pv[k].i, -1,
          wcs->pv[k].m, alt, colnum, colax, keyvalue, comment,
          nkeyrec, header, &status);
    }
@@ -620,7 +663,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
    for (k = 0; k < wcs->nps; k++) {
       sprintf(keyvalue, "'%s'", (wcs->ps[k]).value);
 
-      wcshdo_util(relax, "PS", "S", WCSHDO_PV, "PS", wcs->ps[k].i, -1,
+      wcshdo_util(relax, "PS", "S", WCSHDO_PVn_ma, "PS", wcs->ps[k].i, -1,
          wcs->ps[k].m, alt, colnum, colax, keyvalue,
          "Coordinate transformation parameter",
          nkeyrec, header, &status);
@@ -664,7 +707,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
             nkeyrec, header, &status);
       } else {
          /* TWCS was a mistake. */
-         wcshdo_util(relax, "WCSNAME", "TWCS", WCSHDO_WCSN, "WCSN", 0, 0, 0,
+         wcshdo_util(relax, "WCSNAME", "TWCS", WCSHDO_WCSNna, "WCSN", 0, 0, 0,
             alt, colnum, colax, keyvalue, "Coordinate system title",
             nkeyrec, header, &status);
       }
@@ -676,7 +719,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          if (wcs->cname[i][0] == '\0') continue;
 
          sprintf(keyvalue, "'%s'", wcs->cname[i]);
-         wcshdo_util(relax, "CNAME", "CNA", WCSHDO_CNAM, "CNAM", i+1, 0, 0,
+         wcshdo_util(relax, "CNAME", "CNA", WCSHDO_CNAMna, "CNAM", i+1, 0, 0,
             alt, colnum, colax, keyvalue, "Axis name for labelling purposes",
             nkeyrec, header, &status);
       }
@@ -691,7 +734,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          comment[0] = '\0';
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Random error in coordinate");
-         wcshdo_util(relax, "CRDER", "CRD", WCSHDO_CNAM, "CRDE", i+1, 0, 0,
+         wcshdo_util(relax, "CRDER", "CRD", WCSHDO_CNAMna, "CRDE", i+1, 0, 0,
             alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       }
    }
@@ -705,7 +748,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
          comment[0] = '\0';
          if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
          strcat(comment, "Systematic error in coordinate");
-         wcshdo_util(relax, "CSYER", "CSY", WCSHDO_CNAM, "CSYE", i+1, 0, 0,
+         wcshdo_util(relax, "CSYER", "CSY", WCSHDO_CNAMna, "CSYE", i+1, 0, 0,
             alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       }
    }
@@ -827,7 +870,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
       if (relax & 1) {
          /* Allow DOBSn. */
-         wcshdo_util(relax, "DATE-OBS", "DOBS", WCSHDO_DOBS, 0x0, 0, 0, 0,
+         wcshdo_util(relax, "DATE-OBS", "DOBS", WCSHDO_DOBSn, 0x0, 0, 0, 0,
             ' ', colnum, colax, keyvalue, comment, nkeyrec, header, &status);
       } else {
          /* Force DATE-OBS. */
