@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.h,v 4.2.1.7 2007/12/03 05:02:17 cal103 Exp $
+    $Id: fitshdr.h,v 4.2.1.8 2007/12/22 07:28:05 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -168,18 +168,17 @@
 *          a) it contains the pseudo-keyword "CONTINUE",
 *          b) columns 9 and 10 are both blank,
 *          c) columns 11 to 80 contain what would be considered a valid string
-*             keyvalue, including optional inline comment, if column 9 had
+*             keyvalue, including optional keycomment, if column 9 had
 *             contained '=',
 *          d) the previous keyrecord contained either a valid string keyvalue
 *             or a valid CONTINUE keyrecord.
 *       If any of these conditions is violated, the keyrecord is considered in
 *       isolation.
 *
-*       Syntax errors in inline comments in a continued string are treated
-*       more permissively than usual; the '/' delimiter may be omitted
-*       provided that parsing of the string keyvalue is not compromised.
-*       However, the FITSHDR_COMMENT status bit will be set for the keyrecord
-*       (see below).
+*       Syntax errors in keycomments in a continued string are treated more
+*       permissively than usual; the '/' delimiter may be omitted provided
+*       that parsing of the string keyvalue is not compromised.  However, the
+*       FITSHDR_COMMENT status bit will be set for the keyrecord (see below).
 *
 *       As for normal strings, trailing blanks in a continued string are not
 *       significant.
@@ -213,7 +212,7 @@
 *
 *           FITSHDR_KEYWORD    Illegal keyword syntax.
 *           FITSHDR_KEYVALUE   Illegal keyvalue syntax.
-*           FITSHDR_COMMENT    Illegal inline comment syntax.
+*           FITSHDR_COMMENT    Illegal keycomment syntax.
 *           FITSHDR_KEYREC     Illegal keyrecord, e.g. an END keyrecord with
 *                              trailing text.
 *           FITSHDR_TRAILER    Keyrecord following a valid END keyrecord.
@@ -303,17 +302,17 @@
 *            keyvalue.s (char[72]):  String (type == 8), null-terminated.
 *
 *      int ulen
-*         Where an inline comment contains a units string in the standard
-*         form, e.g. [m/s], the ulen member indicates its length, inclusive of
+*         Where a keycomment contains a units string in the standard form,
+*         e.g. [m/s], the ulen member indicates its length, inclusive of
 *         square brackets.  Otherwise ulen is zero.
 *
 *      char comment[84]
-*         Comment associated with the keyword or, for keyrecords rejected
-*         because of syntax errors, the compete keyrecord itself with null-
-*         termination.
+*         Keycomment, i.e. comment associated with the keyword or, for
+*         keyrecords rejected because of syntax errors, the compete keyrecord
+*         itself with null-termination.
 *
 *         Comments are null-terminated with trailing spaces removed.  Leading
-*         spaces are also removed from inline comments (i.e. those immediately
+*         spaces are also removed from keycomments (i.e. those immediately
 *         following the '/' character), but not from COMMENT or HISTORY
 *         keyrecords or keyrecords without a value indicator ("= " in columns
 *         9-80).

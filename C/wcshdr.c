@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.c,v 4.2.1.9 2007/12/04 01:22:51 cal103 Exp $
+    $Id: wcshdr.c,v 4.2.1.10 2007/12/22 07:28:05 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1040,7 +1040,7 @@ void wcshdo_util(
    }
 
    if ((nv = strlen(keyvalue) > 20)) {
-      /* Rob the inline comment to make space for the keyvalue. */
+      /* Rob the keycomment to make space for the keyvalue. */
       nc -= (nv - 20);
    }
 

@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsutrn.l,v 4.2.1.3 2007/12/03 05:02:17 cal103 Exp $
+    $Id: wcsutrn.l,v 4.2.1.4 2007/12/22 07:28:05 cal103 Exp $
 *=============================================================================
 *
 *   wcsutrn.l is a Flex description file containing the definition of a
@@ -83,7 +83,7 @@
 	#endif
 
 ^" "*"[" {
-	  /* Rule 001: Looks like an inline comment. */
+	  /* Rule 001: Looks like a keycomment. */
 	  strcat(unitstr, "[");
 	  bracket = 1;
 	}
