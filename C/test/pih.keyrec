@@ -252,7 +252,7 @@ COMMENT  The following keywords have no alternates; they apply to each
 COMMENT  coordinate representation, even that of the AIPS convention for
 COMMENT  which, strictly, only the DATE-OBS keyword should be recognized.
 COMMENT
-COMMENT  The inline comments for OBSGEO-Y and OBSGEO-Z have been omitted
+COMMENT  The keycomments for OBSGEO-Y and OBSGEO-Z have been omitted
 COMMENT  deliberately for test purposes.
 COMMENT
 COMMENT  -----------------------------------------------------------------------
@@ -327,7 +327,7 @@ GOODSTR =     '"G''DAY"  '     / A valid string keyvalue
 BLANKS  =   '              '   / An all-blank string equals a single blank
 LONGSTR = 'The loooooongest possible non-continued string value, 68 characters.'
 CONTSTR = 'The quick brown & ' / Continued string, with & (will be stripped off)
-CONTINUE  'fox jumps over the'   Relaxed handling of invalid inline comment
+CONTINUE  'fox jumps over the'   Relaxed handling of invalid keycomment
 CONTINUE      ' lazy dog'
 PI      =  3.14159265358929323 / [!?] is not a valid units specification
 CONTINUE      'Not a valid string continuation'
@@ -339,7 +339,7 @@ BADSTR  =                "BAD" / Syntax error, invalid keyvalue
 BADSTR  =          'BAD' 'STR' / Syntax error, invalid string keyvalue
 BADFLT  =              49 + 94 / Syntax error, invalid keyvalue
 BADFLT  =                 1D99 / Syntax error, invalid keyvalue
-BADCOMM =                  999   Syntax error, invalid inline comment
+BADCOMM =                  999   Syntax error, invalid keycomment
 END     =            'ILLEGAL' / Illegal END keyrecord
 
 END
@@ -375,4 +375,4 @@ BADKEYREC Illegal keyrecord following END keyrecord.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2.1.6 2007/12/03 05:13:43 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.7 2007/12/22 07:35:50 cal103 Exp $
