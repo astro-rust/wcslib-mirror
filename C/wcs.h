@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcs.h,v 4.2.1.9 2007/12/03 05:02:17 cal103 Exp $
+    $Id: wcs.h,v 4.2.1.10 2007/12/22 07:28:38 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -853,7 +853,8 @@
 *
 *      double equinox
 *         The equinox associated with dynamical equatorial or ecliptic
-*         coordinate systems, EQUINOXa (or EPOCH in older headers).
+*         coordinate systems, EQUINOXa (or EPOCH in older headers).  Not
+*         applicable to ICRS equatorial or ecliptic coordinates.
 *
 *      double mjdavg, mjdobs
 *         Modified Julian Date (MJD = JD - 2400000.5), MJD-AVG and MJD-OBS,
@@ -880,7 +881,7 @@
 *         The redshift, ZSOURCEa, of the source and the spectral reference
 *         frame (standard of rest) in which this was measured, SSYSSRCa.
 *
-*      double velangle
+*      double velangl
 *         The angle in degrees that should be used to decompose an observed
 *         velocity into radial and transverse components.
 *
