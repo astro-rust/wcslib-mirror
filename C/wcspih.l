@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcspih.l,v 4.2.1.16 2007/12/03 08:19:36 cal103 Exp $
+    $Id: wcspih.l,v 4.2.1.17 2007/12/22 07:29:53 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -40,20 +40,22 @@
 *
 *   Implementation notes
 *   --------------------
-*   Because the WCSAXESa keyword is not mandatory, its default value of "the
-*   larger of NAXIS and the largest index of these keywords [CRPIXj, PCi_j or
-*   CDi_j, CDELTi, CTYPEi, CRVALi, and CUNITi] found in the FITS header"
-*   effectively invalidates the use of NAXIS for determining the number of
-*   coordinate axes and forces a preliminary pass through the header to
-*   determine the "largest index" in headers where WCSAXESa was omitted.
-*   Also since the use of WCSAXESa is optional there is no way to determine
-*   the number of coordinate representations (the "a" value) other than by
-*   parsing all of the WCS keywords in the header; even if WCSAXESa is
-*   specified for some representations it cannot be known in advance whether
-*   it was specified for all of those present in the header.  Hence the
-*   scanner must be implemented in two passes.
+*   Use of the WCSAXESa keyword is not mandatory.  Its default value is "the
+*   larger of NAXIS and the largest index of these keywords [i.e. CRPIXj,
+*   PCi_j or CDi_j, CDELTi, CTYPEi, CRVALi, and CUNITi] found in the FITS
+*   header".  Consequently the definition of WCSAXESa effectively invalidates
+*   the use of NAXIS for determining the number of coordinate axes and forces
+*   a preliminary pass through the header to determine the "largest index" in
+*   headers where WCSAXESa was omitted.
 *
-*   The first pass is used to determine the number of coordinate
+*   Furthermore, since the use of WCSAXESa is optional, there is no way to
+*   determine the number of coordinate representations (the "a" value) other
+*   than by parsing all of the WCS keywords in the header; even if WCSAXESa
+*   was specified for some representations it cannot be known in advance
+*   whether it was specified for all of those present in the header.
+*
+*   Hence the definition of WCSAXESa forces the scanner must be implemented in
+*   two passes.  The first pass is used to determine the number of coordinate
 *   representations (up to 27) and the number of coordinate axes in each.
 *   Effectively WCSAXESa is ignored unless it exceeds the "largest index" in
 *   which case the keywords for the extra axes assume their default values.
@@ -916,7 +918,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 <COMMENT>. {
-	  errmsg = "Malformed inline comment";
+	  errmsg = "Malformed keycomment";
 	  BEGIN(ERROR);
 	}
 
