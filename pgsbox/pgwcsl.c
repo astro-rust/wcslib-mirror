@@ -28,13 +28,17 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: pgwcsl.c,v 4.2.1.3 2007/12/03 05:41:29 cal103 Exp $
+    $Id: pgwcsl.c,v 4.2.1.4 2007/12/22 04:01:45 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
 
 #include <wcs.h>
 #include <sph.h>
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define pgwcsl_ F77_FUNC(pgwcsl, PGWCSL)
 
 void pgwcsl_(opcode, nlc, nli, nld, nlcprm, wcs, nldprm, world, pixel, contrl,
             contxt, ierr)

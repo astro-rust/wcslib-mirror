@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: pgwcsl.h,v 4.2.1.3 2007/12/03 05:41:29 cal103 Exp $
+    $Id: pgwcsl.h,v 4.2.1.4 2007/12/22 04:11:14 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
@@ -121,6 +121,10 @@
 #define PGSBOX_PGWCSL
 
 #include "cpgsbox.h"
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define pgwcsl_ F77_FUNC(pgwcsl, PGWCSL)
 
 #ifdef __cplusplus
 extern "C" {

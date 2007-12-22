@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: cpgtest.c,v 4.2.1.4 2007/12/03 05:41:29 cal103 Exp $
+    $Id: cpgtest.c,v 4.2.1.5 2007/12/22 04:01:45 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -43,6 +43,13 @@
 #include <cpgsbox.h>
 #include <wcs.h>
 #include <wcsfix.h>
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define lngvel_ F77_FUNC(lngvel, LNGVEL)
+#define fscan_  F77_FUNC(fscan,  FSCAN)
+#define pgcrfn_ F77_FUNC(pgcrfn, PGCRFN)
+#define pgwcsl_ F77_FUNC(pgwcsl, PGWCSL)
 
 int main()
 

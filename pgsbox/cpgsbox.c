@@ -28,11 +28,16 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: cpgsbox.c,v 4.2.1.2 2007/12/03 05:41:29 cal103 Exp $
+    $Id: cpgsbox.c,v 4.2.1.3 2007/12/22 04:01:45 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 #include "cpgsbox.h"
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define pgsbok_ F77_FUNC(pgsbok, PGSBOK)
+#define pglbok_ F77_FUNC(pglbok, PGLBOK)
 
 void pgsbok_(const float blc[2], const float trc[2], char idents[3][80],
              const char opt[2], const int *labctl, const int *labden,
