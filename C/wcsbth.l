@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsbth.l,v 0.0.1.4 2007/12/03 06:20:44 cal103 Exp $
+    $Id: wcsbth.l,v 0.0.1.5 2007/12/22 12:59:48 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing the definition of a lexical
@@ -67,24 +67,10 @@
 *   It is permissible for a scalar table column to contain degenerate (single-
 *   point) image arrays and simultaneously form one axis of a pixel list.
 *
-*   The parser does not check for duplicated keywords, it accepts the first
-*   encountered.
+*   The parser does not check for duplicated keywords, for most keywords it
+*   accepts the last encountered.
 *
 *   wcsbth() does not currently handle the Greenbank convention.
-*
-*>>>
-*
-*  * DATE-AVG DATE-OBS MJD-AVG MJD-OBS OBSGEO-X/Y/Z and their bintable
-*    equivalents, DAVGn DOBSn MJDAn MJDOBn OBSGXn OBSGYn OBSGZn, do not cause
-*    a wcsprm struct to be created.
-*
-*  * Cross-references:
-*    WCSXna -> WCSTna, e.g. WCSX13A -> WCST12B (fully specified)
-*
-*  ::: Add function argument to restrict the columns considered.
-*  ::: Add function argument to restrict the keytype considered.
-*  ::: Add function argument to return the number of keytypes found.
-*  ::: Splitting of pixel lists.
 *
 *===========================================================================*/
 
@@ -149,7 +135,9 @@ STRING	'([^']|'')*'
 			/* or OBSGXn.                               */
 
 #define YY_DECL int wcsbth(char *header, int nkeyrec, int relax, int ctrl, \
-                           int *nreject, int *nwcs, struct wcsprm **wcs)
+                           int *colsel, int *keyflag, int *nreject, \
+			   /* ::: keyflag */
+                           int *nwcs, struct wcsprm **wcs)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
@@ -211,9 +199,10 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	char a;
 	int  i, j, k, m, n;
 	
-	char *cptr, *errmsg, errtxt[80], *extkey, *hptr, ptype, stmp[16];
-	int  altlin, iax, icol, ipass, ipx, itmp, ix, jx, keytype, npass,
-	     status, valtype, voff;
+	char *cptr, *errmsg, errtxt[80], exclude[1000], *extkey, *hptr, ptype,
+	     stmp[16];
+	int  altlin, iax, icol, incl, ipass, ipx, itmp, ix, jx, keytype, nsel,
+	     npass, status, valtype, voff;
 	void   *vptr, *wptr;
 	struct wcsbth_alts alts;
 	struct wcsprm *wcsp, wcstem;
@@ -245,7 +234,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  alts.pixnpv[iax] = 0;
 	  alts.pixnps[iax] = 0;
 	}
-
+	
 	/* For decoding the keyvalue. */
 	keytype =  0;
 	valtype = -1;
@@ -255,6 +244,19 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	altlin = 0;
 	ptype  = ' ';
 	special = 0x0;
+	
+	/* Column selection. */
+	nsel = colsel ? colsel[0] : 0;
+	incl = (nsel > 0) ? 1 : 0;
+	for (icol = 0; icol < 1000; icol++) {
+	  exclude[icol] = incl;
+	}
+	for (icol = 1; icol < nsel; icol++) {
+	  if (0 < colsel[icol] && colsel[icol] < 1000) {
+	    exclude[colsel[icol]] = !incl;
+	  }
+	}
+	exclude[0] = 0;
 	
 	/* The data structures produced. */
 	*nwcs = 0;
@@ -293,27 +295,36 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^WCAX{I1}{ALT}"  = "" "*{INTEGER} |
 ^WCAX{I2}{ALT}" = "" "*{INTEGER}  |
 ^WCAX{I3}{ALT}"= "" "*{INTEGER} {
-	  if (ipass == 1) {
-	    /* Note that a blank in the sscanf() format string matches zero
-	       or more of them in the input. */
-	    sscanf(yytext, "WCAX%d%c = %d", &n, &a, &i);
-	    wcsbth_pass1(BIMGARR, i, 0, n, 0, a, ' ', &alts);
+	  /* Note that a blank in the sscanf() format string matches zero or
+	     more of them in the input. */
+	  sscanf(yytext, "WCAX%d%c = %d", &n, &a, &i);
+	
+	  if (exclude[n]) {
+	    /* Obey request to ignore this column. */
+	    BEGIN(DISCARD);
+	
+	  } else {
+	    if (ipass == 1) {
+	      wcsbth_pass1(BIMGARR, i, 0, n, 0, a, ' ', &alts);
+	    }
+	    BEGIN(FLUSH);
 	  }
-	  BEGIN(FLUSH);
 	}
 
 ^WCST{I1}{ALT}"  = "" "*{STRING} |
 ^WCST{I2}{ALT}" = "" "*{STRING} |
 ^WCST{I3}{ALT}"= "" "*{STRING} {
-	  /* ::: Cross-reference supplier. */
-	  BEGIN(FLUSH);
+	  /* Cross-reference supplier. */
+	  errmsg = "Cross-references are not currently implemented";
+	  BEGIN(ERROR);
 	}
 
 ^WCSX{I1}{ALT}"  = "" "*{STRING} |
 ^WCSX{I2}{ALT}" = "" "*{STRING} |
 ^WCSX{I3}{ALT}"= "" "*{STRING} {
-	  /* ::: Cross-reference consumer. */
-	  BEGIN(FLUSH);
+	  /* Cross-reference consumer. */
+	  errmsg = "Cross-references are not currently implemented";
+	  BEGIN(ERROR);
 	}
 
 ^CRPIX	{
@@ -388,7 +399,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^CD	{
 	  valtype = FLOAT;
 	  vptr = &(wcstem.cd);
-	  altlin = 1;
+	  altlin = 2;
 	
 	  extkey = "CDi_ja";
 	  BEGIN(CCi_ja);
@@ -397,7 +408,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^{I2}CD	{
 	  valtype = FLOAT;
 	  vptr = &(wcstem.cd);
-	  altlin = 1;
+	  altlin = 2;
 	
 	  sscanf(yytext, "%1d%1d", &i, &j);
 	
@@ -408,7 +419,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^TCD	{
 	  valtype = FLOAT;
 	  vptr = &(wcstem.cd);
-	  altlin = 1;
+	  altlin = 2;
 	
 	  if (yyleng == 2) {
 	    BEGIN(TCn_ka);
@@ -1141,14 +1152,12 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 ^VSOURCE{ALT} {
-	  sscanf(yytext, "VSOURCE%c", &a);
-	
 	  if (relax & WCSHDR_VSOURCEa) {
 	    valtype = FLOAT;
 	    vptr = &(wcstem.zsource);
 	    special = wcsbth_vsource;
 	
-	    unput(a);
+	    yyless(7);
 	    extkey = "VSOURCEa";
 	    BEGIN(CCCCCCCa);
 	
@@ -1164,8 +1173,6 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^VSOU{I1}{ALT}"  " |
 ^VSOU{I2}{ALT}" "  |
 ^VSOU{I3}{ALT} {
-	  sscanf(yytext, "VSOU%d%c", &n, &a);
-	
 	  if (relax & WCSHDR_VSOURCEa) {
 	    valtype = FLOAT;
 	    vptr = &(wcstem.zsource);
@@ -1187,7 +1194,6 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^WCSNAME |
 ^WCSN |
 ^TWCS	{
-	  /* ::: WCSHDR_WCSNna */
 	  valtype = STRING;
 	  vptr = wcstem.wcsname;
 	
@@ -1707,12 +1713,23 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 <VALUE>=" "+ {
-	  /* Do checks on i, m, n, k. */
-	  if (i > 99 || j > 99 || m > 99 || n > 999 || k > 999) {
+	  /* Do checks on i, j, m, n, k. */
+	  if (exclude[n] || exclude[k]) {
+	    /* One or other column is not selected. */
+	    if (k && (exclude[n] != exclude[k])) {
+	      /* For keywords such as TCn_ka, both columns must be excluded.
+	         User error, so return immediately. */
+	      yy_delete_buffer(YY_CURRENT_BUFFER);
+	      return 3;
+	    } else {
+	      BEGIN(DISCARD);
+	    }
+	
+	  } else if (i > 99 || j > 99 || m > 99 || n > 999 || k > 999) {
 	    if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
 	      if (i > 99 || j > 99) {
-	        sprintf(errmsg, "Axis number exceeds 9");
+	        sprintf(errmsg, "Axis number exceeds 99");
 	      } else if (m > 99) {
 	        sprintf(errmsg, "Parameter number exceeds 99");
 	      } else if (n > 999 || k > 999) {
@@ -1768,7 +1785,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    wcsbth_pass1(keytype, i, j, n, k, a, ptype, &alts);
 	    if (alts.imgherit) npass = 3;
 	    BEGIN(FLUSH);
-
+	
 	  } else {
 	    /* Update each coordinate representation. */
 	    while ((wcsp = wcsbth_idx(*wcs, &alts, keytype, n, a))) {
@@ -1797,7 +1814,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    wcsbth_pass1(keytype, i, j, n, k, a, ptype, &alts);
 	    if (alts.imgherit) npass = 3;
 	    BEGIN(FLUSH);
-
+	
 	  } else {
 	    /* Update each coordinate representation. */
 	    while ((wcsp = wcsbth_idx(*wcs, &alts, keytype, n, a))) {
@@ -1905,7 +1922,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 <COMMENT>. {
-	  errmsg = "Malformed inline comment";
+	  errmsg = "Malformed keycomment";
 	  BEGIN(ERROR);
 	}
 
@@ -1947,6 +1964,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 <FLUSH>.*\n {
+          /* Throw away the rest of the line and reset for the next one. */
 	  i = j = 0;
 	  n = k = 0;
 	  m = 0;
@@ -1999,17 +2017,17 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    special = 0x0;
 	
 	    yyrestart(yyin);
-	    
+	
 	  } else {
+	    yy_delete_buffer(YY_CURRENT_BUFFER);
+
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
 	      fprintf(stderr, "%d WCS keyrecords were rejected.\n", *nreject);
 	    }
 	
-	    status = wcsbth_final(&alts, nwcs, wcs);
-	    yy_delete_buffer(YY_CURRENT_BUFFER);
-	    return 0;
+	    return wcsbth_final(&alts, nwcs, wcs);
 	  }
 	}
 
@@ -2141,7 +2159,7 @@ int wcsbth_pass1(
       alts->nps[n][iax]++;
     }
   }
-  
+
   /* BINTAB keytypes, which apply both to pixel lists as well as binary table
      image arrays, never contribute to recognizing a table column as a pixel
      list axis.  A PIXLIST keytype is required for that. */
