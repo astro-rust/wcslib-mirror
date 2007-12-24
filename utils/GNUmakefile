@@ -17,12 +17,18 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 0.0.1.3 2007/08/08 04:42:25 cal103 Exp $
+#   $Id: GNUmakefile,v 0.0.1.4 2007/12/24 04:36:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-UTILS := fitshdr HPXcvt wcsgrid
+UTILS := fitshdr HPXcvt
+
+ifneq "$(PGPLOTINC)" ""
+ifneq "$(PGPLOTLIB)" ""
+  UTILS += wcsgrid
+endif
+endif
 
 LIBWCS    := ../C/$(LIBWCS)
 PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
