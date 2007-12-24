@@ -10,12 +10,12 @@ Installation of WCSLIB is handled by GNU autoconf; GNU make (referred to here
 as 'gmake') must be used.  The WCSLIB distribution also includes PGSBOX (refer
 to the README file), to unpack it type
 
-   zcat wcslib-4.3.tar.gz | tar pvxf -
-   cd wcslib-4.3
+  zcat wcslib-4.3.tar.gz | tar pvxf -
+  cd wcslib-4.3
 
 then if you do not need to specify any configuration options, simply run
 
-   gmake
+  gmake
 
 This will run 'configure' to generate "makedefs" which is included by the top-
 level GNUmakefile and those in each subdirectory, and then build 'libwcs.a',
@@ -32,11 +32,11 @@ will issue an explicit error message.
 
 Then build and exercise the test-suite use
 
-   gmake check
+  gmake check
 
 To install the object libraries and header files, do
 
-   gmake install
+  gmake install
 
 
 TWEAKING THE INSTALLATION DEFAULTS
@@ -46,12 +46,12 @@ By default the library and header files are installed in the lib and include
 subdirectories of /usr/local/.  To change this, or any other options, run
 configure separately before gmake:
 
-   ./configure --prefix=/some/other/dir
-   gmake
+  ./configure --prefix=/some/other/dir
+  gmake
 
 Use
 
-   ./configure --help
+  ./configure --help
 
 to list configure's options.
 
@@ -60,12 +60,22 @@ configurable makefile variables are defined in a single file, "makedefs",
 which configure generates from "makedefs.in".  If you need to redefine any of
 the makefile variables you can modify makedefs, or preferably makedefs.in.
 The makefile will automatically detect this and re-run config.status to
-re-generate a new makedefs. 
+re-generate a new makedefs.  configure also creates four header files:
 
-By common convention the WCSLIB Fortran wrappers have names with an underscore
-("_") suffix.  If your C/Fortran compiler combination does not use the
-underscore convention you may need to rename the wrapper functions.  This may
-be done conveniently with a C preprocessor macro.
+  wcsconfig.h: Contains general purpose preprocessor definitions.  It is
+    included by the other wcsconfig header files.
+
+  wcsconfig_f77.h: By common convention the WCSLIB Fortran wrappers have
+    been written (in C) using function names in lower case with an
+    underscore ("_") suffix.  wcsconfig_f77.h defines a preprocessor macro,
+    F77_FUNC(name,NAME), that may redefine these to suit different name
+    mangling schemes used by some Fortran compilers.
+
+  wcsconfig_tests.h: Contains C preprocessor definitions for compiling the
+    test/demo programs.
+
+  wcsconfig_utils.h: Contains C preprocessor macro definitions for compiling
+    the utility programs provided with WCSLIB.
 
 If you do have trouble building the library please send me config.log.
 
@@ -75,7 +85,7 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: INSTALL,v 4.2.1.3 2007/06/29 07:00:47 cal103 Exp $
+$Id: INSTALL,v 4.2.1.4 2007/12/24 05:45:38 cal103 Exp $
 
 ==============================================================================
 
