@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.18 2007/08/08 04:31:52 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.19 2007/12/24 04:16:27 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -57,7 +57,7 @@ ifneq "$(SHRLIB)" ""
   PICLIB := libwcs-PIC.a
 endif
 
-CPPFLAGS += -I.. -I.
+CPPFLAGS += -I. -I..
 
 vpath %.c  .:./test
 vpath %.h  ..:.
