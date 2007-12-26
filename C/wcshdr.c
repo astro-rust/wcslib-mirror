@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.c,v 4.2.1.10 2007/12/22 07:28:05 cal103 Exp $
+    $Id: wcshdr.c,v 4.2.1.11 2007/12/26 03:04:37 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -449,14 +449,13 @@ int wcsvfree(int *nwcs, struct wcsprm **wcs)
 
 int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
-/* CUBEFACE and STOKES handling? */
+/* ::: CUBEFACE and STOKES handling? */
 
 {
    char alt, comment[72], keyvalue[72], keyword[16], obsg[8] = "OBSG?",
         obsgeo[8] = "OBSGEO-?", ptype, xtype, xyz[] = "XYZ";
    int  bintab, col0, *colax, colnum, i, j, k, naxis, pixlist, primage,
         status = 0;
-   struct wtbarr *wtbp;
 
    *nkeyrec = 0;
    *header  = 0x0;
@@ -829,7 +828,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       strcpy(comment, "[d] MJD of observation");
       if (wcs->dateobs[0]) {
          if (primage || (relax & 1) == 0) {
-            sprintf(comment+22, " matching DATE-OBS", alt);
+            sprintf(comment+22, " matching DATE-OBS");
          } else {
             sprintf(comment+22, " matching DOBS%d", col0);
          }
@@ -846,7 +845,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       strcpy(comment, "[d] MJD mid-observation");
       if (wcs->dateavg[0]) {
          if (primage) {
-            sprintf(comment+23, " matching DATE-AVG", alt);
+            sprintf(comment+23, " matching DATE-AVG");
          } else {
             sprintf(comment+23, " matching DAVG%d", col0);
          }
@@ -863,7 +862,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       strcpy(comment, "ISO-8601 observation date");
       if (!undefined(wcs->mjdobs)) {
          if (primage) {
-            sprintf(comment+25, " matching MJD-OBS", alt);
+            sprintf(comment+25, " matching MJD-OBS");
          } else {
             sprintf(comment+25, " matching MJDOB%d", col0);
          }
@@ -887,7 +886,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       strcpy(comment, "ISO-8601 mid-observation date");
       if (!undefined(wcs->mjdavg)) {
          if (primage) {
-            sprintf(comment+29, " matching MJD-AVG", alt);
+            sprintf(comment+29, " matching MJD-AVG");
          } else {
             sprintf(comment+29, " matching MJDA%d", col0);
          }
