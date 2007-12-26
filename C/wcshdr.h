@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.h,v 4.2.1.11 2007/12/04 04:59:09 cal103 Exp $
+    $Id: wcshdr.h,v 4.2.1.12 2007/12/26 04:20:03 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -112,7 +112,7 @@
 *   either that of a primary HDU or of an image extension.  All WCS keywords
 *   defined in Papers I, II, and III are recognized, and also those used by
 *   the AIPS convention and certain other keywords that existed in early
-*   drafts of the WCS papers (see note 4 below).
+*   drafts of the WCS papers (see note 5 below).
 *
 *   Given a character array containing a FITS image header, wcspih()
 *   identifies and reads all WCS keywords for the primary coordinate
@@ -146,7 +146,7 @@
 *                           WCSHDR_all: Admit all recognized informal
 *                              extensions of the WCS standard.
 *                        Fine-grained control of the degree of permissiveness
-*                        is also possible, see note 4 below.
+*                        is also possible, see note 5 below.
 *      ctrl     int      Error reporting and other control options for invalid
 *                        WCS and other header keyrecords:
 *                           0: Do not report any rejected header keyrecords.
@@ -180,7 +180,7 @@
 *   Returned:
 *      nreject  int*     Number of WCS keywords rejected for syntax errors,
 *                        illegal values, etc.  Keywords not recognized as WCS
-*                        keywords are simply ignored (but see also note 4
+*                        keywords are simply ignored (but see also note 5
 *                        below).
 *      nwcs     int*     Number of coordinate representations found.
 *      wcs      struct wcsprm**
@@ -190,7 +190,7 @@
 *                        Memory for the array is allocated by wcspih() which
 *                        also invokes wcsini() for each struct to allocate
 *                        memory for internal arrays and initialize their
-*                        members to default values (see also note 7 below).
+*                        members to default values (see also note 8 below).
 *                        Note that wcsset() is not invoked on these structs.
 *
 *                        This allocated memory must be freed by the caller,
@@ -213,7 +213,7 @@
 *
 *   As an extension of the FITS WCS standard, wcsbth() also recognizes image
 *   header keywords in a binary table header.  These may be used to provide
-*   default values via an inheritance mechanism discussed below in note 4 (see
+*   default values via an inheritance mechanism discussed below in note 5 (see
 *   WCSHDR_AUXIMG and WCSHDR_ALLIMG), or may instead result in wcsprm structs
 *   that are not associated with any particular column.  Thus wcsbth() can
 *   handle primary image and image extension headers in addition to binary
@@ -222,7 +222,7 @@
 *
 *   All WCS keywords defined in Papers I, II, and III are recognized, and also
 *   those used by the AIPS convention and certain other keywords that existed
-*   in early drafts of the WCS papers (see note 4 below).
+*   in early drafts of the WCS papers (see note 5 below).
 *
 *   wcsbth() sets the colnum or colax[] members of the wcsprm structs that it
 *   returns with the column number of an image array or the column numbers
@@ -230,9 +230,9 @@
 *   structs that are not associated with any particular column, as may be
 *   derived from image header keywords, have colnum == 0.
 *
-*   Note 5 below discusses the number of wcsprm structs returned by wcsbth(),
+*   Note 6 below discusses the number of wcsprm structs returned by wcsbth(),
 *   and the circumstances in which image header keywords cause a struct to be
-*   created.  See also note 8 concerning the number of separate images that
+*   created.  See also note 9 concerning the number of separate images that
 *   may be stored in a pixel list.
 *
 *   The API to wcsbth() is similar to that of wcspih() except for the addition
@@ -265,7 +265,7 @@
 *                           WCSHDR_all: Admit all recognized informal
 *                              extensions of the WCS standard.
 *                        Fine-grained control of the degree of permissiveness
-*                        is also possible, see note 4 below.
+*                        is also possible, see note 5 below.
 *      ctrl     int      Error reporting and other control options for invalid
 *                        WCS and other header keyrecords:
 *                           0: Do not report any rejected header keyrecords.
@@ -295,23 +295,49 @@
 *                        character), otherwise it will contain its original
 *                        complement of nkeyrec keyrecords and possibly not be
 *                        null-terminated.
-* ::: additional arguments
+*      keysel   int      Given, a vector of flag bits that may be used to
+*                        restrict the keyword types considered:
+*                          WCSHDR_IMGHEAD: Image header keywords.
+*                          WCSHDR_BIMGARR: Binary table image array.
+*                          WCSHDR_PIXLIST: Pixel list keywords.
+*                        If zero, there is no restriction.
+*
+*                        Keywords such as EQUIna or RFRQna that are common to
+*                        binary table image arrays and pixel lists (including
+*                        WCSNna and TWCSna, see note 4 below), are selected by
+*                        both WCSHDR_BIMGARR and WCSHDR_PIXLIST.
+*      colsel   int*     Pointer to an array of table column numbers used to
+*                        restrict the keywords considered by wcsbth().
+*
+*                        A null pointer may be specified to indicate that
+*                        there is no restriction.  Otherwise, the magnitude of
+*                        cols[0] specifies the length of the array:
+*                          cols[0] > 0: the columns are included,
+*                          cols[0] < 0: the columns are excluded.
+*
+*                        For the pixel list keywords TPn_ka and TCn_ka (and
+*                        TPCn_ka and TCDn_ka if WCSHDR_LONGKEY is enabled), 
+*                        it is an error for one column to be selected but not
+*                        the other.  This is unlike the situation with invalid
+*                        keyrecords, which are simply rejected, because the
+*                        error is not intrinsic to the header itself but
+*                        arises in the way that it is processed.
 *
 *   Returned:
 *      nreject  int*     Number of WCS keywords rejected for syntax errors,
 *                        illegal values, etc.  Keywords not recognized as WCS
-*                        keywords are simply ignored (but see also note 4
+*                        keywords are simply ignored (but see also note 5
 *                        below).
-* ::: additional arguments
 *      nwcs     int*     Number of coordinate representations found.
 *      wcs      struct wcsprm**
 *                        Pointer to an array of wcsprm structs containing up
-*                        to 27 coordinate representations.
+*                        to 27027 coordinate representations (see note 6
+*                        below).
 *
 *                        Memory for the array is allocated by wcsbth() which
 *                        also invokes wcsini() for each struct to allocate
 *                        memory for internal arrays and initialize their
-*                        members to default values (see also note 7 below).
+*                        members to default values (see also note 8 below).
 *                        Note that wcsset() is not invoked on these structs.
 *
 *                        This allocated memory must be freed by the caller,
@@ -324,6 +350,7 @@
 *                           0: Success.
 *                           1: Null wcsprm pointer passed.
 *                           2: Memory allocation failed.
+*                           3: Invalid column selection.
 *
 *
 *   Tabular construction routine; wcstab()
@@ -482,7 +509,7 @@
 *     6) Additional keywords such as WCSAXES, CUNITia, LONPOLEa and LATPOLEa
 *        may appear.
 *
-*     7) The original inline comments will be lost, although wcshdo() does try
+*     7) The original keycomments will be lost, although wcshdo() tries hard
 *        to write meaningful comments.
 *
 *     8) Keyword order may be changed.
@@ -498,7 +525,7 @@
 *                          -1: Admit all informal extensions of the WCS
 *                              standard.
 *                        Fine-grained control of the degree of permissiveness
-*                        is also possible, see note 9 below.
+*                        is also possible, see note 10 below.
 *
 *   Given and returned:
 *      wcs      struct wcsprm*
@@ -550,7 +577,14 @@
 *    3) Where CROTAn, CDi_ja, and PCi_ja occur together in one header wcspih()
 *       and wcsbth() treat them as described in the prologue to wcs.h.
 *
-*    4) wcspih() and wcsbth() interpret the "relax" argument as a vector of
+*    4) WCS Paper I mistakenly defined the pixel list form of WCSNAMEa as
+*       TWCSna instead of WCSNna; the 'T' is meant to substitute for the axis
+*       number in the binary table form of the keyword - note that keywords
+*       defined in WCS Papers II and III that are not parameterised by axis
+*       number have identical forms for binary tables and pixel lists.
+*       Consequently wcsbth() always treats WCSNna and TWCSna as equivalent.
+*
+*    5) wcspih() and wcsbth() interpret the "relax" argument as a vector of
 *       flag bits to provide fine-grained control over what non-standard WCS
 *       keywords to accept.  The flag bits are subject to change in future and
 *       should be set by using the preprocessor macros defined below for the
@@ -629,17 +663,19 @@
 *               where the primary and standard alternate forms together with
 *               the image-header equivalent are shown in parentheses.
 *
-*               TPCn_ka, iPVn_ma, TPVn_ma appeared by mistake in the examples
-*               in WCS Paper II and subsequently these and also TCDn_ka,
-*               iPSn_ma and TPSn_ma were legitimized by the errata to the WCS
-*               papers.  They could be described as quasi-standard.
+*               The long form of these keywords could be described as quasi-
+*               standard.  TPCn_ka, iPVn_ma, and TPVn_ma appeared by mistake
+*               in the examples in WCS Paper II and subsequently these and
+*               also TCDn_ka, iPSn_ma and TPSn_ma were legitimized by the
+*               errata to the WCS papers.
 *
-*               The other long forms are non-standard and in fact have never
-*               appeared in any draft of the WCS papers.  However, as natural
-*               extensions of the primary form they are unlikely to be written
-*               with any other intention.  Thus it should be safe to accept
-*               them provided, of course, that the resulting keyword does not
-*               exceed the 8-character limit.
+*               Strictly speaking, the other long forms are non-standard and
+*               in fact have never appeared in any draft of the WCS papers nor
+*               in the errata.  However, as natural extensions of the primary
+*               form they are unlikely to be written with any other intention.
+*               Thus it should be safe to accept them provided, of course,
+*               that the resulting keyword does not exceed the 8-character
+*               limit.
 *
 *               If WCSHDR_CNAMn is enabled then also accept
 *
@@ -654,9 +690,6 @@
 *         WCSHDR_CNAMn (wcsbth only): Accept iCNAMn, iCRDEn, iCSYEn, TCNAMn,
 *               TCRDEn, and TCSYEn, i.e. with "a" blank.  While non-standard,
 *               these are the obvious analogues of iCTYPn, TCTYPn, etc.
-*
-*         WCSHDR_WCSNna (wcsbth only): Allow the use of WCSNna in pixel lists
-*               in place of TWCSna.
 *
 *         WCSHDR_AUXIMG (wcsbth only): Allow the image-header form of an
 *               auxiliary WCS keyword with representation-wide scope to
@@ -679,11 +712,11 @@
 *               that provide auxiliary information that is simply stored in
 *               the wcsprm struct:
 *
-*                  EPOCH        -      ... (No column-specific form.)
-*                  EPOCHa       -      ... Only if WCSHDR_EPOCHa is set.
+*                  EPOCH        -     ... (No column-specific form.)
+*                  EPOCHa       -     ... Only if WCSHDR_EPOCHa is set.
 *                  EQUINOXa   EQUIna
 *                  RADESYSa   RADEna
-*                  RADECSYS   RADEna   ... Only if WCSHDR_RADECSYS is set.
+*                  RADECSYS   RADEna  ... Only if WCSHDR_RADECSYS is set.
 *                  SPECSYSa   SPECna
 *                  SSYSOBSa   SOBSna
 *                  SSYSSRCa   SSRCna
@@ -692,7 +725,7 @@
 *                  VELREF       -     ... (No column-specific form.)
 *                  VELREFa      -     ... Only if WCSHDR_VELREFa is set.
 *                  VSOURCEa   VSOUna  ... Only if WCSHDR_VSOURCE is set.
-*                  WCSNAMEa   TWCSna
+*                  WCSNAMEa   WCSNna  ... Or TWCSna (see below).
 *                  ZSOURCEa   ZSOUna
 *
 *                  DATE-AVG   DAVGn
@@ -785,7 +818,7 @@
 *
 *               * If the image header keywords for "a" ARE inherited by a
 *                 binary table image array, then those keywords are considered
-*                 to be 'exhausted' and do not result in a separate wcsprm
+*                 to be "exhausted" and do not result in a separate wcsprm
 *                 struct.
 *
 *       For example, to accept CD00i00j and PC00i00j and reject all other
@@ -814,7 +847,7 @@
 *       keywords ALTRPIX or ALTRVAL which effectively define an alternative
 *       representation for a spectral axis.
 *
-*    5) Depending on what flags have been set in its 'relax' argument,
+*    6) Depending on what flags have been set in its "relax" argument,
 *       wcsbth() could return as many as 27027 wcsprm structs:
 *
 *         * Up to 27 unattached representations derived from image header
@@ -840,19 +873,19 @@
 *
 *       When the image header keywords for an alternate representation are
 *       inherited by a binary table image array via WCSHDR_ALLIMG, those
-*       keywords are considered to be 'exhausted' and do not result in a
+*       keywords are considered to be "exhausted" and do not result in a
 *       separate wcsprm struct.  Otherwise they do.
 *
-*    6) Neither wcspih() nor wcsbth() check for duplicated keywords, they
-*       accept the last encountered.
+*    7) Neither wcspih() nor wcsbth() check for duplicated keywords, in most
+*       cases they accept the last encountered.
 *
-*    7) wcspih() and wcsbth() use wcsnpv() and wcsnps() (refer to the prologue
+*    8) wcspih() and wcsbth() use wcsnpv() and wcsnps() (refer to the prologue
 *       of wcs.h) to match the size of the pv[] and ps[] arrays in the wcsprm
 *       structs to the number in the header.  Consequently there are no unused
 *       elements in the pv[] and ps[] arrays, indeed they will often be of
 *       zero length.
 *
-*    8) The FITS WCS standard for pixel lists assumes that a pixel list
+*    9) The FITS WCS standard for pixel lists assumes that a pixel list
 *       defines one and only one image, i.e. that each row of the binary table
 *       refers to just one event, e.g. the detection of a single photon or
 *       neutrino.
@@ -874,11 +907,11 @@
 *       columns and this allows a pixel list to contain up to 27 separate
 *       images.  As usual, if one of these representations happened to contain
 *       more than two celestial axes, for example, then an error would result
-*       when wcsset() is invoked on it.  In this case the ::: argument could
-*       be used to restrict the columns used to construct the representation
-*       so that it only contained one pair of celestial axes.
+*       when wcsset() is invoked on it.  In this case the "colsel" argument
+*       could be used to restrict the columns used to construct the
+*       representation so that it only contained one pair of celestial axes.
 *
-*    9) wcshdo() interprets the "relax" argument as a vector of flag bits to
+*   10) wcshdo() interprets the "relax" argument as a vector of flag bits to
 *       provide fine-grained control over what non-standard WCS keywords to
 *       write.  The flag bits are subject to change in future and should be
 *       set by using the preprocessor macros defined below for the purpose.
@@ -963,13 +996,11 @@
 *               usage is potentially unsafe and is not recommended at this
 *               time.
 *
-*         WCSHDO_WCSNna: WCS Paper I mistakenly defined the pixel list form of
-*               WCSNAMEa as TWCSna instead of WCSNna; the 'T' is meant to
-*               substitute for the axis number in the binary table form of the
-*               keyword - note that keywords defined in WCS Papers II and III
-*               that are not parameterised by axis number have identical forms
-*               for binary tables and pixel lists.  This usage is potentially
-*               unsafe and is not recommended at this time.
+*         WCSHDO_WCSNna: In light of note 4 above, write WCSNna instead of
+*               TWCSna for pixel lists.  While wcsbth() treats WCSNna and
+*               TWCSna as equivalent, other parsers may not.  Consequently,
+*               this usage is potentially unsafe and is not recommended at
+*               this time.
 *
 *
 *   Status return values
@@ -988,23 +1019,28 @@
 extern "C" {
 #endif
 
-#define WCSHDR_none     0x0000
-#define WCSHDR_all      0xFFFE
-#define WCSHDR_reject   0x0001
-#define WCSHDR_CROTAia  0x0002
-#define WCSHDR_EPOCHa   0x0004
-#define WCSHDR_VELREFa  0x0008
-#define WCSHDR_CD00i00j 0x0010
-#define WCSHDR_PC00i00j 0x0020
-#define WCSHDR_PROJPn   0x0040
-#define WCSHDR_RADECSYS 0x0080
-#define WCSHDR_VSOURCEa 0x0100
-#define WCSHDR_DOBSn    0x0200
-#define WCSHDR_LONGKEY  0x0400
-#define WCSHDR_CNAMn    0x0800
-#define WCSHDR_WCSNna   0x1000
-#define WCSHDR_AUXIMG   0x2000
-#define WCSHDR_ALLIMG   0x4000
+#define WCSHDR_none     0x00000000
+#define WCSHDR_all      0x000FFFFF
+#define WCSHDR_reject   0x10000000
+
+#define WCSHDR_CROTAia  0x00000001
+#define WCSHDR_EPOCHa   0x00000002
+#define WCSHDR_VELREFa  0x00000004
+#define WCSHDR_CD00i00j 0x00000008
+#define WCSHDR_PC00i00j 0x00000010
+#define WCSHDR_PROJPn   0x00000020
+#define WCSHDR_RADECSYS 0x00000040
+#define WCSHDR_VSOURCEa 0x00000080
+#define WCSHDR_DOBSn    0x00000100
+#define WCSHDR_LONGKEY  0x00000200
+#define WCSHDR_CNAMn    0x00000400
+#define WCSHDR_AUXIMG   0x00000800
+#define WCSHDR_ALLIMG   0x00001000
+
+#define WCSHDR_IMGHEAD  0x00010000
+#define WCSHDR_BIMGARR  0x00020000
+#define WCSHDR_PIXLIST  0x00040000
+#define WCSHDR_BINTAB   0x00080000
 
 #define WCSHDO_none     0x00
 #define WCSHDO_all      0xFF
@@ -1021,7 +1057,7 @@ extern const char *wcshdr_errmsg[];
 
 
 int wcspih(char *, int, int, int, int *, int *, struct wcsprm **);
-int wcsbth(char *, int, int, int, int *, int *, struct wcsprm **);
+int wcsbth(char *, int, int, int, int, int *, int *, int*, struct wcsprm **);
 int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
 int wcsbdx(int, struct wcsprm **, int, int [999][27]);
