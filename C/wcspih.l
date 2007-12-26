@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcspih.l,v 4.2.1.17 2007/12/22 07:29:53 cal103 Exp $
+    $Id: wcspih.l,v 4.2.1.18 2007/12/26 04:17:18 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -998,6 +998,8 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    yyrestart(yyin);
 	
 	  } else {
+	    yy_delete_buffer(YY_CURRENT_BUFFER);
+
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
@@ -1005,10 +1007,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	        *nreject);
 	    }
 	
-	    status = wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
-	
-	    yy_delete_buffer(YY_CURRENT_BUFFER);
-	    return 0;
+	    return wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
 	  }
 	}
 
