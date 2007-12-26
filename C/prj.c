@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: prj.c,v 4.2.1.8 2007/12/03 05:02:17 cal103 Exp $
+    $Id: prj.c,v 4.2.1.9 2007/12/26 03:00:45 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -7561,6 +7561,7 @@ int stat[];
 {
    int h, mx, my, offset, rowlen, rowoff, status;
    double absy, s, sigma, t, yr;
+   const double tol = 1.0e-12;
    register int istat, ix, iy, *statp;
    register const double *xp, *yp;
    register double *phip, *thetap;
@@ -7660,7 +7661,7 @@ int stat[];
 
             /* Recall that theta[] holds (x - x_c). */
             s *= *thetap;
-            if (fabs(s) <= prj->w[6]) {
+            if ((fabs(s) - prj->w[6]) < tol) {
                if (s != 0.0) s -= *thetap;
                *phip += s;
                *thetap = t;
