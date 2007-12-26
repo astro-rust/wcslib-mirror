@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsbth.l,v 0.0.1.5 2007/12/22 12:59:48 cal103 Exp $
+    $Id: wcsbth.l,v 0.0.1.6 2007/12/26 04:10:30 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing the definition of a lexical
@@ -135,9 +135,8 @@ STRING	'([^']|'')*'
 			/* or OBSGXn.                               */
 
 #define YY_DECL int wcsbth(char *header, int nkeyrec, int relax, int ctrl, \
-                           int *colsel, int *keyflag, int *nreject, \
-			   /* ::: keyflag */
-                           int *nwcs, struct wcsprm **wcs)
+                           int keysel, int *colsel, int *nreject, int *nwcs, \
+			   struct wcsprm **wcs)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
@@ -168,12 +167,14 @@ struct wcsbth_alts {
   int ncol;
   short int (*arridx)[27];
   short int pixidx[27];
+  short int pad1;
   unsigned int  *pixlist;
 
   unsigned char (*npv)[27];
   unsigned char (*nps)[27];
   unsigned char pixnpv[27];
   unsigned char pixnps[27];
+  unsigned char pad2[2];
 
   int iax, icol, imgherit;
 };
@@ -201,12 +202,16 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	
 	char *cptr, *errmsg, errtxt[80], exclude[1000], *extkey, *hptr, ptype,
 	     stmp[16];
-	int  altlin, iax, icol, incl, ipass, ipx, itmp, ix, jx, keytype, nsel,
-	     npass, status, valtype, voff;
+	int  altlin, iax, icol, incl, ipass, ipx, itmp, ix, jx, keytype,
+	     nsel, npass, status, valtype, voff;
 	void   *vptr, *wptr;
 	struct wcsbth_alts alts;
 	struct wcsprm *wcsp, wcstem;
 	int (*special)(void *);
+	
+	/* The data structures produced. */
+	*nwcs = 0;
+	*wcs  = 0x0;
 	
 	/* Parameters used to implement YY_INPUT. */
 	wcsbth_hdr = header;
@@ -245,23 +250,33 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	ptype  = ' ';
 	special = 0x0;
 	
-	/* Column selection. */
+	/* Selection by column number. */
 	nsel = colsel ? colsel[0] : 0;
 	incl = (nsel > 0) ? 1 : 0;
 	for (icol = 0; icol < 1000; icol++) {
 	  exclude[icol] = incl;
 	}
 	for (icol = 1; icol < nsel; icol++) {
-	  if (0 < colsel[icol] && colsel[icol] < 1000) {
-	    exclude[colsel[icol]] = !incl;
+	  itmp = colsel[icol];
+	  if (0 < itmp && itmp < 1000) {
+	    exclude[itmp] = !incl;
 	  }
 	}
 	exclude[0] = 0;
 	
-	/* The data structures produced. */
-	*nwcs = 0;
-	*wcs  = 0x0;
+	/* Selection by keyword type. */
+	itmp = keysel;
+	keysel = 0;
+	if (itmp) {
+	  if (itmp & WCSHDR_IMGHEAD) keysel |= IMGHEAD;
+	  if (itmp & WCSHDR_BIMGARR) keysel |= BIMGARR;
+	  if (itmp & WCSHDR_PIXLIST) keysel |= PIXLIST;
+	}
+	if (keysel == 0) {
+	  keysel = IMGHEAD | BINTAB;
+	}
 	
+	/* Control variables. */
 	ipass = 1;
 	npass = 2;
 	BEGIN(INITIAL);
@@ -272,7 +287,6 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    if (alts.ncol == 0) {
 	      sscanf(yytext, "TFIELDS = %d", &(alts.ncol));
 	      BEGIN(FLUSH);
-	
 	    } else {
 	      errmsg = "Duplicate or out-of-sequence TFIELDS keyword";
 	      BEGIN(ERROR);
@@ -284,12 +298,23 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 ^WCSAXES{ALT}=" "" "*{INTEGER} {
-	  if (ipass == 1) {
-	    /* ::: WCSHDR_ALLIMG? */
-	    sscanf(yytext, "WCSAXES%c= %d", &a, &i);
-	    wcsbth_pass1(IMGAXIS, i, 0, 0, 0, a, ' ', &alts);
+	  keytype = IMGAXIS;
+	  if (relax & WCSHDR_ALLIMG) {
+	    if (ipass == 1) {
+	      sscanf(yytext, "WCSAXES%c= %d", &a, &i);
+	      wcsbth_pass1(IMGAXIS, i, 0, 0, 0, a, ' ', &alts);
+	    }
+
+	    BEGIN(FLUSH);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    errmsg = "Image-header keyword WCSAXESa in binary table";
+	    BEGIN(ERROR);
+	
+	  } else {
+	    /* Pretend we don't recognize it. */
+	    BEGIN(DISCARD);
 	  }
-	  BEGIN(FLUSH);
 	}
 
 ^WCAX{I1}{ALT}"  = "" "*{INTEGER} |
@@ -301,8 +326,8 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	
 	  if (exclude[n]) {
 	    /* Obey request to ignore this column. */
+	    keytype = BIMGARR;
 	    BEGIN(DISCARD);
-	
 	  } else {
 	    if (ipass == 1) {
 	      wcsbth_pass1(BIMGARR, i, 0, n, 0, a, ' ', &alts);
@@ -315,6 +340,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^WCST{I2}{ALT}" = "" "*{STRING} |
 ^WCST{I3}{ALT}"= "" "*{STRING} {
 	  /* Cross-reference supplier. */
+	  keytype = BIMGARR;
 	  errmsg = "Cross-references are not currently implemented";
 	  BEGIN(ERROR);
 	}
@@ -323,6 +349,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^WCSX{I2}{ALT}" = "" "*{STRING} |
 ^WCSX{I3}{ALT}"= "" "*{STRING} {
 	  /* Cross-reference consumer. */
+	  keytype = BIMGARR;
 	  errmsg = "Cross-references are not currently implemented";
 	  BEGIN(ERROR);
 	}
@@ -635,8 +662,8 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  vptr = &(wcstem.restfrq);
 	
 	  if (yyleng == 8) {
-	    extkey = "RESTFREQ";
 	    unput(' ');
+	    extkey = "RESTFREQ";
 	    BEGIN(CCCCCCCa);
 	  } else if (yyleng == 7) {
 	    extkey = "RESTFRQa";
@@ -763,15 +790,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(iCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "iCNAMn";
-	      BEGIN(iCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "iCNAMn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "iCNAMn";
+	    BEGIN(iCCCCn);
 	  }
 	}
 
@@ -783,15 +804,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(TCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "TCNAMn";
-	      BEGIN(TCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "TCNAMn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "TCNAMn";
+	    BEGIN(TCCCCn);
 	  }
 	}
 
@@ -813,15 +828,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(iCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "iCRDEn";
-	      BEGIN(iCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "iCRDEn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "iCRDEn";
+	    BEGIN(iCCCCn);
 	  }
 	}
 
@@ -833,15 +842,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(TCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "TCRDEn";
-	      BEGIN(TCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "TCRDEn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "TCRDEn";
+	    BEGIN(TCCCCn);
 	  }
 	}
 
@@ -863,15 +866,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(iCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "iCSYEn";
-	      BEGIN(iCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "iCSYEn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "iCSYEn";
+	    BEGIN(iCCCCn);
 	  }
 	}
 
@@ -883,15 +880,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (yyleng == 4) {
 	    BEGIN(TCCCna);
 	  } else {
-	    if (relax & WCSHDR_CNAMn) {
-	      extkey = "TCSYEn";
-	      BEGIN(TCCCCn);
-	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "TCSYEn keyword is non-standard";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(DISCARD);
-	    }
+	    if (!(relax & WCSHDR_CNAMn)) vptr = 0x0;
+	    extkey = "TCSYEn";
+	    BEGIN(TCCCCn);
 	  }
 	}
 
@@ -926,12 +917,14 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    yyless(4);
 	    BEGIN(CCCCn);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "DOBSna keyword is non-standard";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    BEGIN(DISCARD);
+	    keytype = BINTAB;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "DOBSna keyword is non-standard";
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -947,12 +940,14 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    extkey = "EPOCH";
 	    BEGIN(CCCCCCCa);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "EPOCH keyword may not have an alternate version code";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    BEGIN(DISCARD);
+	    keytype = IMGAUX;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "EPOCH keyword may not have an alternate version code";
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1056,12 +1051,14 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    extkey = "RADECSYS";
 	    BEGIN(CCCCCCCa);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "RADECSYS keyword is non-standard";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    BEGIN(DISCARD);
+	    keytype = IMGAUX;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "RADECSYS keyword is non-standard";
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1142,12 +1139,14 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    extkey = "VELREF";
 	    BEGIN(CCCCCCCa);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "VELREF keyword may not have an alternate version code";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    BEGIN(DISCARD);
+	    keytype = IMGAUX;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "VELREF keyword may not have an alternate version code";
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1161,12 +1160,14 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    extkey = "VSOURCEa";
 	    BEGIN(CCCCCCCa);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "VSOURCEa keyword is deprecated";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    BEGIN(DISCARD);
+	    keytype = IMGAUX;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "VSOURCEa keyword is deprecated";
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1181,13 +1182,15 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    yyless(4);
 	    BEGIN(CCCCna);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "VSOUna keyword is deprecated";
-	    BEGIN(ERROR);
-	
 	  } else {
-	    /* Pretend we don't recognize it. */
-	    BEGIN(DISCARD);
+	    keytype = BINTAB;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = "VSOUna keyword is deprecated";
+	      BEGIN(ERROR);
+	    } else {
+	      /* Pretend we don't recognize it. */
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1236,9 +1239,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 <CCCCCia>{I1}{ALT}" " |
 <CCCCCia>{I2}{ALT} {
 	  /* Image-header keyword. */
+	  keytype = IMGAXIS;
 	  if (relax & WCSHDR_ALLIMG) {
 	    sscanf(yytext, "%d%c", &i, &a);
-	    keytype = IMGAXIS;
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
@@ -1255,8 +1258,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 
 <CCCCCia>{I3} {
 	  /* Invalid axis number in image-header keyword. */
+	  keytype = IMGAXIS;
 	  if (relax & WCSHDR_ALLIMG) {
-	    /* Will be flagged by <VALUE> as invalid. */
+	    /* Will also be flagged by <VALUE> as invalid. */
 	    sscanf(yytext, "%3d", &i);
 	    BEGIN(VALUE);
 	
@@ -1272,27 +1276,45 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 <TCCCCn>{I1}"  " |
 <TCCCCn>{I2}" "  |
 <TCCCCn>{I3} {
-	  WCSBTH_PUTBACK;
-	  BEGIN((YY_START == iCCCCn) ? iCCCna : TCCCna);
+	  if (vptr) {
+	    WCSBTH_PUTBACK;
+	    BEGIN((YY_START == iCCCCn) ? iCCCna : TCCCna);
+	  } else {
+	    keytype = (YY_START == iCCCCn) ? BIMGARR : PIXLIST;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = errtxt;
+	      sprintf(errmsg, "%s keyword is non-standard", extkey);
+	      BEGIN(ERROR);
+	    } else {
+	      BEGIN(DISCARD);
+	    }
+	  }
 	}
 
 <iCCCCn>{I1}[A-Z]" " |
 <iCCCCn>{I2}[A-Z]    |
 <TCCCCn>{I1}[A-Z]" " |
 <TCCCCn>{I2}[A-Z] {
-	  if (relax & WCSHDR_LONGKEY) {
+	  if (vptr && (relax & WCSHDR_LONGKEY)) {
 	    WCSBTH_PUTBACK;
 	    BEGIN((YY_START == iCCCCn) ? iCCCna : TCCCna);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = errtxt;
-	    sprintf(errmsg,
-	      "%s keyword may not have an alternate version code", extkey);
-	    BEGIN(ERROR);
-	
 	  } else {
-	    /* Pretend we don't recognize it. */
-	    BEGIN(DISCARD);
+	    keytype = (YY_START == iCCCna) ? BIMGARR : PIXLIST;
+	    if (relax & WCSHDR_reject) {
+	      errmsg = errtxt;
+	      if (!vptr) {
+	        sprintf(errmsg, "%s keyword is non-standard", extkey);
+	      } else {
+	        sprintf(errmsg,
+	          "%s keyword may not have an alternate version code", extkey);
+	      }
+	      BEGIN(ERROR);
+	
+	    } else {
+	      /* Pretend we don't recognize it. */
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
@@ -1350,6 +1372,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (relax & WCSHDR_ALLIMG) {
 	    /* Will be flagged by <VALUE> as invalid. */
 	    sscanf(yytext, "%d_%d", &i, &j);
+	    keytype = IMGAXIS;
 	    BEGIN(VALUE);
 	
 	  } else {
@@ -1607,6 +1630,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (relax & WCSHDR_ALLIMG) {
 	    /* Will be flagged by <VALUE> as invalid. */
 	    sscanf(yytext, "%d_%d", &i, &m);
+	    keytype = IMGAXIS;
 	    BEGIN(VALUE);
 	
 	  } else {
@@ -1714,17 +1738,22 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 
 <VALUE>=" "+ {
 	  /* Do checks on i, j, m, n, k. */
-	  if (exclude[n] || exclude[k]) {
+	  if (!(keytype & keysel)) {
+	    /* Selection by keyword type. */
+	    BEGIN(DISCARD);
+	
+	  } else if (exclude[n] || exclude[k]) {
 	    /* One or other column is not selected. */
 	    if (k && (exclude[n] != exclude[k])) {
 	      /* For keywords such as TCn_ka, both columns must be excluded.
 	         User error, so return immediately. */
 	      yy_delete_buffer(YY_CURRENT_BUFFER);
 	      return 3;
+	
 	    } else {
 	      BEGIN(DISCARD);
 	    }
-	
+
 	  } else if (i > 99 || j > 99 || m > 99 || n > 999 || k > 999) {
 	    if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
@@ -1742,11 +1771,11 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	      BEGIN(DISCARD);
 	    }
 	
-	  } else if (ipass == 2 && npass == 3 && keytype & BINTAB) {
+	  } else if (ipass == 2 && npass == 3 && (keytype & BINTAB)) {
 	    /* Skip keyvalues that won't be inherited. */
 	    BEGIN(FLUSH);
 	
-	  } else if (ipass == 3 && keytype & IMGHEAD) {
+	  } else if (ipass == 3 && (keytype & IMGHEAD)) {
 	    /* IMGHEAD keytypes are always dealt with on the second pass. */
 	    BEGIN(FLUSH);
 	
@@ -1964,7 +1993,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	}
 
 <FLUSH>.*\n {
-          /* Throw away the rest of the line and reset for the next one. */
+	  /* Throw away the rest of the line and reset for the next one. */
 	  i = j = 0;
 	  n = k = 0;
 	  m = 0;
@@ -2020,7 +2049,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	
 	  } else {
 	    yy_delete_buffer(YY_CURRENT_BUFFER);
-
+	
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
@@ -2477,7 +2506,7 @@ int wcsbth_velref(void *wptr)
   /* If SPECSYSa is currently undefined then set it from VELREF. */
   specsys = (char *)wptr;
   if (specsys[0] == '\0') {
-    sscanf(yytext, "%lf", &velref);
+    sscanf(yytext, "%d", &velref);
     ivf = velref%256 - 1;
     if (0 <= ivf && ivf < 7) {
       sprintf(specsys, "%s", frames[ivf]);
