@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr_f.c,v 4.2.1.9 2007/12/03 05:36:01 cal103 Exp $
+    $Id: fitshdr_f.c,v 4.3 2007/12/27 05:48:07 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>

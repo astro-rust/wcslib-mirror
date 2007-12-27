@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsutil.h,v 4.2.1.3 2007/12/03 05:02:17 cal103 Exp $
+    $Id: wcsutil.h,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
 *   Simple utility functions used by WCSLIB, undocumented and not intended for

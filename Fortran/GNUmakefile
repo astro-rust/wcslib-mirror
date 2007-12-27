@@ -22,7 +22,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.9 2007/12/27 04:58:51 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3 2007/12/27 05:48:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
