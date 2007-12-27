@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcspih.l,v 4.2.1.18 2007/12/26 04:17:18 cal103 Exp $
+    $Id: wcspih.l,v 4.2.1.19 2007/12/27 05:06:52 cal103 Exp $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -75,6 +75,8 @@
 %option full
 %option never-interactive
 %option noyywrap
+%option outfile="wcspih.c"
+%option prefix="wcspih"
 
 /* Indices for parameterized keywords. */
 I0	[0-9]
@@ -152,6 +154,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	double epoch[27], vsource[27];
 	void *vptr, *wptr;
 	struct wcsprm *wcsp;
+        int yylex_destroy(void);
 	
 	naxis = 0;
 	for (iax = 0; iax < 27; iax++) {
@@ -529,8 +532,10 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	}
 
 ^END" "{77} {
+	  yyless(0);
 	  if (wcspih_nkeyrec) {
-	    errmsg = "Illegal keyrecords following END keyrecord";
+	    wcspih_nkeyrec = 0;
+	    errmsg = "Keyrecords following the END keyrecord were ignored";
 	    BEGIN(ERROR);
 	  } else {
 	    BEGIN(DISCARD);
@@ -973,7 +978,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	  if (pass == 1) {
 	    if ((status = wcspih_inits(alts, npv, nps, nwcs, wcs)) ||
 	         *nwcs == 0) {
-	      yy_delete_buffer(YY_CURRENT_BUFFER);
+	      yylex_destroy();
 	      return status;
 	    }
 	
@@ -998,7 +1003,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	    yyrestart(yyin);
 	
 	  } else {
-	    yy_delete_buffer(YY_CURRENT_BUFFER);
+	    yylex_destroy();
 
 	    if (ctrl < 0) {
 	      *hptr = '\0';
