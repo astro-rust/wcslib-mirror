@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.l,v 4.2.1.9 2007/12/03 05:02:17 cal103 Exp $
+    $Id: fitshdr.l,v 4.2.1.10 2007/12/27 05:05:17 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -46,6 +46,8 @@
 %option never-interactive
 %option nounput
 %option noyywrap
+%option outfile="fitshdr.c"
+%option prefix="fitshdr"
 
 /* Keywords. */
 KEYCHR	[-_A-Z0-9]
@@ -126,6 +128,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	double dtmp;
 	struct fitskey *kptr;
 	struct fitskeyid *iptr;
+        int yylex_destroy(void);
 	
 	fitshdr_hdr = header;
 	fitshdr_nkeyrec = nkeyrec;
@@ -134,14 +137,12 @@ void fitshdr_nullfill(char cptr[], int len);
 	keyno = 0;
 	
 	if (keys == 0x0) {
-	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 1;
 	}
 	
 	/* Allocate memory for the required number of fitskey structs. */
 	/* Recall that calloc() initializes allocated memory to zero.  */
 	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
-	  yy_delete_buffer(YY_CURRENT_BUFFER);
 	  return 2;
 	}
 	
@@ -534,7 +535,7 @@ void fitshdr_nullfill(char cptr[], int len);
 
 <<EOF>> {
 	  /* Rule unnumbered: End-of-input. */
-	  yy_delete_buffer(YY_CURRENT_BUFFER);
+	  yylex_destroy();
 	  return 0;
 	}
 
