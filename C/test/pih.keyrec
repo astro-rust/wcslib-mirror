@@ -344,7 +344,9 @@ END     =            'ILLEGAL' / Illegal END keyrecord
 
 END
 
-BADKEYREC Illegal keyrecord following END keyrecord.
+DANGLE1  Keyrecords following the END keyrecord should be ignored.
+DANGLE2  
+DANGLE3
 
 
 *   WCSLIB 4.3 - an implementation of the FITS WCS standard.
@@ -375,4 +377,4 @@ BADKEYREC Illegal keyrecord following END keyrecord.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pih.keyrec,v 4.2.1.7 2007/12/22 07:35:50 cal103 Exp $
+*   $Id: pih.keyrec,v 4.2.1.8 2007/12/27 05:19:49 cal103 Exp $
