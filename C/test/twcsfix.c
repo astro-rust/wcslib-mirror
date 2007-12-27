@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsfix.c,v 4.2 2005/09/22 02:03:02 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: twcsfix.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -84,7 +85,7 @@ int main()
           "------------------------------------\n");
 
    /* Fix non-standard WCS keyvalues. */
-   if (status = wcsfix(7, 0, &wcs, stat)) {
+   if ((status = wcsfix(7, 0, &wcs, stat))) {
       printf("wcsfix error, status returns: (");
       for (i = 0; i < NWCSFIX; i++) {
          printf(i ? ", %d" : "%d", stat[i]);
@@ -100,12 +101,12 @@ int main()
    /* Should now have a 'VOPT-F2W' axis, translate it to frequency. */
    strcpy(ctypeS, "FREQ-???");
    i = -1;
-   if (status = wcssptr(&wcs, &i, ctypeS)) {
+   if ((status = wcssptr(&wcs, &i, ctypeS))) {
       printf("wcssptr ERROR %d: %s.n", status, wcs_errmsg[status]);
       return 1;
    }
 
-   if (status = wcsset(&wcs)) {
+   if ((status = wcsset(&wcs))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
@@ -128,10 +129,10 @@ struct wcsprm *wcs;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
-   /* the NAXIS card which must occur near the start of the header before   */
-   /* any of the WCS keywords.  It would then use wcsini() to allocate      */
-   /* memory for arrays in the wcsprm struct and set default values.        */
-   /* In this simulation the header keyvalues are set as global variables.  */
+   /* the NAXIS keyword which must occur near the start, before any of the  */
+   /* WCS keywords.  It would then use wcsini() to allocate memory for      */
+   /* arrays in the wcsprm struct and set default values.  In this          */
+   /* simulation the header keyvalues are set as global variables.          */
    wcsnpv(2);
    wcsini(1, NAXIS, wcs);
 
@@ -184,7 +185,7 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 

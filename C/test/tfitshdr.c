@@ -1,58 +1,61 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tfitshdr.c,v 4.2 2005/09/23 03:09:34 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: tfitshdr.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
 *   test header and printing the resulting fitskey structs.
 *
-*   Input comes from file 'test.fits' using either fits_hdr2str() from CFITSIO
+*   Input comes from file 'pih.fits' using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
 *   otherwise.
 *
 *   If the DO_WCSHDR preprocessor macro is defined, wcshdr() will be called
-*   first to extract all WCS-related cards from the input header before
+*   first to extract all WCS-related keyrecords from the input header before
 *   passing it on to fitshdr().
 *
 *---------------------------------------------------------------------------*/
+
+#include <wcsconfig_tests.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-   #include <fitsio.h>
+#include <fitsio.h>
 #endif
 
 #ifdef DO_WCSHDR
-   #include <wcshdr.h>
+#include <wcshdr.h>
 #endif
 
 #include <fitshdr.h>
@@ -60,16 +63,16 @@
 int main()
 
 {
-   char infile[] = "test.fits";
+   char infile[] = "pih.fits";
    char text[80];
-   int  i, j, k, ncards, nkeyids, nreject, status;
+   int  i, j, k, nkeyrec, nkeyids, nreject, status;
    struct fitskey *keys, *kptr;
    struct fitskeyid keyids[8];
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
    fitsfile *fptr;
 #else
-   char card[81], header[288001];
+   char keyrec[81], header[288001];
    int  end;
    FILE *fptr;
 #endif
@@ -78,6 +81,11 @@ int main()
    struct wcsprm *wcs;
    int  ctrl, nwcs, relax;
 #endif
+
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setvbuf(stdout, NULL, _IOLBF, 0);
 
    printf("Testing FITS image header parser (tfitshdr.c)\n"
           "---------------------------------------------\n\n");
@@ -91,7 +99,7 @@ int main()
       return 1;
    }
 
-   if (fits_hdr2str(fptr, 0, NULL, 0, &header, &ncards, &status)) {
+   if (fits_hdr2str(fptr, 0, NULL, 0, &header, &nkeyrec, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -105,19 +113,19 @@ int main()
 
    k = 0;
    end = 0;
-   ncards = 0;
+   nkeyrec = 0;
    for (j = 0; j < 100; j++) {
       for (i = 0; i < 36; i++) {
-         if (fgets(card, 81, fptr) == 0) {
+         if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
 
-         strncpy(header+k, card, 80);
+         strncpy(header+k, keyrec, 80);
          k += 80;
-         ncards++;
+         nkeyrec++;
 
-         if (strncmp(card, "END     ", 8) == 0) {
-            /* An END card was read, but read the rest of the block. */
+         if (strncmp(keyrec, "END     ", 8) == 0) {
+            /* An END keyrecord was read, but read the rest of the block. */
             end = 1;
          }
       }
@@ -127,20 +135,20 @@ int main()
    fclose(fptr);
 #endif
 
-   printf("Found %d header cards.\n", ncards);
+   printf("Found %d header keyrecords.\n", nkeyrec);
 
 
 #ifdef DO_WCSHDR
-   /* Cull all recognized, syntactically valid WCS cards from the header. */
+   /* Cull recognized, syntactically valid WCS keyrecords from the header. */
    relax = WCSHDR_all;
    ctrl = -1;
-   if (status = wcspih(header, ncards, relax, ctrl, &nreject, &nwcs, &wcs)) {
+   if (status = wcspih(header, nkeyrec, relax, ctrl, &nreject, &nwcs, &wcs)) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
 
    /* Number remaining. */
-   ncards = strlen(header) / 80;
+   nkeyrec = strlen(header) / 80;
 #endif
 
 
@@ -155,7 +163,7 @@ int main()
    nkeyids = 7;
 
    if (nkeyids) {
-      printf("\nThe following cards will not be listed:\n");
+      printf("\nThe following keyrecords will not be listed:\n");
       for (i = 0; i < nkeyids; i++) {
          printf("  \"%8s\"\n", keyids[i].name);
       }
@@ -163,7 +171,8 @@ int main()
 
 
    /* Parse the header. */
-   if (status = fitshdr(header, ncards, nkeyids, keyids, &nreject, &keys)) {
+   if ((status = fitshdr(header, nkeyrec, nkeyids, keyids, &nreject,
+                         &keys))) {
       printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
@@ -171,14 +180,14 @@ int main()
 #endif
 
    /* Report the results. */
-   printf("\n%d header cards parsed by fitshdr(), %d rejected:\n\n", ncards,
-      nreject);
+   printf("\n%d header keyrecords parsed by fitshdr(), %d rejected:\n\n",
+      nkeyrec, nreject);
    kptr = keys;
-   for (i = 0; i < ncards; i++, kptr++) {
-      /* Skip syntactically valid cards that were indexed. */
+   for (i = 0; i < nkeyrec; i++, kptr++) {
+      /* Skip syntactically valid keyrecords that were indexed. */
       if (kptr->keyno < 0 && !kptr->status) continue;
 
-      /* Basic card info. */
+      /* Basic keyrecord info. */
       printf("%4d%5d  %-8s%3d", kptr->keyno, kptr->status, kptr->keyword,
                                kptr->type);
 
@@ -194,9 +203,9 @@ int main()
          break;
       case 3:
          /* 64-bit signed integer. */
-         #ifdef WCS_INT64
-            sprintf(text, "%+Ld", kptr->keyvalue.k);
-         #else
+#ifdef WCSLIB_INT64
+            sprintf(text, "%+lld", kptr->keyvalue.k);
+#else
             if (kptr->keyvalue.k[2]) {
                sprintf(text, "%+d%09d%09d", kptr->keyvalue.k[2],
                                         abs(kptr->keyvalue.k[1]),
@@ -205,7 +214,7 @@ int main()
                sprintf(text, "%+d%09d",     kptr->keyvalue.k[1],
                                         abs(kptr->keyvalue.k[0]));
             }
-         #endif
+#endif
          break;
       case 4:
          /* Very long integer. */
@@ -260,7 +269,7 @@ int main()
          printf(" %.*s", kptr->ulen-2, kptr->comment+1);
       }
 
-      /* Comment text or reject card. */
+      /* Comment text or reject keyrecord. */
       printf("\n%s\n", kptr->comment);
    }
 

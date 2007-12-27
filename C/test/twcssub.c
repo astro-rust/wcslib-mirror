@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcssub.c,v 4.2 2005/09/22 02:03:02 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: twcssub.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
@@ -41,7 +42,7 @@
 #include <wcs.h>
 
 
-/* In real life these would be encoded as FITS header cards. */
+/* In real life these would be encoded as FITS header keyrecords. */
 const int NAXIS = 4;
 const double CRPIX[4] =  { 1025.0,  64.0, 512.0, 513.0};
 const double PC[4][4] = {{    1.1,   0.0,   0.0,   0.0},
@@ -157,11 +158,11 @@ int main()
    axes[1] = WCSSUB_LATITUDE;
    axes[2] = -(WCSSUB_SPECTRAL | WCSSUB_STOKES);
    printf("\n\nExtracted contents of wcsprm struct:\n");
-   if (status = wcssub(1, &wcs, &nsub, axes, &wcsext)) {
+   if ((status = wcssub(1, &wcs, &nsub, axes, &wcsext))) {
       printf("wcssub ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else if (nsub == 0) {
       printf("None of the requested subimage axes were found.\n");
-   } else if (status = wcsset(&wcsext)) {
+   } else if ((status = wcsset(&wcsext))) {
       printf("wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
    } else {
       wcsprt(&wcsext);

@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tspx.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: tspx.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -61,13 +62,6 @@ int main()
 
    register int j, k;
 
-   /* Uncomment the following two lines to raise SIGFPE on floating point
-    * exceptions for the Sun FORTRAN compiler.  This signal can be caught
-    * within 'dbx' by issuing the command "catch FPE".
-    */
-/* #include <floatingpoint.h> */
-/* ieee_handler("set", "common", SIGFPE_ABORT); */
-
 
    printf(
      "Testing closure of WCSLIB spectral transformation routines (tspx.c)\n"
@@ -85,7 +79,7 @@ int main()
 
    /* Exercise specx(). */
    printf("\nTesting spectral cross-conversions (specx).\n\n");
-   if (status = specx("VELO", 4.3e5, restfrq, restwav, &spx)) {
+   if ((status = specx("VELO", 4.3e5, restfrq, restwav, &spx))) {
       printf("specx ERROR %d: %s.\n", status, spx_errmsg[status]);
       return 1;
    }
@@ -221,12 +215,12 @@ double spec2[];
    double clos[NSPEC], resid, residmax;
 
    /* Convert the first to the second. */
-   if (status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1)) {
+   if ((status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1))) {
       printf("%s%s ERROR %d: %s.\n", from, to, status, spx_errmsg[status]);
    }
 
    /* Convert the second back to the first. */
-   if (status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2)) {
+   if ((status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2))) {
       printf("%s%s ERROR %d: %s.\n", to, from, status, spx_errmsg[status]);
    }
 

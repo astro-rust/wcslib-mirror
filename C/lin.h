@@ -1,44 +1,48 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.h,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: lin.h,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.2 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
 *   (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
-*      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (paper I)
+*      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (Paper I)
+*
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
 *
-*   Summary of routines
-*   -------------------
+*   Summary of the lin* routines
+*   ----------------------------
 *   These routines apply the linear transformation defined by the FITS WCS
 *   standard.  They are based on the linprm struct, described in detail
 *   below, which contains all information needed for the computations.  The
@@ -379,19 +383,19 @@ struct linprm {
    /* Parameters to be provided (see the prologue above).                   */
    /*-----------------------------------------------------------------------*/
    int naxis;			/* The number of axes, given by NAXIS.      */
-   double *crpix;		/* CRPIXja cards for each pixel axis.       */
+   double *crpix;		/* CRPIXja keywords for each pixel axis.    */
    double *pc;			/* PCi_ja  linear transformation matrix.    */
-   double *cdelt;		/* CDELTia cards for each coordinate axis.  */
+   double *cdelt;		/* CDELTia keywords for each coord axis.    */
 
    /* Information derived from the parameters supplied.                     */
    /*-----------------------------------------------------------------------*/
-   int unity;			/* True if the PCi_ja matrix is unity.      */
    double *piximg;		/* Product of CDELTia and PCi_ja matrices.  */
    double *imgpix;		/* Inverse of the piximg matrix.            */
+   int unity;			/* True if the PCi_ja matrix is unity.      */
 
-   int m_flag, m_naxis;		/* The remainder are for memory management. */
+   int i_naxis;			/* The remainder are for memory management. */
+   int m_flag, m_naxis;
    double *m_crpix, *m_pc, *m_cdelt;
-   int i_naxis;
 };
 
 #define LINLEN (sizeof(struct linprm)/sizeof(int))
@@ -413,15 +417,8 @@ int linx2p(struct linprm *, int, int, const double[], double[]);
 int matinv(int, const double [], double []);
 
 
-/* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
-#define linrev_errmsg lin_errmsg
-#define linfwd_errmsg lin_errmsg
-#define linrev(pixcrd, lin, imgcrd) linp2x(lin, 1, 1, pixcrd, imgcrd)
-#define linfwd(imgcrd, lin, pixcrd) linx2p(lin, 1, 1, imgcrd, pixcrd)
-
-
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_LIN */

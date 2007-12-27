@@ -1,21 +1,22 @@
 *=======================================================================
 *
-*   PGSBOX 4.2 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
+*   PGSBOX 4.3 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1997-2007, Mark Calabretta
 *
-*   PGSBOX is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
+*   This file is part of PGSBOX.
 *
-*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
+*   PGSBOX is free software: you can redistribute it and/or modify
+*   it under the terms of the GNU Lesser General Public License as
+*   published by the Free Software Foundation, either version 3 of
+*   the License, or (at your option) any later version.
 *
-*   You should have received a copy of the GNU General Public License along
-*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+*   PGSBOX is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+*   GNU Lesser General Public License for more details.
+*
+*   You should have received a copy of the GNU Lesser General Public
+*   License along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgcrfn.f,v 4.2 2005/09/21 13:27:15 cal103 Exp $
+*   $Id: pgcrfn.f,v 4.3 2007/12/27 05:49:14 cal103 Exp $
 *=======================================================================
 *
 *   PGCRFN defines separable pairs of non-linear coordinate systems for

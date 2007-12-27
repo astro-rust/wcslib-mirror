@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: fitshdr.h,v 4.2 2005/09/22 09:10:53 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: fitshdr.h,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -38,6 +39,9 @@
 *
 *   which formalizes NOST 100-2.0, a document produced by the NASA/Science
 *   Office of Standards and Technology, see http://fits.gsfc.nasa.gov.
+*
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
 *
 *   FITS header parser routine; fitshdr()
@@ -51,12 +55,13 @@
 *                        for example, as might be obtained conveniently via
 *                        the CFITSIO routine fits_hdr2str().
 *
-*                        Each header "card" consists of exactly 80 7-bit ASCII
-*                        printing characters in the range 0x20 to 0x7e (which
-*                        excludes NUL, BS, TAB, LF, FF and CR) especially
-*                        noting that the cards are NOT null-terminated.
+*                        Each header "keyrecord" (formerly "card image")
+*                        consists of exactly 80 7-bit ASCII printing
+*                        characters in the range 0x20 to 0x7e (which excludes
+*                        NUL, BS, TAB, LF, FF and CR) especially noting that
+*                        the keyrecords are NOT null-terminated.
 *
-*      ncards   int      Number of cards in header[].
+*      nkeyrec  int      Number of keyrecords in header[].
 *      nkeyids  int      Number of entries in keyids[].
 *
 *   Given and returned:
@@ -80,7 +85,7 @@
 *                                         fitskey structs returned by
 *                                         fitshdr() (see below).  Note that
 *                                         these are 0-relative array indices,
-*                                         not card numbers.
+*                                         not keyrecord numbers.
 *
 *                        If the keyword is found in the header the first index
 *                        will be set to the array index of its first
@@ -90,13 +95,14 @@
 *                        index will be set to the array index of its last
 *                        occurrence, otherwise it will be set to -1.
 *
-*                        All matched keywords will have their fitskey.cardno
+*                        All matched keywords will have their fitskey.keyno
 *                        member negated.
 *
 *   Returned:
-*      nreject  int*     Number of header cards rejected for syntax errors.
+*      nreject  int*     Number of header keyrecords rejected for syntax
+*                        errors.
 *      keys     struct fitskey**
-*                        Pointer to an array of ncards fitskey structs (see
+*                        Pointer to an array of nkeyrec fitskey structs (see
 *                        below) containing all keywords and keyvalues
 *                        extracted from the header.
 *
@@ -126,8 +132,8 @@
 *       b) Sect. 5.1.2.2 defines the "value indicator" as the characters "= "
 *          occurring in columns 9 and 10.  If these are absent then the
 *          keyword has no value and columns 9-80 may contain any ASCII text
-*          (but see note 2 for CONTINUE cards).  This is copied to the comment
-*          member of the fitskey struct.
+*          (but see note 2 for CONTINUE keyrecords).  This is copied to the
+*          comment member of the fitskey struct.
 *
 *       c) Sect. 5.1.2.3 states that a keyword may have a null (undefined)
 *          value if the value/comment field, columns 11-80, consists entirely
@@ -153,27 +159,26 @@
 *          "very long" integer as described below.
 *
 *       g) "END     " not followed by 72 blanks is not considered to be a
-*          legitimate end card.
+*          legitimate end keyrecord.
 *
 *    2) The parser supports a generalization of the OGIP Long String Keyvalue
 *       Convention (v1.0) whereby strings may be continued onto successive
-*       header cards.  A card contains a segment of a continued string if and
-*       only if
+*       header keyrecords.  A keyrecord contains a segment of a continued
+*       string if and only if
 *          a) it contains the pseudo-keyword "CONTINUE",
 *          b) columns 9 and 10 are both blank,
 *          c) columns 11 to 80 contain what would be considered a valid string
-*             keyvalue, including optional inline comment, if column 9 had
+*             keyvalue, including optional keycomment, if column 9 had
 *             contained '=',
-*          d) the previous card contained either a valid string keyvalue or a
-*             valid CONTINUE card.
-*       If any of these conditions is violated, the card is considered in
+*          d) the previous keyrecord contained either a valid string keyvalue
+*             or a valid CONTINUE keyrecord.
+*       If any of these conditions is violated, the keyrecord is considered in
 *       isolation.
 *
-*       Syntax errors in inline comments in a continued string are treated
-*       more permissively than usual; the '/' delimiter may be omitted
-*       provided that parsing of the string keyvalue is not compromised.
-*       However, the FITSHDR_COMMENT status bit will be set for the card (see
-*       below).
+*       Syntax errors in keycomments in a continued string are treated more
+*       permissively than usual; the '/' delimiter may be omitted provided
+*       that parsing of the string keyvalue is not compromised.  However, the
+*       FITSHDR_COMMENT status bit will be set for the keyrecord (see below).
 *
 *       As for normal strings, trailing blanks in a continued string are not
 *       significant.
@@ -190,29 +195,29 @@
 *   Keyword/value information
 *   -------------------------
 *   fitshdr() returns an array of fitskey structs, each of which contains the
-*   result of parsing one FITS header card:
+*   result of parsing one FITS header keyrecord:
 *
 *      int keyno
-*         Card number (1-relative) in the array passed as input to fitshdr().
-*         This will be negated if the keyword matched any specified in the
-*         keyids[] index.
+*         Keyrecord number (1-relative) in the array passed as input to
+*         fitshdr().  This will be negated if the keyword matched any
+*         specified in the keyids[] index.
 *
 *      int keyid
-*         Index into the first entry in keyids[] with which the card matches,
-*         else -1.
+*         Index into the first entry in keyids[] with which the keyrecord
+*         matches, else -1.
 *
 *      int status
-*         Status flag bit-vector for the header card employing the following
-*         bit masks defined as preprocessor macros:
+*         Status flag bit-vector for the header keyrecord employing the
+*         following bit masks defined as preprocessor macros:
 *
 *           FITSHDR_KEYWORD    Illegal keyword syntax.
 *           FITSHDR_KEYVALUE   Illegal keyvalue syntax.
-*           FITSHDR_COMMENT    Illegal inline comment syntax.
-*           FITSHDR_CARD       Illegal card, e.g. an END card with trailing
-*                              text.
-*           FITSHDR_TRAILER    Card following a valid END card.
+*           FITSHDR_COMMENT    Illegal keycomment syntax.
+*           FITSHDR_KEYREC     Illegal keyrecord, e.g. an END keyrecord with
+*                              trailing text.
+*           FITSHDR_TRAILER    Keyrecord following a valid END keyrecord.
 *
-*        The header card is syntactically correct if no bits are set.
+*        The header keyrecord is syntactically correct if no bits are set.
 *
 *      char keyword[12]
 *         Keyword name, is null-filled for keywords of less than eight
@@ -243,10 +248,10 @@
 *               -9223372036854775808 <= int64 <  -2147483648
 *            or          +2147483647 <  int64 <= +9223372036854775807.
 *            A native 64-bit data type may be defined via preprocessor macro
-*            WCS_INT64 defined in config.h, e.g. as 'long long int'; this will
-*            be typedef'd to 'int64' here.  If WCS_INT64 is not set, then
-*            int64 is typedef'd to int[3] instead and the keyvalue is to be
-*            computed as
+*            WCSLIB_INT64 defined in wcsconfig.h, e.g. as 'long long int';
+*            this will be typedef'd to 'int64' here.  If WCSLIB_INT64 is not
+*            set, then int64 is typedef'd to int[3] instead and the keyvalue
+*            is to be computed as
 *
 *                    ((keyvalue.k[2]) * 1000000000 +
 *                      keyvalue.k[1]) * 1000000000 +
@@ -297,18 +302,20 @@
 *            keyvalue.s (char[72]):  String (type == 8), null-terminated.
 *
 *      int ulen
-*         Where an inline comment contains a units string in the standard
-*         form, e.g. [m/s], the ulen member indicates its length, inclusive of
+*         Where a keycomment contains a units string in the standard form,
+*         e.g. [m/s], the ulen member indicates its length, inclusive of
 *         square brackets.  Otherwise ulen is zero.
 *
 *      char comment[84]
-*         Comment associated with the keyword or, for cards rejected because
-*         of syntax errors, the compete card itself with null-termination.
+*         Keycomment, i.e. comment associated with the keyword or, for
+*         keyrecords rejected because of syntax errors, the compete keyrecord
+*         itself with null-termination.
 *
 *         Comments are null-terminated with trailing spaces removed.  Leading
-*         spaces are also removed from inline comments (i.e. those immediately
-*         following the '/' character), but not from COMMENT or HISTORY cards
-*         or cards without a value indicator ("= " in columns 9-80).
+*         spaces are also removed from keycomments (i.e. those immediately
+*         following the '/' character), but not from COMMENT or HISTORY
+*         keyrecords or keyrecords without a value indicator ("= " in columns
+*         9-80).
 *
 *
 *   Status return values
@@ -321,7 +328,7 @@
 #ifndef WCSLIB_FITSHDR
 #define WCSLIB_FITSHDR
 
-#include "config.h"
+#include "wcsconfig.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -330,14 +337,15 @@ extern "C" {
 #define FITSHDR_KEYWORD  0x01
 #define FITSHDR_KEYVALUE 0x02
 #define FITSHDR_COMMENT  0x04
-#define FITSHDR_CARD     0x08
+#define FITSHDR_KEYREC   0x08
+#define FITSHDR_CARD     0x08   /* Alias for backwards compatibility. */
 #define FITSHDR_TRAILER  0x10
 
 
 extern const char *fitshdr_errmsg[];
 
-#ifdef WCS_INT64
-   typedef WCS_INT64 int64;
+#ifdef WCSLIB_INT64
+   typedef WCSLIB_INT64 int64;
 #else
    typedef int int64[3];
 #endif
@@ -352,9 +360,9 @@ struct fitskeyid {
 
 				/* Struct used for storing FITS keywords.   */
 struct fitskey {
-   int  keyno;			/* Header card sequence number (1-rel).     */
+   int  keyno;			/* Header keyrecord sequence number (1-rel).*/
    int  keyid;			/* Index into fitskeyid[].                  */
-   int  status;			/* Header card status bit flags.            */
+   int  status;			/* Header keyrecord status bit flags.       */
    char keyword[12];		/* Keyword name, null-filled.               */
    int  type;			/* Keyvalue type (see above).               */
    int  dummy;			/* (Dummy for alignment.)                   */
@@ -367,7 +375,7 @@ struct fitskey {
       char   s[72];		/* String values, null-terminated.          */
    } keyvalue;			/* Keyvalue.                                */
    int  ulen;			/* Length of units string.                  */
-   char comment[84];		/* Comment (or card), null-terminated.      */
+   char comment[84];		/* Comment (or keyrecord), null-terminated. */
 };
 
 int fitshdr(const char [], int, int, struct fitskeyid [], int *,
@@ -375,7 +383,7 @@ int fitshdr(const char [], int, int, struct fitskeyid [], int *,
 
 
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_FITSHDR */

@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.c,v 4.2 2005/09/22 09:14:18 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: wcsfix.c,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -108,7 +109,7 @@ int cdfix(struct wcsprm *wcs)
 
    if (wcs == 0x0) return 1;
 
-   if (wcs->altlin & 1 || wcs->altlin & 2 == 0) {
+   if ((wcs->altlin & 1) || !(wcs->altlin & 2)) {
       /* Either we have PCi_ja or there are no CDi_ja. */
       return -1;
    }
@@ -315,7 +316,7 @@ int celfix(struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Was an NCP or GLS projection code translated? */
@@ -326,7 +327,7 @@ int celfix(struct wcsprm *wcs)
          strcpy(wcs->ctype[wcs->lat]+5, "SIN");
 
          if (wcs->npvmax < wcs->npv + 2) {
-            /* Allocate space for two more PVi_ja cards. */
+            /* Allocate space for two more PVi_ja keyvalues. */
             if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
                if (!(wcs->pv = calloc(wcs->npv+2, sizeof(struct pvcard)))) {
                   wcs->pv = wcs->m_pv;
@@ -382,7 +383,7 @@ int spcfix(struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    if ((i = wcs->spec) < 0) {
@@ -434,7 +435,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    /* Initialize if required. */
    if (wcs == 0x0) return 1;
    if (wcs->flag != WCSSET) {
-      if (status = wcsset(wcs)) return status;
+      if ((status = wcsset(wcs))) return status;
    }
 
    /* Check that we have a cylindrical projection. */
@@ -485,8 +486,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    phi0 = (phimin + phimax) / 2.0;
    theta0 = 0.0;
 
-   if (status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
-                       stat)) {
+   if ((status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
+                        stat))) {
       return (status == 2) ? 5 : 9;
    }
 
@@ -496,14 +497,14 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
    img[0][wcs->lng] = x;
    img[0][wcs->lat] = y;
 
-   if (status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0])) {
+   if ((status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0]))) {
       return status;
    }
 
 
    /* Compute celestial coordinates at the new reference pixel. */
-   if (status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
-                       stat)) {
+   if ((status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
+                        stat))) {
       return status == 8 ? 10 : status;
    }
 

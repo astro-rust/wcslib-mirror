@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.c,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: cel.c,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -140,7 +141,7 @@ struct celprm *cel;
 {
    int status;
    const double tol = 1.0e-10;
-   double clat0, cphip, cthe0, lat0, lng0, phip, slat0, sphip, sthe0;
+   double clat0, cphip, cthe0, lat0, lng0, phip, slat0, slz, sphip, sthe0;
    double latp, latp1, latp2, lngp;
    double u, v, x, y, z;
    struct prjprm *celprj;
@@ -158,7 +159,7 @@ struct celprm *cel;
       celprj->theta0 = UNDEFINED;
    }
 
-   if (status = prjset(celprj)) {
+   if ((status = prjset(celprj))) {
       return status;
    }
 
@@ -236,12 +237,21 @@ struct celprm *cel;
          }
 
       } else {
-         if (fabs(slat0/z) > 1.0) {
-            return 3;
+         slz = slat0/z;
+         if (fabs(slz) > 1.0) {
+            if ((fabs(slz) - 1.0) < tol) {
+              if (slz > 0.0) {
+                 slz = 1.0;
+              } else {
+                 slz = -1.0;
+              }
+            } else {
+              return 3;
+            }
          }
 
          u = atan2d(y,x);
-         v = acosd(slat0/z);
+         v = acosd(slz);
 
          latp1 = u + v;
          if (latp1 > 180.0) {
@@ -367,13 +377,13 @@ int stat[];
    /* Initialize. */
    if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
-      if (status = celset(cel)) return status;
+      if ((status = celset(cel))) return status;
    }
 
    /* Apply spherical deprojection. */
    celprj = &(cel->prj);
-   if (status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
-                               stat)) {
+   if ((status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
+                                stat))) {
       if (status == 3) {
          status = 5;
       } else {
@@ -408,7 +418,7 @@ int stat[];
    /* Initialize. */
    if (cel == 0x0) return 1;
    if (cel->flag != CELSET) {
-      if (status = celset(cel)) return status;
+      if ((status = celset(cel))) return status;
    }
 
    /* Compute native coordinates. */
@@ -425,8 +435,8 @@ int stat[];
 
    /* Apply the spherical projection. */
    celprj = &(cel->prj);
-   if (status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x, y,
-                               stat)) {
+   if ((status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x,
+                                y, stat))) {
       return status == 2 ? 2 : 6;
    }
 

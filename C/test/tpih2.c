@@ -1,51 +1,54 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tpih2.c,v 4.2 2005/09/23 03:09:34 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: tpih2.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
 *   test header and using pgsbox() to plot coordinate graticules for the
 *   resulting wcsprm structs.
 *
-*   Input comes from file "test.fits" using either fits_hdr2str() from CFITSIO
+*   Input comes from file "pih.fits" using either fits_hdr2str() from CFITSIO
 *   if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
 *   otherwise.
 *
 *---------------------------------------------------------------------------*/
+
+#include <wcsconfig_tests.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-   #include <fitsio.h>
+#include <fitsio.h>
 #endif
 
 #include <cpgplot.h>
@@ -57,10 +60,10 @@
 int main()
 
 {
-   char infile[] = "test.fits";
+   char infile[] = "pih.fits";
    char devtyp[16], idents[3][80], nlcprm[1], opt[2];
    int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-   int  i, ic, gcode[2], naxis[2], ncards, nreject, nwcs, relax, status;
+   int  i, ic, gcode[2], naxis[2], nkeyrec, nreject, nwcs, relax, status;
    float  blc[2], trc[2];
    double cache[257][4], grid1[1], grid2[1], nldprm[1];
    struct wcsprm *wcs;
@@ -69,15 +72,20 @@ int main()
    char *header;
    fitsfile *fptr;
 #else
-   char card[81], header[28801];
+   char keyrec[81], header[28801];
    int  gotend, j, k;
    FILE *fptr;
 #endif
 
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setvbuf(stdout, NULL, _IOLBF, 0);
+
    printf("Testing WCSLIB parser for FITS image headers (tpih2.c)\n"
           "------------------------------------------------------\n\n");
 
-   /* Read in the FITS header discarding COMMENT, &c. cards in the process. */
+   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    status = 0;
 
@@ -86,7 +94,7 @@ int main()
       return 1;
    }
 
-   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &ncards, &status)) {
+   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -99,24 +107,24 @@ int main()
    }
 
    k = 0;
-   ncards = 0;
+   nkeyrec = 0;
    gotend = 0;
    for (j = 0; j < 10; j++) {
       for (i = 0; i < 36; i++) {
-         if (fgets(card, 81, fptr) == 0) {
+         if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
 
-         if (strncmp(card, "        ", 8) == 0) continue;
-         if (strncmp(card, "COMMENT ", 8) == 0) continue;
-         if (strncmp(card, "HISTORY ", 8) == 0) continue;
+         if (strncmp(keyrec, "        ", 8) == 0) continue;
+         if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
+         if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-         strncpy(header+k, card, 80);
+         strncpy(header+k, keyrec, 80);
          k += 80;
-         ncards++;
+         nkeyrec++;
 
-         if (strncmp(card, "END     ", 8) == 0) {
-            /* An END card was read, but read the rest of the block. */
+         if (strncmp(keyrec, "END     ", 8) == 0) {
+            /* An END keyrecord was read, but read the rest of the block. */
             gotend = 1;
          }
       }
@@ -126,10 +134,10 @@ int main()
    fclose(fptr);
 #endif
 
-   fprintf(stderr, "Found %d non-comment header cards.\n", ncards);
+   fprintf(stderr, "Found %d non-comment header keyrecords.\n", nkeyrec);
 
    relax = WCSHDR_all;
-   if (status = wcspih(header, ncards, relax, 3, &nreject, &nwcs, &wcs)) {
+   if ((status = wcspih(header, nkeyrec, relax, 2, &nreject, &nwcs, &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
@@ -171,7 +179,7 @@ int main()
    grid2[0] = 0.0;
 
    for (i = 0; i < nwcs; i++) {
-      if (status = wcsset(wcs+i)) {
+      if ((status = wcsset(wcs+i))) {
          fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;

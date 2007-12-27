@@ -1,21 +1,22 @@
 *=======================================================================
 *
-*   PGSBOX 4.2 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
+*   PGSBOX 4.3 - an implementation of the FITS WCS standard.
+*   Copyright (C) 1997-2007, Mark Calabretta
 *
-*   PGSBOX is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
+*   This file is part of PGSBOX.
 *
-*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
+*   PGSBOX is free software: you can redistribute it and/or modify
+*   it under the terms of the GNU Lesser General Public License as
+*   published by the Free Software Foundation, either version 3 of
+*   the License, or (at your option) any later version.
 *
-*   You should have received a copy of the GNU General Public License along
-*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+*   PGSBOX is distributed in the hope that it will be useful, but
+*   WITHOUT ANY WARRANTY; without even the implied warranty of
+*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+*   GNU Lesser General Public License for more details.
+*
+*   You should have received a copy of the GNU Lesser General Public
+*   License along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 *
 *   Correspondence concerning PGSBOX may be directed to:
 *      Internet email: mcalabre@atnf.csiro.au
@@ -27,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgsbox.f,v 4.2 2005/09/21 13:27:15 cal103 Exp $
+*   $Id: pgsbox.f,v 4.3 2007/12/27 05:49:14 cal103 Exp $
 *=======================================================================
 *
 *   PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -263,15 +264,6 @@
 *                           2: Invalid coordinate system
 *                           3: Cache overflow (see note 3).
 *
-*                        The following status returns are recognized for
-*                        opcodes +2 and +1
-*                          -1: Accept the returned (x,y) coordinates but
-*                              do not consider this as one end of a
-*                              crossing segment for labelling world
-*                              coordinate 1.
-*                          -2: Ditto for world coordinate 2.
-*                          -3: Ditto for world coordinates 1 and 2.
-*
 *   Notes on PGSBOX
 *   ---------------
 *
@@ -419,6 +411,15 @@
 *                           1: Invalid parameters.
 *                           2: Invalid world coordinate.
 *                           3: Invalid Cartesian coordinate.
+*
+*                        The following status returns are recognized for
+*                        opcodes +2 and +1
+*                          -1: Accept the returned (x,y) coordinates but
+*                              do not consider this as one end of a
+*                              crossing segment for labelling world
+*                              coordinate 1.
+*                          -2: Ditto for world coordinate 2.
+*                          -3: Ditto for world coordinates 1 and 2.
 *
 *   PGSBOX passes its NLCPRM, NLIPRM, and NLDPRM adjustable size array
 *   arguments of length NLC, NLI, and NLD to NLFUNC without
@@ -659,7 +660,7 @@
 *                    Iron out jumps.
                      WJUMP = WORLD(1) - W1PREV
                      IF (ABS(WJUMP).GT.180D0) THEN
-                        WJUMP = WJUMP + SIGN(WJUMP,180D0)
+                        WJUMP = WJUMP + SIGN(180D0,WJUMP)
                         WJUMP = 360D0*INT(WJUMP/360D0)
                         WORLD(1) = WORLD(1) - WJUMP
                      END IF
@@ -679,7 +680,7 @@
 *                    Iron out jumps.
                      WJUMP = WORLD(2) - W2PREV
                      IF (ABS(WJUMP).GT.180D0) THEN
-                        WJUMP = WJUMP + SIGN(WJUMP,180D0)
+                        WJUMP = WJUMP + SIGN(180D0,WJUMP)
                         WJUMP = 360D0*INT(WJUMP/360D0)
                         WORLD(2) = WORLD(2) - WJUMP
                      END IF
@@ -1266,8 +1267,10 @@
 
                   IF (IERR.GT.0) THEN
 *                    Flush buffer.
-                     IF (NP.GT.0) CALL PGLINE(NP, XR, YR)
-                     GO TO 110
+                     IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
+                     NP = 0
+                     GETEND = .TRUE.
+                     GO TO 100
                   END IF
 
                   IF (NP.EQ.BUFSIZ) THEN
@@ -1365,8 +1368,6 @@
 
                               IF (TCODE(J,FSEG).GT.0) THEN
 *                                Just want tick marks.
-*                                 X1 = XR(NP)
-*                                 Y1 = YR(NP)
                                  S = (XSCL*(X2-X1))**2 +
      :                               (YSCL*(Y2-Y1))**2
                                  S = SQRT(S)/TCODE(J,FSEG)

@@ -1,22 +1,23 @@
 ------------------------------------------------------------------------------
-                         WCSLIB 4.2 and PGSBOX 4.2
+                         WCSLIB 4.3 and PGSBOX 4.3
 ------------------------------------------------------------------------------
-    WCSLIB 4.2 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2005, Mark Calabretta
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
 
-    WCSLIB is free software; you can redistribute it and/or modify it under
-    the terms of the GNU General Public License as published by the Free
-    Software Foundation; either version 2 of the License, or (at your option)
-    any later version.
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
 
     WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
     WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-    details.
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
 
-    You should have received a copy of the GNU General Public License along
-    with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-    59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
     Correspondence concerning WCSLIB may be directed to:
        Internet email: mcalabre@atnf.csiro.au
@@ -33,7 +34,8 @@ INTRODUCTION
 WCSLIB is a C library, supplied with a full set of Fortran wrappers, that
 implements the "World Coordinate System" (WCS) convention in FITS (Flexible
 Image Transport System).  It also includes a PGPLOT-based routine, PGSBOX,
-for drawing general curvilinear coordinate graticules.
+for drawing general curvilinear coordinate graticules and a number of utility
+programs.
 
 The FITS data format is widely used within the international astronomical
 community, from the radio to gamma-ray regimes, for data interchange and
@@ -56,7 +58,10 @@ described in
 
   "Representations of spectral coordinates in FITS" (Paper III),
    Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
-   2005, A&A, (submitted)
+   2006, A&A, 446, 747 (Paper III)
+
+  "Mapping on the HEALPix Grid" (HPX),
+   Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, (in press)
 
 Paper IV, "Representations of distortions in FITS world coordinate systems",
 is in preparation.
@@ -66,7 +71,8 @@ Data System (ADS):
 
    http://adsabs.harvard.edu/
 
-Reprints of Papers I and II and drafts of Papers III and IV are available from
+Reprints of Papers I, II (+HPX) and III and a draft of Paper IV are available
+from
 
    http://www.atnf.csiro.au/~mcalabre/
 
@@ -75,7 +81,8 @@ and
    http://www.aoc.nrao.edu/~egreisen/
 
 The first of these sites also includes errata and supplementary material for
-Paper II and is the primary site for Paper IV while it is in preparation.
+Papers I, II and III and is the primary site for Paper IV while it is in
+preparation.
 
 Additional information on all aspects of FITS and its various software
 implementations may be found at the FITS Support Office
@@ -110,10 +117,12 @@ The general FITS IO library, CFITSIO, referred to elsewhere, is available from
 
    http://heasarc.gsfc.nasa.gov/fitsio
 
-This is used optionally by some of the high-level WCSLIB test programs.
+It is used optionally by some of the high-level WCSLIB test programs and is
+required by two of the utility programs.
 
 PGPLOT, a Fortran plotting package on which PGSBOX is based (see below) and
-also used by some of the WCSLIB self-test suite, is available from
+also used by some of the WCSLIB self-test suite and a utility program, is
+available from
 
    http://astro.caltech.edu/~tjp/pgplot/
 
@@ -143,12 +152,15 @@ within these:
 
        wcshdr.{h,c}    ...Routines for constructing wcsprm data structures
                           from information in a FITS header (uses wcspih()).
-       wcspih.l        ...Lexical parser for WCS cards in an image header.
+       wcspih.l        ...Lexical parser for WCS "keyrecords" in an image
+                          header.  A keyrecord (formerly called "card image")
+                          consists of a keyword, its value - the "keyvalue" -
+                          and an optional comment.
        getwcstab.{h,c} ...Implementation of a -TAB binary table reader in
                           CFITSIO.
 
-     A generic FITS header parser is also provided to handle non-WCS cards
-     which are ignored by wcspih():
+     A generic FITS header parser is also provided to handle non-WCS
+     keyrecords which are ignored by wcspih():
 
        fitshdr.{h,l}   ...Generic FITS header parser (not WCS-specific).
 
@@ -161,9 +173,9 @@ within these:
        wcsutrn.l       ...Lexical translator for non-standard units
                           specifications.
 
-     As a concrete example, within this layer the CTYPEia header cards would
-     be extracted from a FITS header and their values copied into the ctype[]
-     array within a wcsprm struct.  None of the header cards are interpreted.
+     As a concrete example, within this layer the CTYPEia keyvalues would be
+     extracted from a FITS header and copied into the ctype[] array within a
+     wcsprm struct.  None of the header keyrecords are interpreted.
 
   2) The middle layer analyses the WCS information obtained from the FITS
      header by the top-level routines, identifying the separate steps of the
@@ -177,8 +189,8 @@ within these:
        wcsunits.{h,c}  ...Unit conversions (uses wcsulex()).
        wcsulex.l       ...Lexical parser for units specifications.
 
-     To continue the above example, within this layer the ctype[] cards in a
-     wcsprm struct are analysed to determine the nature of the coordinate
+     To continue the above example, within this layer the ctype[] keyvalues in
+     a wcsprm struct are analysed to determine the nature of the coordinate
      axes in the image.
 
   3) Applications programmers who use the top- and middle-level routines
@@ -245,6 +257,22 @@ a world coordinate system.  WCSLIB provides a PGPLOT-based subroutine, PGSBOX
 function - PGWCSL provides the interface to WCSLIB.  A C wrapper, cpgsbox(),
 is also provided, see below.
 
+Several utility programs are also distributed with WCSLIB:
+
+  1) HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate
+     system.  The input data may be stored in a FITS file as a primary image
+     or image extension, or as a binary table extension.  Both NESTED and RING
+     pixel indices are supported.  It uses CFITSIO.
+
+  2) fitshdr lists headers from a FITS file specified on the command line, or
+     else on stdin, printing them as 80-character keyrecords without trailing
+     blanks.  It is independent of WCSLIB.
+
+  3) wcsgrid extracts the WCS keywords for an image from the specified FITS
+     file and uses pgsbox() to plot a 2-D coordinate graticule for it.  It
+     requires WCSLIB, PGSBOX and CFITSIO.
+
+
 
 WCSLIB DATA STRUCTURES
 ----------------------
@@ -301,13 +329,30 @@ header files for a detailed description.
 
 
 
+THREAD-SAFETY
+-------------
+
+With the following exceptions WCSLIB 4.3 is thread-safe:
+
+  1) The C code generated by Flex is not re-entrant.  Flex does have the
+     capacity for producing re-entrant scanners but they have a different
+     API.  This may be handled by a compile-time option in future but in the
+     meantime calls to the header parsers should be serialized via a mutex.
+
+  2) The low-level functions wcsnpv() and wcsnps() are not thread-safe but
+     within the library itself they are only used by the Flex scanners
+     wcspih() and wcsbth().  They would rarely need to be used by application
+     programmers.
+
+
+
 EXAMPLE CODE, TESTING AND VERIFICATION
 --------------------------------------
 
 WCSLIB has an extensive test suite which also provides programming templates
 as well as demonstrations.  Test programs, with names that indicate the main
-WCSLIB routine under test, reside in ./test and each contains a brief
-description of its purpose.
+WCSLIB routine under test, reside in ./{C,Fortran}/test and each contains a
+brief description of its purpose.
 
 The high- and middle-level test programs are more instructive for applications
 programming, while the low-level tests are vital for verifying the integrity
@@ -317,16 +362,17 @@ High level:
 
   twcstab provides an example of high-level applications programming using
   WCSLIB and CFITSIO.  It constructs an input FITS test file, specifically for
-  testing TAB coordinates, partly using wcstab.cards, and then extracts the
+  testing TAB coordinates, partly using wcstab.keyrec, and then extracts the
   coordinate description from it following the steps outlined in wcshdr.h.
 
   tpih1 and tpih2 verify wcspih().  The first prints the contents of the
   structs returned by wcspih() using wcsprt() and the second uses cpgsbox() to
   draw coordinate graticules.  Input for these comes from a FITS WCS test
-  header implemented as a list of card images, wcs.cards, one card per line,
-  together with a program, tofits, that compiles these into a valid FITS file.
+  header implemented as a list of keyrecords, wcs.keyrec, one keyrecord per
+  line, together with a program, tofits, that compiles these into a valid FITS
+  file.
 
-  tfitshdr also uses wcs.cards to test the generic FITS header parsing
+  tfitshdr also uses wcs.keyrec to test the generic FITS header parsing
   routine.
 
   twcsfix sets up a wcsprm struct containing various non-standard constructs
@@ -393,7 +439,7 @@ Low level:
 WCSLIB FORTRAN WRAPPERS
 -----------------------
 
-The FORTRAN subdirectory contains wrappers, written in C, that allow Fortran
+The Fortran subdirectory contains wrappers, written in C, that allow Fortran
 programs to use WCSLIB.
 
 A prerequisite for using the wrappers is an understanding of the usage of the
@@ -533,4 +579,4 @@ g77.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: README,v 4.2 2005/09/23 04:55:25 cal103 Exp $
+$Id: README,v 4.3 2007/12/27 05:57:06 cal103 Exp $

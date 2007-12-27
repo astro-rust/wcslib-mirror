@@ -1,47 +1,51 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.h,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: prj.h,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.2 - C routines that implement the spherical map projections
+*   WCSLIB 4.3 - C routines that implement the spherical map projections
 *   recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
-*      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (paper I)
+*      Greisen, E.W., & Calabretta, M.R. 2002, A&A, 395, 1061 (Paper I)
 *
 *      "Representations of celestial coordinates in FITS",
-*      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (paper II)
+*      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
+*
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
 *
-*   Summary of routines
-*   -------------------
+*   Summary of the prj routines
+*   ---------------------------
 *   These routines implement the spherical map projections defined by the FITS
 *   WCS standard.  They are based on the prjprm struct, described in detail
 *   below, which contains all information needed for the computations.  The
@@ -503,18 +507,16 @@ struct prjprm {
 
    double w[10];		/* Intermediate values.                     */
    int    n;			/* Intermediate value.                      */
+   int    padding;		/* (Dummy inserted for alignment purposes.) */
 
    int (*prjx2s)(PRJX2S);	/* Pointers to the spherical projection and */
    int (*prjs2x)(PRJS2X);	/* deprojection functions.                  */
-
-   double *p;			/* Aliased to pv[] by prjini() for backward */
-                                /* compatibility with WCSLIB 2.x.           */
 };
 
 #define PRJLEN (sizeof(struct prjprm)/sizeof(int))
 
 
-/* Use the preprocessor to declare function prototypes. */
+/* Use the preprocessor to declare function prototypes (see above). */
 int prjini(PRJINI);
 int prjprt(PRJPRT);
 
@@ -553,154 +555,8 @@ PROTO(qsc)
 PROTO(hpx)
 
 
-/* Define macros for scalar invokation for compatibility with WCSLIB 2.x. */
-#define prjfwd_errmsg prj_errmsg
-#define prjrev_errmsg prj_errmsg
-
-extern int prj_stat;
-#define prjrev(x, y, prj, phi, theta) \
-        prjx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define prjfwd(phi, theta, prj, x, y) \
-        prjs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define azprev(x, y, prj, phi, theta) \
-        azpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define azpfwd(phi, theta, prj, x, y) \
-        azps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define szprev(x, y, prj, phi, theta) \
-        szpx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define szpfwd(phi, theta, prj, x, y) \
-        szps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define tanrev(x, y, prj, phi, theta) \
-        tanx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define tanfwd(phi, theta, prj, x, y) \
-        tans2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define stgrev(x, y, prj, phi, theta) \
-        stgx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define stgfwd(phi, theta, prj, x, y) \
-        stgs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define sinrev(x, y, prj, phi, theta) \
-        sinx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define sinfwd(phi, theta, prj, x, y) \
-        sins2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define arcrev(x, y, prj, phi, theta) \
-        arcx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define arcfwd(phi, theta, prj, x, y) \
-        arcs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define zpnrev(x, y, prj, phi, theta) \
-        zpnx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define zpnfwd(phi, theta, prj, x, y) \
-        zpns2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define zearev(x, y, prj, phi, theta) \
-        zeax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define zeafwd(phi, theta, prj, x, y) \
-        zeas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define airrev(x, y, prj, phi, theta) \
-        airx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define airfwd(phi, theta, prj, x, y) \
-        airs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define cyprev(x, y, prj, phi, theta) \
-        cypx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define cypfwd(phi, theta, prj, x, y) \
-        cyps2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define cearev(x, y, prj, phi, theta) \
-        ceax2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define ceafwd(phi, theta, prj, x, y) \
-        ceas2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define carrev(x, y, prj, phi, theta) \
-        carx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define carfwd(phi, theta, prj, x, y) \
-        cars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define merrev(x, y, prj, phi, theta) \
-        merx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define merfwd(phi, theta, prj, x, y) \
-        mers2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define sflrev(x, y, prj, phi, theta) \
-        sflx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define sflfwd(phi, theta, prj, x, y) \
-        sfls2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define parrev(x, y, prj, phi, theta) \
-        parx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define parfwd(phi, theta, prj, x, y) \
-        pars2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define molrev(x, y, prj, phi, theta) \
-        molx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define molfwd(phi, theta, prj, x, y) \
-        mols2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define aitrev(x, y, prj, phi, theta) \
-        aitx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define aitfwd(phi, theta, prj, x, y) \
-        aits2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define coprev(x, y, prj, phi, theta) \
-        copx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define copfwd(phi, theta, prj, x, y) \
-        cops2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define coerev(x, y, prj, phi, theta) \
-        coex2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define coefwd(phi, theta, prj, x, y) \
-        coes2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define codrev(x, y, prj, phi, theta) \
-        codx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define codfwd(phi, theta, prj, x, y) \
-        cods2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define coorev(x, y, prj, phi, theta) \
-        coox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define coofwd(phi, theta, prj, x, y) \
-        coos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define bonrev(x, y, prj, phi, theta) \
-        bonx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define bonfwd(phi, theta, prj, x, y) \
-        bons2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define pcorev(x, y, prj, phi, theta) \
-        pcox2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define pcofwd(phi, theta, prj, x, y) \
-        pcos2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define tscrev(x, y, prj, phi, theta) \
-        tscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define tscfwd(phi, theta, prj, x, y) \
-        tscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define cscrev(x, y, prj, phi, theta) \
-        cscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define cscfwd(phi, theta, prj, x, y) \
-        cscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define qscrev(x, y, prj, phi, theta) \
-        qscx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define qscfwd(phi, theta, prj, x, y) \
-        qscs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-#define hpxrev(x, y, prj, phi, theta) \
-        hpxx2s(prj, 1, 1, 1, 1, &(x), &(y), phi, theta, &prj_stat)
-#define hpxfwd(phi, theta, prj, x, y) \
-        hpxs2x(prj, 1, 1, 1, 1, &(phi), &(theta), x, y, &prj_stat)
-
-
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_PROJ */

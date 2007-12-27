@@ -1,37 +1,43 @@
 /*============================================================================
-*
-*   PGSBOX 4.2 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
-*
-*   PGSBOX is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cpgsbox.c,v 4.2 2005/09/21 13:27:15 cal103 Exp $
+
+    PGSBOX 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1997-2007, Mark Calabretta
+
+    This file is part of PGSBOX.
+
+    PGSBOX is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with PGSBOX.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning PGSBOX may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: cpgsbox.c,v 4.3 2007/12/27 05:49:14 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 #include "cpgsbox.h"
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define pgsbok_ F77_FUNC(pgsbok, PGSBOK)
+#define pglbok_ F77_FUNC(pglbok, PGLBOK)
 
 void pgsbok_(const float blc[2], const float trc[2], char idents[3][80],
              const char opt[2], const int *labctl, const int *labden,

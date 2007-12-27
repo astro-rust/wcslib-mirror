@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: lin.c,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: lin.c,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -197,7 +198,7 @@ struct linprm *lindst;
       return 2;
    }
 
-   if (status = linini(alloc, naxis, lindst)) {
+   if ((status = linini(alloc, naxis, lindst))) {
       return status;
    }
 
@@ -286,7 +287,7 @@ const struct linprm *lin;
 
    printf("       flag: %d\n", lin->flag);
    printf("      naxis: %d\n", lin->naxis);
-   printf("      crpix: 0x%x\n", (int)lin->crpix);
+   printf("      crpix: %p\n", (void *)lin->crpix);
    printf("            ");
    for (i = 0; i < lin->naxis; i++) {
       printf("  %- 11.5g", lin->crpix[i]);
@@ -294,7 +295,7 @@ const struct linprm *lin;
    printf("\n");
 
    k = 0;
-   printf("         pc: 0x%x\n", (int)lin->pc);
+   printf("         pc: %p\n", (void *)lin->pc);
    for (i = 0; i < lin->naxis; i++) {
       printf("    pc[%d][]:", i);
       for (j = 0; j < lin->naxis; j++) {
@@ -303,7 +304,7 @@ const struct linprm *lin;
       printf("\n");
    }
 
-   printf("      cdelt: 0x%x\n", (int)lin->cdelt);
+   printf("      cdelt: %p\n", (void *)lin->cdelt);
    printf("            ");
    for (i = 0; i < lin->naxis; i++) {
       printf("  %- 11.5g", lin->cdelt[i]);
@@ -313,7 +314,7 @@ const struct linprm *lin;
    printf("      unity: %d\n", lin->unity);
 
    if (lin->piximg == 0x0) {
-      printf("     piximg: (null)\n");
+      printf("     piximg: (nil)\n");
    } else {
       k = 0;
       for (i = 0; i < lin->naxis; i++) {
@@ -326,7 +327,7 @@ const struct linprm *lin;
    }
 
    if (lin->imgpix == 0x0) {
-      printf("     imgpix: (null)\n");
+      printf("     imgpix: (nil)\n");
    } else {
       k = 0;
       for (i = 0; i < lin->naxis; i++) {
@@ -340,13 +341,13 @@ const struct linprm *lin;
 
    printf("     m_flag: %d\n", lin->m_flag);
    printf("    m_naxis: %d\n", lin->m_naxis);
-   printf("    m_crpix: 0x%x", (int)lin->m_crpix);
+   printf("    m_crpix: %p", (void *)lin->m_crpix);
    if (lin->m_crpix == lin->crpix) printf("  (= crpix)");
    printf("\n");
-   printf("       m_pc: 0x%x", (int)lin->m_pc);
+   printf("       m_pc: %p", (void *)lin->m_pc);
    if (lin->m_pc == lin->pc) printf("  (= pc)");
    printf("\n");
-   printf("    m_cdelt: 0x%x", (int)lin->m_cdelt);
+   printf("    m_cdelt: %p", (void *)lin->m_cdelt);
    if (lin->m_cdelt == lin->cdelt) printf("  (= cdelt)");
    printf("\n");
 
@@ -429,7 +430,7 @@ struct linprm *lin;
       }
 
       /* Compute the image-to-pixel transformation matrix. */
-      if (status = matinv(n, lin->piximg, lin->imgpix)) {
+      if ((status = matinv(n, lin->piximg, lin->imgpix))) {
          return status;
       }
    }
@@ -459,7 +460,7 @@ double imgcrd[];
    /* Initialize. */
    if (lin == 0x0) return 1;
    if (lin->flag != LINSET) {
-      if (status = linset(lin)) return status;
+      if ((status = linset(lin))) return status;
    }
 
    n = lin->naxis;
@@ -521,7 +522,7 @@ double pixcrd[];
    /* Initialize. */
    if (lin == 0x0) return 1;
    if (lin->flag != LINSET) {
-      if (status = linset(lin)) return status;
+      if ((status = linset(lin))) return status;
    }
 
    n = lin->naxis;

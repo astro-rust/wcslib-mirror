@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.c,v 4.2 2005/09/22 08:59:02 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: tab.c,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -235,7 +236,7 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
 
       if (K) {
          tab->K[m] = K[m];
-         if (dp = tab->index[m]) {
+         if ((dp = tab->index[m])) {
             for (k = 0; k < K[m]; k++) {
                *(dp++) = k;
             }
@@ -293,39 +294,39 @@ int tabmem(struct tabprm *tab)
    }
 
    if (tab->m_K == 0x0) {
-      if (tab->m_K = tab->K) {
+      if ((tab->m_K = tab->K)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_map == 0x0) {
-      if (tab->m_map = tab->map) {
+      if ((tab->m_map = tab->map)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_crval == 0x0) {
-      if (tab->m_crval = tab->crval) {
+      if ((tab->m_crval = tab->crval)) {
          tab->m_flag = TABSET;
       }
    }
 
    if (tab->m_index == 0x0) {
-      if (tab->m_index = tab->index) {
+      if ((tab->m_index = tab->index)) {
          tab->m_flag = TABSET;
       }
    }
 
    for (m = 0; m < tab->m_M; m++) {
       if (tab->m_indxs[m] == 0x0 || tab->m_indxs[m] == (double *)0x1) {
-         if (tab->m_indxs[m] = tab->index[m]) {
+         if ((tab->m_indxs[m] = tab->index[m])) {
             tab->m_flag = TABSET;
          }
       }
    }
 
    if (tab->m_coord == 0x0 || tab->m_coord == (double *)0x1) {
-      if (tab->m_coord = tab->coord) {
+      if ((tab->m_coord = tab->coord)) {
          tab->m_flag = TABSET;
       }
    }
@@ -350,7 +351,7 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
       return 2;
    }
 
-   if (status = tabini(alloc, M, tabsrc->K, tabdst)) {
+   if ((status = tabini(alloc, M, tabsrc->K, tabdst))) {
       return status;
    }
 
@@ -362,7 +363,7 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
    }
 
    for (m = 0; m < M; m++) {
-      if (srcp = tabsrc->index[m]) {
+      if ((srcp = tabsrc->index[m])) {
          dstp = tabdst->index[m];
          for (k = 0; k < tabsrc->K[m]; k++) {
             *(dstp++) = *(srcp++);
@@ -467,7 +468,7 @@ int tabprt(const struct tabprm *tab)
    printf("          M: %d\n", tab->M);
 
    /* Array dimensions. */
-   printf("          K: 0x%x\n", (int)tab->K);
+   printf("          K: %p\n", (void *)tab->K);
    printf("            ");
    for (m = 0; m < tab->M; m++) {
       printf("%6d", tab->K[m]);
@@ -475,7 +476,7 @@ int tabprt(const struct tabprm *tab)
    printf("\n");
 
    /* Map vector. */
-   printf("        map: 0x%x\n", (int)tab->map);
+   printf("        map: %p\n", (void *)tab->map);
    printf("            ");
    for (m = 0; m < tab->M; m++) {
       printf("%6d", tab->map[m]);
@@ -483,7 +484,7 @@ int tabprt(const struct tabprm *tab)
    printf("\n");
 
    /* Reference index value. */
-   printf("      crval: 0x%x\n", (int)tab->crval);
+   printf("      crval: %p\n", (void *)tab->crval);
    printf("            ");
    for (m = 0; m < tab->M; m++) {
       printf("  %- 11.5g", tab->crval[m]);
@@ -491,9 +492,9 @@ int tabprt(const struct tabprm *tab)
    printf("\n");
 
    /* Index vectors. */
-   printf("      index: 0x%x\n", (int)tab->index);
+   printf("      index: %p\n", (void *)tab->index);
    for (m = 0; m < tab->M; m++) {
-      printf("   index[%d]: 0x%x", m, (int)tab->index[m]);
+      printf("   index[%d]: %p", m, (void *)tab->index[m]);
       if (tab->index[m]) {
          for (k = 0; k < tab->K[m]; k++) {
             if (k%5 == 0) {
@@ -506,7 +507,7 @@ int tabprt(const struct tabprm *tab)
    }
 
    /* Coordinate array. */
-   printf("      coord: 0x%x\n", (int)tab->coord);
+   printf("      coord: %p\n", (void *)tab->coord);
    dp = tab->coord;
    for (n = 0; n < tab->nc; n++) {
       /* Array index. */
@@ -529,9 +530,9 @@ int tabprt(const struct tabprm *tab)
    printf("         nc: %d\n", tab->nc);
 
    if (tab->sense == 0x0) {
-      printf("      sense: (null)\n");
+      printf("      sense: (nil)\n");
    } else {
-      printf("      sense: 0x%x\n", (int)tab->sense);
+      printf("      sense: %p\n", (void *)tab->sense);
       printf("            ");
       for (m = 0; m < tab->M; m++) {
          printf("%6d", tab->sense[m]);
@@ -540,9 +541,9 @@ int tabprt(const struct tabprm *tab)
    }
 
    if (tab->p0 == 0x0) {
-      printf("         p0: (null)\n");
+      printf("         p0: (nil)\n");
    } else {
-      printf("         p0: 0x%x\n", (int)tab->p0);
+      printf("         p0: %p\n", (void *)tab->p0);
       printf("            ");
       for (m = 0; m < tab->M; m++) {
          printf("%6d", tab->p0[m]);
@@ -551,9 +552,9 @@ int tabprt(const struct tabprm *tab)
    }
 
    if (tab->delta == 0x0) {
-      printf("      delta: (null)\n");
+      printf("      delta: (nil)\n");
    } else {
-      printf("      delta: 0x%x\n", (int)tab->delta);
+      printf("      delta: %p\n", (void *)tab->delta);
       printf("            ");
       for (m = 0; m < tab->M; m++) {
          printf("  %- 11.5g", tab->delta[m]);
@@ -561,7 +562,7 @@ int tabprt(const struct tabprm *tab)
       printf("\n");
    }
 
-   printf("    extrema: 0x%x\n", (int)tab->extrema);
+   printf("    extrema: %p\n", (void *)tab->extrema);
    dp = tab->extrema;
    for (n = 0; n < tab->nc/tab->K[0]; n++) {
       /* Array index. */
@@ -588,28 +589,28 @@ int tabprt(const struct tabprm *tab)
    printf("        m_M: %d\n", tab->m_M);
    printf("        m_N: %d\n", tab->m_N);
 
-   printf("        m_K: 0x%x", (int)tab->m_K);
+   printf("        m_K: %p", (void *)tab->m_K);
    if (tab->m_K == tab->K) printf("  (= K)");
    printf("\n");
 
-   printf("      m_map: 0x%x", (int)tab->m_map);
+   printf("      m_map: %p", (void *)tab->m_map);
    if (tab->m_map == tab->map) printf("  (= map)");
    printf("\n");
 
-   printf("    m_crval: 0x%x", (int)tab->m_crval);
+   printf("    m_crval: %p", (void *)tab->m_crval);
    if (tab->m_crval == tab->crval) printf("  (= crval)");
    printf("\n");
 
-   printf("    m_index: 0x%x", (int)tab->m_index);
+   printf("    m_index: %p", (void *)tab->m_index);
    if (tab->m_index == tab->index) printf("  (= index)");
    printf("\n");
    for (m = 0; m < tab->M; m++) {
-      printf(" m_indxs[%d]: 0x%x", m, (int)tab->m_indxs[m]);
+      printf(" m_indxs[%d]: %p", m, (void *)tab->m_indxs[m]);
       if (tab->m_indxs[m] == tab->index[m]) printf("  (= index[%d])", m);
       printf("\n");
    }
 
-   printf("    m_coord: 0x%x", (int)tab->m_coord);
+   printf("    m_coord: %p", (void *)tab->m_coord);
    if (tab->m_coord == tab->coord) printf("  (= coord)");
    printf("\n");
 
@@ -815,7 +816,7 @@ int tabx2s(
    /* Initialize if required. */
    if (tab == 0x0) return 1;
    if (tab->flag != TABSET) {
-      if (status = tabset(tab)) return status;
+      if ((status = tabset(tab))) return status;
    }
 
    /* This is used a lot. */
@@ -1027,7 +1028,7 @@ int tabs2x(
    /* Initialize if required. */
    if (tab == 0x0) return 1;
    if (tab->flag != TABSET) {
-      if (status = tabset(tab)) return status;
+      if ((status = tabset(tab))) return status;
    }
 
    /* This is used a lot. */

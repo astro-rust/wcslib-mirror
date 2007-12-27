@@ -1,3 +1,16 @@
+PGSBOX version 4.3 (2007/12/27)
+-------------------------------
+
+* Miscellaneous improvements to PGSBOX.
+
+* Do Fortran name mangling using using an autoconf-defined macro.
+
+* General improvements to the makefile for portability, including not relying
+  on "." being in the PATH when running tests.
+
+* Switched licensing to LGPL 3.0.
+
+
 PGSBOX version 4.2 (2005/09/23)
 -------------------------------
 
@@ -121,4 +134,4 @@ Support routines:
   WCSLIB) with a FORTRAN-like interface (for PGSBOX).
 
 ------------------------------------------------------------------------------
-$Id: CHANGES,v 4.2 2005/09/23 04:23:56 cal103 Exp $
+$Id: CHANGES,v 4.3 2007/12/27 05:49:14 cal103 Exp $

@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcstab.c,v 4.2 2005/09/22 08:14:21 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: twcstab.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   twcstab tests wcstab() and also provides sample code for using it in
@@ -36,7 +37,7 @@
 *   is completely independent of it.
 *
 *   The input FITS file is constructed by create_input() from a list of header
-*   cards in wcstab.cards together with some hard-coded parameters.  The
+*   keyrecords in wcstab.keyrec together with some hard-coded parameters.  The
 *   output fits file, wcstab.fits, is left for inspection.
 *
 *===========================================================================*/
@@ -58,10 +59,14 @@ int main()
 
 {
    char *header;
-   int  i, ncard, nreject, nwcs, stat[NWCSFIX], status = 0;
+   int  i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
    fitsfile *fptr;
    struct wcsprm *wcs;
 
+
+   /* Set line buffering in case stdout is redirected to a file, otherwise
+    * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+   setvbuf(stdout, NULL, _IOLBF, 0);
 
    printf("Testing -TAB interpreter (twcstab.c)\n"
           "------------------------------------\n\n");
@@ -74,7 +79,8 @@ int main()
 
    /* Open the FITS test file and read the primary header. */
    fits_open_file(&fptr, "wcstab.fits", READONLY, &status);
-   if (status = fits_hdr2str(fptr, 1, NULL, 0, &header, &ncard, &status)) {
+   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec,
+                              &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
@@ -85,19 +91,20 @@ int main()
    /*-----------------------------------------------------------------------*/
 
    /* Parse the primary header of the FITS file. */
-   if (status = wcspih(header, ncard, WCSHDR_all, 2, &nreject, &nwcs, &wcs)) {
+   if ((status = wcspih(header, nkeyrec, WCSHDR_all, 2, &nreject, &nwcs,
+                        &wcs))) {
       fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
    }
 
    /* Read coordinate arrays from the binary table extension. */
-   if (status = fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb,
-       &status)) {
+   if ((status = fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb,
+                                  &status))) {
       fits_report_error(stderr, status);
       return 1;
    }
 
    /* Translate non-standard WCS keyvalues. */
-   if (status = wcsfix(7, 0, wcs, stat)) {
+   if ((status = wcsfix(7, 0, wcs, stat))) {
       for (i = 0; i < NWCSFIX; i++) {
          if (stat[i] > 0) {
             fprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
@@ -139,8 +146,8 @@ int create_input()
 {
    const double TWOPI = 2.0 * 3.14159265358979323846;
 
-   /* These must match wcstab.cards. */
-   const char infile[] = "test/wcstab.cards";
+   /* These must match wcstab.keyrec. */
+   const char infile[] = "test/wcstab.keyrec";
    const long NAXIS1 = 256;
    const long NAXIS2 = 128;
    const long NAXIS3 =   4;
@@ -163,7 +170,7 @@ int create_input()
                       2001.59234, 2001.59239, 2002.18265, 2002.18301};
    double tindex[] = {0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0};
 
-   char   card[84];
+   char   keyrec[84];
    int    i, status;
    long   dummy, firstelem, k1, k2, p1, p2, p3;
    float  array[2*K1*K2], *fp, image[256];
@@ -171,7 +178,7 @@ int create_input()
    FILE   *stream;
    fitsfile *fptr;
 
-   /* Look for the input header cards. */
+   /* Look for the input header keyrecords. */
    if ((stream = fopen(infile+5, "r")) == 0x0) {
       if ((stream = fopen(infile, "r")) == 0x0) {
          printf("ERROR opening %s\n", infile);
@@ -183,16 +190,16 @@ int create_input()
    status = 0;
    fits_create_file(&fptr, "!wcstab.fits", &status);
 
-   /* Convert header cards to FITS. */
-   while (fgets(card, 82, stream) != NULL) {
+   /* Convert header keyrecords to FITS. */
+   while (fgets(keyrec, 82, stream) != NULL) {
       /* Ignore meta-comments (copyright information, etc.). */
-      if (card[0] == '*') continue;
+      if (keyrec[0] == '*') continue;
 
       /* Strip off the newline. */
-      i = strlen(card) - 1;
-      if (card[i] == '\n') card[i] = '\0';
+      i = strlen(keyrec) - 1;
+      if (keyrec[i] == '\n') keyrec[i] = '\0';
 
-      fits_write_record(fptr, card, &status);
+      fits_write_record(fptr, keyrec, &status);
    }
 
    /* Create and write some phoney image data. */
@@ -223,10 +230,10 @@ int create_input()
       "WCS Coordinate lookup table", &status);
    fits_insert_key_lng(fptr, "EXTVER", 1L, "Table number 1", &status);
 
-   /* Write the TDIM1 card after TFORM1. */
-   fits_read_key_str(fptr, "TFORM1", card, NULL, &status);
-   sprintf(card, "(2,%ld,%ld)", K1, K2);
-   fits_insert_key_str(fptr, "TDIM1", card, "Dimensions of 3-D array",
+   /* Write the TDIM1 keyrecord after TFORM1. */
+   fits_read_key_str(fptr, "TFORM1", keyrec, NULL, &status);
+   sprintf(keyrec, "(2,%ld,%ld)", K1, K2);
+   fits_insert_key_str(fptr, "TDIM1", keyrec, "Dimensions of 3-D array",
       &status);
 
    /* Plate carree projection with a bit of noise for the sake of realism. */
@@ -275,13 +282,13 @@ int create_input()
       "WCS Coordinate lookup table", &status);
    fits_insert_key_lng(fptr, "EXTVER", 2L, "Table number 2", &status);
 
-   /* Write the TDIM2 card after TFORM2. */
-   fits_read_key_str(fptr, "TFORM2", card, NULL, &status);
+   /* Write the TDIM2 keyrecord after TFORM2. */
+   fits_read_key_str(fptr, "TFORM2", keyrec, NULL, &status);
    fits_insert_key_str(fptr, "TDIM2", "(1,8)", "Dimensions of 2-D array",
       &status);
 
-   /* Write the TDIM4 card after TFORM4. */
-   fits_read_key_str(fptr, "TFORM4", card, NULL, &status);
+   /* Write the TDIM4 keyrecord after TFORM4. */
+   fits_read_key_str(fptr, "TFORM4", keyrec, NULL, &status);
    fits_insert_key_str(fptr, "TDIM4", "(1,8)", "Dimensions of 2-D array",
       &status);
 
@@ -312,13 +319,13 @@ int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs)
 
    /* Initialize the wcsprm struct, also taking control of memory allocated by
     * fits_read_wcstab(). */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       fprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       return 1;
    }
 
    /* Print the struct. */
-   if (status = wcsprt(wcs)) return status;
+   if ((status = wcsprt(wcs))) return status;
 
    /* Compute coordinates in the corners. */
    fits_read_key(fptr, TINT, "NAXIS1", &naxis1, NULL, &status);
@@ -349,8 +356,8 @@ int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs)
       x3 = naxis3;
    }
 
-   if (status = wcsp2s(wcs, 8, 4, pixcrd[0], imgcrd[0], phi, theta, world[0],
-                       stat)) {
+   if ((status = wcsp2s(wcs, 8, 4, pixcrd[0], imgcrd[0], phi, theta, world[0],
+                        stat))) {
       fprintf(stderr, "\n\nwcsp2s ERROR %d: %s.\n", status,
               wcs_errmsg[status]);
 

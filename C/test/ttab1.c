@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: ttab1.c,v 4.2 2005/09/22 02:15:15 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: ttab1.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   ttab1 tests the -TAB routines for closure.
@@ -74,7 +75,7 @@ int main()
    /* First a 1-dimensional table from Sect. 6.2.3 of Paper III. */
    printf("\nOne-dimensional test:\n");
    tab.flag = -1;
-   if (status = tabini(1, M, K, &tab)) {
+   if ((status = tabini(1, M, K, &tab))) {
       printf("tabini ERROR %d: %s.\n", status, tab_errmsg[status]);
       return 1;
    }
@@ -117,11 +118,11 @@ int main()
    xt0[10] = 4.0           - crpix4;
    xt0[11] = 4.5 - epsilon - crpix4;
 
-   if (status = tabx2s(&tab, 12, 1, (double *)xt0, (double *)time, stat0)) {
+   if ((status = tabx2s(&tab, 12, 1, (double *)xt0, (double *)time, stat0))) {
       printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
    }
 
-   if (status = tabs2x(&tab, 12, 1, (double *)time, (double *)xt1, stat1)) {
+   if ((status = tabs2x(&tab, 12, 1, (double *)time, (double *)xt1, stat1))) {
       printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
    }
 
@@ -161,7 +162,7 @@ int main()
    /* Now a 2-dimensional table. */
    printf("Two-dimensional test:\n");
    tab.flag = -1;
-   if (status = tabini(1, M, K, &tab)) {
+   if ((status = tabini(1, M, K, &tab))) {
       printf("tabini ERROR %d: %s.\n", status, tab_errmsg[status]);
       return 1;
    }
@@ -193,11 +194,13 @@ int main()
       }
    }
 
-   if (status = tabx2s(&tab, 121, 2, (double *)x0, (double *)world, stat0)) {
+   if ((status = tabx2s(&tab, 121, 2, (double *)x0, (double *)world,
+                        stat0))) {
       printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
    }
 
-   if (status = tabs2x(&tab, 121, 2, (double *)world, (double *)x1, stat1)) {
+   if ((status = tabs2x(&tab, 121, 2, (double *)world, (double *)x1,
+                        stat1))) {
       printf("tabx2s ERROR %d: %s.\n", status, tab_errmsg[status]);
    }
 

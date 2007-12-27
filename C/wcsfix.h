@@ -1,36 +1,37 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.h,v 4.2 2005/09/22 09:14:18 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: wcsfix.h,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
-*   WCSLIB 4.2 - C routines that implement the FITS World Coordinate System
+*   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
 *   (WCS) standard.  Refer to
 *
 *      "Representations of world coordinates in FITS",
@@ -40,12 +41,15 @@
 *      Calabretta, M.R., & Greisen, E.W. 2002, A&A, 395, 1077 (Paper II)
 *
 *      "Representations of spectral coordinates in FITS",
-*      Greisen, E.W., Valdes, F.G., Calabretta, M.R., & Allen, S.L. 2005, A&A,
-*      (Paper III, in preparation)
+*      Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
+*      2006, A&A, 446, 747 (Paper III)
+*
+*   Refer to the README file provided with WCSLIB for an overview of the
+*   library.
 *
 *
-*   Summary of routines
-*   -------------------
+*   Summary of the wcsfix routines
+*   ------------------------------
 *   Routines in this suite identify and translate various forms of non-
 *   standard construct that are known to occur in FITS WCS headers.  These
 *   range from the translation of non-standard values for standard WCS
@@ -79,15 +83,15 @@
 *      nor are any other non-standard keywords since these routines work only
 *      on the contents of a wcsprm struct and do not deal with FITS headers
 *      per se.  In particular, they do not identify or translate CD00i00j,
-*      PC00i00j, PROJPn, EPOCH, VELREF or VSOURCEa header cards; this may be
-*      done by the FITS WCS header parser supplied with WCSLIB, refer to the
+*      PC00i00j, PROJPn, EPOCH, VELREF or VSOURCEa keywords; this may be done
+*      by the FITS WCS header parser supplied with WCSLIB, refer to the
 *      prologue of wcshdr.h.
 *
 *   wcsfix() applies all of the corrections handled by the following specific
 *   functions which may also be invoked separately:
 *
 *      cdfix(): Sets the diagonal element of the CDi_ja matrix 1.0 if all
-*         CDi_ja cards associated with a particular axis are omitted.
+*         CDi_ja keywords associated with a particular axis are omitted.
 *
 *      datfix(): recast an older DATE-OBS date format in dateobs to year-2000
 *         standard form and derive mjdobs from it if not already set.
@@ -103,9 +107,8 @@
 *      spcfix(): translate AIPS-convention spectral types, FREQ-LSR, FELO-HEL,
 *         etc., in ctype[] as set from CTYPEia.
 *
-*      cylfix(): fixes WCS FITS header cards for malformed cylindrical
-*         projections that suffer from the problem described in Sect. 7.3.4 of
-*         Paper I.
+*      cylfix(): fixes WCS keyvalues for malformed cylindrical projections
+*         that suffer from the problem described in Sect. 7.3.4 of Paper I.
 *
 *
 *   Translate a non-standard WCS struct
@@ -142,13 +145,24 @@
 *                              returned an error.
 *
 *
-*   Fix erroneously omitted CDi_ja cards
-*   ------------------------------------
+*   Fix erroneously omitted CDi_ja keywords
+*   ---------------------------------------
 *   cdfix() sets the diagonal element of the CDi_ja matrix to 1.0 if all
-*   CDi_ja cards associated with a given axis were omitted.  According to
-*   Paper I, if any CDi_ja cards are given then those not given default to
+*   CDi_ja keywords associated with a given axis were omitted.  According to
+*   Paper I, if any CDi_ja keywords are given then those not given default to
 *   0.0.  This results in a singular matrix with an intersecting row and
 *   column of zeros.
+*
+*   Given and returned:
+*      wcs      struct wcsprm*
+*                        Coordinate transformation parameters (refer to the
+*                        prologue of wcs.h).
+*
+*   Function return value:
+*               int      Status return value:
+*                          -1: No change required (not an error).
+*                           0: Success.
+*                           1: Null wcsprm pointer passed.
 *
 *
 *   Translate DATE-OBS and derive MJD-OBS or vice versa
@@ -201,10 +215,10 @@
 *   and -GLS, set in the ctype[] member of the wcsprm struct.  The ctype[]
 *   and/or pv[] members of the wcsprm struct may be changed.
 *
-*   Two additional pv[] cards are created when translating -NCP.  If the pv[]
-*   array was initially allocated by wcsini() then the array will be expanded
-*   if necessary.  Otherwise, error 2 will be returned if two empty slots are
-*   not already available for use.
+*   Two additional pv[] keyvalues are created when translating -NCP.  If the
+*   pv[] array was initially allocated by wcsini() then the array will be
+*   expanded if necessary.  Otherwise, error 2 will be returned if two empty
+*   slots are not already available for use.
 *
 *   Given and returned:
 *      wcs      struct wcsprm*
@@ -255,8 +269,8 @@
 *
 *   Fix malformed cylindrical projections
 *   -------------------------------------
-*   cylfix() fixes WCS FITS header cards for malformed cylindrical projections
-*   that suffer from the problem described in Sect. 7.3.4 of Paper I.
+*   cylfix() fixes WCS keyvalues for malformed cylindrical projections that
+*   suffer from the problem described in Sect. 7.3.4 of Paper I.
 *
 *   Given:
 *      naxis    const int []
@@ -288,9 +302,9 @@
 *
 *   Notes
 *   -----
-*    1) The MJD algorithms used by datfix() are from D.A. Hatcher, QJRAS 25,
-*       53-55, as modified by P.T. Wallace for use in SLALIB subroutines CLDJ
-*       and DJCL.
+*    1) The MJD algorithms used by datfix() are from D.A. Hatcher, 1984,
+*       QJRAS, 25, 53-55, as modified by P.T. Wallace for use in SLALIB
+*       subroutines CLDJ and DJCL.
 *
 *
 *   Status return values
@@ -330,7 +344,7 @@ int spcfix(struct wcsprm *);
 int cylfix(const int [], struct wcsprm *);
 
 #ifdef __cplusplus
-};
+}
 #endif
 
 #endif /* WCSLIB_WCSFIX */

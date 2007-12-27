@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.c,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: prj.c,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -98,8 +99,6 @@ const char *prj_errmsg[] = {
    "One or more of the (x,y) coordinates were invalid",
    "One or more of the (phi,theta) coordinates were invalid"};
 
-int prj_stat;
-
 
 #define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
 
@@ -144,7 +143,7 @@ struct prjprm *prj;
    prj->theta0 = UNDEFINED;
    prj->bounds = 1;
 
-   strcpy(prj->name, "Undefined");
+   strcpy(prj->name, "undefined");
    prj->category  = 0;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -156,8 +155,6 @@ struct prjprm *prj;
    prj->y0 = 0.0;
    for (k = 0; k < 10; prj->w[k++] = 0.0);
    prj->n = 0;
-
-   prj->p = prj->pv;
 
    return 0;
 }
@@ -236,9 +233,8 @@ const struct prjprm *prj;
    }
    printf("\n");
    printf("          n: %d\n", prj->n);
-   printf("     prjx2s: 0x%x\n", (int)prj->prjx2s);
-   printf("     prjs2x: 0x%x\n", (int)prj->prjs2x);
-   printf("          p: 0x%x  (= pv)\n", (int)prj->p);
+   printf("     prjx2s: %p\n", (void *)prj->prjx2s);
+   printf("     prjs2x: %p\n", (void *)prj->prjs2x);
 
    return 0;
 }
@@ -250,70 +246,72 @@ int prjset(prj)
 struct prjprm *prj;
 
 {
+   int status;
+
    if (prj == 0x0) return 1;
 
    /* Invoke the relevant initialization routine. */
    prj->code[3] = '\0';
    if (strcmp(prj->code, "AZP") == 0) {
-      azpset(prj);
+      status = azpset(prj);
    } else if (strcmp(prj->code, "SZP") == 0) {
-      szpset(prj);
+      status = szpset(prj);
    } else if (strcmp(prj->code, "TAN") == 0) {
-      tanset(prj);
+      status = tanset(prj);
    } else if (strcmp(prj->code, "STG") == 0) {
-      stgset(prj);
+      status = stgset(prj);
    } else if (strcmp(prj->code, "SIN") == 0) {
-      sinset(prj);
+      status = sinset(prj);
    } else if (strcmp(prj->code, "ARC") == 0) {
-      arcset(prj);
+      status = arcset(prj);
    } else if (strcmp(prj->code, "ZPN") == 0) {
-      zpnset(prj);
+      status = zpnset(prj);
    } else if (strcmp(prj->code, "ZEA") == 0) {
-      zeaset(prj);
+      status = zeaset(prj);
    } else if (strcmp(prj->code, "AIR") == 0) {
-      airset(prj);
+      status = airset(prj);
    } else if (strcmp(prj->code, "CYP") == 0) {
-      cypset(prj);
+      status = cypset(prj);
    } else if (strcmp(prj->code, "CEA") == 0) {
-      ceaset(prj);
+      status = ceaset(prj);
    } else if (strcmp(prj->code, "CAR") == 0) {
-      carset(prj);
+      status = carset(prj);
    } else if (strcmp(prj->code, "MER") == 0) {
-      merset(prj);
+      status = merset(prj);
    } else if (strcmp(prj->code, "SFL") == 0) {
-      sflset(prj);
+      status = sflset(prj);
    } else if (strcmp(prj->code, "PAR") == 0) {
-      parset(prj);
+      status = parset(prj);
    } else if (strcmp(prj->code, "MOL") == 0) {
-      molset(prj);
+      status = molset(prj);
    } else if (strcmp(prj->code, "AIT") == 0) {
-      aitset(prj);
+      status = aitset(prj);
    } else if (strcmp(prj->code, "COP") == 0) {
-      copset(prj);
+      status = copset(prj);
    } else if (strcmp(prj->code, "COE") == 0) {
-      coeset(prj);
+      status = coeset(prj);
    } else if (strcmp(prj->code, "COD") == 0) {
-      codset(prj);
+      status = codset(prj);
    } else if (strcmp(prj->code, "COO") == 0) {
-      cooset(prj);
+      status = cooset(prj);
    } else if (strcmp(prj->code, "BON") == 0) {
-      bonset(prj);
+      status = bonset(prj);
    } else if (strcmp(prj->code, "PCO") == 0) {
-      pcoset(prj);
+      status = pcoset(prj);
    } else if (strcmp(prj->code, "TSC") == 0) {
-      tscset(prj);
+      status = tscset(prj);
    } else if (strcmp(prj->code, "CSC") == 0) {
-      cscset(prj);
+      status = cscset(prj);
    } else if (strcmp(prj->code, "QSC") == 0) {
-      qscset(prj);
+      status = qscset(prj);
    } else if (strcmp(prj->code, "HPX") == 0) {
-      hpxset(prj);
+      status = hpxset(prj);
    } else {
       /* Unrecognized projection code. */
-      return 2;
+      status = 2;
    }
 
-   return 0;
+   return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -432,7 +430,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Zenithal/azimuthal perspective");
+   strcpy(prj->name, "zenithal/azimuthal perspective");
    prj->category  = ZENITHAL;
    prj->pvrange   = 102;
    prj->simplezen = prj->pv[2] == 0.0;
@@ -744,7 +742,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[3])) prj->pv[3] = 90.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Slant zenithal perspective");
+   strcpy(prj->name, "slant zenithal perspective");
    prj->category  = ZENITHAL;
    prj->pvrange   = 103;
    prj->simplezen = prj->pv[3] == 90.0;
@@ -1057,7 +1055,7 @@ struct prjprm *prj;
 
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Gnomonic");
+   strcpy(prj->name, "gnomonic");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -1267,7 +1265,7 @@ struct prjprm *prj;
    prj->flag = STG;
    strcpy(prj->code, "STG");
 
-   strcpy(prj->name, "Stereographic");
+   strcpy(prj->name, "stereographic");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -1489,7 +1487,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Orthographic/synthesis");
+   strcpy(prj->name, "orthographic/synthesis");
    prj->category  = ZENITHAL;
    prj->pvrange   = 102;
    prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
@@ -1812,7 +1810,7 @@ struct prjprm *prj;
    prj->flag = ARC;
    strcpy(prj->code, "ARC");
 
-   strcpy(prj->name, "Zenithal/azimuthal equidistant");
+   strcpy(prj->name, "zenithal/azimuthal equidistant");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -2026,7 +2024,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[3])) prj->pv[3] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Zenithal/azimuthal polynomial");
+   strcpy(prj->name, "zenithal/azimuthal polynomial");
    prj->category  = ZENITHAL;
    prj->pvrange   = 30;
    prj->simplezen = 1;
@@ -2399,7 +2397,7 @@ struct prjprm *prj;
    prj->flag = ZEA;
    strcpy(prj->code, "ZEA");
 
-   strcpy(prj->name, "Zenithal/azimuthal equal area");
+   strcpy(prj->name, "zenithal/azimuthal equal area");
    prj->category  = ZENITHAL;
    prj->pvrange   = 0;
    prj->simplezen = 1;
@@ -2930,7 +2928,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
    if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
 
-   strcpy(prj->name, "Cylindrical perspective");
+   strcpy(prj->name, "cylindrical perspective");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -3157,7 +3155,7 @@ struct prjprm *prj;
 
    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
 
-   strcpy(prj->name, "Cylindrical equal area");
+   strcpy(prj->name, "cylindrical equal area");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 101;
    prj->simplezen = 0;
@@ -3366,7 +3364,7 @@ struct prjprm *prj;
    prj->flag = CAR;
    strcpy(prj->code, "CAR");
 
-   strcpy(prj->name, "Plate caree");
+   strcpy(prj->name, "plate caree");
    prj->category  = CYLINDRICAL;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -3446,7 +3444,7 @@ int stat[];
    for (iy = 0; iy < ny; iy++, yp += sxy) {
       t = prj->w[1]*(*yp + prj->y0);
 
-      for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+      for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = t;
          *(statp++) = 0;
       }
@@ -3629,7 +3627,7 @@ int stat[];
    for (iy = 0; iy < ny; iy++, yp += sxy) {
       t = 2.0*atand(exp((*yp + prj->y0)/prj->r0)) - 90.0;
 
-      for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+      for (ix = 0; ix < mx; ix++, thetap += spt) {
          *thetap = t;
          *(statp++) = 0;
       }
@@ -3943,7 +3941,7 @@ struct prjprm *prj;
    prj->flag = PAR;
    strcpy(prj->code, "PAR");
 
-   strcpy(prj->name, "Parabolic");
+   strcpy(prj->name, "parabolic");
    prj->category  = PSEUDOCYLINDRICAL;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -4698,7 +4696,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic perspective");
+   strcpy(prj->name, "conic perspective");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -4947,7 +4945,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic equal area");
+   strcpy(prj->name, "conic equal area");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5200,7 +5198,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic equidistant");
+   strcpy(prj->name, "conic equidistant");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5426,7 +5424,7 @@ struct prjprm *prj;
    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-   strcpy(prj->name, "Conic orthomorphic");
+   strcpy(prj->name, "conic orthomorphic");
    prj->category  = CONIC;
    prj->pvrange   = 102;
    prj->simplezen = 0;
@@ -5907,7 +5905,7 @@ struct prjprm *prj;
    prj->flag = PCO;
    strcpy(prj->code, "PCO");
 
-   strcpy(prj->name, "Polyconic");
+   strcpy(prj->name, "polyconic");
    prj->category  = POLYCONIC;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -6173,7 +6171,7 @@ struct prjprm *prj;
    prj->flag = TSC;
    strcpy(prj->code, "TSC");
 
-   strcpy(prj->name, "Tangential spherical cube");
+   strcpy(prj->name, "tangential spherical cube");
    prj->category  = QUADCUBE;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -6973,7 +6971,7 @@ struct prjprm *prj;
    prj->flag = QSC;
    strcpy(prj->code, "QSC");
 
-   strcpy(prj->name, "Quadrilateralized spherical cube");
+   strcpy(prj->name, "quadrilateralized spherical cube");
    prj->category  = QUADCUBE;
    prj->pvrange   = 0;
    prj->simplezen = 0;
@@ -7563,6 +7561,7 @@ int stat[];
 {
    int h, mx, my, offset, rowlen, rowoff, status;
    double absy, s, sigma, t, yr;
+   const double tol = 1.0e-12;
    register int istat, ix, iy, *statp;
    register const double *xp, *yp;
    register double *phip, *thetap;
@@ -7598,6 +7597,7 @@ int stat[];
       phip   = phi + rowoff;
       thetap = theta + rowoff;
       for (iy = 0; iy < my; iy++) {
+         /* theta[] is used to hold (x - x_c). */
          *phip   = s;
          *thetap = t;
          phip   += rowlen;
@@ -7617,19 +7617,21 @@ int stat[];
 
       istat = 0;
       if (absy <= prj->w[5]) {
+         /* Equatorial regime. */
          t = asind(yr/prj->w[3]);
-         for (ix = 0; ix < mx; ix++, thetap += spt) {
+         for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
             *thetap = t;
             *(statp++) = 0;
          }
 
-      } else {
+      } else if (absy <= 90.0) {
+         /* Polar regime. */
          offset = (prj->n || *yp > 0.0) ? 0 : 1;
 
          sigma = prj->w[4] - absy / prj->w[6];
 
          if (sigma == 0.0) {
-            s = 0.0;
+            s = 1e9;
             t = 90.0;
 
          } else {
@@ -7640,7 +7642,7 @@ int stat[];
                istat  = 1;
                status = 3;
             } else {
-               s = 1.0/sigma - 1.0;
+               s = 1.0/sigma;
                t = asind(t);
             }
          }
@@ -7656,10 +7658,31 @@ int stat[];
                   *thetap += prj->w[6];
                }
             }
-            *phip += *thetap * s;
-            *thetap = t;
-            *(statp++) = istat;
+
+            /* Recall that theta[] holds (x - x_c). */
+            s *= *thetap;
+            if ((fabs(s) - prj->w[6]) < tol) {
+               if (s != 0.0) s -= *thetap;
+               *phip += s;
+               *thetap = t;
+               *(statp++) = istat;
+            } else {
+               /* Out-of-bounds. */
+               *phip   = 0.0;
+               *thetap = 0.0;
+               *(statp++) = 1;
+               status = 3;
+            }
          }
+
+      } else {
+         /* Beyond latitude range. */
+         for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
+            *phip   = 0.0;
+            *thetap = 0.0;
+            *(statp++) = 1;
+         }
+         status = 3;
       }
    }
 
@@ -7712,6 +7735,7 @@ int stat[];
       xp = x + rowoff;
       yp = y + rowoff;
       for (itheta = 0; itheta < mtheta; itheta++) {
+         /* y[] is used to hold an intermediate value. */
          *xp = xi;
          *yp = t;
          xp += rowlen;
@@ -7730,6 +7754,7 @@ int stat[];
       abssin = fabs(sinthe);
 
       if (abssin <= prj->w[2]) {
+         /* Equatorial regime. */
          eta = prj->w[8] * sinthe - prj->y0;
          for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
             *yp = eta;
@@ -7737,6 +7762,7 @@ int stat[];
          }
 
       } else {
+         /* Polar regime. */
          offset = (prj->n || *thetap > 0.0) ? 0 : 1;
 
          sigma = sqrt(prj->pv[2]*(1.0 - abssin));
@@ -7756,6 +7782,8 @@ int stat[];
                   *yp += prj->w[9];
                }
             }
+
+            /* Recall that y[] holds an intermediate value. */
             *xp += *yp * xi;
             *yp = eta;
             *(statp++) = 0;

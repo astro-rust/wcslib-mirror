@@ -1,10 +1,11 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 4.2.
+#   GNU makefile for building WCSLIB 4.3.
 #
 #   Summary of the main targets
 #   ---------------------------
 #      all:       Do 'make all' in each subdirectory.
 #      check:     Do 'make check' in each subdirectory.
+#      tests:     Do 'make tests' in each subdirectory.
 #      install:   Do 'make install' in each subdirectory.
 #      realclean (or cleanest): Do 'make realclean' in each subdirectory.
 #      show_all:  Print the values of all variables used in this GNUmakefile.
@@ -19,17 +20,17 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2 2005/09/23 04:55:25 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3 2007/12/27 05:57:06 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
-SUBDIRS := C FORTRAN pgsbox
-TSTDIRS := C FORTRAN pgsbox
+SUBDIRS := C Fortran pgsbox utils
+TSTDIRS := C Fortran pgsbox
 
 # Is a Fortran compiler available?
 ifeq "$(FC)" ""
-  SUBDIRS := C FORTRAN
+  SUBDIRS := C Fortran utils
   TSTDIRS := C
 endif
 
@@ -43,13 +44,13 @@ ifeq "$(PGPLOTLIB)" ""
 endif
 
 
-.PHONY : all check chmod cleanest install realclean show_all tests
+.PHONY : build check chmod cleanest install realclean show_all tests writable
 
-all : show_all
+build :
 	-@ for DIR in $(SUBDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
-	     $(MAKE) -k -C $$DIR lib ; \
+	     $(MAKE) -k -C $$DIR build ; \
 	   done
 
 check tests : show_all
@@ -57,25 +58,18 @@ check tests : show_all
 	-@ $(TIMER)
 	 @ for DIR in $(SUBDIRS) ; do \
 	     echo '' ; \
-	     $(MAKE) -i -C $$DIR FLAVOUR=$$FLAVOUR cleaner ; \
+	     $(MAKE) -i -C $$DIR cleaner ; \
 	   done
-	 @ for FLAVOUR in $(FLAVOURS) ; do \
-	     echo '' ; \
-	     for DIR in $(TSTDIRS) ; do \
-	       echo '' ; \
-	       $(TIMER) ; \
-	       $(MAKE) -k -C $$DIR FLAVOUR=$$FLAVOUR $@ ; \
-	     done ; \
+	-@ echo ''
+	 @ for DIR in $(TSTDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
-	     for DIR in $(SUBDIRS) ; do \
-	       echo '' ; \
-	       $(MAKE) -i -C $$DIR FLAVOUR=$$FLAVOUR cleaner ; \
-	     done ; \
-	   done
+	     $(MAKE) -k -C $$DIR $@ ; \
+	   done 
 
 install :
 	$(MAKE) -k -C pgsbox $@
+	$(MAKE) -k -C utils $@
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
 
@@ -84,14 +78,15 @@ realclean cleanest :
 	   $(MAKE) -C $$DIR realclean ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
-	$(RM) config.log config.status configure.lineno makedefs C/config.h
-	$(RM) *.log wcslib-*.tar.gz
+	$(RM) confdefs.h conftest.*
+	$(RM) config.log config.status configure.lineno
+	$(RM) wcsconfig.h wcsconfig_*.h makedefs
+	$(RM) wcslib-*.tar.gz
 
 show_all ::
 	-@ echo 'Subdirectories to be built...'
 	-@ echo '  SUBDIRS     := $(SUBDIRS)'
 	-@ echo '  TSTDIRS     := $(TSTDIRS)'
-	-@ echo '  FLAVOURS    := $(FLAVOURS)'
 	-@ echo ''
 
 writable :
@@ -102,42 +97,52 @@ GNUmakefile : makedefs ;
 makedefs : makedefs.in config.status
 	-@ echo ''
 	-@ $(TIMER)
-	   config.status
+	   ./config.status
 
 config.status : configure
 	-@ echo ''
 	-@ $(TIMER)
-	   configure --no-create
+	-@ echo ''
+	-@ echo "Environment variables that affect 'configure':"
+	-@ echo "  CC       = $${CC-(undefined)}"
+	-@ echo "  CFLAGS   = $${CFLAGS-(undefined)}"
+	-@ echo "  CPP      = $${CPP-(undefined)}"
+	-@ echo "  CPPFLAGS = $${CPPFLAGS-(undefined)}"
+	-@ echo "  F77      = $${F77-(undefined)}"
+	-@ echo "  FFLAGS   = $${FFLAGS-(undefined)}"
+	-@ echo "  LDFLAGS  = $${LDFLAGS-(undefined)}"
+	-@ echo ''
+	   ./configure --no-create
+
 
 #-----------------------------------------------------------------------------
 # These are for code management.
 
-.PHONY : autoconf dist
+.PHONY : dist
 
-dist : autoconf realclean
-	-@ echo $(WCSLIBV)/C/RCS       >  wcslib.X
-	-@ echo $(WCSLIBV)/C/test/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/FORTRAN/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/FORTRAN/test/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/makedefs    >> wcslib.X
-	-@ echo $(WCSLIBV)/RCS         >> wcslib.X
-	-@ echo $(WCSLIBV)/other       >> wcslib.X
-	-@ echo $(WCSLIBV)/pgsbox/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/wcslib.X    >> wcslib.X
+dist : realclean
+	-@ echo $(WCSLIBV)/C/RCS        >  wcslib.X
+	-@ echo $(WCSLIBV)/C/flexed/RCS >> wcslib.X
+	-@ echo $(WCSLIBV)/C/test/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/Fortran/RCS  >> wcslib.X
+	-@ echo $(WCSLIBV)/Fortran/test/RCS >> wcslib.X
+	-@ echo $(WCSLIBV)/makedefs     >> wcslib.X
+	-@ echo $(WCSLIBV)/other        >> wcslib.X
+	-@ echo $(WCSLIBV)/pgsbox/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/RCS          >> wcslib.X
+	-@ echo $(WCSLIBV)/utils/RCS    >> wcslib.X
+	-@ echo $(WCSLIBV)/wcslib.X     >> wcslib.X
 	   tar cvfX ../$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
 	   mv ../$(WCSLIBV).tar ./$(WCSLIBV).tar
 	   rm -f wcslib.X $(WCSLIBV).tar.gz
 	   gzip --best $(WCSLIBV).tar
 	   chmod 444 $(WCSLIBV).tar.gz
 
-autoconf : configure C/config.h.in
-
 configure : configure.ac
 	-@ echo ''
 	-@ $(TIMER)
 	   autoconf
 
-C/config.h.in : configure.ac
-	-@ echo ''
-	-@ $(TIMER)
-	   autoheader
+# Code development overrides must be included specifically before 'configure'
+# generates makedefs.
+-include flavours

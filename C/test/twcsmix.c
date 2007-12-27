@@ -1,33 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: twcsmix.c,v 4.2 2005/09/22 02:03:02 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: twcsmix.c,v 4.3 2007/12/27 05:35:51 cal103 Exp $
 *=============================================================================
 *
 *   twcs2 tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -58,7 +59,7 @@ const int skip_wcsmix = 0;
 const double tol = 1.0e-9;
 
 
-/* In real life these would be encoded as FITS header cards. */
+/* In real life these would be encoded as FITS header keyrecords. */
 const int NAXIS = 4;
 const double CRPIX[4] =  {  513.0,  0.0,  0.0,  0.0};
 const double PC[4][4] = {{    1.1,  0.0,  0.0,  0.0},
@@ -85,13 +86,6 @@ int main()
 {
    char   text[80];
    register int status;
-
-   /* Uncomment the following two lines to raise SIGFPE on floating point
-    * exceptions for the Sun FORTRAN compiler.  This signal can be caught
-    * within 'dbx' by issuing the command "catch FPE".
-    */
-/* #include <floatingpoint.h> */
-/* ieee_handler("set", "common", SIGFPE_ABORT); */
 
 
    printf("Testing WCSLIB wcsmix() routine (twcsmix.c)\n"
@@ -122,11 +116,12 @@ int main()
 
 
    /*----------------------------------------------------------*/
-   /* Set the PVi_m cards for the longitude axis so that the   */
-   /* fiducial native coordinates are at the native pole, i.e. */
-   /* (phi0,theta0) = (0,90), but without any fiducial offset. */
-   /* We do this as a test, and also so that all projections   */
-   /* will be exercised with the same obliquity parameters.    */
+   /* Set the PVi_m keyvalues for the longitude axis so that   */
+   /* the fiducial native coordinates are at the native pole,  */
+   /* i.e. (phi0,theta0) = (0,90), but without any fiducial    */
+   /* offset.  We do this as a test, and also so that all      */
+   /* projections will be exercised with the same obliquity    */
+   /* parameters.                                              */
    /*----------------------------------------------------------*/
    PV[0].i = 4;			/* Longitude is on axis 4.     */
    PV[0].m = 1;			/* Parameter number 1.         */
@@ -136,7 +131,7 @@ int main()
    PV[1].m = 2;			/* Parameter number 2.         */
    PV[1].value = 90.0;		/* Fiducial native latitude.   */
 
-   /* Set the PVi_m cards for the latitude axis.               */
+   /* Set the PVi_m keyvalues for the latitude axis.           */
    PV[2].i = 2;			/* Latitude is on axis 2.      */
    PV[2].m = 1;			/* Parameter number 1.         */
    PV[2].value = 0.0;		/* PVi_1 (set below).          */
@@ -301,8 +296,8 @@ double imax, imin, jmax, jmin;
 
          *worldlng = lng1;
          *worldlat = lat1;
-         if (status = wcss2p(&wcs, 1, 4, world, &phi, &theta, img, pix1,
-                             &stat)) {
+         if ((status = wcss2p(&wcs, 1, 4, world, &phi, &theta, img, pix1,
+                              &stat))) {
             printf("%3s(s2x): lng1 =%20.15f  lat1 =%20.15f  ERROR %3d\n",
                wcsprj->code, lng1, lat1, status);
             continue;
@@ -327,13 +322,13 @@ double imax, imin, jmax, jmin;
          doid = 1;
 
          pix2[wcslng] = pixlng;
-         if (status = wcsmix(&wcs, wcslng, 1, latspan, 1.0, 0, world, &phi,
-                             &theta, img, pix2)) {
+         if ((status = wcsmix(&wcs, wcslng, 1, latspan, 1.0, 0, world, &phi,
+                              &theta, img, pix2))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  A: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
-         } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
-                                 pix3, &stat)) {
+         } else if ((status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
+                                  pix3, &stat))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  A: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
@@ -350,13 +345,13 @@ double imax, imin, jmax, jmin;
 
 
          pix2[wcslat] = pixlat;
-         if (status = wcsmix(&wcs, wcslat, 1, latspan, 1.0, 0, world, &phi,
-                             &theta, img, pix2)) {
+         if ((status = wcsmix(&wcs, wcslat, 1, latspan, 1.0, 0, world, &phi,
+                              &theta, img, pix2))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  B: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
-         } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
-                                    pix3, &stat)) {
+         } else if ((status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
+                                     pix3, &stat))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  B: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
@@ -374,13 +369,13 @@ double imax, imin, jmax, jmin;
          *worldlat = lat1;
 
          pix2[wcslng] = pixlng;
-         if (status = wcsmix(&wcs, wcslng, 2, lngspan, 1.0, 0, world, &phi,
-                             &theta, img, pix2)) {
+         if ((status = wcsmix(&wcs, wcslng, 2, lngspan, 1.0, 0, world, &phi,
+                              &theta, img, pix2))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  C: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
-         } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
-                                    pix3, &stat)) {
+         } else if ((status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
+                                     pix3, &stat))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  C: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
@@ -397,13 +392,13 @@ double imax, imin, jmax, jmin;
 
 
          pix2[wcslat] = pixlat;
-         if (status = wcsmix(&wcs, wcslat, 2, lngspan, 1.0, 0, world, &phi,
-                             &theta, img, pix2)) {
+         if ((status = wcsmix(&wcs, wcslat, 2, lngspan, 1.0, 0, world, &phi,
+                              &theta, img, pix2))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  D: wcsmix ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
-         } else if (status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
-                                    pix3, &stat)) {
+         } else if ((status = wcss2p(&wcs, 1, 0, world, &phi, &theta, img,
+                                     pix3, &stat))) {
             id(&wcs, &doid, lng1, lat1, pixlng, pixlat);
             printf("  D: wcss2p ERROR %d: %s.\n", status, wcs_errmsg[status]);
 
@@ -788,10 +783,10 @@ struct wcsprm *wcs;
    double *pcij;
 
    /* In practice a parser would read the FITS header until it encountered  */
-   /* the NAXIS card which must occur near the start of the header before   */
-   /* any of the WCS keywords.  It would then use wcsini() to allocate      */
-   /* memory for arrays in the wcsprm struct and set default values.        */
-   /* In this simulation the header keyvalues are set as global variables.  */
+   /* the NAXIS keyword which must occur near the start, before any of the  */
+   /* WCS keywords.  It would then use wcsini() to allocate memory for      */
+   /* arrays in the wcsprm struct and set default values.  In this          */
+   /* simulation the header keyvalues are set as global variables.          */
    wcsini(1, NAXIS, wcs);
 
 
@@ -834,7 +829,7 @@ struct wcsprm *wcs;
    }
 
    /* Extract information from the FITS header. */
-   if (status = wcsset(wcs)) {
+   if ((status = wcsset(wcs))) {
       printf("wcsset ERROR%3d\n", status);
    }
 

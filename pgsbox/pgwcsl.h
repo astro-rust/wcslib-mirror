@@ -1,49 +1,50 @@
 /*============================================================================
-*
-*   PGSBOX 4.2 - a non-linear coordinate axis plotter for PGPLOT.
-*   Copyright (C) 1997-2005, Mark Calabretta
-*
-*   PGSBOX is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with PGSBOX; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: pgwcsl.h,v 4.2 2005/09/22 01:40:06 cal103 Exp $
+
+    PGSBOX 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1997-2007, Mark Calabretta
+
+    This file is part of PGSBOX.
+
+    PGSBOX is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    PGSBOX is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with PGSBOX.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning PGSBOX may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: pgwcsl.h,v 4.3 2007/12/27 05:49:14 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
-*   coordinate systems by interfacing to WCSLIB 3.x.
+*   coordinate systems by interfacing to WCSLIB 4.x.
 *
-*   Since WCSLIB 3.x is a C library, pgwcsl_() is written in C.  However, as
+*   Since WCSLIB 4.x is a C library, pgwcsl_() is written in C.  However, as
 *   PGSBOX expects NLFUNC to be a FORTRAN subroutine, its interfaces
 *   necessarily emulate those of a FORTRAN subroutine.  Hence the trailing
 *   underscore in the name of the function and the pointer (reference)
 *   argument list.
 *
-*   The wcsprm struct on which WCSLIB 3.x is based is passed as an integer
+*   The wcsprm struct on which WCSLIB 4.x is based is passed as an integer
 *   array of size WCSLEN at least (WCSLEN is defined in wcs.h).  While the
 *   contents of this array are not interpretable in FORTRAN, it may be
 *   constructed and interrogated by service routines (WCSPUT and WCSGET)
-*   provided with the FORTRAN wrappers for WCSLIB 3.x.  The array is cast to
+*   provided with the FORTRAN wrappers for WCSLIB 4.x.  The array is cast to
 *   (struct wcsprm *) for use here and in WCSLIB.
 *
 *   Given:
@@ -111,7 +112,8 @@
 *       initialization with opcode == 0.
 *
 *    3) pgwcsl_() doesn't properly handle discontinuities between the faces
-*       of the quadcube projections.
+*       of the quadcube projections nor in the polar region of the HPX
+*       projection.
 *
 *
 *===========================================================================*/
@@ -119,6 +121,10 @@
 #define PGSBOX_PGWCSL
 
 #include "cpgsbox.h"
+
+/* Fortran name mangling. */
+#include <wcsconfig_f77.h>
+#define pgwcsl_ F77_FUNC(pgwcsl, PGWCSL)
 
 #ifdef __cplusplus
 extern "C" {

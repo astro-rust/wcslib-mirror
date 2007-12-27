@@ -1,32 +1,34 @@
 /*============================================================================
-*
-*   WCSLIB 4.2 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2005, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   $Id: fitshdr.l,v 4.2 2005/09/21 13:21:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: fitshdr.l,v 4.3 2007/12/27 05:41:36 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -42,7 +44,10 @@
 /* Options. */
 %option full
 %option never-interactive
+%option nounput
 %option noyywrap
+%option outfile="fitshdr.c"
+%option prefix="fitshdr"
 
 /* Keywords. */
 KEYCHR	[-_A-Z0-9]
@@ -81,17 +86,17 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 
 #include "fitshdr.h"
 
-#define YY_DECL int fitshdr(const char header[], int ncards, int nkeyids, \
+#define YY_DECL int fitshdr(const char header[], int nkeyrec, int nkeyids, \
                             struct fitskeyid keyids[], int *nreject, \
                             struct fitskey **keys)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (fitshdr_ncards) { \
+	  if (fitshdr_nkeyrec) { \
 	    strncpy(inbuff, fitshdr_hdr, 80); \
 	    inbuff[80] = '\n'; \
 	    fitshdr_hdr += 80; \
-	    fitshdr_ncards--; \
+	    fitshdr_nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
@@ -105,7 +110,7 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 
 /* These global variables are required by YY_INPUT. */
 const char *fitshdr_hdr;
-int  fitshdr_ncards;
+int  fitshdr_nkeyrec;
 
 /* Map status return value to message. */
 const char *fitshdr_errmsg[] = {
@@ -123,9 +128,10 @@ void fitshdr_nullfill(char cptr[], int len);
 	double dtmp;
 	struct fitskey *kptr;
 	struct fitskeyid *iptr;
+        int yylex_destroy(void);
 	
 	fitshdr_hdr = header;
-	fitshdr_ncards = ncards;
+	fitshdr_nkeyrec = nkeyrec;
 	
 	*nreject = 0;
 	keyno = 0;
@@ -135,8 +141,8 @@ void fitshdr_nullfill(char cptr[], int len);
 	}
 	
 	/* Allocate memory for the required number of fitskey structs. */
-	/* Note that calloc() initializes allocated memory to zero.    */
-	if (!(kptr = *keys = calloc(ncards, sizeof(struct fitskey)))) {
+	/* Recall that calloc() initializes allocated memory to zero.  */
+	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
 	  return 2;
 	}
 	
@@ -155,7 +161,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	BEGIN(INITIAL);
 
 ^" "{80} {
-	  /* Rule 001: A completely blank card. */
+	  /* Rule 001: A completely blank keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  yyless(0);
 	  blank = 1;
@@ -176,16 +182,16 @@ void fitshdr_nullfill(char cptr[], int len);
 	}
 
 ^END" "{5}=" "+ {
-	  /* Rule 004: Illegal END card. */
+	  /* Rule 004: Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
-	  kptr->status |= FITSHDR_CARD;
+	  kptr->status |= FITSHDR_KEYREC;
 	  BEGIN(VALUE);
 	}
 
 ^END" "{5} {
-	  /* Rule 005: Illegal END card. */
+	  /* Rule 005: Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
-	  kptr->status |= FITSHDR_CARD;
+	  kptr->status |= FITSHDR_KEYREC;
 	  BEGIN(COMMENT);
 	}
 
@@ -273,14 +279,14 @@ void fitshdr_nullfill(char cptr[], int len);
 	  } else {
 	    /* 64-bit signed integer. */
 	    kptr->type = 3;
-	    #ifdef WCS_INT64
-	      /* Native long long int is available. */
-	      if (sscanf(yytext, "%Ld", &(kptr->keyvalue.k)) < 1) {
+	    #ifdef WCSLIB_INT64
+	      /* Native 64-bit integer is available. */
+	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
 	    #else
-	      /* long long int (up to 18 digits) implemented as int[3]. */
+	      /* 64-bit integer (up to 18 digits) implemented as int[3]. */
 	      kptr->keyvalue.k[2] = 0;
 	
 	      sprintf(ctmp, "%%%dd%%9d", yyleng-9);
@@ -325,10 +331,10 @@ void fitshdr_nullfill(char cptr[], int len);
 	                    kptr->keyvalue.l[0]  >= -854775808) {
 	    kptr->type = 3;
 	
-	    #ifdef WCS_INT64
-	      /* Native long long int is available. */
+	    #ifdef WCSLIB_INT64
+	      /* Native 64-bit integer is available. */
 	      kptr->keyvalue.l[2] = 0;
-	      if (sscanf(yytext, "%Ld", &(kptr->keyvalue.k)) < 1) {
+	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
@@ -514,7 +520,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	    kptr->type = (kptr-1)->type + 10;
 	  }
 	
-	  /* Check for cards following the END card. */
+	  /* Check for keyrecords following the END keyrecord. */
 	  if (end && (end++ > 1) && !blank) {
 	    kptr->status |= FITSHDR_TRAILER;
 	  }
@@ -529,6 +535,7 @@ void fitshdr_nullfill(char cptr[], int len);
 
 <<EOF>> {
 	  /* Rule unnumbered: End-of-input. */
+	  yylex_destroy();
 	  return 0;
 	}
 
