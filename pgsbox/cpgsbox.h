@@ -1,7 +1,7 @@
 /*============================================================================
 
-    PGSBOX 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1997-2007, Mark Calabretta
+    PGSBOX 4.4 - an implementation of the FITS WCS standard.
+    Copyright (C) 1997-2008, Mark Calabretta
 
     This file is part of PGSBOX.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: cpgsbox.h,v 4.3 2007/12/27 05:49:14 cal103 Exp $
+    $Id: cpgsbox.h,v 4.3.1.1 2007/12/27 13:26:31 cal103 Exp $
 *=============================================================================
 *
 *   cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to
