@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsutrn.l,v 4.2.1.4 2007/12/22 07:28:05 cal103 Exp $
+    $Id: wcsutrn.l,v 4.2.1.5 2007/12/27 05:10:37 cal103 Exp $
 *=============================================================================
 *
 *   wcsutrn.l is a Flex description file containing the definition of a
@@ -45,11 +45,17 @@
 %option full
 %option never-interactive
 %option noyywrap
+%option outfile="wcsutrn.c"
+%option prefix="wcsutrn"
 
 /* Exclusive start states. */
 %x NEXT FLUSH
 
 %{
+/* To get the prototype for fileno() from stdio.h when gcc is invoked with
+ * -std=c89 (same as -ansi) or -std=c99 since we do not define YY_INPUT. */
+#define _POSIX_SOURCE 1
+
 #include <stdio.h>
 #include <string.h>
 
@@ -70,6 +76,7 @@
 	int unsafe  = 0;
 	int status  = -1;
 	YY_BUFFER_STATE inbuff;
+        int yylex_destroy(void);
 	
 	*orig = '\0';
 	*subs = '\0';
@@ -339,7 +346,7 @@ years?|YR|YEARS? {
 	    if (strcmp(orig, subs)) status = 0;
 	  }
 	
-	  yy_delete_buffer(YY_CURRENT_BUFFER);
+	  yylex_destroy();
 	  return unsafe ? 12 : status;
 	}
 

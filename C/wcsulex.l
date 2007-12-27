@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsulex.l,v 4.2.1.2 2007/12/03 05:02:17 cal103 Exp $
+    $Id: wcsulex.l,v 4.2.1.3 2007/12/27 05:09:41 cal103 Exp $
 *=============================================================================
 *
 *   wcsulex.l is a Flex description file containing the definition of a
@@ -46,6 +46,8 @@
 %option full
 %option never-interactive
 %option noyywrap
+%option outfile="wcsulex.c"
+%option prefix="wcsulex"
 
 /* Exponents. */
 INTEGER	  [+-]?[1-9][0-9]*
@@ -86,6 +88,10 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 %x PAREN PREFIX UNITS EXPON FLUSH
 
 %{
+/* To get the prototype for fileno() from stdio.h when gcc is invoked with
+ * -std=c89 (same as -ansi) or -std=c99 since we do not define YY_INPUT. */
+#define _POSIX_SOURCE 1
+
 #include <math.h>
 #include <stdio.h>
 
@@ -113,6 +119,7 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	int func_r, i, j;
 	double dexp, expon, factor, factor_r, types[WCSUNITS_NTYPE];
 	YY_BUFFER_STATE buf;
+        int yylex_destroy(void);
 	
 	*func = 0;
 	for (i = 0; i < WCSUNITS_NTYPE; i++) {
@@ -954,7 +961,7 @@ sqrt" "*"(" {
 	    wcsulex_add(&factor, types, &expon, scale, units);
 	  }
 	
-	  yy_delete_buffer(YY_CURRENT_BUFFER);
+	  yylex_destroy();
 	
 	  if (bracket) {
 	    status = 6;
