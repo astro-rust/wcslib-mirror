@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.2.1.19 2007/12/24 04:16:27 cal103 Exp $
+#   $Id: GNUmakefile,v 4.2.1.20 2007/12/27 05:02:13 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -102,7 +102,7 @@ ifeq "$(FLEX)" "flex"
   %.c : %.l
 	-@ echo ''
 	-@ $(RM) $@
-	   $(FLEX) $(FLFLAGS) -t -o$@ -P$* $< | sed -e 's/^[	 ]*#/#/' > $@
+	   $(FLEX) $(FLFLAGS) -t $< | sed -e 's/^[	 ]*#/#/' > $@
 else
   %.c : %.l
 	-@ echo ''
@@ -265,10 +265,10 @@ tofits : test/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
 pih.fits : test/pih.keyrec tofits
-	   sed '/^BADKEYREC/q' $< | ./tofits > $@
+	   sed '/^\*/q' $< | ./tofits > $@
 
 bth.fits : test/bth.keyrec tofits
-	   sed '/^BADKEYREC/q' $< | ./tofits > $@
+	   sed '/^\*/q' $< | ./tofits > $@
 
 check_s test_s : tests_s run_tlin_s run_tprj1_s $(TPRJ2_S:%=run_%) run_tsph_s ;
 
