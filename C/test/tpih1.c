@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: tpih1.c,v 4.2.1.9 2007/12/03 05:30:57 cal103 Exp $
+    $Id: tpih1.c,v 4.2.1.10 2007/12/27 05:33:16 cal103 Exp $
 *=============================================================================
 *
 *   tpih1 tests wcspih(), the WCS FITS parser for image headers, and
@@ -59,8 +59,8 @@ int main()
 {
    char infile[] = "pih.fits";
    char a, *hptr;
-   int  alts[27], ctrl, i, j, nkeyrec, nreject, nwcs, relax, stat[NWCSFIX],
-        status;
+   int  alts[27], ctrl, ialt, iblock, ifix, ikeyrec, iwcs, nkeyrec, nreject,
+        nwcs, relax, stat[NWCSFIX], status;
    struct wcsprm *wcs;
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
@@ -102,8 +102,8 @@ int main()
    k = 0;
    nkeyrec = 0;
    gotend = 0;
-   for (j = 0; j < 100; j++) {
-      for (i = 0; i < 36; i++) {
+   for (iblock = 0; iblock < 100; iblock++) {
+      for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
          if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
@@ -154,43 +154,46 @@ int main()
    free(header);
 #endif
 
+
+   /* Summarize what was found. */
    status = wcsidx(nwcs, &wcs, alts);
-   printf("\n\nIndex of alternate coordinate descriptions found:\n  ");
+   printf("\n\nFound %d alternate coordinate descriptions with indices:\n  ",
+          nwcs);
    for (a = 'A'; a <= 'Z'; a++) {
       printf("%2c", a);
    }
    printf("\n");
-   for (i = 0; i < 27; i++) {
-      if (alts[i] < 0) {
+   for (ialt = 0; ialt < 27; ialt++) {
+      if (alts[ialt] < 0) {
          printf(" -");
       } else {
-         printf("%2d", alts[i]);
+         printf("%2d", alts[ialt]);
       }
    }
    printf("\n");
 
 
    /* Fix non-standard usage and print each of the wcsprm structs. */
-   for (i = 0; i < nwcs; i++) {
+   for (iwcs = 0; iwcs < nwcs; iwcs++) {
       printf("\n------------------------------------"
              "------------------------------------\n");
 
       /* Fix non-standard WCS keyvalues. */
-      if ((status = wcsfix(7, 0, wcs+i, stat))) {
+      if ((status = wcsfix(7, 0, wcs+iwcs, stat))) {
          printf("wcsfix ERROR, status returns: (");
-         for (j = 0; j < NWCSFIX; j++) {
-            printf(j ? ", %d" : "%d", stat[j]);
+         for (ifix = 0; ifix < NWCSFIX; ifix++) {
+            printf(ifix ? ", %d" : "%d", stat[ifix]);
          }
          printf(")\n\n");
       }
 
-      if ((status = wcsset(wcs+i))) {
+      if ((status = wcsset(wcs+iwcs))) {
          fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
 
-      if ((status = wcsprt(wcs+i))) {
+      if ((status = wcsprt(wcs+iwcs))) {
          fprintf(stderr, "wcsprt ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
       }
