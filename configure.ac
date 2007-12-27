@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.2.1.17 2007/12/24 06:06:28 cal103 Exp $
+# $Id: configure.ac,v 4.2.1.18 2007/12/27 04:53:12 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.2.1.17 $])
+AC_REVISION([$Revision: 4.2.1.18 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -24,9 +24,9 @@ AC_SUBST([ARCH])
 # Look for Flex.
 AC_CHECK_PROG([FLEX], [flex], [flex], [], [], [])
 if test "x$FLEX" = xflex ; then
-  # Version 2.5.4 or later is required.
+  # Version 2.5.9 or later is required.
   V=`flex --version | awk '{print $NF}'`
-  W=`echo $V | awk -F. '{if ((($1*100 + $2)*100 + $3) < 20504) print "no"}'`
+  W=`echo $V | awk -F. '{if ((($1*100 + $2)*100 + $3) < 20509) print "no"}'`
   if test "x$W" != x ; then
     AC_MSG_NOTICE([Flex version $V is too old, ignored.])
     FLEX=
@@ -36,7 +36,7 @@ if test "x$FLEX" = xflex ; then
 fi
 
 if test "x$FLEX" = x ; then
-  AC_MSG_WARN([Flex version 2.5.4 or later does not appear to be
+  AC_MSG_WARN([Flex version 2.5.9 or later does not appear to be
            available, will use pre-generated sources.])
 fi
 
