@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsbth.l,v 0.0.1.6 2007/12/26 04:10:30 cal103 Exp $
+    $Id: wcsbth.l,v 0.0.1.7 2007/12/27 05:11:41 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing the definition of a lexical
@@ -78,6 +78,8 @@
 %option full
 %option never-interactive
 %option noyywrap
+%option outfile="wcsbth.c"
+%option prefix="wcsbth"
 
 /* Indices for parameterized keywords. */
 I0	[0-9]
@@ -164,19 +166,17 @@ int  wcsbth_nkeyrec;
 
 /* Struct used internally for header bookkeeping. */
 struct wcsbth_alts {
-  int ncol;
+  int ncol, iax, icol, imgherit;
   short int (*arridx)[27];
   short int pixidx[27];
   short int pad1;
-  unsigned int  *pixlist;
+  unsigned int *pixlist;
 
   unsigned char (*npv)[27];
   unsigned char (*nps)[27];
   unsigned char pixnpv[27];
   unsigned char pixnps[27];
   unsigned char pad2[2];
-
-  int iax, icol, imgherit;
 };
 
 int wcsbth_pass1(int keytype, int i, int j, int n, int k, char a, char ptype,
@@ -208,6 +208,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	struct wcsbth_alts alts;
 	struct wcsprm *wcsp, wcstem;
 	int (*special)(void *);
+        int yylex_destroy (void);
 	
 	/* The data structures produced. */
 	*nwcs = 0;
@@ -252,11 +253,11 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	
 	/* Selection by column number. */
 	nsel = colsel ? colsel[0] : 0;
-	incl = (nsel > 0) ? 1 : 0;
+	incl = (nsel > 0);
 	for (icol = 0; icol < 1000; icol++) {
 	  exclude[icol] = incl;
 	}
-	for (icol = 1; icol < nsel; icol++) {
+	for (icol = 1; icol <= abs(nsel); icol++) {
 	  itmp = colsel[icol];
 	  if (0 < itmp && itmp < 1000) {
 	    exclude[itmp] = !incl;
@@ -299,34 +300,42 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 
 ^WCSAXES{ALT}=" "" "*{INTEGER} {
 	  keytype = IMGAXIS;
-	  if (relax & WCSHDR_ALLIMG) {
-	    if (ipass == 1) {
-	      sscanf(yytext, "WCSAXES%c= %d", &a, &i);
-	      wcsbth_pass1(IMGAXIS, i, 0, 0, 0, a, ' ', &alts);
-	    }
-
-	    BEGIN(FLUSH);
 	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "Image-header keyword WCSAXESa in binary table";
-	    BEGIN(ERROR);
+	  if (!(keytype & keysel)) {
+	    /* Ignore this key type. */
+	    BEGIN(DISCARD);
 	
 	  } else {
-	    /* Pretend we don't recognize it. */
-	    BEGIN(DISCARD);
+	    if (relax & WCSHDR_ALLIMG) {
+	      if (ipass == 1) {
+	        sscanf(yytext, "WCSAXES%c= %d", &a, &i);
+	        wcsbth_pass1(IMGAXIS, i, 0, 0, 0, a, ' ', &alts);
+	      }
+	
+	      BEGIN(FLUSH);
+	
+	    } else if (relax & WCSHDR_reject) {
+	      errmsg = "Image-header keyword WCSAXESa in binary table";
+	      BEGIN(ERROR);
+	
+	    } else {
+	      /* Pretend we don't recognize it. */
+	      BEGIN(DISCARD);
+	    }
 	  }
 	}
 
 ^WCAX{I1}{ALT}"  = "" "*{INTEGER} |
 ^WCAX{I2}{ALT}" = "" "*{INTEGER}  |
 ^WCAX{I3}{ALT}"= "" "*{INTEGER} {
+	  keytype = BIMGARR;
+	
 	  /* Note that a blank in the sscanf() format string matches zero or
 	     more of them in the input. */
 	  sscanf(yytext, "WCAX%d%c = %d", &n, &a, &i);
 	
-	  if (exclude[n]) {
-	    /* Obey request to ignore this column. */
-	    keytype = BIMGARR;
+	  if (!(keytype & keysel) || exclude[n]) {
+	    /* Ignore this key type or column. */
 	    BEGIN(DISCARD);
 	  } else {
 	    if (ipass == 1) {
@@ -1224,7 +1233,8 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 ^END" "{77} {
 	  yyless(0);
 	  if (wcsbth_nkeyrec) {
-	    errmsg = "Illegal keyrecords following END keyrecord";
+	    wcsbth_nkeyrec = 0;
+	    errmsg = "Keyrecords following the END keyrecord were ignored";
 	    BEGIN(ERROR);
 	  } else {
 	    BEGIN(DISCARD);
@@ -1747,7 +1757,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    if (k && (exclude[n] != exclude[k])) {
 	      /* For keywords such as TCn_ka, both columns must be excluded.
 	         User error, so return immediately. */
-	      yy_delete_buffer(YY_CURRENT_BUFFER);
+	      yylex_destroy();
 	      return 3;
 	
 	    } else {
@@ -1857,7 +1867,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	        wptr = &(wcsp->pv[ipx].value);
 	
 	      } else if (j) {
-	        /* ::: Is the de-reference necessary? */
+	        /* Is the de-reference necessary? */
 	        wptr = *((double **)wptr) + (i - 1)*(wcsp->naxis) + (j - 1);
 	
 	      } else if (i) {
@@ -2013,7 +2023,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  /* End-of-input. */
 	  if (ipass == 1) {
 	    if ((status = wcsbth_init1(&alts, nwcs, wcs)) || *nwcs == 0) {
-	      yy_delete_buffer(YY_CURRENT_BUFFER);
+	      yylex_destroy();
 	      return status;
 	    }
 	
@@ -2048,7 +2058,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    yyrestart(yyin);
 	
 	  } else {
-	    yy_delete_buffer(YY_CURRENT_BUFFER);
+	    yylex_destroy();
 	
 	    if (ctrl < 0) {
 	      *hptr = '\0';
