@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.h,v 4.2.1.12 2007/12/26 04:20:03 cal103 Exp $
+    $Id: wcshdr.h,v 4.2.1.13 2007/12/27 05:15:55 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.3 - C routines that implement the FITS World Coordinate System
@@ -305,7 +305,12 @@
 *                        Keywords such as EQUIna or RFRQna that are common to
 *                        binary table image arrays and pixel lists (including
 *                        WCSNna and TWCSna, see note 4 below), are selected by
-*                        both WCSHDR_BIMGARR and WCSHDR_PIXLIST.
+*                        both WCSHDR_BIMGARR and WCSHDR_PIXLIST.  Thus if
+*                        inheritance via WCSHDR_ALLIMG is enabled (see note 5
+*                        below) and one of these shared keywords is present,
+*                        then WCSHDR_IMGHEAD and WCSHDR_PIXLIST alone may be
+*                        sufficient to cause the construction of coordinate
+*                        descriptions for binary table image arrays.
 *      colsel   int*     Pointer to an array of table column numbers used to
 *                        restrict the keywords considered by wcsbth().
 *
@@ -438,14 +443,20 @@
 *      wcs      const struct wcsprm**
 *                        Pointer to an array of wcsprm structs returned by
 *                        wcsbth().
-*      type     int      Set this to zero to get indices for binary table
-*                        image arrays, else pixel lists.
+*      type     int      Select the type of coordinate representation:
+*                          0: binary table image arrays,
+*                          1: pixel lists.
 *
 *   Returned:
-*      alts     int[999][27]
+*      alts     short[1000][28]
 *                        Index of each alternate coordinate represention in
 *                        the array: alts[col][0] for the primary, alts[col][1]
-*                        for 'A', etc., set to -1 if not present.
+*                        for 'A', to alts[col][26] for 'Z', where col is the
+*                        1-relative column number, and col == 0 is used for
+*                        unattached image headers.  Set to -1 if not present.
+*
+*                        alts[col][27] counts the number of coordinate
+*                        representations of the chosen type for each column.
 *
 *                        For example, if there was no 'P' represention for
 *                        column 13 then alts[13]['P'-'A'+1] would be set
@@ -560,8 +571,15 @@
 *         a) NAXIS,
 *         b) WCSAXESa,
 *         c) The highest axis number in any parameterized WCS keyword.  The
-*            keyrecord's keyvalue, as well as the keyword, must be
-*            syntactically valid otherwise it will not be considered.
+*            keyvalue, as well as the keyword, must be syntactically valid
+*            otherwise it will not be considered.
+*
+*       If none of these keyword types is present, i.e. if the header only
+*       contains auxiliary WCS keywords for a particular coordinate
+*       representation, then no coordinate description is constructed for it.
+*
+*       wcsbth() is similar except that it ignores the NAXIS keyword if given
+*       an image header to process.
 *
 *       The number of axes, which is returned as a member of the wcsprm
 *       struct, may differ for different coordinate representations of the
@@ -1060,7 +1078,7 @@ int wcspih(char *, int, int, int, int *, int *, struct wcsprm **);
 int wcsbth(char *, int, int, int, int, int *, int *, int*, struct wcsprm **);
 int wcstab(struct wcsprm *);
 int wcsidx(int, struct wcsprm **, int [27]);
-int wcsbdx(int, struct wcsprm **, int, int [999][27]);
+int wcsbdx(int, struct wcsprm **, int, short [1000][28]);
 int wcsvfree(int *, struct wcsprm **);
 int wcshdo(int, struct wcsprm *, int *, char **);
 
