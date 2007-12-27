@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: twcs.c,v 4.2.1.5 2007/12/03 05:12:59 cal103 Exp $
+    $Id: twcs.c,v 4.2.1.6 2007/12/27 05:18:47 cal103 Exp $
 *=============================================================================
 *
 *   twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice
@@ -97,39 +97,39 @@ int main()
    }
 
    printf("\nSize of data types (bytes):\n");
-   printf("           char:%5d\n", sizeof(char));
-   printf("      short int:%5d\n", sizeof(short int));
-   printf("            int:%5d\n", sizeof(int));
-   printf("       long int:%5d\n", sizeof(long int));
-   printf("          float:%5d\n", sizeof(float));
-   printf("         double:%5d\n", sizeof(double));
-   printf("         char *:%5d\n", sizeof(char *));
-   printf("   char (*)[72]:%5d\n", sizeof(char (*)[72]));
-   printf("          int *:%5d\n", sizeof(int *));
-   printf("        float *:%5d\n", sizeof(float *));
-   printf("       double *:%5d\n", sizeof(double *));
-   printf("struct pvcard *:%5d\n", sizeof(struct pvcard *));
-   printf("struct pscard *:%5d\n", sizeof(struct pscard *));
+   printf("           char:%5zd\n", sizeof(char));
+   printf("      short int:%5zd\n", sizeof(short int));
+   printf("            int:%5zd\n", sizeof(int));
+   printf("       long int:%5zd\n", sizeof(long int));
+   printf("          float:%5zd\n", sizeof(float));
+   printf("         double:%5zd\n", sizeof(double));
+   printf("         char *:%5zd\n", sizeof(char *));
+   printf("   char (*)[72]:%5zd\n", sizeof(char (*)[72]));
+   printf("          int *:%5zd\n", sizeof(int *));
+   printf("        float *:%5zd\n", sizeof(float *));
+   printf("       double *:%5zd\n", sizeof(double *));
+   printf("struct pvcard *:%5zd\n", sizeof(struct pvcard *));
+   printf("struct pscard *:%5zd\n", sizeof(struct pscard *));
 
    printf("\nSize of structs (bytes/ints):\n");
 
    s = (sizeof(struct linprm) == sizeof(int)*LINLEN) ? ok : mismatch;
-   printf("         linprm:%5d /%4d%s\n", sizeof(struct linprm), LINLEN, s);
+   printf("         linprm:%5zd /%4zd%s\n", sizeof(struct linprm), LINLEN, s);
 
    s = (sizeof(struct celprm) == sizeof(int)*CELLEN) ? ok : mismatch;
-   printf("         celprm:%5d /%4d%s\n", sizeof(struct celprm), CELLEN, s);
+   printf("         celprm:%5zd /%4zd%s\n", sizeof(struct celprm), CELLEN, s);
 
    s = (sizeof(struct prjprm) == sizeof(int)*PRJLEN) ? ok : mismatch;
-   printf("         prjprm:%5d /%4d%s\n", sizeof(struct prjprm), PRJLEN, s);
+   printf("         prjprm:%5zd /%4zd%s\n", sizeof(struct prjprm), PRJLEN, s);
 
    s = (sizeof(struct spcprm) == sizeof(int)*SPCLEN) ? ok : mismatch;
-   printf("         spcprm:%5d /%4d%s\n", sizeof(struct spcprm), SPCLEN, s);
+   printf("         spcprm:%5zd /%4zd%s\n", sizeof(struct spcprm), SPCLEN, s);
 
    s = (sizeof(struct tabprm) == sizeof(int)*TABLEN) ? ok : mismatch;
-   printf("         tabprm:%5d /%4d%s\n", sizeof(struct tabprm), TABLEN, s);
+   printf("         tabprm:%5zd /%4zd%s\n", sizeof(struct tabprm), TABLEN, s);
 
    s = (sizeof(struct wcsprm) == sizeof(int)*WCSLEN) ? ok : mismatch;
-   printf("         wcsprm:%5d /%4d%s\n", sizeof(struct wcsprm), WCSLEN, s);
+   printf("         wcsprm:%5zd /%4zd%s\n", sizeof(struct wcsprm), WCSLEN, s);
 
 
    /* Set the PVi_ma keyvalues for the longitude axis.         */
