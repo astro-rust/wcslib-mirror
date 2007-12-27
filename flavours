@@ -6,7 +6,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 4.3 2007/12/27 05:58:15 cal103 Exp $
+# $Id: flavours,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.

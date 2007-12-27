@@ -1,7 +1,7 @@
 /*============================================================================
 
-    WCSLIB 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2007, Mark Calabretta
+    WCSLIB 4.4 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2008, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -29,7 +29,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsgrid.c,v 4.3 2007/12/27 05:50:31 cal103 Exp $
+    $Id: wcsgrid.c,v 4.3.1.1 2007/12/27 13:26:14 cal103 Exp $
 *=============================================================================
 *
 *   wcsgrid extracts the WCS keywords for an image from the specified FITS
