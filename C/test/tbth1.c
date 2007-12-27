@@ -1,36 +1,37 @@
 /*============================================================================
-*
-*   WCSLIB 4.3 - an implementation of the FITS WCS convention.
-*   Copyright (C) 1995-2007, Mark Calabretta
-*
-*   WCSLIB is free software; you can redistribute it and/or modify it under
-*   the terms of the GNU General Public License as published by the Free
-*   Software Foundation; either version 2 of the License, or (at your option)
-*   any later version.
-*
-*   WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-*   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-*   FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-*   details.
-*
-*   You should have received a copy of the GNU General Public License along
-*   with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-*   59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
-*
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
-*
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tbth1.c,v 0.0.1.4 2007/08/08 04:28:57 cal103 Exp $
+
+    WCSLIB 4.3 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2007, Mark Calabretta
+
+    This file is part of WCSLIB.
+
+    WCSLIB is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License as published by the
+    Free Software Foundation, either version 3 of the License, or (at your
+    option) any later version.
+
+    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+    more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+
+    Correspondence concerning WCSLIB may be directed to:
+       Internet email: mcalabre@atnf.csiro.au
+       Postal address: Dr. Mark Calabretta
+                       Australia Telescope National Facility, CSIRO
+                       PO Box 76
+                       Epping NSW 1710
+                       AUSTRALIA
+
+    Author: Mark Calabretta, Australia Telescope National Facility
+    http://www.atnf.csiro.au/~mcalabre/index.html
+    $Id: tbth1.c,v 0.0.1.5 2007/12/27 05:31:44 cal103 Exp $
 *=============================================================================
 *
-*   tbth1 tests wcsbth(), the WCS FITS parser for pixel list headers, and
+*   tbth1 tests wcsbth(), the WCS FITS parser for binary table headers, and
 *   wcsfix(), which translates non-standard constructs.  It reads a test
 *   header and uses wcsprt() to print the resulting wcsprm structs.
 *
@@ -56,10 +57,11 @@
 int main()
 
 {
-   char infile[] = "bth.fits";
-   char a, *hptr;
-   int  alts[27], ctrl, i, j, nkeyrec, nreject, nwcs, relax, stat[NWCSFIX],
-        status;
+   char  infile[] = "bth.fits";
+   char  a, *hptr;
+   short alts[1000][28];
+   int   colsel[8], ctrl, ialt, iblock, icol, ifix, ikeyrec, iwcs, keysel,
+         nkeyrec, nreject, nwcs, relax, stat[NWCSFIX], status;
    struct wcsprm *wcs;
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
    char *header;
@@ -75,13 +77,12 @@ int main()
     * stdout and stderr messages will be jumbled (stderr is unbuffered). */
    setvbuf(stdout, NULL, _IOLBF, 0);
 
-   printf("Testing WCSLIB parser for FITS bintable headers (tbth1.c)\n"
-          "---------------------------------------------------------\n\n");
-#if defined HAVE_CFITSIO && defined DO_CFITSIO
+   printf("Testing WCSLIB parser for FITS binary table headers (tbth1.c)\n"
+          "-------------------------------------------------------------\n\n");
+
    /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
-
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
    status = 0;
-
    if (fits_open_file(&fptr, infile, READONLY, &status)) {
       fits_report_error(stderr, status);
       return 1;
@@ -102,8 +103,8 @@ int main()
    k = 0;
    nkeyrec = 0;
    gotend = 0;
-   for (j = 0; j < 100; j++) {
-      for (i = 0; i < 36; i++) {
+   for (iblock = 0; iblock < 100; iblock++) {
+      for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
          if (fgets(keyrec, 81, fptr) == 0) {
             break;
          }
@@ -129,18 +130,24 @@ int main()
 
    fprintf(stderr, "Found %d non-comment header keyrecords.\n\n", nkeyrec);
 
-   /* Cull all WCS keyrecords from the header but report illegal ones. */
-   printf("\nIllegal-WCS header keyrecords rejected by wcsbth():\n");
+
+   /* Parse the header, allowing all recognized non-standard WCS keywords and
+    * usage.  WCS keyrecords that are used are culled from the header, illegal
+    * ones are reported. */
    relax = WCSHDR_all;
-   ctrl = -2;
-   if ((status = wcsbth(header, nkeyrec, relax, ctrl, &nreject, &nwcs,
-                        &wcs))) {
+   ctrl  = -2;
+   keysel = 0;
+   colsel[0] = 0;
+   fprintf(stderr, "\nIllegal-WCS header keyrecords rejected by wcsbth():\n");
+   if ((status = wcsbth(header, nkeyrec, relax, ctrl, keysel, colsel,
+                        &nreject, &nwcs, &wcs))) {
       fprintf(stderr, "wcsbth ERROR %d: %s.\n", status, wcs_errmsg[status]);
    }
    if (!nreject) fprintf(stderr, "(none)\n");
 
-   /* List keyrecords that were not consumed by wcsbth(). */
-   printf("\n\nNon-WCS header keyrecords not used by wcsbth():\n");
+
+   /* List the remaining keyrecords. */
+   printf("\n\nHeader keyrecords ignored by wcsbth():\n");
    hptr = header;
    while (*hptr) {
       printf("%.80s\n", hptr);
@@ -150,47 +157,143 @@ int main()
    free(header);
 #endif
 
-   status = wcsidx(nwcs, &wcs, alts);
-   printf("\n\nIndex of alternate coordinate descriptions found:\n  ");
-   for (a = 'A'; a <= 'Z'; a++) {
-      printf("%2c", a);
+
+   /* Summarize what was found. */
+   printf("\n\nExtracted %d coordinate description%s:\n", nwcs,
+      (nwcs == 1) ? "" : "s");
+
+   printf("\n  Unattached image header(s)");
+   status = wcsbdx(nwcs, &wcs, 0, alts);
+   if (alts[0][27]) {
+     printf(" with indices:\n        -");
+     for (a = 'A'; a <= 'Z'; a++) {
+        printf("%2c", a);
+     }
+
+     printf("\n       ");
+     for (ialt = 0; ialt < 27; ialt++) {
+        if (alts[0][ialt] < 0) {
+           printf(" -");
+        } else {
+           printf("%2d", alts[0][ialt]);
+        }
+     }
+     printf("\n");
+   } else {
+     printf(": (none)\n");
    }
-   printf("\n");
-   for (i = 0; i < 27; i++) {
-      if (alts[i] < 0) {
-         printf(" -");
-      } else {
-         printf("%2d", alts[i]);
+
+
+   printf("\n  Binary table image array(s)");
+   for (icol = 1; icol <= 999; icol++) {
+      if (alts[icol][27]) {
+         printf(" with indices:\n  Col.  -");
+         for (a = 'A'; a <= 'Z'; a++) {
+            printf("%2c", a);
+         }
+         printf("\n");
+
+         for (icol = 1; icol <= 999; icol++) {
+            for (ialt = 0; ialt < 27; ialt++) {
+               if (alts[icol][ialt] >= 0) {
+                  printf("%5d: ", icol);
+                  for (ialt = 0; ialt < 27; ialt++) {
+                     if (alts[icol][ialt] < 0) {
+                        printf(" -");
+                     } else {
+                        printf("%2d", alts[icol][ialt]);
+                     }
+                  }
+                  printf("\n");
+                  break;
+               }
+            }
+         }
+
+         icol = 9999;
       }
    }
-   printf("\n");
 
-   for (i = 0; i < nwcs; i++) {
+   if (icol < 9999) {
+      printf(": (none)\n");
+   }
+
+
+   printf("\n  Pixel list(s)");
+   status = wcsbdx(nwcs, &wcs, 1, alts);
+   for (icol = 1; icol <= 999; icol++) {
+      if (alts[icol][27]) {
+         printf(" with indices:\n  Col.  -");
+         for (a = 'A'; a <= 'Z'; a++) {
+            printf("%2c", a);
+         }
+         printf("\n");
+
+         for (icol = 1; icol <= 999; icol++) {
+            for (ialt = 0; ialt < 27; ialt++) {
+               if (alts[icol][ialt] >= 0) {
+                  printf("%5d: ", icol);
+                  for (ialt = 0; ialt < 27; ialt++) {
+                     if (alts[icol][ialt] < 0) {
+                        printf(" -");
+                     } else {
+                        printf("%2d", alts[icol][ialt]);
+                     }
+                  }
+                  printf("\n");
+                  break;
+               }
+            }
+         }
+
+         icol = 9999;
+      }
+   }
+
+   if (icol < 9999) {
+      printf(": (none)\n");
+   }
+
+
+   /* Fix non-standard usage and print each of the wcsprm structs. */
+   for (iwcs = 0; iwcs < nwcs; iwcs++) {
       printf("\n------------------------------------"
              "------------------------------------\n");
 
       /* Fix non-standard WCS keyvalues. */
-      if ((status = wcsfix(7, 0, wcs+i, stat))) {
+      if ((status = wcsfix(7, 0, wcs+iwcs, stat))) {
          printf("wcsfix ERROR, status returns: (");
-         for (j = 0; j < NWCSFIX; j++) {
-            printf(j ? ", %d" : "%d", stat[j]);
+         for (ifix = 0; ifix < NWCSFIX; ifix++) {
+            printf(ifix ? ", %d" : "%d", stat[ifix]);
          }
          printf(")\n\n");
       }
 
-      if ((status = wcsset(wcs+i))) {
+      if ((status = wcsset(wcs+iwcs))) {
          fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
          continue;
       }
 
-      if ((status = wcsprt(wcs+i))) {
+      if ((status = wcsprt(wcs+iwcs))) {
          fprintf(stderr, "wcsprt ERROR %d: %s.\n", status,
                  wcs_errmsg[status]);
       }
    }
 
    status = wcsvfree(&nwcs, &wcs);
+
+
+   /* Do it again to check that wcsbth() can handle multiple invokations. */
+   printf("\nInvoking wcsbth() a second time on the same header...\n");
+   ctrl = 0;
+   if ((status = wcsbth(header, nkeyrec, relax, 0, keysel, colsel, &nreject,
+                        &nwcs, &wcs))) {
+      fprintf(stderr, "wcsbth ERROR %d: %s.\n", status, wcs_errmsg[status]);
+   } else {
+      printf("OK, extracted %d coordinate description%s.\n", nwcs,
+         (nwcs == 1) ? "" : "s");
+   }
 
    return 0;
 }
