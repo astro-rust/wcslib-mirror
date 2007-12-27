@@ -29,7 +29,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: HPXcvt.c,v 0.0.1.9 2007/12/03 05:59:18 cal103 Exp $
+    $Id: HPXcvt.c,v 4.3 2007/12/27 05:50:31 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -457,8 +457,8 @@ int HPXout(struct healpix *hpxdat)
                                { 0,  0,  0,  0,  0}}};
 
   char  history[72];
-  int   facet, halve, i, i1, i2, ifacet, j, jfacet, layout, nfacet, nside,
-        rotn, status;
+  int   facet, halve, i1, i2, ifacet, j, jfacet, layout, nfacet, nside, rotn,
+        status;
   long  *healidx = 0x0, *healp, naxes[2];
   float nulval = HEALPIX_NULLVAL, *row = 0x0, *rowp;
   LONGLONG fpixel, group, nelem;
