@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr.c,v 4.2.1.11 2007/12/26 03:04:37 cal103 Exp $
+    $Id: wcshdr.c,v 4.2.1.12 2007/12/27 05:14:15 cal103 Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -381,14 +381,19 @@ int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
 
 /*--------------------------------------------------------------------------*/
 
-int wcsbdx(int nwcs, struct wcsprm **wcs, int type, int alts[999][27])
+int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
 
 {
-   int a, i, iwcs, *ip;
+   short  *ip;
+   int    a, i, icol, iwcs;
    struct wcsprm *wcsp;
 
-   for (ip = alts[0]; ip < alts[0] + 27*999; ip++) {
+   for (ip = alts[0]; ip < alts[0] + 28*1000; ip++) {
       *ip = -1;
+   }
+
+   for (icol = 0; icol < 1000; icol++) {
+      alts[icol][27] = 0;
    }
 
    if (wcs == 0x0) {
@@ -407,13 +412,23 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, int alts[999][27])
          /* Pixel list. */
          if (wcsp->colax[0]) {
             for (i = 0; i < wcsp->naxis; i++) {
-               alts[wcsp->colax[i] - 1][a] = iwcs;
+               alts[wcsp->colax[i]][a]  = iwcs;
+               alts[wcsp->colax[i]][27]++;
             }
+         } else if (!wcsp->colnum) {
+            alts[0][a]  = iwcs;
+            alts[0][27]++;
          }
 
       } else {
          /* Binary table image array. */
-         if (wcsp->colnum) alts[wcsp->colnum - 1][a] = iwcs;
+         if (wcsp->colnum) {
+           alts[wcsp->colnum][a] = iwcs;
+           alts[wcsp->colnum][27]++;
+         } else if (!wcsp->colax[0]) {
+            alts[0][a]  = iwcs;
+            alts[0][27]++;
+         }
       }
    }
 
