@@ -6,7 +6,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsconfig_f77.h.in,v 0.0.1.2 2007/08/08 04:48:24 cal103 Exp $
+*   $Id: wcsconfig_f77.h.in,v 4.3 2007/12/27 05:57:06 cal103 Exp $
 *===========================================================================*/
 
 /* Macro for mangling Fortran subroutine names that do not contain
