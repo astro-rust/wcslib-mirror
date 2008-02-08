@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: cel.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: cel.h,v 4.3.1.2 2008/02/08 07:27:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -226,13 +226,13 @@
 *         the celestial latitude of the native pole, delta_p) and these are
 *         given by the FITS keywords LONPOLEa and LATPOLEa.
 *
-*         LONPOLEa defaults to 0 degrees if the celestial latitude of the
-*         fiducial point of the projection is greater than the native
-*         latitude, otherwise 180 degrees.  (This is the condition for the
-*         celestial latitude to increase in the same direction as the native
-*         latitude at the fiducial point.)  ref[2] may be set to UNDEFINED
-*         (from wcsmath.h) or 999.0 to indicate that the correct default
-*         should be substituted.
+*         LONPOLEa defaults to phi0 (see above) if the celestial latitude of
+*         the fiducial point of the projection is greater than or equal to the
+*         native latitude, otherwise phi0 + 180 degrees.  (This is the
+*         condition for the celestial latitude to increase in the same
+*         direction as the native latitude at the fiducial point.)  ref[2] may
+*         be set to UNDEFINED (from wcsmath.h) or 999.0 to indicate that the
+*         correct default should be substituted.
 *
 *         theta_p, the native and latitude of the celestial pole (or equally
 *         the celestial latitude of the native pole) is often determined
