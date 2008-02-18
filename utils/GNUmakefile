@@ -17,7 +17,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.1 2007/12/27 13:26:14 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.2 2008/02/18 07:07:35 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -94,7 +94,10 @@ $(LIBWCS) :
 	   $(MAKE) -C ../C lib
 
 install : build
-	$(INSTALL) -m 755 $(UTILS) $(BINDIR)
+	-  if [ ! -d "$(BINDIR)" ] ; then \
+	     $(INSTALL) -d -m 2775 $(BINDIR) ; \
+	   fi
+	   $(INSTALL) -m 755 $(UTILS) $(BINDIR)
 
 GNUmakefile : ../makedefs ;
 
