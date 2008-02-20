@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.2 2008/02/20 00:09:55 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -70,6 +70,7 @@ check tests : show_all
 install :
 	$(MAKE) -k -C pgsbox $@
 	$(MAKE) -k -C utils $@
+	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
 
