@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
+# $Id: configure.ac,v 4.3.1.2 2008/02/20 00:31:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3.1.1 $])
+AC_REVISION([$Revision: 4.3.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -61,7 +61,7 @@ fi
 
 # Check for ANSI C headers.
 AC_HEADER_STDC
-AC_CHECK_HEADERS([errno.h limits.h math.h stdio.h stdlib.h string.h])
+AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h stdio.h stdlib.h string.h])
 if test "x$ac_cv_header_stdc" = xno; then
   AC_MSG_ERROR([
     -------------------------------------------------------------------
