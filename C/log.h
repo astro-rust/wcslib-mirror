@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: log.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: log.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement logarithmic coordinate systems as
@@ -45,8 +45,8 @@
 *   library.
 *
 *
-*   Summary of the log* routines
-*   ----------------------------
+*   Summary of the log routines
+*   ---------------------------
 *   These routines implement the part of the FITS WCS standard that deals with
 *   logarithmic coordinates.  They define methods to be used for computing
 *   logarithmic world coordinates from intermediate world coordinates (a
@@ -65,9 +65,9 @@
 *      crval    double   Log-coordinate reference value (CRVALia).
 *
 *   Given:
-*      nx       int      Vector length, see below.
-*      sx       int      Vector stride, see below.
-*      slogc    int      Vector stride, see below.
+*      nx       int      Vector length (see below).
+*      sx       int      Vector stride (see below).
+*      slogc    int      Vector stride (see below).
 *      x        const double[]
 *                        Intermediate world coordinates, in SI units.
 *
@@ -94,9 +94,9 @@
 *      crval    double   Log-coordinate reference value (CRVALia).
 *
 *   Given:
-*      nlogc    int      Vector length, see below.
-*      slogc    int      Vector stride, see below.
-*      sx       int      Vector stride, see below.
+*      nlogc    int      Vector length (see below).
+*      slogc    int      Vector stride (see below).
+*      sx       int      Vector stride (see below).
 *      logc     const double[]
 *                        Logarithmic coordinates, in SI units.
 *
@@ -152,7 +152,7 @@
 *   Accuracy
 *   --------
 *   No warranty is given for the accuracy of these routines (refer to the
-*   copyright notice above); intending users must satisfy for themselves their
+*   copyright notice); intending users must satisfy for themselves their
 *   adequacy for the intended purpose.  However, closure effectively to within
 *   double precision rounding error was demonstrated by test routine tlog.c
 *   which accompanies this software.

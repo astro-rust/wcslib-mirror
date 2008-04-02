@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsunits.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcsunits.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -92,7 +92,7 @@
 *   Function return value:
 *               int      Status return value:
 *                           0: Success.
-*                         1-9: (status return from wcsulex(), see below.)
+*                         1-9: Status return from wcsulex() (see below).
 *                          10: Non-conformant unit specifications.
 *                          11: Non-conformant functions.
 *
@@ -103,8 +103,8 @@
 *   ----------------------------------------------------------
 *   wcsutrn() translates certain commonly used but non-standard unit strings,
 *   e.g. "DEG", "MHZ", "KELVIN", that are not recognized by wcsulex().  A full
-*   list is given below.  Compounds are also recognized, e.g. "JY/BEAM" and
-*   "KM/SEC/SEC".  Extraneous embedded blanks are removed.
+*   list is elsewhere (see below).  Compounds are also recognized, e.g.
+*   "JY/BEAM" and "KM/SEC/SEC".  Extraneous embedded blanks are removed.
 *
 *   Given:
 *      ctrl     int      Although "S" is commonly used to represent seconds,
@@ -155,7 +155,8 @@
 *                        the closing bracket is ignored.
 *
 *   Returned:
-*      func     int*     Special function type (see Note 4 below)
+*      func     int*     Special function type, discussed in Note 4 (see
+*                        below):
 *                          0: None
 *                          1: log()  ...base 10
 *                          2: ln()   ...base e
@@ -169,7 +170,7 @@
 *                        A units specification is decomposed into powers of 17
 *                        fundamental unit types: angle, mass, length, time,
 *                        count, pixel, etc.  Preprocessor macros are defined
-*                        below to dimension this vector and access its
+*                        (see below) to dimension this vector and access its
 *                        elements.
 *
 *                        Corresponding character strings, wcsunits_types[] and

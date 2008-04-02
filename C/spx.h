@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: spx.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: spx.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the spectral coordinate systems
@@ -50,7 +50,7 @@
 *      specx() is a scalar routine that, given one spectral variable (e.g.
 *      frequency), computes all the others (e.g. wavelength, velocity, etc.)
 *      plus the required derivatives of each with respect to the others.  The
-*      results are returned in the spxprm struct, described in detail below.
+*      results are returned in the spxprm struct (see below).
 *
 *      The remaining routines are all vector conversions from one spectral
 *      variable to another.  Conversion may be done "in place" by calling
@@ -122,8 +122,8 @@
 *
 *   Given and returned:
 *      specs    struct spxprm*
-*                        Data structure defined below containing all spectral
-*                        variables and their derivatives, in SI units.
+*                        Data structure containing all spectral variables and
+*                        their derivatives, in SI units (see below).
 *
 *   Function return value:
 *               int      Status return value:
@@ -161,9 +161,9 @@
 *                              freqwavn(), wavnfreq(),
 *                              velobeta(), betavelo().
 *
-*      nspec    int      Vector length, see below.
+*      nspec    int      Vector length (see below).
 *      instep   int
-*      outstep  int      Vector strides, see below.
+*      outstep  int      Vector strides (see below).
 *      inspec   const double[]
 *                        Input spectral variables, in SI units.
 *
@@ -223,7 +223,7 @@
 *   Accuracy
 *   --------
 *   No warranty is given for the accuracy of these routines (refer to the
-*   copyright notice above); intending users must satisfy for themselves their
+*   copyright notice); intending users must satisfy for themselves their
 *   adequacy for the intended purpose.  However, closure effectively to within
 *   double precision rounding error was demonstrated by test routine tspec.c
 *   which accompanies this software.

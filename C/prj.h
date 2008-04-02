@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: prj.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: prj.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the spherical map projections
@@ -47,11 +47,11 @@
 *   Summary of the prj routines
 *   ---------------------------
 *   These routines implement the spherical map projections defined by the FITS
-*   WCS standard.  They are based on the prjprm struct, described in detail
-*   below, which contains all information needed for the computations.  The
-*   struct contains some members that must be set by the caller, and others
-*   that are maintained by these routines, somewhat like a C++ class but with
-*   no encapsulation.
+*   WCS standard.  They are based on the prjprm struct (see below) which
+*   contains all information needed for the computations.  The struct contains
+*   some members that must be set by the caller, and others that are
+*   maintained by these routines, somewhat like a C++ class but with no
+*   encapsulation.
 *
 *   Routine prjini() is provided to initialize the prjprm struct with default
 *   values, and another, prjprt(), to print its contents.
@@ -60,7 +60,8 @@
 *   "???" is the three-letter projection code, compute intermediate values in
 *   the prjprm struct from parameters in it that were supplied by the caller.
 *   The struct always needs to be set by the projection's setup routine but it
-*   need not be called explicitly - see the explanation of prj.flag below.
+*   need not be called explicitly - refer to the explanation of prj.flag (see
+*   below).
 *
 *   Each map projection is implemented via separate functions for the
 *   spherical projection, ???s2x(), and deprojection, ???x2s().
@@ -179,8 +180,8 @@
 *                        Projection parameters (see below).
 *
 *   Given:
-*      nx,ny    int      Vector lengths, see below.
-*      sxy,spt  int      Vector strides, see below.
+*      nx,ny    int      Vector lengths (see below).
+*      sxy,spt  int      Vector strides (see below).
 *      x,y      const double[]
 *                        Projected coordinates.
 *
@@ -211,8 +212,8 @@
 *
 *   Given:
 *      nphi,    int
-*      ntheta            Vector lengths, see below.
-*      spt,sxy  int      Vector strides, see below.
+*      ntheta            Vector lengths (see below).
+*      spt,sxy  int      Vector strides (see below).
 *      phi,     const double[]
 *      theta             Longitude and latitude of the projected point in
 *                        native spherical coordinates, in degrees.
@@ -412,7 +413,7 @@
 *   Accuracy
 *   --------
 *   No warranty is given for the accuracy of these routines (refer to the
-*   copyright notice above); intending users must satisfy for themselves their
+*   copyright notice); intending users must satisfy for themselves their
 *   adequacy for the intended purpose.  However, closure to a precision of at
 *   least 1E-10 degree of longitude and latitude has been verified for typical
 *   projection parameters on the 1 degree graticule of native longitude and

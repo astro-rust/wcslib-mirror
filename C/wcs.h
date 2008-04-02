@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcs.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcs.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -48,15 +48,15 @@
 *   library.
 *
 *
-*   Summary of the wcs* routines
-*   ----------------------------
+*   Summary of the wcs routines
+*   ---------------------------
 *   These routines implement the FITS World Coordinate System (WCS) standard
 *   which defines methods to be used for computing world coordinates from
 *   image pixel coordinates, and vice versa.  They are based on the wcsprm
-*   struct, described in detail below, which contains all information needed
-*   for the computations.  The struct contains some members that must be set
-*   by the caller, and others that are maintained by these routines, somewhat
-*   like a C++ class but with no encapsulation.
+*   struct (see below) which contains all information needed for the
+*   computations.  The struct contains some members that must be set by the
+*   caller, and others that are maintained by these routines, somewhat like a
+*   C++ class but with no encapsulation.
 *
 *   Three routines, wcsini(), wcssub(), and wcsfree() are provided to manage
 *   the wcsprm struct and another, wcsprt(), to prints its contents.  See
@@ -66,7 +66,7 @@
 *   A setup routine, wcsset(), computes intermediate values in the wcsprm
 *   struct from parameters in it that were supplied by the caller.  The
 *   struct always needs to be set up by wcsset() but this need not be called
-*   explicitly - see the explanation of wcs.flag below.
+*   explicitly - refer to the explanation of wcs.flag (see below).
 *
 *   wcsp2s() and wcss2p() implement the WCS world coordinate transformations.
 *   In fact, they are high level driver routines for the WCS linear,
@@ -97,8 +97,8 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory unconditionally for the
-*                        crpix, etc. arrays (see "Memory allocation and
-*                        deallocation below").
+*                        crpix, etc. arrays as explained in "Memory allocation
+*                        and deallocation" (see below).
 *
 *                        If false, it is assumed that pointers to these arrays
 *                        have been set by the caller except if they are null
@@ -160,11 +160,12 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory for the crpix, etc. arrays
-*                        in the destination (see "Memory allocation and
-*                        deallocation below").  Otherwise, it is assumed that
-*                        pointers to these arrays have been set by the caller
-*                        except if they are null pointers in which case memory
-*                        will be allocated for them regardless.
+*                        in the destination as explained in "Memory allocation
+*                        and deallocation" (see below).  Otherwise, it is
+*                        assumed that pointers to these arrays have been set
+*                        by the caller except if they are null pointers in
+*                        which case memory will be allocated for them
+*                        regardless.
 *
 *      wcssrc   const struct wcsprm*
 *                        Struct to extract from.
@@ -197,7 +198,7 @@
 *                           WCSSUB_SPECTRAL:  Spectral axis.
 *                           WCSSUB_STOKES:    Stokes axis.
 *
-*                        See note 2 below for further usage notes.
+*                        Note 2 (see below) contains further usage notes.
 *
 *                        On return, *nsub will contain the number of axes in
 *                        the subimage; this may be zero if there were no axes
@@ -729,7 +730,7 @@
 *         wcsset() interprets these as required.
 *
 *         npvmax will be set by wcsini() if it allocates memory for pv[],
-*         otherwise it must be set by the caller.  See also wcsnpv() above.
+*         otherwise it must be set by the caller.  See also wcsnpv().
 *
 *      int nps, npsmax
 *      struct pscard *ps
@@ -750,7 +751,7 @@
 *         are recognized).
 *
 *         npsmax will be set by wcsini() if it allocates memory for ps[],
-*         otherwise it must be set by the caller.  See also wcsnps() above.
+*         otherwise it must be set by the caller.  See also wcsnps().
 *
 *      int altlin
 *      double *cd
@@ -997,9 +998,9 @@
 *         etc.  (Declared as char[8] for alignment reasons.)
 *
 *      int lng, lat, spec
-*         Indices into the imgcrd[][], and world[][] arrays as described
-*         above. These may also serve as indices into the pixcrd[][] array
-*         provided that the PCi_ja matrix does not transpose axes.
+*         Indices into the imgcrd[][] and world[][] arrays (see above).  These
+*         may also serve as indices into the pixcrd[][] array provided that
+*         the PCi_ja matrix does not transpose axes.
 *
 *      int cubeface
 *         Index into the pixcrd[][] array for the CUBEFACE axis.  This is used
@@ -1039,7 +1040,7 @@
 *   ----------------------------------
 *   wcsini() optionally allocates memory for the crpix, pc, cdelt, crval,
 *   cunit, ctype, pv, ps, cd, crota, colax, cname, crder, and csyer arrays in
-*   the wcsprm struct as described in the usage notes above.
+*   the wcsprm struct as described in the usage notes (see above).
 *
 *   Note that wcsini() does not allocate memory for the tab array - refer to
 *   the usage notes for wcstab() in wcshdr.h.

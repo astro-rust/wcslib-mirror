@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: fitshdr.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   The Flexible Image Transport System (FITS), a data format widely used in
@@ -42,6 +42,10 @@
 *
 *   Refer to the README file provided with WCSLIB for an overview of the
 *   library.
+*
+*
+*   Summary of the fitshdr routines
+*   -------------------------------
 *
 *
 *   FITS header parser routine; fitshdr()
@@ -156,7 +160,7 @@
 *          translates an integer keyvalue to a 32-bit signed integer if it
 *          lies in the range -2147483648 to +2147483647, otherwise it
 *          interprets it as a 64-bit signed integer if possible, or else a
-*          "very long" integer as described below.
+*          "very long" integer (see below).
 *
 *       g) "END     " not followed by 72 blanks is not considered to be a
 *          legitimate end keyrecord.
@@ -238,7 +242,7 @@
 *            6: Integer complex (stored as double[2]).
 *            7: Floating point complex (stored as double[2]).
 *            8: String.
-*            8 + 10*n: Continued string (see note 2 and below).
+*            8 + 10*n: Continued string (described below and in note 2).
 *
 *         A negative type indicates that a syntax error was encountered when
 *         attempting to parse a keyvalue of the particular type.
@@ -291,15 +295,15 @@
 *
 *      union keyvalue
 *         A union containing the keyword value:
-*            keyvalue.i (int):       Logical (type == 1), and
-*                                    32-bit signed integer (type == 2).
-*            keyvalue.k (int64):     64-bit signed integer (type == 3),
-*                                    see above.
-*            keyvalue.l (int[8]):    Very long integer (type == 4), see above.
-*            keyvalue.f (double):    Floating point (type == 5).
-*            keyvalue.c (double[2]): Integer and floating point complex
-*                                    (type == 6 || 7).
-*            keyvalue.s (char[72]):  String (type == 8), null-terminated.
+*            keyvalue.i (int):       Logical, type == 1, and
+*                                    32-bit signed integer, type == 2.
+*            keyvalue.k (int64):     64-bit signed integer, type == 3 (see
+*                                    above).
+*            keyvalue.l (int[8]):    Very long integer, type == 4 (see above).
+*            keyvalue.f (double):    Floating point, type == 5.
+*            keyvalue.c (double[2]): Integer and floating point complex,
+*                                    type == 6 || 7.
+*            keyvalue.s (char[72]):  String, type == 8, null-terminated.
 *
 *      int ulen
 *         Where a keycomment contains a units string in the standard form,

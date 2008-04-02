@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: sph.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: sph.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the spherical coordinate
@@ -45,10 +45,15 @@
 *   library.
 *
 *
-*   Summary of the sph* routines
-*   ----------------------------
+*   Summary of the sph routines
+*   ---------------------------
 *   The WCS spherical coordinate transformations are implemented via separate
-*   functions for the transformation in each direction.
+*   functions, sphx2s() and sphs2x(), for the transformation in each
+*   direction.
+*
+*   A utility function, sphdpa(), uses these to compute the angular distance
+*   and position angle from a given point on the sky to a number of other
+*   points.
 *
 *
 *   Rotation in the pixel-to-world direction; sphx2s()
@@ -69,8 +74,8 @@
 *                          3: cos(eul[1])
 *                          4: sin(eul[1])
 *      nphi,    int
-*      ntheta            Vector lengths, see below.
-*      spt,sxy  int      Vector strides, see below.
+*      ntheta            Vector lengths (see below).
+*      spt,sxy  int      Vector strides (see below).
 *      phi,     const double[]
 *      theta             Longitude and latitude in the native coordinate
 *                        system of the projection, in degrees.
@@ -101,8 +106,8 @@
 *                          3: cos(eul[1])
 *                          4: sin(eul[1])
 *      nlng,    int
-*      nlat              Vector lengths, see below.
-*      sll,spt  int      Vector strides, see below.
+*      nlat              Vector lengths (see below).
+*      sll,spt  int      Vector strides (see below).
 *      lng,lat  const double[]
 *                        Celestial longitude and latitude, in degrees.
 *
@@ -113,6 +118,66 @@
 *   Function return value:
 *               int      Status return value:
 *                           0: Success.
+*
+*
+*   Angular distance and position angle; sphdpa()
+*   ---------------------------------------------
+*   sphdpa() computes the angular distance and generalized position angle
+*   (see note 1) from a "reference" point to a number of "field" points on
+*   the sphere.  The points must be specified consistently in any spherical
+*   coordinate system.
+*
+*   Given:
+*      nfield   int      The number of field points.
+*      lng0,
+*      lat0     double   Spherical coordinates of the reference point, in
+*                        degrees.
+*      lng,lat  const double[]
+*                        Spherical coordinates of the field points, in
+*                        degrees.
+*
+*   Returned:
+*      dist,pa  double[] Angular distance and position angle, in degrees.
+*
+*   Function return value:
+*               int      Status return value:
+*                           0: Success.
+*
+*
+*   Notes
+*   -----
+*    1) sphdpa() uses sphs2x() to rotate coordinates so that the reference
+*       point is at the north pole of the new system with the north pole of
+*       the old system at zero longitude in the new.  The Euler angles
+*       required by sphs2x() for this rotation are
+*
+*            eul[0] =      lng0,
+*            eul[1] = 90 - lat0,
+*            eul[2] = 0.
+*
+*       The angular distance and generalized position angle are readily
+*       obtained from the longitude and latitude of the field point in the
+*       new system.
+*
+*       It is evident that the coordinate system in which the two points are
+*       expressed is irrelevant to the determination of the angular separation
+*       between the points.  However, this is not true of the generalized
+*       position angle.
+*
+*       The generalized position angle is here defined as the angle of
+*       intersection of the great circle containing the reference and field
+*       points with that containing the reference point and the pole.  It has
+*       its normal meaning when the the reference and field points are
+*       specified in equatorial coordinates (right ascension and declination).
+*
+*       Interchanging the reference and field points changes the position
+*       angle in a non-intuitive way (because the sum of the angles of a
+*       spherical triangle normally exceeds 180 degrees).
+*
+*       The position angle is undefined if the reference and field points are
+*       coincident or antipodal.  This may be detected by checking for a
+*       distance of 0 or 180 degrees (within rounding tolerance).  sphdpa()
+*       will return an arbitrary position angle in such circumstances.
 *
 *
 *   Vector lengths
@@ -192,13 +257,17 @@ extern "C" {
 #endif
 
 
-int sphx2s(const double[], int, int, int, int,
-           const double[], const double [],
-           double[], double[]);
+int sphx2s(const double eul[5], int nphi, int ntheta, int spt, int sxy,
+           const double phi[], const double theta[],
+           double lng[], double lat[]);
 
-int sphs2x(const double[], int, int, int, int,
-           const double[], const double [],
-           double[], double[]);
+int sphs2x(const double eul[5], int nlng, int nlat, int sll , int spt,
+           const double lng[], const double lat[],
+           double phi[], double theta[]);
+
+int sphdpa(int nfield, double lng0, double lat0,
+           const double lng[], const double lat[],
+           double dist[], double pa[]);
 
 
 #ifdef __cplusplus

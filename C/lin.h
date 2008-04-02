@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: lin.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: lin.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -41,14 +41,13 @@
 *   library.
 *
 *
-*   Summary of the lin* routines
-*   ----------------------------
+*   Summary of the lin routines
+*   ---------------------------
 *   These routines apply the linear transformation defined by the FITS WCS
-*   standard.  They are based on the linprm struct, described in detail
-*   below, which contains all information needed for the computations.  The
-*   struct contains some members that must be set by the caller, and others
-*   that are maintained by these routines, somewhat like a C++ class but with
-*   no encapsulation.
+*   standard.  They are based on the linprm struct (see below) which contains
+*   all information needed for the computations.  The struct contains some
+*   members that must be set by the caller, and others that are maintained by
+*   these routines, somewhat like a C++ class but with no encapsulation.
 *
 *   Three routines, linini(), lincpy(), and linfree() are provided to manage
 *   the linprm struct, and another, linprt(), prints its contents.
@@ -56,7 +55,7 @@
 *   A setup routine, linset(), computes intermediate values in the linprm
 *   struct from parameters in it that were supplied by the caller.  The struct
 *   always needs to be set up by linset() but need not be called explicitly -
-*   see the explanation of lin.flag below.
+*   refer to the explanation of lin.flag (see below).
 *
 *   linp2s() and lins2p() implement the WCS linear transformations.
 *
@@ -77,8 +76,8 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory unconditionally for arrays
-*                        in the linprm struct (see "Memory allocation and
-*                        deallocation below").
+*                        in the linprm struct as discussed in "Memory
+*                        allocation and deallocation" (see below).
 *
 *                        If false, it is assumed that pointers to these arrays
 *                        have been set by the caller except if they are null
@@ -326,7 +325,7 @@
 *   Memory allocation and deallocation
 *   ----------------------------------
 *   linini() optionally allocates memory for the crpix, pc, and cdelt arrays
-*   in the linprm struct as described in the usage notes above.
+*   in the linprm struct as described in the usage notes (see above).
 *
 *   If the pc matrix is not unity, linset() also allocates memory for the
 *   piximg and imgpix arrays.  The caller must not modify these.

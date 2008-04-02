@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: tab.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: tab.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement tabular coordinate systems as
@@ -45,17 +45,17 @@
 *   library.
 *
 *
-*   Summary of the tab* routines
-*   ----------------------------
+*   Summary of the tab routines
+*   ---------------------------
 *   These routines implement the part of the FITS WCS standard that deals with
 *   tabular coordinates, i.e. coordinates that are defined via a lookup table.
 *   They define methods to be used for computing tabular world coordinates
 *   from intermediate world coordinates (a linear transformation of image
-*   pixel coordinates), and vice versa.  They are based on the tabprm struct,
-*   described in detail below, which contains all information needed for the
-*   computations.  The struct contains some members that must be set by the
-*   caller, and others that are maintained by these routines, somewhat like a
-*   C++ class but with no encapsulation.
+*   pixel coordinates), and vice versa.  They are based on the tabprm struct
+*   (see below) which contains all information needed for the computations.
+*   The struct contains some members that must be set by the caller, and
+*   others that are maintained by these routines, somewhat like a C++ class
+*   but with no encapsulation.
 *
 *   tabini(), tabmem(), tabcpy(), and tabfree() are provided to manage the
 *   tabprm struct, and another, tabprt(), to print its contents.
@@ -63,7 +63,7 @@
 *   A setup routine, tabset(), computes intermediate values in the tabprm
 *   struct from parameters in it that were supplied by the caller.  The
 *   struct always needs to be set up by tabset() but it need not be called
-*   explicitly - see the explanation of tab.flag below.
+*   explicitly - refer to the explanation of tab.flag (see below).
 *
 *   tabx2s() and tabs2x() implement the WCS tabular coordinate
 *   transformations.
@@ -82,8 +82,8 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory unconditionally for arrays
-*                        in the tabprm struct (see "Memory allocation and
-*                        deallocation below").
+*                        in the tabprm struct as explained in "Memory
+*                        allocation and deallocation" (see below).
 *
 *                        If false, it is assumed that pointers to these arrays
 *                        have been set by the caller except if they are null
@@ -149,8 +149,8 @@
 *
 *   Given:
 *      alloc    int      If true, allocate memory unconditionally for arrays
-*                        in the tabprm struct (see "Memory allocation and
-*                        deallocation below").
+*                        in the tabprm struct as explained in "Memory
+*                        allocation and deallocation" (see below).
 *
 *                        If false, it is assumed that pointers to these arrays
 *                        have been set by the caller except if they are null
@@ -404,9 +404,9 @@
 *   ----------------------------------
 *   tabini() optionally allocates memory for the K, map, crval, index, and
 *   coord arrays (including the arrays referenced by index[]) in the tabprm
-*   struct as described in the usage notes above.  tabmem() takes control of
-*   any of these arrays that may have been allocated by the user, specifically
-*   in that tabfree() will free it.
+*   struct as described in the usage notes (see above).  tabmem() takes
+*   control of any of these arrays that may have been allocated by the user,
+*   specifically in that tabfree() will free it.
 *
 *   tabset() also allocates memory for the sense, p0, delta and extrema
 *   arrays.  The caller must not modify these.
@@ -440,7 +440,7 @@
 *   Accuracy
 *   --------
 *   No warranty is given for the accuracy of these routines (refer to the
-*   copyright notice above); intending users must satisfy for themselves their
+*   copyright notice); intending users must satisfy for themselves their
 *   adequacy for the intended purpose.  However, closure effectively to within
 *   double precision rounding error was demonstrated by test routine ttab.c
 *   which accompanies this software.

@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: spc.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: spc.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the spectral coordinate systems
@@ -45,16 +45,16 @@
 *   library.
 *
 *
-*   Summary of the spc* routines
-*   ----------------------------
+*   Summary of the spc routines
+*   ---------------------------
 *   These routines implement the part of the FITS WCS standard that deals
 *   with spectral coordinates.  They define methods to be used for computing
 *   spectral world coordinates from intermediate world coordinates (a linear
 *   transformation of image pixel coordinates), and vice versa.  They are
-*   based on the spcprm struct, described in detail below, which contains all
-*   information needed for the computations.  The struct contains some
-*   members that must be set by the caller, and others that are maintained by
-*   these routines, somewhat like a C++ class but with no encapsulation.
+*   based on the spcprm struct (see below) which contains all information
+*   needed for the computations.  The struct contains some members that must
+*   be set by the caller, and others that are maintained by these routines,
+*   somewhat like a C++ class but with no encapsulation.
 *
 *   Routine spcini() is provided to initialize the spcprm struct with default
 *   values, and another, spcprt(), to print its contents.
@@ -62,7 +62,7 @@
 *   A setup routine, spcset(), computes intermediate values in the spcprm
 *   struct from parameters in it that were supplied by the caller.  The
 *   struct always needs to be set up by spcset() but it need not be called
-*   explicitly - see the explanation of spc.flag below.
+*   explicitly - refer to the explanation of spc.flag (see below).
 *
 *   spcx2s() and spcs2x() implement the WCS spectral coordinate
 *   transformations.  In fact, they are high level driver routines for the
@@ -144,9 +144,9 @@
 *                        Spectral transformation parameters (see below).
 *
 *   Given:
-*      nx       int      Vector length, see below.
-*      sx       int      Vector stride, see below.
-*      sspec    int      Vector stride, see below.
+*      nx       int      Vector length (see below).
+*      sx       int      Vector stride (see below).
+*      sspec    int      Vector stride (see below).
 *      x        const double[]
 *                        Intermediate world coordinates, in SI units.
 *
@@ -175,9 +175,9 @@
 *                        Spectral transformation parameters (see below).
 *
 *   Given:
-*      nspec    int      Vector length, see below.
-*      sspec    int      Vector stride, see below.
-*      sx       int      Vector stride, see below.
+*      nspec    int      Vector length (see below).
+*      sspec    int      Vector stride (see below).
+*      sx       int      Vector stride (see below).
 *      spec     const double[]
 *                        Spectral coordinates, in SI units.
 *
@@ -200,8 +200,8 @@
 *   -------------------------------------------
 *   spctyp() checks whether a CTYPEia keyvalue is a valid spectral axis type
 *   and if so returns information derived from it relating to the associated
-*   S-, P-, and X-type spectral variables (explained below).  It recognizes
-*   and translates AIPS-convention spectral CTYPEia keyvalues.
+*   S-, P-, and X-type spectral variables (see explanation below).  It
+*   recognizes and translates AIPS-convention spectral CTYPEia keyvalues.
 *
 *   The return arguments are guaranteed not be modified if CTYPEia is not a
 *   valid spectral type; zero-pointers may be specified for any that are not
@@ -289,7 +289,7 @@
 *                        derived from ctypeS, one of 'F', 'W', 'A', or 'V'.
 *                        Also, 'w' and 'a' are synonymous to 'W' and 'A' for
 *                        grisms in vacuo and air respectively; crvalX and dXdS
-*                        (below) will conform to these.
+*                        (see below) will conform to these.
 *      restreq  int*     Multivalued flag that indicates whether rest
 *                        frequency or wavelength is required to compute
 *                        spectral variables for this CTYPEia, as for spctyp().
@@ -454,13 +454,13 @@
 *              the S-type variable at the reference point.
 *
 *      P-type: the basic spectral variable (F, W, A, or V) with which the
-*              S-type variable is associated, as in the above list.
+*              S-type variable is associated (see list above).
 *
 *              For non-grism axes, the P-type is encoded as the eighth
 *              character of CTYPEia.
 *
 *      X-type: the basic spectral variable (F, W, A, or V) for which the
-*              spectral axis is linear (except for grisms, see below).
+*              spectral axis is linear, grisms excluded (see below).
 *
 *              For non-grism axes, the X-type is encoded as the sixth
 *              character of CTYPEia.
@@ -593,7 +593,7 @@
 *   Accuracy
 *   --------
 *   No warranty is given for the accuracy of these routines (refer to the
-*   copyright notice above); intending users must satisfy for themselves their
+*   copyright notice); intending users must satisfy for themselves their
 *   adequacy for the intended purpose.  However, closure effectively to within
 *   double precision rounding error was demonstrated by test routine tspc.c
 *   which accompanies this software.

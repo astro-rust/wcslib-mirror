@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: getwcstab.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: getwcstab.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   NOTE
@@ -57,10 +57,10 @@
 *   Given and returned:
 *      wtb      wtbarr *
 *                        Address of the first element of an array of wtbarr
-*                        typedefs.  This wtbarr typedef is defined below to
-*                        match the wtbarr struct defined in WCSLIB.  An array
-*                        of such structs returned by the WCSLIB function
-*                        wcstab().  See note 1 below.
+*                        typedefs.  This wtbarr typedef is defined to match
+*                        the wtbarr struct defined in WCSLIB.  An array of
+*                        such structs returned by the WCSLIB function wcstab()
+*                        as discussed in note 1 (see below).
 *
 *   Returned:
 *      status   int *    CFITSIO status value.

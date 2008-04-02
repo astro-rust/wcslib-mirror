@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsfix.h,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcsfix.h,v 4.3.1.2 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -133,8 +133,8 @@
 *   Returned:
 *      stat     int [NWCSFIX]
 *                        Status returns from each of the functions.  Use the
-*                        preprocessor macros defined below (NWCSFIX, DATFIX,
-*                        UNITFIX, CELFIX, SPCFIX and CYLFIX) to dimension this
+*                        preprocessor macros NWCSFIX, DATFIX, UNITFIX, CELFIX,
+*                        SPCFIX and CYLFIX (see below) to dimension this
 *                        vector and access its elements.  A status value of -2
 *                        is set for functions that were not invoked.
 *
