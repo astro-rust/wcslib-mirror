@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: cel.h,v 4.3.1.2 2008/02/08 07:27:13 cal103 Exp $
+    $Id: cel.h,v 4.3.1.3 2008/04/02 06:17:13 cal103 Exp $
 *=============================================================================
 *
 *   WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -44,17 +44,17 @@
 *   library.
 *
 *
-*   Summary of the cel* routines
-*   ----------------------------
+*   Summary of the cel routines
+*   ---------------------------
 *   These routines implement the part of the FITS World Coordinate System
 *   (WCS) standard that deals with celestial coordinates.  They define
 *   methods to be used for computing celestial world coordinates from
 *   intermediate world coordinates (a linear transformation of image pixel
-*   coordinates), and vice versa.  They are based on the celprm struct,
-*   described in detail below, which contains all information needed for the
-*   computations.  It contains some elements that must be set by the caller,
-*   and others that are maintained by these routines, somewhat like a C++
-*   class but with no encapsulation.
+*   coordinates), and vice versa.  They are based on the celprm struct (see
+*   below) which contains all information needed for the computations.  It
+*   contains some elements that must be set by the caller, and others that
+*   are maintained by these routines, somewhat like a C++ class but with no
+*   encapsulation.
 *
 *   Routine celini() is provided to initialize the celprm struct with default
 *   values, and another, celprt(), to print its contents.
@@ -62,7 +62,7 @@
 *   A setup routine, celset(), computes intermediate values in the celprm
 *   struct from parameters in it that were supplied by the caller.  The
 *   struct always needs to be set up by celset() but it need not be called
-*   explicitly - see the explanation of cel.flag below.
+*   explicitly - refer to the explanation of cel.flag (see below).
 *
 *   celx2s() and cels2x() implement the WCS celestial coordinate
 *   transformations.  In fact, they are high level driver routines for the
@@ -70,8 +70,8 @@
 *   described in sph.h and prj.h.
 *
 *
-*   Default constructor for the celprm struct; celini()
-*   ---------------------------------------------------
+*   celini() - Default constructor for the celprm struct
+*   ----------------------------------------------------
 *   celini() sets all members of a celprm struct to default values.  It should
 *   be used to initialize every celprm struct.
 *
@@ -85,8 +85,8 @@
 *                           1: Null celprm pointer passed.
 *
 *
-*   Print routine for the celprm struct; celprt()
-*   ---------------------------------------------
+*   celprt() - Print routine for the celprm struct
+*   ----------------------------------------------
 *   celprt() prints the contents of a celprm struct.
 *
 *   Given:
@@ -99,8 +99,8 @@
 *                           1: Null celprm pointer passed.
 *
 *
-*   Setup routine; celset()
-*   -----------------------
+*   celset() - celprm setup routine
+*   -------------------------------
 *   celset() sets up a celprm struct according to information supplied within
 *   it (see "Celestial transformation parameters" below).
 *
@@ -122,8 +122,8 @@
 *                              parameters.
 *
 *
-*   Pixel-to-world transformation; celx2s()
-*   ---------------------------------------
+*   celx2s() - Pixel-to-world celestial transformation
+*   --------------------------------------------------
 *   celx2s() transforms (x,y) coordinates in the plane of projection to
 *   celestial coordinates (lng,lat).
 *
@@ -132,8 +132,8 @@
 *                        Celestial transformation parameters (see below).
 *
 *   Given:
-*      nx,ny    int      Vector lengths, see below.
-*      sxy,sll  int      Vector strides, see below.
+*      nx,ny    int      Vector lengths (see below).
+*      sxy,sll  int      Vector strides (see below).
 *      x,y      const double[]
 *                        Projected coordinates, "degrees".
 *
@@ -158,8 +158,8 @@
 *                              invalid, as indicated by the stat vector.
 *
 *
-*   World-to-pixel transformation; cels2x()
-*   ---------------------------------------
+*   cels2x() - World-to-pixel celestial transformation
+*   --------------------------------------------------
 *   celx2s() transforms celestial coordinates (lng,lat) to (x,y) coordinates
 *   in the plane of projection.
 *
@@ -169,8 +169,8 @@
 *
 *   Given:
 *      nlng,    int
-*      nlat              Vector lengths, see below.
-*      sll,sxy  int      Vector strides, see below.
+*      nlat              Vector lengths (see below).
+*      sll,sxy  int      Vector strides (see below).
 *      lng,lat  const double[]
 *                        Celestial longitude and latitude of the projected
 *                        point, in degrees.
@@ -195,8 +195,8 @@
 *                              invalid, as indicated by the stat vector.
 *
 *
-*   Celestial transformation parameters
-*   -----------------------------------
+*   celprm struct - Celestial transformation parameters
+*   ---------------------------------------------------
 *   The celprm struct consists of the following elements that must be
 *   supplied:
 *
@@ -346,9 +346,9 @@
 *   If the vector length is 1 then the stride is ignored and may be set to 0.
 *
 *
-*   Status return values
-*   --------------------
-*   Error messages to match the status value returned from each function are
+*   cel_errmsg - Status return messages
+*   -----------------------------------
+*   Status messages to match the status value returned from each function are
 *   encoded in the cel_errmsg character array.
 *
 *===========================================================================*/
@@ -393,22 +393,25 @@ struct celprm {
    int    isolat;		/* True if |latitude| is preserved.         */
 };
 
+/** Size in int units, for use by the Fortran wrapper functions. */
 #define CELLEN (sizeof(struct celprm)/sizeof(int))
 
 
-int celini(struct celprm *);
+int celini(struct celprm *cel);
 
-int celprt(const struct celprm *);
+int celprt(const struct celprm *cel);
 
-int celset(struct celprm *);
+int celset(struct celprm *cel);
 
-int celx2s(struct celprm *, int, int, int, int,
-           const double[], const double[],
-           double[], double[], double[], double[], int[]);
+int celx2s(struct celprm *cel, int nx, int ny, int sxy, int sll,
+           const double x[], const double y[],
+           double phi[], double theta[], double lng[], double lat[],
+           int stat[]);
 
-int cels2x(struct celprm *, int, int, int, int,
-           const double[], const double[],
-           double[], double[], double[], double[], int[]);
+int cels2x(struct celprm *cel, int nlng, int nlat, int sll, int sxy,
+           const double lng[], const double lat[],
+           double phi[], double theta[], double x[], double y[],
+           int stat[]);
 
 
 #ifdef __cplusplus
