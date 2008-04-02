@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.l,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: fitshdr.l,v 4.3.1.2 2008/04/02 03:51:53 cal103 Exp $
 *=============================================================================
 *
 *   fitshdr.l is a Flex description file containing a lexical scanner
@@ -118,8 +118,6 @@ const char *fitshdr_errmsg[] = {
    "Null fitskey pointer-pointer passed",
    "Memory allocation failed"};
 
-void fitshdr_nullfill(char cptr[], int len);
-
 %}
 
 %%
@@ -128,7 +126,8 @@ void fitshdr_nullfill(char cptr[], int len);
 	double dtmp;
 	struct fitskey *kptr;
 	struct fitskeyid *iptr;
-        int yylex_destroy(void);
+	void nullfill(char cptr[], int len);
+	int  yylex_destroy(void);
 	
 	fitshdr_hdr = header;
 	fitshdr_nkeyrec = nkeyrec;
@@ -404,9 +403,9 @@ void fitshdr_nullfill(char cptr[], int len);
 	
 	  if (*cptr) {
 	    /* Retain the initial blank in all-blank strings. */
-	    fitshdr_nullfill(cptr+1, 71);
+	    nullfill(cptr+1, 71);
 	  } else {
-	    fitshdr_nullfill(cptr, 72);
+	    nullfill(cptr, 72);
 	  }
 	
 	  BEGIN(INLINE);
@@ -462,7 +461,7 @@ void fitshdr_nullfill(char cptr[], int len);
 <COMMENT>.* {
 	  /* Rule 028. */
 	  strcpy(kptr->comment, yytext);
-	  fitshdr_nullfill(kptr->comment, 84);
+	  nullfill(kptr->comment, 84);
 	  BEGIN(FLUSH);
 	}
 
@@ -472,7 +471,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	
 	  sprintf(kptr->comment, "%.80s", fitshdr_hdr-80);
 	  kptr->comment[80] = '\0';
-	  fitshdr_nullfill(kptr->comment+80, 4);
+	  nullfill(kptr->comment+80, 4);
 	
 	  BEGIN(FLUSH);
 	}
@@ -483,7 +482,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	
 	  /* Null-fill the keyword. */
 	  kptr->keyword[8] = '\0';
-	  fitshdr_nullfill(kptr->keyword, 12);
+	  nullfill(kptr->keyword, 12);
 	
 	  /* Do indexing. */
 	  iptr = keyids;
@@ -491,7 +490,7 @@ void fitshdr_nullfill(char cptr[], int len);
 	  for (j = 0; j < nkeyids; j++, iptr++) {
 	    cptr = iptr->name;
 	    cptr[8] = '\0';
-	    fitshdr_nullfill(cptr, 12);
+	    nullfill(cptr, 12);
 	    for (k = 0; k < 8; k++, cptr++) {
 	      if (*cptr != '.' && *cptr != kptr->keyword[k]) break;
 	    }
@@ -543,7 +542,7 @@ void fitshdr_nullfill(char cptr[], int len);
 
 /*--------------------------------------------------------------------------*/
 
-void fitshdr_nullfill(char cptr[], int len)
+void nullfill(char cptr[], int len)
 
 {
   int j, k;

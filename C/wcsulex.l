@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsulex.l,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcsulex.l,v 4.3.1.2 2008/04/02 03:51:53 cal103 Exp $
 *=============================================================================
 *
 *   wcsulex.l is a Flex description file containing the definition of a
@@ -106,9 +106,6 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
   #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
 #endif
 
-void wcsulex_add(double *factor, double types[], double *expon,
-                 double *scale,  double units[]);
-
 %}
 
 %%
@@ -119,7 +116,9 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	int func_r, i, j;
 	double dexp, expon, factor, factor_r, types[WCSUNITS_NTYPE];
 	YY_BUFFER_STATE buf;
-        int yylex_destroy(void);
+	void add(double *factor, double types[], double *expon, double *scale,
+	    double units[]);
+	int yylex_destroy(void);
 	
 	*func = 0;
 	for (i = 0; i < WCSUNITS_NTYPE; i++) {
@@ -864,7 +863,7 @@ sqrt" "*"(" {
 	  /* Rule 106. */
 	  sscanf(yytext, " %d", &i);
 	  expon *= (double)i;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -873,7 +872,7 @@ sqrt" "*"(" {
 	  /* Rule 107. */
 	  sscanf(yytext, " (%d)", &i);
 	  expon *= (double)i;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -882,7 +881,7 @@ sqrt" "*"(" {
 	  /* Rule 108. */
 	  sscanf(yytext, " (%d/%d)", &i, &j);
 	  expon *= (double)i / (double)j;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -891,7 +890,7 @@ sqrt" "*"(" {
 	  /* Rule 109. */
 	  sscanf(yytext, " (%lf)", &dexp);
 	  expon *= dexp;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -901,7 +900,7 @@ sqrt" "*"(" {
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    BEGIN(INITIAL);
 	  }
 	}
@@ -911,7 +910,7 @@ sqrt" "*"(" {
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    unput('(');
 	    BEGIN(INITIAL);
 	  }
@@ -922,7 +921,7 @@ sqrt" "*"(" {
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    BEGIN(INITIAL);
 	  }
 	}
@@ -932,7 +931,7 @@ sqrt" "*"(" {
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    expon = -1.0;
 	    BEGIN(INITIAL);
 	  }
@@ -940,7 +939,7 @@ sqrt" "*"(" {
 
 <EXPON>" "*"]" {
 	  /* Rule 114. */
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  bracket = !bracket;
 	  BEGIN(FLUSH);
 	}
@@ -958,7 +957,7 @@ sqrt" "*"(" {
 <<EOF>> {
 	  /* Rule unnumbered: End-of-string. */
 	  if (YY_START == EXPON) {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	  }
 	
 	  yylex_destroy();
@@ -991,7 +990,7 @@ sqrt" "*"(" {
 *   Accumulate a term in a units specification and reset work variables.
 *---------------------------------------------------------------------------*/
 
-void wcsulex_add(
+void add(
   double *factor,
   double types[],
   double *expon,
