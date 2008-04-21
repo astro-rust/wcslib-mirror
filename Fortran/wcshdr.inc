@@ -28,11 +28,12 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.inc,v 4.3.1.2 2008/04/21 05:01:06 cal103 Exp $
+*   $Id: wcshdr.inc,v 4.3.1.3 2008/04/21 07:04:26 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   WCSIDX, WCSPIH, WCSTAB, WCSVCOPY, WCSVFREE
+      INTEGER   WCSBDX, WCSBTH, WCSIDX, WCSPIH, WCSTAB, WCSVCOPY,
+     :          WCSVFREE
 
 *     Flag bits for the RELAX argument.
       INTEGER   WCSHDR_all, WCSHDR_ALLIMG, WCSHDR_AUXIMG,

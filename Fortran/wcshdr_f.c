@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr_f.c,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+    $Id: wcshdr_f.c,v 4.3.1.2 2008/04/21 07:04:26 cal103 Exp $
 *===========================================================================*/
 
 #include <wcshdr.h>
@@ -37,8 +37,10 @@
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
 #define wcspih_   F77_FUNC(wcspih,   WCSPIH)
+#define wcsbth_   F77_FUNC(wcsbth,   WCSBTH)
 #define wcstab_   F77_FUNC(wcstab,   WCSTAB)
 #define wcsidx_   F77_FUNC(wcsidx,   WCSIDX)
+#define wcsbdx_   F77_FUNC(wcsbdx,   WCSBDX)
 #define wcsvcopy_ F77_FUNC(wcsvcopy, WCSVCOPY)
 #define wcsvfree_ F77_FUNC(wcsvfree, WCSVFREE)
 
@@ -48,14 +50,32 @@ int wcspih_(
    char header[],
    const int *nkeys,
    const int *relax,
-   const int *errlvl,
+   const int *ctrl,
    int *nreject,
    int *nwcs,
    int *wcsp)
 
 {
-   return wcspih(header, *nkeys, *relax, *errlvl, nreject, nwcs,
+   return wcspih(header, *nkeys, *relax, *ctrl, nreject, nwcs,
       (struct wcsprm **)wcsp);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsbth_(
+   char header[],
+   const int *nkeys,
+   const int *relax,
+   const int *ctrl,
+   const int *keysel,
+   int *colsel,
+   int *nreject,
+   int *nwcs,
+   int *wcsp)
+
+{
+   return wcsbth(header, *nkeys, *relax, *ctrl, *keysel, colsel, nreject,
+      nwcs, (struct wcsprm **)wcsp);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -72,6 +92,14 @@ int wcsidx_(int *nwcs, int *wcsp, int alts[27])
 
 {
    return wcsidx(*nwcs, (struct wcsprm **)wcsp, alts);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsbdx_(int *nwcs, int *wcsp, int *type, short alts[1000][27])
+
+{
+   return wcsbdx(*nwcs, (struct wcsprm **)wcsp, *type, alts);
 }
 
 /*--------------------------------------------------------------------------*/
