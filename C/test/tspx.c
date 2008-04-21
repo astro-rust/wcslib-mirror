@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: tspx.c,v 4.3.1.1 2007/12/27 13:24:32 cal103 Exp $
+    $Id: tspx.c,v 4.3.1.2 2008/04/21 05:42:10 cal103 Exp $
 *=============================================================================
 *
 *   tspx tests the spectral transformation routines for closure.
@@ -203,8 +203,8 @@ void closure (from, to, parm, fwd, rev, spec1, spec2)
 
 const char *from, *to;
 double parm;
-SPX_PROTO((*fwd))
-SPX_PROTO((*rev))
+int (*fwd)(SPX_ARGS);
+int (*rev)(SPX_ARGS);
 const double spec1[];
 double spec2[];
 
