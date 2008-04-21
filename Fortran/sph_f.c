@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: sph_f.c,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+    $Id: sph_f.c,v 4.3.1.2 2008/04/21 06:20:14 cal103 Exp $
 *===========================================================================*/
 
 #include <sph.h>
@@ -37,6 +37,7 @@
 #include <wcsconfig_f77.h>
 #define sphx2s_ F77_FUNC(sphx2s, SPHX2S)
 #define sphs2x_ F77_FUNC(sphs2x, SPHS2X)
+#define sphdpa_ F77_FUNC(sphdpa, SPHDPA)
 
 /*--------------------------------------------------------------------------*/
 
@@ -70,4 +71,19 @@ int sphs2x_(
 
 {
    return sphs2x(eul, *nlng, *nlat, *sll, *spt, lng, lat, phi, theta);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int sphdpa_(
+   const int *nfield,
+   const double *lng0,
+   const double *lat0,
+   const double lng[],
+   const double lat[],
+   double dist[],
+   double pa[])
+
+{
+   return sphdpa(*nfield, *lng0, *lat0, lng, lat, dist, pa);
 }
