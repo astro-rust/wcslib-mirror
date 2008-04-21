@@ -28,26 +28,43 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: wcshdr.inc,v 4.3.1.2 2008/04/21 05:01:06 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   WCSIDX, WCSPIH, WCSTAB, WCSVCOPY, WCSVFREE
 
 *     Flag bits for the RELAX argument.
-      INTEGER   WCSHDR_all, WCSHDR_reject, WCSHDR_CD00i00j,
-     :          WCSHDR_CROTAia, WCSHDR_EPOCHa, WCSHDR_PC00i00j,
-     :          WCSHDR_PROJPn, WCSHDR_VELREFa, WCSHDR_VSOURCEa
+      INTEGER   WCSHDR_all, WCSHDR_ALLIMG, WCSHDR_AUXIMG,
+     :          WCSHDR_BIMGARR, WCSHDR_BINTAB, WCSHDR_CD00i00j,
+     :          WCSHDR_CNAMn, WCSHDR_CROTAia, WCSHDR_DOBSn,
+     :          WCSHDR_EPOCHa, WCSHDR_IMGHEAD, WCSHDR_LONGKEY,
+     :          WCSHDR_none, WCSHDR_PC00i00j, WCSHDR_PIXLIST,
+     :          WCSHDR_PROJPn, WCSHDR_RADECSYS, WCSHDR_reject,
+     :          WCSHDR_VELREFa, WCSHDR_VSOURCEa
 
-      PARAMETER (WCSHDR_all      =   1)
-      PARAMETER (WCSHDR_reject   =   2)
-      PARAMETER (WCSHDR_CROTAia  =   4)
-      PARAMETER (WCSHDR_EPOCHa   =   8)
-      PARAMETER (WCSHDR_VELREFa  =  16)
-      PARAMETER (WCSHDR_CD00i00j =  32)
-      PARAMETER (WCSHDR_PC00i00j =  64)
-      PARAMETER (WCSHDR_PROJPn   = 128)
-      PARAMETER (WCSHDR_VSOURCEa = 256)
+      PARAMETER (WCSHDR_none     = 0)
+      PARAMETER (WCSHDR_all      = 2**20 - 1)
+      PARAMETER (WCSHDR_reject   = 2**28)
+
+      PARAMETER (WCSHDR_CROTAia  = 2**0)
+      PARAMETER (WCSHDR_EPOCHa   = 2**1)
+      PARAMETER (WCSHDR_VELREFa  = 2**2)
+      PARAMETER (WCSHDR_CD00i00j = 2**3)
+      PARAMETER (WCSHDR_PC00i00j = 2**4)
+      PARAMETER (WCSHDR_PROJPn   = 2**5)
+      PARAMETER (WCSHDR_RADECSYS = 2**6)
+      PARAMETER (WCSHDR_VSOURCEa = 2**7)
+      PARAMETER (WCSHDR_DOBSn    = 2**8)
+      PARAMETER (WCSHDR_LONGKEY  = 2**9)
+      PARAMETER (WCSHDR_CNAMn    = 2**10)
+      PARAMETER (WCSHDR_AUXIMG   = 2**11)
+      PARAMETER (WCSHDR_ALLIMG   = 2**12)
+
+      PARAMETER (WCSHDR_IMGHEAD  = 2**16)
+      PARAMETER (WCSHDR_BIMGARR  = 2**17)
+      PARAMETER (WCSHDR_PIXLIST  = 2**18)
+      PARAMETER (WCSHDR_BINTAB   = 2**19)
 
       CHARACTER WCSHDR_ERRMSG(0:3)*80
       DATA WCSHDR_ERRMSG /
