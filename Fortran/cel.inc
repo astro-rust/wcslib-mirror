@@ -28,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: cel.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: cel.inc,v 4.3.1.2 2008/04/21 05:59:09 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -50,10 +50,11 @@
       PARAMETER (CEL_PRJ    = 105)
 
 *     Codes for CEL data structure elements used by CELGET (only).
-      INTEGER   CEL_EULER, CEL_ISOLAT
+      INTEGER   CEL_EULER, CEL_ISOLAT, CEL_LATPRQ
 
       PARAMETER (CEL_EULER  = 200)
-      PARAMETER (CEL_ISOLAT = 201)
+      PARAMETER (CEL_LATPRQ = 201)
+      PARAMETER (CEL_ISOLAT = 202)
 
       CHARACTER CEL_ERRMSG(0:6)*80
       DATA CEL_ERRMSG /
