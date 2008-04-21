@@ -28,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcs.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: wcs.inc,v 4.3.1.2 2008/04/21 06:47:27 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,18 +38,18 @@
 
 *     Length of the WCSPRM data structure (INTEGER array).
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 400)
+      PARAMETER (WCSLEN = 403)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_ALT, WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CNAME,
-     :          WCS_COLNUM, WCS_CRDER, WCS_CROTA, WCS_CRPIX, WCS_CRVAL,
-     :          WCS_CSYER, WCS_CTYPE, WCS_CUNIT, WCS_DATEAVG,
+     :          WCS_COLAX, WCS_COLNUM, WCS_CRDER, WCS_CROTA, WCS_CRPIX,
+     :          WCS_CRVAL, WCS_CSYER, WCS_CTYPE, WCS_CUNIT, WCS_DATEAVG,
      :          WCS_DATEOBS, WCS_EQUINOX, WCS_FLAG, WCS_LATPOLE,
      :          WCS_LONPOLE, WCS_MJDAVG, WCS_MJDOBS, WCS_NAXIS, WCS_NPS,
      :          WCS_NPSMAX, WCS_NPV, WCS_NPVMAX, WCS_OBSGEO, WCS_PC,
      :          WCS_PS, WCS_PV, WCS_RADESYS, WCS_RESTFRQ, WCS_RESTWAV,
-     :          WCS_SPECSYS, WCS_SSYSOBS, WCS_SSYSSRC, WCS_VELOSYS,
-     :          WCS_WCSNAME, WCS_ZSOURCE
+     :          WCS_SPECSYS, WCS_SSYSOBS, WCS_SSYSSRC, WCS_VELANGL,
+     :          WCS_VELOSYS, WCS_WCSNAME, WCS_ZSOURCE
 
       PARAMETER (WCS_FLAG     = 100)
       PARAMETER (WCS_NAXIS    = 101)
@@ -72,24 +72,28 @@
       PARAMETER (WCS_ALTLIN   = 118)
       PARAMETER (WCS_CD       = 119)
       PARAMETER (WCS_CROTA    = 120)
+
       PARAMETER (WCS_ALT      = 121)
       PARAMETER (WCS_COLNUM   = 122)
-      PARAMETER (WCS_WCSNAME  = 123)
+      PARAMETER (WCS_COLAX    = 123)
+
       PARAMETER (WCS_CNAME    = 124)
       PARAMETER (WCS_CRDER    = 125)
       PARAMETER (WCS_CSYER    = 126)
-      PARAMETER (WCS_RADESYS  = 127)
-      PARAMETER (WCS_EQUINOX  = 128)
-      PARAMETER (WCS_SPECSYS  = 129)
-      PARAMETER (WCS_SSYSOBS  = 130)
-      PARAMETER (WCS_VELOSYS  = 131)
-      PARAMETER (WCS_SSYSSRC  = 132)
-      PARAMETER (WCS_ZSOURCE  = 133)
-      PARAMETER (WCS_OBSGEO   = 134)
-      PARAMETER (WCS_DATEOBS  = 135)
-      PARAMETER (WCS_DATEAVG  = 136)
-      PARAMETER (WCS_MJDOBS   = 137)
-      PARAMETER (WCS_MJDAVG   = 138)
+      PARAMETER (WCS_DATEAVG  = 127)
+      PARAMETER (WCS_DATEOBS  = 128)
+      PARAMETER (WCS_EQUINOX  = 129)
+      PARAMETER (WCS_MJDAVG   = 130)
+      PARAMETER (WCS_MJDOBS   = 131)
+      PARAMETER (WCS_OBSGEO   = 132)
+      PARAMETER (WCS_RADESYS  = 133)
+      PARAMETER (WCS_SPECSYS  = 134)
+      PARAMETER (WCS_SSYSOBS  = 135)
+      PARAMETER (WCS_SSYSSRC  = 136)
+      PARAMETER (WCS_VELANGL  = 137)
+      PARAMETER (WCS_VELOSYS  = 138)
+      PARAMETER (WCS_WCSNAME  = 139)
+      PARAMETER (WCS_ZSOURCE  = 140)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
       INTEGER   WCS_CEL, WCS_CUBEFACE, WCS_LAT, WCS_LATTYP, WCS_LIN,
