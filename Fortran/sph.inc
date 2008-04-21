@@ -28,8 +28,8 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: sph.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: sph.inc,v 4.3.1.2 2008/04/21 06:19:44 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   SPHS2X, SPHX2S
+      INTEGER   SPHDPA, SPHS2X, SPHX2S
