@@ -28,22 +28,23 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsfix.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: wcsfix.inc,v 4.3.1.2 2008/04/21 06:49:07 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      INTEGER   WCSFIX
+      INTEGER   CDFIX, CELFIX, CYLFIX, DATFIX, SPCFIX, UNITFIX, WCSFIX
 
 *     Flag bits for the RELAX argument.
-      INTEGER   WCSFIX_CEL, WCSFIX_CYL, WCSFIX_DAT, WCSFIX_NWCS,
-     :          WCSFIX_SPC, WCSFIX_UNIT
+      INTEGER   WCSFIX_CD, WCSFIX_CEL, WCSFIX_CYL, WCSFIX_DAT,
+     :          WCSFIX_NWCS, WCSFIX_SPC, WCSFIX_UNIT
 
-      PARAMETER (WCSFIX_DAT  = 1)
-      PARAMETER (WCSFIX_UNIT = 2)
-      PARAMETER (WCSFIX_CEL  = 3)
-      PARAMETER (WCSFIX_SPC  = 4)
-      PARAMETER (WCSFIX_CYL  = 5)
-      PARAMETER (WCSFIX_NWCS = 5)
+      PARAMETER (WCSFIX_CD   = 1)
+      PARAMETER (WCSFIX_DAT  = 2)
+      PARAMETER (WCSFIX_UNIT = 3)
+      PARAMETER (WCSFIX_CEL  = 4)
+      PARAMETER (WCSFIX_SPC  = 5)
+      PARAMETER (WCSFIX_CYL  = 6)
+      PARAMETER (WCSFIX_NWCS = 6)
 
       CHARACTER WCSFIX_ERRMSG(0:10)*80
       DATA WCSFIX_ERRMSG /

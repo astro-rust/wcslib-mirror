@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsfix_f.c,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+    $Id: wcsfix_f.c,v 4.3.1.2 2008/04/21 06:49:07 cal103 Exp $
 *===========================================================================*/
 
 #include <wcsfix.h>
@@ -36,6 +36,7 @@
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
 #define wcsfix_  F77_FUNC(wcsfix,  WCSFIX)
+#define cdfix_   F77_FUNC(cdfix,   CDFIX)
 #define datfix_  F77_FUNC(datfix,  DATFIX)
 #define unitfix_ F77_FUNC(unitfix, UNITFIX)
 #define celfix_  F77_FUNC(celfix,  CELFIX)
@@ -48,6 +49,14 @@ int wcsfix_(int *ctrl, const int naxis[], int *wcs, int stat[])
 
 {
    return wcsfix(*ctrl, naxis, (struct wcsprm *)wcs, stat);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int cdfix_(int *wcs)
+
+{
+   return cdfix((struct wcsprm *)wcs);
 }
 
 /*--------------------------------------------------------------------------*/
