@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcs_f.c,v 4.3.1.2 2008/04/21 06:47:56 cal103 Exp $
+    $Id: wcs_f.c,v 4.3.1.3 2008/05/29 01:28:02 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -250,7 +250,7 @@ int wcsput_(
       wcsp->colnum = *ivalp;
       break;
    case WCS_COLAX:
-      wcsp->colax = *ivalp;
+      wcsp->colax[i0] = *ivalp;
       break;
 
    case WCS_CNAME:
@@ -454,7 +454,9 @@ int wcsget_(const int *wcs, const int *what, void *value)
       *ivalp = wcsp->colnum;
       break;
    case WCS_COLAX:
-      *ivalp = wcsp->colax;
+      for (i = 0; i < naxis; i++) {
+        *(ivalp++) = wcsp->colax[i];
+      }
       break;
 
    case WCS_CNAME:
