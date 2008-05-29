@@ -28,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tab.inc,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+*   $Id: tab.inc,v 4.3.1.2 2008/05/29 01:24:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -37,7 +37,7 @@
 
 *     Length of the TABPRM data structure (INTEGER array).
       INTEGER   TABLEN
-      PARAMETER (TABLEN = 22)
+      PARAMETER (TABLEN = 23)
 
 *     Codes for TAB data structure elements used by TABPUT and TABGET.
       INTEGER   TAB_COORD, TAB_CRVAL, TAB_FLAG, TAB_INDEX, TAB_K, TAB_M,
