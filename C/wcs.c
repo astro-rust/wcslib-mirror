@@ -27,7 +27,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcs.c,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcs.c,v 4.3.1.2 2008/07/17 05:52:08 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1456,7 +1456,7 @@ int wcsset(struct wcsprm *wcs)
       if (strncmp(wcs->ctype[wcs->lng]+5, "GLS", 3) == 0) {
          strcpy(wcsprj->code, "SFL");
 
-      } else if (strcmp(wcs->ctype[wcs->lng]+5, "NCP") == 0) {
+      } else if (strncmp(wcs->ctype[wcs->lng]+5, "NCP", 3) == 0) {
          /* Convert NCP to SIN. */
          if (wcscel->ref[1] == 0.0) {
             return 5;
@@ -1467,7 +1467,8 @@ int wcsset(struct wcsprm *wcs)
          wcsprj->pv[2] = cosd(wcscel->ref[1])/sind(wcscel->ref[1]);
 
       } else {
-         strcpy(wcsprj->code, wcs->ctype[wcs->lng]+5);
+         strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
+         wcsprj->code[3] = '\0';
       }
 
       /* Initialize the celestial transformation routines. */
@@ -1635,6 +1636,17 @@ int wcs_types(struct wcsprm *wcs)
       strncpy(ctypei, wcs->ctype[i], 15);
       ctypei[15] = '\0';
 
+      /* Check for early Paper IV syntax (e.g. '-SIP' used by Spitzer). */
+      if (ctypei[8] == '-' && ctypei[12] == '\0') {
+         /* Excise the "4-3-3" or "8-3"-form distortion code. */
+         ctypei[8] = '\0';
+
+         /* Remove trailing dashes from "8-3"-form codes. */
+         for (j = 7; j > 0; j--) {
+            if (ctypei[j] != '-') break;
+            ctypei[j] = '\0';
+         }
+      }
 
       /* Logarithmic or tabular axis? */
       wcs->types[i] = 0;
@@ -2942,8 +2954,7 @@ int wcssptr(
 
    /* Translate the spectral axis. */
    if ((status = spctrn(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j],
-                        wcs->restfrq, wcs->restwav, ctype, &crval,
-                        &cdelt))) {
+                        wcs->restfrq, wcs->restwav, ctype, &crval, &cdelt))) {
       return 6;
    }
 
