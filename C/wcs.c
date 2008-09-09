@@ -27,7 +27,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcs.c,v 4.3.1.2 2008/07/17 05:52:08 cal103 Exp $
+    $Id: wcs.c,v 4.3.1.3 2008/09/09 01:57:09 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1414,7 +1414,7 @@ int wcsset(struct wcsprm *wcs)
          i = wcs->pv[k].i - 1;
          m = wcs->pv[k].m;
 
-         if (i == 0) {
+         if (i == -1) {
             /* From a PROJPn keyword. */
             i = wcs->lat;
          }
@@ -1637,7 +1637,7 @@ int wcs_types(struct wcsprm *wcs)
       ctypei[15] = '\0';
 
       /* Check for early Paper IV syntax (e.g. '-SIP' used by Spitzer). */
-      if (ctypei[8] == '-' && ctypei[12] == '\0') {
+      if (strlen(ctypei) == 12 && ctypei[8] == '-') {
          /* Excise the "4-3-3" or "8-3"-form distortion code. */
          ctypei[8] = '\0';
 
@@ -1671,7 +1671,7 @@ int wcs_types(struct wcsprm *wcs)
       }
 
 
-      if (ctypei[4] != '-' || ctypei[8] != '\0') {
+      if (!(strlen(ctypei) == 8 && ctypei[4] == '-')) {
          /* Identify Stokes, celestial and spectral types. */
          if (strcmp(ctypei, "STOKES") == 0) {
             /* STOKES axis. */
