@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: spc.c,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: spc.c,v 4.3.1.2 2008/10/08 07:49:16 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -662,7 +662,7 @@ int spctyp(
       ptype_t = 'F';
    } else if (strncmp(ctype, "AFRQ", 4) == 0) {
       strcpy(sname_t, "Angular frequency");
-      strcpy(units_t, "deg/s");
+      strcpy(units_t, "rad/s");
       ptype_t = 'F';
    } else if (strncmp(ctype, "ENER", 4) == 0) {
       strcpy(sname_t, "Photon energy");

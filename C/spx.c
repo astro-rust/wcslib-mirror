@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: spx.c,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: spx.c,v 4.3.1.2 2008/10/08 07:58:59 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -36,6 +36,7 @@
 #include <string.h>
 
 #include "spx.h"
+#include "wcsmath.h"
 
 
 /* Map status return value to message. */
@@ -97,7 +98,7 @@ struct spxprm *spx;
 
    } else if (strcmp(type, "AFRQ") == 0) {
       if (spec == 0.0) return 3;
-      spx->freq = spec/360.0;
+      spx->freq = spec/(2.0*PI);
       spx->wavetype = 1;
 
    } else if (strcmp(type, "ENER") == 0) {
@@ -173,7 +174,7 @@ struct spxprm *spx;
    s = spx->freq/spx->restfrq;
 
    spx->ener = spx->freq*h;
-   spx->afrq = spx->freq*360.0;
+   spx->afrq = spx->freq*(2.0*PI);
    spx->wavn = spx->freq/C;
    spx->vrad = C*(1.0 - s);
    spx->wave = C/spx->freq;
@@ -186,7 +187,7 @@ struct spxprm *spx;
    /* Compute the required derivatives. */
    gamma = 1.0/sqrt(1.0 - spx->beta*spx->beta);
 
-   spx->dfreqafrq = 1.0/360.0;
+   spx->dfreqafrq = 1.0/(2.0*PI);
    spx->dafrqfreq = 1.0/spx->dfreqafrq;
 
    spx->dfreqener = 1.0/h;
@@ -694,7 +695,7 @@ int stat[];
    afrqp = afrq;
    statp = stat;
    for (ifreq = 0; ifreq < nfreq; ifreq++) {
-      *afrqp = (*freqp)*360.0;
+      *afrqp = (*freqp)*(2.0*PI);
       *(statp++) = 0;
 
       freqp += sfreq;
@@ -723,7 +724,7 @@ int stat[];
    freqp = freq;
    statp = stat;
    for (iafrq = 0; iafrq < nafrq; iafrq++) {
-      *freqp = (*afrqp)/360.0;
+      *freqp = (*afrqp)/(2.0*PI);
       *(statp++) = 0;
 
       afrqp += safrq;
