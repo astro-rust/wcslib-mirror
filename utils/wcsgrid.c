@@ -29,7 +29,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsgrid.c,v 4.3.1.1 2007/12/27 13:26:14 cal103 Exp $
+    $Id: wcsgrid.c,v 4.3.1.2 2008/10/23 00:39:51 cal103 Exp $
 *=============================================================================
 *
 *   wcsgrid extracts the WCS keywords for an image from the specified FITS
@@ -37,21 +37,25 @@
 *   to the usage notes below.
 *
 * TODO
-*   Implement alt.
 *   Subimaging option.
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: wcsgrid [-a<alt>] [-h<hdu>] [<fitsfile>]\n"
+"Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]\n"
 "\n"
 "wcsgrid extracts the WCS keywords for an image from the specified FITS\n"
-"file and uses pgsbox() to plot a 2-D coordinate graticule for it.\n"
+"file and uses pgsbox() to plot a 2-D coordinate graticule for each\n"
+"alternate representation found.\n\n"
+"The FITS file may be specified according to the syntax understood by\n"
+"cfitsio, for example \"file.fits.gz+1\" refers to the first extension of\n"
+"a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
 "\n"
 "Options:\n"
-"  -a<alt>      Specify an alternate coordinate representation to be used\n"
-"               (ignored if there is only one).\n"
-"  -h<hdu>      Skip to HDU number (1-relative) which is expected to\n"
-"               contain an image array.\n";
+"  -a<alt>      Plot a graticule only for the alternate representation\n"
+"               specified (ignored if there is only one).\n"
+"  -d<pgdev>    PGPLOT device type (default XWINDOW, use \"?\" for list).\n"
+"  -h<hdu>      Move to HDU number (1-relative) which is expected to\n"
+"               contain an image array.  (Useful for input from stdin.)\n";
 
 #include <ctype.h>
 #include <stdio.h>
@@ -71,11 +75,11 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char alt = ' ', devtyp[16], *header, idents[3][80], *infile, nlcprm[1],
-       opt[2];
+  char alt = '\0', *header, idents[3][80], *infile, nlcprm[1], opt[2],
+       pgdev[16];
   int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-  int  gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2], nkeyrec,
-       nreject, nwcs, stat[NWCSFIX], status;
+  int  alts[27], gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2],
+       nkeyrec, nreject, nwcs, stat[NWCSFIX], status;
   float  blc[2], trc[2];
   double cache[257][4], grid1[1], grid2[1], nldprm[1];
   struct wcsprm *wcs;
@@ -84,6 +88,7 @@ int main(int argc, char **argv)
 
 
   /* Parse options. */
+  strcpy(pgdev, "/XWINDOW");
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     if (!argv[i][1]) break;
 
@@ -91,9 +96,24 @@ int main(int argc, char **argv)
     case 'a':
       alt = toupper(argv[i][2]);
       break;
+
+    case 'd':
+      if (argv[i][2] == '?') {
+        cpgldev();
+        return 0;
+      }
+
+      if (argv[i][2] == '/') {
+        strncpy(pgdev+1, argv[i]+3, 15);
+      } else {
+        strncpy(pgdev+1, argv[i]+2, 15);
+      }
+      break;
+
     case 'h':
       hdunum = atoi(argv[i]+2);
       break;
+
     default:
       fprintf(stderr, "%s", usage);
       return 1;
@@ -181,7 +201,32 @@ int main(int argc, char **argv)
       }
     }
 
-     return 1;
+    return 1;
+  }
+
+  /* Sort out alternates. */
+  if (alt) {
+    wcsidx(nwcs, &wcs, alts);
+
+    if (alt == ' ') {
+      if (alts[0] == -1) {
+        fprintf(stderr, "WARNING, no primary coordinate representation, "
+                        "doing all.\n");
+        alt = '\0';
+      }
+
+    } else if (alt < 'A' || alt > 'Z') {
+      fprintf(stderr, "WARNING, alternate specifier \"%c\" is invalid, "
+                      "doing all.\n", alt);
+      alt = '\0';
+
+    } else {
+      if (alts[alt - 'A' + 1] == -1) {
+        fprintf(stderr, "WARNING, no alternate coordinate representation "
+                        "\"%c\", doing all.\n", alt);
+        alt = '\0';
+      }
+    }
   }
 
 
@@ -191,8 +236,10 @@ int main(int argc, char **argv)
   trc[0] = naxis[0] + 0.5f;
   trc[1] = naxis[1] + 0.5f;
 
-  strcpy(devtyp, "/XWINDOW");
-  cpgbeg(0, devtyp, 1, 1);
+  if (cpgbeg(0, pgdev, 1, 1) != 1) {
+    fprintf(stderr, "ERROR, failed to open PGPLOT device %s.\n", pgdev);
+    return 1;
+  }
   cpgvstd();
 
   cpgwnad(0.0f, 1.0f, 0.0f, 1.0f);
@@ -217,15 +264,20 @@ int main(int argc, char **argv)
   grid2[0] = 0.0;
 
   for (i = 0; i < nwcs; i++) {
+    if (alt && (wcs+i)->alt[0] != alt) {
+      continue;
+    }
+
     if ((status = wcsset(wcs+i))) {
-      fprintf(stderr, "wcsset ERROR %d: %s.\n", status,
-              wcs_errmsg[status]);
+      fprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       continue;
     }
 
     /* Get WCSNAME out of the wcsprm struct. */
     strcpy(idents[2], (wcs+i)->wcsname);
-    printf("\n%s\n", idents[2]);
+    if (strlen(idents[2])) {
+      printf("\n%s\n", idents[2]);
+    }
 
     /* Draw the celestial grid.  The grid density is set for each world */
     /* coordinate by specifying LABDEN = 1224. */
