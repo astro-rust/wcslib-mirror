@@ -29,7 +29,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.c,v 4.3.1.1 2007/12/27 13:26:14 cal103 Exp $
+    $Id: fitshdr.c,v 4.3.1.2 2008/11/11 04:28:22 cal103 Exp $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -51,6 +51,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 
 
 int main(int argc, char **argv)
@@ -67,6 +69,7 @@ int main(int argc, char **argv)
   int  len;
   unsigned int blksiz = 2880, inhdr = 0, nhdr = 0, seekable = 1;
   unsigned long long int iblock = 0, nblock = 0, nbyte;
+  struct stat instat;
 
   /* If an input file name was specified then reopen it as stdin */
   /* (doesn't affect seekability).                               */
@@ -235,6 +238,11 @@ int main(int argc, char **argv)
       }
 
     } else {
+      if (!nblock) {
+        printf("Data section number %d beginning at block number %lld.\n",
+          nhdr, iblock);
+      }
+
       nblock++;
 
       if (nblock%1000 == 0) {
@@ -254,8 +262,16 @@ int main(int argc, char **argv)
 
     nbyte = blksiz * iblock;
     printf("%s\nEnd-of-file after %d HDU%s in %lld x %d-byte blocks (%lld "
-      "bytes).\n%s\n", equals, nhdr, (nhdr == 1)?"":"s", iblock, blksiz,
-      nbyte, dashes);
+      "bytes).\n", equals, nhdr, (nhdr == 1)?"":"s", iblock, blksiz, nbyte);
+
+    if (argc > 1 && !stat(argv[1], &instat)) {
+      if (nbyte != instat.st_size) {
+        printf("WARNING: File is too short by %lld bytes.\n",
+          nbyte - instat.st_size);
+      }
+    }
+
+    printf("%s\n", dashes);
 
     fprintf(stderr, "%s\r", spaces);
 
