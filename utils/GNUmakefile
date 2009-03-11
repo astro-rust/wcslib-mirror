@@ -17,7 +17,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.2 2008/02/18 07:07:35 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.3 2009/03/11 04:53:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -26,7 +26,7 @@ UTILS := fitshdr
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
-  UTILS += HPXcvt
+  UTILS += HPXcvt wcsware
 
   ifneq "$(PGPLOTINC)" ""
   ifneq "$(PGPLOTLIB)" ""
@@ -68,6 +68,14 @@ HPXcvt : HPXcvt.c
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(CFITSIOLIB) $(LIBS)
 	-@ $(RM) $@.o
 
+wcsware : wcsware.c $(GETWCSTAB) $(LIBWCS)
+	-@ echo ''
+	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I../C $(CFITSIOINC) \
+	     $(CFLAGS) -c -o $@.o $<
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) \
+	     $(FLIBS) $(LIBS)
+	-@ $(RM) $@.o
+
 wcsgrid : wcsgrid.c $(PGSBOXLIB) $(GETWCSTAB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I../C $(PGPLOTINC) \
@@ -107,4 +115,5 @@ GNUmakefile : ../makedefs ;
 	   cd .. && config.status
 
 fitshdr : wcsconfig.h wcsconfig_utils.h
+wcsware : getwcstab.h wcs.h wcsfix.h wcshdr.h
 wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h
