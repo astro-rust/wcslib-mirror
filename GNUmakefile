@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 4.3.1.
+#   GNU makefile for building WCSLIB 4.3.
 #
 #   Summary of the main targets
 #   ---------------------------
