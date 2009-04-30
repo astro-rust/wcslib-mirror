@@ -1,7 +1,7 @@
 /*============================================================================
 
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -29,12 +29,12 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsgrid.c,v 4.3.1.2 2008/10/23 00:39:51 cal103 Exp $
+    $Id: wcsgrid.c,v 4.3.1.3 2009/04/30 03:18:02 cal103 Exp $
 *=============================================================================
 *
 *   wcsgrid extracts the WCS keywords for an image from the specified FITS
-*   file and uses pgsbox() to plot a 2-D coordinate graticule for it.  Refer
-*   to the usage notes below.
+*   file and uses pgsbox() to plot a 2-D coordinate graticule for each
+*   representation found.  Refer to the usage notes below.
 *
 * TODO
 *   Subimaging option.
@@ -194,14 +194,18 @@ int main(int argc, char **argv)
 
   /* Translate non-standard WCS keyvalues. */
   if ((status = wcsfix(7, 0, wcs, stat))) {
+    status = 0;
     for (i = 0; i < NWCSFIX; i++) {
       if (stat[i] > 0) {
-         fprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
+         fprintf(stderr, "wcsfix ERROR %d: %s.\n", stat[i],
                  wcsfix_errmsg[stat[i]]);
+
+        /* Ignore problems with CDi_ja and DATE-OBS. */
+        if (!(i == CDFIX || i == DATFIX)) status = 1;
       }
     }
 
-    return 1;
+    if (status) return 1;
   }
 
   /* Sort out alternates. */
@@ -246,10 +250,6 @@ int main(int argc, char **argv)
   cpgask(1);
   cpgpage();
 
-  /* Annotation. */
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
-
   opt[0] = 'G';
   opt[1] = 'E';
 
@@ -273,7 +273,20 @@ int main(int argc, char **argv)
       continue;
     }
 
-    /* Get WCSNAME out of the wcsprm struct. */
+    /* Axis labels; use CNAMEia in preference to CTYPEia. */
+    if ((wcs+i)->cname[0][0]) {
+      strcpy(idents[0], (wcs+i)->cname[0]);
+    } else {
+      strcpy(idents[0], (wcs+i)->ctype[0]);
+    }
+
+    if ((wcs+i)->cname[1][0]) {
+      strcpy(idents[1], (wcs+i)->cname[1]);
+    } else {
+      strcpy(idents[1], (wcs+i)->ctype[1]);
+    }
+
+    /* Title; use WCSNAME. */
     strcpy(idents[2], (wcs+i)->wcsname);
     if (strlen(idents[2])) {
       printf("\n%s\n", idents[2]);
