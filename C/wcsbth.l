@@ -1,7 +1,7 @@
 /*============================================================================
 
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsbth.l,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+    $Id: wcsbth.l,v 4.3.1.2 2009/04/30 02:42:20 cal103 Exp $
 *=============================================================================
 *
 *   wcsbth.l is a Flex description file containing the definition of a lexical
@@ -51,8 +51,8 @@
 *   NAXIS is always 2 for binary tables, it refers to the two-dimensional
 *   nature of the table.  Thus NAXIS does not count the number of image axes
 *   in either image arrays or pixels lists and for the latter there is not
-*   even a formal equivalent of WCSAXESa.  Hence NAXIS is always ignored and a
-*   first pass through the header is required to determine the number of
+*   even a formal equivalent of WCSAXESa.  Hence NAXIS is always ignored and
+*   a first pass through the header is required to determine the number of
 *   images, the number of alternate coordinate representations for each image
 *   (up to 27), and the number of coordinate axes in each representation; this
 *   pass also counts the number of iPVn_ma and iPSn_ma or TVk_ma and TSk_ma
@@ -110,6 +110,7 @@ STRING	'([^']|'')*'
 
 %{
 #include <math.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,7 +128,7 @@ STRING	'([^']|'')*'
 #define IMGAUX  0x1	/* Auxiliary image header, e.g. LONPOLEa or */
 			/* DATE-OBS.                                */
 #define IMGAXIS 0x2	/* Image header with axis number, e.g.      */
-                        /* CTYPEia.                                 */
+			/* CTYPEia.                                 */
 #define IMGHEAD 0x3	/* Image header of either type.             */
 #define BIMGARR 0x4	/* Binary table image array with axis       */
 			/* number, e.g. iCTYna.                     */
@@ -164,6 +165,10 @@ STRING	'([^']|'')*'
 char *wcsbth_hdr;
 int  wcsbth_nkeyrec;
 
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf wcsbth_abort_jmp_env;
+#define exit(status) longjmp(wcsbth_abort_jmp_env, status)
+
 /* Struct used internally for header bookkeeping. */
 struct wcsbth_alts {
   int ncol, iax, icol, imgherit;
@@ -180,11 +185,11 @@ struct wcsbth_alts {
 };
 
 int wcsbth_pass1(int keytype, int i, int j, int n, int k, char a, char ptype,
-                 struct wcsbth_alts *alts);
+        struct wcsbth_alts *alts);
 int wcsbth_init1(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 
 struct wcsprm *wcsbth_idx(struct wcsprm *wcs, struct wcsbth_alts *alts,
-                 int keytype, int n, char a);
+        int keytype, int n, char a);
 int wcsbth_colax(struct wcsprm *wcs, struct wcsbth_alts *alts, int k, char a);
 
 int wcsbth_epoch(void *wptr);
@@ -208,7 +213,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	struct wcsbth_alts alts;
 	struct wcsprm *wcsp, wcstem;
 	int (*special)(void *);
-        int yylex_destroy (void);
+	int yylex_destroy(void);
 	
 	/* The data structures produced. */
 	*nwcs = 0;
@@ -280,6 +285,12 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	/* Control variables. */
 	ipass = 1;
 	npass = 2;
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(wcsbth_abort_jmp_env)) {
+	  return 4;
+	}
+	
 	BEGIN(INITIAL);
 
 
@@ -1763,7 +1774,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	    } else {
 	      BEGIN(DISCARD);
 	    }
-
+	
 	  } else if (i > 99 || j > 99 || m > 99 || n > 999 || k > 999) {
 	    if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
@@ -2271,7 +2282,7 @@ int wcsbth_init1(
         /* No BIMGARR keytype but there's at least one BINTAB. */
         if (alts->arridx[0][iax] > 0) {
           /* There is an IMGAXIS keytype that we will inherit, so count this
-	     representation. */
+             representation. */
           alts->arridx[icol][iax] = alts->arridx[0][iax];
         } else {
           alts->arridx[icol][iax] = 0;
@@ -2543,7 +2554,7 @@ int wcsbth_vsource(void *wptr)
 
     /* Convert relativistic Doppler velocity to redshift. */
     beta = vsource/c;
-    *zsource = (1.0+beta)/sqrt(1.0 - beta*beta) - 1.0;
+    *zsource = (1.0 + beta)/sqrt(1.0 - beta*beta) - 1.0;
   }
 
   return 0;
