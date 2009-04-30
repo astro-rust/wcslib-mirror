@@ -1,7 +1,7 @@
 /*============================================================================
 
-    WCSLIB 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2007, Mark Calabretta
+    WCSLIB 4.4 - an implementation of the FITS WCS standard.
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcspih.l,v 4.3 2007/12/27 05:41:36 cal103 Exp $
+    $Id: wcspih.l,v 4.3.1.2 2009/04/30 02:33:27 cal103 Exp cal103 $
 *=============================================================================
 *
 *   wcspih.l is a Flex description file containing the definition of a lexical
@@ -54,7 +54,7 @@
 *   was specified for some representations it cannot be known in advance
 *   whether it was specified for all of those present in the header.
 *
-*   Hence the definition of WCSAXESa forces the scanner must be implemented in
+*   Hence the definition of WCSAXESa forces the scanner to be implemented in
 *   two passes.  The first pass is used to determine the number of coordinate
 *   representations (up to 27) and the number of coordinate axes in each.
 *   Effectively WCSAXESa is ignored unless it exceeds the "largest index" in
@@ -103,6 +103,7 @@ STRING	'([^']|'')*'
 
 %{
 #include <math.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -135,11 +136,15 @@ STRING	'([^']|'')*'
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
+int wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
+        int *nwcs, struct wcsprm **wcs);
+int wcspih_inits(int naxis, int alts[], int npv[], int nps[], int *nwcs,
+        struct wcsprm **wcs);
 void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr);
-int  wcspih_inits(int alts[], int npv[], int nps[], int *nwcs,
-                  struct wcsprm **wcs);
-int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
-                  int *nwcs, struct wcsprm **wcs);
+
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf wcspih_abort_jmp_env;
+#define exit(status) longjmp(wcspih_abort_jmp_env, status)
 
 %}
 
@@ -154,7 +159,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	double epoch[27], vsource[27];
 	void *vptr, *wptr;
 	struct wcsprm *wcsp;
-        int yylex_destroy(void);
+	int yylex_destroy(void);
 	
 	naxis = 0;
 	for (iax = 0; iax < 27; iax++) {
@@ -193,6 +198,12 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	*wcs  = 0x0;
 	
 	pass = 1;
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(wcspih_abort_jmp_env)) {
+	  return 3;
+	}
+	
 	BEGIN(INITIAL);
 
 
@@ -585,7 +596,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ja>{I2}_{I3} |
 <CCi_ja>{I3}_{I2} |
 <CCi_ja>{I4}_{I1} {
-	  /* Invalid axis number will be caught by <VALUE>. */
+	  /* Invalid axis numbers will be caught by <VALUE>. */
 	  sscanf(yytext, "%d_%d", &i, &j);
 	  BEGIN(VALUE);
 	}
@@ -675,7 +686,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <CCi_ma>{I2}_{I3} |
 <CCi_ma>{I3}_{I2} |
 <CCi_ma>{I4}_{I0} {
-	  /* Invalid parameter will be caught by <VALUE>. */
+	  /* Invalid parameters will be caught by <VALUE>. */
 	  sscanf(yytext, "%d_%d", &i, &m);
 	  BEGIN(VALUE);
 	}
@@ -976,7 +987,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 <<EOF>> {
 	  /* End-of-input. */
 	  if (pass == 1) {
-	    if ((status = wcspih_inits(alts, npv, nps, nwcs, wcs)) ||
+	    if ((status = wcspih_inits(naxis, alts, npv, nps, nwcs, wcs)) ||
 	         *nwcs == 0) {
 	      yylex_destroy();
 	      return status;
@@ -1004,7 +1015,7 @@ int  wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
 	
 	  } else {
 	    yylex_destroy();
-
+	
 	    if (ctrl < 0) {
 	      *hptr = '\0';
 	    } else if (ctrl == 1) {
@@ -1067,6 +1078,7 @@ void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr)
 *---------------------------------------------------------------------------*/
 
 int wcspih_inits(
+  int naxis,
   int alts[],
   int npv[],
   int nps[],
@@ -1081,6 +1093,13 @@ int wcspih_inits(
   *nwcs = 0;
   for (iax = 0; iax < 27; iax++) {
     if (alts[iax]) (*nwcs)++;
+  }
+
+  if (!(*nwcs) && naxis) {
+    /* NAXIS is non-zero but there were no WCS keywords with an alternate
+       version code; create a default WCS with blank alternate version. */
+    wcspih_naxes(naxis, 0, 0, ' ', alts, 0x0);
+    *nwcs = 1;
   }
 
   if (*nwcs) {
