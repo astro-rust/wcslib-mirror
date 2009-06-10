@@ -1,7 +1,7 @@
 /*============================================================================
 
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: twcssub.c,v 4.3.1.1 2007/12/27 13:24:32 cal103 Exp $
+    $Id: twcssub.c,v 4.3.1.2 2009/06/10 02:02:44 cal103 Exp $
 *=============================================================================
 *
 *   twcssub tests wcssub() which extracts the coordinate description for a
@@ -175,8 +175,8 @@ int main()
    axes[0] = 4;
    axes[1] = 3;
    if ((status = wcssub(1, &wcs, &nsub, axes, &wcsext)) == 13) {
-      printf("\n\nReceived wcssub status 13 for a non-separable subimage "
-         "coordinate system,\nas expected.\n");
+      printf("\n\nReceived wcssub status 13 as expected for a non-separable "
+         "subimage\ncoordinate system.\n");
    } else {
       printf("\n\nERROR: expected wcssub status 13 for a non-separable "
          "subimage coordinate\nsystem, but received status %d instead.\n",
