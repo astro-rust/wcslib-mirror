@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.4 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2008, Mark Calabretta
+*   Copyright (C) 1995-2009, Mark Calabretta
 *
 *   This file is part of WCSLIB.
 *
@@ -28,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: tsph.f,v 4.3.1.1 2007/12/27 13:25:35 cal103 Exp $
+*   $Id: tsph.f,v 4.3.1.2 2009/06/10 02:27:19 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPH
@@ -39,8 +39,9 @@
 *
 *-----------------------------------------------------------------------
       INTEGER   J, LAT, LNG, SPHS2X, SPHX2S, STATUS
-      DOUBLE PRECISION COSLAT, LNG1(361), LNG2(361), EUL(5), LAT1,
-     :          LAT2(361), PHI(361), THETA(361), TOL, ZETA
+      DOUBLE PRECISION COSLAT, DLAT, DLATMX, DLNG, DLNGMX, LNG1(361),
+     :          LNG2(361), EUL(5), LAT1, LAT2(361), PHI(361),
+     :          THETA(361), TOL, ZETA
 
       PARAMETER (TOL = 1D-12)
 
@@ -69,6 +70,9 @@
       WRITE (*, 20) TOL
  20   FORMAT ('Reporting tolerance:',1PG8.1,' degrees of arc.')
 
+      DLNGMX = 0D0
+      DLATMX = 0D0
+
       DO 70 LAT = 90, -90, -1
          LAT1 = DBLE(LAT)
          COSLAT = COS(LAT1*D2R)
@@ -83,9 +87,15 @@
          STATUS = SPHX2S (EUL, 361, 0, 1, 1, PHI, THETA, LNG2, LAT2)
 
          DO 60 J = 1, 361
-            IF (ABS(LAT2(J)-LAT1).GT.TOL .OR.
-     :         (ABS(LNG2(J)-LNG1(J))*COSLAT.GT.TOL .AND.
-     :          ABS(ABS(LNG2(J)-LNG1(J))-360D0)*COSLAT.GT.TOL)) THEN
+            DLNG = ABS(LNG2(J) - LNG1(J))
+            IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
+            DLNG = DLNG*COSLAT
+            DLAT = ABS(LAT2(J)-LAT1)
+
+            IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
+            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+
+            IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
                WRITE (*, 50) LNG1(J), LAT1, PHI(J), THETA(J), LNG2(J),
      :                       LAT2(J)
  50            FORMAT ('Unclosed: LNG1 =',F20.15,'  LAT1 =',F20.15,/,
@@ -107,9 +117,15 @@
             STATUS = SPHS2X (EUL, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
             STATUS = SPHX2S (EUL, 1, 1, 1, 1, PHI, THETA, LNG2, LAT2)
 
-            IF (ABS(LAT2(1)-LAT1).GT.TOL .OR.
-     :         (ABS(LNG2(1)-LNG1(1))*COSLAT.GT.TOL .AND.
-     :          ABS(ABS(LNG2(1)-LNG1(1))-360D0)*COSLAT.GT.TOL)) THEN
+            DLNG = ABS(LNG2(1) - LNG1(1))
+            IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
+            DLNG = DLNG*COSLAT
+            DLAT = ABS(LAT2(1)-LAT1)
+
+            IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
+            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+
+            IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
                WRITE (*, 50) LNG1(1), LAT1, PHI(1), THETA(1), LNG2(1),
      :                       LAT2(1)
             END IF
@@ -119,5 +135,7 @@
  80      CONTINUE
  90   CONTINUE
 
+      WRITE (*, 100) DLNGMX, DLATMX
+ 100  FORMAT (/,'Maximum residual: lng',1P,E10.3,'   lat',E10.3)
 
       END
