@@ -1,7 +1,7 @@
 /*============================================================================
 
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: tsph.c,v 4.3.1.1 2007/12/27 13:24:32 cal103 Exp $
+    $Id: tsph.c,v 4.3.1.2 2009/06/10 01:58:15 cal103 Exp $
 *=============================================================================
 *
 *   tsph tests the spherical coordinate transformation routines for closure.
@@ -47,8 +47,8 @@ int main()
 
 {
    int   j, lat, lng;
-   double coslat, lng1[361], lng2[361], eul[5], lat1, lat2[361], phi[361],
-          theta[361], zeta;
+   double coslat, dlat, dlatmx, dlng, dlngmx, lng1[361], lng2[361], eul[5],
+          lat1, lat2[361], phi[361], theta[361], zeta;
    const double tol = 1.0e-12;
 
 
@@ -70,6 +70,9 @@ int main()
 
    printf ("Reporting tolerance:%8.1E degrees of arc.\n", tol);
 
+   dlngmx = 0.0;
+   dlatmx = 0.0;
+
    for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
       coslat = cosd(lat1);
@@ -82,9 +85,15 @@ int main()
       sphx2s(eul, 361, 0, 1, 1, phi, theta, lng2, lat2);
 
       for (j = 0; j <= 360; j++) {
-         if (fabs(lat2[j]-lat1) > tol ||
-            (fabs(lng2[j]-lng1[j])*coslat > tol &&
-             fabs(fabs(lng2[j]-lng1[j])-360.0)*coslat > tol)) {
+         dlng = fabs(lng2[j] - lng1[j]);
+         if (dlng > 180.0) dlng = fabs(dlng-360.0);
+         dlng *= coslat;
+         dlat = fabs(lat2[j]-lat1);
+
+         if (dlng > dlngmx) dlngmx = dlng;
+         if (dlat > dlatmx) dlatmx = dlat;
+
+         if (dlng > tol || dlat > tol) {
             printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n",
                lng1[j], lat1);
             printf("           phi =%20.15f theta =%20.15f\n",
@@ -107,9 +116,16 @@ int main()
          sphs2x(eul, 1, 1, 1, 1, lng1, &lat1, phi, theta);
          sphx2s(eul, 1, 1, 1, 1, phi, theta, lng2, lat2);
 
-         if (fabs(lat2[0]-lat1) > tol ||
-            (fabs(lng2[0]-lng1[0])*coslat > tol &&
-             fabs(fabs(lng2[0]-lng1[0])-360.0)*coslat > tol)) {
+         dlng = fabs(lng2[0] - lng1[0]);
+         if (dlng > 180.0) dlng = fabs(dlng-360.0);
+         dlng *= coslat;
+         dlat = fabs(lat2[0]-lat1);
+
+         if (dlng > dlngmx) dlngmx = dlng;
+         if (dlat > dlatmx) dlatmx = dlat;
+
+
+         if (dlng > tol || dlat > tol) {
             printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n",
                lng1[0], lat1);
             printf("           phi =%20.15f theta =%20.15f\n",
@@ -122,6 +138,8 @@ int main()
          lng1[0] += 30.0;
       }
    }
+
+   printf("\nMaximum residual: lng%10.3E   lat%10.3E\n", dlngmx, dlatmx);
 
    return 0;
 }
