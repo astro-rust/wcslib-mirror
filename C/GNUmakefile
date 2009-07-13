@@ -18,7 +18,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.2 2008/02/11 06:00:38 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.3 2009/07/13 06:28:18 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -237,13 +237,13 @@ tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.c test/wcstab.keyrec $(LIBWCS) $(GETWCSTAB)
+twcstab : test/twcstab.c $(GETWCSTAB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) $(LDFLAGS) -o $@ $< \
 	     $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
-twcshdr : test/twcshdr.c $(LIBWCS) $(GETWCSTAB)
+twcshdr : test/twcshdr.c $(GETWCSTAB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) $(LDFLAGS) -o $@ $< \
 	     $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
@@ -261,10 +261,10 @@ tofits : test/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
 pih.fits : test/pih.keyrec tofits
-	   sed '/^\*/q' $< | ./tofits > $@
+	   tofits < $< > $@
 
 bth.fits : test/bth.keyrec tofits
-	   sed '/^\*/q' $< | ./tofits > $@
+	   tofits < $< > $@
 
 GNUmakefile : ../makedefs ;
 
@@ -302,16 +302,16 @@ $(LIBWCS)(wcsutil.o)  : wcsutil.h
 $(LIBWCS)(wcsutrn.o)  : wcsunits.h
 
 tbth1 tbth1_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcsfix.h wcshdr.h bth.fits
+                      spx.h tab.h wcs.h wcsfix.h wcshdr.h
 tcel1   : cel.h prj.h
 tcel2   : cel.h prj.h
-tfitshdr tfitshdr_cfitsio : wcsconfig.h wcsconfig_tests.h fitshdr.h pih.fits
+tfitshdr tfitshdr_cfitsio : wcsconfig.h wcsconfig_tests.h fitshdr.h
 tlin    : lin.h
 tlog    : log.h
 tpih1 tpih1_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcsfix.h wcshdr.h pih.fits
+                      spx.h tab.h wcs.h wcsfix.h wcshdr.h
 tpih2 tpih2_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcshdr.h pih.fits
+                      spx.h tab.h wcs.h wcshdr.h
 tprj1   : prj.h wcstrig.h
 tprj2   : prj.h
 tspc    : spc.h spx.h wcstrig.h
@@ -327,3 +327,8 @@ twcshdr : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
 twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h
 twcssub : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h
 twcstab : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
+
+run_tbth1 run_tbth1_cfitsio : bth.fits
+run_tfitshdr run_tfitshdr_cfitsio : pih.fits
+run_tpih1 run_tpih1_cfitsio : pih.fits
+run_tpih2 run_tpih2_cfitsio : pih.fits
