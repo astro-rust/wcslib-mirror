@@ -22,10 +22,14 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.1 2007/12/27 13:25:03 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.2 2009/07/13 06:29:43 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
+
+ifdef GETWCSTAB
+  FGETWCSTAB := ../C/getwcstab.o
+endif
 
 MODULES := cel_f.o \
            fitshdr_f.o \
@@ -151,14 +155,6 @@ $(SHRLIB) : $(PICLIB)
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
-getwcstab_f.o : getwcstab_f.c getwcstab.h
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
-
-../C/getwcstab.o ::
-	-@ echo ''
-	   $(MAKE) -C ../C getwcstab.o
-
 install : build
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_FORTRAN
@@ -195,12 +191,20 @@ tpih2 : % : test/%.f $(PGSBOXLIB) $(LIBWCS)
 	     $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.f ../C/wcstab.fits getwcstab_f.o getwcstab.inc \
-          ../C/getwcstab.o $(LIBWCS)
+twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
+    $(LIBWCS)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< getwcstab_f.o \
-	     ../C/getwcstab.o $(LIBWCS) $(CFITSIOLIB) $(LIBS)
+	     $(FGETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
+
+getwcstab_f.o : getwcstab_f.c getwcstab.h
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
+
+../C/getwcstab.o ::
+	-@ echo ''
+	   $(MAKE) -C ../C getwcstab.o
 
 $(PGSBOXLIB) :
 	-@ echo ''
@@ -259,3 +263,6 @@ twcsfix : wcs.inc
 twcsmix : cel.inc lin.inc prj.inc wcs.inc
 twcssub : cel.inc prj.inc wcs.inc
 twcstab : wcs.inc wcshdr.inc
+
+run_tfitshdr run_tpih1 run_tpih2: pih.fits
+run_twcstab: ../C/wcstab.fits
