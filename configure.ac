@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3.1.2 2008/02/20 00:31:36 cal103 Exp $
+# $Id: configure.ac,v 4.3.1.3 2009/07/21 07:23:45 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3.1.2 $])
+AC_REVISION([$Revision: 4.3.1.3 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -56,12 +56,22 @@ if test "x$ac_cv_prog_cc_stdc" = xno -o \
 
     ERROR: WCSLIB configuration failure.
     -------------------------------------------------------], [1])
-
 fi
+
+# Check for data types (suggested by autoscan - off_t is only required by
+# fitshdr).
+AC_TYPE_OFF_T
+AC_TYPE_INT8_T
+AC_TYPE_INT16_T
+AC_TYPE_INT32_T
+AC_TYPE_UINT8_T
+AC_TYPE_UINT16_T
+AC_TYPE_UINT32_T
 
 # Check for ANSI C headers.
 AC_HEADER_STDC
-AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h stdio.h stdlib.h string.h])
+AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h setjmp.h stdio.h stdlib.h \
+                  string.h])
 if test "x$ac_cv_header_stdc" = xno; then
   AC_MSG_ERROR([
     -------------------------------------------------------------------
@@ -72,9 +82,14 @@ if test "x$ac_cv_header_stdc" = xno; then
     -------------------------------------------------------------------], [1])
 fi
 
-# Checks for ANSI C library functions (suggested by autoscan).
+# Checks for ANSI C library functions (suggested by autoscan - fseeko and
+# stat are only required by fitshdr).
 AC_CHECK_LIB([m], [floor])
+AC_FUNC_FSEEKO
 AC_FUNC_MALLOC
+AC_FUNC_REALLOC
+AC_FUNC_SETVBUF_REVERSED
+AC_FUNC_STAT
 AC_CHECK_FUNCS([floor memset pow sqrt strchr strstr])
 
 # Check the size and availability of integer data types.
@@ -326,7 +341,7 @@ AC_SUBST([CFITSIOLIB])
 AC_SUBST([GETWCSTAB])
 
 
-AC_CONFIG_FILES([makedefs])
+AC_CONFIG_FILES([makedefs wcslib.pc])
 AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h \
                    wcsconfig_utils.h])
 AC_OUTPUT
