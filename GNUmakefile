@@ -1,26 +1,25 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 4.4.
+# GNU makefile for building WCSLIB 4.4.
 #
-#   Summary of the main targets
-#   ---------------------------
-#      all:       Do 'make all' in each subdirectory.
-#      check:     Do 'make check' in each subdirectory.
-#      tests:     Do 'make tests' in each subdirectory.
-#      install:   Do 'make install' in each subdirectory.
-#      realclean (or cleanest): Do 'make realclean' in each subdirectory.
-#      show_all:  Print the values of all variables used in this GNUmakefile.
-#      writable:  Run chmod recursively to make all sources writable.
+# Summary of the main targets
+# ---------------------------
+#   all:       Do 'make all' in each subdirectory.
+#   check:     Do 'make check' in each subdirectory.
+#   tests:     Do 'make tests' in each subdirectory.
+#   install:   Do 'make install' in each subdirectory.
+#   realclean (or cleanest): Do 'make realclean' in each subdirectory.
+#   show_all:  Print the values of all variables used in this GNUmakefile.
+#   writable:  Run chmod recursively to make all sources writable.
 #
-#   Notes:
-#      1) If you need to make changes then preferably modify makedefs.in
-#         instead.
+# Notes:
+#   1) If you need to make changes then preferably modify makedefs.in instead.
 #
-#      2) Refer also to the GNUmakefiles in subdirectories, particularly
-#         C/GNUmakefile.
+#   2) Refer also to the GNUmakefiles in subdirectories, particularly
+#      C/GNUmakefile.
 #
-#   Author: Mark Calabretta, Australia Telescope National Facility
-#   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.5 2009/07/21 07:14:49 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility
+# http://www.atnf.csiro.au/~mcalabre/index.html
+# $Id: GNUmakefile,v 4.3.1.6 2009/07/21 07:22:33 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
