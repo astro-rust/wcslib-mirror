@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.4 2009/07/21 06:30:24 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.5 2009/07/21 07:14:49 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -86,7 +86,7 @@ install :
 	$(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 realclean cleanest :
-	for DIR in $(SUBDIRS) ; do \
+	for DIR in $(SUBDIRS) doxygen ; do \
 	   $(MAKE) -C $$DIR realclean ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
