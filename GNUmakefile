@@ -20,7 +20,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.3 2008/02/20 01:00:07 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.4 2009/07/21 06:30:24 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -28,11 +28,12 @@ include makedefs
 SUBDIRS := C Fortran pgsbox utils
 TSTDIRS := C Fortran pgsbox
 
-# Top of the 'make install' hierarchy: psgbox -> Fortran -> C.
+# Top of the 'make install' hierarchy: pgsbox -> Fortran -> C.
 INSTDIR := pgsbox
 
 # Is a Fortran compiler available?
 ifeq "$(FC)" ""
+  # No, skip pgsbox.
   SUBDIRS := C Fortran utils
   TSTDIRS := C
   INSTDIR := Fortran
@@ -40,6 +41,7 @@ endif
 
 # Is PGPLOT available?
 ifeq "$(PGPLOTINC)" ""
+  # No, skip pgsbox.
   SUBDIRS := $(filter-out pgsbox, $(SUBDIRS))
   INSTDIR := Fortran
 endif
@@ -70,7 +72,7 @@ check tests : show_all
 	     echo '' ; \
 	     $(TIMER) ; \
 	     $(MAKE) -k -C $$DIR $@ ; \
-	   done 
+	   done
 
 install :
 	$(MAKE) -k -C $(INSTDIR) $@
@@ -78,6 +80,10 @@ install :
 	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
+	if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
+	  $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
+	fi
+	$(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 realclean cleanest :
 	for DIR in $(SUBDIRS) ; do \
@@ -86,7 +92,8 @@ realclean cleanest :
 	$(RM) -r autom4te.cache autoscan.log
 	$(RM) confdefs.h conftest.*
 	$(RM) config.log config.status configure.lineno
-	$(RM) wcsconfig.h wcsconfig_*.h makedefs
+	$(RM) makedefs wcslib.pc
+	$(RM) wcsconfig.h wcsconfig_*.h
 	$(RM) wcslib-*.tar.gz
 
 show_all ::
