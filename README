@@ -2,7 +2,7 @@
                          WCSLIB 4.4 and PGSBOX 4.4
 ------------------------------------------------------------------------------
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -31,9 +31,9 @@
 INTRODUCTION
 ------------
 
-WCSLIB is a C library, supplied with a full set of Fortran wrappers, that
-implements the "World Coordinate System" (WCS) convention in FITS (Flexible
-Image Transport System).  It also includes a PGPLOT-based routine, PGSBOX,
+WCSLIB is a C library that implements the "World Coordinate System" (WCS)
+convention in FITS (Flexible Image Transport System).  It is supplied with a
+full set of Fortran wrappers and also includes a PGPLOT-based routine, PGSBOX,
 for drawing general curvilinear coordinate graticules and a number of utility
 programs.
 
@@ -58,10 +58,10 @@ described in
 
   "Representations of spectral coordinates in FITS" (Paper III),
    Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
-   2006, A&A, 446, 747 (Paper III)
+   2006, A&A, 446, 747
 
   "Mapping on the HEALPix Grid" (HPX),
-   Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, (in press)
+   Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, 381, 865
 
 Paper IV, "Representations of distortions in FITS world coordinate systems",
 is in preparation.
@@ -84,7 +84,7 @@ The first of these sites also includes errata and supplementary material for
 Papers I, II and III and is the primary site for Paper IV while it is in
 preparation.
 
-Additional information on all aspects of FITS and its various software
+Additional information on general aspects of FITS and its various software
 implementations may be found at the FITS Support Office
 
    http://fits.gsfc.nasa.gov
@@ -579,4 +579,4 @@ g77.
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: README,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
+$Id: README,v 4.3.1.2 2009/07/21 07:03:00 cal103 Exp $
