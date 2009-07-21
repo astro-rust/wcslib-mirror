@@ -1,12 +1,15 @@
 #-----------------------------------------------------------------------------
 # Makefile overrides for various combinations of architecture, operating
 # system and compiler, used for WCSLIB development and testing, not for
-# distribution.  Variable like CC and CFLAGS are exported into the environment
-# so that they will be seen by 'configure'.
+# distribution.  Variables like CC and CFLAGS are exported into the
+# environment so that they will be seen by 'configure', e.g.
+#
+#   gmake cleanest
+#   gmake FLAVOUR=Linux configure
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
+# $Id: flavours,v 4.3.1.2 2009/07/21 06:32:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
