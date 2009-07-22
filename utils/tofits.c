@@ -19,16 +19,16 @@
   along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
   Correspondence concerning WCSLIB may be directed to:
-     Internet email: mcalabre@atnf.csiro.au
-     Postal address: Dr. Mark Calabretta
-                     Australia Telescope National Facility, CSIRO
-                     PO Box 76
-                     Epping NSW 1710
-                     AUSTRALIA
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tofits.c,v 4.3.1.2 2009/07/13 06:13:54 cal103 Exp $
+  $Id: tofits.c,v 4.3.1.3 2009/07/22 06:37:43 cal103 Exp $
 *=============================================================================
 *
 * tofits turns a list of FITS header keyrecords, one per line, into a proper
