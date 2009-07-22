@@ -18,7 +18,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.3.1.4 2009/07/21 07:29:23 cal103 Exp $
+# $Id: GNUmakefile,v 4.3.1.5 2009/07/22 05:30:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -261,17 +261,17 @@ tofits : test/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
 pih.fits : test/pih.keyrec tofits
-	   tofits < $< > $@
+	   ./tofits < $< > $@
 
 bth.fits : test/bth.keyrec tofits
-	   tofits < $< > $@
+	   ./tofits < $< > $@
 
 GNUmakefile : ../makedefs ;
 
 ../makedefs ../wcsconfig.h ../wcsconfig_tests.h : makedefs.in wcsconfig.h.in \
     wcsconfig_tests.h.in ../config.status
 	-@ $(RM) ../wcsconfig.h ../wcsconfig_tests.h
-	   cd .. && config.status
+	   cd .. && ./config.status
 
 # Dependencies
 #-------------
