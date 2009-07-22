@@ -1,43 +1,43 @@
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsutrn.l,v 4.3.1.1 2007/12/27 13:23:47 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcsutrn.l,v 4.3.1.2 2009/07/22 04:53:58 cal103 Exp $
 *=============================================================================
 *
-*   wcsutrn.l is a Flex description file containing the definition of a
-*   lexical scanner that translates non-standard FITS units specifications.
+* wcsutrn.l is a Flex description file containing the definition of a lexical
+* scanner that translates non-standard FITS units specifications.
 *
-*   It requires Flex v2.5.4 or later.
+* It requires Flex v2.5.4 or later.
 *
-*   Refer to wcsunits.h for a description of the user interface and operating
-*   notes.
+* Refer to wcsunits.h for a description of the user interface and operating
+* notes.
 *
 *===========================================================================*/
 
@@ -56,6 +56,7 @@
  * -std=c89 (same as -ansi) or -std=c99 since we do not define YY_INPUT. */
 #define _POSIX_SOURCE 1
 
+#include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -68,6 +69,10 @@
   #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
 #endif
 
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf wcsutrn_abort_jmp_env;
+#define exit(status) longjmp(wcsutrn_abort_jmp_env, status)
+
 %}
 
 %%
@@ -76,13 +81,19 @@
 	int unsafe  = 0;
 	int status  = -1;
 	YY_BUFFER_STATE inbuff;
-        int yylex_destroy(void);
+	int yylex_destroy(void);
 	
 	*orig = '\0';
 	*subs = '\0';
 	
 	inbuff = yy_scan_string(unitstr);
 	*unitstr = '\0';
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(wcsutrn_abort_jmp_env)) {
+	  return 9;
+	}
+	
 	BEGIN(INITIAL);
 	
 	#ifdef DEBUG
@@ -126,14 +137,14 @@ arcsecs|ARCSECS? {
 	  BEGIN(NEXT);
 	}
 
-BEAM {
+BEAM	{
 	  /* Rule 007. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "beam");
 	  BEGIN(NEXT);
 	}
 
-Byte {
+Byte	{
 	  /* Rule 008. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "byte");
@@ -147,7 +158,7 @@ days?|DAYS? {
 	  BEGIN(NEXT);
 	}
 
-D {
+D	{
 	  /* Rule 010. */
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -162,21 +173,21 @@ degrees?|DEG|DEGREES? {
 	  BEGIN(NEXT);
 	}
 
-GHZ {
+GHZ	{
 	  /* Rule 012. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "GHz");
 	  BEGIN(NEXT);
 	}
 
-hr|HR {
+hr|HR	{
 	  /* Rule 013. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "h");
 	  BEGIN(NEXT);
 	}
 
-H {
+H	{
 	  /* Rule 014. */
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -184,21 +195,21 @@ H {
 	  BEGIN(NEXT);
 	}
 
-hz|HZ {
+hz|HZ	{
 	  /* Rule 015. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Hz");
 	  BEGIN(NEXT);
 	}
 
-KHZ {
+KHZ	{
 	  /* Rule 016. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "kHz");
 	  BEGIN(NEXT);
 	}
 
-JY {
+JY	{
 	  /* Rule 017. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Jy");
@@ -212,7 +223,7 @@ JY {
 	  BEGIN(NEXT);
 	}
 
-KM {
+KM	{
 	  /* Rule 019. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "km");
@@ -226,21 +237,21 @@ metres?|meters?|M|METRES?|METERS? {
 	  BEGIN(NEXT);
 	}
 
-MIN {
+MIN	{
 	  /* Rule 021. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "min");
 	  BEGIN(NEXT);
 	}
 
-MHZ {
+MHZ	{
 	  /* Rule 022. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "MHz");
 	  BEGIN(NEXT);
 	}
 
-Ohm {
+Ohm	{
 	  /* Rule 023. */
 	  strcpy(orig, yytext);
 	  strcpy(subs, "ohm");
@@ -275,7 +286,7 @@ sec|seconds?|SEC|SECONDS? {
 	  BEGIN(NEXT);
 	}
 
-S {
+S	{
 	  /* Rule 028. */
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -325,7 +336,7 @@ years?|YR|YEARS? {
 	  BEGIN(INITIAL);
 	}
 
-<NEXT>. {
+<NEXT>.	{
 	  /* Rule 035: Copy anything else unchanged. */
 	  strcat(unitstr, subs);
 	  if (strcmp(orig, subs)) status = 0;
@@ -339,7 +350,7 @@ years?|YR|YEARS? {
 	  strcat(unitstr, yytext);
 	}
 
-<<EOF>> {
+<<EOF>>	{
 	  /* Rule unnumbered: End-of-string. */
 	  if (*subs) {
 	    strcat(unitstr, subs);

@@ -1,43 +1,43 @@
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.l,v 4.3.1.2 2008/04/02 03:51:53 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: fitshdr.l,v 4.3.1.3 2009/07/22 04:53:58 cal103 Exp $
 *=============================================================================
 *
-*   fitshdr.l is a Flex description file containing a lexical scanner
-*   definition for extracting keywords and keyvalues from a FITS header.
+* fitshdr.l is a Flex description file containing a lexical scanner
+* definition for extracting keywords and keyvalues from a FITS header.
 *
-*   It requires Flex v2.5.4 or later.
+* It requires Flex v2.5.4 or later.
 *
-*   Refer to fitshdr.h for a description of the user interface and operating
-*   notes.
+* Refer to fitshdr.h for a description of the user interface and operating
+* notes.
 *
 *===========================================================================*/
 
@@ -81,6 +81,7 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 %{
 #include <math.h>
 #include <limits.h>
+#include <setjmp.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -112,11 +113,16 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 const char *fitshdr_hdr;
 int  fitshdr_nkeyrec;
 
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf fitshdr_abort_jmp_env;
+#define exit(status) longjmp(fitshdr_abort_jmp_env, status)
+
 /* Map status return value to message. */
 const char *fitshdr_errmsg[] = {
    "Success",
    "Null fitskey pointer-pointer passed",
-   "Memory allocation failed"};
+   "Memory allocation failed",
+   "Fatal error returned by Flex parser"};
 
 %}
 
@@ -156,6 +162,11 @@ const char *fitshdr_errmsg[] = {
 	blank = 0;
 	continuation = 0;
 	end = 0;
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(fitshdr_abort_jmp_env)) {
+	  return 3;
+	}
 	
 	BEGIN(INITIAL);
 
@@ -203,14 +214,14 @@ const char *fitshdr_errmsg[] = {
 ^CONTINUE"  "+{STRING} {
 	  /* Rule 007: Continued string keyvalue. */
 	  strncpy(kptr->keyword, yytext, 8);
-
+	
 	  if (keyno > 0 && (kptr-1)->type%10 == 8) {
 	    /* Put back the string keyvalue. */
 	    for (k = 10; yytext[k] != '\''; k++);
 	    yyless(k);
 	    continuation = 1;
 	    BEGIN(VALUE);
-
+	
 	  } else {
 	    /* Not a valid continuation. */
 	    yyless(8);
@@ -339,7 +350,7 @@ const char *fitshdr_errmsg[] = {
 	      }
 	    #endif
 	  }
-
+	
 	  BEGIN(INLINE);
 	}
 
@@ -515,7 +526,7 @@ const char *fitshdr_errmsg[] = {
 	    if ((kptr-1)->type == 8) (kptr-1)->type += 10;
 	    cptr = (kptr-1)->keyvalue.s;
 	    if (cptr[strlen(cptr)-1] == '&') cptr[strlen(cptr)-1] = '\0';
-
+	
 	    kptr->type = (kptr-1)->type + 10;
 	  }
 	
@@ -532,7 +543,7 @@ const char *fitshdr_errmsg[] = {
 	  BEGIN(INITIAL);
 	}
 
-<<EOF>> {
+<<EOF>>	{
 	  /* Rule unnumbered: End-of-input. */
 	  yylex_destroy();
 	  return 0;

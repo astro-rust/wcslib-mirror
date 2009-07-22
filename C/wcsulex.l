@@ -1,44 +1,44 @@
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsulex.l,v 4.3.1.2 2008/04/02 03:51:53 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcsulex.l,v 4.3.1.3 2009/07/22 04:53:58 cal103 Exp $
 *=============================================================================
 *
-*   wcsulex.l is a Flex description file containing the definition of a
-*   recursive, multi-buffered lexical scanner that parses FITS units
-*   specifications.
+* wcsulex.l is a Flex description file containing the definition of a
+* recursive, multi-buffered lexical scanner that parses FITS units
+* specifications.
 *
-*   It requires Flex v2.5.4 or later.
+* It requires Flex v2.5.4 or later.
 *
-*   Refer to wcsunits.h for a description of the user interface and operating
-*   notes.
+* Refer to wcsunits.h for a description of the user interface and operating
+* notes.
 *
 *===========================================================================*/
 
@@ -93,6 +93,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 #define _POSIX_SOURCE 1
 
 #include <math.h>
+#include <setjmp.h>
 #include <stdio.h>
 
 #include "wcsmath.h"
@@ -105,6 +106,10 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
   /* Print text as it is matched. */
   #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
 #endif
+
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf wcsulex_abort_jmp_env;
+#define exit(status) longjmp(wcsulex_abort_jmp_env, status)
 
 %}
 
@@ -130,6 +135,12 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 	*scale = 1.0;
 	
 	yy_scan_string(unitstr);
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(wcsulex_abort_jmp_env)) {
+	  return 9;
+	}
+	
 	BEGIN(INITIAL);
 	
 	#ifdef DEBUG
@@ -141,7 +152,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 	  yy_set_bol(1);
 	}
 
-^"[" {
+^"["	{
 	  /* Rule 002. */
 	  if (bracket++) {
 	    BEGIN(FLUSH);
@@ -156,7 +167,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 	  BEGIN(FLUSH);
 	}
 
-^10 {
+^10	{
 	  /* Rule 004. */
 	  factor = 10.0;
 	  BEGIN(EXPON);
@@ -183,7 +194,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 	  BEGIN(PAREN);
 	}
 
-^[*.] {
+^[*.]	{
 	  /* Rule 008: Leading binary multiply. */
 	  status = 2;
 	  BEGIN(FLUSH);
@@ -198,20 +209,20 @@ sqrt" "*"(" {
 	  BEGIN(PAREN);
 	}
 
-"(" {
+"("	{
 	  /* Rule 011: Gather terms in parentheses. */
 	  yyless(0);
 	  BEGIN(PAREN);
 	}
 
-[*.] {
+[*.]	{
 	  /* Rule 012. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  }
 	}
 
-"/" {
+"/"	{
 	  /* Rule 013. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
@@ -242,7 +253,7 @@ sqrt" "*"(" {
 	  BEGIN(FLUSH);
 	}
 
-. {
+.	{
 	  /* Rule 019. */
 	  status = 3;
 	  BEGIN(FLUSH);
@@ -954,7 +965,7 @@ sqrt" "*"(" {
 	  /* Rule 116: Discard any remaining input. */
 	}
 
-<<EOF>> {
+<<EOF>>	{
 	  /* Rule unnumbered: End-of-string. */
 	  if (YY_START == EXPON) {
 	    add(&factor, types, &expon, scale, units);
@@ -987,7 +998,7 @@ sqrt" "*"(" {
 %%
 
 /*----------------------------------------------------------------------------
-*   Accumulate a term in a units specification and reset work variables.
+* Accumulate a term in a units specification and reset work variables.
 *---------------------------------------------------------------------------*/
 
 void add(
