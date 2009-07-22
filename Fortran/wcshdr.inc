@@ -1,7 +1,7 @@
 *=======================================================================
 *
 *   WCSLIB 4.4 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2008, Mark Calabretta
+*   Copyright (C) 1995-2009, Mark Calabretta
 *
 *   This file is part of WCSLIB.
 *
@@ -28,7 +28,7 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcshdr.inc,v 4.3.1.3 2008/04/21 07:04:26 cal103 Exp $
+*   $Id: wcshdr.inc,v 4.3.1.4 2009/07/22 06:43:48 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -37,12 +37,12 @@
 
 *     Flag bits for the RELAX argument.
       INTEGER   WCSHDR_all, WCSHDR_ALLIMG, WCSHDR_AUXIMG,
-     :          WCSHDR_BIMGARR, WCSHDR_BINTAB, WCSHDR_CD00i00j,
-     :          WCSHDR_CNAMn, WCSHDR_CROTAia, WCSHDR_DOBSn,
-     :          WCSHDR_EPOCHa, WCSHDR_IMGHEAD, WCSHDR_LONGKEY,
-     :          WCSHDR_none, WCSHDR_PC00i00j, WCSHDR_PIXLIST,
-     :          WCSHDR_PROJPn, WCSHDR_RADECSYS, WCSHDR_reject,
-     :          WCSHDR_VELREFa, WCSHDR_VSOURCEa
+     :          WCSHDR_BIMGARR, WCSHDR_CD00i00j, WCSHDR_CNAMn,
+     :          WCSHDR_CROTAia, WCSHDR_DOBSn, WCSHDR_EPOCHa,
+     :          WCSHDR_IMGHEAD, WCSHDR_LONGKEY, WCSHDR_none,
+     :          WCSHDR_PC00i00j, WCSHDR_PIXLIST, WCSHDR_PROJPn,
+     :          WCSHDR_RADECSYS, WCSHDR_reject, WCSHDR_VELREFa,
+     :          WCSHDR_VSOURCEa
 
       PARAMETER (WCSHDR_none     = 0)
       PARAMETER (WCSHDR_all      = 2**20 - 1)
@@ -65,7 +65,6 @@
       PARAMETER (WCSHDR_IMGHEAD  = 2**16)
       PARAMETER (WCSHDR_BIMGARR  = 2**17)
       PARAMETER (WCSHDR_PIXLIST  = 2**18)
-      PARAMETER (WCSHDR_BINTAB   = 2**19)
 
       CHARACTER WCSHDR_ERRMSG(0:3)*80
       DATA WCSHDR_ERRMSG /
