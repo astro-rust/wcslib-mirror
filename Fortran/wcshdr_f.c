@@ -1,7 +1,7 @@
 /*============================================================================
 
     WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2008, Mark Calabretta
+    Copyright (C) 1995-2009, Mark Calabretta
 
     This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
     Author: Mark Calabretta, Australia Telescope National Facility
     http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcshdr_f.c,v 4.3.1.2 2008/04/21 07:04:26 cal103 Exp $
+    $Id: wcshdr_f.c,v 4.3.1.3 2009/07/22 06:50:05 cal103 Exp $
 *===========================================================================*/
 
 #include <wcshdr.h>
@@ -96,7 +96,7 @@ int wcsidx_(int *nwcs, int *wcsp, int alts[27])
 
 /*--------------------------------------------------------------------------*/
 
-int wcsbdx_(int *nwcs, int *wcsp, int *type, short alts[1000][27])
+int wcsbdx_(int *nwcs, int *wcsp, int *type, short alts[1000][28])
 
 {
    return wcsbdx(*nwcs, (struct wcsprm **)wcsp, *type, alts);
