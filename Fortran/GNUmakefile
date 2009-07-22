@@ -22,7 +22,7 @@
 #
 #   Author: Mark Calabretta, Australia Telescope National Facility
 #   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.2 2009/07/13 06:29:43 cal103 Exp $
+#   $Id: GNUmakefile,v 4.3.1.3 2009/07/22 07:17:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -221,7 +221,7 @@ GNUmakefile : ../makedefs ;
 ../makedefs ../wcsconfig.h ../wcsconfig_f77.h : makedefs.in wcsconfig.h.in \
     wcsconfig_f77.h.in ../config.status
 	-@ $(RM) ../wcsconfig.h ../wcsconfig_f77.h
-	   cd .. && config.status
+	   cd .. && ./config.status
 
 # Dependencies
 #-------------
