@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcshdr.inc,v 4.3.1.5 2009/07/22 07:18:23 cal103 Exp $
+* $Id: wcshdr.inc,v 4.3.1.6 2009/07/23 05:33:25 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -42,7 +42,7 @@
      :          WCSHDR_IMGHEAD, WCSHDR_LONGKEY, WCSHDR_none,
      :          WCSHDR_PC00i00j, WCSHDR_PIXLIST, WCSHDR_PROJPn,
      :          WCSHDR_RADECSYS, WCSHDR_reject, WCSHDR_VELREFa,
-     :          WCSHDR_VSOURCEa
+     :          WCSHDR_VSOURCE
 
       PARAMETER (WCSHDR_none     = 0)
       PARAMETER (WCSHDR_all      = 2**20 - 1)
@@ -55,7 +55,7 @@
       PARAMETER (WCSHDR_PC00i00j = 2**4)
       PARAMETER (WCSHDR_PROJPn   = 2**5)
       PARAMETER (WCSHDR_RADECSYS = 2**6)
-      PARAMETER (WCSHDR_VSOURCEa = 2**7)
+      PARAMETER (WCSHDR_VSOURCE  = 2**7)
       PARAMETER (WCSHDR_DOBSn    = 2**8)
       PARAMETER (WCSHDR_LONGKEY  = 2**9)
       PARAMETER (WCSHDR_CNAMn    = 2**10)
