@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: sph.c,v 4.3.1.2 2009/07/22 02:19:20 cal103 Exp $
+  $Id: sph.c,v 4.3.1.3 2009/07/27 06:05:48 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -90,8 +90,7 @@ int sphx2s(
   lngp = lng;
   latp = lat;
   for (itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-    costhe = cosd(*thetap);
-    sinthe = sind(*thetap);
+    sincosd(*thetap, &sinthe, &costhe);
     costhe3 = costhe*eul[3];
     costhe4 = costhe*eul[4];
     sinthe3 = sinthe*eul[3];
@@ -99,14 +98,13 @@ int sphx2s(
 
     for (iphi = 0; iphi < mphi; iphi++, lngp += sll, latp += sll) {
       dphi = *lngp;
-      cosphi = cosd(dphi);
-      sinphi = sind(dphi);
+      sincosd(dphi, &sinphi, &cosphi);
 
       /* Compute the celestial longitude. */
       x = sinthe4 - costhe3*cosphi;
       if (fabs(x) < tol) {
         /* Rearrange formula to reduce roundoff errors. */
-        x = -cosd(*thetap+eul[1]) + costhe3*(1.0 - cosphi);
+        x = -cosd(*thetap + eul[1]) + costhe3*(1.0 - cosphi);
       }
 
       y = -costhe*sinphi;
@@ -206,8 +204,7 @@ int sphs2x(
   phip   = phi;
   thetap = theta;
   for (ilat = 0; ilat < nlat; ilat++, latp += sll) {
-    coslat  = cosd(*latp);
-    sinlat  = sind(*latp);
+    sincosd(*latp, &sinlat, &coslat);
     coslat3 = coslat*eul[3];
     coslat4 = coslat*eul[4];
     sinlat3 = sinlat*eul[3];
@@ -215,8 +212,7 @@ int sphs2x(
 
     for (ilng = 0; ilng < mlng; ilng++, phip += spt, thetap += spt) {
       dlng = *phip;
-      coslng = cosd(dlng);
-      sinlng = sind(dlng);
+      sincosd(dlng, &sinlng, &coslng);
 
       /* Compute the native longitude. */
       x = sinlat4 - coslat3*coslng;
