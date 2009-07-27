@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcstrig.h,v 4.3.1.2 2009/07/22 05:10:07 cal103 Exp $
+  $Id: wcstrig.h,v 4.3.1.3 2009/07/27 07:35:57 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcstrig routines
@@ -46,6 +46,7 @@
 *   - asind()
 *   - atand()
 *   - atan2d()
+*   - sincosd()
 *
 * These "trigd" routines are expected to handle angles that are a multiple of
 * 90 degrees returning an exact result.  Some C implementations provide these
@@ -79,6 +80,21 @@
 *
 * Function return value:
 *             double    Sine of the angle.
+*
+*
+* sincosd() - Sine and cosine of an angle in degrees
+* --------------------------------------------------
+* sincosd() returns the sine and cosine of an angle given in degrees.
+*
+* Given:
+*   angle     double    [deg].
+*
+* Returned:
+*   sin       *double   Sine of the angle.
+*   cos       *double   Cosine of the angle.
+*
+* Function return value:
+*             void
 *
 *
 * tand() - Tangent of an angle in degrees
@@ -143,6 +159,10 @@
 #ifndef WCSLIB_WCSTRIG
 #define WCSLIB_WCSTRIG
 
+#include <math.h>
+
+#include "wcsconfig.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -160,6 +180,11 @@ extern "C" {
 #define asind(X) asin(X)*R2D
 #define atand(X) atan(X)*R2D
 #define atan2d(Y,X) atan2(Y,X)*R2D
+#ifdef HAVE_SINCOS
+  #define sincosd(X,S,C) sincos((X)*D2R,(S),(C))
+#else
+  #define sincosd(X,S,C) *(S) = sin((X)*D2R); *(C) = cos((X)*D2R);
+#endif
 
 #else
 
@@ -167,6 +192,7 @@ extern "C" {
 
 double cosd(double angle);
 double sind(double angle);
+void sincosd(double angle, double *sin, double *cos);
 double tand(double angle);
 double acosd(double x);
 double asind(double y);
