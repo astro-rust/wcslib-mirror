@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3.1.3 2009/07/21 07:23:45 cal103 Exp $
+# $Id: configure.ac,v 4.3.1.4 2009/07/27 07:27:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3.1.3 $])
+AC_REVISION([$Revision: 4.3.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -91,6 +91,13 @@ AC_FUNC_REALLOC
 AC_FUNC_SETVBUF_REVERSED
 AC_FUNC_STAT
 AC_CHECK_FUNCS([floor memset pow sqrt strchr strstr])
+
+# System libraries that may be required by WCSLIB itself.
+# SunOS, extra maths functions.
+AC_CHECK_LIB([sunmath], [cosd], [LIBS="-lsunmath $LIBS"], [], [])
+
+# See if we can find sincos().
+AC_CHECK_FUNCS([sincos])
 
 # Check the size and availability of integer data types.
 AC_CHECK_SIZEOF([int])
@@ -223,11 +230,6 @@ AC_CHECK_HEADERS([unistd.h])
 # Large file support.
 AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
-
-
-# System libraries that may be required by WCSLIB itself.
-# SunOS, extra maths functions.
-AC_CHECK_LIB([sunmath], [cosd], [LIBS="-lsunmath $LIBS"], [], [])
 
 
 # Extra places to look for third-party libraries.
