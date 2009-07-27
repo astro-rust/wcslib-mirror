@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3.1.4 2009/07/27 07:27:05 cal103 Exp $
+# $Id: configure.ac,v 4.3.1.5 2009/07/27 08:49:56 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3.1.4 $])
+AC_REVISION([$Revision: 4.3.1.5 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -232,8 +232,36 @@ AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
 
 
-# Extra places to look for third-party libraries.
-LIBDIRS="/local/pgplot      \
+# Extra places to look for third-party libraries and header files.
+LIBDIRS=
+INCDIRS=
+
+AC_ARG_WITH([pgplotlib], [AS_HELP_STRING([--with-pgplotlib=DIR],
+            [directory containing pgplot library])], [])
+if test "x$with_pgplotlib" != x ; then
+  LIBDIRS="$LIBDIRS $with_pgplotlib"
+fi
+
+AC_ARG_WITH([pgplotinc], [AS_HELP_STRING([--with-pgplotinc=DIR],
+            [directory containing pgplot header files])], [])
+if test "x$with_pgplotinc" != x ; then
+  INCDIRS="$INCDIRS $with_pgplotinc"
+fi
+
+AC_ARG_WITH([cfitsiolib], [AS_HELP_STRING([--with-cfitsiolib=DIR],
+            [directory containing cfitsio library])], [])
+if test "x$with_cfitsiolib" != x ; then
+  LIBDIRS="$LIBDIRS $with_cfitsiolib"
+fi
+
+AC_ARG_WITH([cfitsioinc], [AS_HELP_STRING([--with-cfitsioinc=DIR],
+            [directory containing cfitsio header files])], [])
+if test "x$with_cfitsioinc" != x ; then
+  INCDIRS="$INCDIRS $with_cfitsioinc"
+fi
+
+LIBDIRS="$LIBDIRS           \
+         /local/pgplot      \
          /local/cfitsio     \
          /local/lib         \
          /usr/local/pgplot  \
@@ -247,8 +275,8 @@ for LIBDIR in $LIBDIRS ; do
   AC_CHECK_FILE([$LIBDIR], [LDFLAGS="$LDFLAGS -L$LIBDIR"], [continue])
 done
 
-# Extra places to look for third-party include files.
-INCDIRS="/local/include \
+INCDIRS="$INCDIRS           \
+         /local/include     \
          /usr/local/include \
          /opt/local/include \
          /sw/include        \
