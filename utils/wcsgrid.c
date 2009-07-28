@@ -1,40 +1,39 @@
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU General Public License as published by the Free
-    Software Foundation; either version 3 of the License, or (at your option)
-    any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-    details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU General Public License along
-    with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-    59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsgrid.c,v 4.3.1.3 2009/04/30 03:18:02 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcsgrid.c,v 4.3.1.4 2009/07/28 08:24:45 cal103 Exp $
 *=============================================================================
 *
-*   wcsgrid extracts the WCS keywords for an image from the specified FITS
-*   file and uses pgsbox() to plot a 2-D coordinate graticule for each
-*   representation found.  Refer to the usage notes below.
+* wcsgrid extracts the WCS keywords for an image from the specified FITS file
+* and uses pgsbox() to plot a 2-D coordinate graticule for each representation
+* found.  Refer to the usage notes below.
 *
 * TODO
 *   Subimaging option.
@@ -75,8 +74,8 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char alt = '\0', *header, idents[3][80], *infile, nlcprm[1], opt[2],
-       pgdev[16];
+  char alt = '\0', *header, idents[3][80], *infile, keyword[16], nlcprm[1],
+       opt[2], pgdev[16];
   int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
   int  alts[27], gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2],
        nkeyrec, nreject, nwcs, stat[NWCSFIX], status;
@@ -161,16 +160,6 @@ int main(int argc, char **argv)
     printf("HDU number %d contains an %d-D image array.\n", hdunum, naxes);
   }
 
-  /* Get NAXIS, NAXIS1 & NAXIS2 from the header. */
-  fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &status);
-  fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &status);
-
-  if ((naxis[0] < 2) || (naxis[1] < 2)) {
-    fprintf(stderr, "ERROR, HDU number %d contains degenerate image axes.\n",
-      hdunum);
-    return 1;
-  }
-
   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
     goto fitserr;
@@ -189,8 +178,6 @@ int main(int argc, char **argv)
   if (fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb, &status)) {
     goto fitserr;
   }
-
-  fits_close_file(fptr, &status);
 
   /* Translate non-standard WCS keyvalues. */
   if ((status = wcsfix(7, 0, wcs, stat))) {
@@ -232,6 +219,20 @@ int main(int argc, char **argv)
       }
     }
   }
+
+  /* Get image dimensions from the header. */
+  sprintf(keyword, "NAXIS%d", wcs->lng + 1);
+  fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &status);
+  sprintf(keyword, "NAXIS%d", wcs->lat + 1);
+  fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &status);
+
+  if ((naxis[0] < 2) || (naxis[1] < 2)) {
+    fprintf(stderr, "ERROR, HDU number %d contains degenerate image axes.\n",
+      hdunum);
+    return 1;
+  }
+
+  fits_close_file(fptr, &status);
 
 
   /* Plot setup. */
