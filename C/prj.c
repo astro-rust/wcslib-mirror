@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.3.1.3 2009/07/27 06:05:48 cal103 Exp $
+  $Id: prj.c,v 4.3.1.4 2009/07/28 07:34:19 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -366,22 +366,26 @@ const double phi0, theta0;
 
 {
   int    stat;
+  double x0, y0;
 
   if (prj == 0x0) return 1;
+
+  prj->x0 = 0.0;
+  prj->y0 = 0.0;
 
   if (undefined(prj->phi0) || undefined(prj->theta0)) {
     /* Set both to the projection-specific default if either undefined. */
     prj->phi0   = phi0;
     prj->theta0 = theta0;
 
-    prj->x0 = 0.0;
-    prj->y0 = 0.0;
-
   } else {
-    if (prj->prjs2x(prj, 1, 1, 1, 1, &(prj->phi0), &(prj->theta0),
-                    &(prj->x0), &(prj->y0), &stat)) {
+    if (prj->prjs2x(prj, 1, 1, 1, 1, &(prj->phi0), &(prj->theta0), &x0, &y0,
+                    &stat)) {
       return 2;
     }
+
+    prj->x0 = x0;
+    prj->y0 = y0;
   }
 
   return 0;
