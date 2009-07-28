@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.3.1.2 2009/07/22 04:28:39 cal103 Exp $
+  $Id: wcsfix.c,v 4.3.1.3 2009/07/28 07:45:25 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -347,7 +347,6 @@ int celfix(struct wcsprm *wcs)
         } else {
           return 2;
         }
-
       }
 
       wcs->pv[wcs->npv].i = wcs->lat + 1;
@@ -365,6 +364,53 @@ int celfix(struct wcsprm *wcs)
     } else if (strcmp(wcs->ctype[wcs->lat]+5, "GLS") == 0) {
       strcpy(wcs->ctype[wcs->lng]+5, "SFL");
       strcpy(wcs->ctype[wcs->lat]+5, "SFL");
+
+      if (wcs->crval[wcs->lng] != 0.0 || wcs->crval[wcs->lat] != 0.0) {
+        /* In the AIPS convention, setting the reference longitude and
+         * latitude for GLS simply translates the reference point (i.e. the
+         * map as a whole) to those coordinates without creating an oblique
+         * grid.  This might be effected by adjusting CRPIXja but that is
+         * complicated by the linear transformation and instead is
+         * accomplished here by setting (phi_0,theta_0). */
+        if (wcs->npvmax < wcs->npv + 2) {
+          /* Allocate space for three more PVi_ja keyvalues. */
+          if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
+            if (!(wcs->pv = calloc(wcs->npv+3, sizeof(struct pvcard)))) {
+              wcs->pv = wcs->m_pv;
+              return 2;
+            }
+
+            wcs->npvmax = wcs->npv + 3;
+            wcs->m_flag = WCSSET;
+
+            for (k = 0; k < wcs->npv; k++) {
+              wcs->pv[k] = wcs->m_pv[k];
+            }
+
+            if (wcs->m_pv) free(wcs->m_pv);
+            wcs->m_pv = wcs->pv;
+
+          } else {
+            return 2;
+          }
+        }
+
+        wcs->pv[wcs->npv].i = wcs->lng + 1;
+        wcs->pv[wcs->npv].m = 0;
+        wcs->pv[wcs->npv].value = 1.0;
+        (wcs->npv)++;
+
+        wcs->pv[wcs->npv].i = wcs->lng + 1;
+        wcs->pv[wcs->npv].m = 1;
+        wcs->pv[wcs->npv].value = wcs->crval[wcs->lng];
+        (wcs->npv)++;
+
+        wcs->pv[wcs->npv].i = wcs->lng + 1;
+        wcs->pv[wcs->npv].m = 2;
+        wcs->pv[wcs->npv].value = wcs->crval[wcs->lat];
+        (wcs->npv)++;
+      }
+
       return 0;
     }
   }

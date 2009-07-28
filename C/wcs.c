@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.3.1.4 2009/07/22 04:28:39 cal103 Exp $
+  $Id: wcs.c,v 4.3.1.5 2009/07/28 07:45:25 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1455,6 +1455,9 @@ int wcsset(struct wcsprm *wcs)
 
     /* Do simple alias translations. */
     if (strncmp(wcs->ctype[wcs->lng]+5, "GLS", 3) == 0) {
+      wcscel->offset = 1;
+      wcscel->phi0   = wcs->crval[wcs->lng];
+      wcscel->theta0 = wcs->crval[wcs->lat];
       strcpy(wcsprj->code, "SFL");
 
     } else if (strncmp(wcs->ctype[wcs->lng]+5, "NCP", 3) == 0) {
