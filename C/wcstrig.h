@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcstrig.h,v 4.3.1.3 2009/07/27 07:35:57 cal103 Exp $
+  $Id: wcstrig.h,v 4.3.1.4 2009/07/28 05:51:18 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcstrig routines
@@ -162,6 +162,10 @@
 #include <math.h>
 
 #include "wcsconfig.h"
+
+#ifdef HAVE_SINCOS
+  void sincos(double angle, double *sin, double *cos);
+#endif
 
 #ifdef __cplusplus
 extern "C" {
