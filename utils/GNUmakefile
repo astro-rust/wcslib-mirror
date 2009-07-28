@@ -1,23 +1,22 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for WCSLIB 4.4 utilities: fitshdr, HPXcvt and wcsgrid.
+# GNU makefile for WCSLIB 4.4 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
-#   Summary of the main targets
-#   ---------------------------
-#      build:     Build all utilities.
-#      clean (or cleaner): Delete intermediate object files.
-#      realclean (or cleanest): cleaner, and also delete the executables.
+# Summary of the main targets
+# ---------------------------
+#   build:     Build all utilities.
+#   clean (or cleaner): Delete intermediate object files.
+#   realclean (or cleanest): cleaner, and also delete the executables.
 #
-#   Notes:
-#      1) If you need to make changes then preferably modify ../makedefs.in
-#         instead and re-run configure.
+# Notes:
+#   1: If you need to make changes then preferably modify ../makedefs.in
+#      instead and re-run configure.
 #
-#      2) In compiling these utilities, this makefile assumes that the
-#         WCSLIB 4.4 sources reside in ../{pgsbox,C} (as in the distribution
-#         kit).
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 4.4
+#      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
-#   Author: Mark Calabretta, Australia Telescope National Facility
-#   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.3 2009/03/11 04:53:36 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility
+# http://www.atnf.csiro.au/~mcalabre/index.html
+# $Id: GNUmakefile,v 4.3.1.4 2009/07/28 08:22:12 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
