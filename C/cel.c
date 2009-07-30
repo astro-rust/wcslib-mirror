@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.c,v 4.3.1.3 2009/07/27 06:05:48 cal103 Exp $
+  $Id: cel.c,v 4.3.1.4 2009/07/30 04:37:22 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -214,41 +214,51 @@ struct celprm *cel;
   } else {
     /* Fiducial point away from the native pole. */
     sincosd(lat0, &slat0, &clat0);
-    sincosd(phip - cel->phi0, &sphip, &cphip);
     sincosd(cel->theta0, &sthe0, &cthe0);
 
-    x = cthe0*cphip;
-    y = sthe0;
-    z = sqrt(x*x + y*y);
-    if (z == 0.0) {
-      if (slat0 != 0.0) {
-        return 3;
-      }
+    if (phip == cel->phi0) {
+      sphip = 0.0;
+      cphip = 1.0;
 
-      /* latp determined solely by LATPOLEa in this case. */
-      cel->latpreq = 2;
-      if (latp > 90.0) {
-        latp = 90.0;
-      } else if (latp < -90.0) {
-        latp = -90.0;
-      }
+      u = cel->theta0;
+      v = 90.0 - lat0;
 
     } else {
-      slz = slat0/z;
-      if (fabs(slz) > 1.0) {
-        if ((fabs(slz) - 1.0) < tol) {
-          if (slz > 0.0) {
-            slz = 1.0;
-          } else {
-            slz = -1.0;
-          }
-        } else {
+      sincosd(phip - cel->phi0, &sphip, &cphip);
+
+      x = cthe0*cphip;
+      y = sthe0;
+      z = sqrt(x*x + y*y);
+      if (z == 0.0) {
+        if (slat0 != 0.0) {
           return 3;
         }
-      }
 
-      u = atan2d(y,x);
-      v = acosd(slz);
+        /* latp determined solely by LATPOLEa in this case. */
+        cel->latpreq = 2;
+        if (latp > 90.0) {
+          latp = 90.0;
+        } else if (latp < -90.0) {
+          latp = -90.0;
+        }
+
+      } else {
+        slz = slat0/z;
+        if (fabs(slz) > 1.0) {
+          if ((fabs(slz) - 1.0) < tol) {
+            if (slz > 0.0) {
+              slz = 1.0;
+            } else {
+              slz = -1.0;
+            }
+          } else {
+            return 3;
+          }
+        }
+
+        u = atan2d(y,x);
+        v = acosd(slz);
+      }
 
       latp1 = u + v;
       if (latp1 > 180.0) {
