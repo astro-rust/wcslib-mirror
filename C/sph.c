@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: sph.c,v 4.3.1.3 2009/07/27 06:05:48 cal103 Exp $
+  $Id: sph.c,v 4.3.1.4 2009/07/30 00:04:25 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -67,6 +67,38 @@ int sphx2s(
     mphi   = 1;
     mtheta = 1;
     ntheta = nphi;
+  }
+
+
+  /* Check for a simple change in origin of longitude. */
+  if (eul[1] == 0.0) {
+    dlng = eul[0] + 180.0 - eul[2];
+
+    lngp = lng;
+    latp = lat;
+    phip   = phi;
+    thetap = theta;
+    for (itheta = 0; itheta < ntheta; itheta++, phip += spt, thetap += spt) {
+      for (iphi = 0; iphi < mphi; iphi++, lngp += sll, latp += sll) {
+        *lngp = *phip + dlng;
+        *latp = *thetap;
+
+        /* Normalize the celestial longitude. */
+        if (eul[0] >= 0.0) {
+          if (*lngp < 0.0) *lngp += 360.0;
+        } else {
+          if (*lngp > 0.0) *lngp -= 360.0;
+        }
+
+        if (*lngp > 360.0) {
+          *lngp -= 360.0;
+        } else if (*lngp < -360.0) {
+          *lngp += 360.0;
+        }
+      }
+    }
+
+    return 0;
   }
 
 
@@ -184,6 +216,32 @@ int sphs2x(
   }
 
 
+  /* Check for a simple change in origin of longitude. */
+  if (eul[1] == 0.0) {
+    dphi = eul[2] - 180.0 - eul[0];
+
+    lngp = lng;
+    latp = lat;
+    phip   = phi;
+    thetap = theta;
+    for (ilat = 0; ilat < nlat; ilat++, lngp += sll, latp += sll) {
+      for (ilng = 0; ilng < mlng; ilng++, phip += spt, thetap += spt) {
+        *phip = fmod(*lngp + dphi, 360.0);
+        *thetap = *latp;
+
+        /* Normalize the native longitude. */
+        if (*phip > 180.0) {
+          *phip -= 360.0;
+        } else if (*phip < -180.0) {
+          *phip += 360.0;
+        }
+      }
+    }
+
+    return 0;
+  }
+
+
   /* Do lng dependency. */
   lngp = lng;
   rowoff = 0;
@@ -192,6 +250,7 @@ int sphs2x(
     dlng = *lngp - eul[0];
 
     phip = phi + rowoff;
+    thetap = theta;
     for (ilat = 0; ilat < mlat; ilat++) {
       *phip = dlng;
       phip += rowlen;
