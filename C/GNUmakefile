@@ -18,7 +18,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.3.1.5 2009/07/22 05:30:09 cal103 Exp $
+# $Id: GNUmakefile,v 4.3.1.6 2009/07/30 05:05:59 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -182,7 +182,6 @@ install : build
 	-  if [ ! -d "$(INCDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(INCDIR) ; \
 	   fi
-	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_C
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 	   $(RM) $(INCLINK)
 	   $(LN_S) $(INCDIR) $(INCLINK)
