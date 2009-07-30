@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: sph.c,v 4.3.1.4 2009/07/30 00:04:25 cal103 Exp $
+  $Id: sph.c,v 4.3.1.5 2009/07/30 04:20:24 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -72,7 +72,7 @@ int sphx2s(
 
   /* Check for a simple change in origin of longitude. */
   if (eul[1] == 0.0) {
-    dlng = eul[0] + 180.0 - eul[2];
+    dlng = fmod(eul[0] + 180.0 - eul[2], 360.0);
 
     lngp = lng;
     latp = lat;
@@ -218,7 +218,7 @@ int sphs2x(
 
   /* Check for a simple change in origin of longitude. */
   if (eul[1] == 0.0) {
-    dphi = eul[2] - 180.0 - eul[0];
+    dphi = fmod(eul[2] - 180.0 - eul[0], 360.0);
 
     lngp = lng;
     latp = lat;
