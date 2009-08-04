@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: pgsbox.f,v 4.3.1.3 2009/08/04 04:51:22 cal103 Exp $
+* $Id: pgsbox.f,v 4.3.1.4 2009/08/04 06:48:38 cal103 Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -1555,11 +1555,11 @@
      :                   CACHE)
 *-----------------------------------------------------------------------
       LOGICAL   ANGLE, DODEG, DOMIN, DOYEAR, LFORCE, SEXA(2), TICKIT
-      INTEGER   CI(7), EDGE, IC, ID, ID2, IM, IM2, IMAG(2), ITER, IWRLD,
-     :          IY, IY2, J, JC, K, K1, K2, KWRLD, L, LABCTL, LD, LM,
-     :          LMAG(2), LS, LV, M, M1, M2, MM, NC, NCH, NI(2,0:4),
-     :          NSWAP, PP, PRVDEG(2), PRVMIN(2), PRVEDG, PRVYR(2),
-     :          SEXSUP(2), SKIP(4), SKOP(4)
+      INTEGER   CI(7), EDGE, EDJE, IC, ID, ID2, IM, IM2, IMAG(2), ITER,
+     :          IWRLD, IY, IY2, J, JC, K, K1, K2, KWRLD, L, LABCTL, LD,
+     :          LM, LMAG(2), LS, LV, M, M1, M2, MM, NC, NCH, NI(2,0:4),
+     :          NLAB, NLABS(2,-2:6), NSWAP, PP, PRVDEG(2), PRVMIN(2),
+     :          PRVEDG, PRVYR(2), SEXSUP(2), SKIP(4), SKOP(4)
       REAL      ANGL, BLC(2), FJUST, BNDRY(4), OMAG(2), SI(2), TRC(2),
      :          X, XBOX(4), XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1,
      :          YW2, Z
@@ -1821,11 +1821,20 @@
         END IF
       END IF
 
-*     Extract the information in a more usable form.
+*     Mark labels as unwanted by setting their edges negative.
       SKIP(1) = MOD(L,10)
       SKIP(2) = MOD(L/10,10)
       SKIP(3) = MOD(L/100,10)
       SKIP(4) = MOD(L/1000,10)
+      DO 120 J = 1, IC
+        EDGE  = NINT(CACHE(1,J))
+        IWRLD = NINT(CACHE(3,J))
+        IF (IWRLD.EQ.1) THEN
+          IF (MOD(SKIP(EDGE),2).NE.1) CACHE(1,J) = -EDGE
+        ELSE
+          IF (MOD(SKIP(EDGE)/2,2).NE.1) CACHE(1,J) = -EDGE
+        END IF
+ 120  CONTINUE
 
 
 *  Determine labelling precision.
@@ -1836,15 +1845,15 @@
       IF (FTYPE(1).EQ.' ' .OR. FTYPE(2).EQ.' ') THEN
         OMAG(1) = 0.0
         OMAG(2) = 0.0
-        DO 120 J = 1, IC
+        DO 130 J = 1, IC
           IWRLD = NINT(CACHE(3,J))
           IF (FTYPE(IWRLD).EQ.' ') THEN
 *           Plain numeric.
-            IF (CACHE(4,J).EQ.0D0) GO TO 120
+            IF (CACHE(4,J).EQ.0D0) GO TO 130
             OMAG(IWRLD) = OMAG(IWRLD) + LOG10(ABS(CACHE(4,J)))
             IMAG(IWRLD) = IMAG(IWRLD) + 1
           END IF
- 120    CONTINUE
+ 130    CONTINUE
 
         IF (IMAG(1).GT.0) IMAG(1) = INT(OMAG(1)/IMAG(1))
         IF (IMAG(1).GE.-2 .AND. IMAG(1).LE.4) IMAG(1) = 0
@@ -1854,34 +1863,31 @@
 
 *       Renormalize grid values.
         IF (IMAG(1).NE.0 .OR. IMAG(2).NE.0) THEN
-          DO 130 J = 1, IC
+          DO 140 J = 1, IC
             IWRLD = NINT(CACHE(3,J))
             CACHE(4,J) = CACHE(4,J)/10D0**IMAG(IWRLD)
- 130      CONTINUE
+ 140      CONTINUE
         END IF
       END IF
 
 *     Sexagesimal labelling.
-* Need to be a bit smarter here about how many fields to write.
       SEXA(1) = INDEX('DEFGHITy', FTYPE(1)).NE.0
       SEXA(2) = INDEX('DEFGHITy', FTYPE(2)).NE.0
 
       IF (SEXA(1) .OR. SEXA(2)) THEN
-        LMAG(1) = -2
-        LMAG(2) = -2
+        DO 150 K = -2, 6
+          NLABS(1,K) = 0
+          NLABS(2,K) = 0
+ 150    CONTINUE
 
-        DO 150 J = 1, IC
+        DO 180 J = 1, IC
+*         Use this label?
+          EDGE = NINT(CACHE(1,J))
+          IF (EDGE.LT.0) GO TO 180
+
 *         Skip non-sexagesimal coordinates.
           IWRLD = NINT(CACHE(3,J))
-          IF (.NOT.SEXA(IWRLD)) GO TO 150
-
-*         Label this edge with this coordinate element?
-          EDGE = NINT(CACHE(1,J))
-          IF (IWRLD.EQ.1) THEN
-            IF (MOD(SKIP(EDGE),2).NE.1) GO TO 150
-          ELSE
-            IF (MOD(SKIP(EDGE)/2,2).NE.1) GO TO 150
-          END IF
+          IF (.NOT.SEXA(IWRLD)) GO TO 180
 
 *         Defeat rounding errors.
           IF (FTYPE(IWRLD).EQ.'y') THEN
@@ -1890,26 +1896,65 @@
             TMP = ABS(CACHE(4,J)*3600D0) + 5D-7
           END IF
 
-          LS = INT(TMP)
           LV = INT(MOD(TMP, 1D0)*1D6)
           IF (LV.NE.0) THEN
 *           Sub-arcsec/second resolution.
             M = 1
-            DO 140 K = 1, 6
+            DO 160 K = 1, 6
               M = M*10
               IF (MOD(LV,M).NE.0) THEN
-                LMAG(IWRLD) = MAX(LMAG(IWRLD), 7-K)
-                GO TO 150
+                L = 7 - K
+                GO TO 170
               END IF
- 140        CONTINUE
-          ELSE IF (LMAG(IWRLD).LT.0) THEN
+ 160        CONTINUE
+          ELSE
+            LS = INT(TMP)
             IF (MOD(LS,60).NE.0) THEN
-              LMAG(IWRLD) = MAX(LMAG(IWRLD), 0)
+              L =  0
             ELSE IF (MOD(LS,3600).NE.0) THEN
-              LMAG(IWRLD) = MAX(LMAG(IWRLD), -1)
+              L = -1
+            ELSE
+              L = -2
             END IF
           END IF
- 150    CONTINUE
+
+*         Use CACHE(1,J) temporarily to hold L.
+ 170      NLABS(IWRLD,L) = NLABS(IWRLD,L) + 1
+          CACHE(1,J) = CACHE(1,J) + 0.1 + L/100.0
+ 180    CONTINUE
+
+*       How many fields are needed to get enough labels?
+        DO 200 IWRLD = 1, 2
+          NLAB = 0
+          DO 190 K = -2, 6
+            NLAB = NLAB + NLABS(IWRLD,K)
+            IF (NLAB.GT.3 .OR. K.EQ.6) THEN
+              LMAG(IWRLD) = K
+              GO TO 200
+            END IF
+            NLABS(IWRLD,K+1) = NLABS(IWRLD,K) + NLABS(IWRLD,K+1)
+ 190      CONTINUE
+ 200    CONTINUE
+
+*       Disable unwanted labels.
+        DO 210 J = 1, IC
+*         Use this label?
+          EDGE = NINT(CACHE(1,J))
+          IF (EDGE.LT.0) GO TO 210
+
+*         Skip non-sexagesimal coordinates.
+          IWRLD = NINT(CACHE(3,J))
+          IF (.NOT.SEXA(IWRLD)) GO TO 210
+
+          L = NINT(100*MOD(CACHE(1,J),1.0)) - 10
+          IF (L.LE.LMAG(IWRLD)) THEN
+*           Wanted.
+            CACHE(1,J) = EDGE
+          ELSE
+*           Not wanted.
+            CACHE(1,J) = -EDGE
+          END IF
+ 210    CONTINUE
       END IF
 
 
@@ -1942,12 +1987,12 @@
       PRVEDG = 0
 
 *     Loop through the axis crossing table.
-      DO 230 J = 1, IC
+      DO 300 J = 1, IC
 *       Determine the position.
         IWRLD = NINT(CACHE(3,J))
         CALL PGSCI (CI(IWRLD+2))
 
-        EDGE = NINT(CACHE(1,J))
+        EDGE = ABS(NINT(CACHE(1,J)))
         IF (EDGE.NE.PRVEDG) THEN
 *         Start of new edge.
 
@@ -1962,12 +2007,13 @@
             SEXSUP(2) = 0
 
 *           Vertical sides.
-            IF (MOD(NINT(CACHE(1,J)),2).EQ.0) THEN
-              DO 160 K = J, IC
-                IF (NINT(CACHE(1,K)).NE.EDGE) GO TO 170
+            IF (MOD(EDGE,2).EQ.0) THEN
+              DO 220 K = J, IC
+                EDJE = ABS(NINT(CACHE(1,K)))
+                IF (EDJE.NE.EDGE) GO TO 230
 
                 KWRLD = NINT(CACHE(3,K))
-                IF (SEXSUP(KWRLD).EQ.1) GO TO 160
+                IF (SEXSUP(KWRLD).EQ.1) GO TO 220
 
                 IF (FTYPE(KWRLD).EQ.'y') THEN
                   TMP = ABS(MOD(CACHE(4,K),1D0)*24D0)
@@ -1989,10 +2035,10 @@
 *                 write the deg/hr field when min is written.
                   SEXSUP(KWRLD) = 2
                 END IF
- 160          CONTINUE
+ 220          CONTINUE
             END IF
           END IF
- 170      CONTINUE
+ 230      CONTINUE
 
           PRVYR(1) = -1
           PRVYR(2) = -1
@@ -2003,12 +2049,12 @@
         PRVEDG = EDGE
         LFORCE = .FALSE.
 
-*       Label this edge with this coordinate element?
-        IF (IWRLD.EQ.1) THEN
-          IF (MOD(SKIP(EDGE),2).NE.1) GO TO 230
-        ELSE
-          IF (MOD(SKIP(EDGE)/2,2).NE.1) GO TO 230
-        END IF
+*       Fix up edge encoding.
+        EDGE = NINT(CACHE(1,J))
+        CACHE(1,J) = ABS(EDGE)
+
+*       Use this label?
+        IF (EDGE.LT.0) GO TO 300
 
         IF (EDGE.EQ.1) THEN
 *         Bottom.
@@ -2180,10 +2226,10 @@
           ELSE
 *           FORTRAN is really abysmal sometimes.
             WRITE (TEXT, '(I8)') PP
-            DO 180 K = 1, 8
-              IF (TEXT(K:K).NE.' ') GO TO 190
- 180        CONTINUE
- 190        TEXT = '10' // ESCAPE // 'u' // TEXT(K:8)
+            DO 240 K = 1, 8
+              IF (TEXT(K:K).NE.' ') GO TO 250
+ 240        CONTINUE
+ 250        TEXT = '10' // ESCAPE // 'u' // TEXT(K:8)
 
             LFORCE = .TRUE.
           END IF
@@ -2194,17 +2240,17 @@
           DOYEAR = IY.NE.PRVYR(IWRLD)
 
           IF (DOYEAR) THEN
-            WRITE (TEXT, 200) IY, IM, ID
- 200        FORMAT (I12,'/',I2.2,'/',I2.2)
+            WRITE (TEXT, 260) IY, IM, ID
+ 260        FORMAT (I12,'/',I2.2,'/',I2.2)
 
-            DO 210 K = 1, 12
-              IF (TEXT(K:K).NE.' ') GO TO 220
- 210        CONTINUE
- 220        TEXT = TEXT(K:18)
+            DO 270 K = 1, 12
+              IF (TEXT(K:K).NE.' ') GO TO 280
+ 270        CONTINUE
+ 280        TEXT = TEXT(K:18)
 
           ELSE
-            WRITE (TEXT, 225) IM, ID
- 225        FORMAT (I2.2,'/',I2.2)
+            WRITE (TEXT, 290) IM, ID
+ 290        FORMAT (I2.2,'/',I2.2)
           END IF
 
         ELSE
@@ -2260,7 +2306,8 @@
 *         Check the distance to the previous grid line.
           TICKIT = .FALSE.
           IF (J.GT.1) THEN
-            IF (CACHE(1,J).EQ.CACHE(1,J-1)) THEN
+            EDJE = ABS(NINT(CACHE(1,J-1)))
+            IF (EDJE.EQ.EDGE) THEN
               IF (EDGE.EQ.1 .OR. EDGE.EQ.3) THEN
                 TICKIT = XBOX(1).LT.CACHE(2,J-1)
               ELSE
@@ -2271,7 +2318,8 @@
 
 *         Check the distance to the next grid line.
           IF (J.LT.IC) THEN
-            IF (CACHE(1,J).EQ.CACHE(1,J+1)) THEN
+            EDJE = ABS(NINT(CACHE(1,J+1)))
+            IF (EDJE.EQ.EDGE) THEN
               IF (EDGE.EQ.1 .OR. EDGE.EQ.3) THEN
                 TICKIT = XBOX(2).GT.CACHE(2,J+1)
               ELSE
@@ -2282,7 +2330,7 @@
 
 *         Density of grid lines is high.
           IF (TICKIT) THEN
-*           Draw outside pip mark.
+*           Draw outside pip mark to disambiguate grid lines.
             Z = REAL(CACHE(2,J))
             IF (EDGE.EQ.1) THEN
               CALL PGMOVE (Z, YW1-0.3*YCH)
@@ -2299,34 +2347,34 @@
             END IF
           END IF
         END IF
- 230  CONTINUE
+ 300  CONTINUE
 
 
 *  Write the identification strings.
 *     World coordinates.
-      DO 360 EDGE = 1, 4
+      DO 430 EDGE = 1, 4
         TEXT = ' '
 
-        DO 330 IWRLD = 1, 2
+        DO 500 IWRLD = 1, 2
           TXT(IWRLD) = ' '
 
-          IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 330
+          IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 500
 
 *         Strip off leading blanks.
           L = LEN(IDENTS(IWRLD))
-          DO 240 K = 1, L
+          DO 310 K = 1, L
             IF (IDENTS(IWRLD)(K:K).NE.' ') THEN
               TXT(IWRLD) = IDENTS(IWRLD)(K:L)
-              GO TO 250
+              GO TO 320
             END IF
- 240      CONTINUE
+ 310      CONTINUE
 
- 250      IF (IMAG(IWRLD).NE.0 .OR. FTYPE(IWRLD).EQ.'y') THEN
+ 320      IF (IMAG(IWRLD).NE.0 .OR. FTYPE(IWRLD).EQ.'y') THEN
 *           Find the last non-blank.
-            DO 260 K = 40, 1, -1
-              IF (TXT(IWRLD)(K:K).NE.' ') GO TO 270
- 260        CONTINUE
- 270        K = K + 1
+            DO 330 K = 40, 1, -1
+              IF (TXT(IWRLD)(K:K).NE.' ') GO TO 340
+ 330        CONTINUE
+ 340        K = K + 1
 
             IF (IMAG(IWRLD).NE.0) THEN
 *             Add scaling information.
@@ -2336,16 +2384,16 @@
 *             Add calendar date range.
               CALL PGMJD(0, MJD1(IWRLD), IY, IM, ID)
 
-              WRITE (TEXT, 280) IY, IM, ID
- 280          FORMAT (I12,'/',I2.2,'/',I2.2)
-              DO 290 L = 1, 12
-                IF (TEXT(L:L).NE.' ') GO TO 300
- 290          CONTINUE
- 300          TXT(IWRLD)(K:) = ' (' // TEXT(L:18)
+              WRITE (TEXT, 350) IY, IM, ID
+ 350          FORMAT (I12,'/',I2.2,'/',I2.2)
+              DO 360 L = 1, 12
+                IF (TEXT(L:L).NE.' ') GO TO 370
+ 360          CONTINUE
+ 370          TXT(IWRLD)(K:) = ' (' // TEXT(L:18)
               K = K + 21 - L
 
               CALL PGMJD(0, MJD2(IWRLD), IY2, IM2, ID2)
-              WRITE (TEXT, 280) IY2, IM2, ID2
+              WRITE (TEXT, 350) IY2, IM2, ID2
               IF (IY2.EQ.IY) THEN
                 IF (IM2.EQ.IM) THEN
                   IF (ID2.EQ.ID) THEN
@@ -2357,15 +2405,15 @@
                   TXT(IWRLD)(K:) = ' - ' // TEXT(14:18) // ')'
                 END IF
               ELSE
-                DO 310 L = 1, 12
-                  IF (TEXT(L:L).NE.' ') GO TO 320
- 310            CONTINUE
- 320            TXT(IWRLD)(K:) = ' - ' // TEXT(L:18) // ')'
+                DO 380 L = 1, 12
+                  IF (TEXT(L:L).NE.' ') GO TO 390
+ 380            CONTINUE
+ 390            TXT(IWRLD)(K:) = ' - ' // TEXT(L:18) // ')'
               END IF
             END IF
           END IF
 
- 330    CONTINUE
+ 500    CONTINUE
 
         K = 0
         IF (TXT(1).NE.' ') THEN
@@ -2375,10 +2423,10 @@
 
           IF (TXT(2).NE.' ') THEN
 *           ...and also second world coordinate.
-            DO 340 K = 40, 1, -1
-              IF (TEXT(K:K).NE.' ') GO TO 350
- 340        CONTINUE
- 350        K = K + 1
+            DO 410 K = 40, 1, -1
+              IF (TEXT(K:K).NE.' ') GO TO 420
+ 410        CONTINUE
+ 420        K = K + 1
 
             TEXT(K:) = ',  ' // TXT(2)
           END IF
@@ -2388,7 +2436,7 @@
           CALL PGSCI (CI(6))
         ELSE
 *         No text to write.
-          GO TO 360
+          GO TO 430
         END IF
 
         IF (EDGE.EQ.1) THEN
@@ -2442,7 +2490,7 @@
         IF (YBOX(3).GT.BNDRY(3)) BNDRY(3) = YBOX(3)
         IF (XBOX(1).GT.BNDRY(4)) BNDRY(4) = XBOX(1)
         IF (XBOX(3).GT.BNDRY(4)) BNDRY(4) = XBOX(3)
- 360  CONTINUE
+ 430  CONTINUE
 
 *     Title.
       IF (IDENTS(3).NE.' ') THEN
@@ -2457,6 +2505,7 @@
         IF (YBOX(3).GT.BNDRY(3)) BNDRY(3) = YBOX(3)
         IF (XBOX(3).GT.BNDRY(4)) BNDRY(4) = XBOX(3)
       END IF
+
 
 *     Return margin widths in Cartesian coordinates.
       CACHE(1,NC) = YW1 - BNDRY(1)
