@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: pgsbox.f,v 4.3.1.4 2009/08/04 06:48:38 cal103 Exp $
+* $Id: pgsbox.f,v 4.3.1.5 2009/08/04 08:12:29 cal103 Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -1555,11 +1555,12 @@
      :                   CACHE)
 *-----------------------------------------------------------------------
       LOGICAL   ANGLE, DODEG, DOMIN, DOYEAR, LFORCE, SEXA(2), TICKIT
-      INTEGER   CI(7), EDGE, EDJE, IC, ID, ID2, IM, IM2, IMAG(2), ITER,
-     :          IWRLD, IY, IY2, J, JC, K, K1, K2, KWRLD, L, LABCTL, LD,
-     :          LM, LMAG(2), LS, LV, M, M1, M2, MM, NC, NCH, NI(2,0:4),
-     :          NLAB, NLABS(2,-2:6), NSWAP, PP, PRVDEG(2), PRVMIN(2),
-     :          PRVEDG, PRVYR(2), SEXSUP(2), SKIP(4), SKOP(4)
+      INTEGER   CI(7), DOLAB(4), EDGE, EDJE, IC, ID, ID2, IM, IM2,
+     :          IMAG(2), ITER, IWRLD, IY, IY2, J, JC, K, K1, K2, KWRLD,
+     :          L, LABCTL, LD, LM, LMAG(2), LS, LV, M, M1, M2, MM, NC,
+     :          NCH, NI(2,0:4), NLAB, NLABS(2,-2:6), NSWAP, PP,
+     :          PRVDEG(2), PRVMIN(2), PRVEDG, PRVYR(2), SEXSUP(2),
+     :          SKOP(4)
       REAL      ANGL, BLC(2), FJUST, BNDRY(4), OMAG(2), SI(2), TRC(2),
      :          X, XBOX(4), XCH, XL, XW1, XW2, Y, YCH, YBOX(4), YL, YW1,
      :          YW2, Z
@@ -1822,17 +1823,17 @@
       END IF
 
 *     Mark labels as unwanted by setting their edges negative.
-      SKIP(1) = MOD(L,10)
-      SKIP(2) = MOD(L/10,10)
-      SKIP(3) = MOD(L/100,10)
-      SKIP(4) = MOD(L/1000,10)
+      DOLAB(1) = MOD(L,10)
+      DOLAB(2) = MOD(L/10,10)
+      DOLAB(3) = MOD(L/100,10)
+      DOLAB(4) = MOD(L/1000,10)
       DO 120 J = 1, IC
         EDGE  = NINT(CACHE(1,J))
         IWRLD = NINT(CACHE(3,J))
         IF (IWRLD.EQ.1) THEN
-          IF (MOD(SKIP(EDGE),2).NE.1) CACHE(1,J) = -EDGE
+          IF (MOD(DOLAB(EDGE),2).NE.1) CACHE(1,J) = -EDGE
         ELSE
-          IF (MOD(SKIP(EDGE)/2,2).NE.1) CACHE(1,J) = -EDGE
+          IF (MOD(DOLAB(EDGE)/2,2).NE.1) CACHE(1,J) = -EDGE
         END IF
  120  CONTINUE
 
@@ -1987,7 +1988,7 @@
       PRVEDG = 0
 
 *     Loop through the axis crossing table.
-      DO 300 J = 1, IC
+      DO 340 J = 1, IC
 *       Determine the position.
         IWRLD = NINT(CACHE(3,J))
         CALL PGSCI (CI(IWRLD+2))
@@ -2054,7 +2055,7 @@
         CACHE(1,J) = ABS(EDGE)
 
 *       Use this label?
-        IF (EDGE.LT.0) GO TO 300
+        IF (EDGE.LT.0) GO TO 340
 
         IF (EDGE.EQ.1) THEN
 *         Bottom.
@@ -2305,25 +2306,43 @@
 
 *         Check the distance to the previous grid line.
           TICKIT = .FALSE.
-          IF (J.GT.1) THEN
-            EDJE = ABS(NINT(CACHE(1,J-1)))
+          K = J - 1
+          IF (DOLAB(EDGE).NE.3) THEN
+*           Only one coordinate element labelled on this edge, no need
+*           to worry about grid lines belonging to the other.
+            DO 300 K = J-1, 1, -1
+              IF (IWRLD.EQ.NINT(CACHE(3,K))) GO TO 310
+ 300        CONTINUE
+          END IF
+
+ 310      IF (K.GE.1) THEN
+            EDJE = ABS(NINT(CACHE(1,K)))
             IF (EDJE.EQ.EDGE) THEN
               IF (EDGE.EQ.1 .OR. EDGE.EQ.3) THEN
-                TICKIT = XBOX(1).LT.CACHE(2,J-1)
+                IF (XBOX(1).LT.CACHE(2,K)) TICKIT = .TRUE.
               ELSE
-                TICKIT = YBOX(1).LT.CACHE(2,J-1)
+                IF (YBOX(1).LT.CACHE(2,K)) TICKIT = .TRUE.
               END IF
             END IF
           END IF
 
 *         Check the distance to the next grid line.
-          IF (J.LT.IC) THEN
-            EDJE = ABS(NINT(CACHE(1,J+1)))
+          K = J + 1
+          IF (DOLAB(EDGE).NE.3) THEN
+*           Only one coordinate element labelled on this edge, no need
+*           to worry about grid lines belonging to the other.
+            DO 320 K = J+1, IC
+              IF (IWRLD.EQ.NINT(CACHE(3,K))) GO TO 330
+ 320        CONTINUE
+          END IF
+
+ 330      IF (K.LE.IC) THEN
+            EDJE = ABS(NINT(CACHE(1,K)))
             IF (EDJE.EQ.EDGE) THEN
               IF (EDGE.EQ.1 .OR. EDGE.EQ.3) THEN
-                TICKIT = XBOX(2).GT.CACHE(2,J+1)
+                IF (XBOX(3).GT.CACHE(2,K)) TICKIT = .TRUE.
               ELSE
-                TICKIT = YBOX(2).GT.CACHE(2,J+1)
+                IF (YBOX(3).GT.CACHE(2,K)) TICKIT = .TRUE.
               END IF
             END IF
           END IF
@@ -2347,34 +2366,34 @@
             END IF
           END IF
         END IF
- 300  CONTINUE
+ 340  CONTINUE
 
 
 *  Write the identification strings.
 *     World coordinates.
-      DO 430 EDGE = 1, 4
+      DO 470 EDGE = 1, 4
         TEXT = ' '
 
-        DO 500 IWRLD = 1, 2
+        DO 440 IWRLD = 1, 2
           TXT(IWRLD) = ' '
 
-          IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 500
+          IF (MOD(SKOP(EDGE)/IWRLD,2).EQ.0) GO TO 440
 
 *         Strip off leading blanks.
           L = LEN(IDENTS(IWRLD))
-          DO 310 K = 1, L
+          DO 350 K = 1, L
             IF (IDENTS(IWRLD)(K:K).NE.' ') THEN
               TXT(IWRLD) = IDENTS(IWRLD)(K:L)
-              GO TO 320
+              GO TO 360
             END IF
- 310      CONTINUE
+ 350      CONTINUE
 
- 320      IF (IMAG(IWRLD).NE.0 .OR. FTYPE(IWRLD).EQ.'y') THEN
+ 360      IF (IMAG(IWRLD).NE.0 .OR. FTYPE(IWRLD).EQ.'y') THEN
 *           Find the last non-blank.
-            DO 330 K = 40, 1, -1
-              IF (TXT(IWRLD)(K:K).NE.' ') GO TO 340
- 330        CONTINUE
- 340        K = K + 1
+            DO 370 K = 40, 1, -1
+              IF (TXT(IWRLD)(K:K).NE.' ') GO TO 380
+ 370        CONTINUE
+ 380        K = K + 1
 
             IF (IMAG(IWRLD).NE.0) THEN
 *             Add scaling information.
@@ -2384,16 +2403,16 @@
 *             Add calendar date range.
               CALL PGMJD(0, MJD1(IWRLD), IY, IM, ID)
 
-              WRITE (TEXT, 350) IY, IM, ID
- 350          FORMAT (I12,'/',I2.2,'/',I2.2)
-              DO 360 L = 1, 12
-                IF (TEXT(L:L).NE.' ') GO TO 370
- 360          CONTINUE
- 370          TXT(IWRLD)(K:) = ' (' // TEXT(L:18)
+              WRITE (TEXT, 390) IY, IM, ID
+ 390          FORMAT (I12,'/',I2.2,'/',I2.2)
+              DO 400 L = 1, 12
+                IF (TEXT(L:L).NE.' ') GO TO 410
+ 400          CONTINUE
+ 410          TXT(IWRLD)(K:) = ' (' // TEXT(L:18)
               K = K + 21 - L
 
               CALL PGMJD(0, MJD2(IWRLD), IY2, IM2, ID2)
-              WRITE (TEXT, 350) IY2, IM2, ID2
+              WRITE (TEXT, 390) IY2, IM2, ID2
               IF (IY2.EQ.IY) THEN
                 IF (IM2.EQ.IM) THEN
                   IF (ID2.EQ.ID) THEN
@@ -2405,15 +2424,15 @@
                   TXT(IWRLD)(K:) = ' - ' // TEXT(14:18) // ')'
                 END IF
               ELSE
-                DO 380 L = 1, 12
-                  IF (TEXT(L:L).NE.' ') GO TO 390
- 380            CONTINUE
- 390            TXT(IWRLD)(K:) = ' - ' // TEXT(L:18) // ')'
+                DO 420 L = 1, 12
+                  IF (TEXT(L:L).NE.' ') GO TO 430
+ 420            CONTINUE
+ 430            TXT(IWRLD)(K:) = ' - ' // TEXT(L:18) // ')'
               END IF
             END IF
           END IF
 
- 500    CONTINUE
+ 440    CONTINUE
 
         K = 0
         IF (TXT(1).NE.' ') THEN
@@ -2423,10 +2442,10 @@
 
           IF (TXT(2).NE.' ') THEN
 *           ...and also second world coordinate.
-            DO 410 K = 40, 1, -1
-              IF (TEXT(K:K).NE.' ') GO TO 420
- 410        CONTINUE
- 420        K = K + 1
+            DO 450 K = 40, 1, -1
+              IF (TEXT(K:K).NE.' ') GO TO 460
+ 450        CONTINUE
+ 460        K = K + 1
 
             TEXT(K:) = ',  ' // TXT(2)
           END IF
@@ -2436,7 +2455,7 @@
           CALL PGSCI (CI(6))
         ELSE
 *         No text to write.
-          GO TO 430
+          GO TO 470
         END IF
 
         IF (EDGE.EQ.1) THEN
@@ -2490,7 +2509,7 @@
         IF (YBOX(3).GT.BNDRY(3)) BNDRY(3) = YBOX(3)
         IF (XBOX(1).GT.BNDRY(4)) BNDRY(4) = XBOX(1)
         IF (XBOX(3).GT.BNDRY(4)) BNDRY(4) = XBOX(3)
- 430  CONTINUE
+ 470  CONTINUE
 
 *     Title.
       IF (IDENTS(3).NE.' ') THEN
