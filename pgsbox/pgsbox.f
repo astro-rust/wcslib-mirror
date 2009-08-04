@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: pgsbox.f,v 4.3.1.2 2009/07/23 04:17:17 cal103 Exp $
+* $Id: pgsbox.f,v 4.3.1.3 2009/08/04 04:51:22 cal103 Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -583,7 +583,12 @@
       XTOL  = XSPAN*TOL
       YTOL  = YSPAN*TOL
 
-*  Find world coordinate ranges.
+*  Find world coordinate ranges:
+*  WMIN(1:2)  ...lower limit of each world coordinate element.
+*  WMAX(1:2)  ...upper limit of each world coordinate element.
+*  GSTEP(1:2) ...spacing between grid lines for each element.
+*  NSTEP(1:2) ...number of plotting steps between WMIN and WMAX.
+*  SW(1:2)    ...increment in world coordinate between steps.
       FULLSM = .FALSE.
       IF (IC.GE.0 .AND. IC.LT.NC-1) FULLSM = CACHE(1,NC-1).EQ.1D0
 
@@ -1709,7 +1714,7 @@
 *         Skew grid lines or worse.
           IF (SI(1).GT.0.5D0) THEN
 *           First world coordinate with vertical grid lines.
-            IF (NI(1,1).GT.1 .OR. NI(1,1).GT.NI(1,3)) THEN
+            IF (NI(1,1).GT.3 .OR. NI(1,1).GT.NI(1,3)) THEN
               L = 1
             ELSE
               L = 100
@@ -1732,7 +1737,7 @@
             END IF
           ELSE IF (SI(1).LT.-0.5D0) THEN
 *           First world coordinate with horizontal grid lines.
-            IF (NI(1,2).GT.1 .OR. NI(1,2).GT.NI(1,4)) THEN
+            IF (NI(1,2).GT.3 .OR. NI(1,2).GT.NI(1,4)) THEN
               L = 10
             ELSE
               L = 1000
@@ -1755,14 +1760,14 @@
             END IF
           ELSE IF (SI(2).GT.0.5D0) THEN
 *           Second world coordinate with vertical grid lines.
-            IF (NI(2,1).GT.1 .OR. NI(2,1).GT.NI(2,3)) THEN
+            IF (NI(2,1).GT.3 .OR. NI(2,1).GT.NI(2,3)) THEN
               L = 1012
             ELSE
               L = 1210
             END IF
           ELSE IF (SI(2).LT.-0.5D0) THEN
 *           Second world coordinate with horizontal grid lines.
-            IF (NI(2,2).GT.1 .OR. NI(2,2).GT.NI(2,4)) THEN
+            IF (NI(2,2).GT.3 .OR. NI(2,2).GT.NI(2,4)) THEN
               L = 121
             ELSE
               L = 2101
@@ -1857,6 +1862,7 @@
       END IF
 
 *     Sexagesimal labelling.
+* Need to be a bit smarter here about how many fields to write.
       SEXA(1) = INDEX('DEFGHITy', FTYPE(1)).NE.0
       SEXA(2) = INDEX('DEFGHITy', FTYPE(2)).NE.0
 
@@ -1868,6 +1874,14 @@
 *         Skip non-sexagesimal coordinates.
           IWRLD = NINT(CACHE(3,J))
           IF (.NOT.SEXA(IWRLD)) GO TO 150
+
+*         Label this edge with this coordinate element?
+          EDGE = NINT(CACHE(1,J))
+          IF (IWRLD.EQ.1) THEN
+            IF (MOD(SKIP(EDGE),2).NE.1) GO TO 150
+          ELSE
+            IF (MOD(SKIP(EDGE)/2,2).NE.1) GO TO 150
+          END IF
 
 *         Defeat rounding errors.
           IF (FTYPE(IWRLD).EQ.'y') THEN
@@ -1989,47 +2003,30 @@
         PRVEDG = EDGE
         LFORCE = .FALSE.
 
+*       Label this edge with this coordinate element?
+        IF (IWRLD.EQ.1) THEN
+          IF (MOD(SKIP(EDGE),2).NE.1) GO TO 230
+        ELSE
+          IF (MOD(SKIP(EDGE)/2,2).NE.1) GO TO 230
+        END IF
+
         IF (EDGE.EQ.1) THEN
 *         Bottom.
-          IF (IWRLD.EQ.1) THEN
-            IF (MOD(SKIP(1),2).NE.1) GO TO 230
-          ELSE
-            IF (MOD(SKIP(1)/2,2).NE.1) GO TO 230
-          END IF
-
           FJUST = 0.5
           X = CACHE(2,J)
           Y = YW1 - 1.5*YCH
         ELSE IF (EDGE.EQ.2) THEN
 *         Left.
-          IF (IWRLD.EQ.1) THEN
-            IF (MOD(SKIP(2),2).NE.1) GO TO 230
-          ELSE
-            IF (MOD(SKIP(2)/2,2).NE.1) GO TO 230
-          END IF
-
           FJUST = 1.0
           X = XW1 - 0.5*XCH
           Y = CACHE(2,J) - YCH/2.0
         ELSE IF (EDGE.EQ.3) THEN
 *         Top.
-          IF (IWRLD.EQ.1) THEN
-            IF (MOD(SKIP(3),2).NE.1) GO TO 230
-          ELSE
-            IF (MOD(SKIP(3)/2,2).NE.1) GO TO 230
-          END IF
-
           FJUST = 0.5
           X = CACHE(2,J)
           Y = YW2 + 0.5*YCH
         ELSE IF (EDGE.EQ.4) THEN
 *         Right.
-          IF (IWRLD.EQ.1) THEN
-            IF (MOD(SKIP(4),2).NE.1) GO TO 230
-          ELSE
-            IF (MOD(SKIP(4)/2,2).NE.1) GO TO 230
-          END IF
-
           FJUST = 0.0
           X = XW2 + 0.5*XCH
           Y = CACHE(2,J) - YCH/2.0
@@ -2131,9 +2128,9 @@
             END IF
           END IF
 
-          IF (L.GE.-1) THEN
+          IF (L.GE.-1 .AND.
+     :      .NOT.(L.LE.0 .AND. K.GT.1 .AND. LM.EQ.0 .AND. LS.EQ.0)) THEN
 *           Write arcminute/minute field.
-
             IF (L.EQ.-1 .OR. K.GT.1 .OR. DOMIN) THEN
               DOMIN = .TRUE.
               IF (ANGLE) THEN
