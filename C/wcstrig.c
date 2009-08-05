@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcstrig.c,v 4.3.1.4 2009/07/29 06:50:36 cal103 Exp $
+  $Id: wcstrig.c,v 4.3.1.5 2009/08/05 05:05:53 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -70,16 +70,16 @@ double angle;
   int i;
 
   if (fmod(angle,90.0) == 0.0) {
-    i = abs((int)floor(angle/90.0 + 0.5))%4;
+    i = abs((int)floor(angle/90.0 - 0.5))%4;
     switch (i) {
     case 0:
-      return 0.0;
-    case 1:
       return 1.0;
-    case 2:
+    case 1:
       return 0.0;
-    case 3:
+    case 2:
       return -1.0;
+    case 3:
+      return 0.0;
     }
   }
 
