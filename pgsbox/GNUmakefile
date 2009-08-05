@@ -3,13 +3,23 @@
 #
 # Summary of the main targets
 # ---------------------------
-#    build:     Build the library.
-#    clean:     Delete intermediate object files.
-#    cleaner:   clean, and also delete the test executables.
-#    realclean (or cleanest):  cleaner, and also delete the pgsbox and
-#               WCSLIB object libraries.
-#    check (or test): Compile and run the test programs.
-#    tests:     Compile the test programs (but don't run them).
+#   build:     Build the library.
+#
+#   clean:     Delete intermediate object files.
+#
+#   cleaner:   clean, and also delete the test executables.
+#
+#   realclean (or cleanest):  cleaner, and also delete the pgsbox and
+#              WCSLIB object libraries.
+#
+#   check (or test): Compile and run the test programs.  By default they are
+#              executed in batch mode; use
+#
+#                gmake MODE=interactive check
+#
+#              to run them interactively.
+#
+#   tests:     Compile the test programs (but don't run them).
 #
 # Notes:
 #   1) If you need to make changes then preferably modify ../makedefs.in
@@ -21,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.3.1.2 2009/07/23 04:14:00 cal103 Exp $
+# $Id: GNUmakefile,v 4.3.1.3 2009/08/05 02:03:27 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -93,12 +103,20 @@ check test : tests
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the PGSBOX test program, PGTEST:'
-	-@ ./pgtest < /dev/null
+	-@ if [ '$(MODE)' = interactive ] ; then \
+	     ./pgtest ; \
+	   else \
+	     ./pgtest < /dev/null ; \
+	   fi
 	-@ echo ''
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the cpgsbox() test program, cpgtest:'
-	-@ ./cpgtest < /dev/null
+	-@ if [ '$(MODE)' = interactive ] ; then \
+	     ./cpgtest ; \
+	   else \
+	     ./cpgtest < /dev/null ; \
+	   fi
 
 tests : wcslib pgtest cpgtest
 
