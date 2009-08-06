@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tlog.f,v 4.3.1.3 2009/08/05 05:34:48 cal103 Exp $
+* $Id: tlog.f,v 4.3.1.4 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLOG
@@ -64,8 +64,8 @@
       STEP = (40D0/NCRD) / 2D0
       K = -NCRD
       DO 20 J = 1, NCRD
-         X0(J) = K*STEP
-         K = K + 2
+        X0(J) = K*STEP
+        K = K + 2
  20   CONTINUE
 
       WRITE (*, 30) X0(1), X0(NCRD), X0(2) - X0(1)
@@ -74,51 +74,50 @@
 *     Convert the first to the second.
       STATUS = LOGX2S(CRVAL, NCRD, 1, 1, X0, LOGC, STAT1)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 40) STATUS
- 40      FORMAT ('LOGX2S ERROR',I2,'.')
+        WRITE (*, 40) STATUS
+ 40     FORMAT ('LOGX2S ERROR',I2,'.')
       END IF
 
 *     Convert the second back to the first.
       STATUS = LOGS2X(CRVAL, NCRD, 1, 1, LOGC, X1, STAT2)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 50) STATUS
- 50      FORMAT ('LOGS2X ERROR',I2,'.')
+        WRITE (*, 50) STATUS
+ 50     FORMAT ('LOGS2X ERROR',I2,'.')
       END IF
 
       RESMAX = 0D0
 
 *     Test closure.
       DO 90 J = 1, NCRD
-         IF (STAT1(J).NE.0) THEN
-            WRITE (*, 60) X0(J), STAT1(J)
- 60         FORMAT ('LOGX2S: X =',1PE20.12,' -> log = ???, stat =',I2,
-     :              '.')
-            GO TO 90
-         END IF
+        IF (STAT1(J).NE.0) THEN
+          WRITE (*, 60) X0(J), STAT1(J)
+ 60       FORMAT ('LOGX2S: X =',1PE20.12,' -> log = ???, stat =',I2,'.')
+          GO TO 90
+        END IF
 
-         IF (STAT2(J).NE.0) THEN
-            WRITE (*, 70) X0(J), LOGC(J), STAT2(J)
- 70         FORMAT ('LOGS2X: x =',1PE20.12,' -> log =',1PE20.12,
-     :              ' -> x = ???, stat =',I2)
-            GO TO 90
-         END IF
+        IF (STAT2(J).NE.0) THEN
+          WRITE (*, 70) X0(J), LOGC(J), STAT2(J)
+ 70       FORMAT ('LOGS2X: x =',1PE20.12,' -> log =',1PE20.12,
+     :            ' -> x = ???, stat =',I2)
+          GO TO 90
+        END IF
 
-         IF (X0(J).EQ.0D0) THEN
-            RESID = ABS(X1(J) - X0(J))
-         ELSE
-            RESID = ABS((X1(J) - X0(J)) / X0(J))
-            IF (RESID.GT.RESMAX) RESMAX = RESID
-         END IF
+        IF (X0(J).EQ.0D0) THEN
+          RESID = ABS(X1(J) - X0(J))
+        ELSE
+          RESID = ABS((X1(J) - X0(J)) / X0(J))
+          IF (RESID.GT.RESMAX) RESMAX = RESID
+        END IF
 
-         IF (RESID.GT.TOL) THEN
-            WRITE (*, 80) X0(J), LOGC(J), X1(J), RESID
- 80         FORMAT ('LOGX2S: x =',1PE20.12,' -> log =',1PE20.12,' ->',/,
-     :              '        x =',1PE20.12,', resid =',1PE20.12)
-         END IF
+        IF (RESID.GT.TOL) THEN
+          WRITE (*, 80) X0(J), LOGC(J), X1(J), RESID
+ 80       FORMAT ('LOGX2S: x =',1PE20.12,' -> log =',1PE20.12,' ->',/,
+     :            '        x =',1PE20.12,', resid =',1PE20.12)
+        END IF
  90   CONTINUE
 
       IF (RESMAX.GT.TOL) THEN
-         WRITE (*, *)
+        WRITE (*, *)
       END IF
       WRITE (*, 100) RESMAX
  100  FORMAT ('LOGX2S: Maximum residual =',1PE19.12)

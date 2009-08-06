@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: twcstab.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -68,8 +68,8 @@
       STATUS = 0
       CALL FTOPEN (IUNIT, INFILE, 0, BLOKSZ, STATUS)
       IF (STATUS.NE.0) THEN
-         CALL FTRPRT ('STDERR', STATUS)
-         GO TO 999
+        CALL FTRPRT ('STDERR', STATUS)
+        GO TO 999
       END IF
 
 *     Read the primary header; unfortunately the is no FITSIO equivalent
@@ -77,9 +77,9 @@
       OPEN (UNIT=1, FILE=INFILE, FORM='FORMATTED', ACCESS='DIRECT',
      :      RECL=80, IOSTAT=IERR)
       IF (IERR.NE.0) THEN
-         WRITE (*, 20) IERR, INFILE
- 20      FORMAT ('ERROR',I3,' opening ',A)
-         GO TO 999
+        WRITE (*, 20) IERR, INFILE
+ 20     FORMAT ('ERROR',I3,' opening ',A)
+        GO TO 999
       END IF
 
 *     Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
@@ -87,29 +87,29 @@
       NKEYRC = 0
       GOTEND = .FALSE.
       DO 50 J = 0, 100
-         DO 40 I = 1, 36
-            READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) KEYREC
-            IF (IERR.NE.0) THEN
-               WRITE (*, 30) IERR
- 30            FORMAT ('ERROR',I3,' reading header.')
-               GO TO 999
-            END IF
+        DO 40 I = 1, 36
+          READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) KEYREC
+          IF (IERR.NE.0) THEN
+            WRITE (*, 30) IERR
+ 30         FORMAT ('ERROR',I3,' reading header.')
+            GO TO 999
+          END IF
 
-            IF (KEYREC(:8).EQ.'        ') GO TO 40
-            IF (KEYREC(:8).EQ.'COMMENT ') GO TO 40
-            IF (KEYREC(:8).EQ.'HISTORY ') GO TO 40
+          IF (KEYREC(:8).EQ.'        ') GO TO 40
+          IF (KEYREC(:8).EQ.'COMMENT ') GO TO 40
+          IF (KEYREC(:8).EQ.'HISTORY ') GO TO 40
 
-            HEADER(K:) = KEYREC
-            K = K + 80
-            NKEYRC = NKEYRC + 1
+          HEADER(K:) = KEYREC
+          K = K + 80
+          NKEYRC = NKEYRC + 1
 
-            IF (KEYREC(:8).EQ.'END     ') THEN
-*              An END keyrecord was read, read the rest of the block.
-               GOTEND = .TRUE.
-            END IF
- 40      CONTINUE
+          IF (KEYREC(:8).EQ.'END     ') THEN
+*           An END keyrecord was read, read the rest of the block.
+            GOTEND = .TRUE.
+          END IF
+ 40     CONTINUE
 
-         IF (GOTEND) GO TO 60
+        IF (GOTEND) GO TO 60
  50   CONTINUE
 
  60   CLOSE (UNIT=1)
@@ -122,9 +122,9 @@
       STATUS = WCSPIH (HEADER, NKEYRC, WCSHDR_all, 2, NREJECT, NWCS,
      :                 WCSP)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 70) STATUS, WCSHDR_ERRMSG(STATUS)
- 70      FORMAT ('WCSPIH ERROR',I2,A)
-         GO TO 999
+        WRITE (*, 70) STATUS, WCSHDR_ERRMSG(STATUS)
+ 70     FORMAT ('WCSPIH ERROR',I2,A)
+        GO TO 999
       END IF
 
 *     Copy into our WCSPRM struct.
@@ -135,16 +135,16 @@
       STATUS = WCSGET (WCS, WCS_WTB,  WTB)
       STATUS = FTWCST (IUNIT, NWTB, WTB, STATUS)
       IF (STATUS.NE.0) THEN
-         CALL FTRPRT ('STDERR', STATUS)
-         GO TO 999
+        CALL FTRPRT ('STDERR', STATUS)
+        GO TO 999
       END IF
 
 *     Fix non-standard WCS keyvalues.
       STATUS = WCSFIX (7, 0, WCS, STAT)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 80) (STAT(I), I=1,WCSFIX_NWCS)
- 80      FORMAT ('WCSFIX ERROR, status returns: ',10(I2,:,','))
-         RETURN
+        WRITE (*, 80) (STAT(I), I=1,WCSFIX_NWCS)
+ 80     FORMAT ('WCSFIX ERROR, status returns: ',10(I2,:,','))
+        RETURN
       END IF
 
 *-----------------------------------------------------------------------
@@ -157,9 +157,9 @@
 *     Initialize the wcsprm struct, taking memory allocated by FTWCST.
       IF (STATUS.EQ.0) STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 80) STATUS, WCS_ERRMSG(STATUS)
- 90      FORMAT ('WCSSET ERROR',I2,A)
-         GO TO 999
+        WRITE (*, 80) STATUS, WCS_ERRMSG(STATUS)
+ 90     FORMAT ('WCSSET ERROR',I2,A)
+        GO TO 999
       END IF
 
 *     Do something with it.

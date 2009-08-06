@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcssub.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: twcssub.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -92,17 +92,17 @@
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
-         STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
 
-         DO 10 J = 1, NAXIS
-            STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
- 10      CONTINUE
+        DO 10 J = 1, NAXIS
+          STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
+ 10     CONTINUE
 
-         STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
-         STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
-         STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
-         STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
-         STATUS = WCSPUT (WCS, WCS_CNAME, CNAME(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CNAME, CNAME(I), I, 0)
  20   CONTINUE
 
       STATUS = WCSPUT (WCS, WCS_LONPOLE, LONPOLE, 0, 0)
@@ -112,26 +112,26 @@
       STATUS = WCSPUT (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
 
       DO 30 K = 1, NPV
-         STATUS = WCSPUT (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
+        STATUS = WCSPUT (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
  30   CONTINUE
 
       DO 40 K = 1, NPS
-         STATUS = WCSPUT (WCS, WCS_PS, PS(K), PSI(K), PSM(K))
+        STATUS = WCSPUT (WCS, WCS_PS, PS(K), PSI(K), PSM(K))
  40   CONTINUE
 
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 50) STATUS
- 50      FORMAT ('WCSSET ERROR',I3,'.')
-         GO TO 999
+        WRITE (*, 50) STATUS
+ 50     FORMAT ('WCSSET ERROR',I3,'.')
+        GO TO 999
       END IF
 
       WRITE (*, 60)
  60   FORMAT (
-     :   'Testing WCSLIB subimage extraction subroutine (twcssub.f)',/,
-     :   '---------------------------------------------------------',/,
-     :   'Initial contents of wcsprm struct:')
+     :  'Testing WCSLIB subimage extraction subroutine (twcssub.f)',/,
+     :  '---------------------------------------------------------',/,
+     :  'Initial contents of wcsprm struct:')
       STATUS = WCSPRT (WCS)
 
 
@@ -147,16 +147,16 @@
       STATUS = WCSSUB (WCS, NSUB, AXES, WCSEXT)
 
       IF (STATUS.NE.0) THEN
-         WRITE (6, 80) STATUS
- 80      FORMAT ('WCSSUB ERROR', I3,'.')
+        WRITE (6, 80) STATUS
+ 80     FORMAT ('WCSSUB ERROR', I3,'.')
       ELSE
-         STATUS = WCSSET (WCSEXT)
-         IF (STATUS.NE.0) THEN
-            WRITE (6, 90) STATUS
- 90         FORMAT ('WCSSET ERROR', I3,'.')
-         ELSE
-            STATUS = WCSPRT (WCSEXT)
-         END IF
+        STATUS = WCSSET (WCSEXT)
+        IF (STATUS.NE.0) THEN
+          WRITE (6, 90) STATUS
+ 90       FORMAT ('WCSSET ERROR', I3,'.')
+        ELSE
+          STATUS = WCSPRT (WCSEXT)
+        END IF
       END IF
 
 
@@ -167,14 +167,14 @@
       AXES(2) = 3
       STATUS = WCSSUB(WCS, NSUB, AXES, WCSEXT)
       IF (STATUS.EQ.13) THEN
-         WRITE (6, 100)
- 100     FORMAT (//,'Received wcssub status 13 for a non-separable ',
-     :      'subimage coordinate system,',/,'as expected.')
+        WRITE (6, 100)
+ 100    FORMAT (//,'Received wcssub status 13 for a non-separable ',
+     :    'subimage coordinate system,',/,'as expected.')
       ELSE
-         WRITE (6, 110) STATUS
- 110     FORMAT (//,'ERROR: expected wcssub status 13 for a non-',
-     :      'separable subimage coordinate',/,'system, but received ',
-     :      'status',I3,' instead.')
+        WRITE (6, 110) STATUS
+ 110    FORMAT (//,'ERROR: expected wcssub status 13 for a non-',
+     :    'separable subimage coordinate',/,'system, but received ',
+     :    'status',I3,' instead.')
       END IF
 
 

@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: twcs.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -125,79 +125,79 @@
       TIME = 1D0
       FREQ = 1.42040595D9 - 180D0 * 62500D0
       DO 30 K = 0, 360
-         WORLD1(1,K) = 0D0
-         WORLD1(2,K) = 0D0
-         WORLD1(3,K) = 0D0
-         WORLD1(4,K) = 0D0
+        WORLD1(1,K) = 0D0
+        WORLD1(2,K) = 0D0
+        WORLD1(3,K) = 0D0
+        WORLD1(4,K) = 0D0
 
-         WORLD1(3,K) = TIME
-         TIME = 1.01D0 * TIME
+        WORLD1(3,K) = TIME
+        TIME = 1.01D0 * TIME
 
-         WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
-         FREQ = FREQ + 62500D0
+        WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
+        FREQ = FREQ + 62500D0
  30   CONTINUE
 
       RESMAX = 0D0
       DO 110 LAT = 90, -90, -1
-         LAT1 = DBLE(LAT)
+        LAT1 = DBLE(LAT)
 
-         K = 0
-         DO 40 LNG = -180, 180
-            LNG1 = DBLE(LNG)
+        K = 0
+        DO 40 LNG = -180, 180
+          LNG1 = DBLE(LNG)
 
-            WORLD1(LNGIDX,K) = LNG1
-            WORLD1(LATIDX,K) = LAT1
-            K = K + 1
- 40      CONTINUE
+          WORLD1(LNGIDX,K) = LNG1
+          WORLD1(LATIDX,K) = LAT1
+          K = K + 1
+ 40     CONTINUE
 
-         STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
-     :                    PIXEL1, STAT)
-         IF (STATUS.NE.0) THEN
-            WRITE (*, 50) STATUS, LAT1
- 50         FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
-            GO TO 110
-         END IF
+        STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
+     :                   PIXEL1, STAT)
+        IF (STATUS.NE.0) THEN
+          WRITE (*, 50) STATUS, LAT1
+ 50       FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 110
+        END IF
 
-         STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
-     :                    WORLD2, STAT)
-         IF (STATUS.NE.0) THEN
-            WRITE (*, 60) STATUS, LAT1
- 60         FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
-            GO TO 110
-         END IF
+        STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
+     :                   WORLD2, STAT)
+        IF (STATUS.NE.0) THEN
+          WRITE (*, 60) STATUS, LAT1
+ 60       FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 110
+        END IF
 
-         STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
-     :                    PIXEL2, STAT)
-         IF (STATUS.NE.0) THEN
-            WRITE (*, 70) STATUS, LAT1
- 70         FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
-            GO TO 110
-         END IF
+        STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
+     :                   PIXEL2, STAT)
+        IF (STATUS.NE.0) THEN
+          WRITE (*, 70) STATUS, LAT1
+ 70       FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 110
+        END IF
 
-         DO 100 K = 0, 360
-            RESID = 0D0
-            DO 80 I = 1, NAXIS
-               R = PIXEL2(I,K) - PIXEL1(I,K)
-               RESID = RESID + R*R
- 80         CONTINUE
+        DO 100 K = 0, 360
+          RESID = 0D0
+          DO 80 I = 1, NAXIS
+            R = PIXEL2(I,K) - PIXEL1(I,K)
+            RESID = RESID + R*R
+ 80       CONTINUE
 
-            RESID = SQRT(RESID)
-            IF (RESID.GT.RESMAX) RESMAX = RESID
+          RESID = SQRT(RESID)
+          IF (RESID.GT.RESMAX) RESMAX = RESID
 
-            IF (RESID.GT.TOL) THEN
-               WRITE (*, 90) (WORLD1(I,K), I=1,NAXIS),
-     :                       (PIXEL1(I,K), I=1,NAXIS),
-     :                       (WORLD2(I,K), I=1,NAXIS),
-     :                       (PIXEL2(I,K), I=1,NAXIS)
- 90            FORMAT (/,'Closure error:',/,
-     :                   'world1:',4F18.12,/,
-     :                   'pixel1:',4F18.12,/,
-     :                   'world2:',4F18.12,/,
-     :                   'pixel2:',4F18.12)
-            END IF
+          IF (RESID.GT.TOL) THEN
+            WRITE (*, 90) (WORLD1(I,K), I=1,NAXIS),
+     :                    (PIXEL1(I,K), I=1,NAXIS),
+     :                    (WORLD2(I,K), I=1,NAXIS),
+     :                    (PIXEL2(I,K), I=1,NAXIS)
+ 90         FORMAT (/,'Closure error:',/,
+     :                'world1:',4F18.12,/,
+     :                'pixel1:',4F18.12,/,
+     :                'world2:',4F18.12,/,
+     :                'pixel2:',4F18.12)
+          END IF
 
-            LNG1 = LNG1 + 1D0
- 100     CONTINUE
+          LNG1 = LNG1 + 1D0
+ 100    CONTINUE
  110  CONTINUE
 
       WRITE (*, 120) RESMAX

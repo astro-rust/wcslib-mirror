@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcsfix.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: twcsfix.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -104,9 +104,9 @@
 *     Fix non-standard WCS keyvalues.
       STATUS = WCSFIX (7, 0, WCS, STAT)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 30) (STAT(I), I=1,WCSFIX_NWCS)
- 30      FORMAT ('WCSFIX ERROR, status returns: (',(I2,:,','),')')
-         GO TO 999
+        WRITE (*, 30) (STAT(I), I=1,WCSFIX_NWCS)
+ 30     FORMAT ('WCSFIX ERROR, status returns: (',(I2,:,','),')')
+        GO TO 999
       END IF
 
       STATUS = WCSPRT (WCS)
@@ -117,16 +117,16 @@
       I = -1
       STATUS = WCSSPTR (WCS, I, CTYPES)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 40) STATUS
- 40      FORMAT ('WCSPTR ERROR',I2,'.')
-         GO TO 999
+        WRITE (*, 40) STATUS
+ 40     FORMAT ('WCSPTR ERROR',I2,'.')
+        GO TO 999
       END IF
 
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 50) STATUS
- 50      FORMAT ('WCSSET ERROR',I2,'.')
-         GO TO 999
+        WRITE (*, 50) STATUS
+ 50     FORMAT ('WCSSET ERROR',I2,'.')
+        GO TO 999
       END IF
 
       STATUS = WCSPRT (WCS)
@@ -167,20 +167,20 @@
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
-         STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
 
-         DO 10 J = 1, NAXIS
-            STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
- 10      CONTINUE
+        DO 10 J = 1, NAXIS
+          STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
+ 10     CONTINUE
 
-         STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
 
-*        Translate non-standard units specifications.
-         STATUS = WCSUTRN (7, CUNIT(I))
-         STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
+*       Translate non-standard units specifications.
+        STATUS = WCSUTRN (7, CUNIT(I))
+        STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
 
-         STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
-         STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
+        STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
  20   CONTINUE
 
       STATUS = WCSPUT (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
@@ -194,8 +194,8 @@
 *     Extract information from the FITS header.
       STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 30) STATUS
- 30      FORMAT (/,'WCSSET ERROR',I3,'.')
+        WRITE (*, 30) STATUS
+ 30     FORMAT (/,'WCSSET ERROR',I3,'.')
       END IF
 
       RETURN

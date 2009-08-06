@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tspc.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: tspc.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -261,28 +261,28 @@
       STATUS = SPCXPS (CTYPES, CRVALX, RESTFRQ, RESTWAV, PTYPE, XTYPE,
      :                 RESTREQ, CRVALS, DSDX)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 5) STATUS, CTYPES
- 5       FORMAT ('ERROR',I2,' from SPCXPS for',A,'.')
-         RETURN
+        WRITE (*, 5) STATUS, CTYPES
+ 5      FORMAT ('ERROR',I2,' from SPCXPS for',A,'.')
+        RETURN
       END IF
       CDELTS = CDELTX * DSDX
 
       STATUS = SPCINI(SPC)
 
       IF (CTYPES(6:6).EQ.'G') THEN
-*        KPNO MARS spectrograph grism parameters.
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(0), 0)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(1), 1)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(2), 2)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(3), 3)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(4), 4)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(5), 5)
-         STATUS = SPCPUT (SPC, SPC_PV, MARS(6), 6)
+*       KPNO MARS spectrograph grism parameters.
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(0), 0)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(1), 1)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(2), 2)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(3), 3)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(4), 4)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(5), 5)
+        STATUS = SPCPUT (SPC, SPC_PV, MARS(6), 6)
       END IF
 
 *     Construct the axis.
       DO 10 J = 1, NAXISJ
-         SPEC1(J) = (J - CRPIXJ)*CDELTS
+        SPEC1(J) = (J - CRPIXJ)*CDELTS
  10   CONTINUE
 
       WRITE (*, 20) CTYPES, CRVALS+SPEC1(1), CRVALS+SPEC1(NAXISJ),
@@ -302,17 +302,17 @@
 *     Convert the first to the second.
       STATUS = SPCX2S(SPC, NAXISJ, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 30) STATUS
- 30      FORMAT ('SPCX2S ERROR',I2,'.')
-         RETURN
+        WRITE (*, 30) STATUS
+ 30     FORMAT ('SPCX2S ERROR',I2,'.')
+        RETURN
       END IF
 
 *     Convert the second back to the first.
       STATUS = SPCS2X(SPC, NAXISJ, 1, 1, SPEC2, CLOS, STAT2)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 40) STATUS
- 40      FORMAT ('SPCS2X ERROR',I2,'.')
-         RETURN
+        WRITE (*, 40) STATUS
+ 40     FORMAT ('SPCS2X ERROR',I2,'.')
+        RETURN
       END IF
 
       RESIDMAX = 0D0
@@ -320,28 +320,28 @@
 *     Test closure.
       STATUS = SPCGET (SPC, SPC_TYPE, STYPE, 0)
       DO 80 J = 1, NAXISJ
-         IF (STAT1(J).NE.0) THEN
-            WRITE (*, 50) CTYPES, SPEC1(J), STYPE, STAT1(J)
- 50         FORMAT (A,': w =',1PE20.12,' -> ',A,' = ???, stat = ',I2)
-            GO TO 80
-         END IF
+        IF (STAT1(J).NE.0) THEN
+          WRITE (*, 50) CTYPES, SPEC1(J), STYPE, STAT1(J)
+ 50       FORMAT (A,': w =',1PE20.12,' -> ',A,' = ???, stat = ',I2)
+          GO TO 80
+        END IF
 
-         IF (STAT2(J).NE.0) THEN
-            WRITE (*, 60) CTYPES, SPEC1(J), STYPE, SPEC2(J), STAT2(J)
- 60         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,
-     :              ' -> w = ???, stat = ',I2)
-            GO TO 80
-         END IF
+        IF (STAT2(J).NE.0) THEN
+          WRITE (*, 60) CTYPES, SPEC1(J), STYPE, SPEC2(J), STAT2(J)
+ 60       FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,
+     :            ' -> w = ???, stat = ',I2)
+          GO TO 80
+        END IF
 
-         RESID = ABS((CLOS(J) - SPEC1(J))/CDELTS)
-         IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
+        RESID = ABS((CLOS(J) - SPEC1(J))/CDELTS)
+        IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
 
-         IF (RESID.GT.TOL) THEN
-            WRITE (*, 70) CTYPES, SPEC1(J), STYPE, SPEC2(J), CLOS(J),
-     :                    RESID
- 70         FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,' ->',/,
-     :             '          w =',1PE20.12,',  resid =',1PE20.12)
-         END IF
+        IF (RESID.GT.TOL) THEN
+          WRITE (*, 70) CTYPES, SPEC1(J), STYPE, SPEC2(J), CLOS(J),
+     :                  RESID
+ 70       FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,' ->',/,
+     :           '          w =',1PE20.12,',  resid =',1PE20.12)
+        END IF
  80   CONTINUE
 
       WRITE (*, 90) CTYPES, RESIDMAX
@@ -357,17 +357,17 @@
       YMIN = REAL(SPEC2(1)) - XMIN
       YMAX = YMIN
       DO 100 J = 1, NAXISJ
-         X(J) = REAL(J)
-         Y(J) = REAL(SPEC2(J) - (CRVALS + SPEC1(J)))
-         IF (Y(J).GT.YMAX) YMAX = Y(J)
-         IF (Y(J).LT.YMIN) YMIN = Y(J)
+        X(J) = REAL(J)
+        Y(J) = REAL(SPEC2(J) - (CRVALS + SPEC1(J)))
+        IF (Y(J).GT.YMAX) YMAX = Y(J)
+        IF (Y(J).LT.YMIN) YMIN = Y(J)
  100  CONTINUE
 
       J = INT(CRPIXJ+1)
       IF (Y(J).LT.0D0) then
-         TMP  = YMIN
-         YMIN = YMAX
-         YMAX = TMP
+        TMP  = YMIN
+        YMIN = YMAX
+        YMAX = TMP
       END IF
 
       CALL PGASK(0)
@@ -379,18 +379,18 @@
       STATUS = SPCTYP (CTYPES, STYPE, SCODE, SNAME, UNITS, PTYPE, XTYPE,
      :                 RESTREQ)
       DO 110 J = 21, 1, -1
-         IF (SNAME(J:J).NE.' ') GO TO 120
+        IF (SNAME(J:J).NE.' ') GO TO 120
  110  CONTINUE
  120  YLAB  = SNAME(:J) // ' - correction ' // UNITS
       TITLE = CTYPES // ':  CRVALk + w ' // UNITS
       CALL PGLAB('Pixel coordinate', YLAB, TITLE)
 
       CALL PGAXIS('N', 0.0, YMAX, REAL(NAXISJ), YMAX, XMIN, XMAX, 0.0,
-     :        0, -0.5, 0.0, 0.5, -0.5, 0.0)
+     :            0, -0.5, 0.0, 0.5, -0.5, 0.0)
 
       CALL PGAXIS('N', REAL(NAXISJ), ymin, REAL(NAXISJ), YMAX,
-     :        REAL(YMIN/CDELTS), REAL(YMAX/CDELTS), 0.0, 0, 0.5, 0.0,
-     :        0.5, 0.1, 0.0)
+     :            REAL(YMIN/CDELTS), REAL(YMAX/CDELTS), 0.0, 0, 0.5,
+     :            0.0, 0.5, 0.1, 0.0)
       CALL PGMTXT('R', 2.2, 0.5, 0.5, 'Pixel offset')
 
       CALL PGLINE(NAXISJ, X, Y)

@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcsunits.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: wcsunits.inc,v 4.3.1.3 2009/08/06 02:49:24 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -67,26 +67,26 @@
      :          WCSUNITS_UNITS(WCSUNITS_NTYPE)*9
 
       DATA WCSUNITS_ERRMSG /
-     :   'Success',
-     :   'Invalid numeric multiplier',
-     :   'Dangling binary operator',
-     :   'Invalid symbol in INITIAL context',
-     :   'Function in invalid context',
-     :   'Invalid symbol in EXPON context',
-     :   'Unbalanced bracket',
-     :   'Unbalanced parenthesis',
-     :   'Consecutive binary operators',
-     :   'Internal parser error',
-     :   'Non-conformant unit specifications',
-     :   'Non-conformant functions',
-     :   'Potentially unsafe translation'/
+     :  'Success',
+     :  'Invalid numeric multiplier',
+     :  'Dangling binary operator',
+     :  'Invalid symbol in INITIAL context',
+     :  'Function in invalid context',
+     :  'Invalid symbol in EXPON context',
+     :  'Unbalanced bracket',
+     :  'Unbalanced parenthesis',
+     :  'Consecutive binary operators',
+     :  'Internal parser error',
+     :  'Non-conformant unit specifications',
+     :  'Non-conformant functions',
+     :  'Potentially unsafe translation'/
 
       DATA WCSUNITS_TYPES /
-     :   'plane angle', 'solid angle', 'charge', 'mole', 'temperature',
-     :   'luminous intensity', 'mass', 'length', 'time', 'beam', 'bin',
-     :   'bit', 'count', 'stellar magnitude', 'pixel', 'solar ratio',
-     :   'voxel'/
+     :  'plane angle', 'solid angle', 'charge', 'mole', 'temperature',
+     :  'luminous intensity', 'mass', 'length', 'time', 'beam', 'bin',
+     :  'bit', 'count', 'stellar magnitude', 'pixel', 'solar ratio',
+     :  'voxel'/
 
       DATA WCSUNITS_UNITS /
-     :   'degree', 'steradian', 'Coulomb', 'mole', 'Kelvin', 'candela',
-     :   'kilogram', 'metre', 'second', '', '', '', '', '', '', '', ''/
+     :  'degree', 'steradian', 'Coulomb', 'mole', 'Kelvin', 'candela',
+     :  'kilogram', 'metre', 'second', '', '', '', '', '', '', '', ''/

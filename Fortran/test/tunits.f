@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tunits.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: tunits.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TUNITS
@@ -57,108 +57,107 @@
      :          'string (want):".')
 
  30   CONTINUE
-         IF (INTRCT) WRITE (*, '(/,A,$)') 'Unit string (have): '
-         READ (*, '(A)', END=999) HAVE
-         NC = LNBLNK(HAVE)
-         IF (.NOT.INTRCT) WRITE (*, 40) HAVE(:NC)
- 40      FORMAT (/,'Unit string (have): ',A)
+        IF (INTRCT) WRITE (*, '(/,A,$)') 'Unit string (have): '
+        READ (*, '(A)', END=999) HAVE
+        NC = LNBLNK(HAVE)
+        IF (.NOT.INTRCT) WRITE (*, 40) HAVE(:NC)
+ 40     FORMAT (/,'Unit string (have): ',A)
 
-         STATUS = WCSUTRN(7, HAVE)
-         IF (STATUS.GE.0) THEN
-            NC = LNBLNK(HAVE)
-            WRITE (*, 50) HAVE(:NC)
- 50         FORMAT ('       Translation: ',A,$)
-            IF (STATUS.EQ.0) THEN
-               WRITE (*, '()')
-            ELSE
-               NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
-               WRITE (*, 60) WCSUNITS_ERRMSG(STATUS)(:NC)
- 60            FORMAT ('   (WARNING: ',A,')')
-            END IF
-         END IF
+        STATUS = WCSUTRN(7, HAVE)
+        IF (STATUS.GE.0) THEN
+          NC = LNBLNK(HAVE)
+          WRITE (*, 50) HAVE(:NC)
+ 50       FORMAT ('       Translation: ',A,$)
+          IF (STATUS.EQ.0) THEN
+            WRITE (*, '()')
+          ELSE
+            NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
+            WRITE (*, 60) WCSUNITS_ERRMSG(STATUS)(:NC)
+ 60         FORMAT ('   (WARNING: ',A,')')
+          END IF
+        END IF
 
-         IF (INTRCT) WRITE (*, '(A,$)') 'Unit string (want): '
-         READ (*, '(A)', END=999) WANT
+        IF (INTRCT) WRITE (*, '(A,$)') 'Unit string (want): '
+        READ (*, '(A)', END=999) WANT
 
-         IF (WANT.NE.' ') THEN
+        IF (WANT.NE.' ') THEN
+          NC = LNBLNK(WANT)
+          IF (.NOT.INTRCT) WRITE (*, 70) WANT(:NC)
+ 70       FORMAT ('Unit string (want): ',A)
+
+          STATUS = WCSUTRN(7, WANT)
+          IF (STATUS.GE.0) THEN
             NC = LNBLNK(WANT)
-            IF (.NOT.INTRCT) WRITE (*, 70) WANT(:NC)
- 70         FORMAT ('Unit string (want): ',A)
-
-            STATUS = WCSUTRN(7, WANT)
-            IF (STATUS.GE.0) THEN
-               NC = LNBLNK(WANT)
-               WRITE (*, 50) WANT(:NC)
-               IF (STATUS.EQ.0) THEN
-                  WRITE (*, '()')
-               ELSE
-                  NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
-                  WRITE (*, 60) WCSUNITS_ERRMSG(STATUS)(:NC)
-               END IF
-            END IF
-
-            WRITE (*, 80) HAVE(:LNBLNK(HAVE)), WANT(:LNBLNK(WANT))
- 80         FORMAT ('Conversion: "',A,'" -> "',A,'"')
-
-            STATUS = WCSUNITS (HAVE, WANT, SCALE, OFFSET, POWER)
-            IF (STATUS.NE.0) THEN
-               NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
-               WRITE (*, 90) STATUS, WCSUNITS_ERRMSG(STATUS)(:NC)
- 90            FORMAT ('WCSUNITS ERROR',I3,': ',A)
-               GO TO 30
-            END IF
-
-            IF (POWER.EQ.1D0) THEN
-               WRITE (*, '(A,$)') '            = '
+            WRITE (*, 50) WANT(:NC)
+            IF (STATUS.EQ.0) THEN
+              WRITE (*, '()')
             ELSE
-               WRITE (*, '(A,$)') '            = ('
+              NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
+              WRITE (*, 60) WCSUNITS_ERRMSG(STATUS)(:NC)
             END IF
+          END IF
 
-            IF (SCALE.EQ.1.0) THEN
-               WRITE (*, '(A,$)') 'value'
-            ELSE
-               WRITE (*, '(1PG14.8,A,$)') SCALE, ' * value'
+          WRITE (*, 80) HAVE(:LNBLNK(HAVE)), WANT(:LNBLNK(WANT))
+ 80       FORMAT ('Conversion: "',A,'" -> "',A,'"')
+
+          STATUS = WCSUNITS (HAVE, WANT, SCALE, OFFSET, POWER)
+          IF (STATUS.NE.0) THEN
+            NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
+            WRITE (*, 90) STATUS, WCSUNITS_ERRMSG(STATUS)(:NC)
+ 90         FORMAT ('WCSUNITS ERROR',I3,': ',A)
+            GO TO 30
+          END IF
+
+          IF (POWER.EQ.1D0) THEN
+            WRITE (*, '(A,$)') '            = '
+          ELSE
+            WRITE (*, '(A,$)') '            = ('
+          END IF
+
+          IF (SCALE.EQ.1.0) THEN
+            WRITE (*, '(A,$)') 'value'
+          ELSE
+            WRITE (*, '(1PG14.8,A,$)') SCALE, ' * value'
+          END IF
+
+          IF (OFFSET.NE.0D0) THEN
+            WRITE (*, '(A,1PG14.8,$)') ' + ', OFFSET
+          END IF
+
+          IF (POWER.EQ.1D0) THEN
+            WRITE (*, '()')
+          ELSE
+            WRITE (*, '(A,1PG12.6)') ')^', POWER
+          END IF
+
+        ELSE
+*         Parse the unit string.
+          NC = LNBLNK(HAVE)
+          WRITE (*, '(A,A,A)') '   Parsing: "', HAVE(:NC), '"'
+
+          STATUS = WCSULEX (HAVE, FUNC, SCALE, UNITS)
+          IF (STATUS.NE.0) THEN
+            NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
+            WRITE (*, 100) STATUS, WCSUNITS_ERRMSG(STATUS)(:NC)
+ 100        FORMAT ('WCSULEX ERROR',I3,': ',A,'.')
+            GO TO 30
+          END IF
+
+          WRITE (*, '(1PG15.8,A)') SCALE, ' *'
+          DO 110 I = 1, WCSUNITS_NTYPE
+            IF (UNITS(I).NE.0.0) THEN
+              NC = LNBLNK(WCSUNITS_TYPES(I))
+              WRITE (*, '(F11.2,X,A,$)') UNITS(I),
+     :          WCSUNITS_TYPES(I)(:NC)
+              IF (WCSUNITS_UNITS(I).NE.' ') THEN
+                NC = LNBLNK(WCSUNITS_UNITS(I))
+                WRITE (*, '(A,A,A)') ' (', WCSUNITS_UNITS(I)(:NC),')'
+              ELSE
+                WRITE (*, '()')
+              END IF
             END IF
-
-            IF (OFFSET.NE.0D0) THEN
-               WRITE (*, '(A,1PG14.8,$)') ' + ', OFFSET
-            END IF
-
-            IF (POWER.EQ.1D0) THEN
-               WRITE (*, '()')
-            ELSE
-               WRITE (*, '(A,1PG12.6)') ')^', POWER
-            END IF
-
-         ELSE
-*           Parse the unit string.
-            NC = LNBLNK(HAVE)
-            WRITE (*, '(A,A,A)') '   Parsing: "', HAVE(:NC), '"'
-
-            STATUS = WCSULEX (HAVE, FUNC, SCALE, UNITS)
-            IF (STATUS.NE.0) THEN
-               NC = LNBLNK(WCSUNITS_ERRMSG(STATUS))
-               WRITE (*, 100) STATUS, WCSUNITS_ERRMSG(STATUS)(:NC)
- 100           FORMAT ('WCSULEX ERROR',I3,': ',A,'.')
-               GO TO 30
-            END IF
-
-            WRITE (*, '(1PG15.8,A)') SCALE, ' *'
-            DO 110 I = 1, WCSUNITS_NTYPE
-               IF (UNITS(I).NE.0.0) THEN
-                  NC = LNBLNK(WCSUNITS_TYPES(I))
-                  WRITE (*, '(F11.2,X,A,$)') UNITS(I),
-     :               WCSUNITS_TYPES(I)(:NC)
-                  IF (WCSUNITS_UNITS(I).NE.' ') THEN
-                     NC = LNBLNK(WCSUNITS_UNITS(I))
-                     WRITE (*, '(A,A,A)') ' (', WCSUNITS_UNITS(I)(:NC),
-     :                  ')'
-                  ELSE
-                     WRITE (*, '()')
-                  END IF
-               END IF
- 110        CONTINUE
-         END IF
+ 110      CONTINUE
+        END IF
       GO TO 30
 
  999  WRITE (*, '()')

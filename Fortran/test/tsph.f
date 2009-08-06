@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tsph.f,v 4.3.1.3 2009/07/22 07:28:07 cal103 Exp $
+* $Id: tsph.f,v 4.3.1.4 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPH
@@ -74,65 +74,65 @@
       DLATMX = 0D0
 
       DO 70 LAT = 90, -90, -1
-         LAT1 = DBLE(LAT)
-         COSLAT = COS(LAT1*D2R)
+        LAT1 = DBLE(LAT)
+        COSLAT = COS(LAT1*D2R)
 
-         J = 1
-         DO 30 LNG = -180, 180
-            LNG1(J) = DBLE(LNG)
-            J = J + 1
- 30      CONTINUE
+        J = 1
+        DO 30 LNG = -180, 180
+          LNG1(J) = DBLE(LNG)
+          J = J + 1
+ 30     CONTINUE
 
-         STATUS = SPHS2X (EUL, 361, 1, 1, 1, LNG1, LAT1, PHI, THETA)
-         STATUS = SPHX2S (EUL, 361, 0, 1, 1, PHI, THETA, LNG2, LAT2)
+        STATUS = SPHS2X (EUL, 361, 1, 1, 1, LNG1, LAT1, PHI, THETA)
+        STATUS = SPHX2S (EUL, 361, 0, 1, 1, PHI, THETA, LNG2, LAT2)
 
-         DO 60 J = 1, 361
-            DLNG = ABS(LNG2(J) - LNG1(J))
-            IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
-            DLNG = DLNG*COSLAT
-            DLAT = ABS(LAT2(J)-LAT1)
+        DO 60 J = 1, 361
+          DLNG = ABS(LNG2(J) - LNG1(J))
+          IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
+          DLNG = DLNG*COSLAT
+          DLAT = ABS(LAT2(J)-LAT1)
 
-            IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
-            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+          IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
+          IF (DLAT.GT.DLATMX) DLATMX = DLAT
 
-            IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
-               WRITE (*, 50) LNG1(J), LAT1, PHI(J), THETA(J), LNG2(J),
-     :                       LAT2(J)
- 50            FORMAT ('Unclosed: LNG1 =',F20.15,'  LAT1 =',F20.15,/,
-     :                 '           PHI =',F20.15,' THETA =',F20.15,/,
-     :                 '          LNG2 =',F20.15,'  LAT2 =',F20.15)
-            END IF
- 60      CONTINUE
+          IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
+            WRITE (*, 50) LNG1(J), LAT1, PHI(J), THETA(J), LNG2(J),
+     :                    LAT2(J)
+ 50         FORMAT ('Unclosed: LNG1 =',F20.15,'  LAT1 =',F20.15,/,
+     :              '           PHI =',F20.15,' THETA =',F20.15,/,
+     :              '          LNG2 =',F20.15,'  LAT2 =',F20.15)
+          END IF
+ 60     CONTINUE
  70   CONTINUE
 
 
 *     Test closure at points close to the pole.
       DO 90 J = -1, 1, 2
-         ZETA = 1D0
-         LNG1(1) = -180D0
+        ZETA = 1D0
+        LNG1(1) = -180D0
 
-         DO 80 LAT = 1, 12
-            LAT1 = DBLE(J)*(90D0 - ZETA)
+        DO 80 LAT = 1, 12
+          LAT1 = DBLE(J)*(90D0 - ZETA)
 
-            STATUS = SPHS2X (EUL, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
-            STATUS = SPHX2S (EUL, 1, 1, 1, 1, PHI, THETA, LNG2, LAT2)
+          STATUS = SPHS2X (EUL, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
+          STATUS = SPHX2S (EUL, 1, 1, 1, 1, PHI, THETA, LNG2, LAT2)
 
-            DLNG = ABS(LNG2(1) - LNG1(1))
-            IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
-            DLNG = DLNG*COSLAT
-            DLAT = ABS(LAT2(1)-LAT1)
+          DLNG = ABS(LNG2(1) - LNG1(1))
+          IF (DLNG.GT.180D0) DLNG = ABS(DLNG-360D0)
+          DLNG = DLNG*COSLAT
+          DLAT = ABS(LAT2(1)-LAT1)
 
-            IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
-            IF (DLAT.GT.DLATMX) DLATMX = DLAT
+          IF (DLNG.GT.DLNGMX) DLNGMX = DLNG
+          IF (DLAT.GT.DLATMX) DLATMX = DLAT
 
-            IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
-               WRITE (*, 50) LNG1(1), LAT1, PHI(1), THETA(1), LNG2(1),
-     :                       LAT2(1)
-            END IF
+          IF (DLNG.GT.TOL .OR. DLAT.GT.TOL) THEN
+            WRITE (*, 50) LNG1(1), LAT1, PHI(1), THETA(1), LNG2(1),
+     :                    LAT2(1)
+          END IF
 
-            ZETA = ZETA/10D0
-            LNG1(1) = LNG1(1) + 30D0
- 80      CONTINUE
+          ZETA = ZETA/10D0
+          LNG1(1) = LNG1(1) + 30D0
+ 80     CONTINUE
  90   CONTINUE
 
       WRITE (*, 100) DLNGMX, DLATMX

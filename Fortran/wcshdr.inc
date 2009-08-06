@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcshdr.inc,v 4.3.1.6 2009/07/23 05:33:25 cal103 Exp $
+* $Id: wcshdr.inc,v 4.3.1.7 2009/08/06 02:49:24 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -68,7 +68,7 @@
 
       CHARACTER WCSHDR_ERRMSG(0:3)*80
       DATA WCSHDR_ERRMSG /
-     :   'Success',
-     :   'Null wcsprm pointer passed',
-     :   'Memory allocation failed',
-     :   'Invalid tabular parameters'/
+     :  'Success',
+     :  'Null wcsprm pointer passed',
+     :  'Memory allocation failed',
+     :  'Invalid tabular parameters'/

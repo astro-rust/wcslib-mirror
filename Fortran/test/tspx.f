@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tspx.f,v 4.3.1.2 2009/07/22 07:28:07 cal103 Exp $
+* $Id: tspx.f,v 4.3.1.3 2009/08/06 02:50:21 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPX
@@ -47,13 +47,13 @@
 
       INCLUDE 'spx.inc'
 
-      EXTERNAL FREQAFRQ, AFRQFREQ, FREQENER, ENERFREQ,
-     :         FREQWAVN, WAVNFREQ, FREQVRAD, VRADFREQ,
-     :         FREQWAVE, WAVEFREQ, FREQAWAV, AWAVFREQ,
-     :         FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
-     :         WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
-     :         WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
-     :         VELOBETA, BETAVELO
+      EXTERNAL  FREQAFRQ, AFRQFREQ, FREQENER, ENERFREQ,
+     :          FREQWAVN, WAVNFREQ, FREQVRAD, VRADFREQ,
+     :          FREQWAVE, WAVEFREQ, FREQAWAV, AWAVFREQ,
+     :          FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
+     :          WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
+     :          WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
+     :          VELOBETA, BETAVELO
 
       DATA C /2.99792458D8/
 *-----------------------------------------------------------------------
@@ -100,8 +100,8 @@
       STEP = (2D0*C/NSPEC) / 2D0
       K = -NSPEC
       DO 50 J = 1, NSPEC
-         VELO(J) = (K+1)*STEP
-         K = K + 2
+        VELO(J) = (K+1)*STEP
+        K = K + 2
  50   CONTINUE
 
       WRITE (*, 60) VELO(1)*1D-3, VELO(NSPEC)*1D-3,
@@ -206,64 +206,64 @@
 *     Convert the first to the second.
       STATUS = FWD(PARM, NSPEC, 1, 1, SPEC1, SPEC2, STAT1)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 10) FROM, TO, STATUS
- 10      FORMAT (A,A,' ERROR',I2,'.')
+        WRITE (*, 10) FROM, TO, STATUS
+ 10     FORMAT (A,A,' ERROR',I2,'.')
       END IF
 
 *     Convert the second back to the first.
       STATUS = REV(PARM, NSPEC, 1, 1, SPEC2, CLOS, STAT2)
       IF (STATUS.NE.0) THEN
-         WRITE (*, 10) TO, FROM, STATUS
+        WRITE (*, 10) TO, FROM, STATUS
       END IF
 
       RESIDMAX = 0.0
 
 *     Test closure.
       DO 50 J = 1, NSPEC
-         IF (STAT1(J).NE.0) THEN
-            IF (SKIP) WRITE (*, *)
-            WRITE (*, 20) FROM, TO, FROM, SPEC1(J), TO, STAT1(J)
- 20         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,
-     :              ' = ???, stat = ',I2)
-            SKIP = .FALSE.
-            GO TO 50
-         END IF
+        IF (STAT1(J).NE.0) THEN
+          IF (SKIP) WRITE (*, *)
+          WRITE (*, 20) FROM, TO, FROM, SPEC1(J), TO, STAT1(J)
+ 20       FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,
+     :            ' = ???, stat = ',I2)
+          SKIP = .FALSE.
+          GO TO 50
+        END IF
 
-         IF (STAT2(J).NE.0) THEN
-            IF (SKIP) WRITE (*, *)
-            WRITE (*, 30) TO, FROM, FROM, SPEC1(J), TO, SPEC2(J), FROM,
-     :                    STAT2(J)
- 30         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
-     :              ' -> ',A,' = ???, stat = ',I2)
-            SKIP = .FALSE.
-            GO TO 50
-         END IF
+        IF (STAT2(J).NE.0) THEN
+          IF (SKIP) WRITE (*, *)
+          WRITE (*, 30) TO, FROM, FROM, SPEC1(J), TO, SPEC2(J), FROM,
+     :                  STAT2(J)
+ 30       FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
+     :            ' -> ',A,' = ???, stat = ',I2)
+          SKIP = .FALSE.
+          GO TO 50
+        END IF
 
-         IF (SPEC1(J).EQ.0.0) THEN
-            RESID = ABS(CLOS(J) - SPEC1(J))
-         ELSE
-            RESID = ABS((CLOS(J) - SPEC1(J))/SPEC1(J))
-            IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
-         END IF
+        IF (SPEC1(J).EQ.0.0) THEN
+          RESID = ABS(CLOS(J) - SPEC1(J))
+        ELSE
+          RESID = ABS((CLOS(J) - SPEC1(J))/SPEC1(J))
+          IF (RESID.GT.RESIDMAX) RESIDMAX = RESID
+        END IF
 
-         IF (RESID.GT.TOL) THEN
-            IF (SKIP) WRITE (*, *)
-            WRITE (*, 40) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
-     :                    CLOS(J), RESID
- 40         FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
-     :              ' ->',/,'          ',A,' =',1PE19.12,',  resid =',
-     :              1PE19.12)
-            SKIP = .FALSE.
-         END IF
+        IF (RESID.GT.TOL) THEN
+          IF (SKIP) WRITE (*, *)
+          WRITE (*, 40) FROM, TO, FROM, SPEC1(J), TO, SPEC2(J), FROM,
+     :                  CLOS(J), RESID
+ 40       FORMAT (A,A,': ',A,' =',1PE19.12,' -> ',A,' =',1PE19.12,
+     :            ' ->',/,'          ',A,' =',1PE19.12,',  resid =',
+     :            1PE19.12)
+          SKIP = .FALSE.
+        END IF
  50   CONTINUE
 
       WRITE (*, 60) FROM, TO, RESIDMAX
  60   FORMAT (A,A,': Maximum closure residual =',1PE19.12)
       IF (RESIDMAX.GT.TOL) THEN
-         WRITE (*, *)
-         SKIP = .FALSE.
+        WRITE (*, *)
+        SKIP = .FALSE.
       ELSE
-         SKIP = .TRUE.
+        SKIP = .TRUE.
       END IF
 
       RETURN

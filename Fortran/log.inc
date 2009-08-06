@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: log.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: log.inc,v 4.3.1.3 2009/08/06 02:49:24 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -36,7 +36,7 @@
 
       CHARACTER LOG_ERRMSG(0:3)*80
       DATA LOG_ERRMSG /
-     :   'Success',
-     :   ' ',
-     :   'Invalid log-coordinate reference value',
-     :   'One or more of x coordinates were invalid'/
+     :  'Success',
+     :  ' ',
+     :  'Invalid log-coordinate reference value',
+     :  'One or more of x coordinates were invalid'/
