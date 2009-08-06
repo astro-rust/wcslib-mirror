@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: sph.inc,v 4.3.1.3 2009/07/22 07:18:23 cal103 Exp $
+* $Id: sph.inc,v 4.4 2009/08/06 07:51:45 cal103 Exp $
 *=======================================================================
 
 *     Functions.

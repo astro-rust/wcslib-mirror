@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: pgsbox.f,v 4.3.1.5 2009/08/04 08:12:29 cal103 Exp $
+* $Id: pgsbox.f,v 4.4 2009/08/06 07:54:40 cal103 Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
