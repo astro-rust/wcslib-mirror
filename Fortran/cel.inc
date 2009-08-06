@@ -28,15 +28,16 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: cel.inc,v 4.3.1.3 2009/07/22 07:18:23 cal103 Exp $
+* $Id: cel.inc,v 4.3.1.4 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   CELINI, CELPUT, CELGET, CELPRT, CELSET, CELX2S, CELS2X
 
-*     Length of the CELPRM data structure (INTEGER array).
+*     Length of the CELPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 140 on 32-bit machines.
       INTEGER   CELLEN
-      PARAMETER (CELLEN = 140)
+      PARAMETER (CELLEN = 142)
 
 *     Codes for CEL data structure elements used by CELPUT and CELGET.
       INTEGER   CEL_FLAG, CEL_OFFSET, CEL_PHI0, CEL_PRJ, CEL_REF,
@@ -58,10 +59,10 @@
 
       CHARACTER CEL_ERRMSG(0:6)*80
       DATA CEL_ERRMSG /
-     :   'Success',
-     :   'Null celprm pointer passed',
-     :   'Invalid projection parameters',
-     :   'Invalid coordinate transformation parameters',
-     :   'Ill-conditioned coordinate transformation parameters',
-     :   'One or more of the (x,y) coordinates were invalid',
-     :   'One or more of the (lng,lat) coordinates were invalid'/
+     :  'Success',
+     :  'Null celprm pointer passed',
+     :  'Invalid projection parameters',
+     :  'Invalid coordinate transformation parameters',
+     :  'Ill-conditioned coordinate transformation parameters',
+     :  'One or more of the (x,y) coordinates were invalid',
+     :  'One or more of the (lng,lat) coordinates were invalid'/

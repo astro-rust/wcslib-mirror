@@ -28,16 +28,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: lin.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: lin.inc,v 4.3.1.3 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   LININI, LINCPY, LINPUT, LINGET, LINFREE, LINPRT, LINSET,
      :          LINP2X, LINX2P
 
-*     Length of the LINPRM data structure (INTEGER array).
+*     Length of the LINPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 14 on 32-bit machines.
       INTEGER   LINLEN
-      PARAMETER (LINLEN = 14)
+      PARAMETER (LINLEN = 22)
 
 *     Codes for LIN data structure elements used by LINPUT and LINGET.
       INTEGER   LIN_CDELT, LIN_CRPIX, LIN_FLAG, LIN_NAXIS, LIN_PC
@@ -57,7 +58,7 @@
 
       CHARACTER LIN_ERRMSG(0:3)*80
       DATA LIN_ERRMSG /
-     :   'Success',
-     :   'Null linprm pointer passed',
-     :   'Memory allocation failed',
-     :   'PCi_ja matrix is singular'/
+     :  'Success',
+     :  'Null linprm pointer passed',
+     :  'Memory allocation failed',
+     :  'PCi_ja matrix is singular'/

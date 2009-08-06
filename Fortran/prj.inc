@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: prj.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: prj.inc,v 4.3.1.3 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -47,9 +47,10 @@
      :          CARSET, CARX2S, CARS2X,    CSCSET, CSCX2S, CSCS2X,
      :          MERSET, MERX2S, MERS2X,    QSCSET, QSCX2S, QSCS2X
 
-*     Length of the PRJPRM data structure (INTEGER array).
+*     Length of the PRJPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 114 on 32-bit machines.
       INTEGER   PRJLEN
-      PARAMETER (PRJLEN = 114)
+      PARAMETER (PRJLEN = 116)
 
 *     Codes for PRJ data structure elements used by PRJPUT and PRJGET.
       INTEGER   PRJ_BOUNDS, PRJ_CODE, PRJ_FLAG, PRJ_PHI0, PRJ_PV,
@@ -97,8 +98,8 @@
 
       CHARACTER PRJ_ERRMSG(0:4)*80
       DATA PRJ_ERRMSG /
-     :   'Success',
-     :   'Null prjprm pointer passed',
-     :   'Invalid projection parameters',
-     :   'One or more of the (x,y) coordinates were invalid',
-     :   'One or more of the (phi,theta) coordinates were invalid'/
+     :  'Success',
+     :  'Null prjprm pointer passed',
+     :  'Invalid projection parameters',
+     :  'One or more of the (x,y) coordinates were invalid',
+     :  'One or more of the (phi,theta) coordinates were invalid'/

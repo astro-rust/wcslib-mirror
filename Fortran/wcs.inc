@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcs.inc,v 4.3.1.3 2009/07/22 07:18:23 cal103 Exp $
+* $Id: wcs.inc,v 4.3.1.4 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -36,9 +36,10 @@
      :          WCSNPV, WCSP2S, WCSPRT, WCSSPTR, WCSPUT, WCSS2P, WCSSET,
      :          WCSSUB
 
-*     Length of the WCSPRM data structure (INTEGER array).
+*     Length of the WCSPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 403 on 32-bit machines.
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 403)
+      PARAMETER (WCSLEN = 450)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_ALT, WCS_ALTLIN, WCS_CD, WCS_CDELT, WCS_CNAME,
@@ -128,17 +129,17 @@
 
       CHARACTER WCS_ERRMSG(0:13)*80
       DATA WCS_ERRMSG /
-     :   'Success',
-     :   'Null wcsprm pointer passed',
-     :   'Memory allocation failed',
-     :   'Linear transformation matrix is singular',
-     :   'Inconsistent or unrecognized coordinate axis types',
-     :   'Invalid parameter value',
-     :   'Invalid coordinate transformation parameters',
-     :   'Ill-conditioned coordinate transformation parameters',
-     :   'One or more of the pixel coordinates were invalid',
-     :   'One or more of the world coordinates were invalid',
-     :   'Invalid world coordinate',
-     :   'No solution found in the specified interval',
-     :   'Invalid subimage specification',
-     :   'Non-separable subimage coordinate system'/
+     :  'Success',
+     :  'Null wcsprm pointer passed',
+     :  'Memory allocation failed',
+     :  'Linear transformation matrix is singular',
+     :  'Inconsistent or unrecognized coordinate axis types',
+     :  'Invalid parameter value',
+     :  'Invalid coordinate transformation parameters',
+     :  'Ill-conditioned coordinate transformation parameters',
+     :  'One or more of the pixel coordinates were invalid',
+     :  'One or more of the world coordinates were invalid',
+     :  'Invalid world coordinate',
+     :  'No solution found in the specified interval',
+     :  'Invalid subimage specification',
+     :  'Non-separable subimage coordinate system'/

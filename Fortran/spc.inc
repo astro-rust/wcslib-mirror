@@ -28,16 +28,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: spc.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: spc.inc,v 4.3.1.3 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   SPCGET, SPCINI, SPCPRT, SPCPUT, SPCS2X, SPCSET, SPCSPX,
      :          SPCTRN, SPCTYP, SPCX2S, SPCXPS
 
-*     Length of the SPCPRM data structure (INTEGER array).
+*     Length of the SPCPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 42 on 32-bit machines.
       INTEGER   SPCLEN
-      PARAMETER (SPCLEN = 42)
+      PARAMETER (SPCLEN = 46)
 
 *     Codes for SPC data structure elements used by SPCPUT and SPCGET.
       INTEGER   SPC_CODE, SPC_CRVAL, SPC_FLAG, SPC_PV, SPC_RESTFRQ,
@@ -59,8 +60,8 @@
 
       CHARACTER SPC_ERRMSG(0:4)*80
       DATA SPC_ERRMSG /
-     :   'Success',
-     :   'Null spcprm pointer passed',
-     :   'Invalid spectral parameters',
-     :   'One or more of x coordinates were invalid',
-     :   'One or more of the spec coordinates were invalid'/
+     :  'Success',
+     :  'Null spcprm pointer passed',
+     :  'Invalid spectral parameters',
+     :  'One or more of x coordinates were invalid',
+     :  'One or more of the spec coordinates were invalid'/

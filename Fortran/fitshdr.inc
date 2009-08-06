@@ -28,15 +28,16 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: fitshdr.inc,v 4.3.1.2 2009/07/22 07:18:23 cal103 Exp $
+* $Id: fitshdr.inc,v 4.3.1.3 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   FITSHDR, KEYGET, KEYIDGET, KEYIDPUT, FREEKEYS
 
-*     Length of FITSKEY and FITSKEYID data structures (INTEGER arrays).
+*     Length of FITSKEY and FITSKEYID data structures (INTEGER arrays)
+*     on 64-bit machines.  KEYLEN only needs to be 38 on 32-bit machines.
       INTEGER   KEYLEN, KEYIDLEN
-      PARAMETER (KEYLEN = 38)
+      PARAMETER (KEYLEN = 48)
       PARAMETER (KEYIDLEN = 6)
 
 *     Codes for KEYID data structure elements used by KEYIDPUT/GET.
@@ -61,6 +62,6 @@
 
       CHARACTER FITSHDR_ERRMSG(0:2)*80
       DATA FITSHDR_ERRMSG /
-     :   'Success',
-     :   'Null fitskey pointer-pointer passed',
-     :   'Memory allocation failed'/
+     :  'Success',
+     :  'Null fitskey pointer-pointer passed',
+     :  'Memory allocation failed'/

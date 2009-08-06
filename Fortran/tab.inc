@@ -28,16 +28,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tab.inc,v 4.3.1.3 2009/07/22 07:18:23 cal103 Exp $
+* $Id: tab.inc,v 4.3.1.4 2009/08/06 02:48:14 cal103 Exp $
 *=======================================================================
 
 *     Functions.
       INTEGER   TABINI, TABCPY, TABPUT, TABGET, TABFREE, TABMEM, TABPRT,
      :          TABSET, TABX2S, TABS2X
 
-*     Length of the TABPRM data structure (INTEGER array).
+*     Length of the TABPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 23 on 32-bit machines.
       INTEGER   TABLEN
-      PARAMETER (TABLEN = 23)
+      PARAMETER (TABLEN = 38)
 
 *     Codes for TAB data structure elements used by TABPUT and TABGET.
       INTEGER   TAB_COORD, TAB_CRVAL, TAB_FLAG, TAB_INDEX, TAB_K, TAB_M,
@@ -62,9 +63,9 @@
 
       CHARACTER TAB_ERRMSG(0:5)*80
       DATA TAB_ERRMSG /
-     :   'Success',
-     :   'Null tabprm pointer passed',
-     :   'Memory allocation failed',
-     :   'Invalid tabular parameters',
-     :   'One or more of the x coordinates were invalid',
-     :   'One or more of the world coordinates were invalid'/
+     :  'Success',
+     :  'Null tabprm pointer passed',
+     :  'Memory allocation failed',
+     :  'Invalid tabular parameters',
+     :  'One or more of the x coordinates were invalid',
+     :  'One or more of the world coordinates were invalid'/
