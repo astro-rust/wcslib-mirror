@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.3.1.3 2009/08/06 02:55:04 cal103 Exp $
+  $Id: twcs.c,v 4.3.1.4 2009/08/06 06:34:03 cal103 Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -42,6 +42,7 @@
 #include <string.h>
 
 #include <wcslib.h>
+#include <wcsconfig_tests.h>
 
 
 void parser(struct wcsprm *);
@@ -96,52 +97,52 @@ int main()
   }
 
   printf("\nSize of data types (bytes):\n");
-  printf("           char:%5zd\n", sizeof(char));
-  printf("      short int:%5zd\n", sizeof(short int));
-  printf("            int:%5zd\n", sizeof(int));
-  printf("       long int:%5zd\n", sizeof(long int));
-  printf("          float:%5zd\n", sizeof(float));
-  printf("         double:%5zd\n", sizeof(double));
-  printf("         char *:%5zd\n", sizeof(char *));
-  printf("   char (*)[72]:%5zd\n", sizeof(char (*)[72]));
-  printf("          int *:%5zd\n", sizeof(int *));
-  printf("        float *:%5zd\n", sizeof(float *));
-  printf("       double *:%5zd\n", sizeof(double *));
-  printf("struct pvcard *:%5zd\n", sizeof(struct pvcard *));
-  printf("struct pscard *:%5zd\n", sizeof(struct pscard *));
+  printf("           char:%5"MODZ"u\n", sizeof(char));
+  printf("      short int:%5"MODZ"u\n", sizeof(short int));
+  printf("            int:%5"MODZ"u\n", sizeof(int));
+  printf("       long int:%5"MODZ"u\n", sizeof(long int));
+  printf("          float:%5"MODZ"u\n", sizeof(float));
+  printf("         double:%5"MODZ"u\n", sizeof(double));
+  printf("         char *:%5"MODZ"u\n", sizeof(char *));
+  printf("   char (*)[72]:%5"MODZ"u\n", sizeof(char (*)[72]));
+  printf("          int *:%5"MODZ"u\n", sizeof(int *));
+  printf("        float *:%5"MODZ"u\n", sizeof(float *));
+  printf("       double *:%5"MODZ"u\n", sizeof(double *));
+  printf("struct pvcard *:%5"MODZ"u\n", sizeof(struct pvcard *));
+  printf("struct pscard *:%5"MODZ"u\n", sizeof(struct pscard *));
 
   printf("\nSize of structs (bytes/ints):\n");
 
   s = (sizeof(struct celprm) == sizeof(int)*CELLEN) ? ok : mismatch;
-  printf("         celprm:%5zd /%4zd%s\n", sizeof(struct celprm),
+  printf("         celprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct celprm),
          CELLEN, s);
 
   s = (sizeof(struct fitskey) == sizeof(int)*KEYLEN) ? ok : mismatch;
-  printf("        fitskey:%5zd /%4zd%s\n", sizeof(struct fitskey),
+  printf("        fitskey:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct fitskey),
          KEYLEN, s);
 
   s = (sizeof(struct fitskeyid) == sizeof(int)*KEYIDLEN) ? ok : mismatch;
-  printf("      fitskeyid:%5zd /%4zd%s\n", sizeof(struct fitskeyid),
+  printf("      fitskeyid:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct fitskeyid),
          KEYIDLEN, s);
 
   s = (sizeof(struct linprm) == sizeof(int)*LINLEN) ? ok : mismatch;
-  printf("         linprm:%5zd /%4zd%s\n", sizeof(struct linprm),
+  printf("         linprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct linprm),
          LINLEN, s);
 
   s = (sizeof(struct prjprm) == sizeof(int)*PRJLEN) ? ok : mismatch;
-  printf("         prjprm:%5zd /%4zd%s\n", sizeof(struct prjprm),
+  printf("         prjprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct prjprm),
          PRJLEN, s);
 
   s = (sizeof(struct spcprm) == sizeof(int)*SPCLEN) ? ok : mismatch;
-  printf("         spcprm:%5zd /%4zd%s\n", sizeof(struct spcprm),
+  printf("         spcprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct spcprm),
          SPCLEN, s);
 
   s = (sizeof(struct tabprm) == sizeof(int)*TABLEN) ? ok : mismatch;
-  printf("         tabprm:%5zd /%4zd%s\n", sizeof(struct tabprm),
+  printf("         tabprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct tabprm),
          TABLEN, s);
 
   s = (sizeof(struct wcsprm) == sizeof(int)*WCSLEN) ? ok : mismatch;
-  printf("         wcsprm:%5zd /%4zd%s\n", sizeof(struct wcsprm),
+  printf("         wcsprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct wcsprm),
          WCSLEN, s);
 
 
