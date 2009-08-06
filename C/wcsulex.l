@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsulex.l,v 4.3.1.3 2009/07/22 04:53:58 cal103 Exp $
+  $Id: wcsulex.l,v 4.4 2009/08/06 07:41:33 cal103 Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a

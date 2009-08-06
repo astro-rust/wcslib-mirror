@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tlog.c,v 4.3.1.3 2009/08/05 02:12:29 cal103 Exp $
+  $Id: tlog.c,v 4.4 2009/08/06 07:45:31 cal103 Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.

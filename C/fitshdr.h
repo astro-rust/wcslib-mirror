@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: fitshdr.h,v 4.3.1.4 2009/08/06 02:51:44 cal103 Exp $
+  $Id: fitshdr.h,v 4.4 2009/08/06 07:41:33 cal103 Exp $
 *=============================================================================
 *
 * The Flexible Image Transport System (FITS), a data format widely used in

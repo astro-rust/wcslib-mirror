@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tlin.c,v 4.3.1.2 2009/07/22 06:37:43 cal103 Exp $
+  $Id: tlin.c,v 4.4 2009/08/06 07:45:31 cal103 Exp $
 *=============================================================================
 *
 *  tlin tests the linear transformation routines supplied with WCSLIB.

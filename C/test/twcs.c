@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.3.1.4 2009/08/06 06:34:03 cal103 Exp $
+  $Id: twcs.c,v 4.4 2009/08/06 07:45:31 cal103 Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through

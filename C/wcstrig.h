@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcstrig.h,v 4.3.1.4 2009/07/28 05:51:18 cal103 Exp $
+  $Id: wcstrig.h,v 4.4 2009/08/06 07:41:33 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcstrig routines

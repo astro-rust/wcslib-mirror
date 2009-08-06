@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log.h,v 4.3.1.3 2009/07/22 05:10:07 cal103 Exp $
+  $Id: log.h,v 4.4 2009/08/06 07:41:33 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.4 - C routines that implement logarithmic coordinate systems as

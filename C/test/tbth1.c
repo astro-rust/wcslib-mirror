@@ -27,7 +27,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tbth1.c,v 4.3.1.2 2009/07/23 05:01:44 cal103 Exp $
+  $Id: tbth1.c,v 4.4 2009/08/06 07:45:31 cal103 Exp $
 *=============================================================================
 *
 * tbth1 tests wcsbth(), the WCS FITS parser for binary table headers, and
