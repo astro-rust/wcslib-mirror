@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3.1.5 2009/07/27 08:49:56 cal103 Exp $
+# $Id: configure.ac,v 4.3.1.6 2009/08/06 06:29:39 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3.1.5 $])
+AC_REVISION([$Revision: 4.3.1.6 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -117,6 +117,24 @@ elif test "x$ac_cv_sizeof_long_int" = x8; then
 elif test "x$ac_cv_sizeof_int" = x8; then
   AC_DEFINE([WCSLIB_INT64], [int], [64-bit integer data type.])
 fi
+
+# Does printf() have the z modifier for size_t type?  Important for 64-bit.
+AC_MSG_CHECKING([for printf z format modifier for size_t type])
+AC_RUN_IFELSE(
+  [AC_LANG_PROGRAM([AC_INCLUDES_DEFAULT],
+                   [[char buf[64];
+                     if (sprintf(buf, "%zu", (size_t)1) != 1)
+                       return 1;
+                     else if (strcmp(buf, "1"))
+                       return 2;]])],
+  AC_DEFINE([MODZ], ["z"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(yes),
+  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(no),
+  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(assumed not)
+)
+
 
 # Look for a Fortran compiler.
 AC_PROG_F77([g77 f77 gfortran ifort xlf frt pgf77 fl32 af77 fort77 f90 xlf90 \
