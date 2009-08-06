@@ -6,10 +6,13 @@
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsconfig_tests.h.in,v 4.3.1.1 2007/12/27 13:22:58 cal103 Exp $
+*   $Id: wcsconfig_tests.h.in,v 4.3.1.2 2009/08/06 06:31:30 cal103 Exp $
 *===========================================================================*/
 
 #include <wcsconfig.h>
 
 /* Define to 1 if the CFITSIO library is available. */
 #undef HAVE_CFITSIO
+
+/* Define to the printf format modifier for size_t type. */
+#undef MODZ
