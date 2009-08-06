@@ -37,10 +37,13 @@ Please refer to
 
   ./CHANGES		...Log of changes made to WCSLIB.
 
+  ./VALIDATION		...List of platforms on which the installation
+			   procedures and test suite were exercised.
+
   ./COPYING		...A copy of the GNU General Public License, v3.0.
   ./COPYING.LESSER	...A copy of the Lesser GNU General Public License.
 
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: README,v 4.3.1.3 2009/08/05 08:35:00 cal103 Exp $
+$Id: README,v 4.3.1.4 2009/08/06 02:46:06 cal103 Exp $
