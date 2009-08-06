@@ -1,40 +1,37 @@
-TODO-1 -----------------------------------------------------------------------
+TODO (needs to be categorized and ordered properly):
 
-WCSLIB
-------
-* Deal with r0 < 0.
+* In tcel2, some of the graticules are missing their parallels of latitude.
 
-* CDELT + PC arguments -> CD.
+* Mac OS X 10.5.7 malloc problems - August Muench, 2009/07/07.
 
-* Generalization of TAN projection.
+* Change test suite to report summary "PASS" / "FAIL" at the end where
+  possible.
 
-* Vector implementation.
+* Change Fortran/test/ttab2.f to match C/test/ttab2.c.
 
-* Pixel regularization image.
+* Define macros with informative names for status return values.  E.g.
+  status == 1 from wcs.c functions would be #define WCS_NULLPTR 1.
 
-* cutfwd() & cutrev(): given a path defined by a (possibly parameterized)
-  function of pixel coordinates (for example, a slice) cutfwd() accepts either
-  longitude or latitude and returns the pixel coordinates, cutrev() accepts
-  one or other element of the pixel coordinate and returns the longitude and
-  latitude.
+* New "fixer" function to translate non-standard longitude/latitude pairs,
+  e.g. "LONG"/"NPOL" -> xLON/xLAT or yzLN/yzLT (Pan Chai email, 2008/02/26).
 
-* C++ wrapper classes.
+* wcsbth
+  + Create a more complicated test header for testing.
 
+* CUBEFACE and STOKES handling in wcshdo().
 
-PGSBOX
-------
-* pgsbox/pgwcsl doesn't properly handle the divergence of Mercator's
-  projection.
+* wcsbth
+  + Implement bintable cross-references:
+    WCSXna -> WCSTna, e.g. WCSX13A -> WCST12B (fully specified)
+  + Flag axis or column numbers with leading 0, e.g. 0CRPX03?
 
-* pgwcls doesn't handle discontinuities between the faces of the quadcube
-  projections - the native longitude doesn't jump in passing between faces.
+* Write a C++ test program.
 
-* pgsbox/pgwcsl can't handle pixels which lie outside the principle range
-  of native longitude [-180,180].  There doesn't appear to be much hope of
-  handling this.
+* Fix gaps in pgtest CYP grid lines at +/-180.
+
+* Interface to SoFA for changing Doppler frames and coordinate systems.
 
 
-TODO-2 -----------------------------------------------------------------------
 
 Autoconf
 --------
@@ -66,8 +63,6 @@ C library
 
 * FITS WCS verifier (Bill Pence, email 2004/12/17).
 
-* FITS WCS header parser for bintables.
-
 * Investigate the possibility of allowing output arrays to be set to input
   arrays, e.g. prjs2x(prj, nx, ny, sxy, sxy, x, y, x, y, stat).
 
@@ -75,11 +70,6 @@ C library
   versus the macro implementation.
 
 * Implement Paper IV.
-
-
-FORTRAN library
----------------
-* Change Fortran/ttab2.f to match C version.
 
 
 PGSBOX
@@ -100,138 +90,30 @@ Low priority
   point.
 
 
-TODO-3 -----------------------------------------------------------------------
+WCSLIB
+------
+* Deal with r0 < 0.
 
-Done
+* cutfwd() & cutrev(): given a path defined by a (possibly parameterized)
+  function of pixel coordinates (for example, a slice) cutfwd() accepts either
+  longitude or latitude and returns the pixel coordinates, cutrev() accepts
+  one or other element of the pixel coordinate and returns the longitude and
+  latitude.
 
-* Porting issues:
+* C++ wrapper classes.
 
-  Fedora
-    2005/11/18  Michelle Miller		...OK (gfortran)
 
-  MacOSX
-    2005/10/28  Jeremy Brewer		...OK (flex)
-    2006/06/08  Paul Kunz		...OK (flex,install)
-    2006/08/07  Matthew Whiting		...OK (flex)
-    2006/05/16  Robert Lupton		...OK (shlibs,signbit,etc.)
+PGSBOX
+------
+* pgsbox/pgwcsl doesn't properly handle the divergence of Mercator's
+  projection.
 
-  Solaris 2.8
-    2005/12/14  Brian Irby		...OK (gmake)
+* pgwcls doesn't handle discontinuities between the faces of the quadcube
+  projections - the native longitude doesn't jump in passing between faces.
 
-  64-bit Linux
-    2006/05/31  Ger			...OK (%x formatting)
-    2006/08/11  Paul Kunz		...OK (flex, %x)
+* pgsbox/pgwcsl can't handle pixels which lie outside the principle range
+  of native longitude [-180,180].  There doesn't appear to be much hope of
+  handling this.
 
-  OSF/alpha 4.1
-    2005/12/14  Brian Irby		...OK (flex,OSF C compiler quirks)
 
-* Clean compile (gmake cleanest ; gmake ; gmake tests):
-     linux      (grus,      Debian sarge, gcc/g77 3.3.5)
-     linux      (etch,      Debian etch,  gcc 4.1.2, g77 3.4.6)
-     sun4sol    (cetus,     SunOS 5.6,    gcc 2.95.3, g77 0.5.25)
-     sun4sol    (cetus,     SunOS 5.6,    cc/f77 WS6.2)
-     sun4sol    (atlas,     SunOS 5.8,    cc/f77 WS6 v5.1)
-     sun4sol    (lynx,      SunOS 5.9,    cc/f77 WS6.2 v5.3)
-     darwin_ppc (crab,      Darwin 8.8.0, gcc/g77 3.4.6)
-     darwin_x86 (cancer,    Darwin 8.9.1, gcc 4.3.0, g77 3.4.0)
-     linux64    (delphinus, Debian etch,  gcc 4.1.2, g77 3.4.6)
-
-* Configure/build: conditionally link twcstab, twcshdr and wcsgrid to
-  getwcstab.o if fits_read_wcstab() is not present in CFITSIO.
-
-* Configure/build: check for availability of flex and its version.  If
-  the required version is not available then substitute pre-generated
-  output using flex 2.5.33 (in Debian etch).
-
-* Configure/build: Fortran name-mangling.
-
-* 32-bit alignment in the data structs - all OK.
-
-* Linux compiler warnings generated with 'gcc -std=c89':
-    ISO C does not support the `%Ld' scanf format (fitshdr.l,
-      fitshdr_f.c & tfitshdr.c) - replace with %lld.
-    String length '535' is greater than the length '509' ISO C89
-      compilers are required to support (tcel2.c) - fixed.
-    string length '809' is greater than the length '509' ISO C89
-      compilers are required to support (HPXcvt.c) - ignored.
-    'yyunput' defined but not used (fitshdr.l) - added '%option nounput'.
-    Implicit declaration of function 'setlinebuf' (tbth1.c, tfitshdr.c,
-      tpih1.c, tpih2.c, twcstab.c) - use setvbuf() instead.
-    Implicit declaration of function 'fileno' (wcsulex.c, wcsutrn.c) -
-      only in flex-generated code so should be ok.
-
-* Linux64 compiler errors generated with 'gcc -std=c89':
-    Conflicting types for 'read' (wcsulex.c, wcsutrn.c) - old version
-    of flex (2.5.4) on delphinus needed upgrading (to 2.5.33).
-
-* Linux64 compiler warnings generated with 'gcc -std=c89':
-    Format '%lld' expects type 'long long int *', but argument 3 has
-      type 'int64 *' (fitshdr.l, tfitshdr.c) - fixed configure.ac.
-    ISO C forbids conversion of function pointer to object pointer type
-      (casts in the various *prt functions) - ignored.
-
-* 64-bit alignment in the data structs.
-    cel.h: celprm		OK
-    spx.h: spxprm		OK
-    lin.h: linprm		Fixed
-    prj.h: prjprm		Fixed
-    spc.h: spcprm		Fixed
-    tab.h: tabprm		Fixed
-    wcs.h: pvcard		OK
-           pscard		OK
-           wtbarr		Can't be changed because of CFITSIO
-           wcsprm		Fixed
-    fitshdr.h: fitskeyid	OK
-               fitskey		OK
-    getwcstab.h: typedef struct	Can't be changed because of CFITSIO
-
-* Function wcshdo() to write out a wcsprm struct as a FITS header.
-
-* wcspih
-    2007/06/07  Jim Lewis (removal of cards from header)
-
-* Check thread-safety - OK except for Flex code.
-
-* Each header file should reference the README file.
-
-* wcsbth()
-  + Implementation completed for bintable image array keywords and pixel
-    list keywords (single image).
-  + Image header keyword inheritance mechanism in bintables.
-  + Implement colsel.
-  + Implement keysel.
-  + Check that DATE-AVG DATE-OBS MJD-AVG MJD-OBS OBSGEO-X/Y/Z and their
-    bintable equivalents, DAVGn DOBSn MJDAn MJDOBn OBSGXn OBSGYn OBSGZn,
-    do not, by themselves, cause a wcsprm struct to be created.
-
-* Memory leak in flex-generated code.
-    2005/10/21  Ger (valgrind)
-    2006/12/28  Jim Lewis
-  Fixed.
-
-* Switch to LGPL 3.0.
-
-* Tests run cleanly (gmake cleanest ; gmake check):
-
-------------------------------------------------------------------------------
-Jobs for v4.4:
-
-* wcsbth
-  + Create a more complicated test header for testing.
-
-* CUBEFACE and STOKES handling in wcshdo().
-
-* wcsbth
-  + Implement bintable cross-references:
-    WCSXna -> WCSTna, e.g. WCSX13A -> WCST12B (fully specified)
-  + Flag axis or column numbers with leading 0, e.g. 0CRPX03?
-
-* Check that GLS is translated properly to SFL (probably isn't).
-
-* Write a C++ test program.
-
-* Fix gaps in pgtest CYP grid lines at +/-180.
-
-* Change test suite to report summary "pass" / "fail" where possible.
-
-* Interface to SoFA for changing Doppler frames and coordinate systems.
+$Id: TODO,v 4.4 2009/08/06 07:30:47 cal103 Exp $
