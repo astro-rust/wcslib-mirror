@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: fitshdr.h,v 4.3.1.3 2009/07/22 05:10:07 cal103 Exp $
+  $Id: fitshdr.h,v 4.3.1.4 2009/08/06 02:51:44 cal103 Exp $
 *=============================================================================
 *
 * The Flexible Image Transport System (FITS), a data format widely used in
@@ -408,6 +408,10 @@ struct fitskeyid {
   int  idx[2];			/* Indices into fitskey array.              */
 };
 
+/* Size of the fitskeyid struct in int units, used by the Fortran wrappers. */
+#define KEYIDLEN (sizeof(struct fitskeyid)/sizeof(int))
+
+
 /* Struct used for storing FITS keywords. */
 struct fitskey {
   int  keyno;			/* Header keyrecord sequence number (1-rel).*/
@@ -427,6 +431,9 @@ struct fitskey {
   int  ulen;			/* Length of units string.                  */
   char comment[84];		/* Comment (or keyrecord), null-terminated. */
 };
+
+/* Size of the fitskey struct in int units, used by the Fortran wrappers. */
+#define KEYLEN (sizeof(struct fitskey)/sizeof(int))
 
 
 int fitshdr(const char header[], int nkeyrec, int nkeyids,
