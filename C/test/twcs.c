@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.3.1.2 2009/07/22 06:38:03 cal103 Exp $
+  $Id: twcs.c,v 4.3.1.3 2009/08/06 02:55:04 cal103 Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -41,7 +41,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <wcs.h>
+#include <wcslib.h>
 
 
 void parser(struct wcsprm *);
@@ -112,23 +112,37 @@ int main()
 
   printf("\nSize of structs (bytes/ints):\n");
 
-  s = (sizeof(struct linprm) == sizeof(int)*LINLEN) ? ok : mismatch;
-  printf("         linprm:%5zd /%4zd%s\n", sizeof(struct linprm), LINLEN, s);
-
   s = (sizeof(struct celprm) == sizeof(int)*CELLEN) ? ok : mismatch;
-  printf("         celprm:%5zd /%4zd%s\n", sizeof(struct celprm), CELLEN, s);
+  printf("         celprm:%5zd /%4zd%s\n", sizeof(struct celprm),
+         CELLEN, s);
+
+  s = (sizeof(struct fitskey) == sizeof(int)*KEYLEN) ? ok : mismatch;
+  printf("        fitskey:%5zd /%4zd%s\n", sizeof(struct fitskey),
+         KEYLEN, s);
+
+  s = (sizeof(struct fitskeyid) == sizeof(int)*KEYIDLEN) ? ok : mismatch;
+  printf("      fitskeyid:%5zd /%4zd%s\n", sizeof(struct fitskeyid),
+         KEYIDLEN, s);
+
+  s = (sizeof(struct linprm) == sizeof(int)*LINLEN) ? ok : mismatch;
+  printf("         linprm:%5zd /%4zd%s\n", sizeof(struct linprm),
+         LINLEN, s);
 
   s = (sizeof(struct prjprm) == sizeof(int)*PRJLEN) ? ok : mismatch;
-  printf("         prjprm:%5zd /%4zd%s\n", sizeof(struct prjprm), PRJLEN, s);
+  printf("         prjprm:%5zd /%4zd%s\n", sizeof(struct prjprm),
+         PRJLEN, s);
 
   s = (sizeof(struct spcprm) == sizeof(int)*SPCLEN) ? ok : mismatch;
-  printf("         spcprm:%5zd /%4zd%s\n", sizeof(struct spcprm), SPCLEN, s);
+  printf("         spcprm:%5zd /%4zd%s\n", sizeof(struct spcprm),
+         SPCLEN, s);
 
   s = (sizeof(struct tabprm) == sizeof(int)*TABLEN) ? ok : mismatch;
-  printf("         tabprm:%5zd /%4zd%s\n", sizeof(struct tabprm), TABLEN, s);
+  printf("         tabprm:%5zd /%4zd%s\n", sizeof(struct tabprm),
+         TABLEN, s);
 
   s = (sizeof(struct wcsprm) == sizeof(int)*WCSLEN) ? ok : mismatch;
-  printf("         wcsprm:%5zd /%4zd%s\n", sizeof(struct wcsprm), WCSLEN, s);
+  printf("         wcsprm:%5zd /%4zd%s\n", sizeof(struct wcsprm),
+         WCSLEN, s);
 
 
   /* Set the PVi_ma keyvalues for the longitude axis.         */
