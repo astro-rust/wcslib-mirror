@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcshdr.c,v 4.3.1.2 2009/07/22 06:38:03 cal103 Exp $
+  $Id: twcshdr.c,v 4.3.1.3 2009/08/10 00:52:48 cal103 Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -172,7 +172,7 @@ int main(int argc, char *argv[])
     while (1) {
       printf("Enter world coordinates: ");
       if (scanf("%lf%*[ ,]%lf", world, world+1) != wcs->naxis) break;
-      status = wcss2p(wcs, 1, 2, world, imgcrd, &phi, &theta, pixcrd, stat);
+      status = wcss2p(wcs, 1, 2, world, &phi, &theta, imgcrd, pixcrd, stat);
       printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
         world[0], world[1], pixcrd[0], pixcrd[1]);
     }
