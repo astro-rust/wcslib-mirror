@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tpih2.f,v 4.4 2009/08/06 07:52:43 cal103 Exp $
+* $Id: tpih2.f,v 4.4.1.1 2009/08/10 08:55:07 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2

@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: ttab3.c,v 4.4 2009/08/06 07:45:31 cal103 Exp $
+  $Id: ttab3.c,v 4.4.1.1 2009/08/10 08:54:26 cal103 Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It

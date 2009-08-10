@@ -28,7 +28,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: wcstab.keyrec,v 4.4 2009/08/06 07:45:31 cal103 Exp $
+# $Id: wcstab.keyrec,v 4.4.1.1 2009/08/10 08:54:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # List of FITS header keyrecords used by 'twcstab' to construct a FITS file
 # for testing wcstab() and fits_read_wcstab().  The coordinate arrays and
