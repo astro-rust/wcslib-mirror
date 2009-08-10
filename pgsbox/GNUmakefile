@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.1 2009/08/10 08:55:45 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.2 2009/08/10 23:57:01 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -132,7 +132,6 @@ install : build
 	   $(RANLIB) $(LIBDIR)/$(PGSBOXLIB)
 	   $(RM) $(LIBDIR)/libpgsbox.a
 	   $(LN_S) $(LIBDIR)/$(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
-	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_PGSBOX
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 
 pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)

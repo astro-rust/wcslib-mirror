@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.1 2009/08/10 08:54:51 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.2 2009/08/10 23:56:20 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -177,7 +177,6 @@ $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
 install : build
 	$(MAKE) -C ../C install
-	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES_FORTRAN
 	$(INSTALL) -m 444 *.inc $(INCDIR)
 
 clean :
