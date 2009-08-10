@@ -1,23 +1,22 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for WCSLIB 4.3 utilities: fitshdr, HPXcvt and wcsgrid.
+# GNU makefile for WCSLIB 4.4 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
-#   Summary of the main targets
-#   ---------------------------
-#      build:     Build all utilities.
-#      clean (or cleaner): Delete intermediate object files.
-#      realclean (or cleanest): cleaner, and also delete the executables.
+# Summary of the main targets
+# ---------------------------
+#   build:     Build all utilities.
+#   clean (or cleaner): Delete intermediate object files.
+#   realclean (or cleanest): cleaner, and also delete the executables.
 #
-#   Notes:
-#      1) If you need to make changes then preferably modify ../makedefs.in
-#         instead and re-run configure.
+# Notes:
+#   1: If you need to make changes then preferably modify ../makedefs.in
+#      instead and re-run configure.
 #
-#      2) In compiling these utilities, this makefile assumes that the
-#         WCSLIB 4.4 sources reside in ../{pgsbox,C} (as in the distribution
-#         kit).
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 4.4
+#      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
-#   Author: Mark Calabretta, Australia Telescope National Facility
-#   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.2 2008/02/18 07:07:35 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility
+# http://www.atnf.csiro.au/~mcalabre/index.html
+# $Id: GNUmakefile,v 4.3.1.4 2009/07/28 08:22:12 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -26,7 +25,7 @@ UTILS := fitshdr
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
-  UTILS += HPXcvt
+  UTILS += HPXcvt wcsware
 
   ifneq "$(PGPLOTINC)" ""
   ifneq "$(PGPLOTLIB)" ""
@@ -68,6 +67,14 @@ HPXcvt : HPXcvt.c
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(CFITSIOLIB) $(LIBS)
 	-@ $(RM) $@.o
 
+wcsware : wcsware.c $(GETWCSTAB) $(LIBWCS)
+	-@ echo ''
+	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I../C $(CFITSIOINC) \
+	     $(CFLAGS) -c -o $@.o $<
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) \
+	     $(FLIBS) $(LIBS)
+	-@ $(RM) $@.o
+
 wcsgrid : wcsgrid.c $(PGSBOXLIB) $(GETWCSTAB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox -I../C $(PGPLOTINC) \
@@ -107,4 +114,5 @@ GNUmakefile : ../makedefs ;
 	   cd .. && config.status
 
 fitshdr : wcsconfig.h wcsconfig_utils.h
+wcsware : getwcstab.h wcs.h wcsfix.h wcshdr.h
 wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h

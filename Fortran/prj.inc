@@ -1,34 +1,34 @@
 *=======================================================================
 *
-*   WCSLIB 4.3 - an implementation of the FITS WCS standard.
-*   Copyright (C) 1995-2007, Mark Calabretta
+* WCSLIB 4.4 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2009, Mark Calabretta
 *
-*   This file is part of WCSLIB.
+* This file is part of WCSLIB.
 *
-*   WCSLIB is free software: you can redistribute it and/or modify
-*   it under the terms of the GNU Lesser General Public License as
-*   published by the Free Software Foundation, either version 3 of
-*   the License, or (at your option) any later version.
+* WCSLIB is free software: you can redistribute it and/or modify it
+* under the terms of the GNU Lesser General Public License as published
+* by the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
 *
-*   WCSLIB is distributed in the hope that it will be useful, but
-*   WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-*   GNU Lesser General Public License for more details.
+* WCSLIB is distributed in the hope that it will be useful, but WITHOUT
+* ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+* FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public
+* License for more details.
 *
-*   You should have received a copy of the GNU Lesser General Public
-*   License along with WCSLIB.  If not, see http://www.gnu.org/licenses.
+* You should have received a copy of the GNU Lesser General Public
+* License along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 *
-*   Correspondence concerning WCSLIB may be directed to:
-*      Internet email: mcalabre@atnf.csiro.au
-*      Postal address: Dr. Mark Calabretta
-*                      Australia Telescope National Facility, CSIRO
-*                      PO Box 76
-*                      Epping NSW 1710
-*                      AUSTRALIA
+* Correspondence concerning WCSLIB may be directed to:
+*   Internet email: mcalabre@atnf.csiro.au
+*   Postal address: Dr. Mark Calabretta
+*                   Australia Telescope National Facility, CSIRO
+*                   PO Box 76
+*                   Epping NSW 1710
+*                   AUSTRALIA
 *
-*   Author: Mark Calabretta, Australia Telescope National Facility
-*   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: prj.inc,v 4.3 2007/12/27 05:48:07 cal103 Exp $
+* Author: Mark Calabretta, Australia Telescope National Facility
+* http://www.atnf.csiro.au/~mcalabre/index.html
+* $Id: prj.inc,v 4.4 2009/08/06 07:51:45 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -47,9 +47,10 @@
      :          CARSET, CARX2S, CARS2X,    CSCSET, CSCX2S, CSCS2X,
      :          MERSET, MERX2S, MERS2X,    QSCSET, QSCX2S, QSCS2X
 
-*     Length of the PRJPRM data structure (INTEGER array).
+*     Length of the PRJPRM data structure (INTEGER array) on 64-bit
+*     machines.  Only needs to be 114 on 32-bit machines.
       INTEGER   PRJLEN
-      PARAMETER (PRJLEN = 114)
+      PARAMETER (PRJLEN = 116)
 
 *     Codes for PRJ data structure elements used by PRJPUT and PRJGET.
       INTEGER   PRJ_BOUNDS, PRJ_CODE, PRJ_FLAG, PRJ_PHI0, PRJ_PV,
@@ -97,8 +98,8 @@
 
       CHARACTER PRJ_ERRMSG(0:4)*80
       DATA PRJ_ERRMSG /
-     :   'Success',
-     :   'Null prjprm pointer passed',
-     :   'Invalid projection parameters',
-     :   'One or more of the (x,y) coordinates were invalid',
-     :   'One or more of the (phi,theta) coordinates were invalid'/
+     :  'Success',
+     :  'Null prjprm pointer passed',
+     :  'Invalid projection parameters',
+     :  'One or more of the (x,y) coordinates were invalid',
+     :  'One or more of the (phi,theta) coordinates were invalid'/

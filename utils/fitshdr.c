@@ -1,35 +1,34 @@
 /*============================================================================
 
-    WCSLIB 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2007, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU General Public License as published by the Free
-    Software Foundation; either version 3 of the License, or (at your option)
-    any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-    details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU General Public License along
-    with WCSLIB; if not, write to the Free Software Foundation, Inc.,
-    59 Temple Place, Suite 330, Boston, MA  02111-1307, USA
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: fitshdr.c,v 4.3 2007/12/27 05:50:31 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: fitshdr.c,v 4.3.1.3 2009/07/28 08:23:42 cal103 Exp cal103 $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -51,6 +50,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 
 
 int main(int argc, char **argv)
@@ -67,6 +68,7 @@ int main(int argc, char **argv)
   int  len;
   unsigned int blksiz = 2880, inhdr = 0, nhdr = 0, seekable = 1;
   unsigned long long int iblock = 0, nblock = 0, nbyte;
+  struct stat instat;
 
   /* If an input file name was specified then reopen it as stdin */
   /* (doesn't affect seekability).                               */
@@ -235,6 +237,11 @@ int main(int argc, char **argv)
       }
 
     } else {
+      if (!nblock) {
+        printf("Data section number %d beginning at block number %lld.\n",
+          nhdr, iblock);
+      }
+
       nblock++;
 
       if (nblock%1000 == 0) {
@@ -254,8 +261,16 @@ int main(int argc, char **argv)
 
     nbyte = blksiz * iblock;
     printf("%s\nEnd-of-file after %d HDU%s in %lld x %d-byte blocks (%lld "
-      "bytes).\n%s\n", equals, nhdr, (nhdr == 1)?"":"s", iblock, blksiz,
-      nbyte, dashes);
+      "bytes).\n", equals, nhdr, (nhdr == 1)?"":"s", iblock, blksiz, nbyte);
+
+    if (argc > 1 && !stat(argv[1], &instat)) {
+      if (nbyte != instat.st_size) {
+        printf("WARNING: File is too short by %lld bytes.\n",
+          nbyte - instat.st_size);
+      }
+    }
+
+    printf("%s\n", dashes);
 
     fprintf(stderr, "%s\r", spaces);
 

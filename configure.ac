@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.3 2007/12/27 05:57:06 cal103 Exp $
+# $Id: configure.ac,v 4.4 2009/08/06 07:27:24 cal103 Exp $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.3], [mcalabre@atnf.csiro.au], [wcslib-4.3])
+AC_INIT([WCSLIB], [4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.3 $])
+AC_REVISION([$Revision: 4.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -56,12 +56,22 @@ if test "x$ac_cv_prog_cc_stdc" = xno -o \
 
     ERROR: WCSLIB configuration failure.
     -------------------------------------------------------], [1])
-
 fi
+
+# Check for data types (suggested by autoscan - off_t is only required by
+# fitshdr).
+AC_TYPE_OFF_T
+AC_TYPE_INT8_T
+AC_TYPE_INT16_T
+AC_TYPE_INT32_T
+AC_TYPE_UINT8_T
+AC_TYPE_UINT16_T
+AC_TYPE_UINT32_T
 
 # Check for ANSI C headers.
 AC_HEADER_STDC
-AC_CHECK_HEADERS([errno.h limits.h math.h stdio.h stdlib.h string.h])
+AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h setjmp.h stdio.h stdlib.h \
+                  string.h])
 if test "x$ac_cv_header_stdc" = xno; then
   AC_MSG_ERROR([
     -------------------------------------------------------------------
@@ -72,10 +82,22 @@ if test "x$ac_cv_header_stdc" = xno; then
     -------------------------------------------------------------------], [1])
 fi
 
-# Checks for ANSI C library functions (suggested by autoscan).
+# Checks for ANSI C library functions (suggested by autoscan - fseeko and
+# stat are only required by fitshdr).
 AC_CHECK_LIB([m], [floor])
+AC_FUNC_FSEEKO
 AC_FUNC_MALLOC
+AC_FUNC_REALLOC
+AC_FUNC_SETVBUF_REVERSED
+AC_FUNC_STAT
 AC_CHECK_FUNCS([floor memset pow sqrt strchr strstr])
+
+# System libraries that may be required by WCSLIB itself.
+# SunOS, extra maths functions.
+AC_CHECK_LIB([sunmath], [cosd], [LIBS="-lsunmath $LIBS"], [], [])
+
+# See if we can find sincos().
+AC_CHECK_FUNCS([sincos])
 
 # Check the size and availability of integer data types.
 AC_CHECK_SIZEOF([int])
@@ -95,6 +117,24 @@ elif test "x$ac_cv_sizeof_long_int" = x8; then
 elif test "x$ac_cv_sizeof_int" = x8; then
   AC_DEFINE([WCSLIB_INT64], [int], [64-bit integer data type.])
 fi
+
+# Does printf() have the z modifier for size_t type?  Important for 64-bit.
+AC_MSG_CHECKING([for printf z format modifier for size_t type])
+AC_RUN_IFELSE(
+  [AC_LANG_PROGRAM([AC_INCLUDES_DEFAULT],
+                   [[char buf[64];
+                     if (sprintf(buf, "%zu", (size_t)1) != 1)
+                       return 1;
+                     else if (strcmp(buf, "1"))
+                       return 2;]])],
+  AC_DEFINE([MODZ], ["z"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(yes),
+  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(no),
+  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+    AC_MSG_RESULT(assumed not)
+)
+
 
 # Look for a Fortran compiler.
 AC_PROG_F77([g77 f77 gfortran ifort xlf frt pgf77 fl32 af77 fort77 f90 xlf90 \
@@ -210,13 +250,36 @@ AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
 
 
-# System libraries that may be required by WCSLIB itself.
-# SunOS, extra maths functions.
-AC_CHECK_LIB([sunmath], [cosd], [LIBS="-lsunmath $LIBS"], [], [])
+# Extra places to look for third-party libraries and header files.
+LIBDIRS=
+INCDIRS=
 
+AC_ARG_WITH([pgplotlib], [AS_HELP_STRING([--with-pgplotlib=DIR],
+            [directory containing pgplot library])], [])
+if test "x$with_pgplotlib" != x ; then
+  LIBDIRS="$LIBDIRS $with_pgplotlib"
+fi
 
-# Extra places to look for third-party libraries.
-LIBDIRS="/local/pgplot      \
+AC_ARG_WITH([pgplotinc], [AS_HELP_STRING([--with-pgplotinc=DIR],
+            [directory containing pgplot header files])], [])
+if test "x$with_pgplotinc" != x ; then
+  INCDIRS="$INCDIRS $with_pgplotinc"
+fi
+
+AC_ARG_WITH([cfitsiolib], [AS_HELP_STRING([--with-cfitsiolib=DIR],
+            [directory containing cfitsio library])], [])
+if test "x$with_cfitsiolib" != x ; then
+  LIBDIRS="$LIBDIRS $with_cfitsiolib"
+fi
+
+AC_ARG_WITH([cfitsioinc], [AS_HELP_STRING([--with-cfitsioinc=DIR],
+            [directory containing cfitsio header files])], [])
+if test "x$with_cfitsioinc" != x ; then
+  INCDIRS="$INCDIRS $with_cfitsioinc"
+fi
+
+LIBDIRS="$LIBDIRS           \
+         /local/pgplot      \
          /local/cfitsio     \
          /local/lib         \
          /usr/local/pgplot  \
@@ -230,8 +293,8 @@ for LIBDIR in $LIBDIRS ; do
   AC_CHECK_FILE([$LIBDIR], [LDFLAGS="$LDFLAGS -L$LIBDIR"], [continue])
 done
 
-# Extra places to look for third-party include files.
-INCDIRS="/local/include \
+INCDIRS="$INCDIRS           \
+         /local/include     \
          /usr/local/include \
          /opt/local/include \
          /sw/include        \
@@ -326,7 +389,7 @@ AC_SUBST([CFITSIOLIB])
 AC_SUBST([GETWCSTAB])
 
 
-AC_CONFIG_FILES([makedefs])
+AC_CONFIG_FILES([makedefs wcslib.pc])
 AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h \
                    wcsconfig_utils.h])
 AC_OUTPUT

@@ -8129,74 +8129,74 @@ char *wcspihtext;
 #line 1 "wcspih.l"
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcspih.l,v 4.3.1.2 2009/04/30 02:33:27 cal103 Exp cal103 $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcspih.c,v 4.4 2009/08/06 07:43:11 cal103 Exp $
 *=============================================================================
 *
-*   wcspih.l is a Flex description file containing the definition of a lexical
-*   scanner for parsing the WCS keyrecords from a FITS primary image or image
-*   extension header.
+* wcspih.l is a Flex description file containing the definition of a lexical
+* scanner for parsing the WCS keyrecords from a FITS primary image or image
+* extension header.
 *
-*   wcspih.l requires Flex v2.5.4 or later.  Refer to wcshdr.h for a
-*   description of the user interface and operating notes.
+* wcspih.l requires Flex v2.5.4 or later.  Refer to wcshdr.h for a description
+* of the user interface and operating notes.
 *
-*   Implementation notes
-*   --------------------
-*   Use of the WCSAXESa keyword is not mandatory.  Its default value is "the
-*   larger of NAXIS and the largest index of these keywords [i.e. CRPIXj,
-*   PCi_j or CDi_j, CDELTi, CTYPEi, CRVALi, and CUNITi] found in the FITS
-*   header".  Consequently the definition of WCSAXESa effectively invalidates
-*   the use of NAXIS for determining the number of coordinate axes and forces
-*   a preliminary pass through the header to determine the "largest index" in
-*   headers where WCSAXESa was omitted.
+* Implementation notes
+* --------------------
+* Use of the WCSAXESa keyword is not mandatory.  Its default value is "the
+* larger of NAXIS and the largest index of these keywords [i.e. CRPIXj, PCi_j
+* or CDi_j, CDELTi, CTYPEi, CRVALi, and CUNITi] found in the FITS header".
+* Consequently the definition of WCSAXESa effectively invalidates the use of
+* NAXIS for determining the number of coordinate axes and forces a preliminary
+* pass through the header to determine the "largest index" in headers where
+* WCSAXESa was omitted.
 *
-*   Furthermore, since the use of WCSAXESa is optional, there is no way to
-*   determine the number of coordinate representations (the "a" value) other
-*   than by parsing all of the WCS keywords in the header; even if WCSAXESa
-*   was specified for some representations it cannot be known in advance
-*   whether it was specified for all of those present in the header.
+* Furthermore, since the use of WCSAXESa is optional, there is no way to
+* determine the number of coordinate representations (the "a" value) other
+* than by parsing all of the WCS keywords in the header; even if WCSAXESa was
+* specified for some representations it cannot be known in advance whether it
+* was specified for all of those present in the header.
 *
-*   Hence the definition of WCSAXESa forces the scanner to be implemented in
-*   two passes.  The first pass is used to determine the number of coordinate
-*   representations (up to 27) and the number of coordinate axes in each.
-*   Effectively WCSAXESa is ignored unless it exceeds the "largest index" in
-*   which case the keywords for the extra axes assume their default values.
-*   The number of PVi_ma and PSi_ma keywords in each representation is also
-*   counted in the first pass.
+* Hence the definition of WCSAXESa forces the scanner to be implemented in two
+* passes.  The first pass is used to determine the number of coordinate
+* representations (up to 27) and the number of coordinate axes in each.
+* Effectively WCSAXESa is ignored unless it exceeds the "largest index" in
+* which case the keywords for the extra axes assume their default values.  The
+* number of PVi_ma and PSi_ma keywords in each representation is also counted
+* in the first pass.
 *
-*   On completion of the first pass, memory is allocated for an array of the
-*   required number of wcsprm structs and each of these is initialized
-*   appropriately.  These structs are filled in the second pass.
+* On completion of the first pass, memory is allocated for an array of the
+* required number of wcsprm structs and each of these is initialized
+* appropriately.  These structs are filled in the second pass.
 *
-*   The parser does not check for duplicated keywords, it accepts the last
-*   encountered.
+* The parser does not check for duplicated keywords, it accepts the last
+* encountered.
 *
 *===========================================================================*/
 /* Options. */
@@ -8961,7 +8961,7 @@ YY_RULE_SETUP
 {
 	  sscanf(wcspihtext, "VSOURCE%c", &a);
 	
-	  if (relax & WCSHDR_VSOURCEa) {
+	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
 	    if (pass == 2) {
 	      vptr = vsource;
@@ -10608,9 +10608,9 @@ void wcspihfree (void * ptr )
 
 
 /*----------------------------------------------------------------------------
-*   Determine the number of coordinate representations (up to 27) and the
-*   number of coordinate axes in each, and count the number of PVi_ma and
-*   PSi_ma keywords in each representation.
+* Determine the number of coordinate representations (up to 27) and the
+* number of coordinate axes in each, and count the number of PVi_ma and
+* PSi_ma keywords in each representation.
 *---------------------------------------------------------------------------*/
 
 void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr)
@@ -10651,8 +10651,8 @@ void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr)
 
 
 /*----------------------------------------------------------------------------
-*   Allocate memory for an array of the required number of wcsprm structs and
-*   initialize each of them.
+* Allocate memory for an array of the required number of wcsprm structs and
+* initialize each of them.
 *---------------------------------------------------------------------------*/
 
 int wcspih_inits(
@@ -10725,8 +10725,8 @@ int wcspih_inits(
 
 
 /*----------------------------------------------------------------------------
-*   Interpret any VELREF keywords encountered for each coordinate
-*   representation.
+* Interpret any VELREF keywords encountered for each coordinate
+* representation.
 *---------------------------------------------------------------------------*/
 
 int wcspih_final(

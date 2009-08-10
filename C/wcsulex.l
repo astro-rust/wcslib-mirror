@@ -1,44 +1,44 @@
 /*============================================================================
 
-    WCSLIB 4.3 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2007, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsulex.l,v 4.3 2007/12/27 05:41:36 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcsulex.l,v 4.4 2009/08/06 07:41:33 cal103 Exp $
 *=============================================================================
 *
-*   wcsulex.l is a Flex description file containing the definition of a
-*   recursive, multi-buffered lexical scanner that parses FITS units
-*   specifications.
+* wcsulex.l is a Flex description file containing the definition of a
+* recursive, multi-buffered lexical scanner that parses FITS units
+* specifications.
 *
-*   It requires Flex v2.5.4 or later.
+* It requires Flex v2.5.4 or later.
 *
-*   Refer to wcsunits.h for a description of the user interface and operating
-*   notes.
+* Refer to wcsunits.h for a description of the user interface and operating
+* notes.
 *
 *===========================================================================*/
 
@@ -93,6 +93,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 #define _POSIX_SOURCE 1
 
 #include <math.h>
+#include <setjmp.h>
 #include <stdio.h>
 
 #include "wcsmath.h"
@@ -106,8 +107,9 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
   #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
 #endif
 
-void wcsulex_add(double *factor, double types[], double *expon,
-                 double *scale,  double units[]);
+/* Used in preempting the call to exit() by yy_fatal_error(). */
+jmp_buf wcsulex_abort_jmp_env;
+#define exit(status) longjmp(wcsulex_abort_jmp_env, status)
 
 %}
 
@@ -119,7 +121,9 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	int func_r, i, j;
 	double dexp, expon, factor, factor_r, types[WCSUNITS_NTYPE];
 	YY_BUFFER_STATE buf;
-        int yylex_destroy(void);
+	void add(double *factor, double types[], double *expon, double *scale,
+	    double units[]);
+	int yylex_destroy(void);
 	
 	*func = 0;
 	for (i = 0; i < WCSUNITS_NTYPE; i++) {
@@ -131,6 +135,12 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	*scale = 1.0;
 	
 	yy_scan_string(unitstr);
+	
+	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	if (setjmp(wcsulex_abort_jmp_env)) {
+	  return 9;
+	}
+	
 	BEGIN(INITIAL);
 	
 	#ifdef DEBUG
@@ -142,7 +152,7 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	  yy_set_bol(1);
 	}
 
-^"[" {
+^"["	{
 	  /* Rule 002. */
 	  if (bracket++) {
 	    BEGIN(FLUSH);
@@ -157,7 +167,7 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	  BEGIN(FLUSH);
 	}
 
-^10 {
+^10	{
 	  /* Rule 004. */
 	  factor = 10.0;
 	  BEGIN(EXPON);
@@ -184,7 +194,7 @@ void wcsulex_add(double *factor, double types[], double *expon,
 	  BEGIN(PAREN);
 	}
 
-^[*.] {
+^[*.]	{
 	  /* Rule 008: Leading binary multiply. */
 	  status = 2;
 	  BEGIN(FLUSH);
@@ -199,20 +209,20 @@ sqrt" "*"(" {
 	  BEGIN(PAREN);
 	}
 
-"(" {
+"("	{
 	  /* Rule 011: Gather terms in parentheses. */
 	  yyless(0);
 	  BEGIN(PAREN);
 	}
 
-[*.] {
+[*.]	{
 	  /* Rule 012. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  }
 	}
 
-"/" {
+"/"	{
 	  /* Rule 013. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
@@ -243,7 +253,7 @@ sqrt" "*"(" {
 	  BEGIN(FLUSH);
 	}
 
-. {
+.	{
 	  /* Rule 019. */
 	  status = 3;
 	  BEGIN(FLUSH);
@@ -864,7 +874,7 @@ sqrt" "*"(" {
 	  /* Rule 106. */
 	  sscanf(yytext, " %d", &i);
 	  expon *= (double)i;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -873,7 +883,7 @@ sqrt" "*"(" {
 	  /* Rule 107. */
 	  sscanf(yytext, " (%d)", &i);
 	  expon *= (double)i;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -882,7 +892,7 @@ sqrt" "*"(" {
 	  /* Rule 108. */
 	  sscanf(yytext, " (%d/%d)", &i, &j);
 	  expon *= (double)i / (double)j;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -891,7 +901,7 @@ sqrt" "*"(" {
 	  /* Rule 109. */
 	  sscanf(yytext, " (%lf)", &dexp);
 	  expon *= dexp;
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
@@ -901,7 +911,7 @@ sqrt" "*"(" {
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    BEGIN(INITIAL);
 	  }
 	}
@@ -911,7 +921,7 @@ sqrt" "*"(" {
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    unput('(');
 	    BEGIN(INITIAL);
 	  }
@@ -922,7 +932,7 @@ sqrt" "*"(" {
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    BEGIN(INITIAL);
 	  }
 	}
@@ -932,7 +942,7 @@ sqrt" "*"(" {
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	    expon = -1.0;
 	    BEGIN(INITIAL);
 	  }
@@ -940,7 +950,7 @@ sqrt" "*"(" {
 
 <EXPON>" "*"]" {
 	  /* Rule 114. */
-	  wcsulex_add(&factor, types, &expon, scale, units);
+	  add(&factor, types, &expon, scale, units);
 	  bracket = !bracket;
 	  BEGIN(FLUSH);
 	}
@@ -955,10 +965,10 @@ sqrt" "*"(" {
 	  /* Rule 116: Discard any remaining input. */
 	}
 
-<<EOF>> {
+<<EOF>>	{
 	  /* Rule unnumbered: End-of-string. */
 	  if (YY_START == EXPON) {
-	    wcsulex_add(&factor, types, &expon, scale, units);
+	    add(&factor, types, &expon, scale, units);
 	  }
 	
 	  yylex_destroy();
@@ -988,10 +998,10 @@ sqrt" "*"(" {
 %%
 
 /*----------------------------------------------------------------------------
-*   Accumulate a term in a units specification and reset work variables.
+* Accumulate a term in a units specification and reset work variables.
 *---------------------------------------------------------------------------*/
 
-void wcsulex_add(
+void add(
   double *factor,
   double types[],
   double *expon,

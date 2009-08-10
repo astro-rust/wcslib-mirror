@@ -1,0 +1,72 @@
+\form#0:$(x,y)$
+\form#1:$(\alpha,\delta)$
+\form#2:$(\phi,\theta)$
+\form#3:$\phi_0$
+\form#4:$\theta_0$
+\form#5:$\phi_{\mathrm p}$
+\form#6:$\theta_{\mathrm p}$
+\form#7:$\delta_{\mathrm p}$
+\form#8:$\pm$
+\form#9:$Z$
+\form#10:$X$
+\form#11:$Z'$
+\form#12:$n \times n$
+\form#13:$i n + j$
+\form#14:$i$
+\form#15:$j$
+\form#16:$ (x,y) = f(\phi) g(\theta) $
+\form#17:$ \theta $
+\form#18:$ g(\theta) $
+\form#19:$\phi$
+\form#20:$\theta$
+\form#21:$[-180^\circ,180^\circ]$
+\form#22:$[-90^\circ,90^\circ]$
+\form#23:$0^\circ.0000000001$
+\form#24:$1^\circ$
+\form#25:$5^\circ$
+\form#26:$180^\circ/\pi$
+\form#27:$x$
+\form#28:$y$
+\form#29:$S$
+\form#30:$P$
+\form#31:$dX/dS$
+\form#32:$dS/dX$
+\form#33:$G$
+\form#34:$m$
+\form#35:$\alpha$
+\form#36:$n_r$
+\form#37:$\lambda_r$
+\form#38:$n'_r$
+\form#39:$dn/d\lambda$
+\form#40:$\epsilon$
+\form#41:$X\leadsto P\rightarrow S$
+\form#42:$S\rightarrow P\leadsto X$
+\form#43:$cos$
+\form#44:$sin$
+\form#45:$180^\circ$
+\form#46:$0^\circ$
+\form#47:$\beta = v/c$
+\form#48:$= 1 / 2 \pi$
+\form#49:$= 2 \pi$
+\form#50:$= 1/h$
+\form#51:$= h$
+\form#52:$= c$
+\form#53:$= 1/c$
+\form#54:$(K_1, K_2,... K_M)$
+\form#55:$\leq$
+\form#56:$K_1 K_2 \ldots K_M$
+\form#57:$\Upsilon_m$
+\form#58:$K_1$
+\form#59:$(\phi_0,\theta_0)$
+\form#60:$\le$
+\form#61:$\pi/180^\circ$
+\form#62:$\sqrt{2}$
+\form#63:$1/\sqrt{2}$
+\form#64:$90^\circ$
+\form#65:$\beta$
+\form#66:$(\rho,\beta)$
+\form#67:$\arg(x,y)$
+\form#68:$v$
+\form#69:$1 < |v| < 1 + WCSTRIG\_TOL$
+\form#70:$|v| == 1$
+\form#71:$10^6$

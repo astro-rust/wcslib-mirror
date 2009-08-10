@@ -1,26 +1,25 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building WCSLIB 4.3.
+# GNU makefile for building WCSLIB 4.4.
 #
-#   Summary of the main targets
-#   ---------------------------
-#      all:       Do 'make all' in each subdirectory.
-#      check:     Do 'make check' in each subdirectory.
-#      tests:     Do 'make tests' in each subdirectory.
-#      install:   Do 'make install' in each subdirectory.
-#      realclean (or cleanest): Do 'make realclean' in each subdirectory.
-#      show_all:  Print the values of all variables used in this GNUmakefile.
-#      writable:  Run chmod recursively to make all sources writable.
+# Summary of the main targets
+# ---------------------------
+#   all:       Do 'make all' in each subdirectory.
+#   check:     Do 'make check' in each subdirectory.
+#   tests:     Do 'make tests' in each subdirectory.
+#   install:   Do 'make install' in each subdirectory.
+#   realclean (or cleanest): Do 'make realclean' in each subdirectory.
+#   show_all:  Print the values of all variables used in this GNUmakefile.
+#   writable:  Run chmod recursively to make all sources writable.
 #
-#   Notes:
-#      1) If you need to make changes then preferably modify makedefs.in
-#         instead.
+# Notes:
+#   1) If you need to make changes then preferably modify makedefs.in instead.
 #
-#      2) Refer also to the GNUmakefiles in subdirectories, particularly
-#         C/GNUmakefile.
+#   2) Refer also to the GNUmakefiles in subdirectories, particularly
+#      C/GNUmakefile.
 #
-#   Author: Mark Calabretta, Australia Telescope National Facility
-#   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3.1.3 2008/02/20 01:00:07 cal103 Exp cal103 $
+# Author: Mark Calabretta, Australia Telescope National Facility
+# http://www.atnf.csiro.au/~mcalabre/index.html
+# $Id: GNUmakefile,v 4.4 2009/08/10 01:12:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -28,11 +27,12 @@ include makedefs
 SUBDIRS := C Fortran pgsbox utils
 TSTDIRS := C Fortran pgsbox
 
-# Top of the 'make install' hierarchy: psgbox -> Fortran -> C.
+# Top of the 'make install' hierarchy: pgsbox -> Fortran -> C.
 INSTDIR := pgsbox
 
 # Is a Fortran compiler available?
 ifeq "$(FC)" ""
+  # No, skip pgsbox.
   SUBDIRS := C Fortran utils
   TSTDIRS := C
   INSTDIR := Fortran
@@ -40,6 +40,7 @@ endif
 
 # Is PGPLOT available?
 ifeq "$(PGPLOTINC)" ""
+  # No, skip pgsbox.
   SUBDIRS := $(filter-out pgsbox, $(SUBDIRS))
   INSTDIR := Fortran
 endif
@@ -70,7 +71,7 @@ check tests : show_all
 	     echo '' ; \
 	     $(TIMER) ; \
 	     $(MAKE) -k -C $$DIR $@ ; \
-	   done 
+	   done
 
 install :
 	$(MAKE) -k -C $(INSTDIR) $@
@@ -78,15 +79,20 @@ install :
 	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
+	if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
+	  $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
+	fi
+	$(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 realclean cleanest :
-	for DIR in $(SUBDIRS) ; do \
+	for DIR in $(SUBDIRS) doxygen ; do \
 	   $(MAKE) -C $$DIR realclean ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
 	$(RM) confdefs.h conftest.*
 	$(RM) config.log config.status configure.lineno
-	$(RM) wcsconfig.h wcsconfig_*.h makedefs
+	$(RM) makedefs wcslib.pc
+	$(RM) wcsconfig.h wcsconfig_*.h
 	$(RM) wcslib-*.tar.gz
 
 show_all ::
@@ -126,23 +132,28 @@ config.status : configure
 
 .PHONY : dist
 
-dist : realclean
+dist :
+	   $(MAKE) -C doxygen cleanest build
+	   $(MAKE) realclean
 	-@ echo $(WCSLIBV)/C/RCS        >  wcslib.X
 	-@ echo $(WCSLIBV)/C/flexed/RCS >> wcslib.X
 	-@ echo $(WCSLIBV)/C/test/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/doxygen/RCS  >> wcslib.X
 	-@ echo $(WCSLIBV)/Fortran/RCS  >> wcslib.X
 	-@ echo $(WCSLIBV)/Fortran/test/RCS >> wcslib.X
 	-@ echo $(WCSLIBV)/makedefs     >> wcslib.X
 	-@ echo $(WCSLIBV)/other        >> wcslib.X
 	-@ echo $(WCSLIBV)/pgsbox/RCS   >> wcslib.X
+	-@ echo $(WCSLIBV)/releases     >> wcslib.X
 	-@ echo $(WCSLIBV)/RCS          >> wcslib.X
+	-@ echo $(WCSLIBV)/TODO         >> wcslib.X
 	-@ echo $(WCSLIBV)/utils/RCS    >> wcslib.X
 	-@ echo $(WCSLIBV)/wcslib.X     >> wcslib.X
-	   tar cvfX ../$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
-	   mv ../$(WCSLIBV).tar ./$(WCSLIBV).tar
-	   rm -f wcslib.X $(WCSLIBV).tar.gz
-	   gzip --best $(WCSLIBV).tar
-	   chmod 444 $(WCSLIBV).tar.gz
+	   rm -f releases/$(WCSLIBV).tar.bz2
+	   tar cvfX releases/$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
+	   bzip2 releases/$(WCSLIBV).tar
+	   chmod 444 releases/$(WCSLIBV).tar.bz2
+	   rm -f wcslib.X
 
 configure : configure.ac
 	-@ echo ''

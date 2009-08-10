@@ -16645,77 +16645,77 @@ char *wcsbthtext;
 #line 1 "wcsbth.l"
 /*============================================================================
 
-    WCSLIB 4.4 - an implementation of the FITS WCS standard.
-    Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2009, Mark Calabretta
 
-    This file is part of WCSLIB.
+  This file is part of WCSLIB.
 
-    WCSLIB is free software: you can redistribute it and/or modify it under
-    the terms of the GNU Lesser General Public License as published by the
-    Free Software Foundation, either version 3 of the License, or (at your
-    option) any later version.
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-    WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
-    WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-    FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
-    more details.
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
 
-    Correspondence concerning WCSLIB may be directed to:
-       Internet email: mcalabre@atnf.csiro.au
-       Postal address: Dr. Mark Calabretta
-                       Australia Telescope National Facility, CSIRO
-                       PO Box 76
-                       Epping NSW 1710
-                       AUSTRALIA
+  Correspondence concerning WCSLIB may be directed to:
+    Internet email: mcalabre@atnf.csiro.au
+    Postal address: Dr. Mark Calabretta
+                    Australia Telescope National Facility, CSIRO
+                    PO Box 76
+                    Epping NSW 1710
+                    AUSTRALIA
 
-    Author: Mark Calabretta, Australia Telescope National Facility
-    http://www.atnf.csiro.au/~mcalabre/index.html
-    $Id: wcsbth.l,v 4.3.1.2 2009/04/30 02:42:20 cal103 Exp cal103 $
+  Author: Mark Calabretta, Australia Telescope National Facility
+  http://www.atnf.csiro.au/~mcalabre/index.html
+  $Id: wcsbth.c,v 4.4 2009/08/06 07:43:11 cal103 Exp $
 *=============================================================================
 *
-*   wcsbth.l is a Flex description file containing the definition of a lexical
-*   scanner for parsing the WCS keyrecords for one or more image arrays and/or
-*   pixel lists in a FITS binary table header.  It can also handle primary
-*   image and image extension headers.
+* wcsbth.l is a Flex description file containing the definition of a lexical
+* scanner for parsing the WCS keyrecords for one or more image arrays and/or
+* pixel lists in a FITS binary table header.  It can also handle primary image
+* and image extension headers.
 *
-*   wcsbth.l requires Flex v2.5.4 or later.  Refer to wcshdr.h for a
-*   description of the user interface and operating notes.
+* wcsbth.l requires Flex v2.5.4 or later.  Refer to wcshdr.h for a description
+* of the user interface and operating notes.
 *
-*   Implementation notes
-*   --------------------
-*   wcsbth() may be invoked with an option that causes it to recognise the
-*   image-header form of WCS keywords as defaults for each alternate
-*   coordinate representation (up to 27).  By design, with this option enabled
-*   wcsbth() can also handle primary image and image extension headers,
-*   effectively treating them as a single-column binary table though with WCS
-*   keywords of a different form.
+* Implementation notes
+* --------------------
+* wcsbth() may be invoked with an option that causes it to recognise the
+* image-header form of WCS keywords as defaults for each alternate coordinate
+* representation (up to 27).  By design, with this option enabled wcsbth() can
+* also handle primary image and image extension headers, effectively treating
+* them as a single-column binary table though with WCS keywords of a different
+* form.
 *
-*   NAXIS is always 2 for binary tables, it refers to the two-dimensional
-*   nature of the table.  Thus NAXIS does not count the number of image axes
-*   in either image arrays or pixels lists and for the latter there is not
-*   even a formal equivalent of WCSAXESa.  Hence NAXIS is always ignored and
-*   a first pass through the header is required to determine the number of
-*   images, the number of alternate coordinate representations for each image
-*   (up to 27), and the number of coordinate axes in each representation; this
-*   pass also counts the number of iPVn_ma and iPSn_ma or TVk_ma and TSk_ma
-*   keywords in each representation.
+* NAXIS is always 2 for binary tables, it refers to the two-dimensional nature
+* of the table.  Thus NAXIS does not count the number of image axes in either
+* image arrays or pixels lists and for the latter there is not even a formal
+* equivalent of WCSAXESa.  Hence NAXIS is always ignored and a first pass
+* through the header is required to determine the number of images, the number
+* of alternate coordinate representations for each image (up to 27), and the
+* number of coordinate axes in each representation; this pass also counts the
+* number of iPVn_ma and iPSn_ma or TVk_ma and TSk_ma keywords in each
+* representation.
 *
-*   On completion of the first pass, the association between column number
-*   and axis number is defined for each representation of a pixel list.
-*   Memory is allocated for an array of the required number of wcsprm structs
-*   and each of these is initialized appropriately.  These structs are filled
-*   in the second pass.
+* On completion of the first pass, the association between column number and
+* axis number is defined for each representation of a pixel list.  Memory is
+* allocated for an array of the required number of wcsprm structs and each of
+* these is initialized appropriately.  These structs are filled in the second
+* pass.
 *
-*   It is permissible for a scalar table column to contain degenerate (single-
-*   point) image arrays and simultaneously form one axis of a pixel list.
+* It is permissible for a scalar table column to contain degenerate (single-
+* point) image arrays and simultaneously form one axis of a pixel list.
 *
-*   The parser does not check for duplicated keywords, for most keywords it
-*   accepts the last encountered.
+* The parser does not check for duplicated keywords, for most keywords it
+* accepts the last encountered.
 *
-*   wcsbth() does not currently handle the Greenbank convention.
+* wcsbth() does not currently handle the Greenbank convention.
 *
 *===========================================================================*/
 /* Options. */
@@ -18297,7 +18297,7 @@ case 116:
 YY_RULE_SETUP
 #line 1173 "wcsbth.l"
 {
-	  if (relax & WCSHDR_VSOURCEa) {
+	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
 	    vptr = &(wcstem.zsource);
 	    special = wcsbth_vsource;
@@ -18325,7 +18325,7 @@ case 119:
 YY_RULE_SETUP
 #line 1196 "wcsbth.l"
 {
-	  if (relax & WCSHDR_VSOURCEa) {
+	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
 	    vptr = &(wcstem.zsource);
 	    special = wcsbth_vsource;
@@ -20513,29 +20513,29 @@ void wcsbthfree (void * ptr )
 
 
 /*----------------------------------------------------------------------------
-*   Perform first-pass tasks:
+* Perform first-pass tasks:
 *
-*   1) Count the number of coordinate axes in each of the 27 possible
-*      alternate image-header coordinate representations.  Also count the
-*      number of PVi_ma and PSi_ma keywords in each representation.
+* 1) Count the number of coordinate axes in each of the 27 possible alternate
+*    image-header coordinate representations.  Also count the number of PVi_ma
+*    and PSi_ma keywords in each representation.
 *
-*   2) Determine the number of binary table columns that have an image array
-*      with a coordinate representation (up to 999), and count the number of
-*      coordinate axes in each of the 27 possible alternates.  Also count the
-*      number of iVn_ma and iSn_ma keywords in each representation.
+* 2) Determine the number of binary table columns that have an image array
+*    with a coordinate representation (up to 999), and count the number of
+*    coordinate axes in each of the 27 possible alternates.  Also count the
+*    number of iVn_ma and iSn_ma keywords in each representation.
 *
-*   3) Determine the number of alternate pixel list coordinate representations
-*      (up to 27) and the table columns associated with each.  Also count the
-*      number of TVn_ma and TSn_ma keywords in each representation.
+* 3) Determine the number of alternate pixel list coordinate representations
+*    (up to 27) and the table columns associated with each.  Also count the
+*    number of TVn_ma and TSn_ma keywords in each representation.
 *
-*   In the first pass alts->arridx[icol][27] is used to determine the number
-*   of axes in each of 27 possible image-header coordinate descriptions
-*   (icol == 0) and each of the 27 possible coordinate representations for an
-*   image array in each column.
+* In the first pass alts->arridx[icol][27] is used to determine the number of
+* axes in each of 27 possible image-header coordinate descriptions (icol == 0)
+* and each of the 27 possible coordinate representations for an image array in
+* each column.
 *
-*   The elements of alts->pixlist[icol] are used as bit arrays to flag which
-*   of the 27 possible pixel list coordinate representations are associated
-*   each table column.
+* The elements of alts->pixlist[icol] are used as bit arrays to flag which of
+* the 27 possible pixel list coordinate representations are associated each
+* table column.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_pass1(
@@ -20664,11 +20664,10 @@ int wcsbth_pass1(
 
 
 /*----------------------------------------------------------------------------
-*   Perform initializations at the end of the first pass:
+* Perform initializations at the end of the first pass:
 *
-*   1) Determine the required number of wcsprm structs, allocate memory for
-*      an array of them and initialize each one.
-*
+* 1) Determine the required number of wcsprm structs, allocate memory for
+*    an array of them and initialize each one.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_init1(
@@ -20843,8 +20842,8 @@ int wcsbth_init1(
 
 
 /*----------------------------------------------------------------------------
-*   Return a pointer to the next wcsprm struct for a particular column number
-*   and alternate.
+* Return a pointer to the next wcsprm struct for a particular column number
+* and alternate.
 *---------------------------------------------------------------------------*/
 
 struct wcsprm *wcsbth_idx(
@@ -20891,8 +20890,8 @@ struct wcsprm *wcsbth_idx(
 
 
 /*----------------------------------------------------------------------------
-*   Return the axis number associated with the specified column number in a
-*   particular pixel list coordinate representation.
+* Return the axis number associated with the specified column number in a
+* particular pixel list coordinate representation.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_colax(
@@ -20923,7 +20922,7 @@ int wcsbth_colax(
 
 
 /*----------------------------------------------------------------------------
-*   Interpret EPOCH keywords.
+* Interpret EPOCH keywords.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_epoch(void *wptr)
@@ -20942,7 +20941,7 @@ int wcsbth_epoch(void *wptr)
 
 
 /*----------------------------------------------------------------------------
-*   Interpret VELREF keywords.
+* Interpret VELREF keywords.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_velref(void *wptr)
@@ -20968,7 +20967,7 @@ int wcsbth_velref(void *wptr)
 
 
 /*----------------------------------------------------------------------------
-*   Interpret VSOURCE keywords.
+* Interpret VSOURCE keywords.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_vsource(void *wptr)
@@ -20991,7 +20990,7 @@ int wcsbth_vsource(void *wptr)
 
 
 /*----------------------------------------------------------------------------
-*   Tie up loose ends.
+* Tie up loose ends.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_final(

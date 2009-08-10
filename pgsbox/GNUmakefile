@@ -1,27 +1,37 @@
 #-----------------------------------------------------------------------------
-#   GNU makefile for building PGSBOX 4.3.
+# GNU makefile for building PGSBOX 4.4.
 #
-#   Summary of the main targets
-#   ---------------------------
-#      build:     Build the library.
-#      clean:     Delete intermediate object files.
-#      cleaner:   clean, and also delete the test executables.
-#      realclean (or cleanest):  cleaner, and also delete the pgsbox and
-#                 WCSLIB object libraries.
-#      check (or test): Compile and run the test programs.
-#      tests:     Compile the test programs (but don't run them).
+# Summary of the main targets
+# ---------------------------
+#   build:     Build the library.
 #
-#   Notes:
-#      1) If you need to make changes then preferably modify ../makedefs.in
-#         instead and re-run configure.
+#   clean:     Delete intermediate object files.
 #
-#      2) In compiling the test programs, this makefile assumes that the
-#         WCSLIB 4.3 sources reside in ../C and ../Fortran (as in the
-#         distribution kit).
+#   cleaner:   clean, and also delete the test executables.
 #
-#   Author: Mark Calabretta, Australia Telescope National Facility
-#   http://www.atnf.csiro.au/~mcalabre/index.html
-#   $Id: GNUmakefile,v 4.3 2007/12/27 05:49:14 cal103 Exp $
+#   realclean (or cleanest):  cleaner, and also delete the pgsbox and
+#              WCSLIB object libraries.
+#
+#   check (or test): Compile and run the test programs.  By default they are
+#              executed in batch mode; use
+#
+#                gmake MODE=interactive check
+#
+#              to run them interactively.
+#
+#   tests:     Compile the test programs (but don't run them).
+#
+# Notes:
+#   1) If you need to make changes then preferably modify ../makedefs.in
+#      instead and re-run configure.
+#
+#   2) In compiling the test programs, this makefile assumes that the
+#      WCSLIB 4.4 sources reside in ../C and ../Fortran (as in the
+#      distribution kit).
+#
+# Author: Mark Calabretta, Australia Telescope National Facility
+# http://www.atnf.csiro.au/~mcalabre/index.html
+# $Id: GNUmakefile,v 4.4 2009/08/06 07:54:40 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -36,7 +46,8 @@ LIBWCS   := ../C/$(LIBWCS)
 
 CPPFLAGS += -I. -I.. -I../C
 
-vpath %.h   ../C
+vpath %.h   ..:../C
+vpath %.in  ..
 vpath %.inc ../Fortran
 
 # Pattern rules
@@ -92,12 +103,20 @@ check test : tests
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the PGSBOX test program, PGTEST:'
-	-@ ./pgtest < /dev/null
+	-@ if [ '$(MODE)' = interactive ] ; then \
+	     ./pgtest ; \
+	   else \
+	     ./pgtest < /dev/null ; \
+	   fi
 	-@ echo ''
 	-@ echo ''
 	-@ $(TIMER)
 	-@ echo 'Running the cpgsbox() test program, cpgtest:'
-	-@ ./cpgtest < /dev/null
+	-@ if [ '$(MODE)' = interactive ] ; then \
+	     ./cpgtest ; \
+	   else \
+	     ./cpgtest < /dev/null ; \
+	   fi
 
 tests : wcslib pgtest cpgtest
 
@@ -127,14 +146,18 @@ cpgtest : cpgtest.c lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
 
 GNUmakefile : ../makedefs ;
 
-../makedefs : ../makedefs.in ../config.status
+../makedefs ../wcsconfig_f77.h : makedefs.in wcsconfig_f77.h.in \
+    ../config.status
+	-@ $(RM) ../wcsconfig_f77.h
 	   cd .. && config.status
 
 # Dependencies
 #-------------
 
-$(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h
-$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h
+$(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
+$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
+                          wcsconfig_f77.h
 
 pgtest.o  : wcs.inc
-cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h
+cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h \
+            wcsconfig_f77.h
