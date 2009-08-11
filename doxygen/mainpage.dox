@@ -605,11 +605,11 @@ of the mathematical routines.
 - Middle level:
   @n
   @a twcs tests closure of wcss2p() and wcsp2s() for a number of selected
-  projections.  @a twcsmix verifies wcsmix() on the 1 degree grid of celestial
-  longitude and latitude for a number of selected projections.  It plots a
-  test grid for each projection and indicates the location of successful and
-  failed solutions.  @a twcssub tests the extraction of a coordinate
-  description for a subimage from a wcsprm struct by wcssub().
+  projections.  @a twcsmix verifies wcsmix() on the @f$1^\circ@f$ grid of
+  celestial longitude and latitude for a number of selected projections.  It
+  plots a test grid for each projection and indicates the location of
+  successful and failed solutions.  @a twcssub tests the extraction of a
+  coordinate description for a subimage from a wcsprm struct by wcssub().
   @n@n
   @a tunits tests wcsutrn(), wcsunits() and wcsulex(), the units specification
   translator, converter and parser, either interactively or using a list of
@@ -631,27 +631,31 @@ of the mathematical routines.
   parallels are projected at the same length as the equator.  On the other
   hand, @a tsph does test for closure in angular displacement.
   @n@n
-  The tolerance for reporting closure discrepancies is set at 1e-10 degree for
-  most projections; this is slightly less than 3 microarcsec.  The worst case
-  closure figure is reported for each projection and this is usually better
-  than the reporting tolerance by several orders of magnitude.  @a tprj1 and
-  @a tsph test closure at all points on the 1 degree grid of native longitude
-  and latitude and to within 5 degrees of any latitude of divergence for those
-  projections that cannot represent the full sphere.  Closure is also tested
-  at a sequence of points close to the reference point (@a tprj1) or pole
-  (@a tsph).
+  The tolerance for reporting closure discrepancies is set at @f$10^{-10}@f$
+  degree for most projections; this is slightly less than 3 microarcsec.  The
+  worst case closure figure is reported for each projection and this is
+  usually better than the reporting tolerance by several orders of magnitude.
+  @a tprj1 and @a tsph test closure at all points on the @f$1^\circ@f$ grid of
+  native longitude and latitude and to within @f$5^\circ@f$ of any latitude of
+  divergence for those projections that cannot represent the full sphere.
+  Closure is also tested at a sequence of points close to the reference point
+  (@a tprj1) or pole (@a tsph).
   @n@n
   Closure has been verified at all test points for SUN workstations.  However,
-  non-closure may be observed for other machines near native latitude -90 for
-  the zenithal, cylindrical and conic equal area projections (ZEA, CEA and
-  COE), and near divergent latitudes of projections such as the azimuthal
-  perspective and stereographic projections (AZP and STG).   Rounding errors
-  may also carry points between faces of the quad-cube projections (CSC, QSC,
-  and TSC).  Although such excursions may produce long lists of non-closure
-  points, this is not necessarily indicative of a fundamental problem.
+  non-closure may be observed for other machines near native latitude
+  @f$-90^\circ@f$ for the zenithal, cylindrical and conic equal area
+  projections (<TT><B>ZEA</B></TT>, <TT><B>CEA</B></TT> and
+  <TT><B>COE</B></TT>), and near divergent latitudes of projections such as
+  the azimuthal perspective and stereographic projections (<TT><B>AZP</B></TT>
+  and <TT><B>STG</B></TT>).   Rounding errors may also carry points between
+  faces of the quad-cube projections (<TT><B>CSC</B></TT>,
+  <TT><B>QSC</B></TT>, and <TT><B>TSC</B></TT>).  Although such excursions may
+  produce long lists of non-closure points, this is not necessarily indicative
+  of a fundamental problem.
   @n@n
-  Note that the inverse of the COBE quad-qube projection (CSC) is a polynomial
-  approximation and its closure tolerance is intrinsically poor.
+  Note that the inverse of the COBE quad-qube projection (<TT><B>CSC</B></TT>)
+  is a polynomial approximation and its closure tolerance is intrinsically
+  poor.
   @n@n
   Although tests for closure help to verify the internal consistency of the
   routines they do not verify them in an absolute sense.  This is partly
@@ -807,5 +811,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.2 2009/08/10 09:03:47 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.3 2009/08/11 01:16:12 cal103 Exp $
 */
