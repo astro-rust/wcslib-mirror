@@ -28,7 +28,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.2 2009/08/11 00:17:00 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -191,11 +191,12 @@ install : build
 	   fi
 	   $(INSTALL) -m 644 $(LIBWCS) $(LIBDIR)
 	   $(RANLIB) $(LIBDIR)/$(LIBWCS)
-	   $(RM) $(LIBDIR)/libwcs.a
+	   [ -L "$(LIBDIR)/libwcs.a" ] && $(RM) $(LIBDIR)/libwcs.a
 	   $(LN_S) $(LIBDIR)/$(LIBWCS) $(LIBDIR)/libwcs.a
 	-  if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
 	     if [ "$(SHRLN)" != "" ] ; then \
+	       [ -L "$(LIBDIR)/$(SHRLN)" ] && $(RM) $(LIBDIR)/$(SHRLN) ; \
 	       $(LN_S) $(LIBDIR)/$(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
 	     fi ; \
 	   fi
