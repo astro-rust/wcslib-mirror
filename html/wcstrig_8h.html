@@ -74,8 +74,8 @@ When dealing with celestial coordinate systems and spherical projections (some m
 <a class="el" href="wcstrig_8h.html#ee847369fa66666bfe1e72e7872499b6">sincosd()</a> </li>
 </ul>
 <p>
-These "trigd" routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_64.png"> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. WCSLIB provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_64.png">.<p>
-However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_64.png"> (compile with -DWCSTRIG_MACRO). These are typically 20% faster but may lead to problems near the poles. <hr><h2>Define Documentation</h2>
+These "trigd" routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. WCSLIB provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png">.<p>
+However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"> (compile with -DWCSTRIG_MACRO). These are typically 20% faster but may lead to problems near the poles. <hr><h2>Define Documentation</h2>
 <a class="anchor" name="dd1b8466211aa6885bed0619f32b35c7"></a><!-- doxytag: member="wcstrig.h::WCSTRIG_TOL" ref="dd1b8466211aa6885bed0619f32b35c7" args="" -->
 <div class="memitem">
 <div class="memproto">
@@ -328,15 +328,15 @@ If <img class="formulaInl" alt="$v$" src="form_68.png"> lies in the range <img c
 <b>atan2d</b>() returns the polar angle, <img class="formulaInl" alt="$\beta$" src="form_65.png">, in degrees, of polar coordinates <img class="formulaInl" alt="$(\rho,\beta)$" src="form_66.png"> corresponding Cartesian coordinates <img class="formulaInl" alt="$(x,y)$" src="form_0.png">. It is equivalent to the <img class="formulaInl" alt="$\arg(x,y)$" src="form_67.png"> function of WCS Paper II, though with transposed arguments.<p>
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
-    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>y</em>&nbsp;</td><td>Cartesian <img class="formulaInl" alt="$y$" src="form_28.png">-coordinate. </td></tr>
-    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>x</em>&nbsp;</td><td>Cartesian <img class="formulaInl" alt="$x$" src="form_27.png">-coordinate.</td></tr>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>y</em>&nbsp;</td><td>Cartesian <img class="formulaInl" alt="$y$" src="form_29.png">-coordinate. </td></tr>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>x</em>&nbsp;</td><td>Cartesian <img class="formulaInl" alt="$x$" src="form_28.png">-coordinate.</td></tr>
   </table>
 </dl>
 <dl class="return" compact><dt><b>Returns:</b></dt><dd>Polar angle of <img class="formulaInl" alt="$(x,y)$" src="form_0.png"> [deg]. </dd></dl>
 
 </div>
 </div><p>
-<hr size="1"><address style="align: right;"><small>Generated on Mon Aug 10 11:17:30 2009 for WCSLIB 4.4 by&nbsp;
+<hr size="1"><address style="align: right;"><small>Generated on Tue Aug 11 10:36:36 2009 for WCSLIB 4.4 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.1 </small></address>
 </body>

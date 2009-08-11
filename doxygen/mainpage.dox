@@ -139,9 +139,9 @@ essentially three levels, though some intermediate levels exist within these:
                      wcsprm struct out as a FITS header.
   - wcspih.l      -- Flex implementation of wcspih(), a lexical parser for WCS
                      "keyrecords" in an image header.  A @b @e keyrecord
-                     (formerly called "card image") consists of a keyword, its
-                     value - the @b @e keyvalue - and an optional comment, the
-                     @b @e keycomment.
+                     (formerly called "card image") consists of a
+                     @b @e keyword, its value - the @b @e keyvalue - and an
+                     optional comment, the @b @e keycomment.
   - wcsbth.l      -- Flex implementation of wcsbth() which parses binary table
                      image array and pixel list headers in addition to image
                      array headers.
@@ -217,19 +217,20 @@ essentially three levels, though some intermediate levels exist within these:
   an angular measure that provides an exact representation of the latitude of
   the north or south pole.  The WCSLIB routines use the following
   trigonometric functions that take or return angles in degrees:
-  - cosd(), sind(), tand(), acosd(), asind(), atand(), atan2d()
+  - cosd(), sind(), sincosd(), tand(), acosd(), asind(), atand(), atan2d()
   .
   @n
   These "trigd" routines are expected to handle angles that are a multiple of
-  90 degrees returning an exact result.  Some C implementations provide these
-  as part of a system library and in such cases it may (or may not!) be
+  @f$90^\circ@f$ returning an exact result.  Some C implementations provide
+  these as part of a system library and in such cases it may (or may not!) be
   preferable to use them.  wcstrig.c provides wrappers on the standard trig
-  functions based on radian measure, adding tests for multiples of 90 degrees.
+  functions based on radian measure, adding tests for multiples of
+  @f$90^\circ@f$.
   @n@n
   However, wcstrig.h also provides the choice of using preprocessor macro
-  implementations of the trigd functions that don't test for multiples of 90
-  degrees (compile with @c -DWCSTRIG_MACRO).  These are typically 20% faster
-  but may lead to problems near the poles.
+  implementations of the trigd functions that don't test for multiples of
+  @f$90^\circ@f$ (compile with @c -DWCSTRIG_MACRO).  These are typically 20%
+  faster but may lead to problems near the poles.
   - wcsmath.h     -- Defines mathematical and other constants.
   - wcstrig.h,c   -- Various implementations of trigd functions.
   - wcsutil.h,c   -- Simple utility functions for string manipulation, etc.
@@ -806,5 +807,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4 2009/08/06 07:58:37 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.2 2009/08/10 09:03:47 cal103 Exp cal103 $
 */

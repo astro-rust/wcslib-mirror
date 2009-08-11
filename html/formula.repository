@@ -14,55 +14,55 @@
 \form#13:$i n + j$
 \form#14:$i$
 \form#15:$j$
-\form#16:$ (x,y) = f(\phi) g(\theta) $
-\form#17:$ \theta $
-\form#18:$ g(\theta) $
-\form#19:$\phi$
-\form#20:$\theta$
-\form#21:$[-180^\circ,180^\circ]$
-\form#22:$[-90^\circ,90^\circ]$
-\form#23:$0^\circ.0000000001$
-\form#24:$1^\circ$
-\form#25:$5^\circ$
-\form#26:$180^\circ/\pi$
-\form#27:$x$
-\form#28:$y$
-\form#29:$S$
-\form#30:$P$
-\form#31:$dX/dS$
-\form#32:$dS/dX$
-\form#33:$G$
-\form#34:$m$
-\form#35:$\alpha$
-\form#36:$n_r$
-\form#37:$\lambda_r$
-\form#38:$n'_r$
-\form#39:$dn/d\lambda$
-\form#40:$\epsilon$
-\form#41:$X\leadsto P\rightarrow S$
-\form#42:$S\rightarrow P\leadsto X$
-\form#43:$cos$
-\form#44:$sin$
-\form#45:$180^\circ$
-\form#46:$0^\circ$
-\form#47:$\beta = v/c$
-\form#48:$= 1 / 2 \pi$
-\form#49:$= 2 \pi$
-\form#50:$= 1/h$
-\form#51:$= h$
-\form#52:$= c$
-\form#53:$= 1/c$
-\form#54:$(K_1, K_2,... K_M)$
-\form#55:$\leq$
-\form#56:$K_1 K_2 \ldots K_M$
-\form#57:$\Upsilon_m$
-\form#58:$K_1$
-\form#59:$(\phi_0,\theta_0)$
-\form#60:$\le$
-\form#61:$\pi/180^\circ$
-\form#62:$\sqrt{2}$
-\form#63:$1/\sqrt{2}$
-\form#64:$90^\circ$
+\form#16:$90^\circ$
+\form#17:$ (x,y) = f(\phi) g(\theta) $
+\form#18:$ \theta $
+\form#19:$ g(\theta) $
+\form#20:$\phi$
+\form#21:$\theta$
+\form#22:$[-180^\circ,180^\circ]$
+\form#23:$[-90^\circ,90^\circ]$
+\form#24:$0^\circ.0000000001$
+\form#25:$1^\circ$
+\form#26:$5^\circ$
+\form#27:$180^\circ/\pi$
+\form#28:$x$
+\form#29:$y$
+\form#30:$S$
+\form#31:$P$
+\form#32:$dX/dS$
+\form#33:$dS/dX$
+\form#34:$G$
+\form#35:$m$
+\form#36:$\alpha$
+\form#37:$n_r$
+\form#38:$\lambda_r$
+\form#39:$n'_r$
+\form#40:$dn/d\lambda$
+\form#41:$\epsilon$
+\form#42:$X\leadsto P\rightarrow S$
+\form#43:$S\rightarrow P\leadsto X$
+\form#44:$cos$
+\form#45:$sin$
+\form#46:$180^\circ$
+\form#47:$0^\circ$
+\form#48:$\beta = v/c$
+\form#49:$= 1 / 2 \pi$
+\form#50:$= 2 \pi$
+\form#51:$= 1/h$
+\form#52:$= h$
+\form#53:$= c$
+\form#54:$= 1/c$
+\form#55:$(K_1, K_2,... K_M)$
+\form#56:$\leq$
+\form#57:$K_1 K_2 \ldots K_M$
+\form#58:$\Upsilon_m$
+\form#59:$K_1$
+\form#60:$(\phi_0,\theta_0)$
+\form#61:$\le$
+\form#62:$\pi/180^\circ$
+\form#63:$\sqrt{2}$
+\form#64:$1/\sqrt{2}$
 \form#65:$\beta$
 \form#66:$(\rho,\beta)$
 \form#67:$\arg(x,y)$

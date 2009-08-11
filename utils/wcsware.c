@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsware.c,v 4.4 2009/07/23 04:29:29 cal103 Exp cal103 $
+  $Id: wcsware.c,v 4.4.1.1 2009/08/10 08:56:01 cal103 Exp cal103 $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and

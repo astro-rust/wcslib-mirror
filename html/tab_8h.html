@@ -260,7 +260,7 @@ Size of the tabprm struct in <em>int</em> units, used by the Fortran wrappers.
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>alloc</em>&nbsp;</td><td>If true, allocate memory unconditionally for arrays in the tabprm struct. <br>
  If false, it is assumed that pointers to these arrays have been set by the user except if they are null pointers in which case memory will be allocated for them regardless. (In other words, setting alloc true saves having to initalize these pointers to zero.) </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>M</em>&nbsp;</td><td>The number of tabular coordinate axes. </td></tr>
-    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>K</em>&nbsp;</td><td>Vector of length M whose elements <img class="formulaInl" alt="$(K_1, K_2,... K_M)$" src="form_54.png"> record the lengths of the axes of the coordinate array and of each indexing vector. M and K[] are used to determine the length of the various tabprm arrays and therefore the amount of memory to allocate for them. Their values are copied into the tabprm struct. <br>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>K</em>&nbsp;</td><td>Vector of length M whose elements <img class="formulaInl" alt="$(K_1, K_2,... K_M)$" src="form_55.png"> record the lengths of the axes of the coordinate array and of each indexing vector. M and K[] are used to determine the length of the various tabprm arrays and therefore the amount of memory to allocate for them. Their values are copied into the tabprm struct. <br>
  It is permissible to set K (i.e. the address of the array) to zero which has the same effect as setting each element of K[] to zero. In this case no memory will be allocated for the index vectors or coordinate array in the tabprm struct. These together with the K vector must be set separately before calling <a class="el" href="tab_8h.html#519e8e4503f7c41c0f99e8597171c97f">tabset()</a>.</td></tr>
     <tr><td valign="top"><tt>[in,out]</tt>&nbsp;</td><td valign="top"><em>tab</em>&nbsp;</td><td>Tabular transformation parameters. Note that, in order to initialize memory management <a class="el" href="structtabprm.html#27a7b0b12492e1b5f19242ec0eff8e08">tabprm::flag</a> should be set to -1 when tab is initialized for the first time (memory leaks may result if it had already been initialized).</td></tr>
   </table>
@@ -588,7 +588,7 @@ Note that this routine need not be called directly; it will be invoked by <a cla
 Error messages to match the status value returned from each function. 
 </div>
 </div><p>
-<hr size="1"><address style="align: right;"><small>Generated on Mon Aug 10 11:17:30 2009 for WCSLIB 4.4 by&nbsp;
+<hr size="1"><address style="align: right;"><small>Generated on Tue Aug 11 10:36:36 2009 for WCSLIB 4.4 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.1 </small></address>
 </body>

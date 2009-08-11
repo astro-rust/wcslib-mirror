@@ -1,3 +1,14 @@
+WCSLIB version 4.4.1 (2009/08/11)
+---------------------------------
+
+* General
+
+  - Fixes for installation of the CHANGES file and for the creation of a
+    symbolic link for the sharable library if one already exists.
+
+* (No changes to any of the libraries.)
+
+
 WCSLIB version 4.4 (2009/08/10)
 -------------------------------
 
@@ -1445,4 +1456,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 0.1 2009/08/10 01:15:34 cal103 Exp $
+$Id: CHANGES,v 4.4 2009/08/10 01:15:34 cal103 Exp cal103 $

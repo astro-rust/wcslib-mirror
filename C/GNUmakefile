@@ -28,7 +28,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4 2009/08/06 07:41:33 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2009/08/11 00:35:47 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -191,12 +191,13 @@ install : build
 	   fi
 	   $(INSTALL) -m 644 $(LIBWCS) $(LIBDIR)
 	   $(RANLIB) $(LIBDIR)/$(LIBWCS)
-	   $(RM) $(LIBDIR)/libwcs.a
-	   $(LN_S) $(LIBDIR)/$(LIBWCS) $(LIBDIR)/libwcs.a
+	   [ -L "$(LIBDIR)/libwcs.a" ] && $(RM) $(LIBDIR)/libwcs.a
+	   $(LN_S) $(LIBWCS) $(LIBDIR)/libwcs.a
 	-  if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
 	     if [ "$(SHRLN)" != "" ] ; then \
-	       $(LN_S) $(LIBDIR)/$(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
+	       [ -L "$(LIBDIR)/$(SHRLN)" ] && $(RM) $(LIBDIR)/$(SHRLN) ; \
+	       $(LN_S) $(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
 	     fi ; \
 	   fi
 	-  if [ ! -d "$(INCDIR)" ] ; then \
@@ -204,7 +205,7 @@ install : build
 	   fi
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 	   $(RM) $(INCLINK)
-	   $(LN_S) $(INCDIR) $(INCLINK)
+	   $(LN_S) $(WCSLIBV) $(INCLINK)
 
 clean :
 	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)

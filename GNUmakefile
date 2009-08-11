@@ -19,7 +19,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4 2009/08/10 01:12:09 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2009/08/11 00:05:17 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -77,6 +77,7 @@ install :
 	$(MAKE) -k -C $(INSTDIR) $@
 	$(MAKE) -k -C utils $@
 	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
+	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
 	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
 	$(INSTALL) -m 444 README  $(INCDIR)/README
 	if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
@@ -149,10 +150,10 @@ dist :
 	-@ echo $(WCSLIBV)/TODO         >> wcslib.X
 	-@ echo $(WCSLIBV)/utils/RCS    >> wcslib.X
 	-@ echo $(WCSLIBV)/wcslib.X     >> wcslib.X
-	   rm -f releases/$(WCSLIBV).tar.bz2
-	   tar cvfX releases/$(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
-	   bzip2 releases/$(WCSLIBV).tar
-	   chmod 444 releases/$(WCSLIBV).tar.bz2
+	   rm -f $(WCSLIBV).tar.bz2
+	   tar cvfX $(WCSLIBV).tar wcslib.X -C .. $(WCSLIBV)
+	   bzip2 $(WCSLIBV).tar
+	   chmod 444 $(WCSLIBV).tar.bz2
 	   rm -f wcslib.X
 
 configure : configure.ac

@@ -10087,7 +10087,7 @@ char *fitshdrtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: fitshdr.c,v 4.4 2009/08/06 07:43:11 cal103 Exp $
+  $Id: fitshdr.c,v 4.4.1.1 2009/08/10 08:54:01 cal103 Exp cal103 $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
