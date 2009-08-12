@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: sph.c,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+  $Id: sph.c,v 4.4.1.2 2009/08/12 08:22:27 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -71,29 +71,58 @@ int sphx2s(
 
 
   /* Check for a simple change in origin of longitude. */
-  if (eul[1] == 0.0) {
-    dlng = fmod(eul[0] + 180.0 - eul[2], 360.0);
+  if (eul[4] == 0.0) {
+    if (eul[1] == 0.0) {
+      dlng = fmod(eul[0] + 180.0 - eul[2], 360.0);
 
-    lngp = lng;
-    latp = lat;
-    phip   = phi;
-    thetap = theta;
-    for (itheta = 0; itheta < ntheta; itheta++, phip += spt, thetap += spt) {
-      for (iphi = 0; iphi < mphi; iphi++, lngp += sll, latp += sll) {
-        *lngp = *phip + dlng;
-        *latp = *thetap;
+      lngp = lng;
+      latp = lat;
+      phip   = phi;
+      thetap = theta;
+      for (itheta = 0; itheta < ntheta; itheta++, phip += spt, thetap += spt) {
+        for (iphi = 0; iphi < mphi; iphi++, lngp += sll, latp += sll) {
+          *lngp = *phip + dlng;
+          *latp = *thetap;
 
-        /* Normalize the celestial longitude. */
-        if (eul[0] >= 0.0) {
-          if (*lngp < 0.0) *lngp += 360.0;
-        } else {
-          if (*lngp > 0.0) *lngp -= 360.0;
+          /* Normalize the celestial longitude. */
+          if (eul[0] >= 0.0) {
+            if (*lngp < 0.0) *lngp += 360.0;
+          } else {
+            if (*lngp > 0.0) *lngp -= 360.0;
+          }
+
+          if (*lngp > 360.0) {
+            *lngp -= 360.0;
+          } else if (*lngp < -360.0) {
+            *lngp += 360.0;
+          }
         }
+      }
 
-        if (*lngp > 360.0) {
-          *lngp -= 360.0;
-        } else if (*lngp < -360.0) {
-          *lngp += 360.0;
+    } else {
+      dlng = fmod(eul[0] + eul[2], 360.0);
+
+      lngp = lng;
+      latp = lat;
+      phip   = phi;
+      thetap = theta;
+      for (itheta = 0; itheta < ntheta; itheta++, phip += spt, thetap += spt) {
+        for (iphi = 0; iphi < mphi; iphi++, lngp += sll, latp += sll) {
+          *lngp = dlng - *phip;
+          *latp = -(*thetap);
+
+          /* Normalize the celestial longitude. */
+          if (eul[0] >= 0.0) {
+            if (*lngp < 0.0) *lngp += 360.0;
+          } else {
+            if (*lngp > 0.0) *lngp -= 360.0;
+          }
+
+          if (*lngp > 360.0) {
+            *lngp -= 360.0;
+          } else if (*lngp < -360.0) {
+            *lngp += 360.0;
+          }
         }
       }
     }
@@ -217,23 +246,46 @@ int sphs2x(
 
 
   /* Check for a simple change in origin of longitude. */
-  if (eul[1] == 0.0) {
-    dphi = fmod(eul[2] - 180.0 - eul[0], 360.0);
+  if (eul[4] == 0.0) {
+    if (eul[1] == 0.0) {
+      dphi = fmod(eul[2] - 180.0 - eul[0], 360.0);
 
-    lngp = lng;
-    latp = lat;
-    phip   = phi;
-    thetap = theta;
-    for (ilat = 0; ilat < nlat; ilat++, lngp += sll, latp += sll) {
-      for (ilng = 0; ilng < mlng; ilng++, phip += spt, thetap += spt) {
-        *phip = fmod(*lngp + dphi, 360.0);
-        *thetap = *latp;
+      lngp = lng;
+      latp = lat;
+      phip   = phi;
+      thetap = theta;
+      for (ilat = 0; ilat < nlat; ilat++, lngp += sll, latp += sll) {
+        for (ilng = 0; ilng < mlng; ilng++, phip += spt, thetap += spt) {
+          *phip = fmod(*lngp + dphi, 360.0);
+          *thetap = *latp;
 
-        /* Normalize the native longitude. */
-        if (*phip > 180.0) {
-          *phip -= 360.0;
-        } else if (*phip < -180.0) {
-          *phip += 360.0;
+          /* Normalize the native longitude. */
+          if (*phip > 180.0) {
+            *phip -= 360.0;
+          } else if (*phip < -180.0) {
+            *phip += 360.0;
+          }
+        }
+      }
+
+    } else {
+      dphi = fmod(eul[2] + eul[0], 360.0);
+
+      lngp = lng;
+      latp = lat;
+      phip   = phi;
+      thetap = theta;
+      for (ilat = 0; ilat < nlat; ilat++, lngp += sll, latp += sll) {
+        for (ilng = 0; ilng < mlng; ilng++, phip += spt, thetap += spt) {
+          *phip = fmod(dphi - *lngp, 360.0);
+          *thetap = -(*latp);
+
+          /* Normalize the native longitude. */
+          if (*phip > 180.0) {
+            *phip -= 360.0;
+          } else if (*phip < -180.0) {
+            *phip += 360.0;
+          }
         }
       }
     }
