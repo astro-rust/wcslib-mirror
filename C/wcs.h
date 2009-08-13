@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.h,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+  $Id: wcs.h,v 4.4.1.2 2009/08/13 04:20:33 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -411,7 +411,8 @@
 *   stat      int[ncoord]
 *                       Status return value for each coordinate:
 *                         0: Success.
-*                         1: Invalid pixel coordinate.
+*                         1+: A bit mask indicating invalid pixel coordinate
+*                            element(s).
 *
 * Function return value:
 *             int       Status return value:
@@ -472,7 +473,8 @@
 *   stat      int[ncoord]
 *                       Status return value for each coordinate:
 *                         0: Success.
-*                         1: Invalid world coordinate.
+*                         1+: A bit mask indicating invalid world coordinate
+*                            element(s).
 *
 * Function return value:
 *             int       Status return value:
