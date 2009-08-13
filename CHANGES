@@ -1,3 +1,19 @@
+WCSLIB version 4.4.2 (2009/08/13)
+---------------------------------
+
+* C library
+
+  - In sphx2s() and sphs2x(), handle the case where |eul[1]| = 180.0
+    separately for speed and accuracy.  This change also fixes a rare
+    and subtle bug in cels2x() that occurs when celprm::isolat is set
+    and the magnitude of the first latitude in the lat[] vector exceeds
+    90 deg (reported by Hans Terlouw).
+
+* General
+
+  - Fix relating to creation of symlinks when installing the libraries.
+
+
 WCSLIB version 4.4.1 (2009/08/11)
 ---------------------------------
 
@@ -59,7 +75,8 @@ WCSLIB version 4.4 (2009/08/10)
   - Flex code: moved declaration of helper functions out of global
     scope.
 
-  - Fixed call to wcss2p() in twcshdr.
+  - Fixed the call to wcss2p() in twcshdr (in a section of code not
+    usually exercised).
 
 * Fortran wrappers
 
@@ -74,7 +91,8 @@ WCSLIB version 4.4 (2009/08/10)
     the wrapper functions.  Likewise updated TABLEN (in tab.inc) for
     changes to tabprm, and added CEL_LATPREQ for celprm.
 
-  - Struct lengths are now long enough to accomodate 64-bit machines.
+  - Struct lengths (WCSLEN, PRJLEN, etc.) are now long enough to
+    accomodate 64-bit machines.
 
   - Updated the flag bits for the RELAX argument in wcshdr.inc to
     reflect changes to wcshdr.h made in v4.3.  Renamed WCSHDR_VSOURCEa

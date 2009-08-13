@@ -18,55 +18,57 @@
 \form#17:$ (x,y) = f(\phi) g(\theta) $
 \form#18:$ \theta $
 \form#19:$ g(\theta) $
-\form#20:$\phi$
-\form#21:$\theta$
-\form#22:$[-180^\circ,180^\circ]$
-\form#23:$[-90^\circ,90^\circ]$
-\form#24:$0^\circ.0000000001$
-\form#25:$1^\circ$
-\form#26:$5^\circ$
-\form#27:$180^\circ/\pi$
-\form#28:$x$
-\form#29:$y$
-\form#30:$S$
-\form#31:$P$
-\form#32:$dX/dS$
-\form#33:$dS/dX$
-\form#34:$G$
-\form#35:$m$
-\form#36:$\alpha$
-\form#37:$n_r$
-\form#38:$\lambda_r$
-\form#39:$n'_r$
-\form#40:$dn/d\lambda$
-\form#41:$\epsilon$
-\form#42:$X\leadsto P\rightarrow S$
-\form#43:$S\rightarrow P\leadsto X$
-\form#44:$cos$
-\form#45:$sin$
-\form#46:$180^\circ$
-\form#47:$0^\circ$
-\form#48:$\beta = v/c$
-\form#49:$= 1 / 2 \pi$
-\form#50:$= 2 \pi$
-\form#51:$= 1/h$
-\form#52:$= h$
-\form#53:$= c$
-\form#54:$= 1/c$
-\form#55:$(K_1, K_2,... K_M)$
-\form#56:$\leq$
-\form#57:$K_1 K_2 \ldots K_M$
-\form#58:$\Upsilon_m$
-\form#59:$K_1$
-\form#60:$(\phi_0,\theta_0)$
-\form#61:$\le$
-\form#62:$\pi/180^\circ$
-\form#63:$\sqrt{2}$
-\form#64:$1/\sqrt{2}$
-\form#65:$\beta$
-\form#66:$(\rho,\beta)$
-\form#67:$\arg(x,y)$
-\form#68:$v$
-\form#69:$1 < |v| < 1 + WCSTRIG\_TOL$
-\form#70:$|v| == 1$
-\form#71:$10^6$
+\form#20:$1^\circ$
+\form#21:$10^{-10}$
+\form#22:$5^\circ$
+\form#23:$-90^\circ$
+\form#24:$\phi$
+\form#25:$\theta$
+\form#26:$[-180^\circ,180^\circ]$
+\form#27:$[-90^\circ,90^\circ]$
+\form#28:$0^\circ.0000000001$
+\form#29:$180^\circ/\pi$
+\form#30:$x$
+\form#31:$y$
+\form#32:$S$
+\form#33:$P$
+\form#34:$dX/dS$
+\form#35:$dS/dX$
+\form#36:$G$
+\form#37:$m$
+\form#38:$\alpha$
+\form#39:$n_r$
+\form#40:$\lambda_r$
+\form#41:$n'_r$
+\form#42:$dn/d\lambda$
+\form#43:$\epsilon$
+\form#44:$X\leadsto P\rightarrow S$
+\form#45:$S\rightarrow P\leadsto X$
+\form#46:$cos$
+\form#47:$sin$
+\form#48:$180^\circ$
+\form#49:$0^\circ$
+\form#50:$\beta = v/c$
+\form#51:$= 1 / 2 \pi$
+\form#52:$= 2 \pi$
+\form#53:$= 1/h$
+\form#54:$= h$
+\form#55:$= c$
+\form#56:$= 1/c$
+\form#57:$(K_1, K_2,... K_M)$
+\form#58:$\leq$
+\form#59:$K_1 K_2 \ldots K_M$
+\form#60:$\Upsilon_m$
+\form#61:$K_1$
+\form#62:$(\phi_0,\theta_0)$
+\form#63:$\le$
+\form#64:$\pi/180^\circ$
+\form#65:$\sqrt{2}$
+\form#66:$1/\sqrt{2}$
+\form#67:$\beta$
+\form#68:$(\rho,\beta)$
+\form#69:$\arg(x,y)$
+\form#70:$v$
+\form#71:$1 < |v| < 1 + WCSTRIG\_TOL$
+\form#72:$|v| == 1$
+\form#73:$10^6$

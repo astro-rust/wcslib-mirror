@@ -107,7 +107,7 @@ A utility function, <a class="el" href="sph_8h.html#ec6222fe1e4d807c9b59980b8e54
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>eul</em>&nbsp;</td><td>Euler angles for the transformation:<ul>
-<li>0: Celestial longitude of the native pole [deg].</li><li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li><li>2: Native longitude of the celestial pole [deg].</li><li>3: <img class="formulaInl" alt="$cos$" src="form_44.png">(eul[1])</li><li>4: <img class="formulaInl" alt="$sin$" src="form_45.png">(eul[1]) </li></ul>
+<li>0: Celestial longitude of the native pole [deg].</li><li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li><li>2: Native longitude of the celestial pole [deg].</li><li>3: <img class="formulaInl" alt="$cos$" src="form_46.png">(eul[1])</li><li>4: <img class="formulaInl" alt="$sin$" src="form_47.png">(eul[1]) </li></ul>
 </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>nphi,ntheta</em>&nbsp;</td><td>Vector lengths. </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>spt,sxy</em>&nbsp;</td><td>Vector strides. </td></tr>
@@ -193,7 +193,7 @@ A utility function, <a class="el" href="sph_8h.html#ec6222fe1e4d807c9b59980b8e54
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>eul</em>&nbsp;</td><td>Euler angles for the transformation:<ul>
-<li>0: Celestial longitude of the native pole [deg].</li><li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li><li>2: Native longitude of the celestial pole [deg].</li><li>3: <img class="formulaInl" alt="$cos$" src="form_44.png">(eul[1])</li><li>4: <img class="formulaInl" alt="$sin$" src="form_45.png">(eul[1]) </li></ul>
+<li>0: Celestial longitude of the native pole [deg].</li><li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li><li>2: Native longitude of the celestial pole [deg].</li><li>3: <img class="formulaInl" alt="$cos$" src="form_46.png">(eul[1])</li><li>4: <img class="formulaInl" alt="$sin$" src="form_47.png">(eul[1]) </li></ul>
 </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>nlng,nlat</em>&nbsp;</td><td>Vector lengths. </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>sll,spt</em>&nbsp;</td><td>Vector strides. </td></tr>
@@ -283,11 +283,11 @@ A utility function, <a class="el" href="sph_8h.html#ec6222fe1e4d807c9b59980b8e54
 The angular distance and generalized position angle are readily obtained from the longitude and latitude of the field point in the new system.<p>
 It is evident that the coordinate system in which the two points are expressed is irrelevant to the determination of the angular separation between the points. However, this is not true of the generalized position angle.<p>
 The generalized position angle is here defined as the angle of intersection of the great circle containing the reference and field points with that containing the reference point and the pole. It has its normal meaning when the the reference and field points are specified in equatorial coordinates (right ascension and declination).<p>
-Interchanging the reference and field points changes the position angle in a non-intuitive way (because the sum of the angles of a spherical triangle normally exceeds <img class="formulaInl" alt="$180^\circ$" src="form_46.png">).<p>
-The position angle is undefined if the reference and field points are coincident or antipodal. This may be detected by checking for a distance of <img class="formulaInl" alt="$0^\circ$" src="form_47.png"> or <img class="formulaInl" alt="$180^\circ$" src="form_46.png"> (within rounding tolerance). <b>sphdpa</b>() will return an arbitrary position angle in such circumstances. 
+Interchanging the reference and field points changes the position angle in a non-intuitive way (because the sum of the angles of a spherical triangle normally exceeds <img class="formulaInl" alt="$180^\circ$" src="form_48.png">).<p>
+The position angle is undefined if the reference and field points are coincident or antipodal. This may be detected by checking for a distance of <img class="formulaInl" alt="$0^\circ$" src="form_49.png"> or <img class="formulaInl" alt="$180^\circ$" src="form_48.png"> (within rounding tolerance). <b>sphdpa</b>() will return an arbitrary position angle in such circumstances. 
 </div>
 </div><p>
-<hr size="1"><address style="align: right;"><small>Generated on Tue Aug 11 10:36:36 2009 for WCSLIB 4.4 by&nbsp;
+<hr size="1"><address style="align: right;"><small>Generated on Thu Aug 13 14:37:07 2009 for WCSLIB 4.4 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.1 </small></address>
 </body>
