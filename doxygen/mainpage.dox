@@ -99,10 +99,13 @@ Several implementations of the FITS WCS standards are available:
   - @b wcstools, developed by Doug Mink, may be obtained from
     http://tdc-www.harvard.edu/software/wcstools/.
 
-  - @b AST, developed by David Berry within the (now-defunct) U.K. Starlink
-    project, http://www.starlink.ac.uk/ast/.  A useful utility for
-    experimenting with FITS WCS descriptions is also provided; go to the
-    above site and then look at the section entitled "FITS-WCS Plotting Demo".
+  - @b AST, developed by David Berry within the U.K. Starlink project,
+    http://www.starlink.ac.uk/ast/ and now supported by JAC, Hawaii
+    http://starlink.jach.hawaii.edu/starlink/.
+    
+    A useful utility for experimenting with FITS WCS descriptions is also
+    provided; go to the above site and then look at the section entitled
+    "FITS-WCS Plotting Demo".
 
 Python wrappers to @ref overview "WCSLIB" are provided by
 
@@ -140,14 +143,14 @@ you read it, best do a web search):
 
   - RPM (general) http://v2.www.rpmseek.com/cat/Libraries.html?hl=com&cx=591:W
 
-The general FITS IO library, <B>CFITSIO</B> is available from
+Bill Pence's general FITS IO library, <B>CFITSIO</B> is available from
 http://heasarc.gsfc.nasa.gov/fitsio/.  It is used optionally by some of the
 high-level WCSLIB test programs and is required by two of the utility
 programs.
 
-<B>PGPLOT</B>, a Fortran plotting package on which @ref pgsbox "PGSBOX" is
-based and also used by some of the WCSLIB self-test suite and a utility
-program, is available from http://astro.caltech.edu/~tjp/pgplot/.
+<B>PGPLOT</B>, Tim Pearson's Fortran plotting package on which @ref pgsbox
+"PGSBOX" is based, also used by some of the WCSLIB self-test suite and a
+utility program, is available from http://astro.caltech.edu/~tjp/pgplot/.
 */
 
 
@@ -847,5 +850,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.4 2009/08/18 04:46:59 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.5 2009/08/18 05:25:01 cal103 Exp $
 */
