@@ -99,19 +99,55 @@ Several implementations of the FITS WCS standards are available:
   - @b wcstools, developed by Doug Mink, may be obtained from
     http://tdc-www.harvard.edu/software/wcstools/.
 
-  - @b AST, developed by David Berry within the U.K. Starlink project,
-    http://www.starlink.ac.uk/ast/.  A useful utility for experimenting
-    with FITS WCS descriptions is also provided; go to the above site and
-    then look at the section entitled "FITS-WCS Plotting Demo".
+  - @b AST, developed by David Berry within the (now-defunct) U.K. Starlink
+    project, http://www.starlink.ac.uk/ast/.  A useful utility for
+    experimenting with FITS WCS descriptions is also provided; go to the
+    above site and then look at the section entitled "FITS-WCS Plotting Demo".
 
-The general FITS IO library, @b CFITSIO is available from
+Python wrappers to @ref overview "WCSLIB" are provided by
+
+  - The <B>Kapteyn Package</B> http://www.astro.rug.nl/software/kapteyn/ by
+    Hans Terlouw.
+
+  - <B>pywcs</B>, http://stsdas.stsci.edu/astrolib/pywcs/ by
+    Michael Droettboom.
+
+Java is supported via
+
+  - CADC/CCDA Java Native Interface (JNI) bindings to @ref overview "WCSLIB"
+    4.2 http://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/cadc/source/ by
+    Patrick Dowler.
+
+Recommended WCS-aware FITS image viewers:
+
+  - Bill Joye's <B>DS9</B> (http://hea-www.harvard.edu/RD/ds9/), and <B>Fv</B>
+    by Pan Chai (http://heasarc.gsfc.nasa.gov/ftools/fv/) both handle 2-D
+    images.
+  
+Currently (2009/08/18) I know of no image viewers that handle 1-D spectra
+properly nor multi-dimensional data, not even multi-dimensional data with
+only two non-degenerate image axes (please inform me if you know otherwise).
+
+Pre-built @ref overview "WCSLIB" packages are available, generally a little
+behind the main release (this list will probably be out-of-date by the time
+you read it, best do a web search):
+
+  - Fedora (RPM), https://admin.fedoraproject.org/pkgdb/packages/name/wcslib
+
+  - Fresh Ports (RPM), http://www.freshports.org/astro/wcslib/
+
+  - Gentoo, http://packages.gentoo.org/package/sci-astronomy/wcslib
+
+  - RPM (general) http://v2.www.rpmseek.com/cat/Libraries.html?hl=com&cx=591:W
+
+The general FITS IO library, <B>CFITSIO</B> is available from
 http://heasarc.gsfc.nasa.gov/fitsio/.  It is used optionally by some of the
 high-level WCSLIB test programs and is required by two of the utility
 programs.
 
-@b PGPLOT, a Fortran plotting package on which @ref pgsbox "PGSBOX" is based
-and also used by some of the WCSLIB self-test suite and a utility program, is
-available from http://astro.caltech.edu/~tjp/pgplot/.
+<B>PGPLOT</B>, a Fortran plotting package on which @ref pgsbox "PGSBOX" is
+based and also used by some of the WCSLIB self-test suite and a utility
+program, is available from http://astro.caltech.edu/~tjp/pgplot/.
 */
 
 
@@ -573,7 +609,7 @@ With the following exceptions WCSLIB 4.4 is thread-safe:
 
 WCSLIB has an extensive test suite that also provides programming templates
 as well as demonstrations.  Test programs, with names that indicate the main
-WCSLIB routine under test, reside in ./{C,Fortran}/test and each contains a
+WCSLIB routine under test, reside in @c ./{C,Fortran}/test and each contains a
 brief description of its purpose.
 
 The high- and middle-level test programs are more instructive for applications
@@ -584,18 +620,18 @@ of the mathematical routines.
   @n
   @a twcstab provides an example of high-level applications programming using
   WCSLIB and @ref software "CFITSIO".  It constructs an input FITS test file,
-  specifically for testing TAB coordinates, partly using wcstab.keyrec, and
+  specifically for testing TAB coordinates, partly using @c wcstab.keyrec, and
   then extracts the coordinate description from it following the steps
   outlined in wcshdr.h.
   @n@n
   @a tpih1 and @a tpih2 verify wcspih().  The first prints the contents of the
   structs returned by wcspih() using wcsprt() and the second uses @a cpgsbox()
   to draw coordinate graticules.  Input for these comes from a FITS WCS test
-  header implemented as a list of keyrecords, wcs.keyrec, one keyrecord per
+  header implemented as a list of keyrecords, @c wcs.keyrec, one keyrecord per
   line, together with a program, @a tofits, that compiles these into a valid
   FITS file.
   @n@n
-  @a tfitshdr also uses wcs.keyrec to test the generic FITS header parsing
+  @a tfitshdr also uses @c wcs.keyrec to test the generic FITS header parsing
   routine.
   @n@n
   @a twcsfix sets up a wcsprm struct containing various non-standard
@@ -811,5 +847,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.3 2009/08/11 01:16:12 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.4 2009/08/18 04:46:59 cal103 Exp $
 */
