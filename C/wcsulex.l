@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsulex.l,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+  $Id: wcsulex.l,v 4.4.1.2 2009/09/03 02:42:20 cal103 Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -102,11 +102,6 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 #define YY_DECL int wcsulex(const char unitstr[], int *func, double *scale, \
                             double units[])
 
-#ifdef DEBUG
-  /* Print text as it is matched. */
-  #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
-#endif
-
 /* Used in preempting the call to exit() by yy_fatal_error(). */
 jmp_buf wcsulex_abort_jmp_env;
 #define exit(status) longjmp(wcsulex_abort_jmp_env, status)
@@ -148,12 +143,11 @@ jmp_buf wcsulex_abort_jmp_env;
 	#endif
 
 ^" "+	{
-	  /* Rule 001: Pretend initial whitespace doesn't exist. */
+	  /* Pretend initial whitespace doesn't exist. */
 	  yy_set_bol(1);
 	}
 
 ^"["	{
-	  /* Rule 002. */
 	  if (bracket++) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -162,68 +156,60 @@ jmp_buf wcsulex_abort_jmp_env;
 	}
 
 ^10[0-9] {
-	  /* Rule 003. */
 	  status = 1;
 	  BEGIN(FLUSH);
 	}
 
 ^10	{
-	  /* Rule 004. */
 	  factor = 10.0;
 	  BEGIN(EXPON);
 	}
 
 ^log" "*"(" {
-	  /* Rule 005. */
 	  *func = 1;
 	  unput('(');
 	  BEGIN(PAREN);
 	}
 
 ^ln" "*"(" {
-	  /* Rule 006. */
 	  *func = 2;
 	  unput('(');
 	  BEGIN(PAREN);
 	}
 
 ^exp" "*"(" {
-	  /* Rule 007. */
 	  *func = 3;
 	  unput('(');
 	  BEGIN(PAREN);
 	}
 
 ^[*.]	{
-	  /* Rule 008: Leading binary multiply. */
+	  /* Leading binary multiply. */
 	  status = 2;
 	  BEGIN(FLUSH);
 	}
 
-" "+	  /* Rule 009: Discard whitespace in INITIAL context. */
+" "+	  /* Discard whitespace in INITIAL context. */
 
 sqrt" "*"(" {
-	  /* Rule 010. */
 	  expon /= 2.0;
 	  unput('(');
 	  BEGIN(PAREN);
 	}
 
 "("	{
-	  /* Rule 011: Gather terms in parentheses. */
+	  /* Gather terms in parentheses. */
 	  yyless(0);
 	  BEGIN(PAREN);
 	}
 
 [*.]	{
-	  /* Rule 012. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  }
 	}
 
 "/"	{
-	  /* Rule 013. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else if (*yytext == '/') {
@@ -232,7 +218,6 @@ sqrt" "*"(" {
 	}
 
 {SI_UNIT}|{ADD_UNIT} {
-	  /* Rule 014. */
 	  operator = 0;
 	  yyless(0);
 	  BEGIN(UNITS);
@@ -241,33 +226,28 @@ sqrt" "*"(" {
 {PREFIX}({SI_UNIT}|{ADD_ALL}) |
 {SUPPREFIX}{ADD_SUP} |
 {SUBPREFIX}{ADD_SUB} {
-	  /* Rules 015-017. */
 	  operator = 0;
 	  yyless(0);
 	  BEGIN(PREFIX);
 	}
 
 "]"	{
-	  /* Rule 018. */
 	  bracket = !bracket;
 	  BEGIN(FLUSH);
 	}
 
 .	{
-	  /* Rule 019. */
 	  status = 3;
 	  BEGIN(FLUSH);
 	}
 
 <PAREN>"(" {
-	  /* Rule 020. */
 	  paren++;
 	  operator = 0;
 	  yymore();
 	}
 
 <PAREN>")" {
-	  /* Rule 022. */
 	  paren--;
 	  if (paren) {
 	    /* Not balanced yet. */
@@ -295,242 +275,221 @@ sqrt" "*"(" {
 	}
 
 <PAREN>[^()]+ {
-	  /* Rule 022. */
 	  yymore();
 	}
 
 <PREFIX>d {
-	  /* Rule 023. */
 	  factor = 1e-1;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>c {
-	  /* Rule 024. */
 	  factor = 1e-2;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>m {
-	  /* Rule 025. */
 	  factor = 1e-3;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>u {
-	  /* Rule 026. */
 	  factor = 1e-6;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>n {
-	  /* Rule 027. */
 	  factor = 1e-9;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>p {
-	  /* Rule 028. */
 	  factor = 1e-12;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>f {
-	  /* Rule 029. */
 	  factor = 1e-15;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>a {
-	  /* Rule 030. */
 	  factor = 1e-18;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>z {
-	  /* Rule 031. */
 	  factor = 1e-21;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>y {
-	  /* Rule 032. */
 	  factor = 1e-24;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>da {
-	  /* Rule 033. */
 	  factor = 1e+1;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>h {
-	  /* Rule 034. */
 	  factor = 1e+2;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>k {
-	  /* Rule 035. */
 	  factor = 1e+3;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>M {
-	  /* Rule 036. */
 	  factor = 1e+6;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>G {
-	  /* Rule 037. */
 	  factor = 1e+9;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>T {
-	  /* Rule 038. */
 	  factor = 1e+12;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>P {
-	  /* Rule 039. */
 	  factor = 1e+15;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>E {
-	  /* Rule 040. */
 	  factor = 1e+18;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>Z {
-	  /* Rule 041. */
 	  factor = 1e+21;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>Y {
-	  /* Rule 042. */
 	  factor = 1e+24;
 	  BEGIN(UNITS);
 	}
 
 <PREFIX>. {
-	  /* Rule 043: Internal parser error. */
+	  /* Internal parser error. */
 	  status = 9;
 	  BEGIN(FLUSH);
 	}
 
 <UNITS>A {
-	  /* Rule 044: Ampere. */
+	  /* Ampere. */
 	  types[WCSUNITS_CHARGE] += 1.0;
 	  types[WCSUNITS_TIME]   -= 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>a|yr {
-	  /* Rule 045: Year (annum). */
+	  /* Year (annum). */
 	  factor *= 31557600.0;
 	  types[WCSUNITS_TIME] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>adu {
-	  /* Rule 046: Analogue-to-digital converter units. */
+	  /* Analogue-to-digital converter units. */
 	  types[WCSUNITS_COUNT] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>[Aa]ngstrom {
-	  /* Rule 047: Angstrom. */
+	  /* Angstrom. */
 	  factor *= 1e-10;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>arcmin {
-	  /* Rule 048: Minute of arc. */
+	  /* Minute of arc. */
 	  factor /= 60.0;
 	  types[WCSUNITS_PLANE_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>arcsec {
-	  /* Rule 049: Second of arc. */
+	  /* Second of arc. */
 	  factor /= 3600.0;
 	  types[WCSUNITS_PLANE_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>AU {
-	  /* Rule 050: Astronomical unit. */
+	  /* Astronomical unit. */
 	  factor *= 1.49598e+11;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>barn {
-	  /* Rule 051: Barn. */
+	  /* Barn. */
 	  factor *= 1e-28;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>beam {
-	  /* Rule 052: Beam, as in Jy/beam. */
+	  /* Beam, as in Jy/beam. */
 	  types[WCSUNITS_BEAM] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>bin {
-	  /* Rule 053: Bin (e.g. histogram). */
+	  /* Bin (e.g. histogram). */
 	  types[WCSUNITS_BIN] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>bit {
-	  /* Rule 054: Bit. */
+	  /* Bit. */
 	  types[WCSUNITS_BIT] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>[bB]yte {
-	  /* Rule 055: Byte. */
+	  /* Byte. */
 	  factor *= 8.0;
 	  types[WCSUNITS_BIT] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>C {
-	  /* Rule 056: Coulomb. */
+	  /* Coulomb. */
 	  types[WCSUNITS_CHARGE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>cd {
-	  /* Rule 057: Candela. */
+	  /* Candela. */
 	  types[WCSUNITS_LUMINTEN] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>chan {
-	  /* Rule 058: Channel. */
+	  /* Channel. */
 	  types[WCSUNITS_BIN] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>count|ct {
-	  /* Rule 059: Count. */
+	  /* Count. */
 	  types[WCSUNITS_COUNT] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>D {
-	  /* Rule 060: Debye. */
+	  /* Debye. */
 	  factor *= 1e-29 / 3.0;
 	  types[WCSUNITS_CHARGE] += 1.0;
 	  types[WCSUNITS_LENGTH] += 1.0;
@@ -538,20 +497,20 @@ sqrt" "*"(" {
 	}
 
 <UNITS>d {
-	  /* Rule 061: Day. */
+	  /* Day. */
 	  factor *= 86400.0;
 	  types[WCSUNITS_TIME] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>deg {
-	  /* Rule 062: Degree. */
+	  /* Degree. */
 	  types[WCSUNITS_PLANE_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>erg {
-	  /* Rule 063: Erg. */
+	  /* Erg. */
 	  factor *= 1e-7;
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
@@ -560,7 +519,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>eV {
-	  /* Rule 064: Electron volt. */
+	  /* Electron volt. */
 	  factor *= 1.6021765e-19;
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
@@ -569,7 +528,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>F {
-	  /* Rule 065: Farad. */
+	  /* Farad. */
 	  types[WCSUNITS_MASS]   -= 1.0;
 	  types[WCSUNITS_LENGTH] -= 2.0;
 	  types[WCSUNITS_TIME]   += 3.0;
@@ -578,7 +537,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>G {
-	  /* Rule 066: Gauss. */
+	  /* Gauss. */
 	  factor *= 1e-4;
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_TIME]   += 1.0;
@@ -587,14 +546,14 @@ sqrt" "*"(" {
 	}
 
 <UNITS>g {
-	  /* Rule 067: Gram. */
+	  /* Gram. */
 	  factor *= 1e-3;
 	  types[WCSUNITS_MASS] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>H {
-	  /* Rule 068: Henry. */
+	  /* Henry. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   += 2.0;
@@ -603,20 +562,20 @@ sqrt" "*"(" {
 	}
 
 <UNITS>h {
-	  /* Rule 069: Hour. */
+	  /* Hour. */
 	  factor *= 3600.0;
 	  types[WCSUNITS_TIME] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>Hz {
-	  /* Rule 070: Hertz. */
+	  /* Hertz. */
 	  types[WCSUNITS_TIME] -= 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>J {
-	  /* Rule 071: Joule. */
+	  /* Joule. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
@@ -624,7 +583,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>Jy {
-	  /* Rule 072: Jansky. */
+	  /* Jansky. */
 	  factor *= 1e-26;
 	  types[WCSUNITS_MASS] += 1.0;
 	  types[WCSUNITS_TIME] -= 2.0;
@@ -632,20 +591,20 @@ sqrt" "*"(" {
 	}
 
 <UNITS>K {
-	  /* Rule 073: Kelvin. */
+	  /* Kelvin. */
 	  types[WCSUNITS_TEMPERATURE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>lm {
-	  /* Rule 074: Lumen. */
+	  /* Lumen. */
 	  types[WCSUNITS_LUMINTEN]    += 1.0;
 	  types[WCSUNITS_SOLID_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>lx {
-	  /* Rule 075: Lux. */
+	  /* Lux. */
 	  types[WCSUNITS_LUMINTEN]    += 1.0;
 	  types[WCSUNITS_SOLID_ANGLE] += 1.0;
 	  types[WCSUNITS_LENGTH]      -= 2.0;
@@ -653,46 +612,46 @@ sqrt" "*"(" {
 	}
 
 <UNITS>lyr {
-	  /* Rule 076: Light year. */
+	  /* Light year. */
 	  factor *= 2.99792458e8 * 31557600.0;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>m {
-	  /* Rule 077: Metre. */
+	  /* Metre. */
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>mag {
-	  /* Rule 078: Stellar magnitude. */
+	  /* Stellar magnitude. */
 	  types[WCSUNITS_MAGNITUDE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>mas {
-	  /* Rule 079: Milli-arcsec. */
+	  /* Milli-arcsec. */
 	  factor /= 3600e+3;
 	  types[WCSUNITS_PLANE_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>min {
-	  /* Rule 080: Minute. */
+	  /* Minute. */
 	  factor *= 60.0;
 	  types[WCSUNITS_TIME] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>mol {
-	  /* Rule 081: Mole. */
+	  /* Mole. */
 	  types[WCSUNITS_MOLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>N {
-	  /* Rule 082: Newton. */
+	  /* Newton. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
@@ -700,7 +659,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>[Oo]hm {
-	  /* Rule 083: Ohm. */
+	  /* Ohm. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   -= 1.0;
@@ -709,7 +668,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>Pa {
-	  /* Rule 084: Pascal. */
+	  /* Pascal. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] -= 1.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
@@ -717,26 +676,26 @@ sqrt" "*"(" {
 	}
 
 <UNITS>pc {
-	  /* Rule 085: Parsec. */
+	  /* Parsec. */
 	  factor *= 3.0857e16;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>photon|ph {
-	  /* Rule 086: Photon. */
+	  /* Photon. */
 	  types[WCSUNITS_COUNT] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>pixel|pix {
-	  /* Rule 087: Pixel. */
+	  /* Pixel. */
 	  types[WCSUNITS_PIXEL] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>R {
-	  /* Rule 088: Rayleigh. */
+	  /* Rayleigh. */
 	  factor *= 1e10 / (4.0 * PI);
 	  types[WCSUNITS_LENGTH]      -= 2.0;
 	  types[WCSUNITS_TIME]        -= 1.0;
@@ -745,14 +704,14 @@ sqrt" "*"(" {
 	}
 
 <UNITS>rad {
-	  /* Rule 089: Radian. */
+	  /* Radian. */
 	  factor *= 180.0 / PI;
 	  types[WCSUNITS_PLANE_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>Ry {
-	  /* Rule 090: Rydberg. */
+	  /* Rydberg. */
 	  factor *= 13.605692 * 1.6021765e-19;
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
@@ -761,7 +720,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>S {
-	  /* Rule 091: Siemen. */
+	  /* Siemen. */
 	  types[WCSUNITS_MASS]   -= 1.0;
 	  types[WCSUNITS_LENGTH] -= 2.0;
 	  types[WCSUNITS_TIME]   += 1.0;
@@ -770,13 +729,13 @@ sqrt" "*"(" {
 	}
 
 <UNITS>s {
-	  /* Rule 092: Second. */
+	  /* Second. */
 	  types[WCSUNITS_TIME] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>solLum {
-	  /* Rule 093: Solar luminosity. */
+	  /* Solar luminosity. */
 	  factor *= 3.8268e26;
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
@@ -785,33 +744,33 @@ sqrt" "*"(" {
 	}
 
 <UNITS>solMass {
-	  /* Rule 094: Solar mass. */
+	  /* Solar mass. */
 	  factor *= 1.9891e30;
 	  types[WCSUNITS_MASS] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>solRad {
-	  /* Rule 095: Solar radius. */
+	  /* Solar radius. */
 	  factor *= 6.9599e8;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>sr {
-	  /* Rule 096: Steradian. */
+	  /* Steradian. */
 	  types[WCSUNITS_SOLID_ANGLE] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>Sun {
-	  /* Rule 097: Sun (with respect to). */
+	  /* Sun (with respect to). */
 	  types[WCSUNITS_SOLRATIO] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>T {
-	  /* Rule 098: Tesla. */
+	  /* Tesla. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_TIME]   += 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
@@ -819,14 +778,14 @@ sqrt" "*"(" {
 	}
 
 <UNITS>u {
-	  /* Rule 099: Unified atomic mass unit. */
+	  /* Unified atomic mass unit. */
 	  factor *= 1.6605387e-27;
 	  types[WCSUNITS_MASS] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>V {
-	  /* Rule 100: Volt. */
+	  /* Volt. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 1.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
@@ -835,13 +794,13 @@ sqrt" "*"(" {
 	}
 
 <UNITS>voxel {
-	  /* Rule 101: Voxel. */
+	  /* Voxel. */
 	  types[WCSUNITS_VOXEL] += 1.0;
 	  BEGIN(EXPON);
 	}
 
 <UNITS>W {
-	  /* Rule 102: Watt. */
+	  /* Watt. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   -= 3.0;
@@ -849,7 +808,7 @@ sqrt" "*"(" {
 	}
 
 <UNITS>Wb {
-	  /* Rule 103: Weber. */
+	  /* Weber. */
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   += 1.0;
@@ -858,20 +817,19 @@ sqrt" "*"(" {
 	}
 
 <UNITS>. {
-	  /* Rule 104: Internal parser error. */
+	  /* Internal parser error. */
 	  status = 9;
 	  BEGIN(FLUSH);
 	}
 
 <EXPON>" "*("**"|^) {
-	  /* Rule 105: Exponentiation. */
+	  /* Exponentiation. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  }
 	}
 
 <EXPON>" "*{INTEGER} {
-	  /* Rule 106. */
 	  sscanf(yytext, " %d", &i);
 	  expon *= (double)i;
 	  add(&factor, types, &expon, scale, units);
@@ -880,7 +838,6 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{INTEGER}" "*")" {
-	  /* Rule 107. */
 	  sscanf(yytext, " (%d)", &i);
 	  expon *= (double)i;
 	  add(&factor, types, &expon, scale, units);
@@ -889,7 +846,6 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FRAC}" "*")" {
-	  /* Rule 108. */
 	  sscanf(yytext, " (%d/%d)", &i, &j);
 	  expon *= (double)i / (double)j;
 	  add(&factor, types, &expon, scale, units);
@@ -898,7 +854,6 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FLOAT}" "*")" {
-	  /* Rule 109. */
 	  sscanf(yytext, " (%lf)", &dexp);
 	  expon *= dexp;
 	  add(&factor, types, &expon, scale, units);
@@ -907,7 +862,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*[.*]" "* {
-	  /* Rule 110: Multiply. */
+	  /* Multiply. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -917,7 +872,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"(" {
-	  /* Rule 111: Multiply. */
+	  /* Multiply. */
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -928,7 +883,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "+ {
-	  /* Rule 112: Multiply. */
+	  /* Multiply. */
 	  if (operator) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -938,7 +893,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"/"" "* {
-	  /* Rule 113: Divide. */
+	  /* Divide. */
 	  if (operator++) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -949,24 +904,22 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"]" {
-	  /* Rule 114. */
 	  add(&factor, types, &expon, scale, units);
 	  bracket = !bracket;
 	  BEGIN(FLUSH);
 	}
 
 <EXPON>. {
-	  /* Rule 115. */
 	  status = 5;
 	  BEGIN(FLUSH);
 	}
 
 <FLUSH>.* {
-	  /* Rule 116: Discard any remaining input. */
+	  /* Discard any remaining input. */
 	}
 
 <<EOF>>	{
-	  /* Rule unnumbered: End-of-string. */
+	  /* End-of-string. */
 	  if (YY_START == EXPON) {
 	    add(&factor, types, &expon, scale, units);
 	  }
