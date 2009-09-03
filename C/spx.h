@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx.h,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+  $Id: spx.h,v 4.4.1.2 2009/09/03 02:26:08 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.4 - C routines that implement the spectral coordinate systems
@@ -286,7 +286,7 @@
 *     (Returned) Photon energy [J] (wavetype).
 *
 *   double wavn
-*     (Returned) Wave number [1/m] (wavetype).
+*     (Returned) Wave number [/m] (wavetype).
 *
 *   double vrad
 *     (Returned) Radio velocity [m/s] (velotype).
@@ -311,13 +311,13 @@
 *
 *   double dfreqafrq
 *     (Returned) Derivative of frequency with respect to angular frequency
-*     [1/rad] (constant, = 1 / 2*pi), and ...
+*     [/rad] (constant, = 1 / 2*pi), and ...
 *   double dafrqfreq
 *     (Returned) ... vice versa [rad] (constant, = 2*pi, always available).
 *
 *   double dfreqener
 *     (Returned) Derivative of frequency with respect to photon energy
-*     [1/Js] (constant, = 1/h), and ...
+*     [/J/s] (constant, = 1/h), and ...
 *   double denerfreq
 *     (Returned) ... vice versa [Js] (constant, = h, Planck's constant,
 *     always available).
@@ -329,26 +329,26 @@
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).
 *
 *   double dfreqvrad
-*     (Returned) Derivative of frequency with respect to radio velocity [1/m],
+*     (Returned) Derivative of frequency with respect to radio velocity [/m],
 *     and ...
 *   double dvradfreq
 *     (Returned) ... vice versa [m] (wavetype && velotype).
 *
 *   double dfreqwave
 *     (Returned) Derivative of frequency with respect to vacuum wavelength
-*     [1/ms], and ...
+*     [/m/s], and ...
 *   double dwavefreq
 *     (Returned) ... vice versa [m s] (wavetype).
 *
 *   double dfreqawav
 *     (Returned) Derivative of frequency with respect to air wavelength,
-*     [1/ms], and ...
+*     [/m/s], and ...
 *   double dawavfreq
 *     (Returned) ... vice versa [m s] (wavetype).
 *
 *   double dfreqvelo
 *     (Returned) Derivative of frequency with respect to relativistic
-*     velocity [1/m], and ...
+*     velocity [/m], and ...
 *   double dvelofreq
 *     (Returned) ... vice versa [m] (wavetype && velotype).
 *
@@ -356,13 +356,13 @@
 *     (Returned) Derivative of vacuum wavelength with respect to optical
 *     velocity [s], and ...
 *   double dvoptwave
-*     (Returned) ... vice versa [1/s] (wavetype && velotype).
+*     (Returned) ... vice versa [/s] (wavetype && velotype).
 *
 *   double dwavezopt
 *     (Returned) Derivative of vacuum wavelength with respect to redshift [m],
 *     and ...
 *   double dzoptwave
-*     (Returned) ... vice versa [1/m] (wavetype && velotype).
+*     (Returned) ... vice versa [/m] (wavetype && velotype).
 *
 *   double dwaveawav
 *     (Returned) Derivative of vacuum wavelength with respect to air
@@ -374,13 +374,13 @@
 *     (Returned) Derivative of vacuum wavelength with respect to relativistic
 *     velocity [s], and ...
 *   double dvelowave
-*     (Returned) ... vice versa [1/s] (wavetype && velotype).
+*     (Returned) ... vice versa [/s] (wavetype && velotype).
 *
 *   double dawavvelo
 *     (Returned) Derivative of air wavelength with respect to relativistic
 *     velocity [s], and ...
 *   double dveloawav
-*     (Returned) ... vice versa [1/s] (wavetype && velotype).
+*     (Returned) ... vice versa [/s] (wavetype && velotype).
 *
 *   double dvelobeta
 *     (Returned) Derivative of relativistic velocity with respect to
@@ -418,7 +418,7 @@ struct spxprm {
   double freq,			/* wavetype: Frequency [Hz].                */
          afrq,			/* wavetype: Angular frequency [rad/s].     */
          ener,			/* wavetype: Photon energy [J].             */
-         wavn,			/* wavetype: Wave number [1/m].              */
+         wavn,			/* wavetype: Wave number [/m].              */
          vrad,			/* velotype: Radio velocity [m/s].          */
          wave,			/* wavetype: Vacuum wavelength [m].         */
          vopt,			/* velotype: Optical velocity [m/s].        */
