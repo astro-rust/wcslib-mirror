@@ -19,7 +19,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.4 2009/09/03 06:01:49 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.5 2009/09/03 06:24:02 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -161,6 +161,15 @@ dist :
 	   rm -f wcslib.T
 	   bzip2 $(WCSLIBV).tar
 	   chmod 444 $(WCSLIBV).tar.bz2
+
+install_dist :
+	   mv -f $(WCSLIBV).tar.bz2 ./releases/
+	   cp -fp ./releases/$(WCSLIBV).tar.bz2 /nfs/ftp/software/wcslib/
+	   (cd /nfs/ftp/software/wcslib/ && \
+	     rm -f wcslib.tar.bz2 && \
+	     ln -s $(WCSLIBV).tar.bz2 wcslib.tar.bz2)
+	   cp -fp CHANGES wcslib.pdf ~/public_html/WCS/
+	   rsync --archive --delete html/ ~/public_html/WCS/wcslib/
 
 configure : configure.ac
 	-@ echo ''
