@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.h,v 4.4.1.2 2009/08/13 04:20:33 cal103 Exp $
+  $Id: wcs.h,v 4.4.1.3 2009/09/03 05:02:16 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -1396,15 +1396,15 @@ int wcsset(struct wcsprm *wcs);
 
 int wcsp2s(struct wcsprm *wcs, int ncoord, int nelem, const double pixcrd[],
            double imgcrd[], double phi[], double theta[], double world[],
-	   int stat[]);
+           int stat[]);
 
 int wcss2p(struct wcsprm *wcs, int ncoord, int nelem, const double world[],
            double phi[], double theta[], double imgcrd[], double pixcrd[],
-	   int stat[]);
+           int stat[]);
 
 int wcsmix(struct wcsprm *wcs, int mixpix, int mixcel, const double vspan[],
            double vstep, int viter, double world[], double phi[],
-	   double theta[], double imgcrd[], double pixcrd[]);
+           double theta[], double imgcrd[], double pixcrd[]);
 
 int wcssptr(struct wcsprm *wcs, int *i, char ctype[9]);
 
