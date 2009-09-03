@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp $
+  $Id: wcs.c,v 4.4.1.2 2009/09/03 02:13:43 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2940,17 +2940,19 @@ int wcssptr(
     if ((status = wcsset(wcs))) return status;
   }
 
-  if ((j = *i) < 0 && (j = wcs->spec) < 0) {
-    /* Look for a linear spectral axis. */
-    for (j = 0; j < wcs->naxis; j++) {
-      if (wcs->types[j]/100 == 30) {
-        break;
+  if ((j = *i) < 0) {
+    if ((j = wcs->spec) < 0) {
+      /* Look for a linear spectral axis. */
+      for (j = 0; j < wcs->naxis; j++) {
+        if (wcs->types[j]/100 == 30) {
+          break;
+        }
       }
-    }
 
-    if (j >= wcs->naxis) {
-      /* No spectral axis. */
-      return 12;
+      if (j >= wcs->naxis) {
+        /* No spectral axis. */
+        return 12;
+      }
     }
 
     *i = j;
@@ -2977,12 +2979,12 @@ int wcssptr(
     strcpy(wcs->specsys, "BARYCENT");
   } else if (strcmp(code, "-OBS") == 0) {
     strcpy(wcs->specsys, "TOPOCENT");
-   }
+  }
 
-   strcpy(wcs->ctype[j], ctype);
+  strcpy(wcs->ctype[j], ctype);
 
-   /* This keeps things tidy if the spectral axis is linear. */
-   spcini(&(wcs->spc));
+  /* This keeps things tidy if the spectral axis is linear. */
+  spcini(&(wcs->spc));
 
-   return 0;
+  return 0;
 }
