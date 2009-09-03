@@ -1,3 +1,24 @@
+WCSLIB version 4.4.3 (2009/09/03)
+---------------------------------
+
+* C library
+
+  - Set wave number units to "/m" in spctyp(), was "1/m" which is not
+    strictly legal and wasn't handled by wcsulex() (reported by
+    Hans Terlow).  Also fixed a number of units specifications in the
+    prologue of spx.h to conform with Paper I usage.
+
+  - In wcsulex(), allow unit strings like "1/m" in addition to "/m",
+    provided that the superfluous "1" is the first non-blank character
+    in the expression, or parenthesised sub-expression.
+
+  - In wcssptr(), ensure that i is always reset if given < 0.
+
+* General
+
+  - Augmented the list of FITS WCS and related software in the manual.
+
+
 WCSLIB version 4.4.2 (2009/08/13)
 ---------------------------------
 

@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: fitshdr.l,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $
+  $Id: fitshdr.l,v 4.4.1.2 2009/09/03 02:42:20 cal103 Exp cal103 $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -104,11 +104,6 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 	  } \
 	}
 
-#ifdef DEBUG
-  /* Print text as it is matched. */
-  #define YY_USER_ACTION printf("Rule %03d: \"%s\"\n", yy_act, yytext);
-#endif
-
 /* These global variables are required by YY_INPUT. */
 const char *fitshdr_hdr;
 int  fitshdr_nkeyrec;
@@ -171,7 +166,7 @@ const char *fitshdr_errmsg[] = {
 	BEGIN(INITIAL);
 
 ^" "{80} {
-	  /* Rule 001: A completely blank keyrecord. */
+	  /* A completely blank keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  yyless(0);
 	  blank = 1;
@@ -179,40 +174,37 @@ const char *fitshdr_errmsg[] = {
 	}
 
 ^(COMMENT|HISTORY|" "{8}) {
-	  /* Rule 002. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  BEGIN(COMMENT);
 	}
 
 ^END" "{77} {
-	  /* Rule 003. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  end = 1;
 	  BEGIN(FLUSH);
 	}
 
 ^END" "{5}=" "+ {
-	  /* Rule 004: Illegal END keyrecord. */
+	  /* Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYREC;
 	  BEGIN(VALUE);
 	}
 
 ^END" "{5} {
-	  /* Rule 005: Illegal END keyrecord. */
+	  /* Illegal END keyrecord. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYREC;
 	  BEGIN(COMMENT);
 	}
 
 ^{KEYWORD}=" "+ {
-	  /* Rule 006. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  BEGIN(VALUE);
 	}
 
 ^CONTINUE"  "+{STRING} {
-	  /* Rule 007: Continued string keyvalue. */
+	  /* Continued string keyvalue. */
 	  strncpy(kptr->keyword, yytext, 8);
 	
 	  if (keyno > 0 && (kptr-1)->type%10 == 8) {
@@ -230,39 +222,39 @@ const char *fitshdr_errmsg[] = {
 	}
 
 ^{KEYWORD} {
-	  /* Rule 008: Keyword without value. */
+	  /* Keyword without value. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  BEGIN(COMMENT);
 	}
 
 ^.{8}=" "+ {
-	  /* Rule 009: Illegal keyword, carry on regardless. */
+	  /* Illegal keyword, carry on regardless. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYWORD;
 	  BEGIN(VALUE);
 	}
 
 ^.{8}	{
-	  /* Rule 010: Illegal keyword, carry on regardless. */
+	  /* Illegal keyword, carry on regardless. */
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYWORD;
 	  BEGIN(COMMENT);
 	}
 
 <VALUE>" "*/\/ {
-	  /* Rule 011: Null keyvalue. */
+	  /* Null keyvalue. */
 	  BEGIN(INLINE);
 	}
 
 <VALUE>{LOGICAL} {
-	  /* Rule 012: Logical keyvalue. */
+	  /* Logical keyvalue. */
 	  kptr->type = 1;
 	  kptr->keyvalue.i = (*yytext == 'T');
 	  BEGIN(INLINE);
 	}
 
 <VALUE>{INT32} {
-	  /* Rule 013: 32-bit signed integer keyvalue. */
+	  /* 32-bit signed integer keyvalue. */
 	  kptr->type = 2;
 	  if (sscanf(yytext, "%d", &(kptr->keyvalue.i)) < 1) {
 	    kptr->status |= FITSHDR_KEYVALUE;
@@ -273,7 +265,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{INT64} {
-	  /* Rule 014: 64-bit signed integer keyvalue (up to 18 digits). */
+	  /* 64-bit signed integer keyvalue (up to 18 digits). */
 	  if (sscanf(yytext, "%lf", &dtmp) < 1) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
@@ -314,7 +306,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{INTVL} {
-	  /* Rule 015: Very long integer keyvalue (and 19-digit int64). */
+	  /* Very long integer keyvalue (and 19-digit int64). */
 	  kptr->type = 4;
 	  strcpy(ctmp, yytext);
 	  k = yyleng;
@@ -355,7 +347,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{FLOAT} {
-	  /* Rule 016: Float keyvalue. */
+	  /* Float keyvalue. */
 	  kptr->type = 5;
 	  if (sscanf(yytext, "%lf", &(kptr->keyvalue.f)) < 1) {
 	    kptr->status |= FITSHDR_KEYVALUE;
@@ -366,7 +358,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{ICOMPLX} {
-	  /* Rule 017: Integer complex keyvalue. */
+	  /* Integer complex keyvalue. */
 	  kptr->type = 6;
 	  if (sscanf(yytext, "(%lf,%lf)", kptr->keyvalue.c,
 	      kptr->keyvalue.c+1) < 2) {
@@ -378,7 +370,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{FCOMPLX} {
-	  /* Rule 018: Floating point complex keyvalue. */
+	  /* Floating point complex keyvalue. */
 	  kptr->type = 7;
 	  if (sscanf(yytext, "(%lf,%lf)", kptr->keyvalue.c,
 	      kptr->keyvalue.c+1) < 2) {
@@ -390,7 +382,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>{STRING} {
-	  /* Rule 019: String keyvalue. */
+	  /* String keyvalue. */
 	  kptr->type = 8;
 	  cptr = kptr->keyvalue.s;
 	  strcpy(cptr, yytext+1);
@@ -423,61 +415,52 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <VALUE>. {
-	  /* Rule 020. */
 	  kptr->status |= FITSHDR_KEYVALUE;
 	  BEGIN(ERROR);
 	}
 
 <INLINE>" "*$ {
-	  /* Rule 021. */
 	  BEGIN(FLUSH);
 	}
 
 <INLINE>" "*\/" "*$ {
-	  /* Rule 022. */
 	  BEGIN(FLUSH);
 	}
 
 <INLINE>" "*\/" "* {
-	  /* Rule 023. */
 	  BEGIN(UNITS);
 	}
 
 <INLINE>" " {
-	  /* Rule 024. */
 	  kptr->status |= FITSHDR_COMMENT;
 	  BEGIN(ERROR);
 	}
 
 <INLINE>. {
-	  /* Rule 025: Keyvalue parsing must now also be suspect. */
+	  /* Keyvalue parsing must now also be suspect. */
 	  kptr->status |= FITSHDR_COMMENT;
 	  kptr->type = 0;
 	  BEGIN(ERROR);
 	}
 
 <UNITS>{UNITSTR} {
-	  /* Rule 026. */
 	  kptr->ulen = yyleng;
 	  yymore();
 	  BEGIN(COMMENT);
 	}
 
 <UNITS>. {
-	  /* Rule 027. */
 	  yymore();
 	  BEGIN(COMMENT);
 	}
 
 <COMMENT>.* {
-	  /* Rule 028. */
 	  strcpy(kptr->comment, yytext);
 	  nullfill(kptr->comment, 84);
 	  BEGIN(FLUSH);
 	}
 
 <ERROR>.* {
-	  /* Rule 029. */
 	  if (!continuation) kptr->type = -abs(kptr->type);
 	
 	  sprintf(kptr->comment, "%.80s", fitshdr_hdr-80);
@@ -488,7 +471,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <FLUSH>.*\n {
-	  /* Rule 030: Discard the rest of the input line. */
+	  /* Discard the rest of the input line. */
 	  kptr->keyno = ++keyno;
 	
 	  /* Null-fill the keyword. */
@@ -544,7 +527,7 @@ const char *fitshdr_errmsg[] = {
 	}
 
 <<EOF>>	{
-	  /* Rule unnumbered: End-of-input. */
+	  /* End-of-input. */
 	  yylex_destroy();
 	  return 0;
 	}

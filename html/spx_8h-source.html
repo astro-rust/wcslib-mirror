@@ -47,7 +47,7 @@
 <a name="l00028"></a>00028 <span class="comment"></span>
 <a name="l00029"></a>00029 <span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility</span>
 <a name="l00030"></a>00030 <span class="comment">  http://www.atnf.csiro.au/~mcalabre/index.html</span>
-<a name="l00031"></a>00031 <span class="comment">  $Id: spx.h,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $</span>
+<a name="l00031"></a>00031 <span class="comment">  $Id: spx.h,v 4.4.1.2 2009/09/03 02:26:08 cal103 Exp cal103 $</span>
 <a name="l00032"></a>00032 <span class="comment">*=============================================================================</span>
 <a name="l00033"></a>00033 <span class="comment">*</span>
 <a name="l00034"></a>00034 <span class="comment">* WCSLIB 4.4 - C routines that implement the spectral coordinate systems</span>
@@ -305,7 +305,7 @@
 <a name="l00286"></a>00286 <span class="comment">*     (Returned) Photon energy [J] (wavetype).</span>
 <a name="l00287"></a>00287 <span class="comment">*</span>
 <a name="l00288"></a>00288 <span class="comment">*   double wavn</span>
-<a name="l00289"></a>00289 <span class="comment">*     (Returned) Wave number [1/m] (wavetype).</span>
+<a name="l00289"></a>00289 <span class="comment">*     (Returned) Wave number [/m] (wavetype).</span>
 <a name="l00290"></a>00290 <span class="comment">*</span>
 <a name="l00291"></a>00291 <span class="comment">*   double vrad</span>
 <a name="l00292"></a>00292 <span class="comment">*     (Returned) Radio velocity [m/s] (velotype).</span>
@@ -330,13 +330,13 @@
 <a name="l00311"></a>00311 <span class="comment">*</span>
 <a name="l00312"></a>00312 <span class="comment">*   double dfreqafrq</span>
 <a name="l00313"></a>00313 <span class="comment">*     (Returned) Derivative of frequency with respect to angular frequency</span>
-<a name="l00314"></a>00314 <span class="comment">*     [1/rad] (constant, = 1 / 2*pi), and ...</span>
+<a name="l00314"></a>00314 <span class="comment">*     [/rad] (constant, = 1 / 2*pi), and ...</span>
 <a name="l00315"></a>00315 <span class="comment">*   double dafrqfreq</span>
 <a name="l00316"></a>00316 <span class="comment">*     (Returned) ... vice versa [rad] (constant, = 2*pi, always available).</span>
 <a name="l00317"></a>00317 <span class="comment">*</span>
 <a name="l00318"></a>00318 <span class="comment">*   double dfreqener</span>
 <a name="l00319"></a>00319 <span class="comment">*     (Returned) Derivative of frequency with respect to photon energy</span>
-<a name="l00320"></a>00320 <span class="comment">*     [1/Js] (constant, = 1/h), and ...</span>
+<a name="l00320"></a>00320 <span class="comment">*     [/J/s] (constant, = 1/h), and ...</span>
 <a name="l00321"></a>00321 <span class="comment">*   double denerfreq</span>
 <a name="l00322"></a>00322 <span class="comment">*     (Returned) ... vice versa [Js] (constant, = h, Planck's constant,</span>
 <a name="l00323"></a>00323 <span class="comment">*     always available).</span>
@@ -348,26 +348,26 @@
 <a name="l00329"></a>00329 <span class="comment">*     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).</span>
 <a name="l00330"></a>00330 <span class="comment">*</span>
 <a name="l00331"></a>00331 <span class="comment">*   double dfreqvrad</span>
-<a name="l00332"></a>00332 <span class="comment">*     (Returned) Derivative of frequency with respect to radio velocity [1/m],</span>
+<a name="l00332"></a>00332 <span class="comment">*     (Returned) Derivative of frequency with respect to radio velocity [/m],</span>
 <a name="l00333"></a>00333 <span class="comment">*     and ...</span>
 <a name="l00334"></a>00334 <span class="comment">*   double dvradfreq</span>
 <a name="l00335"></a>00335 <span class="comment">*     (Returned) ... vice versa [m] (wavetype &amp;&amp; velotype).</span>
 <a name="l00336"></a>00336 <span class="comment">*</span>
 <a name="l00337"></a>00337 <span class="comment">*   double dfreqwave</span>
 <a name="l00338"></a>00338 <span class="comment">*     (Returned) Derivative of frequency with respect to vacuum wavelength</span>
-<a name="l00339"></a>00339 <span class="comment">*     [1/ms], and ...</span>
+<a name="l00339"></a>00339 <span class="comment">*     [/m/s], and ...</span>
 <a name="l00340"></a>00340 <span class="comment">*   double dwavefreq</span>
 <a name="l00341"></a>00341 <span class="comment">*     (Returned) ... vice versa [m s] (wavetype).</span>
 <a name="l00342"></a>00342 <span class="comment">*</span>
 <a name="l00343"></a>00343 <span class="comment">*   double dfreqawav</span>
 <a name="l00344"></a>00344 <span class="comment">*     (Returned) Derivative of frequency with respect to air wavelength,</span>
-<a name="l00345"></a>00345 <span class="comment">*     [1/ms], and ...</span>
+<a name="l00345"></a>00345 <span class="comment">*     [/m/s], and ...</span>
 <a name="l00346"></a>00346 <span class="comment">*   double dawavfreq</span>
 <a name="l00347"></a>00347 <span class="comment">*     (Returned) ... vice versa [m s] (wavetype).</span>
 <a name="l00348"></a>00348 <span class="comment">*</span>
 <a name="l00349"></a>00349 <span class="comment">*   double dfreqvelo</span>
 <a name="l00350"></a>00350 <span class="comment">*     (Returned) Derivative of frequency with respect to relativistic</span>
-<a name="l00351"></a>00351 <span class="comment">*     velocity [1/m], and ...</span>
+<a name="l00351"></a>00351 <span class="comment">*     velocity [/m], and ...</span>
 <a name="l00352"></a>00352 <span class="comment">*   double dvelofreq</span>
 <a name="l00353"></a>00353 <span class="comment">*     (Returned) ... vice versa [m] (wavetype &amp;&amp; velotype).</span>
 <a name="l00354"></a>00354 <span class="comment">*</span>
@@ -375,13 +375,13 @@
 <a name="l00356"></a>00356 <span class="comment">*     (Returned) Derivative of vacuum wavelength with respect to optical</span>
 <a name="l00357"></a>00357 <span class="comment">*     velocity [s], and ...</span>
 <a name="l00358"></a>00358 <span class="comment">*   double dvoptwave</span>
-<a name="l00359"></a>00359 <span class="comment">*     (Returned) ... vice versa [1/s] (wavetype &amp;&amp; velotype).</span>
+<a name="l00359"></a>00359 <span class="comment">*     (Returned) ... vice versa [/s] (wavetype &amp;&amp; velotype).</span>
 <a name="l00360"></a>00360 <span class="comment">*</span>
 <a name="l00361"></a>00361 <span class="comment">*   double dwavezopt</span>
 <a name="l00362"></a>00362 <span class="comment">*     (Returned) Derivative of vacuum wavelength with respect to redshift [m],</span>
 <a name="l00363"></a>00363 <span class="comment">*     and ...</span>
 <a name="l00364"></a>00364 <span class="comment">*   double dzoptwave</span>
-<a name="l00365"></a>00365 <span class="comment">*     (Returned) ... vice versa [1/m] (wavetype &amp;&amp; velotype).</span>
+<a name="l00365"></a>00365 <span class="comment">*     (Returned) ... vice versa [/m] (wavetype &amp;&amp; velotype).</span>
 <a name="l00366"></a>00366 <span class="comment">*</span>
 <a name="l00367"></a>00367 <span class="comment">*   double dwaveawav</span>
 <a name="l00368"></a>00368 <span class="comment">*     (Returned) Derivative of vacuum wavelength with respect to air</span>
@@ -393,13 +393,13 @@
 <a name="l00374"></a>00374 <span class="comment">*     (Returned) Derivative of vacuum wavelength with respect to relativistic</span>
 <a name="l00375"></a>00375 <span class="comment">*     velocity [s], and ...</span>
 <a name="l00376"></a>00376 <span class="comment">*   double dvelowave</span>
-<a name="l00377"></a>00377 <span class="comment">*     (Returned) ... vice versa [1/s] (wavetype &amp;&amp; velotype).</span>
+<a name="l00377"></a>00377 <span class="comment">*     (Returned) ... vice versa [/s] (wavetype &amp;&amp; velotype).</span>
 <a name="l00378"></a>00378 <span class="comment">*</span>
 <a name="l00379"></a>00379 <span class="comment">*   double dawavvelo</span>
 <a name="l00380"></a>00380 <span class="comment">*     (Returned) Derivative of air wavelength with respect to relativistic</span>
 <a name="l00381"></a>00381 <span class="comment">*     velocity [s], and ...</span>
 <a name="l00382"></a>00382 <span class="comment">*   double dveloawav</span>
-<a name="l00383"></a>00383 <span class="comment">*     (Returned) ... vice versa [1/s] (wavetype &amp;&amp; velotype).</span>
+<a name="l00383"></a>00383 <span class="comment">*     (Returned) ... vice versa [/s] (wavetype &amp;&amp; velotype).</span>
 <a name="l00384"></a>00384 <span class="comment">*</span>
 <a name="l00385"></a>00385 <span class="comment">*   double dvelobeta</span>
 <a name="l00386"></a>00386 <span class="comment">*     (Returned) Derivative of relativistic velocity with respect to</span>
@@ -437,7 +437,7 @@
 <a name="l00418"></a><a class="code" href="structspxprm.html#968cf3d8e4b0d082c6d617f5a38344f7">00418</a>   <span class="keywordtype">double</span> <a class="code" href="structspxprm.html#f2a797bbae7610552aa9adfe75118908">freq</a>,                  <span class="comment">/* wavetype: Frequency [Hz].                */</span>
 <a name="l00419"></a>00419          <a class="code" href="structspxprm.html#5f4248299fb8a02ff1df6ed3d1baaa1b">afrq</a>,                  <span class="comment">/* wavetype: Angular frequency [rad/s].     */</span>
 <a name="l00420"></a>00420          <a class="code" href="structspxprm.html#b67c62285ad58f5f0c1a88cb15ac3408">ener</a>,                  <span class="comment">/* wavetype: Photon energy [J].             */</span>
-<a name="l00421"></a>00421          <a class="code" href="structspxprm.html#a37e50cd66795673d6bd43883a1be540">wavn</a>,                  <span class="comment">/* wavetype: Wave number [1/m].              */</span>
+<a name="l00421"></a>00421          <a class="code" href="structspxprm.html#a37e50cd66795673d6bd43883a1be540">wavn</a>,                  <span class="comment">/* wavetype: Wave number [/m].              */</span>
 <a name="l00422"></a>00422          <a class="code" href="structspxprm.html#41ee038d00742dcf8cae9b6ed45a699b">vrad</a>,                  <span class="comment">/* velotype: Radio velocity [m/s].          */</span>
 <a name="l00423"></a>00423          <a class="code" href="structspxprm.html#7ba88553a468a9ef696c0c1eeda6864f">wave</a>,                  <span class="comment">/* wavetype: Vacuum wavelength [m].         */</span>
 <a name="l00424"></a>00424          <a class="code" href="structspxprm.html#1d7fd26e54e3b253a9e26163445cbfc8">vopt</a>,                  <span class="comment">/* velotype: Optical velocity [m/s].        */</span>
@@ -522,7 +522,7 @@
 <a name="l00503"></a>00503 <span class="preprocessor">#endif</span>
 <a name="l00504"></a>00504 <span class="preprocessor"></span>
 <a name="l00505"></a>00505 <span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_SPEC */</span>
-</pre></div><hr size="1"><address style="align: right;"><small>Generated on Thu Aug 13 14:37:07 2009 for WCSLIB 4.4 by&nbsp;
+</pre></div><hr size="1"><address style="align: right;"><small>Generated on Thu Sep 3 16:03:13 2009 for WCSLIB 4.4 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.1 </small></address>
 </body>

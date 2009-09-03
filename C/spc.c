@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $
+  $Id: spc.c,v 4.4.1.2 2009/09/03 02:32:44 cal103 Exp cal103 $
 *===========================================================================*/
 
 #include <math.h>
@@ -669,7 +669,7 @@ int spctyp(
     ptype_t = 'F';
   } else if (strncmp(ctype, "WAVN", 4) == 0) {
     strcpy(sname_t, "Wavenumber");
-    strcpy(units_t, "1/m");
+    strcpy(units_t, "/m");
     ptype_t = 'F';
   } else if (strncmp(ctype, "VRAD", 4) == 0) {
     strcpy(sname_t, "Radio velocity");
