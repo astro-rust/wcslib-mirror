@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsulex.l,v 4.4.1.2 2009/09/03 02:42:20 cal103 Exp $
+  $Id: wcsulex.l,v 4.4.1.3 2009/09/03 04:51:55 cal103 Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -69,7 +69,7 @@ SI_UNIT	  {BASIC}|{DERIVED}
 /* Additional recognized units: all metric prefixes allowed. */
 ADD_ALL	  eV|Jy|R|G|barn
 
-/* Additional recognized units: only super-metric prefixes. */
+/* Additional recognized units: only super-metric prefixes allowed. */
 ADD_SUP	  a|yr|pc|bit|[bB]yte
 
 /* Additional recognized units: only sub-metric prefixes allowed. */
@@ -209,10 +209,11 @@ sqrt" "*"(" {
 	  }
 	}
 
+^1"/" |
 "/"	{
 	  if (operator++) {
 	    BEGIN(FLUSH);
-	  } else if (*yytext == '/') {
+	  } else {
 	    expon *= -1.0;
 	  }
 	}
