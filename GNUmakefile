@@ -19,36 +19,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.5 2009/09/03 06:24:02 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.6 2009/09/14 06:49:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
-
-SUBDIRS := C Fortran pgsbox utils
-TSTDIRS := C Fortran pgsbox
-
-# Top of the 'make install' hierarchy: pgsbox -> Fortran -> C.
-INSTDIR := pgsbox
-
-# Is a Fortran compiler available?
-ifeq "$(FC)" ""
-  # No, skip pgsbox.
-  SUBDIRS := C Fortran utils
-  TSTDIRS := C
-  INSTDIR := Fortran
-endif
-
-# Is PGPLOT available?
-ifeq "$(PGPLOTINC)" ""
-  # No, skip pgsbox.
-  SUBDIRS := $(filter-out pgsbox, $(SUBDIRS))
-  INSTDIR := Fortran
-endif
-
-ifeq "$(PGPLOTLIB)" ""
-  TSTDIRS := $(filter-out pgsbox, $(TSTDIRS))
-endif
-
 
 .PHONY : build check chmod cleanest install realclean show_all tests writable
 
@@ -74,16 +48,17 @@ check tests : show_all
 	   done
 
 install :
-	$(MAKE) -k -C $(INSTDIR) $@
-	$(MAKE) -k -C utils $@
-	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
-	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
-	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
-	$(INSTALL) -m 444 README  $(INCDIR)/README
-	if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
-	  $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
-	fi
-	$(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
+	 @ for DIR in $(INSTDIR) ; do \
+	     $(MAKE) -k -C $$DIR $@ ; \
+	   done
+	   $(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
+	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
+	   $(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
+	   $(INSTALL) -m 444 README  $(INCDIR)/README
+	   if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
+	     $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
+	   fi
+	   $(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 realclean cleanest :
 	for DIR in $(SUBDIRS) doxygen ; do \
