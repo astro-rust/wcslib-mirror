@@ -73,7 +73,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.4.1.1 2009/08/10 08:42:06 cal103 Exp $
+# $Id: makedefs.in,v 4.4.1.2 2009/09/14 06:50:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -108,6 +108,13 @@
   SHRFLAGS := @SHRFLAGS@
   SHRLD    := @SHRLD@
   SHRLN    := @SHRLN@
+
+# What subdirectories to build.
+  SUBDIRS  := @SUBDIRS@
+  TSTDIRS  := @TSTDIRS@
+
+# Top of the 'make install' hierarchy: pgsbox -> Fortran -> C.
+  INSTDIR  := @INSTDIR@
 
 # Installation utilities and locations.
   LN_S     := @LN_S@
