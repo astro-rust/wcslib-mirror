@@ -94,7 +94,7 @@ Several implementations of the FITS WCS standards are available:
 
   - The @ref overview "WCSLIB" software distribution (i.e. this library) may
     be obtained from http://www.atnf.csiro.au/~mcalabre/WCS/.  The remainder
-    of this document describes its use.
+    of this manual describes its use.
 
   - @b wcstools, developed by Doug Mink, may be obtained from
     http://tdc-www.harvard.edu/software/wcstools/.
@@ -110,7 +110,7 @@ Several implementations of the FITS WCS standards are available:
 Python wrappers to @ref overview "WCSLIB" are provided by
 
   - The <B>Kapteyn Package</B> http://www.astro.rug.nl/software/kapteyn/ by
-    Hans Terlouw.
+    Hans Terlouw and Martin Vogelaar.
 
   - <B>pywcs</B>, http://stsdas.stsci.edu/astrolib/pywcs/ by
     Michael Droettboom.
@@ -123,11 +123,13 @@ Java is supported via
 
 Recommended WCS-aware FITS image viewers:
 
-  - Bill Joye's <B>DS9</B> (http://hea-www.harvard.edu/RD/ds9/), and <B>Fv</B>
-    by Pan Chai (http://heasarc.gsfc.nasa.gov/ftools/fv/) both handle 2-D
-    images.
+  - Bill Joye's <B>DS9</B> (http://hea-www.harvard.edu/RD/ds9/), and
   
-Currently (2009/08/18) I know of no image viewers that handle 1-D spectra
+  - <B>Fv</B> by Pan Chai (http://heasarc.gsfc.nasa.gov/ftools/fv/)
+  
+both handle 2-D images.
+  
+Currently (2009/09/08) I know of no image viewers that handle 1-D spectra
 properly nor multi-dimensional data, not even multi-dimensional data with
 only two non-degenerate image axes (please inform me if you know otherwise).
 
@@ -850,5 +852,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.5 2009/08/18 05:25:01 cal103 Exp cal103 $
+$Id: mainpage.dox,v 4.4.1.6 2009/09/08 00:24:38 cal103 Exp cal103 $
 */

@@ -63,7 +63,7 @@ A basic coding fragment is<p>
 </pre></div><p>
 Refer to the various Fortran test programs for further programming examples. In particular, <em>twcs</em> and <em>twcsmix</em> show how to retrieve elements of the celprm and prjprm structs contained within the wcsprm struct.<p>
 Note that the data type of the third argument to the <code>*PUT</code> and <code>*GET</code> routines may differ depending on the data type of the corresponding C struct member; be it <em>int</em>, <em>double</em>, or <em>char</em>[]. It is essential that the Fortran data type match that of the C struct for <em>int</em> and <em>double</em> types, and be a <code>CHARACTER</code> variable of the correct length for <em>char</em>[] types. Compilers (e.g. g77) may warn of inconsistent usage of this argument but this can (usually) be safely ignored.<p>
-A basic assumption made by the wrappers is that an <code>INTEGER</code> variable is no less than half the size of a <code>DOUBLE</code> <code>PRECISION</code>. <hr size="1"><address style="align: right;"><small>Generated on Thu Sep 3 16:03:14 2009 for WCSLIB 4.4 by&nbsp;
+A basic assumption made by the wrappers is that an <code>INTEGER</code> variable is no less than half the size of a <code>DOUBLE</code> <code>PRECISION</code>. <hr size="1"><address style="align: right;"><small>Generated on Mon Sep 14 17:03:56 2009 for WCSLIB 4.4 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.1 </small></address>
 </body>

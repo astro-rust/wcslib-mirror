@@ -1,3 +1,15 @@
+WCSLIB version 4.4.4 (2009/09/14)
+---------------------------------
+
+* General
+
+  - Added more configure options for controlling the build:
+    --disable-fortran, --disable-utils, --without-cfitsio, and
+    --without-pgplot.
+
+* (No changes to any of the libraries.)
+
+
 WCSLIB version 4.4.3 (2009/09/03)
 ---------------------------------
 
@@ -1495,4 +1507,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.4 2009/08/10 01:15:34 cal103 Exp cal103 $
+$Id: CHANGES,v 4.5 2009/09/14 06:58:07 cal103 Exp cal103 $

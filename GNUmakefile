@@ -19,36 +19,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.4 2009/09/03 06:01:49 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.4.1.6 2009/09/14 06:49:26 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
-
-SUBDIRS := C Fortran pgsbox utils
-TSTDIRS := C Fortran pgsbox
-
-# Top of the 'make install' hierarchy: pgsbox -> Fortran -> C.
-INSTDIR := pgsbox
-
-# Is a Fortran compiler available?
-ifeq "$(FC)" ""
-  # No, skip pgsbox.
-  SUBDIRS := C Fortran utils
-  TSTDIRS := C
-  INSTDIR := Fortran
-endif
-
-# Is PGPLOT available?
-ifeq "$(PGPLOTINC)" ""
-  # No, skip pgsbox.
-  SUBDIRS := $(filter-out pgsbox, $(SUBDIRS))
-  INSTDIR := Fortran
-endif
-
-ifeq "$(PGPLOTLIB)" ""
-  TSTDIRS := $(filter-out pgsbox, $(TSTDIRS))
-endif
-
 
 .PHONY : build check chmod cleanest install realclean show_all tests writable
 
@@ -74,16 +48,17 @@ check tests : show_all
 	   done
 
 install :
-	$(MAKE) -k -C $(INSTDIR) $@
-	$(MAKE) -k -C utils $@
-	$(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
-	$(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
-	$(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
-	$(INSTALL) -m 444 README  $(INCDIR)/README
-	if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
-	  $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
-	fi
-	$(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
+	 @ for DIR in $(INSTDIR) ; do \
+	     $(MAKE) -k -C $$DIR $@ ; \
+	   done
+	   $(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
+	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
+	   $(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
+	   $(INSTALL) -m 444 README  $(INCDIR)/README
+	   if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
+	     $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
+	   fi
+	   $(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 realclean cleanest :
 	for DIR in $(SUBDIRS) doxygen ; do \
@@ -161,6 +136,15 @@ dist :
 	   rm -f wcslib.T
 	   bzip2 $(WCSLIBV).tar
 	   chmod 444 $(WCSLIBV).tar.bz2
+
+install_dist :
+	   mv -f $(WCSLIBV).tar.bz2 ./releases/
+	   cp -fp ./releases/$(WCSLIBV).tar.bz2 /nfs/ftp/software/wcslib/
+	   (cd /nfs/ftp/software/wcslib/ && \
+	     rm -f wcslib.tar.bz2 && \
+	     ln -s $(WCSLIBV).tar.bz2 wcslib.tar.bz2)
+	   cp -fp CHANGES wcslib.pdf ~/public_html/WCS/
+	   rsync --archive --delete html/ ~/public_html/WCS/wcslib/
 
 configure : configure.ac
 	-@ echo ''
