@@ -103,9 +103,18 @@ Several implementations of the FITS WCS standards are available:
     http://www.starlink.ac.uk/ast/ and now supported by JAC, Hawaii
     http://starlink.jach.hawaii.edu/starlink/.
     
-    A useful utility for experimenting with FITS WCS descriptions is also
-    provided; go to the above site and then look at the section entitled
-    "FITS-WCS Plotting Demo".
+    A useful utility for experimenting with FITS WCS descriptions (similar to
+    @a wcsgrid) is also provided; go to the above site and then look at the
+    section entitled "FITS-WCS Plotting Demo".
+
+  - @b SolarSoft, http://sohowww.nascom.nasa.gov/solarsoft/, primarily an
+    IDL-based system for analysis of Solar physics data, contains a module
+    written by Bill Thompson oriented towards Solar coordinate systems,
+    including spectral, http://sohowww.nascom.nasa.gov/solarsoft/gen/idl/wcs/.
+
+  - @b The IDL Astronomy Library, http://idlastro.gsfc.nasa.gov/, contains an
+    independent implementation of FITS-WCS in IDL by Rick Balsano, Wayne
+    Landsman and others.  See http://idlastro.gsfc.nasa.gov/contents.html#C5.
 
 Python wrappers to @ref overview "WCSLIB" are provided by
 
@@ -129,7 +138,7 @@ Recommended WCS-aware FITS image viewers:
   
 both handle 2-D images.
   
-Currently (2009/09/08) I know of no image viewers that handle 1-D spectra
+Currently (2009/12/08) I know of no image viewers that handle 1-D spectra
 properly nor multi-dimensional data, not even multi-dimensional data with
 only two non-degenerate image axes (please inform me if you know otherwise).
 
@@ -852,5 +861,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.6 2009/09/08 00:24:38 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.7 2009/12/08 01:34:38 cal103 Exp $
 */
