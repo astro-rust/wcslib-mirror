@@ -93,28 +93,31 @@ http://fits.gsfc.nasa.gov.
 Several implementations of the FITS WCS standards are available:
 
   - The @ref overview "WCSLIB" software distribution (i.e. this library) may
-    be obtained from http://www.atnf.csiro.au/~mcalabre/WCS/.  The remainder
-    of this manual describes its use.
+    be obtained from http://www.atnf.csiro.au/~mcalabre/WCS/<I></I>.  The
+    remainder of this manual describes its use.
 
   - @b wcstools, developed by Doug Mink, may be obtained from
-    http://tdc-www.harvard.edu/software/wcstools/.
+    http://tdc-www.harvard.edu/software/wcstools/<I></I>.
 
   - @b AST, developed by David Berry within the U.K. Starlink project,
     http://www.starlink.ac.uk/ast/ and now supported by JAC, Hawaii
-    http://starlink.jach.hawaii.edu/starlink/.
-    
+    http://starlink.jach.hawaii.edu/starlink/<I></I>.
+    .
+    @n@n
     A useful utility for experimenting with FITS WCS descriptions (similar to
     @a wcsgrid) is also provided; go to the above site and then look at the
     section entitled "FITS-WCS Plotting Demo".
 
-  - @b SolarSoft, http://sohowww.nascom.nasa.gov/solarsoft/, primarily an
-    IDL-based system for analysis of Solar physics data, contains a module
+  - @b SolarSoft, http://sohowww.nascom.nasa.gov/solarsoft/<I></I>, primarily
+    an IDL-based system for analysis of Solar physics data, contains a module
     written by Bill Thompson oriented towards Solar coordinate systems,
-    including spectral, http://sohowww.nascom.nasa.gov/solarsoft/gen/idl/wcs/.
+    including spectral,
+    http://sohowww.nascom.nasa.gov/solarsoft/gen/idl/wcs/<I></I>.
 
-  - @b The IDL Astronomy Library, http://idlastro.gsfc.nasa.gov/, contains an
-    independent implementation of FITS-WCS in IDL by Rick Balsano, Wayne
-    Landsman and others.  See http://idlastro.gsfc.nasa.gov/contents.html#C5.
+  - @b The IDL Astronomy Library, http://idlastro.gsfc.nasa.gov/<I></I>,
+    contains an independent implementation of FITS-WCS in IDL by Rick Balsano,
+    Wayne Landsman and others.  See
+    http://idlastro.gsfc.nasa.gov/contents.html#C5<I></I>.
 
 Python wrappers to @ref overview "WCSLIB" are provided by
 
@@ -132,9 +135,9 @@ Java is supported via
 
 Recommended WCS-aware FITS image viewers:
 
-  - Bill Joye's <B>DS9</B> (http://hea-www.harvard.edu/RD/ds9/), and
+  - Bill Joye's <B>DS9</B>, http://hea-www.harvard.edu/RD/ds9/<I></I>, and
   
-  - <B>Fv</B> by Pan Chai (http://heasarc.gsfc.nasa.gov/ftools/fv/)
+  - <B>Fv</B> by Pan Chai, http://heasarc.gsfc.nasa.gov/ftools/fv/<I></I>.
   
 both handle 2-D images.
   
@@ -146,22 +149,25 @@ Pre-built @ref overview "WCSLIB" packages are available, generally a little
 behind the main release (this list will probably be out-of-date by the time
 you read it, best do a web search):
 
-  - Fedora (RPM), https://admin.fedoraproject.org/pkgdb/packages/name/wcslib
+  - Fedora (RPM),
+    https://admin.fedoraproject.org/pkgdb/packages/name/wcslib<I></I>.
 
-  - Fresh Ports (RPM), http://www.freshports.org/astro/wcslib/
+  - Fresh Ports (RPM), http://www.freshports.org/astro/wcslib/<I></I>.
 
-  - Gentoo, http://packages.gentoo.org/package/sci-astronomy/wcslib
+  - Gentoo, http://packages.gentoo.org/package/sci-astronomy/wcslib<I></I>.
 
-  - RPM (general) http://v2.www.rpmseek.com/cat/Libraries.html?hl=com&cx=591:W
+  - RPM (general)
+    http://v2.www.rpmseek.com/cat/Libraries.html?hl=com&cx=591:W<I></I>.
 
 Bill Pence's general FITS IO library, <B>CFITSIO</B> is available from
-http://heasarc.gsfc.nasa.gov/fitsio/.  It is used optionally by some of the
-high-level WCSLIB test programs and is required by two of the utility
+http://heasarc.gsfc.nasa.gov/fitsio/<I></I>.  It is used optionally by some of
+the high-level WCSLIB test programs and is required by two of the utility
 programs.
 
 <B>PGPLOT</B>, Tim Pearson's Fortran plotting package on which @ref pgsbox
 "PGSBOX" is based, also used by some of the WCSLIB self-test suite and a
-utility program, is available from http://astro.caltech.edu/~tjp/pgplot/.
+utility program, is available from
+http://astro.caltech.edu/~tjp/pgplot/<I></I>.
 */
 
 
@@ -861,5 +867,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.7 2009/12/08 01:34:38 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.8 2009/12/08 02:45:00 cal103 Exp $
 */
