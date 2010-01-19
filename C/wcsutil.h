@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsutil.h,v 4.4.1.2 2010/01/19 03:42:50 cal103 Exp $
+  $Id: wcsutil.h,v 4.4.1.3 2010/01/19 04:12:10 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcsutil routines
@@ -59,9 +59,10 @@
 *
 * wcsutil_null_fill() - Fill a character string with NULLs
 * --------------------------------------------------------
-* wcsutil_null_fill() pads a character string with NULL characters.
+* wcsutil_null_fill() strips off trailing blanks and pads the character array
+* holding the string with NULL characters.
 *
-* Used mainly to make character strings intelligible in the GNU debugger - it
+* Used mainly to make character strings intelligible in the GNU debugger which
 * prints the rubbish following the terminating NULL, obscuring the valid part
 * of the string.
 *
