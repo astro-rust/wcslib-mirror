@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.4.1.3 2009/09/14 06:51:08 cal103 Exp $
+# $Id: configure.ac,v 4.4.1.4 2010/01/19 03:53:50 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.4.1.3 $])
+AC_REVISION([$Revision: 4.4.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
@@ -455,7 +455,7 @@ if test "x$with_cfitsio" != xno -o \
       AC_MSG_WARN([PGPLOT not found, skipping PGPLOT-dependent tests.])
     else
       AC_MSG_NOTICE([PGPLOT appears to be available.])
-  
+
       TSTDIRS="$TSTDIRS pgsbox"
     fi
   fi
