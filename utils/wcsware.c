@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsware.c,v 4.4.1.2 2010/01/19 03:46:41 cal103 Exp $
+  $Id: wcsware.c,v 4.4.1.3 2010/04/09 05:30:16 cal103 Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -249,11 +249,16 @@ int main(int argc, char **argv)
       wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta, world, stat);
       printf("Pixel: ");
       for (j = 0; j < nelem; j++) {
-        printf("%s%12.7g", j?", ":"", pixcrd[j]);
+        printf("%s%14.9g", j?", ":"", pixcrd[j]);
       }
       printf("\nWorld: ");
       for (j = 0; j < nelem; j++) {
-        printf("%s%12.7g", j?", ":"", world[j]);
+        if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
+          /* Print angles in fixed format. */
+          printf("%s%14.6f", j?", ":"", world[j]);
+        } else {
+          printf("%s%14.9g", j?", ":"", world[j]);
+        }
       }
       printf("\n");
     }
