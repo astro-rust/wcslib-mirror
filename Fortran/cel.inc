@@ -28,10 +28,11 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: cel.inc,v 4.4.1.2 2010/01/19 03:44:35 cal103 Exp $
+* $Id: cel.inc,v 4.4.1.3 2010/07/07 13:13:43 cal103 Exp $
 *=======================================================================
 
 *     Functions.
+      EXTERNAL  CELINI, CELPUT, CELGET, CELPRT, CELSET, CELX2S, CELS2X
       INTEGER   CELINI, CELPUT, CELGET, CELPRT, CELSET, CELX2S, CELS2X
 
 *     Length of the CELPRM data structure (INTEGER array) on 64-bit

@@ -28,10 +28,13 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcs.inc,v 4.4.1.3 2010/07/07 07:13:30 cal103 Exp $
+* $Id: wcs.inc,v 4.4.1.4 2010/07/07 13:13:43 cal103 Exp $
 *=======================================================================
 
 *     Functions.
+      EXTERNAL  WCSCOPY, WCSFREE, WCSGET, WCSINI, WCSMIX, WCSNPS,
+     :          WCSNPV, WCSP2S, WCSPRT, WCSSPTR, WCSPUT, WCSS2P, WCSSET,
+     :          WCSSUB
       INTEGER   WCSCOPY, WCSFREE, WCSGET, WCSINI, WCSMIX, WCSNPS,
      :          WCSNPV, WCSP2S, WCSPRT, WCSSPTR, WCSPUT, WCSS2P, WCSSET,
      :          WCSSUB

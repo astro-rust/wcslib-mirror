@@ -28,11 +28,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: spx.inc,v 4.4.1.2 2010/01/19 03:44:35 cal103 Exp $
+* $Id: spx.inc,v 4.4.1.3 2010/07/07 13:13:43 cal103 Exp $
 *=======================================================================
 
 *     Functions.
+      EXTERNAL SPECX
       INTEGER  SPECX
+      EXTERNAL FREQAFRQ, AFRQFREQ, FREQENER, ENERFREQ,
+     :         FREQWAVN, WAVNFREQ, FREQVRAD, VRADFREQ,
+     :         FREQWAVE, WAVEFREQ, FREQAWAV, AWAVFREQ,
+     :         FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
+     :         WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
+     :         WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
+     :         VELOBETA, BETAVELO
       INTEGER  FREQAFRQ, AFRQFREQ, FREQENER, ENERFREQ,
      :         FREQWAVN, WAVNFREQ, FREQVRAD, VRADFREQ,
      :         FREQWAVE, WAVEFREQ, FREQAWAV, AWAVFREQ,

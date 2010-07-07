@@ -28,12 +28,14 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: spc.inc,v 4.4.1.3 2010/07/07 07:01:41 cal103 Exp $
+* $Id: spc.inc,v 4.4.1.4 2010/07/07 13:13:43 cal103 Exp $
 *=======================================================================
 
 *     Functions.
+      EXTERNAL  SPCAIPS, SPCGET, SPCINI, SPCPRT, SPCPUT, SPCS2X, SPCSET,
+     :          SPCSPX,  SPCTRN, SPCTYP, SPCX2S, SPCXPS
       INTEGER   SPCAIPS, SPCGET, SPCINI, SPCPRT, SPCPUT, SPCS2X, SPCSET,
-     :          SPCSPX, SPCTRN, SPCTYP, SPCX2S, SPCXPS
+     :          SPCSPX,  SPCTRN, SPCTYP, SPCX2S, SPCXPS
 
 *     Length of the SPCPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 42 on 32-bit machines.

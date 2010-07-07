@@ -28,10 +28,11 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcsunits.inc,v 4.4.1.2 2010/01/19 03:44:35 cal103 Exp $
+* $Id: wcsunits.inc,v 4.4.1.3 2010/07/07 13:13:43 cal103 Exp $
 *=======================================================================
 
 *     Functions.
+      EXTERNAL  WCSULEX, WCSUNITS, WCSUTRN
       INTEGER   WCSULEX, WCSUNITS, WCSUTRN
 
 *     Array indices.
