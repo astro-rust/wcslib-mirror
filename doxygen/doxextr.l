@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: doxextr.l,v 4.4.1.2 2010/01/19 03:49:33 cal103 Exp $
+  $Id: doxextr.l,v 4.4.1.3 2010/07/07 08:17:31 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -466,6 +466,15 @@ DASH {WS1}-{WS1}
 	  /* Function return type. */
 	  printf("* @return\n");
 	  plist = 0;
+	  BEGIN(FLUSH);
+	}
+
+<RETURN>{ID}" [-1]".*:{WS1}.* {
+	  /* Status return value, less than 0 or greater than 9. */
+	  if (lmore > 2) printf("* @n\n");
+	  printf("%-*s- ", id, "*");
+	  printe(yytext+(id-2), name);
+	  plist = 1;
 	  BEGIN(FLUSH);
 	}
 
