@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tcel1.f,v 4.4.1.2 2010/01/19 03:44:57 cal103 Exp $
+* $Id: tcel1.f,v 4.4.1.3 2010/07/07 06:35:19 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -69,12 +69,12 @@
       STATUS = CELGET (NTV, CEL_PRJ, PRJ)
       STATUS = PRJPUT (PRJ, PRJ_CODE, 'BON', 0)
       STATUS = PRJPUT (PRJ, PRJ_PV, 35D0, 1)
-      STATUS = CELPUT (NTV, CEL_PRJ, PRJ)
+      STATUS = CELPUT (NTV, CEL_PRJ, PRJ, 0)
 
 
 *     Celestial graticule.
       STATUS = CELINI (CEL)
-      STATUS = CELPUT (CEL, CEL_PRJ, PRJ)
+      STATUS = CELPUT (CEL, CEL_PRJ, PRJ, 0)
 
 
 *     PGPLOT initialization.
