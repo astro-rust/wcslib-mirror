@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsbth.l,v 4.4.1.2 2010/01/19 03:42:50 cal103 Exp $
+  $Id: wcsbth.l,v 4.4.1.3 2010/07/07 13:32:16 cal103 Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -193,7 +193,6 @@ struct wcsprm *wcsbth_idx(struct wcsprm *wcs, struct wcsbth_alts *alts,
 int wcsbth_colax(struct wcsprm *wcs, struct wcsbth_alts *alts, int k, char a);
 
 int wcsbth_epoch(void *wptr);
-int wcsbth_velref(void *wptr);
 int wcsbth_vsource(void *wptr);
 
 int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
@@ -1153,7 +1152,6 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (a == ' ' || (relax & WCSHDR_VELREFa)) {
 	    valtype = INTEGER;
 	    vptr = wcstem.specsys;
-	    special = wcsbth_velref;
 	
 	    unput(a);
 	    extkey = "VELREF";
@@ -2505,32 +2503,6 @@ int wcsbth_epoch(void *wptr)
   equinox = (double *)wptr;
   if (undefined(*equinox)) {
     sscanf(yytext, "%lf", equinox);
-  }
-
-  return 0;
-}
-
-
-/*----------------------------------------------------------------------------
-* Interpret VELREF keywords.
-*---------------------------------------------------------------------------*/
-
-int wcsbth_velref(void *wptr)
-
-{
-  const char *frames[] = {"LSRK", "BARYCENT", "TOPOCENT",
-                          "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
-  char *specsys;
-  int ivf, velref;
-
-  /* If SPECSYSa is currently undefined then set it from VELREF. */
-  specsys = (char *)wptr;
-  if (specsys[0] == '\0') {
-    sscanf(yytext, "%d", &velref);
-    ivf = velref%256 - 1;
-    if (0 <= ivf && ivf < 7) {
-      sprintf(specsys, "%s", frames[ivf]);
-    }
   }
 
   return 0;
