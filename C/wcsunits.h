@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits.h,v 4.4.1.2 2010/01/19 03:42:50 cal103 Exp $
+  $Id: wcsunits.h,v 4.4.1.3 2010/07/07 08:21:53 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
@@ -99,10 +99,10 @@
 *
 * Function return value:
 *             int       Status return value:
-*                           0: Success.
-*                         1-9: Status return from wcsulex().
-*                          10: Non-conformant unit specifications.
-*                          11: Non-conformant functions.
+*                          0: Success.
+*                        1-9: Status return from wcsulex().
+*                         10: Non-conformant unit specifications.
+*                         11: Non-conformant functions.
 *
 *                       scale is zeroed on return if an error occurs.
 *
@@ -140,11 +140,11 @@
 *
 * Function return value:
 *             int       Status return value:
-*                         -1: No change was made, other than stripping blanks
-*                             (not an error).
-*                          0: Success.
-*                          9: Internal parser error.
-*                         12: Potentially unsafe translation, whether applied
+*                        -1: No change was made, other than stripping blanks
+*                            (not an error).
+*                         0: Success.
+*                         9: Internal parser error.
+*                        12: Potentially unsafe translation, whether applied
 *                             or not (see notes).
 *
 * Notes:
