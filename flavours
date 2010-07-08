@@ -9,7 +9,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 4.4.1.1 2009/08/10 08:42:06 cal103 Exp $
+# $Id: flavours,v 4.4.1.2 2010/07/08 08:37:41 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -124,9 +124,7 @@ ifdef F77
 endif
 
 ifdef FLAVOUR
-  TIMER := date +"%a %Y/%m/%d %X %z, executing on $$HOST with $(FLAVOUR) FLAVOUR "
-else
-  TIMER := date +"%a %Y/%m/%d %X %z, executing on $$HOST with vanilla FLAVOUR"
+  TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
 endif
 
 show_all ::
