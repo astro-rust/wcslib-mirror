@@ -1,14 +1,17 @@
 #-----------------------------------------------------------------------------
 # Process this file with autoconf-2.53 or later to produce a configure script.
 #-----------------------------------------------------------------------------
+# Use autoconf-2.61 in MacOSX 10.6.2 to avoid spurious messages about deleting
+# conftest.dSYM when configuring in MacOSX 10.6.
+#
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.4.1.4 2010/01/19 03:53:50 cal103 Exp $
+# $Id: configure.ac,v 4.4.1.5 2010/07/08 02:43:47 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.4.4], [mcalabre@atnf.csiro.au], [wcslib-4.4.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.4.1.4 $])
+AC_REVISION([$Revision: 4.4.1.5 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
