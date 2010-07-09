@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tspx.f,v 4.4.1.2 2010/01/19 03:44:57 cal103 Exp $
+* $Id: tspx.f,v 4.4.1.3 2010/07/09 06:00:14 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPX
@@ -46,14 +46,6 @@
      :          SPC1(NSPEC), SPC2(NSPEC), STEP, VELO(NSPEC), WAVE(NSPEC)
 
       INCLUDE 'spx.inc'
-
-      EXTERNAL  FREQAFRQ, AFRQFREQ, FREQENER, ENERFREQ,
-     :          FREQWAVN, WAVNFREQ, FREQVRAD, VRADFREQ,
-     :          FREQWAVE, WAVEFREQ, FREQAWAV, AWAVFREQ,
-     :          FREQVELO, VELOFREQ, WAVEVOPT, VOPTWAVE,
-     :          WAVEZOPT, ZOPTWAVE, WAVEAWAV, AWAVWAVE,
-     :          WAVEVELO, VELOWAVE, AWAVVELO, VELOAWAV,
-     :          VELOBETA, BETAVELO
 
       DATA C /2.99792458D8/
 *-----------------------------------------------------------------------
