@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.4.1.4 2010/07/07 13:16:25 cal103 Exp $
+  $Id: spc.c,v 4.4.1.5 2010/07/09 07:57:14 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1128,10 +1128,10 @@ int spcaips(
   const char *frames[] = {"LSRK", "BARYCENT", "TOPOCENT",
                           "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
   char *fcode;
-  int  aipsig = 0, ivf;
+  int  ivf;
 
   /* Make a null-filled copy of ctypeA. */
-  strncpy(ctype, ctypeA, 8);
+  if (ctype != ctypeA) strncpy(ctype, ctypeA, 8);
   ctype[8] = '\0';
   wcsutil_null_fill(9, ctype);
   *specsys = '\0';
@@ -1161,23 +1161,25 @@ int spcaips(
     if (1 <= ivf && ivf <= 7) {
       strcpy(specsys, frames[ivf-1]);
     }
-  }
 
-  if (strcmp(ctype, "VELO") == 0) {
-    /* Check that we found an AIPS-convention Doppler frame. */
-    if (*specsys) {
-      /* 'VELO' in AIPS means radio or optical depending on VELREF. */
-      if (velref&256) {
-        strcpy(ctype, "VRAD");
-      } else {
-        strcpy(ctype, "VOPT");
+    if (strcmp(ctype, "VELO") == 0) {
+      /* Check that we found an AIPS-convention Doppler frame. */
+      if (*specsys) {
+        /* 'VELO' in AIPS means radio or optical depending on VELREF. */
+        if (velref&256) {
+          strcpy(ctype, "VRAD");
+        } else {
+          strcpy(ctype, "VOPT");
+        }
       }
+    } else if (strcmp(ctype, "FELO") == 0) {
+      /* Uniform in frequency but expressed as an optical velocity (strictly
+         we should also have found an AIPS-convention Doppler frame). */
+      strcpy(ctype, "VOPT-F2W");
     }
-  } else if (strcmp(ctype, "FELO") == 0) {
-    /* Uniform in frequency but expressed as an optical velocity (strictly
-       we should also have found an AIPS-convention Doppler frame). */
-    strcpy(ctype, "VOPT-F2W");
+
+    return 0;
   }
 
-  return 0;
+  return -1;
 }
