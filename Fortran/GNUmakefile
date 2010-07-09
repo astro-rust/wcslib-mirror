@@ -9,7 +9,8 @@
 #
 #   cleaner:   clean, and also delete the test executables.
 #
-#   realclean (or cleanest): cleaner, and also delete the object library.
+#   distclean (realclean, or cleanest): cleaner, and also delete the
+#              object library.
 #
 #   check (or test): Compile and run the test programs.  By default they are
 #              executed in batch mode; use
@@ -32,7 +33,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.2 2009/08/10 23:56:20 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2010/07/09 01:46:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -149,7 +150,8 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build check clean cleaner cleanest install lib realclean test tests
+.PHONY : build check clean cleaner cleanest distclean install lib realclean \
+         test tests
 
 build : lib
 
@@ -180,14 +182,14 @@ install : build
 	$(INSTALL) -m 444 *.inc $(INCDIR)
 
 clean :
-	- $(RM) *.o *.i a.out core fort.* $(EXTRA_CLEAN)
+	- $(RM) -r *.o *.i a.out core fort.* *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
 	- $(RM) $(TEST_N)
 	- $(RM) $(TEST_P) tpih2 twcstab
 	- $(RM) tofits pih.fits
 
-cleanest realclean : cleaner
+distclean realclean cleanest : cleaner
 	- $(RM) $(LIBWCS) $(PICLIB) $(SHRLIB)
 
 check test : tests $(TESTS:%=run_%)

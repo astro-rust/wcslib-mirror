@@ -9,8 +9,8 @@
 #
 #   cleaner:   clean, and also delete the test executables.
 #
-#   realclean (or cleanest):  cleaner, and also delete the pgsbox and
-#              WCSLIB object libraries.
+#   distclean (realclean or cleanest):  cleaner, and also delete the pgsbox
+#              and WCSLIB object libraries.
 #
 #   check (or test): Compile and run the test programs.  By default they are
 #              executed in batch mode; use
@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.2 2009/08/10 23:57:01 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2010/07/09 01:46:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -79,8 +79,8 @@ vpath %.inc ../Fortran
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build check clean cleaner cleanest install realclean test tests \
-         wcslib
+.PHONY : build check clean cleaner cleanest distclean install realclean test \
+         tests wcslib
 
 build : lib
 
@@ -91,12 +91,12 @@ $(PGSBOXLIB) : $(MODULES:%=$(PGSBOXLIB)(%))
 	   $(RANLIB) $@
 
 clean :
-	- $(RM) *.o *.i a.out core $(EXTRA_CLEAN)
+	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
 	- $(RM) pgtest cpgtest
 
-realclean cleanest : cleaner
+distclean realclean cleanest : cleaner
 	- $(RM) $(PGSBOXLIB) $(LIBWCS)
 
 check test : tests
