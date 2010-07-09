@@ -4,10 +4,12 @@
 # Summary of the main targets
 # ---------------------------
 #   all:       Do 'make all' in each subdirectory.
-#   check:     Do 'make check' in each subdirectory.
-#   tests:     Do 'make tests' in each subdirectory.
+#   check:     Do 'make check' in each subdirectory (compile and run tests).
+#   tests:     Do 'make tests' in each subdirectory (compile test programs but
+#              don't run them).
 #   install:   Do 'make install' in each subdirectory.
-#   realclean (or cleanest): Do 'make realclean' in each subdirectory.
+#   distclean (realclean or cleanest): Do 'make distclean' in each
+#              subdirectory.
 #   show_all:  Print the values of all variables used in this GNUmakefile.
 #   writable:  Run chmod recursively to make all sources writable.
 #
@@ -19,12 +21,13 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.6 2009/09/14 06:49:26 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.7 2010/07/09 01:44:28 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
-.PHONY : build check chmod cleanest install realclean show_all tests writable
+.PHONY : build check chmod cleanest distclean install realclean show_all \
+         tests writable
 
 build :
 	-@ for DIR in $(SUBDIRS) ; do \
@@ -60,9 +63,9 @@ install :
 	   fi
 	   $(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
-realclean cleanest :
+distclean realclean cleanest :
 	for DIR in $(SUBDIRS) doxygen ; do \
-	   $(MAKE) -C $$DIR realclean ; \
+	   $(MAKE) -C $$DIR distclean ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
 	$(RM) confdefs.h conftest.*
@@ -110,7 +113,7 @@ config.status : configure
 
 dist :
 	   $(MAKE) -C doxygen cleanest build
-	   $(MAKE) realclean
+	   $(MAKE) distclean
 	-@ echo $(WCSLIBV)/C/RCS        >  wcslib.X
 	-@ echo $(WCSLIBV)/C/flexed/RCS >> wcslib.X
 	-@ echo $(WCSLIBV)/C/test/RCS   >> wcslib.X
