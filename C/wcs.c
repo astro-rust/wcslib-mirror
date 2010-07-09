@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.4.1.4 2010/07/07 13:26:46 cal103 Exp $
+  $Id: wcs.c,v 4.4.1.5 2010/07/09 07:58:02 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1682,6 +1682,7 @@ int wcs_types(struct wcsprm *wcs)
 
     /* Translate AIPS spectral types. */
     if (spcaips(ctypei, wcs->velref, ctypei, specsys) == 0) {
+      strcpy(wcs->ctype[i], ctypei);
       if (wcs->specsys[0] == '\0') strcpy(wcs->specsys, specsys);
     }
 
@@ -2936,7 +2937,6 @@ int wcssptr(
   char ctype[9])
 
 {
-  char   *code;
   int    j, status;
   double cdelt, crval;
 
