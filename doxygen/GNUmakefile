@@ -7,7 +7,8 @@
 #   clean:     Delete rubbish files.
 #   cleaner:   clean, and also delete intermediate files.
 #   realclean: Same as cleaner (doesn't delete the generated documentation).
-#   cleanest:  cleaner, and also delete the generated documentation.
+#   distclean (or cleanest: cleaner, and also delete the generated
+#              documentation.
 #
 # Notes:
 #   1) If you need to make changes then preferably modify ../makedefs.in
@@ -15,7 +16,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.1 2009/08/10 08:55:27 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.2 2010/07/09 01:52:46 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -52,7 +53,7 @@ EXTRADOX := mainpage.dox $(wildcard *_extras.dox)
 # Static rules
 #-------------
 
-.PHONY : all clean cleaner cleanest html pdf realclean
+.PHONY : all clean cleaner cleanest distclean html pdf realclean
 
 build : doxextr html pdf
 
@@ -81,7 +82,7 @@ cleaner realclean : clean
 	- $(RM) wcslib.tag
 	- $(RM) -r ./latex
 
-cleanest : cleaner
+distclean cleanest : cleaner
 	- $(RM) -r ../html ../wcslib.pdf
 
 GNUmakefile : ../makedefs ;
