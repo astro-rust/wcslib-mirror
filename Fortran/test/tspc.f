@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tspc.f,v 4.4.1.2 2010/01/19 03:44:57 cal103 Exp $
+* $Id: tspc.f,v 4.4.1.3 2010/07/14 04:49:59 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -399,7 +399,7 @@
       CALL PGEBUF()
 
       WRITE (*, '(A,$)') 'Type <RETURN> for next page: '
-      READ (5, *, END=130)
+      READ (*, *, END=130)
  130  WRITE (*, *)
 
       RETURN
