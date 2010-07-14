@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tcel1.f,v 4.4.1.3 2010/07/07 06:35:19 cal103 Exp $
+* $Id: tcel1.f,v 4.4.1.4 2010/07/14 04:54:35 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -44,7 +44,7 @@
       REAL      XR(512), YR(512)
       DOUBLE PRECISION LAT(181), LNG(361), PHI(361), REF(4), THETA(361),
      :          X(361), Y(361)
-      CHARACTER RET*1, TEXT*72
+      CHARACTER TEXT*72
 
       INCLUDE 'cel.inc'
       INCLUDE 'prj.inc'
@@ -334,7 +334,7 @@
 *           Flush PGPLOT buffer.
             CALL PGEBUF ()
             WRITE (*, '(A,$)') ' Type <RETURN> for next page: '
-            READ (*, '(A)', END=160) RET
+            READ (*, *, END=160)
 
 *           Cycle through celestial longitudes.
  160        CRVAL1 = CRVAL1 + 15
