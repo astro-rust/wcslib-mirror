@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tcel2.c,v 4.4.1.2 2010/01/19 03:44:00 cal103 Exp $
+  $Id: tcel2.c,v 4.4.1.3 2010/07/14 02:11:18 cal103 Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -51,7 +51,7 @@
 int main()
 
 {
-  char   answer[16], ctrl, text[80];
+  char   answer[16], ctrl, text[128];
   int    ci, crval1, crval1_j, crval2, crval2_i, first, ilat, ilng, iprj, j,
          k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361], status;
   float  xr[512], yr[512];
