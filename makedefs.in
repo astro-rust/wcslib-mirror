@@ -73,7 +73,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.4.1.2 2009/09/14 06:50:08 cal103 Exp $
+# $Id: makedefs.in,v 4.4.1.3 2010/07/14 12:53:12 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -168,7 +168,7 @@ all : show_all build
 printenv :
 	-@ printenv | sort
 
-show_all ::
+show_all :: wcsconfig.h
 	-@ echo ''
 	-@ uname -a
 	-@ echo ''
@@ -201,8 +201,8 @@ show_all ::
 	-@ echo '  TIMER       := $(TIMER)'
 	-@ echo ''
 	-@ echo 'Important wcsconfig.h defines...'
-	-@ echo "  `grep HAVE_SINCOS wcsconfig.h`"
-	-@ echo "  `grep WCSLIB_INT64 wcsconfig.h`"
+	-@ echo "  `grep HAVE_SINCOS $<`"
+	-@ echo "  `grep WCSLIB_INT64 $<`"
 	-@ echo ''
 	-@ echo 'To build utilities and test programs...'
 	-@ echo '  LD          := $(LD)'
