@@ -34,7 +34,7 @@
 #      only set by 'configure' if the GNU C compiler is used.  However,
 #      you can set these variables by hand, preferably in makedefs.in.
 #
-#      Shared libraries require position-indepent code (PIC) which imposes
+#      Shared libraries require position-independent code (PIC) which imposes
 #      a performance overhead.  Consequently the static libraries are
 #      compiled separately without this option.
 #
@@ -73,7 +73,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.4.1.3 2010/07/14 12:53:12 cal103 Exp $
+# $Id: makedefs.in,v 4.4.1.4 2010/07/14 14:24:20 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
