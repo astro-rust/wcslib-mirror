@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cpgtest.c,v 4.4.1.2 2010/01/19 03:45:24 cal103 Exp $
+  $Id: cpgtest.c,v 4.4.1.3 2010/07/14 12:58:00 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -275,8 +275,8 @@ int main()
   printf("\nZ versus time plot\n");
 
   /* Function types. */
-  strcpy(fcode[0], "Lin ");
-  strcpy(fcode[1], "Log ");
+  strncpy(fcode[0], "Lin ", 4);
+  strncpy(fcode[1], "Log ", 4);
 
   /* Reference pixel coordinates. */
   nldprm[0] =   0.5;
@@ -1157,8 +1157,8 @@ int main()
   trc[1] = naxis[1] + 0.5;
 
   /* Function types. */
-  strcpy(fcode[0], "Lin ");
-  strcpy(fcode[1], "Lin ");
+  strncpy(fcode[0], "Lin ", 4);
+  strncpy(fcode[1], "Lin ", 4);
 
   /* Reference pixel coordinates. */
   nldprm[0] = 0.5;
