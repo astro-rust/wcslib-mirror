@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.4.1.4 2010/07/14 05:15:00 cal103 Exp $
+* $Id: twcstab.f,v 4.4.1.5 2010/07/14 14:11:46 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -48,9 +48,8 @@
 *=======================================================================
 
       LOGICAL   GOTEND
-      INTEGER   ARRAY, BLOKSZ, DIMLEN, EXTLEV, EXTNAM, EXTVER, I, J, K,
-     :          IERR, IUNIT, NKEYRC, NDIM, NREJECT, NWCS, NWTB, STATUS,
-     :          TTYPE, WCSP(2), WTB(2)
+      INTEGER   BLOKSZ, I, J, K, IERR, IUNIT, NKEYRC, NREJECT, NWCS,
+     :          NWTB, STATUS, WCSP(2), WTB(2)
       CHARACTER KEYREC*80, HEADER*28801, INFILE*16
 
       INCLUDE 'wcs.inc'
@@ -149,7 +148,7 @@
       IF (STATUS.NE.0) THEN
         WRITE (*, 80) (STAT(I), I=1,WCSFIX_NWCS)
  80     FORMAT ('WCSFIX ERROR, status returns: ',10(I2,:,','))
-        RETURN
+        GO TO 999
       END IF
 
 *-----------------------------------------------------------------------
@@ -164,15 +163,15 @@
       IF (STATUS.NE.0) THEN
         WRITE (*, 80) STATUS, WCS_ERRMSG(STATUS)
  90     FORMAT ('WCSSET ERROR',I2,A)
-        GO TO 999
+        GO TO 998
       END IF
 
 *     Do something with it.
       STATUS = WCSPRT (WCS)
 
 *     Clean up.
-      STATUS = WCSFREE (WCS)
+ 998  STATUS = WCSFREE (WCS)
       STATUS = WCSVFREE (NWCS, WCSP)
 
-999   RETURN
+ 999  CONTINUE
       END
