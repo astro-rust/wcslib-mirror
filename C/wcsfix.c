@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.4.1.3 2010/07/07 13:34:29 cal103 Exp $
+  $Id: wcsfix.c,v 4.4.1.4 2010/07/14 07:58:12 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -453,7 +453,7 @@ int spcfix(struct wcsprm *wcs)
   }
 
   strcpy(wcs->ctype[i], ctype);
-  if (wcs->specsys[1] = '\0') strcpy(wcs->specsys, specsys);
+  if (wcs->specsys[1] == '\0') strcpy(wcs->specsys, specsys);
 
   wcsutil_null_fill(72, wcs->ctype[i]);
   wcsutil_null_fill(72, wcs->specsys);
