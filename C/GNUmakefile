@@ -28,7 +28,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.5 2010/07/09 01:46:15 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.6 2010/07/15 02:05:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -67,8 +67,8 @@ endif
 
 CPPFLAGS += -I. -I..
 
-vpath %.c  .:./test
-vpath %.h  ..:.
+vpath %.c  test
+vpath %.h  ..
 vpath %.in ..
 
 
