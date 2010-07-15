@@ -5,7 +5,7 @@
 # ---------------------------
 #   build:     Build all utilities.
 #   clean (or cleaner): Delete intermediate object files.
-#   distclean (realclean or cleanest): cleaner, and also delete the
+#   cleanest (distclean, or realclean): cleaner, and also delete the
 #              executables.
 #
 # Notes:
@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.2 2010/07/09 01:49:51 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2010/07/15 04:37:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -90,7 +90,7 @@ wcsgrid : wcsgrid.c $(PGSBOXLIB) $(GETWCSTAB) $(LIBWCS)
 clean cleaner :
 	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
-distclean realclean cleanest : cleaner
+cleanest distclean realclean : cleaner
 	- $(RM) $(UTILS)
 
 $(PGSBOXLIB) :

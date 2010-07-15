@@ -9,7 +9,7 @@
 #
 #   cleaner:   clean, and also delete the test executables.
 #
-#   distclean (realclean or cleanest):  cleaner, and also delete the pgsbox
+#   cleanest (distclean, or realclean):  cleaner, and also delete the pgsbox
 #              and WCSLIB object libraries.
 #
 #   check (or test): Compile and run the test programs.  By default they are
@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.3 2010/07/09 01:46:15 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.4 2010/07/15 04:37:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -96,7 +96,7 @@ clean :
 cleaner : clean
 	- $(RM) pgtest cpgtest
 
-distclean realclean cleanest : cleaner
+cleanest distclean realclean : cleaner
 	- $(RM) $(PGSBOXLIB) $(LIBWCS)
 
 check test : tests

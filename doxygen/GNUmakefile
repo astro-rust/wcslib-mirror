@@ -5,10 +5,9 @@
 # ---------------------------
 #   build:     Invoke 'doxygen' etc. to compile the documentation.
 #   clean:     Delete rubbish files.
-#   cleaner:   clean, and also delete intermediate files.
-#   realclean: Same as cleaner (doesn't delete the generated documentation).
-#   distclean (or cleanest: cleaner, and also delete the generated
-#              documentation.
+#   cleaner (distclean or realclean): clean, and also delete intermediate
+#              files.
+#   cleanest:  cleaner, and also delete the generated documentation.
 #
 # Notes:
 #   1) If you need to make changes then preferably modify ../makedefs.in
@@ -16,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.2 2010/07/09 01:52:46 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.3 2010/07/15 04:37:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -76,13 +75,13 @@ wcslib.h : $(DOXMARX) $(EXTRADOX)
 clean :
 	- $(RM) core
 
-cleaner realclean : clean
+cleaner distclean realclean : clean
 	- $(RM) doxextr wcslib.h
 	- $(RM) $(DOXMARX)
 	- $(RM) wcslib.tag
 	- $(RM) -r ./latex
 
-distclean cleanest : cleaner
+cleanest : cleaner
 	- $(RM) -r ../html ../wcslib.pdf
 
 GNUmakefile : ../makedefs ;

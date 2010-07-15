@@ -3,31 +3,41 @@
 #
 # Summary of the main targets
 # ---------------------------
-#   all:       Do 'make all' in each subdirectory.
+#   all:       Do 'make all' in each subdirectory (excluding ./doxygen).
 #   check:     Do 'make check' in each subdirectory (compile and run tests).
 #   tests:     Do 'make tests' in each subdirectory (compile test programs but
 #              don't run them).
 #   install:   Do 'make install' in each subdirectory.
-#   distclean (realclean or cleanest): Do 'make distclean' in each
-#              subdirectory.
-#   show_all:  Print the values of all variables used in this GNUmakefile.
+#   clean:     Recursively delete intermediate files produced as part of the
+#              build, e.g. object modules, core dumps, etc.
+#   cleaner:   Recursively clean, and also delete test executables, test
+#              input and output, and intermediates produced in compiling the
+#              programmers' manual.
+#   distclean (or realclean): Recursively delete all platform-dependent files
+#              generated during the build, preserving only the programmers'
+#              manual (which is normally provided pre-built).  It is the one
+#              to use between builds for multiple platforms.
+#   cleanest:  Like distclean, but deletes everything that can be regenerated
+#              from the source files, including the programmers' manual.
+#   show_all:  Print the values of important variables used in this and the
+#              other makefiles.
 #   writable:  Run chmod recursively to make all sources writable.
 #
 # Notes:
 #   1) If you need to make changes then preferably modify makedefs.in instead.
 #
-#   2) Refer also to the GNUmakefiles in subdirectories, particularly
+#   2) Refer also to the makefiles in subdirectories, particularly
 #      C/GNUmakefile.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.8 2010/07/15 01:45:43 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.9 2010/07/15 04:37:22 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
-.PHONY : build check chmod cleanest distclean install realclean show_all \
-         tests writable
+.PHONY : build check chmod clean cleaner cleanest distclean install \
+         realclean show_all tests writable
 
 build :
 	-@ for DIR in $(SUBDIRS) ; do \
@@ -63,9 +73,14 @@ install :
 	   fi
 	   $(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
-distclean realclean cleanest :
+clean cleaner :
 	for DIR in $(SUBDIRS) doxygen ; do \
-	   $(MAKE) -C $$DIR distclean ; \
+	   $(MAKE) -C $$DIR $@ ; \
+	done
+
+cleanest distclean realclean :
+	for DIR in $(SUBDIRS) doxygen ; do \
+	   $(MAKE) -C $$DIR $@ ; \
 	done
 	$(RM) -r autom4te.cache autoscan.log
 	$(RM) confdefs.h conftest.*
