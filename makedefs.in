@@ -73,7 +73,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.4.1.4 2010/07/14 14:24:20 cal103 Exp $
+# $Id: makedefs.in,v 4.4.1.5 2010/07/15 07:15:02 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
@@ -159,6 +159,7 @@
 #-----------------------------------------------------------------------------
 
 SHELL := /bin/sh
+VPATH := ..
 
 # Common targets.
 .PHONY : all build printenv show_all
