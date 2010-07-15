@@ -141,7 +141,7 @@ Recommended WCS-aware FITS image viewers:
   
 both handle 2-D images.
   
-Currently (2009/12/08) I know of no image viewers that handle 1-D spectra
+Currently (2010/07/15) I know of no image viewers that handle 1-D spectra
 properly nor multi-dimensional data, not even multi-dimensional data with
 only two non-degenerate image axes (please inform me if you know otherwise).
 
@@ -867,5 +867,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.4.1.9 2010/01/19 03:49:33 cal103 Exp $
+$Id: mainpage.dox,v 4.4.1.10 2010/07/15 06:56:55 cal103 Exp $
 */
