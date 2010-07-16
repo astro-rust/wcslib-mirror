@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.4 - an implementation of the FITS WCS standard.
+  WCSLIB 4.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log_f.c,v 4.4.1.2 2010/01/19 03:44:35 cal103 Exp $
+  $Id: log_f.c,v 4.5 2010/07/16 07:01:26 cal103 Exp $
 *===========================================================================*/
 
 #include <log.h>
