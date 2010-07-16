@@ -18,7 +18,8 @@
 #              manual (which is normally provided pre-built).  It is the one
 #              to use between builds for multiple platforms.
 #   cleanest:  Like distclean, but deletes everything that can be regenerated
-#              from the source files, including the programmers' manual.
+#              from the source files, including the programmers' manual, but
+#              excluding 'configure'.
 #   show_all:  Print the values of important variables used in this and the
 #              other makefiles.
 #   writable:  Run chmod recursively to make all sources writable.
@@ -31,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.9 2010/07/15 04:37:22 cal103 Exp $
+# $Id: GNUmakefile,v 4.4.1.10 2010/07/16 00:19:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
