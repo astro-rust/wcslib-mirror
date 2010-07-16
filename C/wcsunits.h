@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 4.4 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -28,10 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits.h,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $
+  $Id: wcsunits.h,v 4.5 2010/07/16 07:01:25 cal103 Exp $
 *=============================================================================
 *
-* WCSLIB 4.4 - C routines that implement the FITS World Coordinate System
+* WCSLIB 4.5 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
@@ -99,10 +99,10 @@
 *
 * Function return value:
 *             int       Status return value:
-*                           0: Success.
-*                         1-9: Status return from wcsulex().
-*                          10: Non-conformant unit specifications.
-*                          11: Non-conformant functions.
+*                          0: Success.
+*                        1-9: Status return from wcsulex().
+*                         10: Non-conformant unit specifications.
+*                         11: Non-conformant functions.
 *
 *                       scale is zeroed on return if an error occurs.
 *
@@ -140,11 +140,11 @@
 *
 * Function return value:
 *             int       Status return value:
-*                         -1: No change was made, other than stripping blanks
-*                             (not an error).
-*                          0: Success.
-*                          9: Internal parser error.
-*                         12: Potentially unsafe translation, whether applied
+*                        -1: No change was made, other than stripping blanks
+*                            (not an error).
+*                         0: Success.
+*                         9: Internal parser error.
+*                        12: Potentially unsafe translation, whether applied
 *                             or not (see notes).
 *
 * Notes:

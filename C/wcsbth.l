@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 4.4 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsbth.l,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $
+  $Id: wcsbth.l,v 4.5 2010/07/16 07:01:25 cal103 Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -193,7 +193,6 @@ struct wcsprm *wcsbth_idx(struct wcsprm *wcs, struct wcsbth_alts *alts,
 int wcsbth_colax(struct wcsprm *wcs, struct wcsbth_alts *alts, int k, char a);
 
 int wcsbth_epoch(void *wptr);
-int wcsbth_velref(void *wptr);
 int wcsbth_vsource(void *wptr);
 
 int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
@@ -1153,7 +1152,6 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (a == ' ' || (relax & WCSHDR_VELREFa)) {
 	    valtype = INTEGER;
 	    vptr = wcstem.specsys;
-	    special = wcsbth_velref;
 	
 	    unput(a);
 	    extkey = "VELREF";
@@ -2505,32 +2503,6 @@ int wcsbth_epoch(void *wptr)
   equinox = (double *)wptr;
   if (undefined(*equinox)) {
     sscanf(yytext, "%lf", equinox);
-  }
-
-  return 0;
-}
-
-
-/*----------------------------------------------------------------------------
-* Interpret VELREF keywords.
-*---------------------------------------------------------------------------*/
-
-int wcsbth_velref(void *wptr)
-
-{
-  const char *frames[] = {"LSRK", "BARYCENT", "TOPOCENT",
-                          "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
-  char *specsys;
-  int ivf, velref;
-
-  /* If SPECSYSa is currently undefined then set it from VELREF. */
-  specsys = (char *)wptr;
-  if (specsys[0] == '\0') {
-    sscanf(yytext, "%d", &velref);
-    ivf = velref%256 - 1;
-    if (0 <= ivf && ivf < 7) {
-      sprintf(specsys, "%s", frames[ivf]);
-    }
   }
 
   return 0;

@@ -1,12 +1,12 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the documentation for WCSLIB 4.4.
+# GNU makefile for building the documentation for WCSLIB 4.5.
 #
 # Summary of the main targets
 # ---------------------------
 #   build:     Invoke 'doxygen' etc. to compile the documentation.
 #   clean:     Delete rubbish files.
-#   cleaner:   clean, and also delete intermediate files.
-#   realclean: Same as cleaner (doesn't delete the generated documentation).
+#   cleaner (distclean or realclean): clean, and also delete intermediate
+#              files.
 #   cleanest:  cleaner, and also delete the generated documentation.
 #
 # Notes:
@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.4.1.1 2009/08/10 08:55:27 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.5 2010/07/16 07:01:27 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -52,7 +52,7 @@ EXTRADOX := mainpage.dox $(wildcard *_extras.dox)
 # Static rules
 #-------------
 
-.PHONY : all clean cleaner cleanest html pdf realclean
+.PHONY : all clean cleaner cleanest distclean html pdf realclean
 
 build : doxextr html pdf
 
@@ -75,7 +75,7 @@ wcslib.h : $(DOXMARX) $(EXTRADOX)
 clean :
 	- $(RM) core
 
-cleaner realclean : clean
+cleaner distclean realclean : clean
 	- $(RM) doxextr wcslib.h
 	- $(RM) $(DOXMARX)
 	- $(RM) wcslib.tag

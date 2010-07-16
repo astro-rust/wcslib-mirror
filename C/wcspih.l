@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 4.4 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcspih.l,v 4.4.1.1 2009/08/10 08:52:49 cal103 Exp cal103 $
+  $Id: wcspih.l,v 4.5 2010/07/16 07:01:25 cal103 Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -136,8 +136,8 @@ STRING	'([^']|'')*'
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
-int wcspih_final(int alts[], double epoch[], int velref[], double vsource[],
-        int *nwcs, struct wcsprm **wcs);
+int wcspih_final(int alts[], double epoch[], double vsource[], int *nwcs,
+        struct wcsprm **wcs);
 int wcspih_inits(int naxis, int alts[], int npv[], int nps[], int *nwcs,
         struct wcsprm **wcs);
 void wcspih_naxes(int naxis, int i, int j, char a, int alts[], int *npptr);
@@ -155,7 +155,7 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	char *cptr, *errmsg, errtxt[80], *hptr, *keep;
 	int  altlin, alts[27], iax, idx, ipx, ix, jx, naxis, *npptr,
-	     nps[27], npv[27], pass, status, valtype, velref[27], voff;
+	     nps[27], npv[27], pass, status, valtype, voff;
 	double epoch[27], vsource[27];
 	void *vptr, *wptr;
 	struct wcsprm *wcsp;
@@ -167,7 +167,6 @@ jmp_buf wcspih_abort_jmp_env;
 	  npv[iax] = 0;
 	  nps[iax] = 0;
 	  epoch[iax]   = UNDEFINED;
-	  velref[iax]  = 0;
 	  vsource[iax] = UNDEFINED;
 	}
 	
@@ -487,14 +486,9 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	  if (a == ' ' || relax & WCSHDR_VELREFa) {
 	    valtype = INTEGER;
-	    if (pass == 2) {
-	      vptr = velref;
-	      if (a >= 'A') {
-	        vptr = (void *)((int *)vptr + alts[a-'A'+1]);
-	      }
-	    }
+	    if (pass == 2) vptr = &((*wcs)->velref);
 	
-	    unput(' ');
+	    unput(a);
 	    BEGIN(CCCCCCCa);
 	
 	  } else if (relax & WCSHDR_reject) {
@@ -1023,7 +1017,7 @@ jmp_buf wcspih_abort_jmp_env;
 	        *nreject);
 	    }
 	
-	    return wcspih_final(alts, epoch, velref, vsource, nwcs, wcs);
+	    return wcspih_final(alts, epoch, vsource, nwcs, wcs);
 	  }
 	}
 
@@ -1147,22 +1141,18 @@ int wcspih_inits(
 
 
 /*----------------------------------------------------------------------------
-* Interpret any VELREF keywords encountered for each coordinate
-* representation.
+* Interpret special keywords encountered for each coordinate representation.
 *---------------------------------------------------------------------------*/
 
 int wcspih_final(
   int alts[],
   double epoch[],
-  int velref[],
   double vsource[],
   int *nwcs,
   struct wcsprm **wcs)
 
 {
-  const char *specsys[] = {"LSRK", "BARYCENT", "TOPOCENT",
-                           "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
-  int iax, ivf, status;
+  int iax, status;
   double beta, c = 299792458.0;
 
   for (iax = 0; iax < *nwcs; iax++) {
@@ -1170,17 +1160,6 @@ int wcspih_final(
     if (undefined((*wcs+iax)->equinox) && !undefined(epoch[iax])) {
       /* Set EQUINOXa. */
       (*wcs+iax)->equinox = epoch[iax];
-    }
-
-    /* Check for VELREF overriding SPECSYSa. */
-    if (velref[iax]) {
-      /* Set SPECSYSa. */
-      if ((*wcs+iax)->specsys[0] == '\0') {
-        ivf = velref[iax]%256 - 1;
-        if (0 <= ivf && ivf < 7) {
-          sprintf((*wcs+iax)->specsys, "%s", specsys[ivf]);
-        }
-      }
     }
 
     /* Check for VSOURCEa overriding ZSOURCEa. */

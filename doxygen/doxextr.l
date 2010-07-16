@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 4.4 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2009, Mark Calabretta
+  WCSLIB 4.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: doxextr.l,v 4.4.1.1 2009/08/10 08:55:27 cal103 Exp cal103 $
+  $Id: doxextr.l,v 4.5 2010/07/16 07:01:27 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -466,6 +466,15 @@ DASH {WS1}-{WS1}
 	  /* Function return type. */
 	  printf("* @return\n");
 	  plist = 0;
+	  BEGIN(FLUSH);
+	}
+
+<RETURN>{ID}" [-1]".*:{WS1}.* {
+	  /* Status return value, less than 0 or greater than 9. */
+	  if (lmore > 2) printf("* @n\n");
+	  printf("%-*s- ", id, "*");
+	  printe(yytext+(id-2), name);
+	  plist = 1;
 	  BEGIN(FLUSH);
 	}
 
