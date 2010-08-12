@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.2 2010/08/12 07:37:51 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.3 2010/08/12 08:12:48 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -225,7 +225,7 @@ cleaner : clean
 cleanest distclean realclean : cleaner
 	-  $(RM) ../wcsconfig.h ../wcsconfig_tests.h
 	-  $(RM) fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c
-	-  $(RM) $(LIBWCS) $(PICLIB) $(SHRLIB)
+	-  $(RM) $(PICLIB) libwcs-*.a libwcs.so.* libwcs.*.dylib
 
 check test : tests $(TESTS:%=run_%)
 
