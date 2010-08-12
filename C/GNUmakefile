@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.1 2010/07/16 07:05:31 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.2 2010/08/12 07:37:51 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -84,6 +84,9 @@ TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tbth1 tfitshdr \
 
 # Test programs that do require PGPLOT.
 TEST_P := tspc tprj2 tcel1 tcel2 ttab2 ttab3 twcsmix
+
+# Test programs that aren't automatically exercised.
+TEST_X := tsphdpa
 
 TESTS  := $(TEST_N)
 ifneq "$(PGPLOTINC)" ""
@@ -214,7 +217,7 @@ clean :
 	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
-	-  $(RM) $(TEST_N)
+	-  $(RM) $(TEST_N) $(TEST_X)
 	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr
 	-  $(RM) tofits bth.fits pih.fits wcstab.fits
 	-  $(RM) t*_cfitsio
@@ -228,7 +231,7 @@ check test : tests $(TESTS:%=run_%)
 
 tests : $(TESTS)
 
-$(TEST_N) : % : test/%.c $(LIBWCS)
+$(TEST_N) $(TEST_X) : % : test/%.c $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
@@ -339,6 +342,7 @@ tprj1   : prj.h wcstrig.h
 tprj2   : prj.h
 tspc    : spc.h spx.h wcstrig.h
 tsph    : sph.h wcstrig.h
+tsphdpa : sph.h wcstrig.h
 tspx    : spx.h
 ttab1   : tab.h
 ttab2   : tab.h
