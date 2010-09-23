@@ -157,7 +157,7 @@ int main(int argc, char **argv)
       hdunum);
     return 1;
   } else if (naxes > 2) {
-    printf("HDU number %d contains an %d-D image array.\n", hdunum, naxes);
+    printf("HDU number %d contains a %d-D image array.\n", hdunum, naxes);
   }
 
   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */

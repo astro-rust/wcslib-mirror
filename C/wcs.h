@@ -344,10 +344,9 @@
 * it (refer to the description of the wcsprm struct).
 *
 * wcsset() recognizes the NCP projection and converts it to the equivalent SIN
-* projection and it also recognizes GLS as a synonym for SFL.  It also
-* translates the AIPS spectral types ('FREQ-LSR', 'FELO-HEL', etc.), possibly
-* changing the input header keywords wcsprm::ctype and/or wcsprm::specsys if
-* necessary.
+* projection and likewise translates GLS into SFL.  It also translates the
+* AIPS spectral types ('FREQ-LSR', 'FELO-HEL', etc.), possibly changing the
+* input header keywords wcsprm::ctype and/or wcsprm::specsys if necessary.
 *
 * Note that this routine need not be called directly; it will be invoked by
 * wcsp2s() and wcss2p() if the wcsprm::flag is anything other than a
