@@ -1,4 +1,4 @@
-/** @mainpage WCSLIB 4.5.3 and PGSBOX 4.5.3
+/** @mainpage WCSLIB 4.5.4 and PGSBOX 4.5.4
 
 @image html Bonne.gif "Bonne's projection"
 
@@ -867,5 +867,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.5.1.4 2010/09/23 08:07:57 cal103 Exp $
+$Id: mainpage.dox,v 4.5.1.5 2010/09/28 01:51:12 cal103 Exp $
 */
