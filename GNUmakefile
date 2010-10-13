@@ -20,7 +20,7 @@
 #   cleanest:  Like distclean, but deletes everything that can be regenerated
 #              from the source files, including the programmers' manual, but
 #              excluding 'configure'.
-#   show_all:  Print the values of important variables used in this and the
+#   show:      Print the values of important variables used in this and the
 #              other makefiles.
 #   writable:  Run chmod recursively to make all sources writable.
 #
@@ -32,13 +32,13 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.2 2010/10/13 23:59:33 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
 
 .PHONY : build check chmod clean cleaner cleanest distclean install \
-         realclean show_all tests writable
+         realclean show tests writable
 
 build :
 	-@ for DIR in $(SUBDIRS) ; do \
@@ -47,7 +47,7 @@ build :
 	     $(MAKE) -k -C $$DIR build ; \
 	   done
 
-check tests : show_all
+check tests : show
 	-@ echo ''
 	-@ $(TIMER)
 	 @ for DIR in $(SUBDIRS) ; do \
@@ -90,7 +90,7 @@ cleanest distclean realclean :
 	$(RM) wcsconfig.h wcsconfig_*.h
 	$(RM) wcslib-*.tar.gz
 
-show_all ::
+show ::
 	-@ echo 'Subdirectories to be built...'
 	-@ echo '  SUBDIRS     := $(SUBDIRS)'
 	-@ echo '  TSTDIRS     := $(TSTDIRS)'
