@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.3 2010/08/12 08:12:48 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.5.1.4 2010/10/13 23:57:13 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -59,10 +59,8 @@ else
   endif
 endif
 
-# Build the sharable library?
-ifneq "$(SHRLIB)" ""
-  PICLIB := libwcs-PIC.a
-endif
+# For building the sharable library.
+PICLIB := libwcs-PIC.a
 
 CPPFLAGS += -I. -I..
 
@@ -102,7 +100,7 @@ ifneq "$(CFITSIOLIB)" ""
 endif
 endif
 
-PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
+LIBPGSBOX := ../pgsbox/libpgsbox-$V.a
 
 # Pattern rules
 #--------------
@@ -242,10 +240,10 @@ $(TEST_P) : % : test/%.c $(LIBWCS)
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
+tpih2 : test/tpih2.c $(LIBPGSBOX) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) $(LIBWCS) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(LIBPGSBOX) $(PGPLOTLIB) $(LIBWCS) \
 	     $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -255,11 +253,11 @@ tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
 	     $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
+tpih2_cfitsio : test/tpih2.c $(LIBPGSBOX) $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) \
 	     $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(LIBPGSBOX) $(PGPLOTLIB) \
 	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -279,7 +277,7 @@ getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
-$(PGSBOXLIB) :
+$(LIBPGSBOX) :
 	-@ echo ''
 	   $(MAKE) -C ../pgsbox lib
 

@@ -31,18 +31,24 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.2 2010/09/23 08:26:57 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.5.1.3 2010/10/13 23:58:34 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-PGSBOXLIB := libpgsbox-$V.a
+LIBPGSBOX := libpgsbox-$V.a
 MODULES   := pgsbox.o \
              cpgsbox.o \
              pgwcsl.o \
              pgcrfn.o
 
 LIBWCS   := ../C/$(LIBWCS)
+
+# For building the sharable library.
+PICLIB := libpgsbox-PIC.a
+SHRLIB := $(subst libwcs,libpgsbox,$(SHRLIB))
+SHRLD  := $(subst libwcs,libpgsbox,$(SHRLD))
+SHRLN  := $(subst libwcs,libpgsbox,$(SHRLN))
 
 CPPFLAGS += -I. -I.. -I../C
 
@@ -53,9 +59,18 @@ vpath %.inc ../Fortran
 # Pattern rules
 #--------------
 
-%.o : %.c
+$(LIBPGSBOX)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
+	   $(AR) r $(LIBPGSBOX) $%
+	-@ $(RM) $%
+
+
+$(PICLIB)(%.o) : %.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
+	   $(AR) r $(PICLIB) $%
+	-@ $(RM) $%
 
 %.i : %.c
 	-@ echo ''
@@ -84,11 +99,37 @@ vpath %.inc ../Fortran
 
 build : lib
 
-lib : $(PGSBOXLIB)
+lib : $(LIBPGSBOX) $(SHRLIB)
 
-$(PGSBOXLIB) : $(MODULES:%=$(PGSBOXLIB)(%))
+$(LIBPGSBOX) : $(MODULES:%=$(LIBPGSBOX)(%))
 	-@ echo ''
 	   $(RANLIB) $@
+
+$(SHRLIB) : $(PICLIB)
+	-@ echo ''
+	-@ $(RM) -r tmp
+	   mkdir tmp
+	   cd tmp && $(AR) x ../$(PICLIB) && $(SHRLD) -o $@ *.o && mv $@ ..
+	-  $(RM) -r tmp
+
+$(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
+
+install : build
+	   $(MAKE) -C ../Fortran install
+	   $(INSTALL) -m 644 $(LIBPGSBOX) $(LIBDIR)
+	   $(RANLIB) $(LIBDIR)/$(LIBPGSBOX)
+	   $(RM) $(LIBDIR)/libpgsbox.a
+	   $(LN_S) $(LIBDIR)/$(LIBPGSBOX) $(LIBDIR)/libpgsbox.a
+	-  if [ "$(SHRLIB)" != "" ] ; then \
+	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
+	     if [ "$(SHRLN)" != "" ] ; then \
+	       if [ -L "$(LIBDIR)/$(SHRLN)" ] ; then \
+	         $(RM) $(LIBDIR)/$(SHRLN) ; \
+	       fi ; \
+	       $(LN_S) $(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
+	     fi ; \
+	   fi
+	   $(INSTALL) -m 444 *.h $(INCDIR)
 
 clean :
 	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
@@ -97,7 +138,8 @@ cleaner : clean
 	- $(RM) pgtest cpgtest
 
 cleanest distclean realclean : cleaner
-	- $(RM) libpgsbox-*.a $(LIBWCS)
+	- $(RM) $(PICLIB) libpgsbox-*.a libpgsbox.so.* libpgsbox.*.dylib
+	- $(RM) $(LIBWCS)
 
 check test : tests
 	-@ echo ''
@@ -126,19 +168,11 @@ $(LIBWCS) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran lib
 
-install : build
-	   $(MAKE) -C ../Fortran install
-	   $(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR)
-	   $(RANLIB) $(LIBDIR)/$(PGSBOXLIB)
-	   $(RM) $(LIBDIR)/libpgsbox.a
-	   $(LN_S) $(LIBDIR)/$(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
-	   $(INSTALL) -m 444 *.h $(INCDIR)
-
-pgtest : pgtest.o lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
+pgtest : pgtest.o lngvel.o fscan.o $(LIBPGSBOX) $(LIBWCS)
 	-@ rm -f $@
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $^ $(PGPLOTLIB) $(LIBS)
 
-cpgtest : cpgtest.c lngvel.o fscan.o $(PGSBOXLIB) $(LIBWCS)
+cpgtest : cpgtest.c lngvel.o fscan.o $(LIBPGSBOX) $(LIBWCS)
 	-@ rm -f $@
 	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
 	     -o $@ $^ $(PGPLOTLIB) $(FLIBS) $(LIBS)
@@ -150,11 +184,20 @@ GNUmakefile : ../makedefs ;
 	-@ $(RM) ../wcsconfig_f77.h
 	   cd .. && config.status
 
+show ::
+	-@ echo 'For building libpgsbox...'
+	-@ echo '  LIBPGSBOX   := $(LIBPGSBOX)'
+	-@ echo '  PICLIB      := $(PICLIB)'
+	-@ echo '  SHRLIB      := $(SHRLIB)'
+	-@ echo '  SHRFLAGS    := $(SHRFLAGS)'
+	-@ echo '  SHRLD       := $(SHRLD)'
+	-@ echo '  SHRLN       := $(SHRLN)'
+
 # Dependencies
 #-------------
 
-$(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
-$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
+$(LIBPGSBOX)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
+$(LIBPGSBOX)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
                           wcsconfig_f77.h
 
 pgtest.o  : wcs.inc
