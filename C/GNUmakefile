@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.4 2010/10/13 23:57:13 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.5 2010/10/15 05:30:13 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -125,7 +125,7 @@ $(LIBWCS)(%.o) : %.c
 
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
 	   $(AR) r $(PICLIB) $%
 	-@ $(RM) $%
 
