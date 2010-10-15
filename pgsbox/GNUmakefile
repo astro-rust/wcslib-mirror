@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.3 2010/10/13 23:58:34 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.4 2010/10/15 05:31:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -65,10 +65,9 @@ $(LIBPGSBOX)(%.o) : %.c
 	   $(AR) r $(LIBPGSBOX) $%
 	-@ $(RM) $%
 
-
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
 	   $(AR) r $(PICLIB) $%
 	-@ $(RM) $%
 
@@ -83,13 +82,17 @@ $(PICLIB)(%.o) : %.c
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
-%.o : %.F
+$(LIBPGSBOX)(%.o) : %.f
 	-@ echo ''
-	   $(FC) $(FFLAGS) -I../Fortran -c -o $@ $<
+	   $(FC) -I../Fortran $(FFLAGS) -c $<
+	   $(AR) r $(LIBPGSBOX) $%
+	-@ $(RM) $%
 
-%.o : %.f
+$(PICLIB)(%.o) : %.f
 	-@ echo ''
-	   $(FC) $(FFLAGS) -I../Fortran -c -o $@ $<
+	   $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $<
+	   $(AR) r $(PICLIB) $%
+	-@ $(RM) $%
 
 # Static and static pattern rules
 #--------------------------------
@@ -139,7 +142,6 @@ cleaner : clean
 
 cleanest distclean realclean : cleaner
 	- $(RM) $(PICLIB) libpgsbox-*.a libpgsbox.so.* libpgsbox.*.dylib
-	- $(RM) $(LIBWCS)
 
 check test : tests
 	-@ echo ''
@@ -168,14 +170,19 @@ $(LIBWCS) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran lib
 
-pgtest : pgtest.o lngvel.o fscan.o $(LIBPGSBOX) $(LIBWCS)
-	-@ rm -f $@
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $^ $(PGPLOTLIB) $(LIBS)
+pgtest : pgtest.f fscan.f lngvel.f $(LIBPGSBOX) $(LIBWCS)
+	-@ $(RM) $@
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) $(LDFLAGS) -o $@ $^ \
+	     $(PGPLOTLIB) $(LIBS)
 
-cpgtest : cpgtest.c lngvel.o fscan.o $(LIBPGSBOX) $(LIBWCS)
-	-@ rm -f $@
-	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) \
-	     -o $@ $^ $(PGPLOTLIB) $(FLIBS) $(LIBS)
+cpgtest : cpgtest.c fscan.f lngvel.f $(LIBPGSBOX) $(LIBWCS)
+	-@ $(RM) $@
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) -c fscan.f lngvel.f
+	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) $(LDFLAGS) -o $@ \
+	     $(^:.f=.o) $(PGPLOTLIB) $(FLIBS) $(LIBS)
+	-@ $(RM) fscan.o lngvel.o
 
 GNUmakefile : ../makedefs ;
 
