@@ -47,9 +47,9 @@
 #
 #   4) PGPLOT is Tim Pearson's Fortran graphics library with separate C
 #      interface available from astro.caltech.edu.  It is only required by
-#      test programs that plot test grids (tprj2, tcel1, tcel2, tspc, ttab2,
-#      ttab3, twcsmix, and tpih2).  You can skip these by setting PGPLOTLIB
-#      to blank.
+#      one utility, wcsgrid, and the test programs that plot test grids
+#      (tprj2, tcel1, tcel2, tspc, ttab2, ttab3, twcsmix, and tpih2).  You can
+#      skip these by setting PGPLOTLIB to blank.
 #
 #      It is difficult for configure to deduce what auxiliary graphics
 #      libraries may be needed for PGPLOT since it depends on which of many
@@ -60,12 +60,13 @@
 #   5) CFITSIO is Bill Pence's FITS I/O library written in C with Fortran
 #      wrappers, available from http://heasarc.gsfc.nasa.gov/fitsio.
 #
-#      CFITSIO is required to compile test programs twcstab and twcshdr.
-#      These use fits_read_wcstab() which is implemented by getwcstab.c.
-#      However, this implementation is included in CFITSIO post 3.004beta,
-#      so getwcstab.c is required here only for older releases (controlled
-#      by variable GETWCSTAB).  getwcstab.o itself is not inserted into the
-#      WCSLIB object library.
+#      CFITSIO is required by three utilities, HPXcvt, wcsgrid, and wcsware,
+#      and also by the test programs twcstab and twcshdr.  wcsware and the
+#      test programs use fits_read_wcstab() which is implemented by
+#      getwcstab.c.  However, this implementation is included in CFITSIO post
+#      3.004beta, so getwcstab.c is required here only for older releases
+#      (controlled by variable GETWCSTAB).  getwcstab.o itself is not inserted
+#      into the WCSLIB object library.
 #
 #      If available, CFITSIO is also optionally used for test programs
 #      tfitshdr, tbth1, tpih1 and tpih2 by setting preprocessor macro
@@ -73,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.5.1.2 2010/10/13 23:59:09 cal103 Exp $
+# $Id: makedefs.in,v 4.5.1.3 2010/10/27 04:52:15 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   V := @PACKAGE_VERSION@
