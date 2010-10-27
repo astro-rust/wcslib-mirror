@@ -310,7 +310,7 @@ Several utility programs are distributed with WCSLIB:
 - @a wcsware extracts the WCS keywords for an image from the specified FITS
   file and constructs wcsprm structs for each coordinate representation found.
   The structs may then be printed or used to transform pixel coordinates to
-  world coordinates.
+  world coordinates.  It requires WCSLIB and @ref software "CFITSIO".
 
 - @a HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate
   system.  The input data may be stored in a FITS file as a primary image or
@@ -867,5 +867,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.5.1.6 2010/10/14 00:04:14 cal103 Exp $
+$Id: mainpage.dox,v 4.5.1.7 2010/10/27 04:51:47 cal103 Exp $
 */
