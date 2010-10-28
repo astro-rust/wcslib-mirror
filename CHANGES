@@ -1,3 +1,20 @@
+WCSLIB version 4.5.6 (2010/10/28)
+---------------------------------
+
+* Installation
+
+  - Fixed the search for CFITSIO and PGPLOT library and include
+    directories.
+
+
+WCSLIB version 4.5.5 (2010/10/14)
+---------------------------------
+
+* Installation
+
+  - Build the PGSBOX sharable library.
+
+
 WCSLIB version 4.5.4 (2010/09/28)
 ---------------------------------
 
@@ -7,16 +24,15 @@ WCSLIB version 4.5.4 (2010/09/28)
     exponential form ('E' or 'D') shall be upper case" (reported by
     Michael Droettboom).
 
+
 WCSLIB version 4.5.3 (2010/09/23)
 ---------------------------------
 
 * Utilities
 
   - Various improvements to wcsgrid: correct the scaling set via
-    cpgwnad(); label angles other than RA,Dec in decimal degrees; draw
-    the projection boundary for projections other than zenithals.
-
-* (No changes to any of the libraries.)
+    cpgwnad(); label angles other than RA,Dec in decimal degrees;
+    draw the projection boundary for projections other than zenithals.
 
 
 WCSLIB version 4.5.2 (2010/09/23)
@@ -77,13 +93,11 @@ WCSLIB version 4.5 (2010/07/16)
 WCSLIB version 4.4.4 (2009/09/14)
 ---------------------------------
 
-* General
+* Installation
 
   - Added more configure options for controlling the build:
     --disable-fortran, --disable-utils, --without-cfitsio, and
     --without-pgplot.
-
-* (No changes to any of the libraries.)
 
 
 WCSLIB version 4.4.3 (2009/09/03)
@@ -118,7 +132,7 @@ WCSLIB version 4.4.2 (2009/08/13)
     and the magnitude of the first latitude in the lat[] vector exceeds
     90 deg (reported by Hans Terlouw).
 
-* General
+* Installation
 
   - Fix relating to creation of symlinks when installing the libraries.
 
@@ -126,12 +140,10 @@ WCSLIB version 4.4.2 (2009/08/13)
 WCSLIB version 4.4.1 (2009/08/11)
 ---------------------------------
 
-* General
+* Installation
 
   - Fixes for installation of the CHANGES file and for the creation of a
     symbolic link for the sharable library if one already exists.
-
-* (No changes to any of the libraries.)
 
 
 WCSLIB version 4.4 (2009/08/10)
@@ -234,7 +246,7 @@ WCSLIB version 4.4 (2009/08/10)
       line, or else on stdin, printing them as 80-character keyrecords
       without trailing blanks.
 
-* General
+* Installation
 
   - New configure options, --with-pgplotinc, --with-pgplotlib,
     --with-cfitsioinc and --with-cfitsiolib allow additional directories
@@ -264,14 +276,6 @@ WCSLIB version 4.3.3 (2009/04/30)
     all in the header then create a default WCS with blank alternate
     version.
 
-* Fortran wrappers
-
-  - (No changes.)
-
-* PGSBOX
-
-  - (No changes.)
-
 
 WCSLIB version 4.3.2 (2009/03/16)
 ---------------------------------
@@ -281,29 +285,13 @@ WCSLIB version 4.3.2 (2009/03/16)
   - utils/GNUmakefile: create BINDIR if necessary prior to installing
     utilities.
 
-* Fortran wrappers
-
-  - (No changes.)
-
-* PGSBOX
-
-  - (No changes.)
-
 
 WCSLIB version 4.3.1 (2008/09/08)
 ---------------------------------
 
-* C library
+* Installation
 
   - Top-level GNUmakefile: install header files.
-
-* Fortran wrappers
-
-  - (No changes.)
-
-* PGSBOX
-
-  - (No changes.)
 
 
 WCSLIB version 4.3 (2007/12/27)
@@ -401,6 +389,8 @@ WCSLIB version 4.3 (2007/12/27)
   - In comment text, replaced use of the obsolete term "card" with
     "keyrecord" which consists of a "keyword", "keyvalue", and
     "keycomment".
+
+* Installation
 
   - General improvements to the installation process: autoconf-related
     portability improvements, particularly relating to Fortran name
@@ -706,6 +696,8 @@ WCSLIB version 4.0 (2005/02/07)
     GPL as recommended by the FSF (http://www.gnu.org/licenses/why-not-
     lgpl.html).
 
+* Installation
+
   - General improvements to the installation process: fixed the
     interaction between the FLAVOUR and PGPLOTLIB definitions in the
     Makefile by introducing a separate variable, DO_PLOTS, to control
@@ -784,7 +776,7 @@ WCSLIB version 3.6 (2004/08/25)
 
   - (No substantive changes.)
 
-* General
+* Installation
 
   - Worked over the C, FORTRAN, and PGSBOX makefiles, in particular to
     make them all consistent.
@@ -1584,4 +1576,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.5.1.3 2010/09/28 02:02:32 cal103 Exp cal103 $
+$Id: CHANGES,v 4.5.1.5 2010/10/28 05:27:12 cal103 Exp cal103 $

@@ -1,4 +1,4 @@
-/** @mainpage WCSLIB 4.5.4 and PGSBOX 4.5.4
+/** @mainpage WCSLIB 4.5.6 and PGSBOX 4.5.6
 
 @image html Bonne.gif "Bonne's projection"
 
@@ -310,7 +310,7 @@ Several utility programs are distributed with WCSLIB:
 - @a wcsware extracts the WCS keywords for an image from the specified FITS
   file and constructs wcsprm structs for each coordinate representation found.
   The structs may then be printed or used to transform pixel coordinates to
-  world coordinates.
+  world coordinates.  It requires WCSLIB and @ref software "CFITSIO".
 
 - @a HPXcvt reorganises HEALPix data into a 2-D FITS image with HPX coordinate
   system.  The input data may be stored in a FITS file as a primary image or
@@ -867,5 +867,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.5.1.5 2010/09/28 01:51:12 cal103 Exp cal103 $
+$Id: mainpage.dox,v 4.5.1.8 2010/10/28 05:27:57 cal103 Exp cal103 $
 */
