@@ -184,7 +184,7 @@ WCSLIB is layered software, each layer depends only on those beneath;
 understanding WCSLIB first means understanding its stratigraphy.  There are
 essentially three levels, though some intermediate levels exist within these:
 
-- The <b>top layer</b> consists of routines that provide the connection
+- The <B>top layer</B> consists of routines that provide the connection
   between FITS files and the high-level WCSLIB data structures, the main
   function being to parse a FITS header, extract WCS information, and copy it
   into a wcsprm struct.  The lexical parsers among these are implemented as
@@ -222,7 +222,7 @@ essentially three levels, though some intermediate levels exist within these:
   extracted from a FITS header and copied into the @a ctype[] array within a
   wcsprm struct.  None of the header keyrecords are interpreted.
 
-- The <b>middle layer</b> analyses the WCS information obtained from the FITS
+- The <B>middle layer</B> analyses the WCS information obtained from the FITS
   header by the top-level routines, identifying the separate steps of the WCS
   algorithm chain for each of the coordinate axes in the image.  It constructs
   the various data structures on which the low-level routines are based and
@@ -239,7 +239,7 @@ essentially three levels, though some intermediate levels exist within these:
   in the image.
 
 - Applications programmers who use the top- and middle-level routines
-  generally need know nothing about the <b>low-level routines</b>.  These are
+  generally need know nothing about the <B>low-level routines</B>.  These are
   essentially mathematical in nature and largely independent of FITS itself.
   The mathematical formulae and algorithms cited in the WCS Papers, for
   example the spherical projection equations of Paper II and the lookup-table
@@ -266,7 +266,7 @@ essentially three levels, though some intermediate levels exist within these:
   other packages (AST, wcstools) that provide their own implementations of the
   functionality of the top and middle-level routines.
 
-- At the <b>grass-roots level</b> there are a number of mathematical and
+- At the <B>grass-roots level</B> there are a number of mathematical and
   utility routines.
   @n@n
   When dealing with celestial coordinate systems it is often desirable to use
@@ -533,7 +533,7 @@ situation for cels2x(), as a specific example, with <EM>nlng = 5</EM>, and
 In this case, while only 5 longitude elements and 3 latitude elements are
 specified, the world-to-pixel routine would calculate <EM>nlng * nlat = 15
 (x,y)</EM> coordinate pairs.  It is the responsibility of the caller to ensure
-that sufficient space has been allocated in <B><EM>all</EM></B> of the output
+that sufficient space has been allocated in <EM><B>all</B></EM> of the output
 arrays, in this case <EM>phi[]</EM>, <EM>theta[]</EM>, <EM>x[]</EM>,
 <EM>y[]</EM> and <EM>stat[]</EM>.
 
@@ -752,7 +752,13 @@ length of an @c INTEGER array that must be declared to hold the struct.  This
 length may differ for different platforms depending on how the C compiler
 aligns data within the structs.  A test program for the C library, @a twcs,
 prints the size of the struct in <EM>sizeof(int)</EM> units and the values in
-the Fortran include files must equal or exceed these.
+the Fortran include files must equal or exceed these.  On some platforms, such
+as Suns, it is important that the start of the @c INTEGER array be
+<EM><B>aligned on a @c DOUBLE @c PRECISION boundary</B></EM>, otherwise a
+@c BUS error may result.  This may be achieved via an @c EQUIVALENCE with a
+@c DOUBLE @c PRECISION variable, or by sequencing variables in a @c COMMON
+block so that the @c INTEGER array follows immediately after a @c DOUBLE
+@c PRECISION variable.
 
 The @c *PUT routines set only one element of an array at a time; the final one
 or two integer arguments of these routines specify 1-relative array indices
@@ -867,5 +873,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.5.1.8 2010/10/28 05:27:57 cal103 Exp $
+$Id: mainpage.dox,v 4.5.1.9 2010/10/29 05:10:32 cal103 Exp $
 */
