@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.h,v 4.5.1.1 2010/07/16 07:05:31 cal103 Exp $
+  $Id: wcs.h,v 4.5.1.2 2010/11/02 06:48:43 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.5 - C routines that implement the FITS World Coordinate System
@@ -344,10 +344,9 @@
 * it (refer to the description of the wcsprm struct).
 *
 * wcsset() recognizes the NCP projection and converts it to the equivalent SIN
-* projection and it also recognizes GLS as a synonym for SFL.  It also
-* translates the AIPS spectral types ('FREQ-LSR', 'FELO-HEL', etc.), possibly
-* changing the input header keywords wcsprm::ctype and/or wcsprm::specsys if
-* necessary.
+* projection and likewise translates GLS into SFL.  It also translates the
+* AIPS spectral types ('FREQ-LSR', 'FELO-HEL', etc.), possibly changing the
+* input header keywords wcsprm::ctype and/or wcsprm::specsys if necessary.
 *
 * Note that this routine need not be called directly; it will be invoked by
 * wcsp2s() and wcss2p() if the wcsprm::flag is anything other than a
@@ -815,8 +814,8 @@
 *
 *     Note that, if they were not given, wcsset() resets the entries for
 *     PVi_1a, PVi_2a, PVi_3a, and PVi_4a for longitude axis i to match
-*     (phi_0,theta_0), the native longitude and latitude of the reference
-*     point given by LONPOLEa and LATPOLEa.
+*     phi_0 and theta_0 (the native longitude and latitude of the reference
+*     point), LONPOLEa and LATPOLEa respectively.
 *
 *   int nps
 *     (Given) The number of entries in the wcsprm::ps[] array.
