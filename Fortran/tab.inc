@@ -28,14 +28,14 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tab.inc,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp $
+* $Id: tab.inc,v 4.5.1.2 2010/11/15 07:03:11 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  TABINI, TABCPY, TABPUT, TABGET, TABFREE, TABMEM, TABPRT,
-     :          TABSET, TABX2S, TABS2X
-      INTEGER   TABINI, TABCPY, TABPUT, TABGET, TABFREE, TABMEM, TABPRT,
-     :          TABSET, TABX2S, TABS2X
+      EXTERNAL  TABCPY, TABFREE, TABGET, TABGTD, TABGTI, TABINI, TABMEM,
+     :          TABPRT, TABPTD, TABPTI, TABPUT, TABS2X, TABSET, TABX2S
+      INTEGER   TABCPY, TABFREE, TABGET, TABGTD, TABGTI, TABINI, TABMEM,
+     :          TABPRT, TABPTD, TABPTI, TABPUT, TABS2X, TABSET, TABX2S
 
 *     Length of the TABPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 23 on 32-bit machines.
@@ -64,10 +64,4 @@
       PARAMETER (TAB_EXTREMA = 204)
 
       CHARACTER TAB_ERRMSG(0:5)*80
-      DATA TAB_ERRMSG /
-     :  'Success',
-     :  'Null tabprm pointer passed',
-     :  'Memory allocation failed',
-     :  'Invalid tabular parameters',
-     :  'One or more of the x coordinates were invalid',
-     :  'One or more of the world coordinates were invalid'/
+      COMMON /TAB_DATA/ TAB_ERRMSG
