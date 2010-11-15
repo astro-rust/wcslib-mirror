@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.1 2010/07/16 07:05:33 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.2 2010/11/15 06:52:24 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -88,10 +88,10 @@ wcsgrid : wcsgrid.c $(PGSBOXLIB) $(GETWCSTAB) $(LIBWCS)
 	   $(MAKE) -C ../C $(@F)
 
 clean cleaner :
-	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 cleanest distclean realclean : cleaner
-	- $(RM) $(UTILS)
+	-  $(RM) $(UTILS)
 
 $(PGSBOXLIB) :
 	-@ echo ''
