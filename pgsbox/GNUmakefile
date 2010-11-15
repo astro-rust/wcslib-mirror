@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.4 2010/10/15 05:31:10 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.5 2010/11/15 06:51:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -59,10 +59,22 @@ vpath %.inc ../Fortran
 # Pattern rules
 #--------------
 
+$(LIBPGSBOX)(%.o) : %.f
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) -c $<
+	   $(AR) r $(LIBPGSBOX) $%
+	-@ $(RM) $%
+
 $(LIBPGSBOX)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
 	   $(AR) r $(LIBPGSBOX) $%
+	-@ $(RM) $%
+
+$(PICLIB)(%.o) : %.f
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $<
+	   $(AR) r $(PICLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
@@ -82,18 +94,6 @@ $(PICLIB)(%.o) : %.c
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
-$(LIBPGSBOX)(%.o) : %.f
-	-@ echo ''
-	   $(FC) -I../Fortran $(FFLAGS) -c $<
-	   $(AR) r $(LIBPGSBOX) $%
-	-@ $(RM) $%
-
-$(PICLIB)(%.o) : %.f
-	-@ echo ''
-	   $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r $(PICLIB) $%
-	-@ $(RM) $%
-
 # Static and static pattern rules
 #--------------------------------
 
@@ -111,9 +111,12 @@ $(LIBPGSBOX) : $(MODULES:%=$(LIBPGSBOX)(%))
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
-	   mkdir tmp
-	   cd tmp && $(AR) x ../$(PICLIB) && $(SHRLD) -o $@ *.o && mv $@ ..
-	-  $(RM) -r tmp
+	   mkdir tmp && \
+	     cd tmp && \
+	     trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
+	     $(AR) x ../$(PICLIB) && \
+	     $(SHRLD) -o $@ *.o && \
+	     mv $@ ..
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
@@ -135,13 +138,13 @@ install : build
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 
 clean :
-	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
-	- $(RM) pgtest cpgtest
+	-  $(RM) pgtest cpgtest
 
 cleanest distclean realclean : cleaner
-	- $(RM) $(PICLIB) libpgsbox-*.a libpgsbox.so.* libpgsbox.*.dylib
+	-  $(RM) $(PICLIB) libpgsbox-*.a libpgsbox.so.* libpgsbox.*.dylib
 
 check test : tests
 	-@ echo ''
@@ -199,6 +202,8 @@ show ::
 	-@ echo '  SHRFLAGS    := $(SHRFLAGS)'
 	-@ echo '  SHRLD       := $(SHRLD)'
 	-@ echo '  SHRLN       := $(SHRLN)'
+	-@ echo ''
+	-@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies
 #-------------
