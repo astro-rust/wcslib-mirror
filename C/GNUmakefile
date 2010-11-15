@@ -27,35 +27,19 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.5 2010/10/15 05:30:13 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.6 2010/11/15 06:53:31 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-MODULES := cel.o \
-           fitshdr.o \
-           lin.o \
-           log.o \
-           prj.o \
-           spc.o \
-           sph.o \
-           spx.o \
-           tab.o \
-           wcs.o \
-           wcsbth.o \
-           wcsfix.o \
-           wcshdr.o \
-           wcspih.o \
-           wcsulex.o  \
-           wcsunits.o \
-           wcsutil.o \
-           wcsutrn.o
+MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab.c,$(wildcard *.c)))
 
 ifeq "$(WCSTRIG)" "MACRO"
   CPPFLAGS += -DWCSTRIG_MACRO
+  MODULES  := $(filter-out wcstrig.o, $(MODULES))
 else
-  ifneq "$(WCSTRIG)" "NATIVE"
-    MODULES += wcstrig.o
+  ifeq "$(WCSTRIG)" "NATIVE"
+    MODULES := $(filter-out wcstrig.o, $(MODULES))
   endif
 endif
 
@@ -179,9 +163,12 @@ $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
-	   mkdir tmp
-	   cd tmp && $(AR) x ../$(PICLIB) && $(SHRLD) -o $@ *.o && mv $@ ..
-	-  $(RM) -r tmp
+	   mkdir tmp && \
+	     cd tmp && \
+	     trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
+	     $(AR) x ../$(PICLIB) && \
+	     $(SHRLD) -o $@ *.o && \
+	     mv $@ ..
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
@@ -296,6 +283,9 @@ GNUmakefile : ../makedefs ;
     wcsconfig_tests.h.in ../config.status
 	-@ $(RM) ../wcsconfig.h ../wcsconfig_tests.h
 	   cd .. && ./config.status
+
+show ::
+	-@ -@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies
 #-------------
