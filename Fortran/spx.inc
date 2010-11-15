@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: spx.inc,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp $
+* $Id: spx.inc,v 4.5.1.2 2010/11/15 07:03:11 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -115,9 +115,4 @@
       EQUIVALENCE (SPXI(2), SPX_VELOTYPE)
 
       CHARACTER SPX_ERRMSG(0:4)*80
-      DATA SPX_ERRMSG /
-     :  'Success',
-     :  'Null spxprm pointer passed',
-     :  'Invalid spectral parameters',
-     :  'Invalid spectral variable',
-     :  'One or more of the inspec coordinates were invalid'/
+      COMMON /SPX_DATA/ SPX_ERRMSG
