@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcsfix.inc,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp $
+* $Id: wcsfix.inc,v 4.5.1.2 2010/11/15 07:03:11 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -48,15 +48,4 @@
       PARAMETER (WCSFIX_NWCS = 6)
 
       CHARACTER WCSFIX_ERRMSG(0:10)*80
-      DATA WCSFIX_ERRMSG /
-     :  'Success',
-     :  'Null wcsprm pointer passed',
-     :  'Memory allocation failed',
-     :  'Linear transformation matrix is singular',
-     :  'Inconsistent or unrecognized coordinate axis types',
-     :  'Invalid parameter value',
-     :  'Invalid coordinate transformation parameters',
-     :  'Ill-conditioned coordinate transformation parameters',
-     :  'All of the corner pixel coordinates are invalid',
-     :  'Could not determine reference pixel coordinate',
-     :  'Could not determine reference pixel value'/
+      COMMON /WCSFIX_DATA/ WCSFIX_ERRMSG
