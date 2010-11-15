@@ -734,11 +734,11 @@ allocated memory, pointers to C functions, and other structs that themselves
 contain similar entities.
 
 To this end, routines have been provided to set and retrieve values of the
-various structs, for example @c WCSPUT and @c WCSGET for the wcsprm struct.
-These must be used in conjunction with wrappers on the routines provided to
-manage the structs in C, for example @c WCSINI, @c WCSSUB, @c WCSCOPY,
-@c WCSFREE, and @c WCSPRT which wrap wcsini(), wcssub(), wcscopy(), wcsfree(),
-and wcsprt().
+various structs, for example @c WCSPUT and @c WCSGET for the wcsprm struct,
+and @c CELPUT and @c CELGET for the celprm struct.  These must be used in
+conjunction with wrappers on the routines provided to manage the structs in C,
+for example @c WCSINI, @c WCSSUB, @c WCSCOPY, @c WCSFREE, and @c WCSPRT which
+wrap wcsini(), wcssub(), wcscopy(), wcsfree(), and wcsprt().
 
 The various @c *PUT and @c *GET routines are based on codes defined in Fortran
 include files (*.inc), if your Fortran compiler does not support the
@@ -819,12 +819,15 @@ In particular, @a twcs and @a twcsmix show how to retrieve elements of the
 celprm and prjprm structs contained within the wcsprm struct.
 
 Note that the data type of the third argument to the @c *PUT and @c *GET
-routines may differ depending on the data type of the corresponding C struct
-member; be it @a int, @a double, or @a char[].  It is essential that the
+routines differs depending on the data type of the corresponding C struct
+member, be it @a int, @a double, or @a char[].  It is essential that the
 Fortran data type match that of the C struct for @a int and @a double types,
 and be a @c CHARACTER variable of the correct length for @a char[] types.
 Compilers (e.g. g77) may warn of inconsistent usage of this argument but this
-can (usually) be safely ignored.
+can (usually) be safely ignored.  If these warnings become annoying,
+type-specific variants are provided for each of the @c *PUT routines, @c *PTI,
+@c *PTD, and @c *PTC for @a int, @a double, or @a char[] and likewise @c *GTI,
+@c *GTD, and @c *GTC for the @c *GET routines.
 
 A basic assumption made by the wrappers is that an @c INTEGER variable is no
 less than half the size of a @c DOUBLE @c PRECISION.
@@ -873,5 +876,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.5.1.9 2010/10/29 05:10:32 cal103 Exp $
+$Id: mainpage.dox,v 4.5.1.10 2010/11/15 06:44:00 cal103 Exp $
 */
