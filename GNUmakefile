@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 4.5.
+# GNU makefile for building WCSLIB 4.6
 #
 # Summary of the main targets
 # ---------------------------
@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.2 2010/10/13 23:59:33 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.6 2010/11/16 06:15:32 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -75,20 +75,21 @@ install :
 	   $(INSTALL) -m 444 wcslib.pc $(LIBDIR)/pkgconfig/wcslib.pc
 
 clean cleaner :
-	for DIR in $(SUBDIRS) doxygen ; do \
-	   $(MAKE) -C $$DIR $@ ; \
-	done
+	   for DIR in $(SUBDIRS) doxygen ; do \
+	     $(MAKE) -C $$DIR $@ ; \
+	   done
 
 cleanest distclean realclean :
-	for DIR in $(SUBDIRS) doxygen ; do \
-	   $(MAKE) -C $$DIR $@ ; \
-	done
-	$(RM) -r autom4te.cache autoscan.log
-	$(RM) confdefs.h conftest.*
-	$(RM) config.log config.status configure.lineno
-	$(RM) makedefs wcslib.pc
-	$(RM) wcsconfig.h wcsconfig_*.h
-	$(RM) wcslib-*.tar.gz
+	   for DIR in $(SUBDIRS) doxygen ; do \
+	     $(MAKE) -C $$DIR $@ ; \
+	   done
+	-  $(RM) *.log
+	-  $(RM) -r autom4te.cache autoscan.log
+	-  $(RM) confdefs.h conftest.*
+	-  $(RM) config.log config.status configure.lineno
+	-  $(RM) makedefs wcslib.pc
+	-  $(RM) wcsconfig.h wcsconfig_*.h
+	-  $(RM) wcslib-*.tar.gz
 
 show ::
 	-@ echo 'Subdirectories to be built...'

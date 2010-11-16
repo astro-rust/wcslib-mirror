@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 4.5 and its test suite.
+# GNU makefile for building WCSLIB 4.6 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -27,35 +27,22 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.5 2010/10/15 05:30:13 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.6 2010/11/16 06:15:31 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-MODULES := cel.o \
-           fitshdr.o \
-           lin.o \
-           log.o \
-           prj.o \
-           spc.o \
-           sph.o \
-           spx.o \
-           tab.o \
-           wcs.o \
-           wcsbth.o \
-           wcsfix.o \
-           wcshdr.o \
-           wcspih.o \
-           wcsulex.o  \
-           wcsunits.o \
-           wcsutil.o \
-           wcsutrn.o
+FLEXMODS := $(patsubst %.l,%.c,$(wildcard *.l))
+MODULES  := $(sort \
+              $(patsubst %.c,%.o, \
+                $(filter-out getwcstab.c,$(wildcard *.c)) $(FLEXMODS)))
 
 ifeq "$(WCSTRIG)" "MACRO"
   CPPFLAGS += -DWCSTRIG_MACRO
+  MODULES  := $(filter-out wcstrig.o, $(MODULES))
 else
-  ifneq "$(WCSTRIG)" "NATIVE"
-    MODULES += wcstrig.o
+  ifeq "$(WCSTRIG)" "NATIVE"
+    MODULES := $(filter-out wcstrig.o, $(MODULES))
   endif
 endif
 
@@ -170,7 +157,7 @@ run_% : %
 
 build : lib
 
-lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS) $(SHRLIB)
+lib : $(FLEXMODS) $(LIBWCS) $(SHRLIB)
 
 $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 	-@ echo ''
@@ -179,9 +166,12 @@ $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
-	   mkdir tmp
-	   cd tmp && $(AR) x ../$(PICLIB) && $(SHRLD) -o $@ *.o && mv $@ ..
-	-  $(RM) -r tmp
+	   mkdir tmp && \
+	     cd tmp && \
+	     trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
+	     $(AR) x ../$(PICLIB) && \
+	     $(SHRLD) -o $@ *.o && \
+	     mv $@ ..
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
@@ -296,6 +286,10 @@ GNUmakefile : ../makedefs ;
     wcsconfig_tests.h.in ../config.status
 	-@ $(RM) ../wcsconfig.h ../wcsconfig_tests.h
 	   cd .. && ./config.status
+
+show ::
+	-@ -@ echo '  FLEXMODS    := $(FLEXMODS)'
+	-@ -@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies
 #-------------

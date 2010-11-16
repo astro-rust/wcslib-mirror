@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.5 - an implementation of the FITS WCS standard.
+* WCSLIB 4.6 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2010, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -28,12 +28,15 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: prj.inc,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp cal103 $
+* $Id: prj.inc,v 4.6 2010/11/16 06:15:32 cal103 Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  PRJINI, PRJPRT, PRJPUT, PRJGET, PRJSET, PRJX2S, PRJS2X
-      INTEGER   PRJINI, PRJPRT, PRJPUT, PRJGET, PRJSET, PRJX2S, PRJS2X
+      EXTERNAL  PRJGET, PRJGTC, PRJGTD, PRJGTI, PRJINI, PRJPRT, PRJPTC,
+     :          PRJPTD, PRJPTI, PRJPUT, PRJS2X, PRJSET, PRJX2S
+      INTEGER   PRJGET, PRJGTC, PRJGTD, PRJGTI, PRJINI, PRJPRT, PRJPTC,
+     :          PRJPTD, PRJPTI, PRJPUT, PRJS2X, PRJSET, PRJX2S
+
       EXTERNAL  AZPSET, AZPX2S, AZPS2X,    SFLSET, SFLX2S, SFLS2X,
      :          SZPSET, SZPX2S, SZPS2X,    PARSET, PARX2S, PARS2X,
      :          TANSET, TANX2S, TANS2X,    MOLSET, MOLX2S, MOLS2X,
@@ -111,9 +114,4 @@
       PARAMETER (PRJ_HEALPIX           = 8)
 
       CHARACTER PRJ_ERRMSG(0:4)*80
-      DATA PRJ_ERRMSG /
-     :  'Success',
-     :  'Null prjprm pointer passed',
-     :  'Invalid projection parameters',
-     :  'One or more of the (x,y) coordinates were invalid',
-     :  'One or more of the (phi,theta) coordinates were invalid'/
+      COMMON /PRJ_DATA/ PRJ_ERRMSG

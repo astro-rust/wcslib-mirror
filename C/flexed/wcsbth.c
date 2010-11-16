@@ -16645,7 +16645,7 @@ char *wcsbthtext;
 #line 1 "wcsbth.l"
 /*============================================================================
 
-  WCSLIB 4.5 - an implementation of the FITS WCS standard.
+  WCSLIB 4.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2010, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -16673,7 +16673,7 @@ char *wcsbthtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsbth.c,v 4.5.1.1 2010/07/16 07:05:32 cal103 Exp cal103 $
+  $Id: wcsbth.c,v 4.6 2010/11/16 06:15:31 cal103 Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -16715,7 +16715,7 @@ char *wcsbthtext;
 * The parser does not check for duplicated keywords, for most keywords it
 * accepts the last encountered.
 *
-* wcsbth() does not currently handle the Greenbank convention.
+* wcsbth() does not currently handle the Green Bank convention.
 *
 *===========================================================================*/
 /* Options. */

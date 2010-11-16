@@ -1,3 +1,39 @@
+WCSLIB version 4.6 (2010/11/16)
+-------------------------------
+
+* C library
+
+  - In wcsulex.l and wcsutrn.l, stdlib.h must be included explicitly
+    before the redefinition of exit() - most versions of flex do include
+    it upfront but some don't (reported by Peter Williams).
+
+* Fortran wrappers
+
+  - Changes intended to avert nuisance compiler warnings that could
+    potentially obscure warnings indicative of a genuine problem:
+
+    - To stop messages about unused variables when the relevant compiler
+      option is set, e.g. 'g77 -Wunused', the various *_ERRMSG arrays
+      defined in the Fortran include files and (formerly) initialized
+      therein via DATA statements, e.g. PRJ_ERRMSG in prj.inc, have now
+      been placed into COMMON blocks with names such as PRJ_DATA, and
+      are initialized via DATA statements in BLOCK DATA subprograms
+      defined in separate files, e.g. prj_data.f.
+
+    - To stop messages about subroutines being invoked with inconsistent
+      argument lists if the relevant compiler option is not set, e.g.
+      'g77 -Wno-globals', the C wrapper functions that take 'void *'
+      arguments now have separate forms for INTEGER, DOUBLE PRECISION,
+      and CHARACTER arguments that simply invoke the generic function.
+      Application code must be modified to take advantage of this.
+
+* General
+
+  - In the section on the Fortran wrappers in the manual, warn about the
+    need for the INTEGER array holding a data structure to be aligned on
+    a DOUBLE PRECISION boundary.
+
+
 WCSLIB version 4.5.6 (2010/10/28)
 ---------------------------------
 
@@ -1576,4 +1612,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.5.1.5 2010/10/28 05:27:12 cal103 Exp cal103 $
+$Id: CHANGES,v 4.6 2010/11/16 06:15:32 cal103 Exp $
