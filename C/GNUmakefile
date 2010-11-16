@@ -27,12 +27,13 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.6 2010/11/15 06:53:31 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.7 2010/11/16 04:18:48 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab.c,$(wildcard *.c)))
+MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab.c,$(wildcard *.c))) \
+           $(patsubst %.l,%.o,$(wildcard *.l))
 
 ifeq "$(WCSTRIG)" "MACRO"
   CPPFLAGS += -DWCSTRIG_MACRO
