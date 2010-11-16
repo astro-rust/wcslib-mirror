@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.5 2010/11/15 06:51:08 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.6 2010/11/16 06:11:30 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -46,6 +46,7 @@ LIBWCS   := ../C/$(LIBWCS)
 
 # For building the sharable library.
 PICLIB := libpgsbox-PIC.a
+WCSSHR := ../C/$(SHRLIB)
 SHRLIB := $(subst libwcs,libpgsbox,$(SHRLIB))
 SHRLD  := $(subst libwcs,libpgsbox,$(SHRLD))
 SHRLN  := $(subst libwcs,libpgsbox,$(SHRLN))
@@ -111,11 +112,11 @@ $(LIBPGSBOX) : $(MODULES:%=$(LIBPGSBOX)(%))
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
-	   mkdir tmp && \
+	-  mkdir tmp && \
 	     cd tmp && \
 	     trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
 	     $(AR) x ../$(PICLIB) && \
-	     $(SHRLD) -o $@ *.o && \
+	     $(SHRLD) -o $@ *.o ../$(WCSSHR) $(LDFLAGS) $(PGPLOTLIB) && \
 	     mv $@ ..
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
@@ -198,6 +199,7 @@ show ::
 	-@ echo 'For building libpgsbox...'
 	-@ echo '  LIBPGSBOX   := $(LIBPGSBOX)'
 	-@ echo '  PICLIB      := $(PICLIB)'
+	-@ echo '  WCSSHR      := $(WCSSHR)'
 	-@ echo '  SHRLIB      := $(SHRLIB)'
 	-@ echo '  SHRFLAGS    := $(SHRFLAGS)'
 	-@ echo '  SHRLD       := $(SHRLD)'
