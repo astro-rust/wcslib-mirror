@@ -27,13 +27,15 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.5.1.7 2010/11/16 04:18:48 cal103 Exp $
+# $Id: GNUmakefile,v 4.5.1.8 2010/11/16 04:28:41 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab.c,$(wildcard *.c))) \
-           $(patsubst %.l,%.o,$(wildcard *.l))
+FLEXMODS := $(patsubst %.l,%.c,$(wildcard *.l))
+MODULES  := $(sort \
+              $(patsubst %.c,%.o, \
+                $(filter-out getwcstab.c,$(wildcard *.c)) $(FLEXMODS)))
 
 ifeq "$(WCSTRIG)" "MACRO"
   CPPFLAGS += -DWCSTRIG_MACRO
@@ -155,7 +157,7 @@ run_% : %
 
 build : lib
 
-lib : fitshdr.c wcsbth.c wcspih.c wcsulex.c wcsutrn.c $(LIBWCS) $(SHRLIB)
+lib : $(FLEXMODS) $(LIBWCS) $(SHRLIB)
 
 $(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
 	-@ echo ''
@@ -286,6 +288,7 @@ GNUmakefile : ../makedefs ;
 	   cd .. && ./config.status
 
 show ::
+	-@ -@ echo '  FLEXMODS    := $(FLEXMODS)'
 	-@ -@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies
