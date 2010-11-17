@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel_f.c,v 4.6.1.1 2010/11/16 06:16:19 cal103 Exp $
+  $Id: cel_f.c,v 4.6.1.2 2010/11/17 22:59:27 cal103 Exp $
 *===========================================================================*/
 
 #include <cel.h>
@@ -191,17 +191,17 @@ int celget_(const int *cel, const int *what, void *value)
   return 0;
 }
 
-int celgetc_(const int *cel, const int *what, char *value)
+int celgtc_(const int *cel, const int *what, char *value)
 {
   return celget_(cel, what, value);
 }
 
-int celgetd_(const int *cel, const int *what, double *value)
+int celgtd_(const int *cel, const int *what, double *value)
 {
   return celget_(cel, what, value);
 }
 
-int celgeti_(const int *cel, const int *what, int *value)
+int celgti_(const int *cel, const int *what, int *value)
 {
   return celget_(cel, what, value);
 }
