@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.2 2010/11/18 00:46:11 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -130,7 +130,7 @@ install : build
 	-  if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
 	     if [ "$(SHRLN)" != "" ] ; then \
-	       if [ -L "$(LIBDIR)/$(SHRLN)" ] ; then \
+	       if [ -h "$(LIBDIR)/$(SHRLN)" ] ; then \
 	         $(RM) $(LIBDIR)/$(SHRLN) ; \
 	       fi ; \
 	       $(LN_S) $(SHRLIB) $(LIBDIR)/$(SHRLN) ; \
