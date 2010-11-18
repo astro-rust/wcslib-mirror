@@ -1,3 +1,11 @@
+WCSLIB version 4.6.1 (2010/11/18)
+---------------------------------
+
+* Fortran wrappers
+
+  - Fixed typos in cel_f.c, celget[cdi] -> celgt[cdi].
+
+
 WCSLIB version 4.6 (2010/11/16)
 -------------------------------
 
@@ -1612,4 +1620,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.6 2010/11/16 06:15:32 cal103 Exp $
+$Id: CHANGES,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp cal103 $

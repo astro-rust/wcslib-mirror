@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tcel1.c,v 4.6 2010/11/16 06:15:31 cal103 Exp $
+  $Id: tcel1.c,v 4.6.1.1 2010/11/16 06:16:19 cal103 Exp cal103 $
 *=============================================================================
 *
 * tcel1 tests the spherical projection driver routines supplied with WCSLIB by
