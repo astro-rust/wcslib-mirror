@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: prj.inc,v 4.6.1.1 2010/11/16 06:16:19 cal103 Exp $
+* $Id: prj.inc,v 4.6.1.2 2010/11/19 07:05:25 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -68,6 +68,10 @@
 *     machines.  Only needs to be 114 on 32-bit machines.
       INTEGER   PRJLEN
       PARAMETER (PRJLEN = 116)
+
+*     Number of projection parameters supported by WCSLIB, 0 to PVN-1.
+      INTEGER   PRJ_PVN
+      PARAMETER (PRJ_PVN = 30)
 
 *     Codes for PRJ data structure elements used by PRJPUT and PRJGET.
       INTEGER   PRJ_BOUNDS, PRJ_CODE, PRJ_FLAG, PRJ_PHI0, PRJ_PV,
