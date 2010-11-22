@@ -1,17 +1,19 @@
 #-----------------------------------------------------------------------------
 # Process this file with autoconf-2.53 or later to produce a configure script.
 #-----------------------------------------------------------------------------
-# Use autoconf-2.61 in MacOSX 10.6.2 to avoid spurious messages about deleting
-# conftest.dSYM when configuring in MacOSX 10.6.
+# N.B. it is necessary to run autoconf on a Mac in order for configure to
+# locate the X11 dylibs for PGPLOT.  Use autoconf-2.61 in MacOSX 10.6.2 to
+# avoid spurious messages about deleting conftest.dSYM when configuring in
+# MacOSX 10.6.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.2 2010/11/17 23:03:16 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.3 2010/11/22 00:39:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.6.1], [mcalabre@atnf.csiro.au], [wcslib-4.6.1])
+AC_INIT([WCSLIB], [4.6.2], [mcalabre@atnf.csiro.au], [wcslib-4.6.2])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.2 $])
+AC_REVISION([$Revision: 4.6.1.3 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
 
