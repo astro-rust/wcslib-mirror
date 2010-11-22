@@ -2103,8 +2103,8 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 * each column.
 *
 * The elements of alts->pixlist[icol] are used as bit arrays to flag which of
-* the 27 possible pixel list coordinate representations are associated each
-* table column.
+* the 27 possible pixel list coordinate representations are associated with
+* each table column.
 *---------------------------------------------------------------------------*/
 
 int wcsbth_pass1(
@@ -2143,6 +2143,10 @@ int wcsbth_pass1(
         !(alts->npv     =  calloc((1 + ncol)*27, sizeof(unsigned char)))  ||
         !(alts->nps     =  calloc((1 + ncol)*27, sizeof(unsigned char)))  ||
         !(alts->pixlist =  calloc((1 + ncol),    sizeof(unsigned int)))) {
+      if (alts->arridx)  free(alts->arridx);
+      if (alts->npv)     free(alts->npv);
+      if (alts->nps)     free(alts->nps);
+      if (alts->pixlist) free(alts->pixlist);
       return 2;
     }
 
@@ -2159,6 +2163,10 @@ int wcsbth_pass1(
                                     27*(1 + ncol)*sizeof(unsigned char)))  ||
         !(alts->pixlist = realloc(alts->pixlist,
                                        (1 + ncol)*sizeof(unsigned int)))) {
+      if (alts->arridx)  free(alts->arridx);
+      if (alts->npv)     free(alts->npv);
+      if (alts->nps)     free(alts->nps);
+      if (alts->pixlist) free(alts->pixlist);
       return 2;
     }
 
@@ -2543,6 +2551,11 @@ int wcsbth_final(
 
 {
   int iax, status;
+
+  if (alts->arridx)  free(alts->arridx);
+  if (alts->npv)     free(alts->npv);
+  if (alts->nps)     free(alts->nps);
+  if (alts->pixlist) free(alts->pixlist);
 
   for (iax = 0; iax < *nwcs; iax++) {
     /* Interpret -TAB header keywords. */
