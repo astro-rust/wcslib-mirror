@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.2 2010/11/18 00:46:11 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.3 2010/11/24 01:26:44 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -127,6 +127,7 @@ $(PICLIB)(%.o) : %.c
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sort -u
 
+# Use 'make FLAVOUR=Linux run_%' to have VALGRIND defined (from flavours).
 run_% : %
 	-@ echo ''
 	-@ $(TIMER)
@@ -134,17 +135,17 @@ run_% : %
 	     printf 'Press <CR> to run $<: ' ; \
 	     read DUMMY ; \
 	     if [ '$<' = tunits ] ; then \
-	       ./$< < test/units_test ; \
+	       $(VALGRIND) ./$< < test/units_test ; \
 	     elif [ '$<' != twcshdr ] ; then \
-	       ./$< ; \
+	       $(VALGRIND) ./$< ; \
 	     fi ; \
 	   else \
 	     if [ '$<' = tcel2 ] ; then \
-	       echo N | ./$< ; \
+	       echo N | $(VALGRIND) ./$< ; \
 	     elif [ '$<' = tunits ] ; then \
-	       ./$< < test/units_test ; \
+	       $(VALGRIND) ./$< < test/units_test ; \
 	     elif [ '$<' != twcshdr ] ; then \
-	       ./$< < /dev/null 2>&1 ; \
+	       $(VALGRIND) ./$< < /dev/null 2>&1 ; \
 	     fi ; \
 	   fi
 	-@ echo ''
