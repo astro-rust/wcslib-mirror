@@ -11,7 +11,7 @@
 # $Id: configure.ac,v 4.6.1.3 2010/11/22 00:39:07 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.6.2], [mcalabre@atnf.csiro.au], [wcslib-4.6.2])
+AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
 AC_REVISION([$Revision: 4.6.1.3 $])
 AC_SUBST([PACKAGE_VERSION])

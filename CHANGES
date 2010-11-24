@@ -1,3 +1,12 @@
+WCSLIB version 4.6.3 (2010/11/24)
+---------------------------------
+
+* C library
+
+  - Bug fix in wcsbth() for handling the inheritance of image header
+    keywords (uncovered by valgrind, reported by Jim Lewis).
+
+
 WCSLIB version 4.6.2 (2010/11/22)
 ---------------------------------
 
@@ -1628,4 +1637,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp cal103 $
+$Id: CHANGES,v 4.6.1.2 2010/11/24 01:34:07 cal103 Exp cal103 $

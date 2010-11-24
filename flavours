@@ -9,7 +9,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp cal103 $
+# $Id: flavours,v 4.6.1.2 2010/11/24 01:20:14 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -45,8 +45,9 @@ endif
 ifeq "$(FLAVOUR)" "Linux"
   export CC       := gcc -std=c89 -pedantic
   export CPPFLAGS := $(FEATURES)
-  export CFLAGS   := -g -Wall -Wpadded -Wno-long-long
-  export FFLAGS   := -g -Wimplicit -Wunused -Wno-globals -I.
+  export CFLAGS   := -g -O0 -Wall -Wpadded -Wno-long-long
+  export FFLAGS   := -g -O0 -Wimplicit -Wunused -Wno-globals -I.
+         VALGRIND := valgrind -v --leak-check=yes
 endif
 
 ifeq "$(FLAVOUR)" "Linuxp"
@@ -135,5 +136,6 @@ show_all ::
 	-@ echo 'For code development...'
 	-@ echo '  FLAVOURS    := $(FLAVOURS)'
 	-@ echo '  FLAVOUR     := $(FLAVOUR)'
+	-@ echo '  VALGRIND    := $(VALGRIND)'
 	-@ echo '  EXTRA_CLEAN := $(EXTRA_CLEAN)'
 	-@ echo ''
