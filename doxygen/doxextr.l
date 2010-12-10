@@ -28,12 +28,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: doxextr.l,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp $
+  $Id: doxextr.l,v 4.6.1.2 2010/12/10 11:30:48 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
 * used to extract comments from the prologue of WCSLIB header files and
-* producing mark-up for doxygen.  It relies on strict formatting of comments
+* produce mark-up for doxygen.  It relies on strict formatting of comments
 * in the header file.
 *
 * Header sections are:
@@ -469,11 +469,11 @@ DASH {WS1}-{WS1}
 	  BEGIN(FLUSH);
 	}
 
-<RETURN>{ID}" [-1]".*:{WS1}.* {
+<RETURN>{ID}" "[-1].*:{WS1}.* {
 	  /* Status return value, less than 0 or greater than 9. */
 	  if (lmore > 2) printf("* @n\n");
 	  printf("%-*s- ", id, "*");
-	  printe(yytext+(id-2), name);
+	  printe(yytext+(id-3), name);
 	  plist = 1;
 	  BEGIN(FLUSH);
 	}
