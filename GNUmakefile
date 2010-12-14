@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.2 2010/12/14 03:03:26 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.3 2010/12/14 04:37:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -69,11 +69,15 @@ install :
 	-  if [ ! -d "$(DOCDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(DOCDIR) ; \
 	   fi
-	   $(INSTALL) -m 444 -t $(DOCDIR) CHANGES COPYING README wcslib.pdf
-	-  if [ ! -d "$(DOCDIR)/html" ] ; then \
-	     $(INSTALL) -d -m 2775 $(DOCDIR)/html ; \
+	   $(INSTALL) -m 444 -t $(DOCDIR) CHANGES COPYING* README
+	-  if [ ! -d "$(PDFDIR)" ] ; then \
+	     $(INSTALL) -d -m 2775 $(PDFDIR) ; \
 	   fi
-	   $(INSTALL) -m 444 -t $(DOCDIR)/html html/*
+	   $(INSTALL) -m 444 -t $(PDFDIR) wcslib.pdf
+	-  if [ ! -d "$(HTMLDIR)/html" ] ; then \
+	     $(INSTALL) -d -m 2775 $(HTMLDIR)/html ; \
+	   fi
+	   $(INSTALL) -m 444 -t $(HTMLDIR)/html html/*
 	   if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
 	   fi
