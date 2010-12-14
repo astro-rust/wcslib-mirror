@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.c,v 4.6.1.1 2010/11/16 06:16:19 cal103 Exp $
+  $Id: cel.c,v 4.6.1.2 2010/12/14 06:49:56 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -261,46 +261,48 @@ struct celprm *cel;
       }
     }
 
-    latp1 = u + v;
-    if (latp1 > 180.0) {
-      latp1 -= 360.0;
-    } else if (latp1 < -180.0) {
-      latp1 += 360.0;
-    }
-
-    latp2 = u - v;
-    if (latp2 > 180.0) {
-      latp2 -= 360.0;
-    } else if (latp2 < -180.0) {
-      latp2 += 360.0;
-    }
-
-    if (fabs(latp1) < 90.0+tol &&
-        fabs(latp2) < 90.0+tol) {
-      /* There are two valid solutions for latp. */
-      cel->latpreq = 1;
-    }
-
-    if (fabs(latp-latp1) < fabs(latp-latp2)) {
-      if (fabs(latp1) < 90.0+tol) {
-        latp = latp1;
-      } else {
-        latp = latp2;
+    if (cel->latpreq == 0) {
+      latp1 = u + v;
+      if (latp1 > 180.0) {
+        latp1 -= 360.0;
+      } else if (latp1 < -180.0) {
+        latp1 += 360.0;
       }
-    } else {
-      if (fabs(latp2) < 90.0+tol) {
-        latp = latp2;
-      } else {
-        latp = latp1;
-      }
-    }
 
-    /* Account for rounding error. */
-    if (fabs(latp) < 90.0+tol) {
-      if (latp > 90.0) {
-        latp =  90.0;
-      } else if (latp < -90.0) {
-        latp = -90.0;
+      latp2 = u - v;
+      if (latp2 > 180.0) {
+        latp2 -= 360.0;
+      } else if (latp2 < -180.0) {
+        latp2 += 360.0;
+      }
+
+      if (fabs(latp1) < 90.0+tol &&
+          fabs(latp2) < 90.0+tol) {
+        /* There are two valid solutions for latp. */
+        cel->latpreq = 1;
+      }
+
+      if (fabs(latp-latp1) < fabs(latp-latp2)) {
+        if (fabs(latp1) < 90.0+tol) {
+          latp = latp1;
+        } else {
+          latp = latp2;
+        }
+      } else {
+        if (fabs(latp2) < 90.0+tol) {
+          latp = latp2;
+        } else {
+          latp = latp1;
+        }
+      }
+
+      /* Account for rounding error. */
+      if (fabs(latp) < 90.0+tol) {
+        if (latp > 90.0) {
+          latp =  90.0;
+        } else if (latp < -90.0) {
+          latp = -90.0;
+        }
       }
     }
 
@@ -328,7 +330,7 @@ struct celprm *cel;
       lngp = lng0 - atan2d(y,x);
     }
 
-    /* Make celestial longitude at the pole the same sign as at the
+    /* Make celestial longitude of the native pole the same sign as at the
        fiducial point. */
     if (lng0 >= 0.0) {
       if (lngp < 0.0) {
