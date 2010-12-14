@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.1 2010/11/16 06:16:20 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.2 2010/12/14 03:03:26 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -66,9 +66,14 @@ install :
 	     $(MAKE) -k -C $$DIR $@ ; \
 	   done
 	   $(INSTALL) -m 444 wcsconfig.h wcsconfig_f77.h $(INCDIR)
-	   $(INSTALL) -m 444 CHANGES $(INCDIR)/CHANGES
-	   $(INSTALL) -m 444 COPYING $(INCDIR)/COPYING
-	   $(INSTALL) -m 444 README  $(INCDIR)/README
+	-  if [ ! -d "$(DOCDIR)" ] ; then \
+	     $(INSTALL) -d -m 2775 $(DOCDIR) ; \
+	   fi
+	   $(INSTALL) -m 444 -t $(DOCDIR) CHANGES COPYING README wcslib.pdf
+	-  if [ ! -d "$(DOCDIR)/html" ] ; then \
+	     $(INSTALL) -d -m 2775 $(DOCDIR)/html ; \
+	   fi
+	   $(INSTALL) -m 444 -t $(DOCDIR)/html html/*
 	   if [ ! -d "$(LIBDIR)/pkgconfig" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR)/pkgconfig ; \
 	   fi
