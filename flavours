@@ -9,7 +9,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 4.6.1.2 2010/11/24 01:20:14 cal103 Exp $
+# $Id: flavours,v 4.6.1.3 2010/12/14 23:51:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -132,7 +132,7 @@ ifdef FLAVOUR
   TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
 endif
 
-show_all ::
+show ::
 	-@ echo 'For code development...'
 	-@ echo '  FLAVOURS    := $(FLAVOURS)'
 	-@ echo '  FLAVOUR     := $(FLAVOUR)'
