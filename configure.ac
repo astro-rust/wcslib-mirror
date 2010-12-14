@@ -8,14 +8,14 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.4 2010/11/24 01:33:00 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.5 2010/12/14 04:45:39 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.4 $])
+AC_REVISION([$Revision: 4.6.1.5 $])
 AC_SUBST([PACKAGE_VERSION])
-AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION])
+AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -141,10 +141,22 @@ AC_RUN_IFELSE(
 )
 
 
+# Starting values, may be augmented later.
+SUBDIRS="C"
+TSTDIRS="C"
+INSTDIR="C"
+
+
+# Ways of specifying the Fortran compiler, in order of precedence:
+#   configure --enable-fortran=<compiler>
+#   F77=<compiler> configure    ...bash
+#
 # Ways of disabling Fortran:
 #   configure --disable-fortran
 #   configure --enable-fortran=no
 #   F77=no configure            ...bash
+AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--enable-fortran=ARG],
+            [Fortran compiler to use])], [])
 AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--disable-fortran],
             [don't build the Fortran wrappers or PGSBOX])], [])
 if test "x$enable_fortran" != x ; then
@@ -153,10 +165,6 @@ fi
 
 if test "x$F77" = xno ; then
   F77=
-
-  SUBDIRS="C"
-  TSTDIRS="C"
-  INSTDIR="C"
 
   AC_MSG_WARN([Compilation of Fortran wrappers and PGSBOX disabled])
 
@@ -169,17 +177,13 @@ else
 
   if test "x$F77" = x; then
     AC_MSG_WARN([
-      ---------------------------------------------------------------------
-      Fortran compiler not found, will skip PGSBOX and Fortran test suite.
-      ---------------------------------------------------------------------])
+      ------------------------------------------------------------------
+      Fortran compiler not found, will skip Fortran wrappers and PGSBOX.
+      ------------------------------------------------------------------])
 
     # Best guess at Fortran name mangling for use if a compiler does ever
     # become available.
     AC_DEFINE([F77_FUNC(name,NAME)], [name ## _])
-
-    SUBDIRS="C Fortran"
-    TSTDIRS="C"
-    INSTDIR="Fortran"
 
   else
     if test "x$ac_cv_f77_compiler_gnu" = xyes ; then
@@ -198,9 +202,8 @@ else
     AC_LANG_POP()
 
     # Libraries required by the Fortran compiler itself (sets FLIBS).
-    # Required by utilities and test programs written in C that link to the
-    # pgsbox object library - this contains the only Fortran modules in the
-    # WCSLIB suite.
+    # Required by utilities and test programs written in C that link to
+    # Fortran object modules such as pgsbox.
     AC_F77_LIBRARY_LDFLAGS
 
     # F77 name mangling (defines the F77_FUNC preprocessor macro).
@@ -208,7 +211,7 @@ else
 
     SUBDIRS="C Fortran"
     TSTDIRS="C Fortran"
-    INSTDIR="pgsbox"
+    INSTDIR="Fortran"
   fi
 fi
 
@@ -279,19 +282,6 @@ AC_MSG_NOTICE([End of primary configuration.
 # The following are required to build utilities and test programs.
 # ----------------------------------------------------------------
 AC_MSG_NOTICE([Looking for libraries etc. for utilities and test suite...])
-
-# Utilities, ways of disabling them:
-#   configure --disable-utils
-#   configure --enable-utils=no
-AC_ARG_ENABLE([utils], [AS_HELP_STRING([--disable-utils],
-            [don't build the WCS utilities])], [])
-if test "x$enable_utils" != xno ; then
-  SUBDIRS="$SUBDIRS utils"
-  INSTDIR="$INSTDIR utils"
-else
-  AC_MSG_WARN([Compilation of WCS utilities disabled])
-fi
-
 
 # Check for other quasi-standard header files.
 AC_CHECK_HEADERS([unistd.h])
@@ -460,6 +450,7 @@ if test "x$with_cfitsio" != xno -o \
     # Only need the PGPLOT include file to build PGSBOX.
     if test "x$PGPLOTINC" != x; then
       SUBDIRS="$SUBDIRS pgsbox"
+      INSTDIR="pgsbox"
     fi
 
     # Also need the PGPLOT library to build pgtest and cpgtest.
@@ -472,6 +463,21 @@ if test "x$with_cfitsio" != xno -o \
     fi
   fi
 fi
+
+
+# Utilities are compiled last since they need the libraries.
+# Ways of disabling them:
+#   configure --disable-utils
+#   configure --enable-utils=no
+AC_ARG_ENABLE([utils], [AS_HELP_STRING([--disable-utils],
+            [don't build the WCS utilities])], [])
+if test "x$enable_utils" != xno ; then
+  SUBDIRS="$SUBDIRS utils"
+  INSTDIR="$INSTDIR utils"
+else
+  AC_MSG_WARN([Compilation of WCS utilities disabled])
+fi
+
 
 AC_SUBST([CFITSIOINC])
 AC_SUBST([CFITSIOLIB])
@@ -491,6 +497,6 @@ AC_MSG_NOTICE([End of auxiliary configuration.
 # Do it.
 AC_MSG_NOTICE([Configuring files...])
 AC_CONFIG_FILES([makedefs wcslib.pc])
-AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h \
+AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h
                    wcsconfig_utils.h])
 AC_OUTPUT
