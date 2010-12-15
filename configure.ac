@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.5 2010/12/14 04:45:39 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.6 2010/12/15 00:11:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.5 $])
+AC_REVISION([$Revision: 4.6.1.6 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -159,7 +159,8 @@ AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--enable-fortran=ARG],
             [Fortran compiler to use])], [])
 AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--disable-fortran],
             [don't build the Fortran wrappers or PGSBOX])], [])
-if test "x$enable_fortran" != x ; then
+AC_MSG_WARN([enable_fortran = $enable_fortran])
+if test "x$enable_fortran" != x -a "x$enable_fortran" != xyes ; then
   F77="$enable_fortran"
 fi
 
@@ -197,7 +198,7 @@ else
     AC_LANG_PUSH(Fortran 77)
     FFLAGS_save=$FFLAGS
     FFLAGS=-I.
-    AC_TRY_COMPILE([], [], [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
+    AC_COMPILE_IFELSE([], [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
       [FFLAGS="$FFLAGS_save"; AC_MSG_RESULT(no)])
     AC_LANG_POP()
 
@@ -351,7 +352,7 @@ if test "x$with_cfitsio" != xno -o \
         "x$with_pgplot"  != xno ; then
   LIBDIRS="$LIBDIRS           \
            /usr/local/lib     \
-	   /local/lib         \
+           /local/lib         \
            /opt/local/lib     \
            /opt/SUNWspro/lib  \
            /sw/lib"
@@ -410,7 +411,8 @@ if test "x$with_cfitsio" != xno -o \
     # FLIBS (found above via AC_F77_LIBRARY_LDFLAGS) only helps if PGPLOT was
     # built using the same Fortran compiler that we are using here.
 
-    # PGPLOT compiled by the SUN Fortran compiler but linked with something else.
+    # PGPLOT compiled by the SUN Fortran compiler but linked with something
+    # else.
     AC_CHECK_LIB([M77],     [iand_],     [PGPLOTLIB="-lM77 $PGPLOTLIB"],
                  [], [$PGPLOTLIB $LIBS])
     AC_CHECK_LIB([F77],     [f77_init],  [PGPLOTLIB="-lF77 $PGPLOTLIB"],
