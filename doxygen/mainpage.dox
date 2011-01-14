@@ -622,6 +622,12 @@ With the following exceptions WCSLIB 4.6 is thread-safe:
 - The low-level functions wcsnpv() and wcsnps() are not thread-safe but within
   the library itself they are only used by the Flex scanners wcspih() and
   wcsbth().  They would rarely need to be used by application programmers.
+
+- Diagnostic functions that print the contents of the various structs, namely
+  celprt(), linprt(), prjprt(), spcprt(), tabprt(), and wcsprt(), use printf()
+  which is thread-safe by the POSIX requirement on @c stdio.  However, this is
+  only at the function level.  Where multiple threads invoke these functions
+  simultaneously their output is likely to be interleaved.
 */
 
 
@@ -876,5 +882,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.6.1.4 2010/11/24 01:34:54 cal103 Exp $
+$Id: mainpage.dox,v 4.6.1.5 2011/01/14 06:20:26 cal103 Exp $
 */
