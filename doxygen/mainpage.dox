@@ -19,7 +19,7 @@
 
 @verbatim
   WCSLIB 4.6 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2010, Mark Calabretta
+  Copyright (C) 1995-2011, Mark Calabretta
 
   WCSLIB is free software: you can redistribute it and/or modify it under the
   terms of the GNU Lesser General Public License as published by the Free
@@ -141,7 +141,7 @@ Recommended WCS-aware FITS image viewers:
   
 both handle 2-D images.
   
-Currently (2010/07/15) I know of no image viewers that handle 1-D spectra
+Currently (2011/01/14) I know of no image viewers that handle 1-D spectra
 properly nor multi-dimensional data, not even multi-dimensional data with
 only two non-degenerate image axes (please inform me if you know otherwise).
 
@@ -882,5 +882,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.6.1.5 2011/01/14 06:20:26 cal103 Exp $
+$Id: mainpage.dox,v 4.6.1.6 2011/01/14 06:35:00 cal103 Exp $
 */
