@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: doxextr.l,v 4.6.1.3 2011/01/14 06:35:00 cal103 Exp $
+  $Id: doxextr.l,v 4.6.1.4 2011/01/17 07:45:14 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -413,7 +413,8 @@ DASH {WS1}-{WS1}
 	  BEGIN(PRINTE);
 	}
 
-<PARAM>[a-zA-Z].{17}"  ".* {
+<PARAM>[a-zA-Z].{17}"  ".* |
+<PARAM>"..."" "{7}.{8}"  ".* {
 	  if (pcont) {
 	    printf("%s\n%-*s", strtok(yytext, " "), id, "*");
 	    pcont = 0;
