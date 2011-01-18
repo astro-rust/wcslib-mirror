@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.3 2010/12/14 04:37:07 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.4 2011/01/18 03:59:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -140,37 +140,37 @@ config.status : configure
 dist :
 	   $(MAKE) -C doxygen cleanest build
 	   $(MAKE) distclean
-	-@ echo $(WCSLIBV)/C/RCS        >  wcslib.X
-	-@ echo $(WCSLIBV)/C/flexed/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/C/test/RCS   >> wcslib.X
-	-@ echo $(WCSLIBV)/doxygen/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/Fortran/RCS  >> wcslib.X
-	-@ echo $(WCSLIBV)/Fortran/test/RCS >> wcslib.X
-	-@ echo $(WCSLIBV)/makedefs     >> wcslib.X
-	-@ echo $(WCSLIBV)/other        >> wcslib.X
-	-@ echo $(WCSLIBV)/pgsbox/RCS   >> wcslib.X
-	-@ echo $(WCSLIBV)/RCS          >> wcslib.X
-	-@ echo $(WCSLIBV)/TODO         >> wcslib.X
-	-@ echo $(WCSLIBV)/utils/RCS    >> wcslib.X
-	-@ echo $(WCSLIBV)/wcslib.T     >> wcslib.X
-	-@ echo $(WCSLIBV)/wcslib.X     >> wcslib.X
-	   rm -f $(WCSLIBV).tar.bz2
-	   tar cf - -C .. -X wcslib.X $(WCSLIBV) | \
+	-@ echo $(WCSLIBPKG)/C/RCS        >  wcslib.X
+	-@ echo $(WCSLIBPKG)/C/flexed/RCS >> wcslib.X
+	-@ echo $(WCSLIBPKG)/C/test/RCS   >> wcslib.X
+	-@ echo $(WCSLIBPKG)/doxygen/RCS  >> wcslib.X
+	-@ echo $(WCSLIBPKG)/Fortran/RCS  >> wcslib.X
+	-@ echo $(WCSLIBPKG)/Fortran/test/RCS >> wcslib.X
+	-@ echo $(WCSLIBPKG)/makedefs     >> wcslib.X
+	-@ echo $(WCSLIBPKG)/other        >> wcslib.X
+	-@ echo $(WCSLIBPKG)/pgsbox/RCS   >> wcslib.X
+	-@ echo $(WCSLIBPKG)/RCS          >> wcslib.X
+	-@ echo $(WCSLIBPKG)/TODO         >> wcslib.X
+	-@ echo $(WCSLIBPKG)/utils/RCS    >> wcslib.X
+	-@ echo $(WCSLIBPKG)/wcslib.T     >> wcslib.X
+	-@ echo $(WCSLIBPKG)/wcslib.X     >> wcslib.X
+	   rm -f $(WCSLIBPKG).tar.bz2
+	   tar cf - -C .. -X wcslib.X $(WCSLIBPKG) | \
 	     tar t | \
 	     grep -v '/$$' | \
 	     sort > wcslib.T
 	   rm -f wcslib.X
-	   tar cvf $(WCSLIBV).tar -C .. -T wcslib.T
+	   tar cvf $(WCSLIBPKG).tar -C .. -T wcslib.T
 	   rm -f wcslib.T
-	   bzip2 $(WCSLIBV).tar
-	   chmod 444 $(WCSLIBV).tar.bz2
+	   bzip2 $(WCSLIBPKG).tar
+	   chmod 444 $(WCSLIBPKG).tar.bz2
 
 install_dist :
-	   cp -fp $(WCSLIBV).tar.bz2 /nfs/ftp/software/wcslib/
-	   mv -f  $(WCSLIBV).tar.bz2 ../wcslib-releases/
+	   cp -fp $(WCSLIBPKG).tar.bz2 /nfs/ftp/software/wcslib/
+	   mv -f  $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
 	   (cd /nfs/ftp/software/wcslib/ && \
 	     rm -f wcslib.tar.bz2 && \
-	     ln -s $(WCSLIBV).tar.bz2 wcslib.tar.bz2)
+	     ln -s $(WCSLIBPKG).tar.bz2 wcslib.tar.bz2)
 	   cp -fp CHANGES wcslib.pdf ~/public_html/WCS/
 	   rsync --archive --delete html/ ~/public_html/WCS/wcslib/
 
