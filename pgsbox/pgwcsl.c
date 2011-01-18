@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: pgwcsl.c,v 4.6.1.2 2011/01/14 06:35:20 cal103 Exp $
+  $Id: pgwcsl.c,v 4.6.1.3 2011/01/18 06:13:50 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -250,7 +250,7 @@ int *ierr;
 
   } else {
     *ierr = 1;
-   }
+  }
 
-   return;
+  return;
 }
