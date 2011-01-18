@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.6 2011/01/14 06:33:16 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.7 2011/01/18 03:12:19 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -87,7 +87,7 @@ ifneq "$(CFITSIOLIB)" ""
 endif
 endif
 
-LIBPGSBOX := ../pgsbox/libpgsbox-$V.a
+PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
 
 # Pattern rules
 #--------------
@@ -231,10 +231,10 @@ $(TEST_P) : % : test/%.c $(LIBWCS)
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2 : test/tpih2.c $(LIBPGSBOX) $(LIBWCS)
+tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(LIBPGSBOX) $(PGPLOTLIB) $(LIBWCS) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) $(LIBWCS) \
 	     $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -244,11 +244,11 @@ tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
 	     $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(LIBWCS) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2_cfitsio : test/tpih2.c $(LIBPGSBOX) $(LIBWCS)
+tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) \
 	     $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(LIBPGSBOX) $(PGPLOTLIB) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) \
 	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -268,7 +268,7 @@ getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
 
-$(LIBPGSBOX) :
+$(PGSBOXLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../pgsbox lib
 
