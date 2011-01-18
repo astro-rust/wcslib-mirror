@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.7 2011/01/18 03:12:19 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.8 2011/01/18 03:22:04 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -104,10 +104,10 @@ else
 	   cp flexed/$@ .
 endif
 
-$(LIBWCS)(%.o) : %.c
+$(WCSLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r $(LIBWCS) $%
+	   $(AR) r $(WCSLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
@@ -158,9 +158,9 @@ run_% : %
 
 build : lib
 
-lib : $(FLEXMODS) $(LIBWCS) $(SHRLIB)
+lib : $(FLEXMODS) $(WCSLIB) $(SHRLIB)
 
-$(LIBWCS) : $(MODULES:%=$(LIBWCS)(%))
+$(WCSLIB) : $(MODULES:%=$(WCSLIB)(%))
 	-@ echo ''
 	   $(RANLIB) $@
 
@@ -180,12 +180,12 @@ install : build
 	-  if [ ! -d "$(LIBDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(LIBDIR) ; \
 	   fi
-	   $(INSTALL) -m 644 $(LIBWCS) $(LIBDIR)
-	   $(RANLIB) $(LIBDIR)/$(LIBWCS)
+	   $(INSTALL) -m 644 $(WCSLIB) $(LIBDIR)
+	   $(RANLIB) $(LIBDIR)/$(WCSLIB)
 	-  if [ -h "$(LIBDIR)/libwcs.a" ] ; then \
 	     $(RM) $(LIBDIR)/libwcs.a ; \
 	   fi
-	-  $(LN_S) $(LIBWCS) $(LIBDIR)/libwcs.a
+	-  $(LN_S) $(WCSLIB) $(LIBDIR)/libwcs.a
 	-  if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 644 $(SHRLIB) $(LIBDIR) ; \
 	     if [ "$(SHRLN)" != "" ] ; then \
@@ -220,48 +220,48 @@ check test : tests $(TESTS:%=run_%)
 
 tests : $(TESTS)
 
-$(TEST_N) $(TEST_X) : % : test/%.c $(LIBWCS)
+$(TEST_N) $(TEST_X) : % : test/%.c $(WCSLIB)
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-$(TEST_P) : % : test/%.c $(LIBWCS)
+$(TEST_P) : % : test/%.c $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(LIBWCS) $(LIBS)
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGPLOTLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2 : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
+tpih2 : test/tpih2.c $(PGSBOXLIB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
-	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) $(LIBWCS) \
+	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) $(WCSLIB) \
 	     $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
-tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(LIBWCS)
+tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(WCSLIB)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) \
-	     $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(LIBWCS) $(LIBS)
+	     $(LDFLAGS) -o $@ $< $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(LIBWCS)
+tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) \
 	     $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
 	   $(LD) $(LDFLAGS) -o $@ $@.o $(PGSBOXLIB) $(PGPLOTLIB) \
-	     $(CFITSIOLIB) $(LIBWCS) $(FLIBS) $(LIBS)
+	     $(CFITSIOLIB) $(WCSLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.c $(GETWCSTAB) $(LIBWCS)
+twcstab : test/twcstab.c $(GETWCSTAB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) $(LDFLAGS) -o $@ $< \
-	     $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
+	     $(GETWCSTAB) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-twcshdr : test/twcshdr.c $(GETWCSTAB) $(LIBWCS)
+twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) $(LDFLAGS) -o $@ $< \
-	     $(GETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
+	     $(GETWCSTAB) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 getwcstab.o : getwcstab.c getwcstab.h
@@ -295,30 +295,30 @@ show ::
 # Dependencies
 #-------------
 
-$(LIBWCS)(cel.o)      : cel.h prj.h sph.h wcsmath.h wcstrig.h
-$(LIBWCS)(fitshdr.o)  : wcsconfig.h fitshdr.h
-$(LIBWCS)(lin.o)      : lin.h
-$(LIBWCS)(log.o)      : log.h
-$(LIBWCS)(prj.o)      : prj.h wcsmath.h wcstrig.h
-$(LIBWCS)(spc.o)      : spc.h spx.h wcsmath.h wcstrig.h
-$(LIBWCS)(sph.o)      : sph.h wcstrig.h
-$(LIBWCS)(spx.o)      : spx.h
-$(LIBWCS)(tab.o)      : tab.h wcsmath.h
-$(LIBWCS)(wcs.o)      : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
+$(WCSLIB)(cel.o)      : cel.h prj.h sph.h wcsmath.h wcstrig.h
+$(WCSLIB)(fitshdr.o)  : wcsconfig.h fitshdr.h
+$(WCSLIB)(lin.o)      : lin.h
+$(WCSLIB)(log.o)      : log.h
+$(WCSLIB)(prj.o)      : prj.h wcsmath.h wcstrig.h
+$(WCSLIB)(spc.o)      : spc.h spx.h wcsmath.h wcstrig.h
+$(WCSLIB)(sph.o)      : sph.h wcstrig.h
+$(WCSLIB)(spx.o)      : spx.h
+$(WCSLIB)(tab.o)      : tab.h wcsmath.h
+$(WCSLIB)(wcs.o)      : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
                         wcs.h wcsmath.h wcstrig.h wcsunits.h wcsutil.h
-$(LIBWCS)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
+$(WCSLIB)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
                         wcsmath.h
-$(LIBWCS)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
+$(WCSLIB)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
                         wcsfix.h wcsmath.h wcsunits.h
-$(LIBWCS)(wcshdr.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
+$(WCSLIB)(wcshdr.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
                         wcsutil.h
-$(LIBWCS)(wcspih.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
+$(WCSLIB)(wcspih.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h \
                         wcsmath.h
-$(LIBWCS)(wcstrig.o)  : wcsmath.h wcstrig.h
-$(LIBWCS)(wcsulex.o)  : wcsmath.h wcsunits.h
-$(LIBWCS)(wcsunits.o) : wcsunits.h
-$(LIBWCS)(wcsutil.o)  : wcsutil.h
-$(LIBWCS)(wcsutrn.o)  : wcsunits.h
+$(WCSLIB)(wcstrig.o)  : wcsmath.h wcstrig.h
+$(WCSLIB)(wcsulex.o)  : wcsmath.h wcsunits.h
+$(WCSLIB)(wcsunits.o) : wcsunits.h
+$(WCSLIB)(wcsutil.o)  : wcsutil.h
+$(WCSLIB)(wcsutrn.o)  : wcsunits.h
 
 tbth1 tbth1_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
                       spx.h tab.h wcs.h wcsfix.h wcshdr.h

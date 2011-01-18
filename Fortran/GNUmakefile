@@ -33,7 +33,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.2 2010/12/13 06:01:28 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.3 2011/01/18 03:19:57 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -45,7 +45,7 @@ ifdef GETWCSTAB
   FGETWCSTAB := ../C/getwcstab.o
 endif
 
-LIBWCS := ../C/$(LIBWCS)
+WCSLIB := ../C/$(WCSLIB)
 
 # Build the sharable library?
 ifneq "$(SHRLIB)" ""
@@ -89,16 +89,16 @@ PGPLOTLIB := $(PGPLOTLIB)
 # Pattern rules
 #--------------
 
-$(LIBWCS)(%.o) : %.c
+$(WCSLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r $(LIBWCS) $%
+	   $(AR) r $(WCSLIB) $%
 	-@ $(RM) $%
 
-$(LIBWCS)(%.o) : %.f
+$(WCSLIB)(%.o) : %.f
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
-	   $(AR) r $(LIBWCS) $%
+	   $(AR) r $(WCSLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
@@ -156,15 +156,15 @@ run_% : %
 
 build : lib
 
-lib : $(LIBWCS) $(SHRLIB)
+lib : $(WCSLIB) $(SHRLIB)
 
-$(LIBWCS) ::
+$(WCSLIB) ::
 	-@ echo ''
 	   $(MAKE) -C ../C lib
 
-$(LIBWCS) :: $(MODULES:%=$(LIBWCS)(%))
+$(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
 	-@ echo ''
-	   $(RANLIB) $(LIBWCS)
+	   $(RANLIB) $(WCSLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -191,33 +191,33 @@ cleaner : clean
 	-  $(RM) tofits pih.fits
 
 cleanest distclean realclean : cleaner
-	-  $(RM) $(LIBWCS) $(PICLIB) $(SHRLIB)
+	-  $(RM) $(WCSLIB) $(PICLIB) $(SHRLIB)
 
 check test : tests $(TESTS:%=run_%)
 
 tests : $(TESTS)
 
-$(TEST_N) : % : test/%.f $(LIBWCS)
+$(TEST_N) : % : test/%.f $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-$(TEST_P) : % : test/%.f $(LIBWCS)
+$(TEST_P) : % : test/%.f $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(LIBWCS) $(PGPLOTLIB) $(LIBS)
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2 : % : test/%.f $(PGSBOXLIB) $(LIBWCS)
+tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOXLIB) $(LIBWCS) \
+	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOXLIB) $(WCSLIB) \
 	     $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
-    $(LIBWCS)
+    $(WCSLIB)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< getwcstab_f.o \
-	     $(FGETWCSTAB) $(CFITSIOLIB) $(LIBWCS) $(LIBS)
+	     $(FGETWCSTAB) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h
@@ -251,23 +251,23 @@ show ::
 # Dependencies
 #-------------
 
-$(LIBWCS)(cel_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h prj.h
-$(LIBWCS)(fitshdr_f.o)  : wcsconfig.h wcsconfig_f77.h fitshdr.h wcsutil.h
-$(LIBWCS)(getwcstab_f.o): wcsconfig.h wcsconfig_f77.h getwcstab.h
-$(LIBWCS)(lin_f.o)      : wcsconfig.h wcsconfig_f77.h lin.h
-$(LIBWCS)(log_f.o)      : wcsconfig.h wcsconfig_f77.h log.h
-$(LIBWCS)(prj_f.o)      : wcsconfig.h wcsconfig_f77.h prj.h
-$(LIBWCS)(spc_f.o)      : wcsconfig.h wcsconfig_f77.h spc.h spx.h wcsutil.h
-$(LIBWCS)(sph_f.o)      : wcsconfig.h wcsconfig_f77.h sph.h
-$(LIBWCS)(spx_f.o)      : wcsconfig.h wcsconfig_f77.h spx.h
-$(LIBWCS)(tab_f.o)      : wcsconfig.h wcsconfig_f77.h tab.h
-$(LIBWCS)(wcs_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+$(WCSLIB)(cel_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h prj.h
+$(WCSLIB)(fitshdr_f.o)  : wcsconfig.h wcsconfig_f77.h fitshdr.h wcsutil.h
+$(WCSLIB)(getwcstab_f.o): wcsconfig.h wcsconfig_f77.h getwcstab.h
+$(WCSLIB)(lin_f.o)      : wcsconfig.h wcsconfig_f77.h lin.h
+$(WCSLIB)(log_f.o)      : wcsconfig.h wcsconfig_f77.h log.h
+$(WCSLIB)(prj_f.o)      : wcsconfig.h wcsconfig_f77.h prj.h
+$(WCSLIB)(spc_f.o)      : wcsconfig.h wcsconfig_f77.h spc.h spx.h wcsutil.h
+$(WCSLIB)(sph_f.o)      : wcsconfig.h wcsconfig_f77.h sph.h
+$(WCSLIB)(spx_f.o)      : wcsconfig.h wcsconfig_f77.h spx.h
+$(WCSLIB)(tab_f.o)      : wcsconfig.h wcsconfig_f77.h tab.h
+$(WCSLIB)(wcs_f.o)      : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
                           spc.h spx.h tab.h wcs.h wcsutil.h
-$(LIBWCS)(wcsfix_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+$(WCSLIB)(wcsfix_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
                           spc.h spx.h tab.h wcs.h wcsfix.h
-$(LIBWCS)(wcshdr_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
+$(WCSLIB)(wcshdr_f.o)   : cel.h wcsconfig.h wcsconfig_f77.h lin.h prj.h \
                           spc.h spx.h tab.h wcs.h wcshdr.h
-$(LIBWCS)(wcsunits_f.o) : wcsconfig.h wcsconfig_f77.h wcsunits.h wcsutil.h
+$(WCSLIB)(wcsunits_f.o) : wcsconfig.h wcsconfig_f77.h wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
 tfitshdr: fitshdr.inc pih.fits

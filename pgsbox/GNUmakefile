@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.3 2011/01/18 03:14:44 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.4 2011/01/18 03:17:53 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -42,7 +42,7 @@ MODULES   := pgsbox.o \
              pgwcsl.o \
              pgcrfn.o
 
-LIBWCS   := ../C/$(LIBWCS)
+WCSLIB   := ../C/$(WCSLIB)
 
 # For building the sharable library.
 PICLIB := libpgsbox-PIC.a
@@ -168,19 +168,19 @@ check test : tests
 
 tests : wcslib pgtest cpgtest
 
-wcslib : $(LIBWCS)
+wcslib : $(WCSLIB)
 
-$(LIBWCS) :
+$(WCSLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran lib
 
-pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(LIBWCS)
+pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB)
 	-@ $(RM) $@
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) $(LDFLAGS) -o $@ $^ \
 	     $(PGPLOTLIB) $(LIBS)
 
-cpgtest : cpgtest.c fscan.f lngvel.f $(PGSBOXLIB) $(LIBWCS)
+cpgtest : cpgtest.c fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB)
 	-@ $(RM) $@
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) -c fscan.f lngvel.f
