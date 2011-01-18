@@ -31,12 +31,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.4 2011/01/18 03:17:53 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.5 2011/01/18 03:57:21 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
 
-PGSBOXLIB := libpgsbox-$V.a
+PGSBOXLIB := libpgsbox-$(LIBVER).a
 MODULES   := pgsbox.o \
              cpgsbox.o \
              pgwcsl.o \

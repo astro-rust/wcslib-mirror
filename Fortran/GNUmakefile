@@ -33,7 +33,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.3 2011/01/18 03:19:57 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.4 2011/01/18 03:56:50 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -82,7 +82,7 @@ TESTS  += twcstab
 endif
 endif
 
-PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
+PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 PGPLOTLIB := $(PGPLOTLIB)
 
 

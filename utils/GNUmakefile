@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.2 2011/01/18 03:18:47 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.3 2011/01/18 03:57:36 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -37,7 +37,7 @@ endif
 endif
 
 WCSLIB    := ../C/$(WCSLIB)
-PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
+PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 
 ifneq "$(GETWCSTAB)" ""
   GETWCSTAB := ../C/$(GETWCSTAB)
