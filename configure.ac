@@ -8,14 +8,18 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.7 2011/01/18 02:25:57 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.8 2011/01/18 04:34:04 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.7 $])
+AC_REVISION([$Revision: 4.6.1.8 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
+
+# Remove the patch number from the library version.
+LIBVER=`echo "$PACKAGE_VERSION" | sed -e 's/\.[[0-9]]*$//'`
+AC_SUBST([LIBVER])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
 AC_CONFIG_AUX_DIR([config])
@@ -236,12 +240,11 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
   SHRFLAGS="-fPIC"
   SHRLD="\$(CC) \$(SHRFLAGS)"
 
-  V="$PACKAGE_VERSION"
   case "$build_os" in
   darwin*)
-    SHRLIB="libwcs.$V.dylib"
+    SHRLIB="libwcs.$LIBVER.dylib"
     SHRLD="$SHRLD -dynamiclib -single_module"
-    SHRLD="$SHRLD -compatibility_version $V -current_version $V"
+    SHRLD="$SHRLD -compatibility_version $LIBVER -current_version $LIBVER"
     SHRLN=
 
     case "$build_cpu" in
@@ -253,7 +256,7 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
     ;;
   *)
     # Covers Linux and Solaris at least.
-    SHRLIB="libwcs.so.$V"
+    SHRLIB="libwcs.so.$LIBVER"
     SHRLD="$SHRLD -shared -Wl,-h\$(SHRLIB)"
     SHRLN="libwcs.so"
     ;;
