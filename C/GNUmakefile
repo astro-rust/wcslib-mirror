@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.8 2011/01/18 03:22:04 cal103 Exp $
+# $Id: GNUmakefile,v 4.6.1.9 2011/01/18 03:55:45 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -87,7 +87,7 @@ ifneq "$(CFITSIOLIB)" ""
 endif
 endif
 
-PGSBOXLIB := ../pgsbox/libpgsbox-$V.a
+PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 
 # Pattern rules
 #--------------
@@ -200,7 +200,7 @@ install : build
 	   fi
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 	   $(RM) $(INCLINK)
-	   $(LN_S) $(WCSLIBV) $(INCLINK)
+	   $(LN_S) $(notdir $(INCDIR)) $(INCLINK)
 
 clean :
 	- $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
