@@ -74,11 +74,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.6.1.4 2011/01/18 03:27:23 cal103 Exp $
+# $Id: makedefs.in,v 4.6.1.5 2011/01/18 03:59:47 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
-  V := @PACKAGE_VERSION@
-  WCSLIBV  := wcslib-$V
+  WCSLIBPKG := wcslib-@PACKAGE_VERSION@
 
 # System architecture.
   ARCH     := @ARCH@
@@ -101,7 +100,7 @@
   FFLAGS   := @FFLAGS@
 
 # Static object library.
-  WCSLIB   := libwcs-$V.a
+  WCSLIB   := libwcs-$(LIBVER).a
   RANLIB   := @RANLIB@
 
 # Shared (dynamic) library (see note 3 above).
@@ -130,7 +129,7 @@
 
   LIBDIR   := $(DESTDIR)@libdir@
   BINDIR   := $(DESTDIR)@bindir@
-  INCDIR   := $(DESTDIR)@includedir@/$(WCSLIBV)
+  INCDIR   := $(DESTDIR)@includedir@/wcslib-$(LIBVER)
   INCLINK  := $(DESTDIR)@includedir@/wcslib
   DOCDIR   := $(DESTDIR)${docdir}
   HTMLDIR  := $(DESTDIR)@htmldir@
@@ -186,7 +185,7 @@ show :: wcsconfig.h
 	-@ $(MAKE) --version | head -1
 	-@ echo '  MAKEFLAGS   := $(MAKEFLAGS)'
 	-@ echo ''
-	-@ echo 'For building and installing $(WCSLIBV)...'
+	-@ echo 'For building and installing $(WCSLIBPKG)...'
 	-@ echo '  ARCH        := $(ARCH)'
 	-@ echo '  FLEX        := $(FLEX)'
 	-@ echo '  FLFLAGS     := $(FLFLAGS)'
