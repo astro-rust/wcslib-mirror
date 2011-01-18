@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.6 2010/12/15 00:11:10 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.7 2011/01/18 02:25:57 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.6 $])
+AC_REVISION([$Revision: 4.6.1.7 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -75,8 +75,8 @@ AC_TYPE_UINT32_T
 
 # Check for ANSI C headers.
 AC_HEADER_STDC
-AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h setjmp.h stdio.h stdlib.h \
-                  string.h])
+AC_CHECK_HEADERS([ctype.h errno.h limits.h math.h setjmp.h stdarg.h stdio.h \
+                  stdlib.h string.h])
 if test "x$ac_cv_header_stdc" = xno; then
   AC_MSG_ERROR([
     -------------------------------------------------------------------
@@ -95,6 +95,7 @@ AC_FUNC_MALLOC
 AC_FUNC_REALLOC
 AC_FUNC_SETVBUF_REVERSED
 AC_FUNC_STAT
+AC_FUNC_VPRINTF
 AC_CHECK_FUNCS([floor memset pow sqrt strchr strstr])
 
 # System libraries that may be required by WCSLIB itself.
