@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: prj.c,v 4.6.1.3 2011/01/19 23:49:02 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -7545,7 +7545,7 @@ int stat[];
 
 {
   int h, mx, my, offset, rowlen, rowoff, status;
-  double absy, s, sigma, t, yr;
+  double absy, s, sigma, t, yr, ymax;
   const double tol = 1.0e-12;
   register int istat, ix, iy, *statp;
   register const double *xp, *yp;
@@ -7593,6 +7593,7 @@ int stat[];
 
   /* Do y dependence. */
   yp = y;
+  ymax   = prj->w[9] * prj->w[4];
   phip   = phi;
   thetap = theta;
   statp  = stat;
@@ -7609,7 +7610,7 @@ int stat[];
         *(statp++) = 0;
       }
 
-    } else if (absy <= 90.0) {
+    } else if (absy <= ymax) {
       /* Polar regime. */
       offset = (prj->n || *yp > 0.0) ? 0 : 1;
 
