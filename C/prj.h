@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: prj.h,v 4.6.1.3 2011/01/24 23:52:28 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.6 - C routines that implement the spherical map projections
@@ -551,8 +551,7 @@ struct prjprm {
   double x0, y0;		/* Fiducial offsets.                        */
 
   double w[10];			/* Intermediate values.                     */
-  int    n;			/* Intermediate value.                      */
-  int    padding;		/* (Dummy inserted for alignment purposes.) */
+  int    m, n;			/* Intermediate values.                     */
 
   int (*prjx2s)(PRJX2S_ARGS);	/* Pointers to the spherical projection and */
   int (*prjs2x)(PRJS2X_ARGS);	/* deprojection functions.                  */
