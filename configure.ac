@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.8 2011/01/18 04:34:04 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.9 2011/01/25 03:28:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.8 $])
+AC_REVISION([$Revision: 4.6.1.9 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -203,7 +203,8 @@ else
     AC_LANG_PUSH(Fortran 77)
     FFLAGS_save=$FFLAGS
     FFLAGS=-I.
-    AC_COMPILE_IFELSE([], [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
+    AC_COMPILE_IFELSE(AC_LANG_PROGRAM([], []),
+      [FFLAGS="$FFLAGS_save -I."; AC_MSG_RESULT(yes)],
       [FFLAGS="$FFLAGS_save"; AC_MSG_RESULT(no)])
     AC_LANG_POP()
 
