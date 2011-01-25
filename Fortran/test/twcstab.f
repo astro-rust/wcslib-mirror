@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: twcstab.f,v 4.6.1.3 2011/01/25 06:38:18 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -161,7 +161,7 @@
 *     Initialize the wcsprm struct, taking memory allocated by FTWCST.
       IF (STATUS.EQ.0) STATUS = WCSSET (WCS)
       IF (STATUS.NE.0) THEN
-        WRITE (*, 80) STATUS, WCS_ERRMSG(STATUS)
+        WRITE (*, 90) STATUS, WCS_ERRMSG(STATUS)
  90     FORMAT ('WCSSET ERROR',I2,A)
         GO TO 998
       END IF
