@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.6.1.3 2011/01/19 23:49:02 cal103 Exp $
+  $Id: prj.c,v 4.6.1.4 2011/01/25 00:04:13 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -155,8 +155,8 @@ struct prjprm *prj;
   prj->x0 = 0.0;
   prj->y0 = 0.0;
   for (k = 0; k < 10; prj->w[k++] = 0.0);
+  prj->m = 0;
   prj->n = 0;
-  prj->padding = 0;
 
   return 0;
 }
@@ -234,6 +234,7 @@ const struct prjprm *prj;
     printf("  %- 11.5g", prj->w[i]);
   }
   printf("\n");
+  printf("          m: %d\n", prj->m);
   printf("          n: %d\n", prj->n);
   printf("     prjx2s: %p\n", (void *)prj->prjx2s);
   printf("     prjs2x: %p\n", (void *)prj->prjs2x);
@@ -7466,6 +7467,7 @@ int stat[];
 *      prj->code    "HPX"
 *      prj->x0      Fiducial offset in x.
 *      prj->y0      Fiducial offset in y.
+*      prj->m       True if H is odd.
 *      prj->n       True if K is odd.
 *      prj->w[0]    r0*(pi/180)
 *      prj->w[1]    (180/pi)/r0
@@ -7475,8 +7477,8 @@ int stat[];
 *      prj->w[5]    90*(K-1)/H
 *      prj->w[6]    180/H
 *      prj->w[7]    H/360
-*      prj->w[8]    (90*K/H)*r0*(pi/180)
-*      prj->w[9]     (180/H)*r0*(pi/180)
+*      prj->w[8]    r0*(pi/180)*(90*K/H)
+*      prj->w[9]    r0*(pi/180)*(180/H)
 *      prj->prjx2s  Pointer to hpxx2s().
 *      prj->prjs2x  Pointer to hpxs2x().
 *===========================================================================*/
@@ -7507,7 +7509,8 @@ struct prjprm *prj;
     return 2;
   }
 
-  prj->n = ((int)prj->pv[2])%2;
+  prj->m = ((int)(prj->pv[1]+0.5))%2;
+  prj->n = ((int)(prj->pv[2]+0.5))%2;
 
   if (prj->r0 == 0.0) {
     prj->r0 = R2D;
@@ -7545,8 +7548,9 @@ int stat[];
 
 {
   int h, mx, my, offset, rowlen, rowoff, status;
-  double absy, s, sigma, t, yr, ymax;
-  const double tol = 1.0e-12;
+  double absy, s, sigma, t, yr;
+  const double slim = prj->w[6] + 1e-12;
+  const double ylim = prj->w[9] * prj->w[4];
   register int istat, ix, iy, *statp;
   register const double *xp, *yp;
   register double *phip, *thetap;
@@ -7576,6 +7580,7 @@ int stat[];
   rowlen = nx*spt;
   for (ix = 0; ix < nx; ix++, rowoff += spt, xp += sxy) {
     s = prj->w[1] * (*xp + prj->x0);
+    /* x_c for K odd or theta > 0. */ 
     t = -180.0 + (2.0 * floor((*xp + 180.0) * prj->w[7]) + 1.0) * prj->w[6];
     t = prj->w[1] * (*xp - t);
 
@@ -7593,7 +7598,6 @@ int stat[];
 
   /* Do y dependence. */
   yp = y;
-  ymax   = prj->w[9] * prj->w[4];
   phip   = phi;
   thetap = theta;
   statp  = stat;
@@ -7610,7 +7614,7 @@ int stat[];
         *(statp++) = 0;
       }
 
-    } else if (absy <= ymax) {
+    } else if (absy <= ylim) {
       /* Polar regime. */
       offset = (prj->n || *yp > 0.0) ? 0 : 1;
 
@@ -7637,7 +7641,7 @@ int stat[];
       for (ix = 0; ix < mx; ix++, phip += spt, thetap += spt) {
         if (offset) {
           /* Offset the southern polar half-facets for even K. */
-          h = (int)floor(*phip / prj->w[6]);
+          h = (int)floor(*phip / prj->w[6]) + prj->m;
           if (h%2) {
             *thetap -= prj->w[6];
           } else {
@@ -7647,7 +7651,7 @@ int stat[];
 
         /* Recall that theta[] holds (x - x_c). */
         s *= *thetap;
-        if ((fabs(s) - prj->w[6]) < tol) {
+        if (fabs(s) < slim) {
           if (s != 0.0) s -= *thetap;
           *phip += s;
           *thetap = t;
@@ -7715,13 +7719,15 @@ int stat[];
   rowlen = nphi*sxy;
   for (iphi = 0; iphi < nphi; iphi++, rowoff += sxy, phip += spt) {
     xi = prj->w[0] * (*phip) - prj->x0;
-    t  = -180.0 + (2.0*floor((*phip+180.0) * prj->w[7]) + 1.0) * prj->w[6];
-    t  = prj->w[0] * (*phip - t);
+
+    /* phi_c for K odd or theta > 0. */ 
+    t = -180.0 + (2.0*floor((*phip+180.0) * prj->w[7]) + 1.0) * prj->w[6];
+    t = prj->w[0] * (*phip - t);
 
     xp = x + rowoff;
     yp = y + rowoff;
     for (itheta = 0; itheta < mtheta; itheta++) {
-      /* y[] is used to hold an intermediate value. */
+      /* y[] is used to hold (phi - phi_c). */
       *xp = xi;
       *yp = t;
       xp += rowlen;
@@ -7761,7 +7767,7 @@ int stat[];
       for (iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy) {
         if (offset) {
           /* Offset the southern polar half-facets for even K. */
-          h = (int)floor((*xp + prj->x0) / prj->w[9]);
+          h = (int)floor((*xp + prj->x0) / prj->w[9]) + prj->m;
           if (h%2) {
             *yp -= prj->w[9];
           } else {
@@ -7769,10 +7775,13 @@ int stat[];
           }
         }
 
-        /* Recall that y[] holds an intermediate value. */
+        /* Recall that y[] holds (phi - phi_c). */
         *xp += *yp * xi;
         *yp = eta;
         *(statp++) = 0;
+
+        /* Put the phi = 180 meridian in the expected place. */
+        if (180.0 < *xp) *xp = 360.0 - *xp;
       }
     }
   }
