@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tab.inc,v 4.6.1.2 2011/01/14 06:34:01 cal103 Exp $
+* $Id: tab.inc,v 4.6.1.3 2011/01/25 06:21:29 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,7 +38,7 @@
      :          TABPRT, TABPTD, TABPTI, TABPUT, TABS2X, TABSET, TABX2S
 
 *     Length of the TABPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 23 on 32-bit machines.
+*     machines.  Only needs to be 24 on 32-bit machines.
       INTEGER   TABLEN
       PARAMETER (TABLEN = 38)
 
