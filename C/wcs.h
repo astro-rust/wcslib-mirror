@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.h,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: wcs.h,v 4.6.1.3 2011/01/25 06:35:25 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.6 - C routines that implement the FITS World Coordinate System
@@ -1349,6 +1349,7 @@ struct wcsprm {
   int    nwtb;			/* Number of wtbarr structs.                */
   struct tabprm *tab;		/* Tabular transformation parameters.       */
   struct wtbarr *wtb;		/* Array of wtbarr structs.                 */
+  int    *padding;		/* (Dummy inserted for alignment purposes.) */
 
   /* Information derived from the FITS header keyvalues by wcsset().        */
   /*------------------------------------------------------------------------*/
