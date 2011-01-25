@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsutrn.l,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: wcsutrn.l,v 4.6.1.3 2011/01/25 00:26:16 cal103 Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -93,7 +93,7 @@ jmp_buf wcsutrn_abort_jmp_env;
 	BEGIN(INITIAL);
 	
 	#ifdef DEBUG
-	printf("\n%s ->\n", unitstr);
+	fprintf(stderr, "\n%s ->\n", unitstr);
 	#endif
 
 ^" "*"[" {
