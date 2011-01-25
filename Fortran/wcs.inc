@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: wcs.inc,v 4.6.1.2 2011/01/14 06:34:01 cal103 Exp $
+* $Id: wcs.inc,v 4.6.1.3 2011/01/25 06:21:29 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -40,7 +40,7 @@
      :          WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P, WCSSET, WCSSUB
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 403 on 32-bit machines.
+*     machines.  Only needs to be 404 on 32-bit machines.
       INTEGER   WCSLEN
       PARAMETER (WCSLEN = 450)
 
