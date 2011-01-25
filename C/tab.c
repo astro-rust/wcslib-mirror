@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: tab.c,v 4.6.1.3 2011/01/25 00:35:11 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -37,6 +37,7 @@
 #include <string.h>
 
 #include "wcsmath.h"
+#include "wcsprintf.h"
 #include "tab.h"
 
 const int TABSET = 137;
@@ -460,54 +461,54 @@ int tabprt(const struct tabprm *tab)
   if (tab == 0x0) return 1;
 
   if (tab->flag != TABSET) {
-    printf("The tabprm struct is UNINITIALIZED.\n");
+    wcsprintf("The tabprm struct is UNINITIALIZED.\n");
     return 0;
   }
 
-  printf("       flag: %d\n", tab->flag);
-  printf("          M: %d\n", tab->M);
+  wcsprintf("       flag: %d\n", tab->flag);
+  wcsprintf("          M: %d\n", tab->M);
 
   /* Array dimensions. */
-  printf("          K: %p\n", (void *)tab->K);
-  printf("            ");
+  wcsprintf("          K: %p\n", (void *)tab->K);
+  wcsprintf("            ");
   for (m = 0; m < tab->M; m++) {
-    printf("%6d", tab->K[m]);
+    wcsprintf("%6d", tab->K[m]);
   }
-  printf("\n");
+  wcsprintf("\n");
 
   /* Map vector. */
-  printf("        map: %p\n", (void *)tab->map);
-  printf("            ");
+  wcsprintf("        map: %p\n", (void *)tab->map);
+  wcsprintf("            ");
   for (m = 0; m < tab->M; m++) {
-    printf("%6d", tab->map[m]);
+    wcsprintf("%6d", tab->map[m]);
   }
-  printf("\n");
+  wcsprintf("\n");
 
   /* Reference index value. */
-  printf("      crval: %p\n", (void *)tab->crval);
-  printf("            ");
+  wcsprintf("      crval: %p\n", (void *)tab->crval);
+  wcsprintf("            ");
   for (m = 0; m < tab->M; m++) {
-    printf("  %- 11.5g", tab->crval[m]);
+    wcsprintf("  %- 11.5g", tab->crval[m]);
   }
-  printf("\n");
+  wcsprintf("\n");
 
   /* Index vectors. */
-  printf("      index: %p\n", (void *)tab->index);
+  wcsprintf("      index: %p\n", (void *)tab->index);
   for (m = 0; m < tab->M; m++) {
-    printf("   index[%d]: %p", m, (void *)tab->index[m]);
+    wcsprintf("   index[%d]: %p", m, (void *)tab->index[m]);
     if (tab->index[m]) {
       for (k = 0; k < tab->K[m]; k++) {
         if (k%5 == 0) {
-          printf("\n            ");
+          wcsprintf("\n            ");
         }
-        printf("  %- 11.5g", tab->index[m][k]);
+        wcsprintf("  %- 11.5g", tab->index[m][k]);
       }
-      printf("\n");
+      wcsprintf("\n");
     }
   }
 
   /* Coordinate array. */
-  printf("      coord: %p\n", (void *)tab->coord);
+  wcsprintf("      coord: %p\n", (void *)tab->coord);
   dp = tab->coord;
   for (n = 0; n < tab->nc; n++) {
     /* Array index. */
@@ -520,49 +521,49 @@ int tabprt(const struct tabprm *tab)
       cp += strlen(cp);
     }
 
-    printf("             (*%s)", text);
+    wcsprintf("             (*%s)", text);
     for (m = 0; m < tab->M; m++) {
-      printf("  %- 11.5g", *(dp++));
+      wcsprintf("  %- 11.5g", *(dp++));
     }
-    printf("\n");
+    wcsprintf("\n");
   }
 
-  printf("         nc: %d\n", tab->nc);
+  wcsprintf("         nc: %d\n", tab->nc);
 
   if (tab->sense == 0x0) {
-    printf("      sense: (nil)\n");
+    wcsprintf("      sense: (nil)\n");
   } else {
-    printf("      sense: %p\n", (void *)tab->sense);
-    printf("            ");
+    wcsprintf("      sense: %p\n", (void *)tab->sense);
+    wcsprintf("            ");
     for (m = 0; m < tab->M; m++) {
-      printf("%6d", tab->sense[m]);
+      wcsprintf("%6d", tab->sense[m]);
     }
-    printf("\n");
+    wcsprintf("\n");
   }
 
   if (tab->p0 == 0x0) {
-    printf("         p0: (nil)\n");
+    wcsprintf("         p0: (nil)\n");
   } else {
-    printf("         p0: %p\n", (void *)tab->p0);
-    printf("            ");
+    wcsprintf("         p0: %p\n", (void *)tab->p0);
+    wcsprintf("            ");
     for (m = 0; m < tab->M; m++) {
-      printf("%6d", tab->p0[m]);
+      wcsprintf("%6d", tab->p0[m]);
     }
-    printf("\n");
+    wcsprintf("\n");
   }
 
   if (tab->delta == 0x0) {
-    printf("      delta: (nil)\n");
+    wcsprintf("      delta: (nil)\n");
   } else {
-    printf("      delta: %p\n", (void *)tab->delta);
-    printf("            ");
+    wcsprintf("      delta: %p\n", (void *)tab->delta);
+    wcsprintf("            ");
     for (m = 0; m < tab->M; m++) {
-      printf("  %- 11.5g", tab->delta[m]);
+      wcsprintf("  %- 11.5g", tab->delta[m]);
     }
-    printf("\n");
+    wcsprintf("\n");
   }
 
-  printf("    extrema: %p\n", (void *)tab->extrema);
+  wcsprintf("    extrema: %p\n", (void *)tab->extrema);
   dp = tab->extrema;
   for (n = 0; n < tab->nc/tab->K[0]; n++) {
     /* Array index. */
@@ -576,43 +577,43 @@ int tabprt(const struct tabprm *tab)
       cp += strlen(cp);
     }
 
-    printf("             (*,*%s)", text);
+    wcsprintf("             (*,*%s)", text);
     for (m = 0; m < 2*tab->M; m++) {
-      if (m == tab->M) printf("->  ");
-      printf("  %- 11.5g", *(dp++));
+      if (m == tab->M) wcsprintf("->  ");
+      wcsprintf("  %- 11.5g", *(dp++));
     }
-    printf("\n");
+    wcsprintf("\n");
   }
 
   /* Memory management. */
-  printf("     m_flag: %d\n", tab->m_flag);
-  printf("        m_M: %d\n", tab->m_M);
-  printf("        m_N: %d\n", tab->m_N);
+  wcsprintf("     m_flag: %d\n", tab->m_flag);
+  wcsprintf("        m_M: %d\n", tab->m_M);
+  wcsprintf("        m_N: %d\n", tab->m_N);
 
-  printf("        m_K: %p", (void *)tab->m_K);
-  if (tab->m_K == tab->K) printf("  (= K)");
-  printf("\n");
+  wcsprintf("        m_K: %p", (void *)tab->m_K);
+  if (tab->m_K == tab->K) wcsprintf("  (= K)");
+  wcsprintf("\n");
 
-  printf("      m_map: %p", (void *)tab->m_map);
-  if (tab->m_map == tab->map) printf("  (= map)");
-  printf("\n");
+  wcsprintf("      m_map: %p", (void *)tab->m_map);
+  if (tab->m_map == tab->map) wcsprintf("  (= map)");
+  wcsprintf("\n");
 
-  printf("    m_crval: %p", (void *)tab->m_crval);
-  if (tab->m_crval == tab->crval) printf("  (= crval)");
-  printf("\n");
+  wcsprintf("    m_crval: %p", (void *)tab->m_crval);
+  if (tab->m_crval == tab->crval) wcsprintf("  (= crval)");
+  wcsprintf("\n");
 
-  printf("    m_index: %p", (void *)tab->m_index);
-  if (tab->m_index == tab->index) printf("  (= index)");
-  printf("\n");
+  wcsprintf("    m_index: %p", (void *)tab->m_index);
+  if (tab->m_index == tab->index) wcsprintf("  (= index)");
+  wcsprintf("\n");
   for (m = 0; m < tab->M; m++) {
-    printf(" m_indxs[%d]: %p", m, (void *)tab->m_indxs[m]);
-    if (tab->m_indxs[m] == tab->index[m]) printf("  (= index[%d])", m);
-    printf("\n");
+    wcsprintf(" m_indxs[%d]: %p", m, (void *)tab->m_indxs[m]);
+    if (tab->m_indxs[m] == tab->index[m]) wcsprintf("  (= index[%d])", m);
+    wcsprintf("\n");
   }
 
-  printf("    m_coord: %p", (void *)tab->m_coord);
-  if (tab->m_coord == tab->coord) printf("  (= coord)");
-  printf("\n");
+  wcsprintf("    m_coord: %p", (void *)tab->m_coord);
+  if (tab->m_coord == tab->coord) wcsprintf("  (= coord)");
+  wcsprintf("\n");
 
   return 0;
 }

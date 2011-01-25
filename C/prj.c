@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.6.1.4 2011/01/25 00:04:13 cal103 Exp $
+  $Id: prj.c,v 4.6.1.5 2011/01/25 00:35:11 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -36,6 +36,7 @@
 #include <string.h>
 
 #include "wcsmath.h"
+#include "wcsprintf.h"
 #include "wcstrig.h"
 #include "prj.h"
 
@@ -172,72 +173,72 @@ const struct prjprm *prj;
 
   if (prj == 0x0) return 1;
 
-  printf("       flag: %d\n",  prj->flag);
-  printf("       code: \"%s\"\n",  prj->code);
-  printf("         r0: %9f\n", prj->r0);
-  printf("         pv:");
+  wcsprintf("       flag: %d\n",  prj->flag);
+  wcsprintf("       code: \"%s\"\n",  prj->code);
+  wcsprintf("         r0: %9f\n", prj->r0);
+  wcsprintf("         pv:");
   if (prj->pvrange) {
     n = (prj->pvrange)%100;
 
     if (prj->pvrange/100) {
-      printf(" (0)");
+      wcsprintf(" (0)");
     } else {
-      printf(" %- 11.5g", prj->pv[0]);
+      wcsprintf(" %- 11.5g", prj->pv[0]);
       n--;
     }
 
     for (i = 1; i <= n; i++) {
       if (i%5 == 1) {
-        printf("\n           ");
+        wcsprintf("\n           ");
       }
 
       if (undefined(prj->pv[i])) {
-        printf("  UNDEFINED   ");
+        wcsprintf("  UNDEFINED   ");
       } else {
-        printf("  %- 11.5g", prj->pv[i]);
+        wcsprintf("  %- 11.5g", prj->pv[i]);
       }
     }
-    printf("\n");
+    wcsprintf("\n");
   } else {
-    printf(" (not used)\n");
+    wcsprintf(" (not used)\n");
   }
   if (undefined(prj->phi0)) {
-    printf("       phi0: UNDEFINED\n");
+    wcsprintf("       phi0: UNDEFINED\n");
   } else {
-    printf("       phi0: %9f\n", prj->phi0);
+    wcsprintf("       phi0: %9f\n", prj->phi0);
   }
   if (undefined(prj->theta0)) {
-    printf("     theta0: UNDEFINED\n");
+    wcsprintf("     theta0: UNDEFINED\n");
   } else {
-    printf("     theta0: %9f\n", prj->theta0);
+    wcsprintf("     theta0: %9f\n", prj->theta0);
   }
-  printf("     bounds: %d\n",  prj->bounds);
+  wcsprintf("     bounds: %d\n",  prj->bounds);
 
-  printf("\n");
-  printf("       name: \"%s\"\n", prj->name);
-  printf("   category: %d (%s)\n", prj->category,
-                                   prj_categories[prj->category]);
-  printf("    pvrange: %d\n", prj->pvrange);
-  printf("  simplezen: %d\n", prj->simplezen);
-  printf("  equiareal: %d\n", prj->equiareal);
-  printf("  conformal: %d\n", prj->conformal);
-  printf("     global: %d\n", prj->global);
-  printf("  divergent: %d\n", prj->divergent);
-  printf("         x0: %f\n", prj->x0);
-  printf("         y0: %f\n", prj->y0);
-  printf("        w[]:");
+  wcsprintf("\n");
+  wcsprintf("       name: \"%s\"\n", prj->name);
+  wcsprintf("   category: %d (%s)\n", prj->category,
+                                      prj_categories[prj->category]);
+  wcsprintf("    pvrange: %d\n", prj->pvrange);
+  wcsprintf("  simplezen: %d\n", prj->simplezen);
+  wcsprintf("  equiareal: %d\n", prj->equiareal);
+  wcsprintf("  conformal: %d\n", prj->conformal);
+  wcsprintf("     global: %d\n", prj->global);
+  wcsprintf("  divergent: %d\n", prj->divergent);
+  wcsprintf("         x0: %f\n", prj->x0);
+  wcsprintf("         y0: %f\n", prj->y0);
+  wcsprintf("        w[]:");
   for (i = 0; i < 5; i++) {
-    printf("  %- 11.5g", prj->w[i]);
+    wcsprintf("  %- 11.5g", prj->w[i]);
   }
-  printf("\n            ");
+  wcsprintf("\n            ");
   for (i = 5; i < 10; i++) {
-    printf("  %- 11.5g", prj->w[i]);
+    wcsprintf("  %- 11.5g", prj->w[i]);
   }
-  printf("\n");
-  printf("          m: %d\n", prj->m);
-  printf("          n: %d\n", prj->n);
-  printf("     prjx2s: %p\n", (void *)prj->prjx2s);
-  printf("     prjs2x: %p\n", (void *)prj->prjs2x);
+  wcsprintf("\n");
+  wcsprintf("          m: %d\n", prj->m);
+  wcsprintf("          n: %d\n", prj->n);
+  wcsprintf("     prjx2s: %p\n", (void *)prj->prjx2s);
+  wcsprintf("     prjs2x: %p\n", (void *)prj->prjs2x);
 
   return 0;
 }
