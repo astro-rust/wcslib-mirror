@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tlin.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tlin.f,v 4.6.1.3 2011/01/27 01:23:52 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -48,6 +48,8 @@
 
       INCLUDE 'lin.inc'
       INTEGER LIN(LINLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (LIN,DUMMY)
 
       DATA (CRPIX(I), I=1,NAXIS)
      :           /256D0, 256D0,  64D0, 128D0,   1D0/
