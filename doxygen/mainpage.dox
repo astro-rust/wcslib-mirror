@@ -789,6 +789,8 @@ A basic coding fragment is
 
 *     WCSLEN is defined as a parameter in wcs.inc.
       INTEGER   WCS(WCSLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS, DUMMY)
 
 *     Allocate memory and set default values for 2 axes.
       STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
@@ -882,5 +884,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.6.1.6 2011/01/14 06:35:00 cal103 Exp $
+$Id: mainpage.dox,v 4.6.1.7 2011/01/27 00:24:33 cal103 Exp $
 */
