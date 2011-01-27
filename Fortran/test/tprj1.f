@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tprj1.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tprj1.f,v 4.6.1.3 2011/01/27 01:22:47 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -206,6 +206,8 @@
 
       INCLUDE 'prj.inc'
       INTEGER   PRJ(PRJLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (PRJ,DUMMY)
 
       DOUBLE PRECISION D2R, PI
       PARAMETER (PI = 3.141592653589793238462643D0)

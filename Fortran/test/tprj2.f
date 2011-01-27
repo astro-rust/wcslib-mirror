@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tprj2.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tprj2.f,v 4.6.1.3 2011/01/27 01:22:13 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -236,6 +236,8 @@
 
       INCLUDE 'prj.inc'
       INTEGER   PRJ(PRJLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (PRJ,DUMMY)
 *-----------------------------------------------------------------------
       STATUS = PRJINI(PRJ)
 
