@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tspc.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tspc.f,v 4.6.1.3 2011/01/27 01:21:42 cal103 Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -252,6 +252,8 @@
       INCLUDE 'spx.inc'
       INCLUDE 'spc.inc'
       INTEGER   SPC(SPCLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (SPC,DUMMY)
 
       COMMON /SPECTRO/ MARS
 
