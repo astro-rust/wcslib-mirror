@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tcel1.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tcel1.f,v 4.6.1.3 2011/01/27 01:17:04 cal103 Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -51,6 +51,8 @@
       INTEGER   CEL(CELLEN)
       INTEGER   NTV(CELLEN)
       INTEGER   PRJ(PRJLEN)
+      DOUBLE PRECISION DUMMY1, DUMMY2, DUMMY3
+      EQUIVALENCE (CEL,DUMMY1), (NTV,DUMMY2), (PRJ,DUMMY3)
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT ('Testing WCSLIB celestial coordinate transformation ',
