@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.6.1.3 2011/01/25 00:35:11 cal103 Exp $
+  $Id: wcs.c,v 4.6.1.4 2011/01/27 00:27:00 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -440,8 +440,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
   wcs->latpole = +90.0;
 
   /* Set defaults for the spectral transformation parameters. */
-  wcs->restfrq =  0.0;
-  wcs->restwav =  0.0;
+  wcs->restfrq = 0.0;
+  wcs->restwav = 0.0;
 
   /* Default parameter values. */
   wcs->npv = 0;
