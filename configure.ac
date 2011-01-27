@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.9 2011/01/25 03:28:05 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.10 2011/01/27 04:12:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.9 $])
+AC_REVISION([$Revision: 4.6.1.10 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -164,7 +164,6 @@ AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--enable-fortran=ARG],
             [Fortran compiler to use])], [])
 AC_ARG_ENABLE([fortran], [AS_HELP_STRING([--disable-fortran],
             [don't build the Fortran wrappers or PGSBOX])], [])
-AC_MSG_WARN([enable_fortran = $enable_fortran])
 if test "x$enable_fortran" != x -a "x$enable_fortran" != xyes ; then
   F77="$enable_fortran"
 fi
