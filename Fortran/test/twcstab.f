@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.6.1.3 2011/01/25 06:38:18 cal103 Exp $
+* $Id: twcstab.f,v 4.6.1.4 2011/01/27 01:18:00 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -58,6 +58,8 @@
       INCLUDE 'getwcstab.inc'
       INTEGER STAT(WCSFIX_NWCS)
       INTEGER WCS(WCSLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS,DUMMY)
 
       DATA INFILE /'../C/wcstab.fits'/
 *-----------------------------------------------------------------------
