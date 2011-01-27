@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcssub.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: twcssub.f,v 4.6.1.3 2011/01/27 01:18:50 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -53,6 +53,8 @@
       INCLUDE 'wcs.inc'
 
       INTEGER   WCS(WCSLEN), WCSEXT(WCSLEN)
+      DOUBLE PRECISION DUMMY1, DUMMY2
+      EQUIVALENCE (WCS,DUMMY1), (WCSEXT,DUMMY2)
 
       DATA (CRPIX(J), J=1,NAXIS)
      :             / 1025D0,  64D0, 512D0,  513D0/
