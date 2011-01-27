@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.6.1.2 2011/01/14 06:38:43 cal103 Exp $
+* $Id: twcs.f,v 4.6.1.3 2011/01/27 01:19:53 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -100,6 +100,8 @@
       INCLUDE 'cel.inc'
       INCLUDE 'prj.inc'
       INTEGER   WCS(WCSLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS,DUMMY)
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT ('Testing closure of WCSLIB world coordinate ',

@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcsfix.f,v 4.6.1.2 2011/01/14 06:38:43 cal103 Exp $
+* $Id: twcsfix.f,v 4.6.1.3 2011/01/27 01:19:29 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -84,6 +84,8 @@
       INTEGER   STAT(WCSFIX_NWCS), STATUS
       CHARACTER CTYPES*8
       INTEGER   WCS(WCSLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS,DUMMY)
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT ('Testing WCSLIB translator for non-standard usage ',
