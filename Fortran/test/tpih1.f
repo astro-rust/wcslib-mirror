@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tpih1.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tpih1.f,v 4.6.1.3 2011/01/27 01:23:33 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -50,6 +50,8 @@
       INCLUDE 'wcs.inc'
       INCLUDE 'wcsfix.inc'
       INTEGER WCS(WCSLEN), STAT(WCSFIX_NWCS)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS,DUMMY)
 
       DATA INFILE /'pih.fits'/
 *-----------------------------------------------------------------------

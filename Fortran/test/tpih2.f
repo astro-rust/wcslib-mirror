@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tpih2.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: tpih2.f,v 4.6.1.3 2011/01/27 01:23:08 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -52,6 +52,8 @@
       INCLUDE 'wcshdr.inc'
       INCLUDE 'wcs.inc'
       INTEGER WCS(WCSLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (WCS,DUMMY)
 
       EXTERNAL PGWCSL
 
