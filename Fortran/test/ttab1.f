@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: ttab1.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: ttab1.f,v 4.6.1.3 2011/01/27 01:21:22 cal103 Exp $
 *=======================================================================
 
       PROGRAM TTAB1
@@ -58,6 +58,8 @@
 
       INCLUDE 'tab.inc'
       INTEGER   TAB(TABLEN)
+      DOUBLE PRECISION DUMMY
+      EQUIVALENCE (TAB,DUMMY)
 *-----------------------------------------------------------------------
 
       WRITE (*, 10) TOL
