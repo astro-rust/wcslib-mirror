@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: ttab3.f,v 4.6.1.2 2011/01/14 06:34:16 cal103 Exp $
+* $Id: ttab3.f,v 4.6.1.3 2011/01/27 01:20:19 cal103 Exp $
 *=======================================================================
 
       PROGRAM TTAB3
@@ -58,6 +58,8 @@
       INCLUDE 'prj.inc'
       INCLUDE 'tab.inc'
       INTEGER   PRJ(PRJLEN), TAB(TABLEN)
+      DOUBLE PRECISION DUMMY1, DUMMY2
+      EQUIVALENCE (PRJ,DUMMY1), (TAB,DUMMY2)
 *-----------------------------------------------------------------------
 
       WRITE (*, 10)
