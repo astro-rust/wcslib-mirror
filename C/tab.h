@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.h,v 4.6.1.2 2011/01/14 06:33:16 cal103 Exp $
+  $Id: tab.h,v 4.6.1.3 2011/01/28 06:51:02 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.6 - C routines that implement tabular coordinate systems as
@@ -399,15 +399,15 @@
 *     whose elements indicate whether the corresponding indexing vector is
 *     monotonic increasing (+1), or decreasing (-1).
 *
-*   double *p0
+*   int *p0
 *     (Returned) Pointer to the first element of a vector of length tabprm::M
 *     of interpolated indices into the coordinate array such that Upsilon_m,
-*     as defined in Paper III, is equal to p0[m] + tabprm::delta[m].
+*     as defined in Paper III, is equal to (p0[m] + 1) + tabprm::delta[m].
 *
 *   double *delta
 *     (Returned) Pointer to the first element of a vector of length tabprm::M
 *     of interpolated indices into the coordinate array such that Upsilon_m,
-*     as defined in Paper III, is equal to tabprm::p0[m] + delta[m].
+*     as defined in Paper III, is equal to (tabprm::p0[m] + 1) + delta[m].
 *
 *   double *extrema
 *     (Returned) Pointer to the first element of an array that records the
