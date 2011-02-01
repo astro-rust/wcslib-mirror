@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.3 2011/01/25 00:35:11 cal103 Exp $
+  $Id: tab.c,v 4.6.1.4 2011/02/01 05:38:50 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -772,7 +772,7 @@ int tabset(struct tabprm *tab)
     }
   }
 
-  /* Deduce the extremal values of the coordinate elements in each row. */
+  /* Find the extremal values of the coordinate elements in each row. */
   dcrd = tab->coord;
   dmin = tab->extrema;
   dmax = tab->extrema + M;
@@ -808,7 +808,7 @@ int tabx2s(
   int stat[])
 
 {
-  int i, iv, k, *Km, m, M, n, nv, offset, p0, status;
+  int i, iv, k, *Km, m, M, n, nv, offset, p1, status;
   double *coord, *Psi, psi_m, upsilon, wgt;
   register int *statp;
   register const double *xp;
@@ -831,17 +831,23 @@ int tabx2s(
     /* Determine the indexes. */
     Km = tab->K;
     for (m = 0; m < M; m++, Km++) {
+      /* N.B. psi_m and Upsilon_m are 1-relative FITS indexes. */
       i = tab->map[m];
       psi_m = *(xp+i) + tab->crval[m];
 
-      if ((Psi = tab->index[m]) == 0) {
+      Psi = tab->index[m];
+      if (Psi == 0x0) {
         /* Default indexing is simple. */
         upsilon = psi_m;
 
       } else {
+        /* To ease confusion, decrement Psi so that we can use 1-relative
+           C array indexing to match the 1-relative FITS indexing. */
+        Psi--;
+
         if (*Km == 1) {
           /* Index vector is degenerate. */
-          if (Psi[0]-0.5 <= psi_m && psi_m <= Psi[0]+0.5) {
+          if (Psi[1]-0.5 <= psi_m && psi_m <= Psi[1]+0.5) {
             upsilon = psi_m;
           } else {
             *statp = 1;
@@ -853,10 +859,10 @@ int tabx2s(
           /* Interpolate in the indexing vector. */
           if (tab->sense[m] == 1) {
             /* Monotonic increasing index values. */
-            if (psi_m < Psi[0]) {
-              if (Psi[0] - 0.5*(Psi[1]-Psi[0]) <= psi_m) {
+            if (psi_m < Psi[1]) {
+              if (Psi[1] - 0.5*(Psi[2]-Psi[1]) <= psi_m) {
                 /* Allow minor extrapolation. */
-                k = 0;
+                k = 1;
 
               } else {
                 /* Index is out of range. */
@@ -865,10 +871,10 @@ int tabx2s(
                 goto next;
               }
 
-            } else if (Psi[*Km-1] < psi_m) {
-              if (psi_m <= Psi[*Km-1] + 0.5*(Psi[*Km-1]-Psi[*Km-2])) {
+            } else if (Psi[*Km] < psi_m) {
+              if (psi_m <= Psi[*Km] + 0.5*(Psi[*Km]-Psi[*Km-1])) {
                 /* Allow minor extrapolation. */
-                k = *Km - 2;
+                k = *Km - 1;
 
               } else {
                 /* Index is out of range. */
@@ -878,7 +884,7 @@ int tabx2s(
               }
 
             } else {
-              for (k = 0; k < *Km-1; k++) {
+              for (k = 1; k < *Km; k++) {
                 if (psi_m < Psi[k]) {
                   continue;
                 }
@@ -893,10 +899,10 @@ int tabx2s(
 
           } else {
             /* Monotonic decreasing index values. */
-            if (psi_m > Psi[0]) {
-              if (Psi[0] + 0.5*(Psi[0]-Psi[1]) >= psi_m) {
+            if (psi_m > Psi[1]) {
+              if (Psi[1] + 0.5*(Psi[1]-Psi[2]) >= psi_m) {
                 /* Allow minor extrapolation. */
-                k = 0;
+                k = 1;
 
               } else {
                 /* Index is out of range. */
@@ -905,10 +911,10 @@ int tabx2s(
                 goto next;
               }
 
-            } else if (psi_m < Psi[*Km-1]) {
-              if (Psi[*Km-1] - 0.5*(Psi[*Km-2]-Psi[*Km-1]) <= psi_m) {
+            } else if (psi_m < Psi[*Km]) {
+              if (Psi[*Km] - 0.5*(Psi[*Km-1]-Psi[*Km]) <= psi_m) {
                 /* Allow minor extrapolation. */
-                k = *Km - 2;
+                k = *Km - 1;
 
               } else {
                 /* Index is out of range. */
@@ -918,7 +924,7 @@ int tabx2s(
               }
 
             } else {
-              for (k = 0; k < *Km-1; k++) {
+              for (k = 1; k < *Km; k++) {
                 if (psi_m > Psi[k]) {
                   continue;
                 }
@@ -936,24 +942,25 @@ int tabx2s(
         }
       }
 
-      if (upsilon < -0.5 || upsilon > *Km - 0.5) {
+      if (upsilon < 0.5 || upsilon > *Km + 0.5) {
         /* Index out of range. */
         *statp = 1;
         status = 4;
         goto next;
       }
 
-      /* Fiducial array indices and fractional offset. */
-      p0 = (int)floor(upsilon);
-      tab->p0[m] = p0;
-      tab->delta[m] = upsilon - p0;
+      /* Fiducial array indices and fractional offset.
+         p1 is 1-relative while tab::p0 is 0-relative. */
+      p1 = (int)floor(upsilon);
+      tab->p0[m] = p1 - 1;
+      tab->delta[m] = upsilon - p1;
 
-      if (p0 == -1) {
-       tab->p0[m] += 1;
-       tab->delta[m] -= 1.0;
-      } else if (p0 == *Km-1 && *Km > 1) {
-       tab->p0[m] -= 1;
-       tab->delta[m] += 1.0;
+      if (p1 == 0) {
+        tab->p0[m] += 1;
+        tab->delta[m] -= 1.0;
+      } else if (p1 == *Km && *Km > 1) {
+        tab->p0[m] -= 1;
+        tab->delta[m] += 1.0;
       }
     }
 
@@ -1052,9 +1059,12 @@ int tabs2x(
         /* New row, could it contain a solution? */
         if (edge || tabrow(tab, wp)) {
           /* No, skip it. */
-          ic += tab->K[0] - 1;
+          ic += tab->K[0];
           tab->p0[1]++;
           edge = tabedge(tab);
+
+          /* Because ic will be incremented when the loop is reentered. */
+          ic--;
           continue;
         }
       }
@@ -1069,7 +1079,7 @@ int tabs2x(
         } else if (ic < tab->nc - 1) {
           if (((tab->coord[ic] <= *wp && *wp <= tab->coord[ic+1]) ||
                (tab->coord[ic] >= *wp && *wp >= tab->coord[ic+1])) &&
-               (tab->index[0] == 0 ||
+               (tab->index[0] == 0x0 ||
                 tab->index[0][ic] != tab->index[0][ic+1])) {
             tab->p0[0] = ic;
             tab->delta[0] = (*wp - tab->coord[ic]) /
@@ -1100,26 +1110,33 @@ int tabs2x(
       /* Determine the intermediate world coordinates. */
       Km = tab->K;
       for (m = 0; m < M; m++, Km++) {
-        upsilon = tab->p0[m] + tab->delta[m];
-        if (upsilon < -0.5 || upsilon > *Km - 0.5) {
+        /* N.B. Upsilon_m and psi_m are 1-relative FITS indexes. */
+        upsilon = (tab->p0[m] + 1) + tab->delta[m];
+
+        if (upsilon < 0.5 || upsilon > *Km + 0.5) {
           /* Index out of range. */
           *statp = 1;
           status = 5;
 
         } else {
           /* Do inverse lookup of the index vector. */
-          if ((Psi = tab->index[m]) == 0) {
+          Psi = tab->index[m];
+          if (Psi == 0x0) {
             /* Default indexing. */
             psi_m = upsilon;
 
           } else {
+            /* Decrement Psi and use 1-relative C array indexing to match the
+               1-relative FITS indexing. */
+            Psi--;
+
             if (*Km == 1) {
               /* Degenerate index vector. */
-              psi_m = Psi[0];
+              psi_m = Psi[1];
             } else {
-              k = (int)upsilon;
+              k = (int)(upsilon);
               psi_m = Psi[k];
-              if (k < *Km-1) {
+              if (k < *Km) {
                 psi_m += (upsilon - k) * (Psi[k+1] - Psi[k]);
               }
             }
@@ -1174,7 +1191,7 @@ const double *wp;
 {
   int iv, M, m, nv, offset;
   unsigned int eq, et, gt, lt;
-  const double tol = 1.0e-10;
+  const double tol = 1e-10;
   double *cp, w;
 
   M = tab->M;
@@ -1241,7 +1258,7 @@ unsigned int *vox;
 {
   int i, iv, jv, M, m, nv, offset;
   unsigned int eq, et, gt, lt, vox2[16];
-  const double tol = 1.0e-10;
+  const double tol = 1e-10;
   double coord[16], *cp, dv, w, wgt;
 
   M = tab->M;
