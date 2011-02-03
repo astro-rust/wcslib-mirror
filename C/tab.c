@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.4 2011/02/01 05:38:50 cal103 Exp $
+  $Id: tab.c,v 4.6.1.5 2011/02/03 05:21:04 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -720,7 +720,7 @@ int tabset(struct tabprm *tab)
     tab->sense[m] = 0;
 
     if (*Km > 1) {
-      if ((Psi = tab->index[m]) == 0) {
+      if ((Psi = tab->index[m]) == 0x0) {
         /* Default indexing. */
         tab->sense[m] = 1;
 
@@ -1070,7 +1070,7 @@ int tabs2x(
       }
 
       if (M == 1) {
-        /* Deal with the one-dimensional case separately. */
+        /* Deal with the one-dimensional case separately for efficiency. */
         if (*wp == tab->coord[0]) {
           tab->p0[0] = 0;
           tab->delta[0] = 0.0;
@@ -1090,7 +1090,7 @@ int tabs2x(
 
       } else {
         /* Multi-dimensional tables are much harder. */
-        if (!edge && tabvox(tab, wp, 0, 0) == 0) {
+        if (!edge && tabvox(tab, wp, 0, 0x0) == 0) {
           /* Found a solution. */
           break;
         }
@@ -1157,11 +1157,11 @@ int tabs2x(
   return status;
 }
 
-/*--------------------------------------------------------------------------*/
+/*----------------------------------------------------------------------------
+* Convenience routine to deal with of edge effects in tabprm::p0.
+*---------------------------------------------------------------------------*/
 
-int tabedge(tab)
-
-struct tabprm* tab;
+int tabedge(struct tabprm* tab)
 
 {
   int edge, *Km, m;
@@ -1170,10 +1170,12 @@ struct tabprm* tab;
   Km = tab->K;
   for (m = 0; m < tab->M; m++, Km++) {
     if (tab->p0[m] == *Km) {
+      /* p0 has been incremented beyond the end of the row, point it to the
+         next one. */
       tab->p0[m] = 0;
       tab->p0[m+1]++;
     } else if (tab->p0[m] == *Km - 1 && *Km > 1) {
-      /* Edge effects? */
+      /* p0 is sitting at the end of a non-degenerate row. */
       edge = 1;
     }
   }
@@ -1181,47 +1183,89 @@ struct tabprm* tab;
   return edge;
 }
 
-/*--------------------------------------------------------------------------*/
+/*----------------------------------------------------------------------------
+* Quick test to see whether the world coordinate indicated by wp could lie
+* somewhere along (or near) the row of the image indexed by tabprm::p0.
+* Return 0 if so, 1 otherwise.
+*
+* tabprm::p0 selects a particular row of the image, p0[0] being ignored (i.e.
+* treated as zero).  Adjacent rows that delimit a row of "voxels" are formed
+* by incrementing elements other than p0[0] in all binary combinations.  N.B.
+* these are not the same as the voxels (pixels) that are indexed by, and
+* centred on, integral pixel coordinates in FITS. 
+*
+* To see why it is necessary to examine the adjacent rows, consider the 2-D
+* case where the first world coordinate element is constant along each row.
+* If the first element of wp has value 0.5, and its value in the row indexed
+* by p0 has value 0, and in the next row it has value 1, then it is clear that
+* the solution lies in neither row but somewhere between them.  Thus both rows
+* will be involved in finding the solution.
+*
+* tabprm::extrema is the address of the first element of a 1-D array that
+* records the minimum and maximum value of each element of the coordinate
+* vector in each row of the coordinate array, treated as though it were
+* defined as
+*
+*   double extrema[K_M]...[K_2][2][M]
+*
+* The minimum is recorded in the first element of the compressed K_1
+* dimension, then the maximum.
+*---------------------------------------------------------------------------*/
 
-int tabrow(tab, wp)
-
-struct tabprm* tab;
-const double *wp;
+int tabrow(struct tabprm* tab, const double *wp)
 
 {
   int iv, M, m, nv, offset;
-  unsigned int eq, et, gt, lt;
+  unsigned int eq, gt, lt;
   const double tol = 1e-10;
   double *cp, w;
 
   M = tab->M;
 
-  /* Could the coordinate lie somewhere along this row of voxels? */
+  /* The number of corners in a "voxel".  We need examine only half this
+     number of rows.  The extra factor of two will be used to select between
+     the minimal and maximal values in each row. */
+  nv = 1 << M;
+
+  eq = 0;
   lt = 0;
   gt = 0;
-  eq = 0;
-  nv = 1 << M;
   for (iv = 0; iv < nv; iv++) {
-    /* Find the extrema at this end of the row. */
+    /* Find the index into tabprm::extrema for this row. */
     offset = 0;
     for (m = M-1; m > 0; m--) {
       offset *= tab->K[m];
       offset += tab->p0[m];
+
+      /* Select the row. */
       if (iv & (1 << m)) {
         if (tab->K[m] > 1) offset++;
       }
     }
 
+    /* The K_1 dimension has length 2 (see prologue). */
     offset *= 2;
-    offset += tab->p0[0];
-    if (iv & 1 && tab->K[0] > 1) offset++;
 
-    et = 0;
-    cp = tab->extrema + offset*M;
+    /* Select the minimum on even numbered iterations, else the maximum. */
+    if (iv & 1) offset++;
+
+    /* The last dimension has length M (see prologue). */
+    offset *= M;
+
+    /* Address of the extremal elements (min or max) for this row. */
+    cp = tab->extrema + offset;
+
+    /* For each coordinate element, we only need to find one row where its
+       minimum value is less than that of wp, and one row where the maximum
+       value is greater.  That doesn't mean that there is a solution, only
+       that there might be. */
     for (m = 0; m < M; m++, cp++) {
+      /* Apply the axis mapping. */
       w = wp[tab->map[m]];
+
+      /* Finally the test itself; set bits in the bitmask. */
       if (fabs(*cp - w) < tol) {
-        et |= (1 << m);
+        eq |= (1 << m);
       } else if (*cp < w) {
         lt |= (1 << m);
       } else if (*cp > w) {
@@ -1229,31 +1273,40 @@ const double *wp;
       }
     }
 
-    if (et == nv-1) {
-      /* Solution found in a corner. */
+    /* Have all bits been switched on? */
+    if ((lt | eq) == nv-1 && (gt | eq) == nv-1) {
+      /* A solution could lie within this row of voxels. */
       return 0;
     }
-
-    eq |= et;
-  }
-
-  if ((lt | eq) == nv-1 && (gt | eq) == nv-1) {
-    /* A solution could lie within this row of voxels. */
-    return 0;
   }
 
   /* No solution in this row. */
   return 1;
 }
 
-/*--------------------------------------------------------------------------*/
+/*----------------------------------------------------------------------------
+* Does the world coordinate indicated by wp lie within the voxel indexed by
+* tabprm::p0?  If so, do a binary chop of the interior of the voxel to find
+* it and return 0, with tabprm::delta set to the solution.  Else return 1.
+*
+* As in tabrow(), a "voxel" is formed by incrementing the elements of
+* tabprm::p0 in all binary combinations.  Note that these are not the same as
+* the voxels (pixels) that are indexed by, and centred on, integral pixel
+* coordinates in FITS. 
+*  
+* tabvox() calls itself recursively.  When called from outside, level, being
+* the level of recursion, should be given as zero.  vox is the address of a
+* work array (vox2) used during recursive calls to dissect the voxel.  It is
+* ignored when tabvox() is called from outside (level == 0).
+*
+* It is assumed that the image dimensions are no greater than 16.
+----------------------------------------------------------------------------*/
 
-int tabvox(tab, wp, level, vox)
-
-struct tabprm* tab;
-const double *wp;
-int level;
-unsigned int *vox;
+int tabvox(
+  struct tabprm* tab,
+  const double *wp,
+  int level,
+  unsigned int *vox)
 
 {
   int i, iv, jv, M, m, nv, offset;
@@ -1263,27 +1316,37 @@ unsigned int *vox;
 
   M = tab->M;
 
+  /* The number of corners in a voxel. */
+  nv = 1 << M;
+
   dv = 1.0;
   for (i = 0; i < level; i++) {
     dv /= 2.0;
   }
 
-  /* Could the coordinate lie within this voxel? */
+  /* Could the coordinate lie within this voxel (level == 0) or sub-voxel
+     (level > 0)?  We use the fact that with linear interpolation the
+     coordinate elements are extremal in a corner and test each one. */
   lt = 0;
   gt = 0;
   eq = 0;
-  nv = 1 << M;
   for (iv = 0; iv < nv; iv++) {
-    /* Compute the coordinates of this corner of the voxel. */
+    /* Select a corner of the sub-voxel. */
     for (m = 0; m < M; m++) {
       coord[m] = 0.0;
       tab->delta[m] = level ? dv*vox[m] : 0.0;
+
       if (iv & (1 << m)) {
         tab->delta[m] += dv;
       }
     }
 
+    /* Compute the coordinates of this corner of the sub-voxel by linear
+       interpolation using the weighting algorithm described in Sect. 3.4 of
+       WCS Paper IV. */
     for (jv = 0; jv < nv; jv++) {
+      /* Find the index into tabprm::coord for this corner of the parent
+         voxel. */
       offset = 0;
       wgt = 1.0;
       for (m = M-1; m >= 0; m--) {
@@ -1310,7 +1373,10 @@ unsigned int *vox;
     /* Coordinate elements are minimal or maximal in a corner. */
     et = 0;
     for (m = 0; m < M; m++) {
+      /* Apply the axis mapping. */
       w = wp[tab->map[m]];
+
+      /* Finally the test itself; set bits in the bitmask. */
       if (fabs(coord[m] - w) < tol) {
         et |= (1 << m);
       } else if (coord[m] < w) {
@@ -1321,18 +1387,20 @@ unsigned int *vox;
     }
 
     if (et == nv-1) {
-      /* Solution found in a corner. */
+      /* We've stumbled across a solution in this corner of the sub-voxel. */
       return 0;
     }
 
     eq |= et;
   }
 
+  /* Could the coordinate lie within this sub-voxel? */
   if ((lt | eq) == nv-1 && (gt | eq) == nv-1) {
-    /* The coordinate could lie within this voxel, but does it? */
+    /* Yes it could, but does it? */
 
+    /* Is it time to stop the recursion? */
     if (level == 31) {
-      /* Stop the recursion. */
+      /* We have a solution, squeeze out the last bit of juice. */
       dv /= 2.0;
       for (m = 0; m < M; m++) {
         tab->delta[m] = dv * (2.0*vox[m] + 1.0);
@@ -1341,8 +1409,9 @@ unsigned int *vox;
       return 0;
     }
 
-    /* Subdivide and try again. */
+    /* Subdivide the sub-voxel and try again for each subdivision. */
     for (iv = 0; iv < nv; iv++) {
+      /* Select the subdivision. */
       for (m = 0; m < M; m++) {
         vox2[m] = level ? 2*vox[m] : 0;
         if (iv & (1 << m)) {
@@ -1350,12 +1419,13 @@ unsigned int *vox;
         }
       }
 
+      /* Recurse. */
       if (tabvox(tab, wp, level+1, vox2) == 0) {
         return 0;
       }
     }
   }
 
-  /* No solution in this voxel. */
+  /* No solution in this sub-)voxel. */
   return 1;
 }
