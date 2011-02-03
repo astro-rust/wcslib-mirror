@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.5 2011/02/03 05:21:04 cal103 Exp $
+  $Id: tab.c,v 4.6.1.6 2011/02/03 05:32:17 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1025,10 +1025,10 @@ int tabs2x(
 {
   int tabedge(struct tabprm *);
   int tabrow(struct tabprm *, const double *);
-  int tabvox(struct tabprm *, const double *, int, unsigned int *);
+  int tabvox(struct tabprm *, const double *, int, double **, unsigned int *);
 
-  int edge, i, ic, k, *Km, M, m, n, status;
-  double *Psi, psi_m, upsilon;
+  int edge, i, ic, iv, k, *Km, M, m, n, nv, offset, status;
+  double *Psi, psi_m, **tabcoord, upsilon;
   register int *statp;
   register const double *wp;
   register double *xp;
@@ -1041,6 +1041,11 @@ int tabs2x(
 
   /* This is used a lot. */
   M = tab->M;
+
+  if (M > 1) {
+    nv = 1 << M;
+    tabcoord = calloc(nv, sizeof(double *));
+  }
 
 
   status = 0;
@@ -1089,10 +1094,23 @@ int tabs2x(
         }
 
       } else {
-        /* Multi-dimensional tables are much harder. */
-        if (!edge && tabvox(tab, wp, 0, 0x0) == 0) {
-          /* Found a solution. */
-          break;
+        /* Multi-dimensional tables are harder. */
+        if (!edge) {
+          /* Addresses of the coordinates for each corner of the "voxel". */
+          for (iv = 0; iv < nv; iv++) {
+            offset = 0;
+            for (m = M-1; m >= 0; m--) {
+              offset *= tab->K[m];
+              offset += tab->p0[m];
+              if ((iv & (1 << m)) && (tab->K[m] > 1)) offset++;
+            }
+            tabcoord[iv] = tab->coord + offset*M;
+          }
+
+          if (tabvox(tab, wp, 0, tabcoord, 0x0) == 0) {
+            /* Found a solution. */
+            break;
+          }
         }
 
         /* Next voxel. */
@@ -1153,6 +1171,8 @@ int tabs2x(
     xp += nelem;
     statp++;
   }
+
+  if (M > 1) free(tabcoord);
 
   return status;
 }
@@ -1295,17 +1315,20 @@ int tabrow(struct tabprm* tab, const double *wp)
 * coordinates in FITS. 
 *  
 * tabvox() calls itself recursively.  When called from outside, level, being
-* the level of recursion, should be given as zero.  vox is the address of a
-* work array (vox2) used during recursive calls to dissect the voxel.  It is
-* ignored when tabvox() is called from outside (level == 0).
+* the level of recursion, should be given as zero.  tabcoord is an array
+* holding the addresses of the coordinates for each corner of the voxel.
+* vox is the address of a work array (vox2) used during recursive calls to
+* dissect the voxel.  It is ignored when tabvox() is called from outside
+* (level == 0).
 *
 * It is assumed that the image dimensions are no greater than 16.
 ----------------------------------------------------------------------------*/
 
-int tabvox(
+int tabvox( 
   struct tabprm* tab,
   const double *wp,
   int level,
+  double **tabcoord,
   unsigned int *vox)
 
 {
@@ -1345,15 +1368,10 @@ int tabvox(
        interpolation using the weighting algorithm described in Sect. 3.4 of
        WCS Paper IV. */
     for (jv = 0; jv < nv; jv++) {
-      /* Find the index into tabprm::coord for this corner of the parent
-         voxel. */
-      offset = 0;
+      /* Find the weight for this corner of the parent voxel. */
       wgt = 1.0;
       for (m = M-1; m >= 0; m--) {
-        offset *= tab->K[m];
-        offset += tab->p0[m];
         if (jv & (1 << m)) {
-          if (tab->K[m] > 1) offset++;
           wgt *= tab->delta[m];
         } else {
           wgt *= 1.0 - tab->delta[m];
@@ -1362,7 +1380,8 @@ int tabvox(
 
       if (wgt == 0.0) continue;
 
-      cp = tab->coord + offset*M;
+      /* Add its contribution to each coordinate element. */
+      cp = tabcoord[jv];
       for (m = 0; m < M; m++) {
         coord[m] += *(cp++) * wgt;
       }
@@ -1420,7 +1439,7 @@ int tabvox(
       }
 
       /* Recurse. */
-      if (tabvox(tab, wp, level+1, vox2) == 0) {
+      if (tabvox(tab, wp, level+1, tabcoord, vox2) == 0) {
         return 0;
       }
     }
