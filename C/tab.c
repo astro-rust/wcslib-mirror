@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.6 2011/02/03 05:32:17 cal103 Exp $
+  $Id: tab.c,v 4.6.1.7 2011/02/04 06:29:24 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -624,7 +624,7 @@ int tabset(struct tabprm *tab)
 
 {
   int i, ic, k, *Km, m, M, ne;
-  double *dcrd, *dmax, *dmin, *Psi;
+  double *dcrd, *dmax, *dmin, dPsi, dval, *Psi;
 
   if (tab == 0x0) return 1;
 
@@ -778,13 +778,49 @@ int tabset(struct tabprm *tab)
   dmax = tab->extrema + M;
   for (ic = 0; ic < tab->nc; ic += tab->K[0]) {
     for (m = 0; m < M; m++, dcrd++) {
-      *(dmax+m) = *(dmin+m) = *dcrd;
+      if (tab->K[0] > 1) {
+        /* Extrapolate a little before the start of the row. */
+        Psi = tab->index[0];
+        if (Psi == 0x0) {
+          dPsi = 1.0;
+        } else {
+          dPsi = Psi[1] - Psi[0];
+        }
+
+        dval = *dcrd;
+        if (dPsi != 0.0) {
+          dval -= 0.5 * (*(dcrd+M) - *dcrd)/dPsi;
+        }
+
+        *(dmax+m) = *(dmin+m) = dval;
+      } else {
+        *(dmax+m) = *(dmin+m) = *dcrd;
+      }
     }
 
-    for (i = 1; i < tab->K[0]; i++) {
+    dcrd -= M;
+    for (i = 0; i < tab->K[0]; i++) {
       for (m = 0; m < M; m++, dcrd++) {
         if (*(dmax+m) < *dcrd) *(dmax+m) = *dcrd;
         if (*(dmin+m) > *dcrd) *(dmin+m) = *dcrd;
+
+        if (tab->K[0] > 1 && i == tab->K[0]-1) {
+          /* Extrapolate a little beyond the end of the row. */
+          Psi = tab->index[0];
+          if (Psi == 0x0) {
+            dPsi = 1.0;
+          } else {
+            dPsi = Psi[i] - Psi[i-1];
+          }
+
+          dval = *dcrd;
+          if (dPsi != 0.0) {
+            dval += 0.5 * (*dcrd - *(dcrd-M))/dPsi;
+          }
+
+          if (*(dmax+m) < dval) *(dmax+m) = dval;
+          if (*(dmin+m) > dval) *(dmin+m) = dval;
+        }
       }
     }
 
@@ -1028,7 +1064,7 @@ int tabs2x(
   int tabvox(struct tabprm *, const double *, int, double **, unsigned int *);
 
   int edge, i, ic, iv, k, *Km, M, m, n, nv, offset, status;
-  double *Psi, psi_m, **tabcoord, upsilon;
+  double *dcrd, delta, *Psi, psi_m, **tabcoord, upsilon;
   register int *statp;
   register const double *wp;
   register double *xp;
@@ -1116,6 +1152,41 @@ int tabs2x(
         /* Next voxel. */
         tab->p0[0]++;
         edge = tabedge(tab);
+      }
+    }
+
+
+    if (ic == tab->nc) {
+      /* Coordinate not found; allow minor extrapolation. */
+      if (M == 1) {
+        /* Should there be a solution? */
+        if (tab->extrema[0] <= *wp && *wp <= tab->extrema[1]) {
+          dcrd = tab->coord;
+          for (i = 0; i < 2; i++) {
+            if (i) dcrd += tab->K[0] - 2;
+
+            delta = (*wp - *dcrd) / (*(dcrd+1) - *dcrd);
+
+            if (i == 0) {
+              if (-0.5 <= delta && delta <= 0.0) {
+                tab->p0[0] = 0;
+                tab->delta[0] = delta;
+                ic = 0;
+                break;
+              }
+            } else {
+              if (1.0 <= delta && delta <= 1.5) {
+                tab->p0[0] = tab->K[0] - 1;
+                tab->delta[0] = delta - 1.0;
+                ic = 0;
+              }
+            }
+          }
+        }
+
+      } else {
+        /* Multi-dimensional tables. */
+        /* >>> TBD <<< */
       }
     }
 
@@ -1332,7 +1403,7 @@ int tabvox(
   unsigned int *vox)
 
 {
-  int i, iv, jv, M, m, nv, offset;
+  int i, iv, jv, M, m, nv;
   unsigned int eq, et, gt, lt, vox2[16];
   const double tol = 1e-10;
   double coord[16], *cp, dv, w, wgt;
