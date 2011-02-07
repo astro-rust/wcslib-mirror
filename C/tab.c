@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.6.1.7 2011/02/04 06:29:24 cal103 Exp $
+  $Id: tab.c,v 4.6.1.8 2011/02/07 04:28:45 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1441,7 +1441,7 @@ int tabvox(
     for (jv = 0; jv < nv; jv++) {
       /* Find the weight for this corner of the parent voxel. */
       wgt = 1.0;
-      for (m = M-1; m >= 0; m--) {
+      for (m = 0; m < M; m++) {
         if (jv & (1 << m)) {
           wgt *= tab->delta[m];
         } else {
