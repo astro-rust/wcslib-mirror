@@ -8,17 +8,17 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.6.1.10 2011/01/27 04:12:08 cal103 Exp $
+# $Id: configure.ac,v 4.6.1.11 2011/02/07 06:31:06 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.6.3], [mcalabre@atnf.csiro.au], [wcslib-4.6.3])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.6.1.10 $])
+AC_REVISION([$Revision: 4.6.1.11 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
 # Remove the patch number from the library version.
-LIBVER=`echo "$PACKAGE_VERSION" | sed -e 's/\.[[0-9]]*$//'`
+LIBVER=`echo "$PACKAGE_VERSION" | sed -e '{s/\./-/;s/\.[[0-9]]*$//;s/-/./;}'`
 AC_SUBST([LIBVER])
 
 AC_CONFIG_SRCDIR([C/wcs.h])
