@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.7 2011/02/07 07:03:42 cal103 Exp $
+  $Id: prj.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spherical map projections
