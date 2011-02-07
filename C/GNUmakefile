@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 4.6 and its test suite.
+# GNU makefile for building WCSLIB 4.7 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.6.1.10 2011/01/25 00:33:50 cal103 Exp $
+# $Id: GNUmakefile,v 4.7 2011/02/07 07:03:42 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs

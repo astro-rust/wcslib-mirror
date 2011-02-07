@@ -3958,8 +3958,8 @@ char *wcsutrntext;
 #line 1 "wcsutrn.l"
 /*============================================================================
 
-  WCSLIB 4.6 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2010, Mark Calabretta
+  WCSLIB 4.7 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2011, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -3986,7 +3986,7 @@ char *wcsutrntext;
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsutrn.c,v 4.6.1.1 2010/11/16 06:16:19 cal103 Exp $
+  $Id: wcsutrn.c,v 4.7 2011/02/07 07:03:42 cal103 Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -4184,7 +4184,7 @@ YY_DECL
 	BEGIN(INITIAL);
 	
 #ifdef DEBUG
-	printf("\n%s ->\n", unitstr);
+	fprintf(stderr, "\n%s ->\n", unitstr);
 #endif
 
 #line 4191 "wcsutrn.c"

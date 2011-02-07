@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.6 - an implementation of the FITS WCS standard.
+  WCSLIB 4.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2011, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,10 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.6.1.3 2011/01/24 23:52:28 cal103 Exp $
+  $Id: prj.h,v 4.7 2011/02/07 07:03:42 cal103 Exp $
 *=============================================================================
 *
-* WCSLIB 4.6 - C routines that implement the spherical map projections
+* WCSLIB 4.7 - C routines that implement the spherical map projections
 * recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
