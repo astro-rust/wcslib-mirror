@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+# $Id: GNUmakefile,v 4.7.1.2 2011/06/03 00:24:24 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -193,7 +193,7 @@ GNUmakefile : ../makedefs ;
 ../makedefs ../wcsconfig_f77.h : makedefs.in wcsconfig_f77.h.in \
     ../config.status
 	-@ $(RM) ../wcsconfig_f77.h
-	   cd .. && config.status
+	   cd .. && ./config.status
 
 show ::
 	-@ echo 'For building libpgsbox...'
