@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: wcs.c,v 4.7.1.2 2011/06/03 02:05:54 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -562,6 +562,9 @@ int wcssub(
       axes[i] = i+1;
     }
   }
+
+  /* So that we don't try to free an uninitialized pointer on cleanup. */
+  wcsdst->m_tab = 0x0;
 
 
   msub = 0;
