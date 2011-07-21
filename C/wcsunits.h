@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: wcsunits.h,v 4.7.1.2 2011/07/21 03:48:09 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -69,6 +69,10 @@
 * ------------------------------------------------
 * wcsunits() derives the conversion from one system of units to another.
 *
+* An alternate form of this function, wcsunits_err(), has an additional
+* wcserr* parameter for retrieving detailed error messages.  See
+* wcserr.h for more information.
+* 
 * Given:
 *   have      const char []
 *                       FITS units specification to convert from (null-
@@ -114,6 +118,10 @@
 * the notes below for a full list.  Compounds are also recognized, e.g.
 * "JY/BEAM" and "KM/SEC/SEC".  Extraneous embedded blanks are removed.
 *
+* An alternate form of this function, wcsutrn_err(), has an additional
+* wcserr* parameter for retrieving detailed error messages.  See
+* wcserr.h for more information.
+* 
 * Given:
 *   ctrl      int       Although "S" is commonly used to represent seconds,
 *                       its translation to "s" is potentially unsafe since the
@@ -137,7 +145,7 @@
 *                       delimited by its matching ']'.  Blanks preceding '['
 *                       will be stripped off, but text following the closing
 *                       bracket will be preserved without modification.
-*
+*                       
 * Function return value:
 *             int       Status return value:
 *                        -1: No change was made, other than stripping blanks
@@ -193,6 +201,10 @@
 * units - basically SI with degrees and "dimensionless" additions such as
 * byte, pixel and count.
 *
+* An alternate form of this function, wcsulex_err(), has an additional
+* wcserr* parameter for retrieving detailed error messages.  See
+* wcserr.h for more information.
+* 
 * Given:
 *   unitstr   const char []
 *                       Null-terminated character array containing the units
@@ -222,7 +234,7 @@
 *                       Corresponding character strings, wcsunits_types[] and
 *                       wcsunits_units[], are predefined to describe each
 *                       quantity and its canonical units.
-*
+*                       
 * Function return value:
 *             int       Status return value:
 *                         0: Success.
@@ -315,12 +327,30 @@
 #ifndef WCSLIB_WCSUNITS
 #define WCSLIB_WCSUNITS
 
+#include "wcserr.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 
 extern const char *wcsunits_errmsg[];
+
+enum wcsunits_errmsg_enum {
+  UNITSERR_SUCCESS            = 0, /* Success */
+  UNITSERR_BAD_NUM_MULTIPLIER = 1, /* Invalid numeric multiplier */
+  UNITSERR_DANGLING_BINOP     = 2, /* Dangling binary operator */
+  UNITSERR_BAD_INITIAL_SYMBOL = 3, /* Invalid symbol in INITIAL context */
+  UNITSERR_FUNCTION_CONTEXT   = 4, /* Function in invalid context */
+  UNITSERR_BAD_EXPON_SYMBOL   = 5, /* Invalid symbol in EXPON context */
+  UNITSERR_UNBAL_BRACKET      = 6, /* Unbalanced bracket */
+  UNITSERR_UNBAL_PAREN        = 7, /* Unbalanced parenthesis */
+  UNITSERR_CONSEC_BINOPS      = 8, /* Consecutive binary operators */
+  UNITSERR_PARSER_ERROR       = 9, /* Internal parser error */
+  UNITSERR_BAD_UNIT_SPEC      = 10,/* Non-conformant unit specifications */
+  UNITSERR_BAD_FUNCS          = 11,/* Non-conformant functions */
+  UNITSERR_UNSAFE_TRANS       = 12 /* Potentially unsafe translation */
+};
 
 extern const char *wcsunits_types[];
 extern const char *wcsunits_units[];
@@ -349,11 +379,18 @@ extern const char *wcsunits_units[];
 int wcsunits(const char have[], const char want[], double *scale,
              double *offset, double *power);
 
+int wcsunits_err(const char have[], const char want[], double *scale,
+                 double *offset, double *power, struct wcserr *err);
+  
 int wcsutrn(int ctrl, char unitstr[]);
 
+int wcsutrn_err(int ctrl, char unitstr[], struct wcserr *err);
+  
 int wcsulex(const char unitstr[], int *func, double *scale, double units[]);
 
-
+int wcsulex_err(const char unitstr[], int *func, double *scale, double units[],
+                struct wcserr *err);
+  
 #ifdef __cplusplus
 }
 #endif

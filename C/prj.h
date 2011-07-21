@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: prj.h,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spherical map projections
@@ -192,6 +192,9 @@
 *                         1: Null prjprm pointer passed.
 *                         2: Invalid projection parameters.
 *
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
+*                         
 *
 * prjx2s() - Generic Cartesian-to-spherical deprojection
 * ------------------------------------------------------
@@ -224,6 +227,9 @@
 *                         2: Invalid projection parameters.
 *                         3: One or more of the (x,y) coordinates were
 *                            invalid, as indicated by the stat vector.
+*
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
 *
 *
 * prjs2x() - Generic spherical-to-Cartesian projection
@@ -259,6 +265,9 @@
 *                         4: One or more of the (phi,theta) coordinates
 *                            were, invalid, as indicated by the stat vector.
 *
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
+*                            
 *
 * ???set() - Specific setup routines for the prjprm struct
 * --------------------------------------------------------
@@ -275,6 +284,9 @@
 *                         1: Null prjprm pointer passed.
 *                         2: Invalid projection parameters.
 *
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
+*                         
 *
 * ???x2s() - Specific Cartesian-to-spherical deprojection routines
 * ----------------------------------------------------------------
@@ -306,6 +318,9 @@
 *                         3: One or more of the (x,y) coordinates were
 *                            invalid, as indicated by the stat vector.
 *
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
+*                            
 *
 * ???s2x() - Specific spherical-to-Cartesian projection routines
 *---------------------------------------------------------------
@@ -338,6 +353,10 @@
 *                         4: One or more of the (phi,theta) coordinates
 *                            were, invalid, as indicated by the stat vector.
 *
+* If the return value >= 2, a detailed error message is set in the
+* prj->err struct.  See wcserr.h for error handling instructions.
+*
+*                            
 * prjprm struct - Projection parameters
 * -------------------------------------
 * The prjprm struct contains all information needed to project or deproject
@@ -462,6 +481,10 @@
 *     (Returned) ... the offset in y used to force (x,y) = (0,0) at
 *     (phi_0,theta_0).
 *
+*   struct wcserr err
+*     (Returned) When an error status is returned, this
+*     structure contains detailed information about the error.
+*     
 *   double w[10]
 *     (Returned) Intermediate floating-point values derived from the
 *     projection parameters, cached here to save recomputation.
@@ -491,6 +514,8 @@
 #ifndef WCSLIB_PROJ
 #define WCSLIB_PROJ
 
+#include "wcserr.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -501,6 +526,14 @@ extern "C" {
 
 extern const char *prj_errmsg[];
 
+enum prj_errmsg_enum {
+  PRJERR_SUCCESS      = 0, /* Success */
+  PRJERR_NULL_POINTER = 1, /* Null prjprm pointer passed */
+  PRJERR_BAD_PARAM    = 2, /* Invalid projection parameters */
+  PRJERR_BAD_PIX      = 3, /* One or more of the (x, y) coordinates were invalid */
+  PRJERR_BAD_WORLD    = 4  /* One or more of the (phi, theta) coordinates were invalid */
+};
+  
 extern const int CONIC, CONVENTIONAL, CYLINDRICAL, POLYCONIC,
                  PSEUDOCYLINDRICAL, QUADCUBE, ZENITHAL, HEALPIX;
 extern const char prj_categories[9][32];
@@ -550,11 +583,18 @@ struct prjprm {
   int    divergent;		/* Does the projection diverge in latitude? */
   double x0, y0;		/* Fiducial offsets.                        */
 
+  /* Error handling                                                         */
+  /*------------------------------------------------------------------------*/
+  struct wcserr err;
+  
+  /* Private                                                                */
+  /*------------------------------------------------------------------------*/
   double w[10];			/* Intermediate values.                     */
   int    m, n;			/* Intermediate values.                     */
 
   int (*prjx2s)(PRJX2S_ARGS);	/* Pointers to the spherical projection and */
   int (*prjs2x)(PRJS2X_ARGS);	/* deprojection functions.                  */
+
 };
 
 /* Size of the prjprm struct in int units, used by the Fortran wrappers. */

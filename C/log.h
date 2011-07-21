@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: log.h,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement logarithmic coordinate systems as
@@ -90,7 +90,7 @@
 *   stat      int[]     Status return value status for each vector element:
 *                         0: Success.
 *                         1: Invalid value of x.
-*
+*                         
 * Function return value:
 *             int       Status return value:
 *                         0: Success.
@@ -113,17 +113,20 @@
 *   sx        int       Vector stride.
 *   logc      const double[]
 *                       Logarithmic coordinates, in SI units.
-*
+* ERRTODO: Document error parameter
+*                       
 * Returned:
 *   x         double[]  Intermediate world coordinates, in SI units.
 *   stat      int[]     Status return value status for each vector element:
 *                         0: Success.
 *                         1: Invalid value of logc.
-*
+*                         
 * Function return value:
 *             int       Status return value:
 *                         0: Success.
 *                         2: Invalid log-coordinate reference value.
+*                         4: One or more of the world-coordinate values
+*                            are incorrect, as indicated by the stat vector.
 *
 *
 * Global variable: const char *log_errmsg[] - Status return messages
@@ -139,10 +142,16 @@
 extern "C" {
 #endif
 
-
 extern const char *log_errmsg[];
 
-
+enum log_errmsg_enum {
+  LOGERR_SUCCESS         = 0, /* Success */
+  LOGERR_NULL_POINTER    = 1, /* Null pointer passed */
+  LOGERR_BAD_LOG_REF_VAL = 2, /* Invalid log-coordinate reference value */
+  LOGERR_BAD_X           = 3, /* One or more of the x coordinates were invalid */
+  LOGERR_BAD_WORLD       = 4  /* One or more of the world coordinates were invalid */
+};
+  
 int logx2s(double crval, int nx, int sx, int slogc, const double x[],
            double logc[], int stat[]);
 

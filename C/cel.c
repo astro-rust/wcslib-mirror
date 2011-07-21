@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.c,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: cel.c,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -61,8 +61,10 @@ struct celprm *cel;
 {
   register int k;
 
-  if (cel == 0x0) return 1;
+  if (cel == 0x0) return CELERR_NULL_POINTER;
 
+  wcserr_ini(&cel->err);
+  
   cel->flag = 0;
 
   cel->offset = 0;
@@ -88,7 +90,7 @@ const struct celprm *cel;
 {
   int i;
 
-  if (cel == 0x0) return 1;
+  if (cel == 0x0) return CELERR_NULL_POINTER;
 
   wcsprintf("      flag: %d\n",  cel->flag);
   wcsprintf("     offset: %d\n",  cel->offset);
@@ -147,7 +149,7 @@ struct celprm *cel;
   double u, v, x, y, z;
   struct prjprm *celprj;
 
-  if (cel == 0x0) return 1;
+  if (cel == 0x0) return CELERR_NULL_POINTER;
 
   /* Initialize the projection driver routines. */
   celprj = &(cel->prj);
@@ -161,7 +163,7 @@ struct celprm *cel;
   }
 
   if ((status = prjset(celprj))) {
-    return status;
+    return wcserr_copy(&cel->err, &celprj->err);
   }
 
   /* Defaults set by the projection routines. */
@@ -174,7 +176,9 @@ struct celprm *cel;
 
   } else if (fabs(cel->theta0) > 90.0) {
     if (fabs(cel->theta0) > 90.0 + tol) {
-      return 3;
+      return WCSERR_SET(
+        &cel->err, CELERR_BAD_COORD_TRANS,
+        "Invalid coordinate transformation parameters: theta0 > 90");
     }
 
     if (cel->theta0 > 90.0) {
@@ -232,7 +236,10 @@ struct celprm *cel;
       z = sqrt(x*x + y*y);
       if (z == 0.0) {
         if (slat0 != 0.0) {
-          return 3;
+          /* ERRTODO: Better error message */
+          return WCSERR_SET(
+            &cel->err, CELERR_BAD_COORD_TRANS,
+            "Invalid coordinate transformation parameters");
         }
 
         /* latp determined solely by LATPOLEa in this case. */
@@ -253,7 +260,10 @@ struct celprm *cel;
               slz = -1.0;
             }
           } else {
-            return 3;
+            /* ERRTODO: Better message */
+            return WCSERR_SET(
+              &cel->err, CELERR_BAD_COORD_TRANS,
+              "Invalid coordinate transformation parameters");
           }
         }
 
@@ -326,7 +336,10 @@ struct celprm *cel;
       x = (sthe0 - sind(latp)*slat0)/z;
       y =  sphip*cthe0/clat0;
       if (x == 0.0 && y == 0.0) {
-        return 3;
+        /* ERRTODO: Better message */
+        return WCSERR_SET(
+          &cel->err, CELERR_BAD_COORD_TRANS,
+          "Invalid coordinate transformation parameters");
       }
       lngp = lng0 - atan2d(y,x);
     }
@@ -361,7 +374,10 @@ struct celprm *cel;
 
   /* Check for ill-conditioned parameters. */
   if (fabs(latp) > 90.0+tol) {
-    return 4;
+    /* ERRTODO: Better message */
+    return WCSERR_SET(
+      &cel->err, CELERR_ILL_COORD_TRANS,
+      "Ill-conditioned coordinate transformation parameters");
   }
 
   return 0;
@@ -384,7 +400,7 @@ int stat[];
 
 
   /* Initialize. */
-  if (cel == 0x0) return 1;
+  if (cel == 0x0) return CELERR_NULL_POINTER;
   if (cel->flag != CELSET) {
     if ((status = celset(cel))) return status;
   }
@@ -393,8 +409,9 @@ int stat[];
   celprj = &(cel->prj);
   if ((status = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
                                stat))) {
-    if (status == 3) {
-      status = 5;
+    wcserr_copy(&cel->err, &cel->prj.err);
+    if (status == PRJERR_BAD_PIX) {
+      status = cel->err.status = CELERR_BAD_PIX;
     } else {
       return status;
     }
@@ -425,7 +442,7 @@ int stat[];
 
 
   /* Initialize. */
-  if (cel == 0x0) return 1;
+  if (cel == 0x0) return CELERR_NULL_POINTER;
   if (cel->flag != CELSET) {
     if ((status = celset(cel))) return status;
   }
@@ -446,8 +463,12 @@ int stat[];
   celprj = &(cel->prj);
   if ((status = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x,
                                y, stat))) {
-    return status == 2 ? 2 : 6;
-   }
+    wcserr_copy(&cel->err, &cel->prj.err);
+    if (status != PRJERR_BAD_PARAM) {
+      status = cel->err.status = CELERR_BAD_WORLD;
+    }
+    return status;
+  }
 
-   return 0;
+  return 0;
 }

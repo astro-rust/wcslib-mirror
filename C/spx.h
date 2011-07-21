@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: spx.h,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spectral coordinate systems
@@ -151,6 +151,8 @@
 *                         2: Invalid spectral parameters.
 *                         3: Invalid spectral variable.
 *
+* If the return value >= 2, a detailed error message is set in the
+* specs->err struct.  See wcserr.h for error handling instructions.
 *
 * freqafrq(), afrqfreq(), freqener(), enerfreq(), freqwavn(), wavnfreq(),
 * freqwave(), wavefreq(), freqawav(), awavfreq(), waveawav(), awavwave(),
@@ -176,7 +178,7 @@
 *   stat      int[]     Status return value for each vector element:
 *                         0: Success.
 *                         1: Invalid value of inspec.
-*
+*                         
 * Function return value:
 *             int       Status return value:
 *                         0: Success.
@@ -389,6 +391,10 @@
 *   double dbetavelo
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).
 *
+*   struct wcserr err
+*     (Returned) When an error status is returned, this
+*     structure contains detailed information about the error.
+*     
 *
 * Global variable: const char *spx_errmsg[] - Status return messages
 * ------------------------------------------------------------------
@@ -401,11 +407,20 @@
 
 #ifdef __cplusplus
 extern "C" {
+  
 #endif
 
-
+#include "wcserr.h"
+  
 extern const char *spx_errmsg[];
 
+enum spx_errmsg {
+  SPXERR_SUCCESS          = 0, /* Success */
+  SPXERR_NULL_POINTER     = 1, /* Null spxprm pointer passed */
+  SPXERR_BAD_SPEC_PARAMS  = 2, /* Invalid spectral parameters */
+  SPXERR_BAD_SPEC_VAR     = 3, /* Invalid spectral variable */
+  SPXERR_BAD_INSPEC_COORD = 4  /* One or more of the inspec coordinates were invalid */
+};
 
 struct spxprm {
   double restfrq, restwav;	/* Rest frequency [Hz] and wavelength [m].  */
@@ -442,6 +457,10 @@ struct spxprm {
          dwavevelo, dvelowave,	/* wavetype && velotype.                    */
          dawavvelo, dveloawav,	/* wavetype && velotype.                    */
          dvelobeta, dbetavelo;	/* Constant, always available.              */
+
+  /* Error handling                                                         */
+  /*------------------------------------------------------------------------*/
+  struct wcserr err;
 };
 
 /* Size of the spxprm struct in int units, used by the Fortran wrappers. */
@@ -454,7 +473,7 @@ int specx(const char *type, double spec, double restfrq, double restwav,
 
 /* For use in declaring function prototypes, e.g. in spcprm. */
 #define SPX_ARGS double param, int nspec, int instep, int outstep, \
-                 const double inspec[], double outspec[], int stat[]
+    const double inspec[], double outspec[], int stat[]
 
 int freqafrq(SPX_ARGS);
 int afrqfreq(SPX_ARGS);

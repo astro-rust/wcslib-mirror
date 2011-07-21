@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: lin.c,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: lin.c,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -42,11 +42,10 @@ const int LINSET = 137;
 
 /* Map status return value to message. */
 const char *lin_errmsg[] = {
-   "Success",
-   "Null linprm pointer passed",
+  "Success",
+  "Null linprm pointer passed",
   "Memory allocation failed",
   "PCi_ja matrix is singular"};
-
 
 /*--------------------------------------------------------------------------*/
 
@@ -59,9 +58,14 @@ struct linprm *lin;
   int i, j;
   double *pc;
 
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
+
+  wcserr_ini(&lin->err);
+  
   if (naxis <= 0) {
-    return 2;
+    return WCSERR_SET(
+      &lin->err, LINERR_MEMORY,
+      "naxis must be positive (got %d)", naxis);
   }
 
   if (lin->flag == -1 || lin->m_flag != LINSET) {
@@ -92,7 +96,7 @@ struct linprm *lin;
 
       } else {
         if (!(lin->crpix = calloc(naxis, sizeof(double)))) {
-          return 2;
+          return WCSERR_SET(&lin->err, LINERR_MEMORY, lin_errmsg[LINERR_MEMORY]);
         }
 
         lin->m_flag  = LINSET;
@@ -109,7 +113,7 @@ struct linprm *lin;
       } else {
         if (!(lin->pc = calloc(naxis*naxis, sizeof(double)))) {
           linfree(lin);
-          return 2;
+          return WCSERR_SET(&lin->err, LINERR_MEMORY, lin_errmsg[LINERR_MEMORY]);
         }
 
         lin->m_flag  = LINSET;
@@ -126,7 +130,7 @@ struct linprm *lin;
       } else {
         if (!(lin->cdelt = calloc(naxis, sizeof(double)))) {
           linfree(lin);
-          return 2;
+          return WCSERR_SET(&lin->err, LINERR_MEMORY, lin_errmsg[LINERR_MEMORY]);
         }
 
         lin->m_flag  = LINSET;
@@ -193,11 +197,13 @@ struct linprm *lindst;
   const double *srcp;
   double *dstp;
 
-  if (linsrc == 0x0) return 1;
+  if (linsrc == 0x0) return LINERR_NULL_POINTER;
 
   naxis = linsrc->naxis;
   if (naxis <= 0) {
-    return 2;
+    return WCSERR_SET(
+      &lindst->err, LINERR_MEMORY,
+      "naxis must be positive (got %d)", naxis);
   }
 
   if ((status = linini(alloc, naxis, lindst))) {
@@ -234,7 +240,7 @@ int linfree(lin)
 struct linprm *lin;
 
 {
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
 
   if (lin->flag != -1) {
     /* Free memory allocated by linini(). */
@@ -280,7 +286,7 @@ const struct linprm *lin;
 {
   int i, j, k;
 
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
 
   if (lin->flag != LINSET) {
     wcsprintf("The linprm struct is UNINITIALIZED.\n");
@@ -366,7 +372,7 @@ struct linprm *lin;
   int i, j, n, status;
   double *pc, *piximg;
 
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
 
   n = lin->naxis;
 
@@ -411,12 +417,12 @@ struct linprm *lin;
 
       /* Allocate memory for internal arrays. */
       if (!(lin->piximg = calloc(n*n, sizeof(double)))) {
-        return 2;
+        return WCSERR_SET(&lin->err, LINERR_MEMORY, lin_errmsg[LINERR_MEMORY]);
       }
 
       if (!(lin->imgpix = calloc(n*n, sizeof(double)))) {
         free(lin->piximg);
-        return 2;
+        return WCSERR_SET(&lin->err, LINERR_MEMORY, lin_errmsg[LINERR_MEMORY]);
       }
 
       lin->i_naxis = n;
@@ -433,7 +439,7 @@ struct linprm *lin;
 
     /* Compute the image-to-pixel transformation matrix. */
     if ((status = matinv(n, lin->piximg, lin->imgpix))) {
-      return status;
+      return WCSERR_SET(&lin->err, status, lin_errmsg[status]);
     }
   }
 
@@ -460,7 +466,7 @@ double imgcrd[];
 
 
   /* Initialize. */
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
   if (lin->flag != LINSET) {
     if ((status = linset(lin))) return status;
   }
@@ -522,7 +528,7 @@ double pixcrd[];
 
 
   /* Initialize. */
-  if (lin == 0x0) return 1;
+  if (lin == 0x0) return LINERR_NULL_POINTER;
   if (lin->flag != LINSET) {
     if ((status = linset(lin))) return status;
   }
@@ -568,11 +574,7 @@ double pixcrd[];
 
 /*--------------------------------------------------------------------------*/
 
-int matinv(n, mat, inv)
-
-int n;
-const double mat[];
-double inv[];
+int matinv(int n, const double mat[], double inv[])
 
 {
   register int i, ij, ik, j, k, kj, pj;
@@ -581,23 +583,25 @@ double inv[];
 
 
   /* Allocate memory for internal arrays. */
-  if (!(mxl = calloc(n, sizeof(int)))) return 2;
+  if (!(mxl = calloc(n, sizeof(int)))) {
+    return LINERR_MEMORY;
+  }
   if (!(lxm = calloc(n, sizeof(int)))) {
     free(mxl);
-    return 2;
+    return LINERR_MEMORY;
   }
 
   if (!(rowmax = calloc(n, sizeof(double)))) {
     free(mxl);
     free(lxm);
-    return 2;
+    return LINERR_MEMORY;
   }
 
   if (!(lu = calloc(n*n, sizeof(double)))) {
     free(mxl);
     free(lxm);
     free(rowmax);
-    return 2;
+    return LINERR_MEMORY;
   }
 
 
@@ -621,7 +625,7 @@ double inv[];
       free(lxm);
       free(rowmax);
       free(lu);
-      return 3;
+      return LINERR_SINGULAR_MTX;
     }
   }
 
@@ -718,3 +722,4 @@ double inv[];
 
    return 0;
 }
+

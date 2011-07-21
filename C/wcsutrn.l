@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsutrn.l,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: wcsutrn.l,v 4.7.1.2 2011/07/21 03:48:09 cal103 Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -61,9 +61,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "wcserr.h"
 #include "wcsunits.h"
 
-#define YY_DECL int wcsutrn(int ctrl, char unitstr[])
+#define YY_DECL int wcsutrn_err(int ctrl, char unitstr[], struct wcserr *err)
 
 /* Used in preempting the call to exit() by yy_fatal_error(). */
 jmp_buf wcsutrn_abort_jmp_env;
@@ -87,7 +88,9 @@ jmp_buf wcsutrn_abort_jmp_env;
 	
 	/* Return here via longjmp() invoked by yy_fatal_error(). */
 	if (setjmp(wcsutrn_abort_jmp_env)) {
-	  return 9;
+          return WCSERR_SET(
+            err, UNITSERR_PARSER_ERROR,
+            "Internal units translator error parsing '%s'", unitstr);
 	}
 	
 	BEGIN(INITIAL);
@@ -327,7 +330,12 @@ years?|YR|YEARS? {
 	  }
 	
 	  yylex_destroy();
-	  return unsafe ? 12 : status;
+          if (unsafe) {
+            return WCSERR_SET(
+              err, UNITSERR_UNSAFE_TRANS,
+              "Unsafe unit translation in '%s'", unitstr);
+          }
+          return status;
 	}
 
 %%

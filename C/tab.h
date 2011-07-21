@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.h,v 4.7.1.1 2011/02/07 07:04:22 cal103 Exp $
+  $Id: tab.h,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement tabular coordinate systems as
@@ -128,6 +128,9 @@
 *                         2: Memory allocation failed.
 *                         3: Invalid tabular parameters.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tab->err struct.  See wcserr.h for error handling instructions.
+*                         
 *
 * tabmem() - Acquire tabular memory
 * ---------------------------------
@@ -142,8 +145,12 @@
 *             int       Status return value:
 *                         0: Success.
 *                         1: Null tabprm pointer passed.
+*                         2: Memory allocation failed.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tab->err struct.  See wcserr.h for error handling instructions.
 *
+* 
 * tabcpy() - Copy routine for the tabprm struct
 * ---------------------------------------------
 * tabcpy() does a deep copy of one tabprm struct to another, using tabini() to
@@ -176,6 +183,9 @@
 *                         1: Null tabprm pointer passed.
 *                         2: Memory allocation failed.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tabdst->err struct.  See wcserr.h for error handling instructions.
+*                       
 *
 * tabfree() - Destructor for the tabprm struct
 * --------------------------------------------
@@ -229,6 +239,9 @@
 *                         1: Null tabprm pointer passed.
 *                         3: Invalid tabular parameters.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tab->err struct.  See wcserr.h for error handling instructions.
+*                         
 *
 * tabx2s() - Pixel-to-world transformation
 * ----------------------------------------
@@ -262,6 +275,9 @@
 *                         4: One or more of the x coordinates were invalid,
 *                            as indicated by the stat vector.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tab->err struct.  See wcserr.h for error handling instructions.
+*                            
 *
 * tabs2x() - World-to-pixel transformation
 * ----------------------------------------
@@ -294,6 +310,9 @@
 *                         5: One or more of the world coordinates were
 *                            invalid, as indicated by the stat vector.
 *
+* If the return value >= 2, a detailed error message is set in the
+* tab->err struct.  See wcserr.h for error handling instructions.
+*                            
 *
 * tabprm struct - Tabular transformation parameters
 * -------------------------------------------------
@@ -420,6 +439,10 @@
 *     compressed K_1 dimension, then the maximum.  This array is used by the
 *     inverse table lookup function, tabs2x(), to speed up table searches.
 *
+*   struct wcserr err
+*     (Returned) When an error status is returned, this
+*     structure contains detailed information about the error.
+*     
 *   int m_flag
 *     (For internal use only.)
 *   int m_M
@@ -451,6 +474,8 @@
 #ifndef WCSLIB_TAB
 #define WCSLIB_TAB
 
+#include "wcserr.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -458,6 +483,14 @@ extern "C" {
 
 extern const char *tab_errmsg[];
 
+enum tab_errmsg_enum {
+  TABERR_SUCCESS      = 0, /* Success */
+  TABERR_NULL_POINTER = 1, /* Null tabprm pointer passed */
+  TABERR_MEMORY       = 2, /* Memory allocation failed */
+  TABERR_BAD_PARAMS   = 3, /* Invalid tabular parameters */
+  TABERR_BAD_X        = 4, /* One or more of the x coordinates were invalid */
+  TABERR_BAD_WORLD    = 5  /* One or more of the world coordinates were invalid */
+};
 
 struct tabprm {
   /* Initialization flag (see the prologue above).                          */
@@ -495,10 +528,17 @@ struct tabprm {
   double *extrema;		/* (1+M)-dimensional array of coordinate    */
 				/* extrema.                                 */
 
+  /* Error handling                                                         */
+  /*------------------------------------------------------------------------*/
+  struct wcserr err;
+
+  /* Private                                                                */
+  /*------------------------------------------------------------------------*/
   int    m_flag, m_M, m_N;	/* The remainder are for memory management. */
   int    set_M;
   int    *m_K, *m_map;
   double *m_crval, **m_index, **m_indxs, *m_coord;
+
 };
 
 /* Size of the tabprm struct in int units, used by the Fortran wrappers. */
