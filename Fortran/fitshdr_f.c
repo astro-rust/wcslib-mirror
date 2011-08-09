@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: fitshdr_f.c,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+  $Id: fitshdr_f.c,v 4.7.1.2 2011/08/09 02:49:57 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -252,7 +252,7 @@ int fitshdr_(
   const int *nkeyids,
   int *keyids,
   int *nreject,
-  int *keys)
+  iptr keys)
 
 {
   return fitshdr(header, *nkeyrec, *nkeyids, (struct fitskeyid *)keyids,
