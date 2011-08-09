@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj_f.c,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+  $Id: prj_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -36,17 +36,18 @@
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
-#define prjini_ F77_FUNC(prjini, PRJINI)
-#define prjput_ F77_FUNC(prjput, PRJPUT)
-#define prjget_ F77_FUNC(prjget, PRJGET)
-#define prjprt_ F77_FUNC(prjprt, PRJPRT)
+#define prjini_  F77_FUNC(prjini,  PRJINI)
+#define prjput_  F77_FUNC(prjput,  PRJPUT)
+#define prjget_  F77_FUNC(prjget,  PRJGET)
+#define prjfree_ F77_FUNC(prjfree, PRJFREE)
+#define prjprt_  F77_FUNC(prjprt,  PRJPRT)
 
-#define prjptc_ F77_FUNC(prjptc, PRJPTC)
-#define prjptd_ F77_FUNC(prjptd, PRJPTD)
-#define prjpti_ F77_FUNC(prjpti, PRJPTI)
-#define prjgtc_ F77_FUNC(prjgtc, PRJGTC)
-#define prjgtd_ F77_FUNC(prjgtd, PRJGTD)
-#define prjgti_ F77_FUNC(prjgti, PRJGTI)
+#define prjptc_  F77_FUNC(prjptc,  PRJPTC)
+#define prjptd_  F77_FUNC(prjptd,  PRJPTD)
+#define prjpti_  F77_FUNC(prjpti,  PRJPTI)
+#define prjgtc_  F77_FUNC(prjgtc,  PRJGTC)
+#define prjgtd_  F77_FUNC(prjgtd,  PRJGTD)
+#define prjgti_  F77_FUNC(prjgti,  PRJGTI)
 
 #define PRJ_FLAG      100
 #define PRJ_CODE      101
@@ -66,8 +67,9 @@
 #define PRJ_DIVERGENT 207
 #define PRJ_X0        208
 #define PRJ_Y0        209
-#define PRJ_W         210
-#define PRJ_N         211
+#define PRJ_ERR       210
+#define PRJ_W         211
+#define PRJ_N         212
 
 /*--------------------------------------------------------------------------*/
 
@@ -211,6 +213,9 @@ int prjget_(const int *prj, const int *what, void *value)
   case PRJ_Y0:
     *dvalp = prjp->y0;
     break;
+  case PRJ_ERR:
+    *(void **)value = prjp->err;
+    break;
   case PRJ_W:
     for (m = 0; m < 10; m++) {
       *(dvalp++) = prjp->w[m];
@@ -239,6 +244,14 @@ int prjgtd_(const int *prj, const int *what, double *value)
 int prjgti_(const int *prj, const int *what, int *value)
 {
   return prjget_(prj, what, value);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int prjfree_(int *prj)
+
+{
+  return prjfree((struct prjprm *)prj);
 }
 
 /*--------------------------------------------------------------------------*/

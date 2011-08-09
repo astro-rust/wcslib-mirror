@@ -28,27 +28,28 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel_f.c,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+  $Id: cel_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
 *===========================================================================*/
 
 #include <cel.h>
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
-#define celini_ F77_FUNC(celini, CELINI)
-#define celput_ F77_FUNC(celput, CELPUT)
-#define celget_ F77_FUNC(celget, CELGET)
-#define celprt_ F77_FUNC(celprt, CELPRT)
-#define celset_ F77_FUNC(celset, CELSET)
-#define celx2s_ F77_FUNC(celx2s, CELX2S)
-#define cels2x_ F77_FUNC(cels2x, CELS2X)
+#define celini_  F77_FUNC(celini,  CELINI)
+#define celput_  F77_FUNC(celput,  CELPUT)
+#define celget_  F77_FUNC(celget,  CELGET)
+#define celfree_ F77_FUNC(celfree, CELFREE)
+#define celprt_  F77_FUNC(celprt,  CELPRT)
+#define celset_  F77_FUNC(celset,  CELSET)
+#define celx2s_  F77_FUNC(celx2s,  CELX2S)
+#define cels2x_  F77_FUNC(cels2x,  CELS2X)
 
-#define celptc_ F77_FUNC(celptc, CELPTC)
-#define celptd_ F77_FUNC(celptd, CELPTD)
-#define celpti_ F77_FUNC(celpti, CELPTI)
-#define celgtc_ F77_FUNC(celgtc, CELGTC)
-#define celgtd_ F77_FUNC(celgtd, CELGTD)
-#define celgti_ F77_FUNC(celgti, CELGTI)
+#define celptc_  F77_FUNC(celptc,  CELPTC)
+#define celptd_  F77_FUNC(celptd,  CELPTD)
+#define celpti_  F77_FUNC(celpti,  CELPTI)
+#define celgtc_  F77_FUNC(celgtc,  CELGTC)
+#define celgtd_  F77_FUNC(celgtd,  CELGTD)
+#define celgti_  F77_FUNC(celgti,  CELGTI)
 
 #define CEL_FLAG   100
 #define CEL_OFFSET 101
@@ -60,6 +61,7 @@
 #define CEL_EULER  200
 #define CEL_LATPRQ 201
 #define CEL_ISOLAT 202
+#define CEL_ERR    203
 
 /*--------------------------------------------------------------------------*/
 
@@ -184,6 +186,9 @@ int celget_(const int *cel, const int *what, void *value)
   case CEL_ISOLAT:
     *ivalp = celp->isolat;
     break;
+  case CEL_ERR:
+    *(void **)value = celp->err;
+    break;
   default:
     return 1;
   }
@@ -204,6 +209,14 @@ int celgtd_(const int *cel, const int *what, double *value)
 int celgti_(const int *cel, const int *what, int *value)
 {
   return celget_(cel, what, value);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int celfree_(int *cel)
+
+{
+  return celfree((struct celprm *)cel);
 }
 
 /*--------------------------------------------------------------------------*/
