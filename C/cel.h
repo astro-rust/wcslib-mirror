@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.h,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
+  $Id: cel.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -56,7 +56,8 @@
 * somewhat like a C++ class but with no encapsulation.
 *
 * Routine celini() is provided to initialize the celprm struct with default
-* values, and another, celprt(), to print its contents.
+* values, celfree() reclaims any memory that may have been allocated to store
+* an error message, and celprt() prints its contents.
 *
 * A setup routine, celset(), computes intermediate values in the celprm struct
 * from parameters in it that were supplied by the user.  The struct always
@@ -84,10 +85,25 @@
 *                         1: Null celprm pointer passed.
 *
 *
+* celfree() - Destructor for the celprm struct
+* --------------------------------------------
+* celfree() frees any memory that may have been allocated to store an error
+* message in the celprm struct.
+*
+* Given:
+*   cel       struct celprm*
+*                       Celestial transformation parameters.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null celprm pointer passed.
+*
+*
 * celprt() - Print routine for the celprm struct
 * ----------------------------------------------
-* celprt() prints the contents of a celprm struct.  Mainly intended for
-* diagnostic purposes.
+* celprt() prints the contents of a celprm struct using wcsprintf().  Mainly
+* intended for diagnostic purposes.
 *
 * Given:
 *   cel       const struct celprm*
@@ -121,9 +137,9 @@
 *                         4: Ill-conditioned coordinate transformation
 *                            parameters.
 *
-* If the return value >= 2, a detailed error message is set in the
-* cel->err struct.  See wcserr.h for error handling instructions.
-*                            
+*                       For returns > 1, a detailed error message is set in
+*                       celprm::err.
+*
 *
 * celx2s() - Pixel-to-world celestial transformation
 * --------------------------------------------------
@@ -136,15 +152,19 @@
 *
 * Given:
 *   nx,ny     int       Vector lengths.
+*
 *   sxy,sll   int       Vector strides.
+*
 *   x,y       const double[]
 *                       Projected coordinates in pseudo "degrees".
 *
 * Returned:
 *   phi,theta double[]  Longitude and latitude (phi,theta) in the native
 *                       coordinate system of the projection [deg].
+*
 *   lng,lat   double[]  Celestial longitude and latitude (lng,lat) of the
 *                       projected point [deg].
+*
 *   stat      int[]     Status return value for each vector element:
 *                         0: Success.
 *                         1: Invalid value of (x,y).
@@ -160,9 +180,9 @@
 *                         5: One or more of the (x,y) coordinates were
 *                            invalid, as indicated by the stat vector.
 *
-* If the return value >= 2, a detailed error message is set in the
-* cel->err struct.  See wcserr.h for error handling instructions.
-*                            
+*                       For returns > 1, a detailed error message is set in
+*                       celprm::err.
+*
 *
 * cels2x() - World-to-pixel celestial transformation
 * --------------------------------------------------
@@ -175,7 +195,9 @@
 *
 * Given:
 *   nlng,nlat int       Vector lengths.
+*
 *   sll,sxy   int       Vector strides.
+*
 *   lng,lat   const double[]
 *                       Celestial longitude and latitude (lng,lat) of the
 *                       projected point [deg].
@@ -183,7 +205,9 @@
 * Returned:
 *   phi,theta double[]  Longitude and latitude (phi,theta) in the native
 *                       coordinate system of the projection [deg].
+*
 *   x,y       double[]  Projected coordinates in pseudo "degrees".
+*
 *   stat      int[]     Status return value for each vector element:
 *                         0: Success.
 *                         1: Invalid value of (lng,lat).
@@ -199,9 +223,9 @@
 *                         6: One or more of the (lng,lat) coordinates were
 *                            invalid, as indicated by the stat vector.
 *
-* If the return value >= 2, a detailed error message is set in the
-* cel->err struct.  See wcserr.h for error handling instructions.
-*                            
+*                       For returns > 1, a detailed error message is set in
+*                       celprm::err.
+*
 *
 * celprm struct - Celestial transformation parameters
 * ---------------------------------------------------
@@ -310,9 +334,9 @@
 *     intermediate calculations common to all elements in a vector
 *     computation.
 *
-*   struct wcserr err
-*     (Returned) When an error status is returned, this
-*     structure contains detailed information about the error.
+*   struct wcserr *err
+*     (Returned) When an error status is returned, this struct contains
+*     detailed information about the error.
 *
 *
 * Global variable: const char *cel_errmsg[] - Status return messages
@@ -335,13 +359,17 @@ extern "C" {
 extern const char *cel_errmsg[];
 
 enum cel_errmsg_enum {
-  CELERR_SUCCESS         = 0, /* Success */
-  CELERR_NULL_POINTER    = 1, /* Null celprm pointer passed */
-  CELERR_BAD_PARAM       = 2, /* Invalid projection parameters */
-  CELERR_BAD_COORD_TRANS = 3, /* Invalid coordinate transformation parameters */
-  CELERR_ILL_COORD_TRANS = 4, /* Ill-conditioned coordinated transformation parameters */
-  CELERR_BAD_PIX         = 5, /* One or more of the (x,y) coordinates were invalid */
-  CELERR_BAD_WORLD       = 6  /* One or more of the (lng,lat) coordinates were invalid */
+  CELERR_SUCCESS         = 0,	/* Success. */
+  CELERR_NULL_POINTER    = 1,	/* Null celprm pointer passed. */
+  CELERR_BAD_PARAM       = 2,	/* Invalid projection parameters. */
+  CELERR_BAD_COORD_TRANS = 3,	/* Invalid coordinate transformation
+				   parameters. */
+  CELERR_ILL_COORD_TRANS = 4,	/* Ill-conditioned coordinated transformation
+				   parameters. */
+  CELERR_BAD_PIX         = 5,	/* One or more of the (x,y) coordinates were
+				   invalid. */
+  CELERR_BAD_WORLD       = 6 	/* One or more of the (lng,lat) coordinates
+				   were invalid. */
 };
 
 struct celprm {
@@ -367,7 +395,7 @@ struct celprm {
 
   /* Error handling                                                         */
   /*------------------------------------------------------------------------*/
-  struct wcserr err;
+  struct wcserr *err;
 };
 
 /* Size of the celprm struct in int units, used by the Fortran wrappers. */
@@ -375,6 +403,8 @@ struct celprm {
 
 
 int celini(struct celprm *cel);
+
+int celfree(struct celprm *cel);
 
 int celprt(const struct celprm *cel);
 

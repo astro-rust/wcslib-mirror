@@ -29,34 +29,34 @@
   Author: Mark Calabretta, Australia Telescope National Facility
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr.c,v 0.0.1.1 2011/07/21 04:05:13 cal103 Exp $
+  $Id: wcserr.c,v 0.0.1.2 2011/08/09 02:43:50 cal103 Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
 #include "wcserr.h"
+#include "wcsprintf.h"
 
-void wcserr_ini(
-  struct wcserr *err)
+static int wcserr_enabled = 0;
 
-{
-  memset(err, 0, sizeof(struct wcserr));
-}
+/*--------------------------------------------------------------------------*/
 
-int wcserr_copy(
-  struct wcserr* dst,
-  const struct wcserr* src)
+int wcserr_enable(int enable)
 
 {
-  memcpy(dst, src, sizeof(struct wcserr));
-  return dst->status;
+  return wcserr_enabled = (enable ? 1 : 0);
 }
+
+/*--------------------------------------------------------------------------*/
 
 int wcserr_set(
-  struct wcserr *err,
+  struct wcserr **err,
   int status,
-  const char *source_file,
+  const char *function,
+  const char *file,
   int line_no,
   const char *format,
   ...)
@@ -64,18 +64,77 @@ int wcserr_set(
 {
   va_list argp;
 
+  if (!wcserr_enabled) return status;
+
   if (err == 0x0) {
     return status;
   }
-  
-  err->status = status;
 
-  va_start(argp, format);
-  vsnprintf(err->msg, WCSERR_MESSAGE_LENGTH, format, argp);
-  va_end(argp);
+  if (status) {
+    if (*err == 0x0) {
+      *err = calloc(1, sizeof(struct wcserr));
+    }
 
-  strncpy(err->source_file, source_file, 80);
-  err->line_no = line_no;
+    (*err)->status   = status;
+    (*err)->function = function;
+    (*err)->file     = file;
+    (*err)->line_no  = line_no;
+
+    va_start(argp, format);
+    vsnprintf((*err)->msg, WCSERR_MSG_LENGTH, format, argp);
+    va_end(argp);
+
+  } else {
+    if (*err) free(*err);
+    *err = 0x0;
+  }
 
   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcserr_copy(
+  const struct wcserr *src,
+  struct wcserr *dst)
+
+{
+  if (src == 0x0) {
+    if (dst) {
+      memset(dst, 0, sizeof(struct wcserr));
+    }
+    return 0;
+  }
+
+  if (dst) {
+    memcpy(dst, src, sizeof(struct wcserr));
+  }
+
+  return src->status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcserr_prt(
+  const struct wcserr *err,
+  const char *prefix)
+
+{
+  if (!wcserr_enabled) {
+    wcsprintf("Error messaging is not enabled, use wcserr_enable().\n");
+    return 2;
+  }
+
+  if (err == 0x0) {
+    return 0;
+  }
+
+  if (err->status) {
+    if (prefix == 0x0) prefix = "";
+
+    wcsprintf("%sERROR %d in %s() at line %d of file %s:\n%s  %s.\n", prefix,
+      err->status, err->function, err->line_no, err->file, prefix, err->msg);
+  }
+
+  return 0;
 }

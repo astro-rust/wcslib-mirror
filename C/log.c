@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log.c,v 4.7.1.2 2011/07/21 03:43:08 cal103 Exp $
+  $Id: log.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -41,8 +41,7 @@ const char *log_errmsg[] = {
   "",
   "Invalid log-coordinate reference value",
   "One or more of the x coordinates were invalid",
-  "One or more of the world coordinates were invalid"
-};
+  "One or more of the world coordinates were invalid"};
 
 
 /*--------------------------------------------------------------------------*/
