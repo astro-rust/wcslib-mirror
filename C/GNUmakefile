@@ -27,7 +27,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.7.1.2 2011/07/21 04:33:51 cal103 Exp $
+# $Id: GNUmakefile,v 4.7.1.3 2011/08/09 08:21:05 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -121,6 +121,7 @@ $(PICLIB)(%.o) : %.c
 	-@ $(RM) $@
 	   $(CPP) $(CPPFLAGS) $(CFLAGS) $< > $@
 
+# Print out include file dependencies.
 %.d : %.c
 	-@ echo ''
 	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
@@ -292,64 +293,74 @@ show ::
 	-@ -@ echo '  FLEXMODS    := $(FLEXMODS)'
 	-@ -@ echo '  MODULES     := $(MODULES)'
 
-# Dependencies
-#-------------
+# Dependencies (use the %.d pattern rule to list them)
+#-----------------------------------------------------
 
-$(WCSLIB)(cel.o)      : cel.h prj.h sph.h wcserr.h wcsmath.h wcsprintf.h \
-	                wcstrig.h
+$(WCSLIB)(cel.o)      : cel.h prj.h sph.h wcsconfig.h wcserr.h wcsmath.h \
+                        wcsprintf.h wcstrig.h
 $(WCSLIB)(fitshdr.o)  : wcsconfig.h fitshdr.h
 $(WCSLIB)(lin.o)      : lin.h wcserr.h wcsprintf.h
 $(WCSLIB)(log.o)      : log.h
-$(WCSLIB)(prj.o)      : prj.h wcserr.h wcsmath.h wcsprintf.h wcstrig.h
-$(WCSLIB)(spc.o)      : spc.h spx.h wcserr.h wcsmath.h wcsprintf.h wcstrig.h
-$(WCSLIB)(sph.o)      : sph.h wcstrig.h
-$(WCSLIB)(spx.o)      : spx.h wcserr.h
+$(WCSLIB)(prj.o)      : prj.h wcsconfig.h wcserr.h wcsmath.h wcsprintf.h \
+                        wcstrig.h wcsutil.h
+$(WCSLIB)(spc.o)      : spc.h spx.h wcserr.h wcsmath.h wcsprintf.h wcstrig.h \
+                        wcsutil.h
+$(WCSLIB)(sph.o)      : sph.h wcsconfig.h wcstrig.h
+$(WCSLIB)(spx.o)      : spx.h wcserr.h wcsmath.h
 $(WCSLIB)(tab.o)      : tab.h wcserr.h wcsmath.h wcsprintf.h
 $(WCSLIB)(wcs.o)      : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
-                        wcs.h wcserr.h wcsmath.h wcstrig.h wcsprintf.h \
-			wcsunits.h wcsutil.h
+                        wcs.h wcsconfig.h wcserr.h wcsmath.h wcsprintf.h \
+                        wcstrig.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
-			wcshdr.h wcsmath.h
+                        wcshdr.h wcsmath.h
+$(WCSLIB)(wcserr.o)   : wcserr.h wcsprintf.h
 $(WCSLIB)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
-                        wcserr.h wcsfix.h wcsmath.h wcsunits.h
+                        wcserr.h wcsfix.h wcsmath.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcshdr.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
-			wcshdr.h wcsutil.h
+                        wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcspih.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
-			wcshdr.h wcsmath.h
+                        wcshdr.h wcsmath.h
 $(WCSLIB)(wcsprintf.o): wcsprintf.h
-$(WCSLIB)(wcstrig.o)  : wcsmath.h wcstrig.h
+$(WCSLIB)(wcstrig.o)  : wcsconfig.h wcsmath.h wcstrig.h
 $(WCSLIB)(wcsulex.o)  : wcserr.h wcsmath.h wcsunits.h
 $(WCSLIB)(wcsunits.o) : wcserr.h wcsunits.h
 $(WCSLIB)(wcsutil.o)  : wcsutil.h
 $(WCSLIB)(wcsutrn.o)  : wcserr.h wcsunits.h
 
-tbth1 tbth1_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcsfix.h wcshdr.h
-tcel1   : cel.h prj.h
-tcel2   : cel.h prj.h
-tfitshdr tfitshdr_cfitsio : wcsconfig.h wcsconfig_tests.h fitshdr.h
-tlin    : lin.h
+tbth1 tbth1_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsconfig.h \
+                      wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h
+tcel1   : cel.h prj.h wcserr.h
+tcel2   : cel.h prj.h wcserr.h
+tfitshdr tfitshdr_cfitsio : fitshdr.h wcsconfig.h wcsconfig_tests.h
+tlin    : lin.h wcserr.h
 tlog    : log.h
-tpih1 tpih1_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcsfix.h wcshdr.h wcsprintf.h
-tpih2 tpih2_cfitsio : cel.h wcsconfig.h wcsconfig_tests.h lin.h prj.h spc.h \
-                      spx.h tab.h wcs.h wcshdr.h
-tprj1   : prj.h wcstrig.h
-tprj2   : prj.h
-tspc    : spc.h spx.h wcstrig.h
-tsph    : sph.h wcstrig.h
-tsphdpa : sph.h wcstrig.h
-tspx    : spx.h
-ttab1   : tab.h
-ttab2   : tab.h
-ttab3   : prj.h tab.h
-tunits  : wcsunits.h
-twcs    : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h
-twcsfix : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h wcsunits.h
-twcshdr : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
-twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h
-twcssub : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h
-twcstab : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcshdr.h
+tpih1 tpih1_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsconfig.h \
+                      wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h wcsprintf.h
+tpih2 tpih2_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsconfig.h \
+                      wcsconfig_tests.h wcserr.h wcshdr.h
+tprj1   : prj.h wcsconfig.h wcserr.h wcstrig.h
+tprj2   : prj.h wcserr.h
+tspc    : spc.h spx.h wcsconfig.h wcserr.h wcstrig.h
+tsph    : sph.h wcsconfig.h wcstrig.h
+tsphdpa : sph.h
+tspx    : spx.h wcserr.h
+ttab1   : tab.h wcserr.h
+ttab2   : tab.h wcserr.h
+ttab3   : prj.h tab.h wcserr.h
+tunits  : wcserr.h wcsunits.h
+twcs    : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h wcs.h wcsconfig.h \
+          wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h wcslib.h wcsmath.h \
+          wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
+twcsfix : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h wcsfix.h \
+          wcsunits.h
+twcshdr : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
+          tab.h wcs.h wcsconfig.h wcserr.h wcsfix.h wcshdr.h wcslib.h \
+          wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
+twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h wcserr.h
+twcssub : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h
+twcstab : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
+          tab.h wcs.h wcsconfig.h wcserr.h wcsfix.h wcshdr.h wcslib.h \
+          wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
 
 run_tbth1 run_tbth1_cfitsio : bth.fits
 run_tfitshdr run_tfitshdr_cfitsio : pih.fits
