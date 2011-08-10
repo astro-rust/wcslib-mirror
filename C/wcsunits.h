@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcsunits.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -101,9 +101,10 @@
 =                         value *= scale;
 *
 *   err       struct wcserr **
-*                       For function return values > 1, this struct will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.
 *
 * Function return value:
 *             int       Status return value:
@@ -149,9 +150,10 @@
 *                       bracket will be preserved without modification.
 *
 *   err       struct wcserr **
-*                       When the return value >= 2, this structure will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.
 *
 * Function return value:
 *             int       Status return value:
@@ -241,9 +243,10 @@
 *                       quantity and its canonical units.
 *
 *   err       struct wcserr **
-*                       When the return value >= 2, this structure will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.
 *
 * Function return value:
 *             int       Status return value:

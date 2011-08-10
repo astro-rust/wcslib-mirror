@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcsfix.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -197,7 +197,7 @@
 *                         5: Invalid parameter value.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 * Notes:
 *   The MJD algorithms used by datfix() are from D.A. Hatcher, 1984, QJRAS,
@@ -255,7 +255,7 @@
 *                            parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * spcfix() - Translate AIPS-convention spectral types
@@ -284,7 +284,7 @@
 *                            parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * cylfix() - Fix malformed cylindrical projections
@@ -318,7 +318,7 @@
 *                        10: Could not determine reference pixel value.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * Global variable: const char *wcsfix_errmsg[] - Status return messages

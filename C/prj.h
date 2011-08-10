@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: prj.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spherical map projections
@@ -210,7 +210,7 @@
 *                         2: Invalid projection parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * prjx2s() - Generic Cartesian-to-spherical deprojection
@@ -249,7 +249,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * prjs2x() - Generic spherical-to-Cartesian projection
@@ -289,7 +289,7 @@
 *                            were, invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * ???set() - Specific setup routines for the prjprm struct
@@ -308,7 +308,7 @@
 *                         2: Invalid projection parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * ???x2s() - Specific Cartesian-to-spherical deprojection routines
@@ -345,7 +345,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * ???s2x() - Specific spherical-to-Cartesian projection routines
@@ -383,7 +383,7 @@
 *                            were, invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       prjprm::err.
+*                       prjprm::err if enabled, see wcserr_enable().
 *
 *
 * prjprm struct - Projection parameters
@@ -511,8 +511,8 @@
 *     (phi_0,theta_0).
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this struct contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this struct
+*     contains detailed information about the error, see wcserr_enable().
 *
 *   double w[10]
 *     (Returned) Intermediate floating-point values derived from the

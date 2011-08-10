@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: spc.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spectral coordinate systems
@@ -242,7 +242,7 @@
 *                         2: Invalid spectral parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       spcprm::err.
+*                       spcprm::err if enabled, see wcserr_enable().
 *
 *
 * spcx2s() - Transform to spectral coordinates
@@ -279,7 +279,7 @@
 *                            as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       spcprm::err.
+*                       spcprm::err if enabled, see wcserr_enable().
 *
 *
 * spcs2x() - Transform spectral coordinates
@@ -317,7 +317,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       spcprm::err.
+*                       spcprm::err if enabled, see wcserr_enable().
 *
 *
 * spctype() - Spectral CTYPEia keyword analysis
@@ -716,8 +716,8 @@
 *     (An unused variable inserted for alignment purposes only.)
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this structure contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this structure
+*     contains detailed information about the error, see wcserr_enable().
 *
 *   int (*spxX2P)(SPX_ARGS)
 *     (Returned) The first and ...

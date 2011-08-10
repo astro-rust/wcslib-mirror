@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: lin.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: lin.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -101,7 +101,7 @@
 *                         2: Memory allocation failed.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       linprm::err.
+*                       linprm::err if enabled, see wcserr_enable().
 *
 *
 * lincpy() - Copy routine for the linprm struct
@@ -134,7 +134,7 @@
 *                         2: Memory allocation failed.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       linprm::err.
+*                       linprm::err if enabled, see wcserr_enable().
 *
 *
 * linfree() - Destructor for the linprm struct
@@ -193,7 +193,7 @@
 *                         3: PCi_ja matrix is singular.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       linprm::err.
+*                       linprm::err if enabled, see wcserr_enable().
 *
 *
 * linp2x() - Pixel-to-world linear transformation
@@ -224,7 +224,7 @@
 *                         3: PCi_ja matrix is singular.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       linprm::err.
+*                       linprm::err if enabled, see wcserr_enable().
 *
 *
 * linx2p() - World-to-pixel linear transformation
@@ -254,7 +254,7 @@
 *                         3: PCi_ja matrix is singular.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       linprm::err.
+*                       linprm::err if enabled, see wcserr_enable().
 *
 *
 * linprm struct - Linear transformation parameters
@@ -338,8 +338,8 @@
 *     linprm::piximg matrix.
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this struct contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this struct
+*     contains detailed information about the error, see wcserr_enable().
 *
 *   int i_naxis
 *     (For internal use only.)

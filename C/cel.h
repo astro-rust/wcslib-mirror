@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: cel.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -138,7 +138,7 @@
 *                            parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       celprm::err.
+*                       celprm::err if enabled, see wcserr_enable().
 *
 *
 * celx2s() - Pixel-to-world celestial transformation
@@ -181,7 +181,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       celprm::err.
+*                       celprm::err if enabled, see wcserr_enable().
 *
 *
 * cels2x() - World-to-pixel celestial transformation
@@ -224,7 +224,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       celprm::err.
+*                       celprm::err if enabled, see wcserr_enable().
 *
 *
 * celprm struct - Celestial transformation parameters
@@ -335,8 +335,8 @@
 *     computation.
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this struct contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this struct
+*     contains detailed information about the error, see wcserr_enable().
 *
 *
 * Global variable: const char *cel_errmsg[] - Status return messages

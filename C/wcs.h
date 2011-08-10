@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcs.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -156,7 +156,7 @@
 *                         2: Memory allocation failed.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcsnpv() - Memory allocation for PVi_ma
@@ -271,7 +271,7 @@
 *                        13: Non-separable subimage coordinate system.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 * Notes:
 *   Combinations of subimage axes of particular types may be extracted in the
@@ -400,7 +400,7 @@
 *                            parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcsp2s() - Pixel-to-world transformation
@@ -464,7 +464,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcss2p() - World-to-pixel transformation
@@ -530,7 +530,7 @@
 *                            invalid, as indicated by the stat vector.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcsmix() - Hybrid coordinate transformation
@@ -614,7 +614,7 @@
 *                        11: No solution found in the specified interval.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 * Notes:
 *   Initially the specified solution interval is checked to see if it's a
@@ -680,7 +680,7 @@
 *                            axis).
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcsprm struct - Coordinate transformation parameters
@@ -1149,8 +1149,8 @@
 *     prologue to spc.h).
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this struct contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this struct
+*     contains detailed information about the error, see wcserr_enable().
 *
 *   int m_flag
 *     (For internal use only.)
