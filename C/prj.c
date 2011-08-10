@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: prj.c,v 4.7.1.4 2011/08/10 04:24:32 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -103,7 +103,7 @@ const char *prj_errmsg[] = {
   "One or more of the (x,y) coordinates were invalid",
   "One or more of the (phi,theta) coordinates were invalid"};
 
-/* Some convenience macros for creating common projection errors */
+/* Convenience macros for generating common error messages. */
 #define PRJERR_BAD_PARAM_SET(function) \
   wcserr_set(&(prj->err), PRJERR_BAD_PARAM, function, __FILE__, __LINE__, \
     "Invalid parameters for %s projection", prj->name);
