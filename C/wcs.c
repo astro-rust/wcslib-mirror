@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.7.1.5 2011/08/10 05:14:13 cal103 Exp $
+  $Id: wcs.c,v 4.7.1.6 2011/08/10 05:31:04 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1435,14 +1435,15 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  wcserr_prt(wcs->err, prefix);
-  wcserr_prt(wcs->lin.err, prefix);
-  wcserr_prt(wcs->cel.err, prefix);
-  wcserr_prt(wcs->cel.prj.err, prefix);
-  wcserr_prt(wcs->spc.err, prefix);
-  if (wcs->tab) {
-    for (j = 0; j < wcs->ntab; j++) {
-      wcserr_prt((wcs->tab + j)->err, prefix);
+  if (!wcserr_prt(wcs->err, prefix)) {
+    wcserr_prt(wcs->lin.err, prefix);
+    wcserr_prt(wcs->cel.err, prefix);
+    wcserr_prt(wcs->cel.prj.err, prefix);
+    wcserr_prt(wcs->spc.err, prefix);
+    if (wcs->tab) {
+      for (j = 0; j < wcs->ntab; j++) {
+        wcserr_prt((wcs->tab + j)->err, prefix);
+      }
     }
   }
 
