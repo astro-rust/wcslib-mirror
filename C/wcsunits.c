@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcsunits.c,v 4.7.1.4 2011/08/10 06:36:22 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -104,7 +104,7 @@ int wcsunits(
     have, want, scale, offset, power, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int wcsunitse(
   const char have[],
