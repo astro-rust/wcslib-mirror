@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: log.h,v 4.7.1.4 2011/08/10 04:15:37 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement logarithmic coordinate systems as
@@ -93,14 +93,11 @@
 *
 *   stat      int[]     Status return value status for each vector element:
 *                         0: Success.
-*                         1: Invalid value of x.
 *
 * Function return value:
 *             int       Status return value:
 *                         0: Success.
 *                         2: Invalid log-coordinate reference value.
-*                         3: One or more of the x coordinates were invalid,
-*                            as indicated by the stat vector.
 *
 *
 * logs2x() - Transform logarithmic coordinates
