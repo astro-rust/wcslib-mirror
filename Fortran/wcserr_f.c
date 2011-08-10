@@ -28,12 +28,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr_f.c,v 0.1 2011/08/09 02:53:05 cal103 Exp $
+  $Id: wcserr_f.c,v 0.2 2011/08/10 07:05:56 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
 
 #include <wcserr.h>
+#include <wcsutil.h>
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
