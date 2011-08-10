@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcsfix.c,v 4.7.1.4 2011/08/10 05:50:57 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -604,7 +604,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
       }
     }
 
-    if (!wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0], stat)) {
+    if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
+                          stat))) {
       for (j = 0; j < 4; j++) {
         if (phi[j] < phimin) phimin = phi[j];
         if (phi[j] > phimax) phimax = phi[j];
@@ -612,7 +613,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
     }
   }
 
-  if (phimin > phimax) return wcs->err->status;
+  if (phimin > phimax) return status;
 
   /* Any changes needed? */
   if (phimin >= -180.0 && phimax <= 180.0) return FIXERR_NO_CHANGE;
