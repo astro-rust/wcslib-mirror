@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: spc.c,v 4.7.1.4 2011/08/10 04:35:07 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -702,7 +702,7 @@ int spctyp(
     ctypei, stype, scode, sname, units, ptype, xtype, restreq, NULL);
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int spctype(
   const char ctypei[9],
@@ -881,7 +881,7 @@ int spcspx(
                  crvalX, dXdS, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int spcspxe(
   const char ctypeS[9],
@@ -1053,7 +1053,7 @@ int spcxps(
                  crvalS, dSdX, NULL);
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int spcxpse(
   const char ctypeS[9],
@@ -1227,7 +1227,7 @@ int spctrn(
                  ctypeS2, crvalS2, cdeltS2, NULL);
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int spctrne(
   const char ctypeS1[9],
