@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: lin.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: lin.c,v 4.7.1.4 2011/08/10 04:17:02 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -85,7 +85,7 @@ struct linprm *lin;
   }
 
 
-  if (naxis <= 0) {
+  if (naxis < 1) {
     return wcserr_set(WCSERR_SET(LINERR_MEMORY),
       "naxis must be positive (got %d)", naxis);
   }
@@ -218,7 +218,7 @@ struct linprm *lindst;
   err = &(lindst->err);
 
   naxis = linsrc->naxis;
-  if (naxis <= 0) {
+  if (naxis < 1) {
     return wcserr_set(WCSERR_SET(LINERR_MEMORY),
       "naxis must be positive (got %d)", naxis);
   }
