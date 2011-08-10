@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.7.1.3 2011/08/09 03:10:06 cal103 Exp $
+  $Id: twcs.c,v 4.7.1.4 2011/08/10 07:23:43 cal103 Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -405,7 +405,7 @@ void test_errors()
   }
   status = wcsset(&wcs);
   check_error(&wcs, status, WCSERR_BAD_CTYPE,
-    "Multiple CUBEFACE axes (in CTYPE0 and CTYPE1)");
+    "Multiple CUBEFACE axes (in CTYPE1 and CTYPE2)");
 
   /* Test 6. */
   wcs.flag = 0;
@@ -415,7 +415,7 @@ void test_errors()
   }
   status = wcsset(&wcs);
   check_error(&wcs, status, WCSERR_BAD_CTYPE,
-    "Unrecognized projection code (FOO in CTYPE0)");
+    "Unrecognized projection code (FOO in CTYPE1)");
 
   /* Test 7. */
   wcs.flag = 0;
