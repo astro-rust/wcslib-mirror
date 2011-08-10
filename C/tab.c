@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: tab.c,v 4.7.1.4 2011/08/10 04:49:56 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1584,6 +1584,6 @@ int tabvox(
     }
   }
 
-  /* No solution in this sub-)voxel. */
+  /* No solution in this sub-voxel. */
   return 1;
 }
