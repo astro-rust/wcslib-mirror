@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr.h,v 0.0.1.2 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcserr.h,v 0.0.1.3 2011/08/10 05:27:38 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcserr routines
@@ -85,6 +85,8 @@
 * ------------------------------------------------
 * wcserr_enable() enables or disables wcserr error messaging.  By default it
 * is disabled.
+*
+* PLEASE NOTE: This function is not thread-safe.
 *
 * Given:
 *   enable    int       If true (non-zero), enable error messaging, else
@@ -220,6 +222,7 @@ int wcserr_prt(const struct wcserr *err, const char *prefix);
 
 
 /* INTERNAL USE ONLY -------------------------------------------------------*/
+
 int wcserr_set(struct wcserr **err, int status, const char *function,
   const char *file, int line_no, const char *format, ...);
 
