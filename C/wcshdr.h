@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcshdr.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: wcshdr.h,v 4.7.1.4 2011/08/10 06:27:02 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -776,7 +776,7 @@
 *                         3: Invalid tabular parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 *
 * wcsidx() - Index alternate coordinate representations
@@ -945,7 +945,7 @@
 *                       (*header)[0], the second at (*header)[80], etc.
 *
 * Function return value:
-*             int       Status return value:
+*             int       Status return value (associated with wcs_errmsg[]):
 *                         0: Success.
 *                         1: Null wcsprm pointer passed.
 *                         2: Memory allocation failed.
@@ -958,7 +958,7 @@
 *                            parameters.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       wcsprm::err.
+*                       wcsprm::err if enabled, see wcserr_enable().
 *
 * Notes:
 *   wcshdo() interprets the "relax" argument as a vector of flag bits to
@@ -1051,6 +1051,7 @@
 * Global variable: const char *wcshdr_errmsg[] - Status return messages
 * ---------------------------------------------------------------------
 * Error messages to match the status value returned from each function.
+* Use wcs_errmsg[] for status returns from wcshdo().
 *
 *===========================================================================*/
 
@@ -1102,9 +1103,10 @@ enum wcshdr_errmsg_enum {
   WCSHDRERR_SUCCESS            = 0,	/* Success. */
   WCSHDRERR_NULL_POINTER       = 1,	/* Null wcsprm pointer passed. */
   WCSHDRERR_MEMORY             = 2,	/* Memory allocation failed. */
-  WCSHDRERR_BAD_TABULAR_PARAMS = 3,	/* Invalid tabular parameters. */
-  WCSHDRERR_PARSER             = 4	/* Fatal error returned by Flex
+  WCSHDRERR_BAD_COLUMN         = 3,	/* Invalid column selection. */
+  WCSHDRERR_PARSER             = 4,	/* Fatal error returned by Flex
 					   parser. */
+  WCSHDRERR_BAD_TABULAR_PARAMS = 5 	/* Invalid tabular parameters. */
 };
 
 int wcspih(char *header, int nkeyrec, int relax, int ctrl, int *nreject,
