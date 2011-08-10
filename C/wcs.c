@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.7.1.4 2011/08/09 02:20:15 cal103 Exp $
+  $Id: wcs.c,v 4.7.1.5 2011/08/10 05:14:13 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -81,9 +81,9 @@ const char *wcs_errmsg[] = {
 #define signbit(X) ((X) < 0.0 ? 1 : 0)
 #endif
 
-/* Internal helper functions, not intended for general use. */
-int  wcs_types(struct wcsprm *);
-int  wcs_units(struct wcsprm *);
+/* Internal helper functions, not for general use. */
+static int wcs_types(struct wcsprm *);
+static int wcs_units(struct wcsprm *);
 
 /*--------------------------------------------------------------------------*/
 
@@ -1658,7 +1658,7 @@ int wcsset(struct wcsprm *wcs)
 
         if (wcs->cdelt[i] == 0.0) {
           return wcserr_set(WCSERR_SET(WCSERR_SINGULAR_MTX),
-            "Singular transformation matrix");
+            "Singular transformation matrix, CDELT%d is zero", i+1);
         }
         lambda = wcs->cdelt[j]/wcs->cdelt[i];
 
@@ -1696,7 +1696,7 @@ int wcsset(struct wcsprm *wcs)
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int wcs_types(struct wcsprm *wcs)
 
@@ -1809,7 +1809,7 @@ int wcs_types(struct wcsprm *wcs)
           /* Multiple CUBEFACE axes! */
           return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE),
             "Multiple CUBEFACE axes (in CTYPE%d%.1s and CTYPE%d%.1s)",
-            wcs->cubeface, alt, i, alt);
+            wcs->cubeface+1, alt, i+1, alt);
         }
 
       } else if (spctyp(ctypei, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0) == 0) {
@@ -1831,7 +1831,7 @@ int wcs_types(struct wcsprm *wcs)
       if (wcs->spec >= 0) {
         return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE),
           "Multiple spectral axes (in CTYPE%d%.1s and CTYPE%d%.1s)",
-          wcs->spec, alt, i, alt);
+          wcs->spec+1, alt, i+1, alt);
       }
 
       wcs->spec = i;
@@ -1856,7 +1856,7 @@ int wcs_types(struct wcsprm *wcs)
         wcs->types[i] = -1;
         return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE),
           "Unrecognized projection code (%s in CTYPE%d%.1s)",
-          ctypei+5, i, alt);
+          ctypei+5, i+1, alt);
       }
     }
 
@@ -1910,7 +1910,7 @@ int wcs_types(struct wcsprm *wcs)
         wcs->lat = -1;
         return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE),
           "Unrecognized celestial type (%5s in CTYPE%d%.1s)",
-          ctypei, i, alt);
+          ctypei, i+1, alt);
       }
 
       if (wcs->lat >= 0) wcs->types[i]++;
@@ -1925,7 +1925,7 @@ int wcs_types(struct wcsprm *wcs)
         wcs->lat = -1;
         return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE), "Inconsistent "
           "projection types (expected %s, got %s in CTYPE%d%.1s)", requir,
-          ctypei, i, alt);
+          ctypei, i+1, alt);
       }
 
       *ndx = i;
@@ -1960,7 +1960,7 @@ int wcs_types(struct wcsprm *wcs)
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
 
 int wcs_units(struct wcsprm *wcs)
 
