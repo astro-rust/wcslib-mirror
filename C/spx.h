@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx.h,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: spx.h,v 4.7.1.4 2011/08/11 03:51:48 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spectral coordinate systems
@@ -154,7 +154,7 @@
 *                         3: Invalid spectral variable.
 *
 *                       For returns > 1, a detailed error message is set in
-*                       spxprm::err.
+*                       spxprm::err if enabled, see wcserr_enable().
 *
 * freqafrq(), afrqfreq(), freqener(), enerfreq(), freqwavn(), wavnfreq(),
 * freqwave(), wavefreq(), freqawav(), awavfreq(), waveawav(), awavwave(),
@@ -406,8 +406,8 @@
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).
 *
 *   struct wcserr *err
-*     (Returned) When an error status is returned, this struct contains
-*     detailed information about the error.
+*     (Returned) If enabled, when an error status is returned this struct
+*     contains detailed information about the error, see wcserr_enable().
 *
 *
 * Global variable: const char *spx_errmsg[] - Status return messages
