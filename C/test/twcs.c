@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.7.1.4 2011/08/10 07:23:43 cal103 Exp $
+  $Id: twcs.c,v 4.7.1.5 2011/08/11 03:02:31 cal103 Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -391,15 +391,10 @@ void test_errors()
 
   /* Test 3. */
   wcs.flag = 0;
-  status = wcsini(1, 1 << 30, &wcs);
-  check_error(&wcs, status, WCSERR_MEMORY, "Memory allocation failed");
-
-  /* Test 4. */
-  wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   check_error(&wcs, status, WCSERR_SUCCESS, "");
 
-  /* Test 5. */
+  /* Test 4. */
   for (i = 0; i < 2; i++) {
     strcpy(wcs.ctype[i], &multiple_cubeface[i][0]);
   }
@@ -407,7 +402,7 @@ void test_errors()
   check_error(&wcs, status, WCSERR_BAD_CTYPE,
     "Multiple CUBEFACE axes (in CTYPE1 and CTYPE2)");
 
-  /* Test 6. */
+  /* Test 5. */
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (i = 0; i < 2; i++) {
@@ -417,7 +412,7 @@ void test_errors()
   check_error(&wcs, status, WCSERR_BAD_CTYPE,
     "Unrecognized projection code (FOO in CTYPE1)");
 
-  /* Test 7. */
+  /* Test 6. */
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (i = 0; i < 2; i++) {
