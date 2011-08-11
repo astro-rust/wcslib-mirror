@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.7.1.3 2011/08/10 07:25:19 cal103 Exp $
+* $Id: twcs.f,v 4.7.1.4 2011/08/11 03:04:15 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -311,23 +311,17 @@
 
 *     Test 3.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
-      status = WCSINI (1000000000, WCS)
-      CALL CHECK_ERROR (WCS, STATUS, WCSERR_MEMORY,
-     :  'Memory allocation failed')
-
-*     Test 4.
-      STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSINI (2, WCS)
       CALL CHECK_ERROR (WCS, STATUS, WCSERR_SUCCESS, ' ')
 
-*     Test 5.
+*     Test 4.
       STATUS = WCSPUT (WCS, WCS_CTYPE, 'CUBEFACE', 1, 0)
       STATUS = WCSPUT (WCS, WCS_CTYPE, 'CUBEFACE', 2, 0)
       STATUS = WCSSET (WCS)
       CALL CHECK_ERROR (WCS, STATUS, WCSERR_BAD_CTYPE,
      :  'Multiple CUBEFACE axes (in CTYPE1 and CTYPE2)')
 
-*     Test 6.
+*     Test 5.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSINI (2, WCS)
       STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---FOO', 1, 0)
@@ -336,7 +330,7 @@
       CALL CHECK_ERROR (WCS, STATUS, WCSERR_BAD_CTYPE,
      :  'Unrecognized projection code (FOO in CTYPE1)')
 
-*     Test 7.
+*     Test 6.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSINI (2, WCS)
       STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---TAN', 1, 0)
