@@ -33,7 +33,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.7.1.2 2011/08/09 08:38:15 cal103 Exp $
+# $Id: GNUmakefile,v 4.7.1.3 2011/08/11 04:26:21 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -186,6 +186,7 @@ clean :
 	-  $(RM) -r *.o *.i a.out core fort.* *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
+	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N)
 	-  $(RM) $(TEST_P) tpih2 twcstab
 	-  $(RM) tofits pih.fits
