@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tfitshdr.c,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+  $Id: tfitshdr.c,v 4.7.1.2 2011/08/12 05:36:41 cal103 Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -234,7 +234,7 @@ int main()
       break;
     case 5:
       /* Float. */
-      sprintf(text, "%+13.6E", kptr->keyvalue.f);
+      sprintf(text, "%+13.6e", kptr->keyvalue.f);
       break;
     case 6:
       /* Int complex. */
@@ -243,7 +243,7 @@ int main()
       break;
     case 7:
       /* Float complex. */
-      sprintf(text, "%+13.6E  %+13.6E", kptr->keyvalue.c[0],
+      sprintf(text, "%+13.6e  %+13.6e", kptr->keyvalue.c[0],
                                         kptr->keyvalue.c[1]);
       break;
     case 8:

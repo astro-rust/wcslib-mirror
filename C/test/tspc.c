@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tspc.c,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+  $Id: tspc.c,v 4.7.1.2 2011/08/12 05:35:50 cal103 Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
@@ -241,7 +241,7 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
     spec1[j] = (j+1 - crpixj)*cdeltS;
   }
 
-  printf("%4s (CRVALk+w) range: %13.6E to %13.6E, step: %13.6E\n", ctypeS,
+  printf("%4s (CRVALk+w) range: %13.6e to %13.6e, step: %13.6e\n", ctypeS,
     crvalS+spec1[0], crvalS+spec1[naxisj-1], cdeltS);
 
 
@@ -269,13 +269,13 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
   /* Test closure. */
   for (j = 0; j < naxisj; j++) {
     if (stat1[j]) {
-      printf("%s: w =%20.12E -> %s = ???, stat = %d\n", ctypeS, spec1[j],
+      printf("%s: w =%20.12e -> %s = ???, stat = %d\n", ctypeS, spec1[j],
              spc.type, stat1[j]);
       continue;
     }
 
     if (stat2[j]) {
-      printf("%s: w =%20.12E -> %s =%20.12E -> w = ???, stat = %d\n",
+      printf("%s: w =%20.12e -> %s =%20.12e -> w = ???, stat = %d\n",
              ctypeS, spec1[j], spc.type, spec2[j], stat2[j]);
       continue;
     }
@@ -284,13 +284,13 @@ double cdeltX, crpixj, crvalX, restfrq, restwav;
     if (resid > residmax) residmax = resid;
 
     if (resid > tol) {
-      printf("%s: w =%20.12E -> %s =%20.12E ->\n          w =%20.12E,  "
-             "resid =%20.12E\n", ctypeS, spec1[j], spc.type, spec2[j],
+      printf("%s: w =%20.12e -> %s =%20.12e ->\n          w =%20.12e,  "
+             "resid =%20.12e\n", ctypeS, spec1[j], spc.type, spec2[j],
              clos[j], resid);
     }
   }
 
-  printf("%s: Maximum closure residual = %.12E pixel\n", ctypeS, residmax);
+  printf("%s: Maximum closure residual = %.1e pixel.\n", ctypeS, residmax);
 
 
   /* Draw graph. */
