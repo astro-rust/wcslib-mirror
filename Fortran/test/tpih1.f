@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tpih1.f,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+* $Id: tpih1.f,v 4.7.1.2 2011/08/12 08:34:26 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -111,7 +111,9 @@
  80   FORMAT (/,'Illegal-WCS header keyrecords rejected by wcspih():')
       RELAX = WCSHDR_all
       CTRL = -2
+
 *     WCSPIH will allocate memory for NWCS intialized WCSPRM structs.
+      CALL FLUSH(6)
       IERR = WCSPIH (HEADER, NKEYRC, RELAX, CTRL, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
         WRITE (*, 90) IERR
@@ -162,6 +164,7 @@
           GO TO 190
         END IF
 
+        CALL FLUSH(6)
         IERR = WCSPRT (WCS)
         IF (IERR.NE.0) THEN
           WRITE (*, 180) IERR

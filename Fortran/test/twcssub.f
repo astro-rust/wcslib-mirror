@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcssub.f,v 4.7.1.2 2011/08/12 02:28:47 cal103 Exp $
+* $Id: twcssub.f,v 4.7.1.3 2011/08/12 08:34:26 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -133,8 +133,9 @@
       WRITE (*, 60)
  60   FORMAT (
      :  'Testing WCSLIB subimage extraction subroutine (twcssub.f)',/,
-     :  '---------------------------------------------------------',/,
+     :  '---------------------------------------------------------',//,
      :  'Initial contents of wcsprm struct:')
+      CALL FLUSH(6)
       STATUS = WCSPRT (WCS)
 
 
@@ -149,6 +150,7 @@
       STATUS = WCSPUT (WCSEXT, WCS_FLAG, -1, 0, 0)
       STATUS = WCSSUB (WCS, NSUB, AXES, WCSEXT)
 
+      CALL FLUSH(6)
       IF (STATUS.NE.0) THEN
         STATUS = WCSPERR (WCSEXT, CHAR(0))
       ELSE
@@ -169,8 +171,8 @@
       STATUS = WCSSUB(WCS, NSUB, AXES, WCSEXT)
       IF (STATUS.EQ.WCSERR_NON_SEPARABLE) THEN
         WRITE (6, 80) WCSERR_NON_SEPARABLE
- 80     FORMAT (//,'Received wcssub status',I3,' for a non-separable ',
-     :    'subimage coordinate system,',/,'as expected.')
+ 80     FORMAT (//,'Received wcssub status',I3,' as expected for a '
+     :    'non-separable subimage',/,'coordinate system.')
       ELSE
         WRITE (6, 90) WCSERR_NON_SEPARABLE, STATUS
  90     FORMAT (//,'ERROR: expected wcssub status',I3,' for a non-',

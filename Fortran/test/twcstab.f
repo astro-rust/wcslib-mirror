@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+* $Id: twcstab.f,v 4.7.1.2 2011/08/12 08:34:26 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -72,6 +72,7 @@
       STATUS = 0
       CALL FTOPEN (IUNIT, INFILE, 0, BLOKSZ, STATUS)
       IF (STATUS.NE.0) THEN
+        CALL FLUSH(6)
         CALL FTRPRT ('STDERR', STATUS)
         GO TO 999
       END IF
@@ -141,6 +142,7 @@
       STATUS = WCSGET (WCS, WCS_WTB,  WTB)
       STATUS = FTWCST (IUNIT, NWTB, WTB, STATUS)
       IF (STATUS.NE.0) THEN
+        CALL FLUSH(6)
         CALL FTRPRT ('STDERR', STATUS)
         GO TO 999
       END IF
@@ -169,6 +171,7 @@
       END IF
 
 *     Do something with it.
+      CALL FLUSH(6)
       STATUS = WCSPRT (WCS)
 
 *     Clean up.

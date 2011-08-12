@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.7.1.6 2011/08/12 04:48:02 cal103 Exp $
+* $Id: twcs.f,v 4.7.1.7 2011/08/12 08:34:26 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -234,7 +234,7 @@
       NFAIL2 = NFAIL2 + TEST_ERRORS()
 
       IF (NFAIL1.NE.0 .OR. NFAIL2.NE.0) THEN
-        IF (NfAIL1.NE.0) THEN
+        IF (NFAIL1.NE.0) THEN
           WRITE (*, 140) NFAIL1
  140      FORMAT (/,'FAIL:',I5,' closure residuals exceed reporting ',
      :      'tolerance.')
@@ -394,12 +394,14 @@
  10   FORMAT (/,'Test ',I2,'...')
 
       IF (STATUS.EQ.EXSTATUS .AND. ERRMSG.EQ.EXMSG) THEN
+        CALL FLUSH(6)
         ISTAT = WCSPERR (WCS, 'OK: '//CHAR(0))
         WRITE (*, *) '...succeeded.'
         CHECK_ERROR = 0
       ELSE
         WRITE (*, 20) EXSTATUS, EXMSG(:ILEN(EXMSG))
  20     FORMAT ('Expected error ',I2,': ''',A,''', got')
+        CALL FLUSH(6)
         ISTAT = WCSPERR (WCS, CHAR(0))
         WRITE (*, *) '...failed.'
         CHECK_ERROR = 1

@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcsfix.f,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+* $Id: twcsfix.f,v 4.7.1.2 2011/08/12 08:34:26 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -98,6 +98,7 @@
       CALL PARSER (WCS)
 
 *     Print the unmodified struct.
+      CALL FLUSH(6)
       STATUS = WCSPRT (WCS)
       WRITE (*, 20)
  20   FORMAT (/,'------------------------------------',
@@ -111,6 +112,7 @@
         GO TO 999
       END IF
 
+      CALL FLUSH(6)
       STATUS = WCSPRT (WCS)
       WRITE (*, 20)
 
@@ -131,6 +133,7 @@
         GO TO 999
       END IF
 
+      CALL FLUSH(6)
       STATUS = WCSPRT (WCS)
 
       STATUS = WCSFREE (WCS)
