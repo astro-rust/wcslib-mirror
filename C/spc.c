@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.7.1.4 2011/08/10 04:35:07 cal103 Exp $
+  $Id: spc.c,v 4.7.1.5 2011/08/12 05:42:29 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -193,7 +193,7 @@ int spcprt(const struct spcprm *spc)
 
   wcsprintf("    isGrism: %d\n", spc->isGrism);
 
-  wcsprintf("        err: %p\n", (void *)spc->err);
+  WCSPRINTF_PTR("        err: ", spc->err, "\n");
   if (spc->err) {
     wcserr_prt(spc->err, "");
   }

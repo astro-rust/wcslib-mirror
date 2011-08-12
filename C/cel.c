@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel.c,v 4.7.1.3 2011/08/09 02:43:50 cal103 Exp $
+  $Id: cel.c,v 4.7.1.4 2011/08/12 05:42:29 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -150,7 +150,7 @@ const struct celprm *cel;
   }
   wcsprintf("     isolat: %d\n", cel->isolat);
 
-  wcsprintf("        err: %p\n", (void *)cel->err);
+  WCSPRINTF_PTR("        err: ", cel->err, "\n");
   if (cel->err) {
     wcserr_prt(cel->err, "");
   }

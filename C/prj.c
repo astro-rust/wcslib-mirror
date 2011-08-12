@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.7.1.4 2011/08/10 04:24:32 cal103 Exp $
+  $Id: prj.c,v 4.7.1.5 2011/08/12 05:42:29 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -262,7 +262,7 @@ const struct prjprm *prj;
   wcsprintf("         x0: %f\n", prj->x0);
   wcsprintf("         y0: %f\n", prj->y0);
 
-  wcsprintf("        err: %p\n", (void *)prj->err);
+  WCSPRINTF_PTR("        err: ", prj->err, "\n");
   if (prj->err) {
     wcserr_prt(prj->err, "");
   }
