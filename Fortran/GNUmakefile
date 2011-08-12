@@ -13,11 +13,12 @@
 #              object library.
 #
 #   check (or test): Compile and run the test programs.  By default they are
-#              executed in batch mode; use
+#              executed in batch mode, and non-graphical tests only report
+#              "PASS" on success.  Use
 #
 #                gmake MODE=interactive check
 #
-#              to run them interactively.
+#              to run them interactively with full diagnostic output.
 #
 #   tests:     Compile the test programs (but don't run them).
 #
@@ -33,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.7.1.3 2011/08/11 04:26:21 cal103 Exp $
+# $Id: GNUmakefile,v 4.7.1.4 2011/08/12 08:50:56 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -65,20 +66,28 @@ vpath %.in ..
 TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tfitshdr tunits \
           twcsfix
 
-# Test programs that do require PGPLOT.
+# Test programs that require CFITSIO (they don't need PGPLOT).
+TEST_C := twcstab
+
+# Test programs that require PGPLOT but not PGSBOX.
 TEST_P := tspc tprj2 tcel1 ttab2 ttab3 twcsmix
 
+# Test programs that require PGPLOT and PGSBOX.
+TEST_B := tpih2
+
 TESTS  := $(TEST_N)
-ifneq "$(PGPLOTINC)" ""
-ifneq "$(PGPLOTLIB)" ""
-  TESTS   += $(TEST_P) tpih2
+
+# Add test programs that require CFITSIO if we have it.
+ifneq "$(CFITSIOINC)" ""
+ifneq "$(CFITSIOLIB)" ""
+  TESTS  += $(TEST_C)
 endif
 endif
 
-# Test programs that require CFITSIO.
-ifneq "$(CFITSIOINC)" ""
-ifneq "$(CFITSIOLIB)" ""
-TESTS  += twcstab
+# Add test programs that require PGPLOT if we have it.
+ifneq "$(PGPLOTINC)" ""
+ifneq "$(PGPLOTLIB)" ""
+  TESTS   += $(TEST_P) $(TEST_B)
 endif
 endif
 
@@ -131,18 +140,41 @@ $(PICLIB)(%.o) : %.f
 run_% : %
 	-@ echo ''
 	-@ $(TIMER)
-	 @ if [ '$(MODE)' = interactive ] ; then \
+	 @ if [ '$(MODE)' = interactive -o '$(VALGRIND)' ] ; then \
 	     printf 'Press <CR> to run $<: ' ; \
 	     read DUMMY ; \
 	     if [ '$<' = tunits ] ; then \
-	       ./$< < ../C/test/units_test ; \
+	       $(VALGRIND) ./$< < test/units_test ; \
 	     else \
-	       ./$< ; \
+	       $(VALGRIND) ./$< ; \
 	     fi ; \
 	   else \
-	     if [ '$<' = tunits ] ; then \
-	       ./$< < ../C/test/units_test ; \
-	     elif [ '$<' != twcshdr ] ; then \
+	     if [ '$(filter $<, $(TEST_N) $(TEST_C))' ] ; then \
+	       if [ '$<' = tunits ] ; then \
+	         ./$< < ../C/test/units_test > $<.out 2>&1 ; \
+	       else \
+	         ./$< < /dev/null > $<.out 2>&1 ; \
+	       fi ; \
+	       if grep 'PASS:' $<.out > /dev/null ; then \
+	         head -2 $<.out ; \
+	         grep 'PASS:' $<.out ; \
+	       elif [ -f 'test/$<.out' ] ; then \
+	         trap 'rm -f run_test.tmp' 0 1 2 3 15 ; \
+	         sed -e 's/0x[0-9a-f][0-9a-f][0-9a-f]*/0x<address>/g' $<.out > \
+	           run_test.tmp ; \
+	         mv -f run_test.tmp $<.out ; \
+	         if cmp -s $<.out test/$<.out ; then \
+	           head -2 $<.out ; \
+	           echo 'PASS: Output agrees with ./test/$<.out' ; \
+	         else \
+	           cat $<.out ; \
+	           echo '' ; \
+	           echo 'FAIL: Output disagrees with ./test/$<.out' ; \
+	         fi ; \
+	       else \
+	         cat $<.out ; \
+	       fi ; \
+	     else \
 	       ./$< < /dev/null 2>&1 ; \
 	     fi ; \
 	   fi
@@ -183,7 +215,7 @@ install : build
 	$(INSTALL) -m 444 *.inc $(INCDIR)
 
 clean :
-	-  $(RM) -r *.o *.i a.out core fort.* *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) -r *.o *.i a.out t*.out core fort.* *.dSYM $(EXTRA_CLEAN)
 
 cleaner : clean
 	-  $(RM) .gdb_history
