@@ -28,9 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: spc_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <string.h>
 
 #include <wcserr.h>
@@ -237,6 +238,10 @@ int spcfree_(int *spc)
 int spcprt_(int *spc)
 
 {
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling SPCPRT in the Fortran code. */
+  fflush(NULL);
+
   return spcprt((struct spcprm *)spc);
 }
 
