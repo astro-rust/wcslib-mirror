@@ -28,10 +28,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: prj_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <string.h>
+
 #include <prj.h>
 
 /* Fortran name mangling. */
@@ -259,6 +261,10 @@ int prjfree_(int *prj)
 int prjprt_(int *prj)
 
 {
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling PRJPRT in the Fortran code. */
+  fflush(NULL);
+
   return prjprt((struct prjprm *)prj);
 }
 
