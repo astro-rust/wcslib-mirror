@@ -28,9 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsunits_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: wcsunits_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <string.h>
 
 #include <wcsutil.h>
@@ -95,6 +96,10 @@ int wcsutrne_(
   strncpy(unitstr_, unitstr, 72);
   unitstr_[71] = '\0';
 
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling WCSUTRNE in the Fortran code. */
+  fflush(NULL);
+
   status = wcsutrne(*ctrl, unitstr_, (struct wcserr **)err);
 
   wcsutil_blank_fill(72, unitstr_);
@@ -127,6 +132,10 @@ int wcsulexe_(
 
   strncpy(unitstr_, unitstr, 72);
   unitstr_[71] = '\0';
+
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling WCSULEXE in the Fortran code. */
+  fflush(NULL);
 
   return wcsulexe(unitstr_, func, scale, units, (struct wcserr **)err);
 }
