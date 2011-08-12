@@ -28,9 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: wcs_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <string.h>
 
 #include <wcsutil.h>
@@ -672,6 +673,10 @@ int wcsfree_(int *wcs)
 int wcsprt_(int *wcs)
 
 {
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling WCSPRT in the Fortran code. */
+  fflush(NULL);
+
   return wcsprt((struct wcsprm *)wcs);
 }
 
@@ -695,6 +700,10 @@ int wcsperr_(int *wcs, const char prefix[72])
   } else {
     prefix_[71] = '\0';
   }
+
+  /* This may or may not force the Fortran I/O buffers to be flushed. */
+  /* If not, try CALL FLUSH(6) before calling WCSPERR in the Fortran code. */
+  fflush(NULL);
 
   return wcsperr((struct wcsprm *)wcs, prefix_);
 }
