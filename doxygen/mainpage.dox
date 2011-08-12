@@ -214,7 +214,7 @@ essentially three levels, though some intermediate levels exist within these:
   translate it at this level so that the middle- and low-level routines need
   only deal with standard constructs:
   - wcsfix.h,c    -- Translator for non-standard FITS WCS constructs (uses
-                     wcsutrn()).
+                     wcsutrne()).
   - wcsutrn.l     -- Lexical translator for non-standard units specifications.
   .
   @n
@@ -230,7 +230,7 @@ essentially three levels, though some intermediate levels exist within these:
   the glue that binds together the low-level routines into a complete
   coordinate description.
   - wcs.h,c       -- Driver routines for the low-level routines.
-  - wcsunits.h,c  -- Unit conversions (uses wcsulex()).
+  - wcsunits.h,c  -- Unit conversions (uses wcsulexe()).
   - wcsulex.l     -- Lexical parser for units specifications.
   .
   @n
@@ -752,9 +752,9 @@ of the mathematical routines.
   successful and failed solutions.  @a twcssub tests the extraction of a
   coordinate description for a subimage from a wcsprm struct by wcssub().
   @n@n
-  @a tunits tests wcsutrn(), wcsunits() and wcsulex(), the units specification
-  translator, converter and parser, either interactively or using a list of
-  units specifications contained in units_test.
+  @a tunits tests wcsutrne(), wcsunitse() and wcsulexe(), the units
+  specification translator, converter and parser, either interactively or
+  using a list of units specifications contained in units_test.
 
 - Low level:
   @n
@@ -893,6 +893,10 @@ A basic coding fragment is
 
 *     Initialize.
       STATUS = WCSSET (WCS)
+      IF (STATUS.NE.0) THEN
+        CALL FLUSH(6)
+        STATUS = WCSPERR(WCS, CHAR(0))
+      ENDIF
 
 *     Find the "longitude" axis.
       STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
@@ -915,6 +919,16 @@ can (usually) be safely ignored.  If these warnings become annoying,
 type-specific variants are provided for each of the @c *PUT routines, @c *PTI,
 @c *PTD, and @c *PTC for @a int, @a double, or @a char[] and likewise @c *GTI,
 @c *GTD, and @c *GTC for the @c *GET routines.
+
+When calling wrappers for C functions that print to @a stdout, such as
+@c WCSPRT, and @c WCSPERR, or that may print to @a stderr, such as @c WCSPIH,
+@c WCSBTH, @c WCSULEXE, or @c WCSUTRNE, it may be necessary to flush the
+Fortran I/O buffers beforehand so that the output appears in the correct
+order.  The wrappers for these functions do call @c fflush(NULL), but
+depending on the particular system, this may not succeed in flushing the
+Fortran I/O buffers.  Most Fortran compilers provide the non-standard
+intrinsic @c FLUSH(), which is called with unit number 6 to flush @a stdout
+(as in the example above), and unit 0 for @a stderr.
 
 A basic assumption made by the wrappers is that an @c INTEGER variable is no
 less than half the size of a @c DOUBLE @c PRECISION.
@@ -963,5 +977,5 @@ g77.
 /*
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: mainpage.dox,v 4.7.1.4 2011/08/10 05:24:43 cal103 Exp $
+$Id: mainpage.dox,v 4.7.1.5 2011/08/12 14:59:50 cal103 Exp $
 */
