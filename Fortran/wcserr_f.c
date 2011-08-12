@@ -28,9 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr_f.c,v 0.2 2011/08/10 07:05:56 cal103 Exp $
+  $Id: wcserr_f.c,v 0.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
 
+#include <stdio.h>
 #include <string.h>
 
 #include <wcserr.h>
@@ -114,6 +115,10 @@ int wcserr_prt_(const int *err, const char prefix[72])
   char prefix_[72];
   strncpy(prefix_, prefix, 72);
   prefix_[71] = '\0';
+
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling WCSERR_PRT in the Fortran code. */
+  fflush(NULL);
 
   return wcserr_prt((const struct wcserr *)err, prefix_);
 }
