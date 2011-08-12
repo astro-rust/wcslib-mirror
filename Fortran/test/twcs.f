@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.7.1.5 2011/08/12 02:56:46 cal103 Exp $
+* $Id: twcs.f,v 4.7.1.6 2011/08/12 04:48:02 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -51,9 +51,9 @@
       INTEGER   NELEM
       PARAMETER (NELEM = 9)
 
-      INTEGER   ETEST, I, J, K, LAT, LATIDX, LNG, LNGIDX, NFAIL1,
-     :          NFAIL2, SPCIDX, STAT(0:360), STATUS, TEST_ERRORS,
-     :          WCS(WCSLEN)
+      INTEGER   CHECK_ERROR, ETEST, I, J, K, LAT, LATIDX, LNG, LNGIDX,
+     :          NFAIL1, NFAIL2, SPCIDX, STAT(0:360), STATUS,
+     :          TEST_ERRORS, WCS(WCSLEN)
       DOUBLE PRECISION DUMMY, FREQ, IMG(NELEM,0:360), LAT1, LNG1,
      :          PHI(0:360), PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360), R,
      :          RESID, RESMAX, THETA(0:360), TIME, WORLD1(NELEM,0:360),
@@ -322,7 +322,7 @@
 *-----------------------------------------------------------------------
       INCLUDE 'wcs.inc'
 
-      INTEGER   ETEST, NFAIL, STATUS, WCS(WCSLEN)
+      INTEGER   CHECK_ERROR, ETEST, NFAIL, STATUS, WCS(WCSLEN)
 
       COMMON /ERRTST/ ETEST
 *-----------------------------------------------------------------------
