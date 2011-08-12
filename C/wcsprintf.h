@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsprintf.h,v 4.7.1.3 2011/08/12 05:38:04 cal103 Exp $
+  $Id: wcsprintf.h,v 4.7.1.4 2011/08/12 08:48:18 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -38,14 +38,14 @@
 * ---------------------------------
 * These routines allow diagnostic output from celprt(), linprt(), prjprt(),
 * spcprt(), tabprt(), wcsprt(), and wcserr_prt() to be redirected to a file or
-* captured in a string buffer.  These routines use wcsprintf() for output.
+* captured in a string buffer.  Those routines all use wcsprintf() for output.
 *
 *
 * wcsprintf() - Print function used by WCSLIB diagnostic routines
 * ---------------------------------------------------------------
 * wcsprintf() is used by the celprt(), linprt(), prjprt(), spcprt(), tabprt(),
 * wcsprt(), and wcserr_prt() routines.  Its output may be redirected to a file
-* or string buffer via wcsprintf_set().
+* or string buffer via wcsprintf_set().  By default output goes to stdout.
 *
 * Given:
 *   format    char*     Format string, passed to one of the printf(3) family
@@ -62,6 +62,8 @@
 * wcsprintf_set() sets the output disposition for wcsprintf() which is used by
 * the celprt(), linprt(), prjprt(), spcprt(), tabprt(), wcsprt(), and
 * wcserr_prt() routines.
+*
+* Output goes to stdout by default if wcsprintf_set() has not been called.
 *
 * Given:
 *   wcsout    FILE*     Pointer to an output stream that has been opened for
