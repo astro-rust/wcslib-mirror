@@ -28,8 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: tab_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
 *===========================================================================*/
+
+#include <stdio.h>
 
 #include <tab.h>
 
@@ -273,6 +275,10 @@ int tabfree_(int *tab)
 int tabprt_(const int *tab)
 
 {
+  /* This may or may not force the Fortran I/O buffers to be flushed.  If
+   * not, try CALL FLUSH(6) before calling TABPRT in the Fortran code. */
+  fflush(NULL);
+
   return tabprt((const struct tabprm *)tab);
 }
 
