@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tfitshdr.f,v 4.7.1.1 2011/02/07 07:04:23 cal103 Exp $
+* $Id: tfitshdr.f,v 4.7.1.2 2011/08/12 05:40:29 cal103 Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -194,7 +194,7 @@
      :             ABS(IVAL(1))
           ELSE
             WRITE (TEXT, '(SP,I11,SS,I9.9)') IVAL(2), ABS(IVAL(1))
-          ENDIF
+          END IF
 
         ELSE IF (KTYP.EQ.4) THEN
 *         Very long integer.
