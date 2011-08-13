@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.7.1.7 2011/08/12 08:34:26 cal103 Exp $
+* $Id: twcs.f,v 4.7.1.8 2011/08/13 03:05:22 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -318,7 +318,7 @@
       END
 
 *-----------------------------------------------------------------------
-      INTEGER FUNCTION TEST_ERRORS
+      INTEGER FUNCTION TEST_ERRORS()
 *-----------------------------------------------------------------------
       INCLUDE 'wcs.inc'
 
