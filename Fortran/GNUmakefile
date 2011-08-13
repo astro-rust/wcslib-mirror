@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.7.1.4 2011/08/12 08:50:56 cal103 Exp $
+# $Id: GNUmakefile,v 4.7.1.5 2011/08/13 06:40:18 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -165,11 +165,11 @@ run_% : %
 	         mv -f run_test.tmp $<.out ; \
 	         if cmp -s $<.out test/$<.out ; then \
 	           head -2 $<.out ; \
-	           echo 'PASS: Output agrees with ./test/$<.out' ; \
+	           echo 'PASS: Output agrees with Fortran/test/$<.out' ; \
 	         else \
 	           cat $<.out ; \
 	           echo '' ; \
-	           echo 'FAIL: Output disagrees with ./test/$<.out' ; \
+	           echo 'FAIL: Output disagrees with Fortran/test/$<.out' ; \
 	         fi ; \
 	       else \
 	         cat $<.out ; \
