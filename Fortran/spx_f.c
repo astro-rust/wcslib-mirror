@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx_f.c,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+  $Id: spx_f.c,v 4.7.1.3 2011/08/13 03:14:35 cal103 Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -47,8 +47,9 @@
 int spxget_(const int *spx, const int *what, void *value)
 
 {
-  int m;
+  int  k;
   int  *ivalp;
+  const int *ispxp;
   const struct spxprm *spxp;
 
   /* Cast pointers. */
@@ -57,7 +58,17 @@ int spxget_(const int *spx, const int *what, void *value)
 
   switch (*what) {
   case SPX_ERR:
-    *(void **)value = spxp->err;
+    /* Copy the contents of the wcserr struct. */
+    if (spxp->err) {
+      ispxp = (int *)(spxp->err);
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = *(ispxp++);
+      }
+    } else {
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = 0;
+      }
+    }
     break;
   default:
     return 1;
