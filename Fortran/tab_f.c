@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
+  $Id: tab_f.c,v 4.7.1.4 2011/08/13 03:14:59 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -167,6 +167,7 @@ int tabget_(const int *tab, const int *what, void *value)
   int i, k, m, n;
   int    *ivalp;
   double *dvalp;
+  const int *itabp;
   const struct tabprm *tabp;
 
   /* Cast pointers. */
@@ -243,7 +244,17 @@ int tabget_(const int *tab, const int *what, void *value)
     }
     break;
   case TAB_ERR:
-    *(void **)value = tabp->err;
+    /* Copy the contents of the wcserr struct. */
+    if (tabp->err) {
+      itabp = (int *)(tabp->err);
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = *(itabp++);
+      }
+    } else {
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = 0;
+      }
+    }
     break;
   default:
     return 1;
