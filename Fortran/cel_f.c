@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cel_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
+  $Id: cel_f.c,v 4.7.1.4 2011/08/13 03:10:55 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -171,8 +171,7 @@ int celget_(const int *cel, const int *what, void *value)
     }
     break;
   case CEL_PRJ:
-    k = (int *)(&(celp->prj)) - (int *)celp;
-    icelp = cel + k;
+    icelp = (int *)(&(celp->prj));
     for (k = 0; k < PRJLEN; k++) {
       *(ivalp++) = *(icelp++);
     }
@@ -189,7 +188,17 @@ int celget_(const int *cel, const int *what, void *value)
     *ivalp = celp->isolat;
     break;
   case CEL_ERR:
-    *(void **)value = celp->err;
+    /* Copy the contents of the wcserr struct. */
+    if (celp->err) {
+      icelp = (int *)(celp->err);
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = *(icelp++);
+      }
+    } else {
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = 0;
+      }
+    }
     break;
   default:
     return 1;
