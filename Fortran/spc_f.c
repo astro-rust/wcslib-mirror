@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
+  $Id: spc_f.c,v 4.7.1.4 2011/08/13 03:14:11 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -156,10 +156,11 @@ int spcpti_(int *spc, const int *what, const int *value, const int *m)
 int spcget_(const int *spc, const int *what, void *value)
 
 {
-  int m;
+  int  k, m;
   char *cvalp;
   int  *ivalp;
   double *dvalp;
+  const int *ispcp;
   const struct spcprm *spcp;
 
   /* Cast pointers. */
@@ -201,7 +202,17 @@ int spcget_(const int *spc, const int *what, void *value)
     *ivalp = spcp->isGrism;
     break;
   case SPC_ERR:
-    *(void **)value = spcp->err;
+    /* Copy the contents of the wcserr struct. */
+    if (spcp->err) {
+      ispcp = (int *)(spcp->err);
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = *(ispcp++);
+      }
+    } else {
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = 0;
+      }
+    }
     break;
   default:
     return 1;
