@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
+  $Id: wcs_f.c,v 4.7.1.4 2011/08/13 03:16:53 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -602,24 +602,21 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_LIN:
     /* Copy the contents of the linprm struct. */
-    k = (int *)(&(wcsp->lin)) - (int *)wcsp;
-    iwcsp = wcs + k;
+    iwcsp = (int *)(&(wcsp->lin));
     for (k = 0; k < LINLEN; k++) {
       *(ivalp++) = *(iwcsp++);
     }
     break;
   case WCS_CEL:
     /* Copy the contents of the celprm struct. */
-    k = (int *)(&(wcsp->cel)) - (int *)wcsp;
-    iwcsp = wcs + k;
+    iwcsp = (int *)(&(wcsp->cel));
     for (k = 0; k < CELLEN; k++) {
       *(ivalp++) = *(iwcsp++);
     }
     break;
   case WCS_SPC:
     /* Copy the contents of the spcprm struct. */
-    k = (int *)(&(wcsp->spc)) - (int *)wcsp;
-    iwcsp = wcs + k;
+    iwcsp = (int *)(&(wcsp->spc));
     for (k = 0; k < SPCLEN; k++) {
       *(ivalp++) = *(iwcsp++);
     }
@@ -627,8 +624,7 @@ int wcsget_(const int *wcs, const int *what, void *value)
   case WCS_ERR:
     /* Copy the contents of the wcserr struct. */
     if (wcsp->err) {
-      k = (int *)(wcsp->err) - (int *)wcsp;
-      iwcsp = wcs + k;
+      iwcsp = (int *)(wcsp->err);
       for (k = 0; k < ERRLEN; k++) {
         *(ivalp++) = *(iwcsp++);
       }
