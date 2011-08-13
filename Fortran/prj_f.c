@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj_f.c,v 4.7.1.3 2011/08/12 08:38:32 cal103 Exp $
+  $Id: prj_f.c,v 4.7.1.4 2011/08/13 03:13:36 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -149,10 +149,11 @@ int prjpti_(int *prj, const int *what, const int *value, const int *m)
 int prjget_(const int *prj, const int *what, void *value)
 
 {
-  int m;
+  int  k, m;
   char *cvalp;
   int  *ivalp;
   double *dvalp;
+  const int *iprjp;
   const struct prjprm *prjp;
 
   /* Cast pointers. */
@@ -216,7 +217,17 @@ int prjget_(const int *prj, const int *what, void *value)
     *dvalp = prjp->y0;
     break;
   case PRJ_ERR:
-    *(void **)value = prjp->err;
+    /* Copy the contents of the wcserr struct. */
+    if (prjp->err) {
+      iprjp = (int *)(prjp->err);
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = *(iprjp++);
+      }
+    } else {
+      for (k = 0; k < ERRLEN; k++) {
+        *(ivalp++) = 0;
+      }
+    }
     break;
   case PRJ_W:
     for (m = 0; m < 10; m++) {
