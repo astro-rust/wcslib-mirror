@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs_f.c,v 4.7.1.4 2011/08/13 03:16:53 cal103 Exp $
+  $Id: wcs_f.c,v 4.7.1.5 2011/08/15 06:08:59 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -111,13 +111,13 @@
 #define WCS_NWTB     201
 #define WCS_TAB      202
 #define WCS_WTB      203
-#define WCS_TYPES    204
-#define WCS_LNGTYP   205
-#define WCS_LATTYP   206
-#define WCS_LNG      207
-#define WCS_LAT      208
-#define WCS_SPEC     209
-#define WCS_CUBEFACE 210
+#define WCS_LNGTYP   204
+#define WCS_LATTYP   205
+#define WCS_LNG      206
+#define WCS_LAT      207
+#define WCS_SPEC     208
+#define WCS_CUBEFACE 209
+#define WCS_TYPES    210
 #define WCS_LIN      211
 #define WCS_CEL      212
 #define WCS_SPC      213
@@ -575,11 +575,6 @@ int wcsget_(const int *wcs, const int *what, void *value)
   case WCS_WTB:
     *(void **)value = wcsp->wtb;
     break;
-  case WCS_TYPES:
-    for (i = 0; i < naxis; i++) {
-      *(ivalp++) = wcsp->types[i];
-    }
-    break;
   case WCS_LNGTYP:
     strncpy(cvalp, wcsp->lngtyp, 4);
     wcsutil_blank_fill(4, cvalp);
@@ -599,6 +594,11 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_CUBEFACE:
     *ivalp = wcsp->cubeface;
+    break;
+  case WCS_TYPES:
+    for (i = 0; i < naxis; i++) {
+      *(ivalp++) = wcsp->types[i];
+    }
     break;
   case WCS_LIN:
     /* Copy the contents of the linprm struct. */
