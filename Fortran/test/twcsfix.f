@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcsfix.f,v 4.7.1.2 2011/08/12 08:34:26 cal103 Exp $
+* $Id: twcsfix.f,v 4.7.1.3 2011/08/15 08:00:54 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -42,9 +42,10 @@
       DOUBLE PRECISION TOL
       PARAMETER (TOL = 1D-10)
 
+*     CUNITia is set to arcsec below as an additional test.
       DOUBLE PRECISION DEC, RA
-      PARAMETER (RA  = 265.62209470900*3600D0)
-      PARAMETER (DEC = -28.98849996030*3600D0)
+      PARAMETER (RA  = 265.62209470900D0 * 3600D0)
+      PARAMETER (DEC = -28.98849996030D0 * 3600D0)
 
 *     Number of axes.
       INTEGER   N
