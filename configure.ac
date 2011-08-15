@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.7.1.3 2011/08/13 08:04:56 cal103 Exp $
+# $Id: configure.ac,v 4.7.1.4 2011/08/15 06:13:10 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.7], [mcalabre@atnf.csiro.au], [wcslib-4.7])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.7.1.3 $])
+AC_REVISION([$Revision: 4.7.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -139,9 +139,9 @@ AC_RUN_IFELSE(
                        return 2;]])],
   AC_DEFINE([MODZ], ["z"], [printf format modifier for size_t type.])
     AC_MSG_RESULT(yes),
-  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+  AC_DEFINE([MODZ], [""],  [printf format modifier for size_t type.])
     AC_MSG_RESULT(no),
-  AC_DEFINE([MODZ], ["l"], [printf format modifier for size_t type.])
+  AC_DEFINE([MODZ], [""],  [printf format modifier for size_t type.])
     AC_MSG_RESULT(assumed not)
 )
 
