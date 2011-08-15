@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: spc.inc,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+* $Id: spc.inc,v 4.7.1.3 2011/08/15 06:07:55 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -44,9 +44,9 @@
       INTEGER   SPCSPX, SPCTRN, SPCTYP, SPCXPS
 
 *     Length of the SPCPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 43 on 32-bit machines.
+*     machines.  Only needs to be 44 on 32-bit machines.
       INTEGER   SPCLEN
-      PARAMETER (SPCLEN = 48)
+      PARAMETER (SPCLEN = 50)
 
 *     Codes for SPC data structure elements used by SPCPUT and SPCGET.
       INTEGER   SPC_CODE, SPC_CRVAL, SPC_FLAG, SPC_PV, SPC_RESTFRQ,
