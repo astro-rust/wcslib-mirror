@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: prj.inc,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+* $Id: prj.inc,v 4.7.1.3 2011/08/15 06:07:29 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -65,9 +65,9 @@
      :          MERSET, MERX2S, MERS2X,    QSCSET, QSCX2S, QSCS2X
 
 *     Length of the PRJPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 115 on 32-bit machines.
+*     machines.  Only needs to be 116 on 32-bit machines.
       INTEGER   PRJLEN
-      PARAMETER (PRJLEN = 118)
+      PARAMETER (PRJLEN = 120)
 
 *     Number of projection parameters supported by WCSLIB, 0 to PVN-1.
       INTEGER   PRJ_PVN
