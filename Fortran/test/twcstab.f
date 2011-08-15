@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcstab.f,v 4.7.1.3 2011/08/13 03:04:45 cal103 Exp $
+* $Id: twcstab.f,v 4.7.1.4 2011/08/15 07:05:42 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -132,10 +132,8 @@
         GO TO 999
       END IF
 
-      write(*,*)1
 *     Copy into our WCSPRM struct.
       IERR = WCSVCOPY (WCSP, 0, WCS)
-      write(*,*)2
 
 *     Read coordinate arrays from the binary table extension.
       STATUS = WCSGET (WCS, WCS_NWTB, NWTB)
