@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tfitshdr.f,v 4.7.1.2 2011/08/12 05:40:29 cal103 Exp $
+* $Id: tfitshdr.f,v 4.7.1.3 2011/08/15 07:22:20 cal103 Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -222,7 +222,7 @@
         ELSE IF (KTYP.EQ.6) THEN
 *         Int complex.
           IERR = KEYGET (KEYS, I, KEY_KEYVALUE, FVAL, NC)
-          WRITE (TEXT, *) NINT(FVAL(1)), ' ', NINT(FVAL(2))
+          WRITE (TEXT, '(2I11)') NINT(FVAL(1)), NINT(FVAL(2))
 
         ELSE IF (KTYP.EQ.7) THEN
 *         Float complex.
