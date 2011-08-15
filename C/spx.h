@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx.h,v 4.7.1.4 2011/08/11 03:51:48 cal103 Exp $
+  $Id: spx.h,v 4.7.1.5 2011/08/15 05:56:30 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spectral coordinate systems
@@ -409,6 +409,8 @@
 *     (Returned) If enabled, when an error status is returned this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
+*   void *padding
+*     (An unused variable inserted for alignment purposes only.)
 *
 * Global variable: const char *spx_errmsg[] - Status return messages
 * ------------------------------------------------------------------
@@ -475,6 +477,10 @@ struct spxprm {
   /* Error handling                                                         */
   /*------------------------------------------------------------------------*/
   struct wcserr *err;
+
+  /* Private                                                                */
+  /*------------------------------------------------------------------------*/
+  void   *padding;		/* (Dummy inserted for alignment purposes.) */
 };
 
 /* Size of the spxprm struct in int units, used by the Fortran wrappers. */
