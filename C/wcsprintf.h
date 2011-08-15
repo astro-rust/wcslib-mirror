@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsprintf.h,v 4.7.1.4 2011/08/12 08:48:18 cal103 Exp $
+  $Id: wcsprintf.h,v 4.7.1.5 2011/08/15 03:15:27 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the FITS World Coordinate System
@@ -94,11 +94,15 @@
 * WCSPRINTF_PTR() macro - Print addresses in a consistent way
 * -----------------------------------------------------------
 * WCSPRINTF_PTR() is a preprocessor macro used to print addresses in a
-* consistent way.  On some systems the "%p" format descriptor when applied to
-* a NULL pointer renders the string "0x0".  On others, however, it produces
-* "(nil)".  Consistency is required when comparing the output of test
-* programs.  The WCSPRINTF_PTR() macro ensures that a NULL pointer is always
-* rendered as "0x0".
+* consistent way.
+*
+* On some systems the "%p" format descriptor renders a NULL pointer as the
+* string "0x0".  On others, however, it produces "0" or even "(nil)".  On
+* some systems a non-zero address is prefixed with "0x", on others, not.
+*
+* The WCSPRINTF_PTR() macro ensures that a NULL pointer is always rendered as
+* "0x0" and that non-zero addresses are prefixed with "0x" thus providing
+* consistency, for example, for comparing the output of test programs.
 *
 *===========================================================================*/
 
@@ -111,7 +115,7 @@ extern "C" {
 
 #define WCSPRINTF_PTR(str1, ptr, str2) \
   if (ptr) { \
-    wcsprintf("%s%p%s", (str1), (void *)(ptr), (str2)); \
+    wcsprintf("%s%#lx%s", (str1), (unsigned long)(ptr), (str2)); \
   } else { \
     wcsprintf("%s0x0%s", (str1), (str2)); \
   }
