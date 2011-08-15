@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: lin.inc,v 4.7.1.2 2011/08/09 03:00:46 cal103 Exp $
+* $Id: lin.inc,v 4.7.1.3 2011/08/15 06:07:02 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,9 +38,9 @@
      :          LINPRT, LINPTD, LINPTI, LINPUT, LINSET, LINX2P
 
 *     Length of the LINPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 17 on 32-bit machines.
+*     machines.  Only needs to be 18 on 32-bit machines.
       INTEGER   LINLEN
-      PARAMETER (LINLEN = 26)
+      PARAMETER (LINLEN = 28)
 
 *     Codes for LIN data structure elements used by LINPUT and LINGET.
       INTEGER   LIN_CDELT, LIN_CRPIX, LIN_FLAG, LIN_NAXIS, LIN_PC
