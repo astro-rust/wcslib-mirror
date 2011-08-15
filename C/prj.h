@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
+  $Id: prj.h,v 4.7.1.5 2011/08/15 05:54:25 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spherical map projections
@@ -514,6 +514,9 @@
 *     (Returned) If enabled, when an error status is returned this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
+*   void *padding
+*     (An unused variable inserted for alignment purposes only.)
+*
 *   double w[10]
 *     (Returned) Intermediate floating-point values derived from the
 *     projection parameters, cached here to save recomputation.
@@ -617,6 +620,7 @@ struct prjprm {
 
   /* Private                                                                */
   /*------------------------------------------------------------------------*/
+  void   *padding;		/* (Dummy inserted for alignment purposes.) */
   double w[10];			/* Intermediate values.                     */
   int    m, n;			/* Intermediate values.                     */
 
