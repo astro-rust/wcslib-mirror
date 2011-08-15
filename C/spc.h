@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.h,v 4.7.1.4 2011/08/10 06:52:12 cal103 Exp $
+  $Id: spc.h,v 4.7.1.5 2011/08/15 05:54:51 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.7 - C routines that implement the spectral coordinate systems
@@ -712,13 +712,15 @@
 *       - 1: in vacuum,
 *       - 2: in air.
 *
-*   int padding
+*   int padding1
 *     (An unused variable inserted for alignment purposes only.)
 *
 *   struct wcserr *err
 *     (Returned) If enabled, when an error status is returned this structure
 *     contains detailed information about the error, see wcserr_enable().
 *
+*   void *padding2
+*     (An unused variable inserted for alignment purposes only.)
 *   int (*spxX2P)(SPX_ARGS)
 *     (Returned) The first and ...
 *   int (*spxP2S)(SPX_ARGS)
@@ -768,7 +770,7 @@ enum spc_errmsg_enum {
 struct spcprm {
   /* Initialization flag (see the prologue above).                          */
   /*------------------------------------------------------------------------*/
-  int   flag;			/* Set to zero to force initialization.     */
+  int    flag;			/* Set to zero to force initialization.     */
 
   /* Parameters to be provided (see the prologue above).                    */
   /*------------------------------------------------------------------------*/
@@ -796,8 +798,8 @@ struct spcprm {
 				/*   2: CDELTX/CDELTia = dX/dS (SI units).  */
 				/* The remainder are grism intermediates.   */
 
-  int isGrism;			/* Grism coordinates?  1: vacuum, 2: air.   */
-  int padding;			/* (Dummy inserted for alignment purposes.) */
+  int    isGrism;		/* Grism coordinates?  1: vacuum, 2: air.   */
+  int    padding1;		/* (Dummy inserted for alignment purposes.) */
 
   /* Error handling                                                         */
   /*------------------------------------------------------------------------*/
@@ -805,6 +807,7 @@ struct spcprm {
 
   /* Private                                                                */
   /*------------------------------------------------------------------------*/
+  void   *padding2;		/* (Dummy inserted for alignment purposes.) */
   int (*spxX2P)(SPX_ARGS);	/* Pointers to the transformation functions */
   int (*spxP2S)(SPX_ARGS);	/* in the two-step algorithm chain in the   */
 				/* pixel-to-spectral direction.             */
