@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.7.1.5 2011/08/12 05:42:29 cal103 Exp $
+  $Id: spc.c,v 4.7.1.6 2011/08/15 03:22:25 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1318,7 +1318,7 @@ int spcaips(
       strncmp(ctype, "VELO", 4) == 0 ||
       strncmp(ctype, "FELO", 4) == 0) {
     /* Look for the Doppler frame. */
-    if ((fcode = ctype+4)) {
+    if (*(fcode = ctype+4)) {
       if (strcmp(fcode, "-LSR") == 0) {
         strcpy(specsys, "LSRK");
       } else if (strcmp(fcode, "-HEL") == 0) {
