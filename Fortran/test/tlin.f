@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tlin.f,v 4.7.1.3 2011/08/12 08:31:25 cal103 Exp $
+* $Id: tlin.f,v 4.7.1.4 2011/08/15 06:56:16 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -123,9 +123,9 @@
 
       DO 120 K = 1, NCOORD
         DO 110 J = 1, NAXIS
-          RESID = ABS(PIX(j,k) - PIX0(j,k));
+          RESID = ABS(PIX(j,k) - PIX0(j,k))
           IF (RESIDMAX.LT.RESID) RESIDMAX = RESID
-          IF (RESID.GT.TOL) NFAIL = NFAIL + 1;
+          IF (RESID.GT.TOL) NFAIL = NFAIL + 1
  110    CONTINUE
  120  CONTINUE
 
