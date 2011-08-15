@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.7 - an implementation of the FITS WCS standard.
+* WCSLIB 4.8 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2011, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: lin.inc,v 4.7 2011/02/07 07:03:42 cal103 Exp $
+* $Id: lin.inc,v 4.8 2011/08/15 08:05:54 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,9 +38,9 @@
      :          LINPRT, LINPTD, LINPTI, LINPUT, LINSET, LINX2P
 
 *     Length of the LINPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 14 on 32-bit machines.
+*     machines.  Only needs to be 18 on 32-bit machines.
       INTEGER   LINLEN
-      PARAMETER (LINLEN = 22)
+      PARAMETER (LINLEN = 28)
 
 *     Codes for LIN data structure elements used by LINPUT and LINGET.
       INTEGER   LIN_CDELT, LIN_CRPIX, LIN_FLAG, LIN_NAXIS, LIN_PC
@@ -52,11 +52,21 @@
       PARAMETER (LIN_CDELT  = 104)
 
 *     Codes for LIN data structure elements used by LINGET (only).
-      INTEGER   LIN_IMGPIX, LIN_PIXIMG, LIN_UNITY
+      INTEGER   LIN_ERR, LIN_IMGPIX, LIN_PIXIMG, LIN_UNITY
 
-      PARAMETER (LIN_UNITY  = 200)
-      PARAMETER (LIN_PIXIMG = 201)
-      PARAMETER (LIN_IMGPIX = 202)
+      PARAMETER (LIN_PIXIMG = 200)
+      PARAMETER (LIN_IMGPIX = 201)
+      PARAMETER (LIN_UNITY  = 202)
+      PARAMETER (LIN_ERR    = 203)
+
+*     Error codes and messages.
+      INTEGER   LINERR_MEMORY, LINERR_NULL_POINTER, LINERR_SINGULAR_MTX,
+     :          LINERR_SUCCESS
+
+      PARAMETER (LINERR_SUCCESS      = 0)
+      PARAMETER (LINERR_NULL_POINTER = 1)
+      PARAMETER (LINERR_MEMORY       = 2)
+      PARAMETER (LINERR_SINGULAR_MTX = 3)
 
       CHARACTER LIN_ERRMSG(0:3)*80
       COMMON /LIN_DATA/ LIN_ERRMSG

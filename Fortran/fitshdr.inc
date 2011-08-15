@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.7 - an implementation of the FITS WCS standard.
+* WCSLIB 4.8 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2011, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: fitshdr.inc,v 4.7 2011/02/07 07:03:42 cal103 Exp $
+* $Id: fitshdr.inc,v 4.8 2011/08/15 08:05:54 cal103 Exp $
 *=======================================================================
 
 *     Functions.
@@ -38,7 +38,7 @@
      :          KEYIDPTC, KEYIDPUT
 
 *     Length of FITSKEY and FITSKEYID data structures (INTEGER arrays)
-*     on 64-bit machines.  KEYLEN only needs to be 38 on 32-bit machines.
+*     on 64-bit machines.  These are the same for 32-bit machines.
       INTEGER   KEYLEN, KEYIDLEN
       PARAMETER (KEYLEN = 48)
       PARAMETER (KEYIDLEN = 6)
