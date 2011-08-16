@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tprj2.f,v 4.8.1.1 2011/08/15 08:07:07 cal103 Exp $
+* $Id: tprj2.f,v 4.8.1.2 2011/08/16 01:34:41 cal103 Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -234,6 +234,9 @@
      :          Y0
       CHARACTER PCODE*3
 
+*     On some systems, such as Sun Sparc, the struct MUST be aligned
+*     on a double precision boundary, done here using an equivalence.
+*     Failure to do this may result in mysterious "bus errors".
       INCLUDE 'prj.inc'
       INTEGER   PRJ(PRJLEN)
       DOUBLE PRECISION DUMMY
