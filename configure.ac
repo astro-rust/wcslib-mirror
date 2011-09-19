@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.8.1.2 2011/09/16 04:37:16 cal103 Exp $
+# $Id: configure.ac,v 4.8.1.3 2011/09/19 01:55:19 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.8.1], [mcalabre@atnf.csiro.au], [wcslib-4.8.1])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.8.1.2 $])
+AC_REVISION([$Revision: 4.8.1.3 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -236,7 +236,7 @@ AC_PROG_RANLIB
 
 # Shared library generation.
 if test "x$ac_cv_c_compiler_gnu" = xyes ; then
-  SHVER=`echo "$LIBVER" | sed -e 's/\.[[0-9]]*$//'`
+  SHVER=`echo "$LIBVER" | sed -e 's/\..*$//'`
 
   # Note that -fPIC is on by default for Macs, this just makes it obvious.
   SHRFLAGS="-fPIC"
