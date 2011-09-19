@@ -1,3 +1,16 @@
+WCSLIB version 4.8.1 (2011/09/19)
+---------------------------------
+
+* Installation
+
+  - Set SONAME in the sharable library in accordance with
+    tldp.org/HOWTO/Program-Library-HOWTO/shared-libraries.html
+    (reported by Ole Streicher, Debian package maintainer).  The
+    sharable library will again be installed with full release number
+    and with a symbolic link from SONAME pointing to it.  If defined,
+    SHRLN will point to SONAME.
+
+
 WCSLIB version 4.8 (2011/08/15)
 -------------------------------
 
@@ -1761,4 +1774,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.8 2011/08/15 08:05:55 cal103 Exp $
+$Id: CHANGES,v 4.8.1.2 2011/09/16 04:39:01 cal103 Exp cal103 $
