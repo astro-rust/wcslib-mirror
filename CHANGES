@@ -1,4 +1,14 @@
-WCSLIB version 4.8.1 (2011/09/16)
+WCSLIB version 4.8.2 (2011/10/04)
+---------------------------------
+
+* Installation
+
+  - Changes for Debian package generation contributed by Ole Streicher:
+    - Corrections to 'configure' reported by 'lintian'.
+    - Generate man pages for the utility programs and install them.
+
+
+WCSLIB version 4.8.1 (2011/09/19)
 ---------------------------------
 
 * Installation
@@ -19,8 +29,8 @@ WCSLIB version 4.8 (2011/08/15)
   - New error diagnostics mechanism contributed by Michael Droetboom:
 
     Most functions that return a numeric status (error) code now also
-    fill in a detailed error message to a wcserr struct attached to
-    the passed-in *prm struct.  See wcserr.h for more information.
+    write a detailed error message to a wcserr struct attached to the
+    passed-in *prm struct.  See wcserr.h for more information.
 
     Functions that didn't have a *prm struct as an argument have no
     direct way to return an error message.  Therefore, these functions
@@ -1774,4 +1784,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.8.1.2 2011/09/16 04:39:01 cal103 Exp $
+$Id: CHANGES,v 4.8.1.3 2011/10/04 08:01:03 cal103 Exp $
