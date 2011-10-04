@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.8.1.2 2011/09/16 04:39:36 cal103 Exp $
+# $Id: makedefs.in,v 4.8.1.3 2011/10/04 07:55:20 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -136,6 +136,7 @@
   DOCDIR   := $(DESTDIR)@docdir@
   HTMLDIR  := $(DESTDIR)@htmldir@
   PDFDIR   := $(DESTDIR)@pdfdir@
+  MANDIR   := $(DESTDIR)@mandir@
 
 # For putting timestamps in the build log.
   TIMER    := date +"%a %Y/%m/%d %X %z, executing on $$HOST"
@@ -214,6 +215,7 @@ show :: wcsconfig.h
 	-@ echo '  DOCDIR      := $(DOCDIR)'
 	-@ echo '  HTMLDIR     := $(HTMLDIR)'
 	-@ echo '  PDFDIR      := $(PDFDIR)'
+	-@ echo '  MANDIR      := $(MANDIR)'
 	-@ echo '  TIMER       := $(TIMER)'
 	-@ echo ''
 	-@ echo 'Important wcsconfig.h defines...'
