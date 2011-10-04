@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.8.1.3 2011/09/19 01:55:19 cal103 Exp cal103 $
+# $Id: configure.ac,v 4.8.1.5 2011/10/04 08:01:03 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.8.1], [mcalabre@atnf.csiro.au], [wcslib-4.8.1])
+AC_INIT([WCSLIB], [4.8.2], [mcalabre@atnf.csiro.au], [wcslib-4.8.2])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.8.1.3 $])
+AC_REVISION([$Revision: 4.8.1.5 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -252,7 +252,7 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
 
     case "$build_cpu" in
     powerpc*)
-      # Switch off -fPIC (not applicable for Intel Macs).
+      # Switch off -fPIC (not applicable for PowerPC Macs).
       CFLAGS="$CFLAGS -mdynamic-no-pic"
       ;;
     esac
@@ -261,7 +261,7 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
     # Covers Linux and Solaris at least.
     SHRLIB="libwcs.so.$LIBVER"
     SONAME="libwcs.so.$SHVER"
-    SHRLD="$SHRLD -shared -Wl,-h\$(SONAME)"
+    SHRLD="$SHRLD -shared -Wl,-h\$(SONAME) -lm"
     SHRLN="libwcs.so"
     ;;
   esac
@@ -518,6 +518,5 @@ AC_MSG_NOTICE([End of auxiliary configuration.
 # Do it.
 AC_MSG_NOTICE([Configuring files...])
 AC_CONFIG_FILES([makedefs wcslib.pc])
-AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h
-                   wcsconfig_utils.h])
+AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h wcsconfig_utils.h])
 AC_OUTPUT
