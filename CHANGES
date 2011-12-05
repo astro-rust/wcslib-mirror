@@ -1,3 +1,25 @@
+WCSLIB version 4.8.4 (2011/12/05)
+---------------------------------
+
+* C library
+
+  - Fixed the pseudo-random number generator in twcstab.c - gcc 4.6 with
+    '-O2' baulked at testing for signed integer overflow.
+
+* Installation
+
+  - In configure.ac, the Fortran compiler's libraries must be added to
+    the link list when checking for the PGPLOT libraries since gcc is
+    driving the linker.  Likewise in C/GNUmakefile when linking test
+    programs that use PGPLOT.
+
+  - Use 'make CHECK=nopgplot check' to run only the non-graphical tests
+    (even if PGPLOT is available).
+
+  - After compiling and running the tests, 'make check' now summarizes
+    the non-graphical test results and stops if any failed.
+
+
 WCSLIB version 4.8.3 (2011/11/17)
 ---------------------------------
 
@@ -1809,4 +1831,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.8.1.4 2011/11/17 05:32:10 cal103 Exp cal103 $
+$Id: CHANGES,v 4.8.1.5 2011/12/05 06:55:00 cal103 Exp cal103 $
