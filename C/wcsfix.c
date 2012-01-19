@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.8.1.2 2011/11/17 03:19:58 cal103 Exp $
+  $Id: wcsfix.c,v 4.8.1.3 2012/01/19 05:09:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -98,7 +98,7 @@ int wcsfix(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[])
       status = 1;
     }
   } else {
-    stat[CYLFIX] = -2;
+    stat[CYLFIX] = FIXERR_NO_CHANGE;
   }
 
   return status;
@@ -112,43 +112,55 @@ int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
 {
   int status = 0;
 
-  if ((stat[CDFIX] = cdfix(wcs)) > 0) {
-    status = 1;
-  }
-  wcserr_copy(wcs->err, info+CDFIX);
+  /* Remember that the sub-fixers might generate negative status values for
+     informative (not error) messages. */
 
-  if ((stat[DATFIX] = datfix(wcs)) > 0) {
-    status = 1;
+  if ((stat[CDFIX] = cdfix(wcs))) {
+    wcserr_copy(wcs->err, info+CDFIX);
+    status = stat[CDFIX] > 0;
+  } else {
+    wcserr_copy(0x0, info+CDFIX);
   }
-  wcserr_copy(wcs->err, info+DATFIX);
 
-  if ((stat[UNITFIX] = unitfix(ctrl, wcs)) > 0) {
-    status = 1;
+  if ((stat[DATFIX] = datfix(wcs))) {
+    wcserr_copy(wcs->err, info+DATFIX);
+    status = stat[DATFIX] > 0;
+  } else {
+    wcserr_copy(0x0, info+DATFIX);
   }
-  wcserr_copy(wcs->err, info+UNITFIX);
 
-  if ((stat[CELFIX] = celfix(wcs)) > 0) {
-    status = 1;
+  if ((stat[UNITFIX] = unitfix(ctrl, wcs))) {
+    wcserr_copy(wcs->err, info+UNITFIX);
+    status = stat[UNITFIX] > 0;
+  } else {
+    wcserr_copy(0x0, info+UNITFIX);
   }
-  wcserr_copy(wcs->err, info+CELFIX);
 
-  if ((stat[SPCFIX] = spcfix(wcs)) > 0) {
-    status = 1;
+  if ((stat[CELFIX] = celfix(wcs))) {
+    wcserr_copy(wcs->err, info+CELFIX);
+    status = stat[CELFIX] > 0;
+  } else {
+    wcserr_copy(0x0, info+CELFIX);
   }
-  wcserr_copy(wcs->err, info+SPCFIX);
+
+  if ((stat[SPCFIX] = spcfix(wcs))) {
+    wcserr_copy(wcs->err, info+SPCFIX);
+    status = stat[SPCFIX] > 0;
+  } else {
+    wcserr_copy(0x0, info+SPCFIX);
+  }
 
   if (naxis) {
-    if ((stat[CYLFIX] = cylfix(naxis, wcs)) > 0) {
-      status = 1;
+    if ((stat[CYLFIX] = cylfix(naxis, wcs))) {
+      wcserr_copy(wcs->err, info+CYLFIX);
+      status = stat[CYLFIX] > 0;
+    } else {
+      wcserr_copy(0x0, info+CYLFIX);
     }
-    wcserr_copy(wcs->err, info+CYLFIX);
   } else {
-    stat[CYLFIX] = -2;
+    stat[CYLFIX] = FIXERR_NO_CHANGE;
     wcserr_copy(0x0, info+CYLFIX);
   }
-
-  if (wcs->err) free(wcs->err);
-  wcs->err = 0x0;
 
   return status;
 }
