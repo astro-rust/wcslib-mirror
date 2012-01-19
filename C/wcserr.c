@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr.c,v 4.8.1.2 2011/11/17 03:15:21 cal103 Exp $
+  $Id: wcserr.c,v 4.8.1.3 2012/01/19 05:02:07 cal103 Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -75,7 +75,9 @@ int wcserr_prt(
         err->msg);
     } else {
       /* An informative message only. */
-      wcsprintf("%s%s.\n", prefix, err->msg);
+      wcsprintf("%sINFORMATIVE message from %s() at line %d of file "
+        "%s:\n%s%s.\n", prefix, err->function, err->line_no, err->file,
+        prefix, err->msg);
     }
   }
 
