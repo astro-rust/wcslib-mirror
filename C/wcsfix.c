@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.8.1.4 2012/01/23 06:10:06 cal103 Exp $
+  $Id: wcsfix.c,v 4.8.1.5 2012/01/23 06:50:47 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -118,7 +118,7 @@ int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
   wcserr_copy(wcs->err, &err);
 
   for (ifix = CDFIX; ifix < NWCSFIX; ifix++) {
-    /* Clear wcs->err. */
+    /* Clear (delete) wcs->err. */
     wcserr_clear(&(wcs->err));
 
     switch (ifix) {
@@ -296,12 +296,13 @@ int datfix(struct wcsprm *wcs)
             "Invalid parameter value: invalid time '%s'", dateobs+11);
         }
       } else if (dateobs[10] == ' ') {
+        hour = 0;
+        minute = 0;
+        sec = 0.0;
         if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) == 3) {
           dateobs[10] = 'T';
         } else {
-          hour = 0;
-          minute = 0;
-          sec = 0.0;
+          sprintf(dateobs+10, "T%.2d:%.2d:%04.1f", hour, minute, sec);
         }
       }
 
@@ -318,12 +319,13 @@ int datfix(struct wcsprm *wcs)
             "Invalid parameter value: invalid time '%s'", dateobs+11);
         }
       } else if (dateobs[10] == ' ') {
+        hour = 0;
+        minute = 0;
+        sec = 0.0;
         if (sscanf(dateobs+11, "%2d:%2d:%lf", &hour, &minute, &sec) == 3) {
           dateobs[10] = 'T';
         } else {
-          hour = 0;
-          minute = 0;
-          sec = 0.0;
+          sprintf(dateobs+10, "T%.2d:%.2d:%04.1f", hour, minute, sec);
         }
       }
 
