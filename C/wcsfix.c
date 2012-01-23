@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.8.1.3 2012/01/19 05:09:30 cal103 Exp $
+  $Id: wcsfix.c,v 4.8.1.4 2012/01/23 06:10:06 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -93,12 +93,8 @@ int wcsfix(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[])
     status = 1;
   }
 
-  if (naxis) {
-    if ((stat[CYLFIX] = cylfix(naxis, wcs)) > 0) {
-      status = 1;
-    }
-  } else {
-    stat[CYLFIX] = FIXERR_NO_CHANGE;
+  if ((stat[CYLFIX] = cylfix(naxis, wcs)) > 0) {
+    status = 1;
   }
 
   return status;
@@ -110,56 +106,72 @@ int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
             struct wcserr info[])
 
 {
-  int status = 0;
+  int ifix, status = 0;
+  struct wcserr err;
 
-  /* Remember that the sub-fixers might generate negative status values for
-     informative (not error) messages. */
+  /* Handling the status values returned from the sub-fixers is trickier than
+  it might seem, especially considering that wcs->err may contain an error
+  status on input which should be preserved if no translation errors occur.
+  The simplest way seems to be to save a copy of wcs->err and clear it before
+  each sub-fixer.  The last real error to occur, excluding informative
+  messages, is the one returned. */
+  wcserr_copy(wcs->err, &err);
 
-  if ((stat[CDFIX] = cdfix(wcs))) {
-    wcserr_copy(wcs->err, info+CDFIX);
-    status = stat[CDFIX] > 0;
-  } else {
-    wcserr_copy(0x0, info+CDFIX);
-  }
+  for (ifix = CDFIX; ifix < NWCSFIX; ifix++) {
+    /* Clear wcs->err. */
+    wcserr_clear(&(wcs->err));
 
-  if ((stat[DATFIX] = datfix(wcs))) {
-    wcserr_copy(wcs->err, info+DATFIX);
-    status = stat[DATFIX] > 0;
-  } else {
-    wcserr_copy(0x0, info+DATFIX);
-  }
-
-  if ((stat[UNITFIX] = unitfix(ctrl, wcs))) {
-    wcserr_copy(wcs->err, info+UNITFIX);
-    status = stat[UNITFIX] > 0;
-  } else {
-    wcserr_copy(0x0, info+UNITFIX);
-  }
-
-  if ((stat[CELFIX] = celfix(wcs))) {
-    wcserr_copy(wcs->err, info+CELFIX);
-    status = stat[CELFIX] > 0;
-  } else {
-    wcserr_copy(0x0, info+CELFIX);
-  }
-
-  if ((stat[SPCFIX] = spcfix(wcs))) {
-    wcserr_copy(wcs->err, info+SPCFIX);
-    status = stat[SPCFIX] > 0;
-  } else {
-    wcserr_copy(0x0, info+SPCFIX);
-  }
-
-  if (naxis) {
-    if ((stat[CYLFIX] = cylfix(naxis, wcs))) {
-      wcserr_copy(wcs->err, info+CYLFIX);
-      status = stat[CYLFIX] > 0;
-    } else {
-      wcserr_copy(0x0, info+CYLFIX);
+    switch (ifix) {
+    case CDFIX:
+      stat[ifix] = cdfix(wcs);
+      break;
+    case DATFIX:
+      stat[ifix] = datfix(wcs);
+      break;
+    case UNITFIX:
+      stat[ifix] = unitfix(ctrl, wcs);
+      break;
+    case CELFIX:
+      stat[ifix] = celfix(wcs);
+      break;
+    case SPCFIX:
+      stat[ifix] = spcfix(wcs);
+      break;
+    case CYLFIX:
+      stat[ifix] = cylfix(naxis, wcs);
+      break;
+    default:
+      continue;
     }
+
+    if (stat[ifix] == FIXERR_NO_CHANGE) {
+      /* No change => no message. */
+      wcserr_copy(0x0, info+ifix);
+
+    } else if (stat[ifix] == FIXERR_SUCCESS) {
+      /* Successful translation, but there may be an informative message. */
+      if (wcs->err && wcs->err->status < 0) {
+        wcserr_copy(wcs->err, info+ifix);
+      } else {
+        wcserr_copy(0x0, info+ifix);
+      }
+
+    } else {
+      /* An informative message or error message. */
+      wcserr_copy(wcs->err, info+ifix);
+
+      if ((status = (stat[ifix] > 0))) {
+        /* It was an error, replace the previous one. */
+        wcserr_copy(wcs->err, &err);
+      }
+    }
+  }
+
+  /* Restore the last error to occur. */
+  if (err.status) {
+    wcserr_copy(&err, wcs->err);
   } else {
-    stat[CYLFIX] = FIXERR_NO_CHANGE;
-    wcserr_copy(0x0, info+CYLFIX);
+    wcserr_clear(&(wcs->err));
   }
 
   return status;
@@ -578,6 +590,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
          *pixj, theta[4], theta0, world[4][NMAX], x, y;
   struct wcserr **err;
 
+  if (naxis == 0x0) return FIXERR_NO_CHANGE;
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
   err = &(wcs->err);
 
