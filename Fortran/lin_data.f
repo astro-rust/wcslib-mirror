@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: lin_data.f,v 4.9 2012/01/24 05:40:29 cal103 Exp $
+* $Id: lin_data.f,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
 *=======================================================================
 
       BLOCK DATA LIN_BLOCK_DATA

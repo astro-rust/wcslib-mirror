@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcspih.l,v 4.9 2012/01/24 05:40:29 cal103 Exp $
+  $Id: wcspih.l,v 4.9.1.1 2012/01/24 05:41:45 cal103 Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical

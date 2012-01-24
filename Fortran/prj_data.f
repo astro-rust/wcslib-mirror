@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: prj_data.f,v 4.9 2012/01/24 05:40:29 cal103 Exp $
+* $Id: prj_data.f,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
 *=======================================================================
 
       BLOCK DATA PRJ_BLOCK_DATA

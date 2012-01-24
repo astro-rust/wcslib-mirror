@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tprj2.c,v 4.9 2012/01/24 05:40:29 cal103 Exp $
+  $Id: tprj2.c,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.

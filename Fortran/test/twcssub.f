@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcssub.f,v 4.9 2012/01/24 05:40:30 cal103 Exp $
+* $Id: twcssub.f,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
