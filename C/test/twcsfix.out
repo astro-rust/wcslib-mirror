@@ -1,9 +1,11 @@
 Testing WCSLIB translator for non-standard usage (twcsfix.c)
 ------------------------------------------------------------
 
-wcsfix status returns: (-1, 0, 0, 0, -1, -2)
+wcsfix status returns: (-1, 0, 0, 0, -1, -1)
 
+INFORMATIVE message from unitfix() at line 410 of file wcsfix.c:
 Translated units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'.
+
        flag: 137
       naxis: 3
       crpix: 0x<address>
