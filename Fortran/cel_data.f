@@ -1,7 +1,7 @@
 *=======================================================================
 *
 * WCSLIB 4.8 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2011, Mark Calabretta
+* Copyright (C) 1995-2012, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: cel_data.f,v 4.8.1.1 2011/08/15 08:07:07 cal103 Exp $
+* $Id: cel_data.f,v 4.8.1.2 2012/01/24 05:23:50 cal103 Exp $
 *=======================================================================
 
       BLOCK DATA CEL_BLOCK_DATA
