@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcssub.f,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
+* $Id: twcssub.f,v 4.9.1.2 2012/02/01 00:18:20 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCSSUB
@@ -141,11 +141,12 @@
       STATUS = WCSPRT (WCS)
 
 
-*     Extract the coordinate description for a subimage.
-      NSUB = 3
+*     Extract the coordinate description for a subimage and add an axis.
+      NSUB = 4
       AXES(1) = WCSSUB_LONGITUDE
       AXES(2) = WCSSUB_LATITUDE
       AXES(3) = -(WCSSUB_SPECTRAL + WCSSUB_STOKES)
+      AXES(4) = 0
       WRITE (6, 70)
  70   FORMAT (//,'Extracted contents of wcsprm struct:')
 
