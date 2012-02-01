@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.9.1.1 2012/01/24 05:41:45 cal103 Exp $
+  $Id: wcsfix.c,v 4.9.1.2 2012/02/01 00:09:53 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -85,11 +85,11 @@ int wcsfix(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[])
     status = 1;
   }
 
-  if ((stat[CELFIX] = celfix(wcs)) > 0) {
+  if ((stat[SPCFIX] = spcfix(wcs)) > 0) {
     status = 1;
   }
 
-  if ((stat[SPCFIX] = spcfix(wcs)) > 0) {
+  if ((stat[CELFIX] = celfix(wcs)) > 0) {
     status = 1;
   }
 
@@ -114,7 +114,11 @@ int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
   status on input which should be preserved if no translation errors occur.
   The simplest way seems to be to save a copy of wcs->err and clear it before
   each sub-fixer.  The last real error to occur, excluding informative
-  messages, is the one returned. */
+  messages, is the one returned.
+
+  To get informative messages from spcfix() it must precede celfix() and
+  cylfix().  The latter call wcsset() which also translates AIPS-convention
+  spectral axes. */
   wcserr_copy(wcs->err, &err);
 
   for (ifix = CDFIX; ifix < NWCSFIX; ifix++) {
@@ -131,11 +135,11 @@ int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
     case UNITFIX:
       stat[ifix] = unitfix(ctrl, wcs);
       break;
-    case CELFIX:
-      stat[ifix] = celfix(wcs);
-      break;
     case SPCFIX:
       stat[ifix] = spcfix(wcs);
+      break;
+    case CELFIX:
+      stat[ifix] = celfix(wcs);
       break;
     case CYLFIX:
       stat[ifix] = cylfix(naxis, wcs);
@@ -224,6 +228,7 @@ int datfix(struct wcsprm *wcs)
 {
   static const char *function = "datfix";
 
+  char orig_dateobs[72];
   char *dateobs;
   int  day, dd, hour = 0, jd, minute = 0, month, msec, n4, year;
   double mjdobs, sec = 0.0, t;
@@ -233,6 +238,7 @@ int datfix(struct wcsprm *wcs)
   err = &(wcs->err);
 
   dateobs = wcs->dateobs;
+  strncpy(orig_dateobs, dateobs, 72);
   if (dateobs[0] == '\0') {
     if (undefined(wcs->mjdobs)) {
      /* No date information was provided. */
@@ -271,8 +277,6 @@ int datfix(struct wcsprm *wcs)
           sprintf(dateobs+19, ".%.3d", msec%1000);
         }
       }
-
-      return FIXERR_SUCCESS;
     }
 
   } else {
@@ -378,7 +382,14 @@ int datfix(struct wcsprm *wcs)
     }
   }
 
-  return FIXERR_SUCCESS;
+  if (strncmp(orig_dateobs, dateobs, 72)) {
+    wcserr_set(WCSERR_SET(FIXERR_DATE_FIX),
+      "Changed '%s' to '%s'", orig_dateobs, dateobs);
+
+    return FIXERR_SUCCESS;
+  }
+
+  return FIXERR_NO_CHANGE;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -394,7 +405,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
   err = &(wcs->err);
 
-  strcpy(msg, "Translated units: ");
+  strcpy(msg, "Changed units: ");
   for (i = 0; i < wcs->naxis; i++) {
     strncpy(orig_unit, wcs->cunit[i], 80);
     if (wcsutrne(ctrl, wcs->cunit[i], &(wcs->err)) == 0) {
@@ -413,6 +424,47 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   }
 
   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcfix(struct wcsprm *wcs)
+
+{
+  static const char *function = "spcfix";
+
+  char ctype[9], specsys[9];
+  int  i, status;
+  struct wcserr **err;
+
+  if (wcs == 0x0) return FIXERR_NULL_POINTER;
+  err = &(wcs->err);
+
+  for (i = 0; i < wcs->naxis; i++) {
+    /* Translate an AIPS-convention spectral type if present. */
+    if (spcaips(wcs->ctype[i], wcs->velref, ctype, specsys) == 0) {
+      if (wcs->specsys[0] == '\0') {
+        strncpy(wcs->specsys, specsys, 9);
+        wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
+          "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s'",
+          i+1, wcs->ctype[i], ctype, wcs->specsys);
+      } else {
+        wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
+          "Changed CTYPE%d from '%s' to '%s'",
+          i+1, wcs->ctype[i], ctype);
+      }
+
+      strcpy(wcs->ctype[i], ctype);
+
+      wcsutil_null_fill(72, wcs->ctype[i]);
+      wcsutil_null_fill(72, wcs->specsys);
+
+      /* Exit now, wcsset() will fail if there are multiple spectral axes. */
+      return FIXERR_SUCCESS;
+    }
+  }
+
+  return FIXERR_NO_CHANGE;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -535,48 +587,6 @@ int celfix(struct wcsprm *wcs)
   }
 
   return FIXERR_NO_CHANGE;
-}
-
-/*--------------------------------------------------------------------------*/
-
-int spcfix(struct wcsprm *wcs)
-
-{
-  char ctype[9], specsys[9];
-  int  i, status;
-
-  /* Initialize if required. */
-  if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  if (wcs->flag != WCSSET) {
-    if ((status = wcsset(wcs))) return status;
-  }
-
-  if ((i = wcs->spec) < 0) {
-    /* Look for a linear spectral axis. */
-    for (i = 0; i < wcs->naxis; i++) {
-      if (wcs->types[i]/100 == 30) {
-        break;
-      }
-    }
-
-    if (i >= wcs->naxis) {
-      /* No spectral axis. */
-      return FIXERR_NO_CHANGE;
-    }
-  }
-
-  /* Translate an AIPS-convention spectral type if present. */
-  if ((status = spcaips(wcs->ctype[i], wcs->velref, ctype, specsys))) {
-    return status;
-  }
-
-  strcpy(wcs->ctype[i], ctype);
-  if (wcs->specsys[1] == '\0') strcpy(wcs->specsys, specsys);
-
-  wcsutil_null_fill(72, wcs->ctype[i]);
-  wcsutil_null_fill(72, wcs->specsys);
-
-  return FIXERR_SUCCESS;
 }
 
 /*--------------------------------------------------------------------------*/
