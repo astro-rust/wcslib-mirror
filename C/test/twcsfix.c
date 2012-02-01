@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcsfix.c,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
+  $Id: twcsfix.c,v 4.9.1.2 2012/02/01 00:15:01 cal103 Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -97,21 +97,16 @@ int main()
   }
   wcsprintf(")\n");
 
-  if (status) {
-    for (i = 0; i < NWCSFIX; i++) {
-      if (info[i].status) {
-        wcsprintf("\n");
-        wcserr_prt(info+i, 0x0);
-      }
+  for (i = 0; i < NWCSFIX; i++) {
+    if (info[i].status < -1 || 0 < info[i].status) {
+      wcsprintf("\n");
+      wcserr_prt(info+i, 0x0);
     }
-
-    wcsprintf("\nwcsfix error %d", status);
-    return 1;
   }
 
-  if (info[UNITFIX].status == -2) {
-    wcsprintf("\n");
-    wcserr_prt(info+UNITFIX, 0x0);
+  if (status) {
+    wcsprintf("\nwcsfix error %d", status);
+    return 1;
   }
 
   /* Extract information from the FITS header. */
