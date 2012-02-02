@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.c,v 4.9.1.2 2012/02/01 00:09:53 cal103 Exp $
+  $Id: wcsfix.c,v 4.9.1.3 2012/02/02 08:23:24 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -442,25 +442,50 @@ int spcfix(struct wcsprm *wcs)
 
   for (i = 0; i < wcs->naxis; i++) {
     /* Translate an AIPS-convention spectral type if present. */
-    if (spcaips(wcs->ctype[i], wcs->velref, ctype, specsys) == 0) {
-      if (wcs->specsys[0] == '\0') {
+    status = spcaips(wcs->ctype[i], wcs->velref, ctype, specsys);
+    if (status == 0) {
+      /* An AIPS type was found but it may match what we already have. */
+      status = FIXERR_NO_CHANGE;
+
+      /* Was specsys translated? */
+      if (wcs->specsys[0] == '\0' && *specsys) {
         strncpy(wcs->specsys, specsys, 9);
         wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
-          "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s'",
-          i+1, wcs->ctype[i], ctype, wcs->specsys);
-      } else {
-        wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
-          "Changed CTYPE%d from '%s' to '%s'",
-          i+1, wcs->ctype[i], ctype);
+          "Changed SPECSYS to '%s'", specsys);
+        status = FIXERR_SUCCESS;
       }
 
-      strcpy(wcs->ctype[i], ctype);
+      /* Was ctype translated?  Have to null-fill for comparing them. */
+      wcsutil_null_fill(9, wcs->ctype[i]);
+      if (strncmp(wcs->ctype[i], ctype, 9)) {
+        /* ctype was translated... */
+        if (status == FIXERR_SUCCESS) {
+          /* ...and specsys was also. */
+          wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
+            "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s'",
+            i+1, wcs->ctype[i], ctype, wcs->specsys);
+        } else {
+          wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
+            "Changed CTYPE%d from '%s' to '%s'", i+1, wcs->ctype[i], ctype);
+          status = FIXERR_SUCCESS;
+        }
 
-      wcsutil_null_fill(72, wcs->ctype[i]);
-      wcsutil_null_fill(72, wcs->specsys);
+        strncpy(wcs->ctype[i], ctype, 9);
+      }
 
-      /* Exit now, wcsset() will fail if there are multiple spectral axes. */
-      return FIXERR_SUCCESS;
+      /* Tidy up. */
+      if (status == FIXERR_SUCCESS) {
+        wcsutil_null_fill(72, wcs->ctype[i]);
+        wcsutil_null_fill(72, wcs->specsys);
+      }
+
+      /* No need to check for others, wcsset() will fail if so. */
+      return status;
+
+    } else if (status == SPCERR_BAD_SPEC_PARAMS) {
+      /* An AIPS spectral type was found but with invalid velref. */
+      return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
+        "Invalid parameter value: velref = %d", wcs->velref);
     }
   }
 
