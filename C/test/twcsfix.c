@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcsfix.c,v 4.9.1.2 2012/02/01 00:15:01 cal103 Exp $
+  $Id: twcsfix.c,v 4.9.1.3 2012/02/02 08:26:03 cal103 Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -67,6 +67,10 @@ const double RESTWAV = 0.0;
 
 /* N.B. non-standard, corresponding to MJD 35884.04861111 */
 const char DATEOBS[] = "1957/02/15 01:10:00";
+
+/* For testing spcfix(). */
+const int  VELREF = 2;
+const char SPECSYS[] = "BARYCENT";
 
 int main()
 
@@ -198,7 +202,9 @@ struct wcsprm *wcs;
   wcs->pv[0].value = -1.0;
   wcs->npv = 1;
 
+  wcs->velref  = VELREF;
   strcpy(wcs->dateobs, DATEOBS);
+  strcpy(wcs->specsys, SPECSYS);
 
   return;
 }
