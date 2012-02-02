@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsfix.h,v 4.9.1.2 2012/01/31 23:58:31 cal103 Exp $
+  $Id: wcsfix.h,v 4.9.1.3 2012/02/02 08:18:53 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.9 - C routines that implement the FITS World Coordinate System
@@ -234,6 +234,8 @@
 * spcfix() translates AIPS-convention spectral coordinate types,
 * '{FREQ,FELO,VELO}-{LSR,HEL,OBS}' (e.g. 'FREQ-OBS', 'FELO-HEL', 'VELO-LSR')
 * set in wcsprm::ctype[], subject to VELREF set in wcsprm::velref.
+*
+* Note that if wcs::specsys is already set then it will not be overridden.
 *
 * Given and returned:
 *   wcs       struct wcsprm*
