@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 4.9 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 4.10 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2012, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: lngvel.F,v 4.9.1.1 2012/01/24 05:41:46 cal103 Exp $
+* $Id: lngvel.F,v 4.10 2012/02/05 23:41:45 cal103 Exp $
 *=======================================================================
 *
 * LNGVEL defines a longitude/velocity coordinate system for PGSBOX.

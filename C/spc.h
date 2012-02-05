@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.9 - an implementation of the FITS WCS standard.
+  WCSLIB 4.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,10 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.h,v 4.9.1.2 2012/02/02 08:11:36 cal103 Exp $
+  $Id: spc.h,v 4.10 2012/02/05 23:41:44 cal103 Exp $
 *=============================================================================
 *
-* WCSLIB 4.9 - C routines that implement the spectral coordinate systems
+* WCSLIB 4.10 - C routines that implement the spectral coordinate systems
 * recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",

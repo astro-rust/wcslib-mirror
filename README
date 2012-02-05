@@ -1,7 +1,7 @@
 ------------------------------------------------------------------------------
-                         WCSLIB 4.9 and PGSBOX 4.9
+                         WCSLIB 4.10 and PGSBOX 4.10
 ------------------------------------------------------------------------------
-    WCSLIB 4.9 - an implementation of the FITS WCS standard.
+    WCSLIB 4.10 - an implementation of the FITS WCS standard.
     Copyright (C) 1995-2012, Mark Calabretta
 
     This file is part of WCSLIB.
@@ -48,4 +48,4 @@ Please refer to
 
 Author: Mark Calabretta, Australia Telescope National Facility
 http://www.atnf.csiro.au/~mcalabre/index.html
-$Id: README,v 4.9.1.2 2012/01/31 23:54:16 cal103 Exp $
+$Id: README,v 4.10 2012/02/05 23:41:45 cal103 Exp $
