@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tunits.c,v 4.10 2012/02/05 23:41:44 cal103 Exp $
+  $Id: tunits.c,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
 *=============================================================================
 *
 * tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units

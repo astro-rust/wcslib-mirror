@@ -3,7 +3,7 @@
 * tspcaips does a quick test of spcaips().  Not part of the official test
 * suite.
 *
-* $Id: tspcaips.c,v 4.10 2012/02/05 23:41:44 cal103 Exp $
+* $Id: tspcaips.c,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
