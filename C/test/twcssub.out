@@ -198,25 +198,28 @@ imgpix[3][]:  -0           -0           -0.20408     -1.0204
 
 Extracted contents of wcsprm struct:
        flag: 137
-      naxis: 3
+      naxis: 4
       crpix: 0x<address>
-               513          512          64        
+               513          512          64           0         
          pc: 0x<address>
-    pc[0][]:   1            0.2          0         
-    pc[1][]:   0.1          1            0         
-    pc[2][]:   0            0            1         
+    pc[0][]:   1            0.2          0            0         
+    pc[1][]:   0.1          1            0            0         
+    pc[2][]:   0            0            1            0         
+    pc[3][]:   0            0            0            1         
       cdelt: 0x<address>
-              -1            1            10        
+              -1            1            10           1         
       crval: 0x<address>
-               150         -30          -2000      
+               150         -30          -2000         0         
       cunit: 0x<address>
              "deg"
              "deg"
              "s"
+             ""
       ctype: 0x<address>
              "XLON-SZP"
              "XLAT-SZP"
              "TIME"
+             ""
     lonpole: 150.000000
     latpole: -30.000000
     restfrq: 1420405750.000000
@@ -232,26 +235,28 @@ Extracted contents of wcsprm struct:
          ps: 0x<address>
                3   1  UTC
          cd: 0x<address>
-    cd[0][]:   0            0            0         
-    cd[1][]:   0            0            0         
-    cd[2][]:   0            0            0         
+    cd[0][]:   0            0            0            0         
+    cd[1][]:   0            0            0            0         
+    cd[2][]:   0            0            0            0         
+    cd[3][]:   0            0            0            0         
       crota: 0x<address>
-               0            0            0         
+               0            0            0            0         
      altlin: 0
      velref: 0
         alt: ' '
      colnum: 0
       colax: 0x<address>
-                 0      0      0
+                 0      0      0      0
     wcsname: UNDEFINED
       cname: 0x<address>
              "Longitude"
              "Latitude"
              "Time"
+             UNDEFINED
       crder: 0x<address>
-             UNDEFINED     UNDEFINED     UNDEFINED   
+             UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
-             UNDEFINED     UNDEFINED     UNDEFINED   
+             UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
     radesys: UNDEFINED
     equinox: UNDEFINED
     specsys: UNDEFINED
@@ -269,7 +274,7 @@ Extracted contents of wcsprm struct:
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            2200 2201    0
+            2200 2201    0    0
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 0
@@ -281,7 +286,7 @@ Extracted contents of wcsprm struct:
         cel: (see below)
         spc: (see below)
      m_flag: 137
-    m_naxis: 3
+    m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
        m_pc: 0x<address>  (= pc)
     m_cdelt: 0x<address>  (= cdelt)
@@ -302,23 +307,26 @@ Extracted contents of wcsprm struct:
 
    lin.*
        flag: 137
-      naxis: 3
+      naxis: 4
       crpix: 0x<address>
-               513          512          64        
+               513          512          64           0         
          pc: 0x<address>
-    pc[0][]:   1            0.2          0         
-    pc[1][]:   0.1          1            0         
-    pc[2][]:   0            0            1         
+    pc[0][]:   1            0.2          0            0         
+    pc[1][]:   0.1          1            0            0         
+    pc[2][]:   0            0            1            0         
+    pc[3][]:   0            0            0            1         
       cdelt: 0x<address>
-              -1            1            10        
+              -1            1            10           1         
       unity: 0
         err: 0x0
-piximg[0][]:  -1           -0.2         -0         
-piximg[1][]:   0.1          1            0         
-piximg[2][]:   0            0            10        
-imgpix[0][]:  -1.0204      -0.20408     -0         
-imgpix[1][]:   0.10204      1.0204       0         
-imgpix[2][]:   0            0            0.1       
+piximg[0][]:  -1           -0.2         -0           -0         
+piximg[1][]:   0.1          1            0            0         
+piximg[2][]:   0            0            10           0         
+piximg[3][]:   0            0            0            1         
+imgpix[0][]:  -1.0204      -0.20408     -0           -0         
+imgpix[1][]:   0.10204      1.0204       0            0         
+imgpix[2][]:   0            0            0.1          0         
+imgpix[3][]:   0            0            0            1         
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0

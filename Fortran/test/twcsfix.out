@@ -1,7 +1,7 @@
 Testing WCSLIB translator for non-standard usage (twcsfix.f)
 ------------------------------------------------------------
 
-WCSFIX status returns: (-1, 0, 0, 0,-1,-2)
+WCSFIX status returns: (-1, 0, 0, 0, 0,-1)
 
        flag: 137
       naxis: 3

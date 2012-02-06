@@ -1,10 +1,16 @@
 Testing WCSLIB translator for non-standard usage (twcsfix.c)
 ------------------------------------------------------------
 
-wcsfix status returns: (-1, 0, 0, 0, -1, -1)
+wcsfix status returns: (-1, 0, 0, 0, 0, -1)
 
-INFORMATIVE message from unitfix() at line 410 of file wcsfix.c:
-Translated units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'.
+INFORMATIVE message from datfix() at line 386 of file wcsfix.c:
+Changed '1957/02/15 01:10:00' to '1957-02-15T01:10:00'.
+
+INFORMATIVE message from unitfix() at line 421 of file wcsfix.c:
+Changed units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'.
+
+INFORMATIVE message from spcfix() at line 468 of file wcsfix.c:
+Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
 
        flag: 137
       naxis: 3
@@ -46,7 +52,7 @@ Translated units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'
       crota: 0x<address>
                0            0            0         
      altlin: 0
-     velref: 0
+     velref: 2
         alt: ' '
      colnum: 0
       colax: 0x<address>
@@ -226,7 +232,7 @@ Translated units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'
       crota: 0x<address>
                0            0            0         
      altlin: 0
-     velref: 0
+     velref: 2
         alt: ' '
      colnum: 0
       colax: 0x<address>
