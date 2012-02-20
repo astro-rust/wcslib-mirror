@@ -1,11 +1,11 @@
 /*============================================================================
 *
 *   wcsconfig.h is generated from wcsconfig.h.in by 'configure'.  It contains
-*   C preprocessor macro definitions for compiling WCSLIB 4.10
+*   C preprocessor macro definitions for compiling WCSLIB 4.11
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsconfig.h.in,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
+*   $Id: wcsconfig.h.in,v 4.11 2012/02/20 23:30:03 cal103 Exp $
 *===========================================================================*/
 
 /* WCSLIB library version number. */

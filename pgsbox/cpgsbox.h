@@ -1,6 +1,6 @@
 /*============================================================================
 
-  PGSBOX 4.10 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 4.11 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2012, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cpgsbox.h,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
+  $Id: cpgsbox.h,v 4.11 2012/02/20 23:30:03 cal103 Exp $
 *=============================================================================
 *
 * cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to the

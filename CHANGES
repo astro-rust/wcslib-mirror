@@ -1,3 +1,15 @@
+WCSLIB version 4.11 (2012/02/21)
+--------------------------------
+
+* C library
+
+  - Bug fix in spcset() for handling simple linear spectral axes.
+
+* Fortran wrappers
+
+  - Bug fix in spctrne_() for handling ctypeS2.
+
+
 WCSLIB version 4.10 (2012/02/06)
 --------------------------------
 
@@ -1859,4 +1871,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
+$Id: CHANGES,v 4.11 2012/02/20 23:30:03 cal103 Exp $
