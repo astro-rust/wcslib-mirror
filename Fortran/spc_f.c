@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc_f.c,v 4.10.1.1 2012/02/05 23:42:47 cal103 Exp $
+  $Id: spc_f.c,v 4.10.1.2 2012/02/20 23:23:24 cal103 Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -447,13 +447,15 @@ int spctrne_(
   char ctypeS1_[9], ctypeS2_[9];
 
   strncpy(ctypeS1_, ctypeS1, 8);
+  strncpy(ctypeS2_, ctypeS2, 8);
   ctypeS1_[8] = '\0';
+  ctypeS2_[8] = '\0';
 
   status = spctrne(ctypeS1_, *crvalS1, *cdeltS1, *restfrq, *restwav,
                    ctypeS2_,  crvalS2,  cdeltS2, (struct wcserr **)err);
 
-  wcsutil_blank_fill(9, ctypeS2_);
   strncpy(ctypeS2, ctypeS2_, 8);
+  wcsutil_blank_fill(8, ctypeS2);
 
   return status;
 }
