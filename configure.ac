@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.11 2012/02/20 23:30:03 cal103 Exp $
+# $Id: configure.ac,v 4.11.1.1 2012/02/20 23:31:14 cal103 Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [4.11], [mcalabre@atnf.csiro.au], [wcslib-4.11])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.11 $])
+AC_REVISION([$Revision: 4.11.1.1 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 

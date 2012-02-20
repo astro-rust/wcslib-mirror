@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcshdr.c,v 4.11 2012/02/20 23:30:02 cal103 Exp $
+  $Id: twcshdr.c,v 4.11.1.1 2012/02/20 23:31:13 cal103 Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including

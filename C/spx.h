@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spx.h,v 4.11 2012/02/20 23:30:02 cal103 Exp $
+  $Id: spx.h,v 4.11.1.1 2012/02/20 23:31:13 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.11 - C routines that implement the spectral coordinate systems
