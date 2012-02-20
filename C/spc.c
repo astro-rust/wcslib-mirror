@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.10.1.1 2012/02/05 23:42:46 cal103 Exp $
+  $Id: spc.c,v 4.10.1.2 2012/02/20 23:10:24 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -91,6 +91,7 @@ int spcini(struct spcprm *spc)
 
   spc->flag = 0;
 
+  memset(spc->type, 0, 8);
   strcpy(spc->type, "    ");
   strcpy(spc->code, "   ");
 
@@ -231,13 +232,19 @@ int spcset(struct spcprm *spc)
       "Spectral crval is undefined");
   }
 
-  spc->type[4] = '\0';
+  memset((spc->type)+4, 0, 4);
   spc->code[3] = '\0';
+  wcsutil_blank_fill(4, spc->type);
+  wcsutil_blank_fill(3, spc->code);
   spc->w[0] = 0.0;
 
 
   /* Analyse the spectral axis type. */
-  sprintf(ctype, "%s-%s", spc->type, spc->code);
+  memset(ctype, 0, 9);
+  strncpy(ctype, spc->type, 4);
+  if (*(spc->code) != ' ') {
+    sprintf(ctype+4, "-%s", spc->code);
+  }
   restfrq = spc->restfrq;
   restwav = spc->restwav;
   if ((status = spcspxe(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
