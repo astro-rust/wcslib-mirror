@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.11.1.1 2012/02/20 23:31:14 cal103 Exp $
+# $Id: GNUmakefile,v 4.11.1.2 2012/02/29 07:56:19 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -114,7 +114,7 @@ install : build
 	-  if [ ! -d "$(MANDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(MANDIR)/man1 ; \
 	   fi
-	   $(INSTALL) -m 755 $(MAN) $(MANDIR)/man1
+	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
 
 GNUmakefile : ../makedefs ;
 
