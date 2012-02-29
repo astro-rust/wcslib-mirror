@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.11 - an implementation of the FITS WCS standard.
+  WCSLIB 4.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.11 2012/02/20 23:30:02 cal103 Exp $
+  $Id: spc.c,v 4.12 2012/02/29 07:57:56 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1250,16 +1250,29 @@ int spctrne(
 {
   static const char *function = "spctrne";
 
-  char *cp, ptype1, ptype2, xtype1, xtype2;
-  int  restreq, status;
+  char *cp, ptype1, ptype2, stype1[5], stype2[5], xtype1, xtype2;
+  int  restreq;
   double crvalX, dS2dX, dXdS1;
 
-  if ((status = spcspxe(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
-                        &restreq, &crvalX, &dXdS1, err))) {
-    return status;
+  if (restfrq == 0.0 && restwav == 0.0) {
+    /* If translating between two velocity-characteristic types, or between
+       two wave-characteristic types, then we may need to set a dummy rest
+       frequency or wavelength to perform the calculations. */
+    strncpy(stype1, ctypeS1, 4);
+    strncpy(stype2, ctypeS2, 4);
+    stype1[4] = stype2[4] = '\0';
+    if ((strstr("VRAD VOPT ZOPT VELO BETA", stype1) != 0x0) ==
+        (strstr("VRAD VOPT ZOPT VELO BETA", stype2) != 0x0)) {
+      restwav = 1.0;
+    }
   }
 
-  /* Blank fill. */
+  if (spcspxe(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
+              &restreq, &crvalX, &dXdS1, err)) {
+    return (*err)->status;
+  }
+
+  /* Pad with blanks. */
   ctypeS2[8] = '\0';
   for (cp = ctypeS2; *cp; cp++);
   while (cp < ctypeS2+8) *(cp++) = ' ';
@@ -1276,9 +1289,9 @@ int spctrne(
     }
   }
 
-  if ((status = spcxpse(ctypeS2, crvalX, restfrq, restwav, &ptype2, &xtype2,
-                        &restreq, crvalS2, &dS2dX, err))) {
-    return status;
+  if (spcxpse(ctypeS2, crvalX, restfrq, restwav, &ptype2, &xtype2,
+              &restreq, crvalS2, &dS2dX, err)) {
+    return (*err)->status;
   }
 
   /* Are the X-types compatible? */

@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.11 - an implementation of the FITS WCS standard.
+  WCSLIB 4.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,10 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: lin.h,v 4.11 2012/02/20 23:30:02 cal103 Exp $
+  $Id: lin.h,v 4.12 2012/02/29 07:57:56 cal103 Exp $
 *=============================================================================
 *
-* WCSLIB 4.11 - C routines that implement the FITS World Coordinate System
+* WCSLIB 4.12 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",

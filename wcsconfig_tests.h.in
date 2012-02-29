@@ -1,12 +1,12 @@
 /*============================================================================
 *
 *   wcsconfig_test.h is generated from wcsconfig_test.h.in by 'configure'.  It
-*   contains C preprocessor definitions for compiling the WCSLIB 4.11 test/demo
+*   contains C preprocessor definitions for compiling the WCSLIB 4.12 test/demo
 *   programs.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsconfig_tests.h.in,v 4.11 2012/02/20 23:30:03 cal103 Exp $
+*   $Id: wcsconfig_tests.h.in,v 4.12 2012/02/29 07:57:57 cal103 Exp $
 *===========================================================================*/
 
 #include <wcsconfig.h>

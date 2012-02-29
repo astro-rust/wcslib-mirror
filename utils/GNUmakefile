@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 4.11 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 4.12 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -12,12 +12,12 @@
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 4.11
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 4.12
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.11 2012/02/20 23:30:03 cal103 Exp $
+# $Id: GNUmakefile,v 4.12 2012/02/29 07:57:57 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -114,7 +114,7 @@ install : build
 	-  if [ ! -d "$(MANDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(MANDIR)/man1 ; \
 	   fi
-	   $(INSTALL) -m 755 $(MAN) $(MANDIR)/man1
+	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
 
 GNUmakefile : ../makedefs ;
 

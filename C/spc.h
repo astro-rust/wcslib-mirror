@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.11 - an implementation of the FITS WCS standard.
+  WCSLIB 4.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,10 +28,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.h,v 4.11 2012/02/20 23:30:02 cal103 Exp $
+  $Id: spc.h,v 4.12 2012/02/29 07:57:56 cal103 Exp $
 *=============================================================================
 *
-* WCSLIB 4.11 - C routines that implement the spectral coordinate systems
+* WCSLIB 4.12 - C routines that implement the spectral coordinate systems
 * recognized by the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
@@ -416,11 +416,7 @@
 *   restfrq,
 *   restwav   double    Rest frequency [Hz] and rest wavelength in vacuo [m],
 *                       only one of which need be given, the other should be
-*                       set to zero.  Neither are required if the translation
-*                       is between wave-characteristic types, or between
-*                       velocity-characteristic types.  E.g., required for
-*                       'FREQ'     -> 'ZOPT-F2W', but not required for
-*                       'VELO-F2V' -> 'ZOPT-F2W'.
+*                       set to zero.
 *
 * Returned:
 *   ptype     char*     Character code for the P-type spectral variable
@@ -480,11 +476,7 @@
 *   restfrq,
 *   restwav   double    Rest frequency [Hz] and rest wavelength in vacuo [m],
 *                       only one of which need be given, the other should be
-*                       set to zero.  Neither are required if the translation
-*                       is between wave-characteristic types, or between
-*                       velocity-characteristic types.  E.g., required for
-*                       'FREQ'     -> 'ZOPT-F2W', but not required for
-*                       'VELO-F2V' -> 'ZOPT-F2W'.
+*                       set to zero.
 *
 * Returned:
 *   ptype     char*     Character code for the P-type spectral variable
