@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.11 - an implementation of the FITS WCS standard.
+  WCSLIB 4.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcsfix.c,v 4.11.1.1 2012/02/20 23:31:13 cal103 Exp $
+  $Id: twcsfix.c,v 4.12 2012/02/29 07:57:57 cal103 Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the

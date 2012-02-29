@@ -1,12 +1,12 @@
 /*============================================================================
 *
 *   wcsconfig_f77.h is generated from wcsconfig_f77.h.in by 'configure'.  It
-*   contains C preprocessor definitions for building the WCSLIB 4.11 Fortran
+*   contains C preprocessor definitions for building the WCSLIB 4.12 Fortran
 *   wrappers.
 *
 *   Author: Mark Calabretta, Australia Telescope National Facility
 *   http://www.atnf.csiro.au/~mcalabre/index.html
-*   $Id: wcsconfig_f77.h.in,v 4.11.1.1 2012/02/20 23:31:14 cal103 Exp $
+*   $Id: wcsconfig_f77.h.in,v 4.12 2012/02/29 07:57:57 cal103 Exp $
 *===========================================================================*/
 
 /* Integer array type large enough to hold an address.  Set here to int[2] for
