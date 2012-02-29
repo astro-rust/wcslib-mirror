@@ -3,7 +3,7 @@
 * tspctrne does a quick test of spctrne().  Not part of the official test
 * suite.
 *
-* $Id: tspctrne.c,v 4.12 2012/02/29 07:57:57 cal103 Exp $
+* $Id: tspctrne.c,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>

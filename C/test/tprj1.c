@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tprj1.c,v 4.12 2012/02/29 07:57:57 cal103 Exp $
+  $Id: tprj1.c,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.

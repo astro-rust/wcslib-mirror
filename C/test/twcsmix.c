@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcsmix.c,v 4.12 2012/02/29 07:57:57 cal103 Exp $
+  $Id: twcsmix.c,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
 *=============================================================================
 *
 * twcsmix tests wcsmix() for closure on the 1 degree celestial graticule for

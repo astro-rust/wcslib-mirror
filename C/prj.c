@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.12 2012/02/29 07:57:56 cal103 Exp $
+  $Id: prj.c,v 4.12.1.1 2012/02/29 07:59:10 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
