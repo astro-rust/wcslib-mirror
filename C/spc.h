@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.h,v 4.11.1.1 2012/02/20 23:31:13 cal103 Exp $
+  $Id: spc.h,v 4.11.1.2 2012/02/29 07:17:38 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.11 - C routines that implement the spectral coordinate systems
@@ -416,11 +416,7 @@
 *   restfrq,
 *   restwav   double    Rest frequency [Hz] and rest wavelength in vacuo [m],
 *                       only one of which need be given, the other should be
-*                       set to zero.  Neither are required if the translation
-*                       is between wave-characteristic types, or between
-*                       velocity-characteristic types.  E.g., required for
-*                       'FREQ'     -> 'ZOPT-F2W', but not required for
-*                       'VELO-F2V' -> 'ZOPT-F2W'.
+*                       set to zero.
 *
 * Returned:
 *   ptype     char*     Character code for the P-type spectral variable
@@ -480,11 +476,7 @@
 *   restfrq,
 *   restwav   double    Rest frequency [Hz] and rest wavelength in vacuo [m],
 *                       only one of which need be given, the other should be
-*                       set to zero.  Neither are required if the translation
-*                       is between wave-characteristic types, or between
-*                       velocity-characteristic types.  E.g., required for
-*                       'FREQ'     -> 'ZOPT-F2W', but not required for
-*                       'VELO-F2V' -> 'ZOPT-F2W'.
+*                       set to zero.
 *
 * Returned:
 *   ptype     char*     Character code for the P-type spectral variable
