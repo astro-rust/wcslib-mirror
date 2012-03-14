@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.12.1.1 2012/02/29 07:59:10 cal103 Exp $
+  $Id: prj.c,v 4.12.1.2 2012/03/14 06:38:34 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -172,11 +172,15 @@ struct prjprm *prj;
   prj->divergent = 0;
   prj->x0 = 0.0;
   prj->y0 = 0.0;
+
+  prj->err = 0x0;
+
+  prj->padding = 0x0;
   for (k = 0; k < 10; prj->w[k++] = 0.0);
   prj->m = 0;
   prj->n = 0;
-
-  prj->err = 0x0;
+  prj->prjx2s = 0x0;
+  prj->prjs2x = 0x0;
 
   return 0;
 }
@@ -190,8 +194,10 @@ struct prjprm *prj;
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
-  if (prj->err) free(prj->err);
-  prj->err = 0x0;
+  if (prj->err) {
+    free(prj->err);
+    prj->err = 0x0;
+  }
 
   return 0;
 }
