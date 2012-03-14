@@ -1,3 +1,15 @@
+WCSLIB version 4.13 (2012/03/14)
+--------------------------------
+
+* C library
+
+  - Allow naxis == 0 in wcsini() and linini() for a degenerate
+    coordinate system as may be produced by wcssub().  In wcssub(),
+    ensure that wcsini() is called for coordinate systems with
+    naxis == 0.  In wcssptr(), call spcfree() before spcini() to plug a
+    memory leak.
+
+
 WCSLIB version 4.12 (2012/02/29)
 --------------------------------
 
@@ -1883,4 +1895,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
+$Id: CHANGES,v 4.13 2012/03/14 07:39:31 cal103 Exp $

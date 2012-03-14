@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.12 - an implementation of the FITS WCS standard.
+  WCSLIB 4.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: log_f.c,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
+  $Id: log_f.c,v 4.13 2012/03/14 07:39:31 cal103 Exp $
 *===========================================================================*/
 
 #include <log.h>
