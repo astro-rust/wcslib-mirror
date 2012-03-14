@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
+# $Id: makedefs.in,v 4.12.1.2 2012/03/14 07:37:39 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -134,6 +134,7 @@
   INCDIR   := $(DESTDIR)@includedir@/wcslib-$(LIBVER)
   INCLINK  := $(DESTDIR)@includedir@/wcslib
   DOCDIR   := $(DESTDIR)@docdir@
+  DOCLINK  := $(dir $(DESTDIR)@docdir@)wcslib
   HTMLDIR  := $(DESTDIR)@htmldir@
   PDFDIR   := $(DESTDIR)@pdfdir@
   MANDIR   := $(DESTDIR)@mandir@
@@ -213,6 +214,7 @@ show :: wcsconfig.h
 	-@ echo '  INCDIR      := $(INCDIR)'
 	-@ echo '  INCLINK     := $(INCLINK)'
 	-@ echo '  DOCDIR      := $(DOCDIR)'
+	-@ echo '  DOCLINK     := $(DOCLINK)'
 	-@ echo '  HTMLDIR     := $(HTMLDIR)'
 	-@ echo '  PDFDIR      := $(PDFDIR)'
 	-@ echo '  MANDIR      := $(MANDIR)'
