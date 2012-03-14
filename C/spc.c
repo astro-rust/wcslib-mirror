@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.12 - an implementation of the FITS WCS standard.
+  WCSLIB 4.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.12 2012/02/29 07:57:56 cal103 Exp $
+  $Id: spc.c,v 4.13 2012/03/14 07:39:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -107,10 +107,12 @@ int spcini(struct spcprm *spc)
     spc->w[k] = 0.0;
   }
 
-  spc->isGrism = 0;
+  spc->isGrism  = 0;
+  spc->padding1 = 0;
 
   spc->err = 0x0;
 
+  spc->padding2 = 0x0;
   spc->spxX2P = 0x0;
   spc->spxP2S = 0x0;
   spc->spxS2P = 0x0;
@@ -121,15 +123,15 @@ int spcini(struct spcprm *spc)
 
 /*--------------------------------------------------------------------------*/
 
-int spcfree(spc)
-
-struct spcprm *spc;
+int spcfree(struct spcprm *spc)
 
 {
   if (spc == 0x0) return SPCERR_NULL_POINTER;
 
-  if (spc->err) free(spc->err);
-  spc->err = 0x0;
+  if (spc->err) {
+    free(spc->err);
+    spc->err = 0x0;
+  }
 
   return SPCERR_SUCCESS;
 }
@@ -496,7 +498,6 @@ int spcset(struct spcprm *spc)
     spc->w[4] = (n_r - dn_r*lambda_r)*sind(alpha);
     spc->w[5] = 1.0 / t;
   }
-
 
   return SPCERR_SUCCESS;
 }

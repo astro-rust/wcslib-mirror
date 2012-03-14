@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.12 - an implementation of the FITS WCS standard.
+  WCSLIB 4.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: prj.c,v 4.12 2012/02/29 07:57:56 cal103 Exp $
+  $Id: prj.c,v 4.13 2012/03/14 07:39:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -172,11 +172,15 @@ struct prjprm *prj;
   prj->divergent = 0;
   prj->x0 = 0.0;
   prj->y0 = 0.0;
+
+  prj->err = 0x0;
+
+  prj->padding = 0x0;
   for (k = 0; k < 10; prj->w[k++] = 0.0);
   prj->m = 0;
   prj->n = 0;
-
-  prj->err = 0x0;
+  prj->prjx2s = 0x0;
+  prj->prjs2x = 0x0;
 
   return 0;
 }
@@ -190,8 +194,10 @@ struct prjprm *prj;
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
-  if (prj->err) free(prj->err);
-  prj->err = 0x0;
+  if (prj->err) {
+    free(prj->err);
+    prj->err = 0x0;
+  }
 
   return 0;
 }

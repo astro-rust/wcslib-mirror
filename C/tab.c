@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.12 - an implementation of the FITS WCS standard.
+  WCSLIB 4.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2012, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.12 2012/02/29 07:57:56 cal103 Exp $
+  $Id: tab.c,v 4.13 2012/03/14 07:39:30 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -477,8 +477,10 @@ int tabfree(struct tabprm *tab)
   tab->extrema = 0x0;
   tab->set_M   = 0;
 
-  if (tab->err) free(tab->err);
-  tab->err = 0x0;
+  if (tab->err) {
+    free(tab->err);
+    tab->err = 0x0;
+  }
 
   tab->flag = 0;
 
