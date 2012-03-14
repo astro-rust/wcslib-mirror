@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcs.c,v 4.12.1.1 2012/02/29 07:59:10 cal103 Exp $
+  $Id: wcs.c,v 4.12.1.2 2012/03/14 06:43:15 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -148,9 +148,9 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
     wcs->m_wtb   = 0x0;
   }
 
-  if (naxis <= 0) {
+  if (naxis < 0) {
     return wcserr_set(WCSERR_SET(WCSERR_MEMORY),
-      "naxis must be positive (got %d)", naxis);
+      "naxis must not be negative (got %d)", naxis);
   }
 
 
@@ -710,7 +710,7 @@ int wcssub(
   }
 
   if ((*nsub = msub) == 0) {
-    status = 0;
+    status = wcsini(alloc, 0, wcsdst);
     goto cleanup;
   }
 
@@ -1068,8 +1068,10 @@ int wcsfree(struct wcsprm *wcs)
 
   wcs->flag = 0;
 
-  if (wcs->err) free(wcs->err);
-  wcs->err = 0x0;
+  if (wcs->err) {
+    free(wcs->err);
+    wcs->err = 0x0;
+  }
 
   linfree(&(wcs->lin));
   celfree(&(wcs->cel));
@@ -3223,6 +3225,7 @@ int wcssptr(
   strcpy(wcs->ctype[j], ctype);
 
   /* This keeps things tidy if the spectral axis is linear. */
+  spcfree(&(wcs->spc));
   spcini(&(wcs->spc));
 
   return 0;
