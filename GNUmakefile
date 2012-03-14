@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.12.1.1 2012/02/29 07:59:11 cal103 Exp $
+# $Id: GNUmakefile,v 4.12.1.2 2012/03/14 07:38:08 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs
@@ -85,6 +85,10 @@ install :
 	     $(INSTALL) -d -m 2775 $(DOCDIR) ; \
 	   fi
 	   $(INSTALL) -m 444 CHANGES COPYING* README $(DOCDIR)
+	-  if [ -h $(DOCLINK) ] ; then \
+	     $(RM) $(DOCLINK) ; \
+	     $(LN_S) $(notdir $(DOCDIR)) $(DOCLINK) ; \
+	   fi
 	-  if [ ! -d "$(PDFDIR)" ] ; then \
 	     $(INSTALL) -d -m 2775 $(PDFDIR) ; \
 	   fi
