@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcserr.c,v 4.13.1.1 2012/03/14 07:40:37 cal103 Exp $
+  $Id: wcserr.c,v 4.13.1.2 2012/03/15 05:52:04 cal103 Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -87,11 +87,11 @@ int wcserr_prt(
 /*--------------------------------------------------------------------------*/
 
 int wcserr_clear(
-  struct wcserr **err)
+  struct wcserr **errp)
 
 {
-  if (*err) free(*err);
-  *err = 0x0;
+  if (*errp) free(*errp);
+  *errp = 0x0;
 
   return 0;
 }
@@ -99,7 +99,7 @@ int wcserr_clear(
 /*--------------------------------------------------------------------------*/
 
 int wcserr_set(
-  struct wcserr **err,
+  struct wcserr **errp,
   int status,
   const char *function,
   const char *file,
@@ -108,31 +108,37 @@ int wcserr_set(
   ...)
 
 {
+  char fmt[128];
+  struct wcserr *err;
   va_list argp;
 
   if (!wcserr_enabled) return status;
 
-  if (err == 0x0) {
+  if (errp == 0x0) {
     return status;
   }
+  err = *errp;
 
   if (status) {
-    if (*err == 0x0) {
-      *err = calloc(1, sizeof(struct wcserr));
+    if (err == 0x0) {
+      *errp = err = calloc(1, sizeof(struct wcserr));
     }
 
-    (*err)->status   = status;
-    (*err)->function = function;
-    (*err)->file     = file;
-    (*err)->line_no  = line_no;
+    err->status   = status;
+    err->function = function;
+    err->file     = file;
+    err->line_no  = line_no;
+
+    /* Workaround for a compiler segv from gcc 4.2.1 in MacOSX 10.7. */
+    strncpy(fmt, format, 128);
 
     va_start(argp, format);
-    vsnprintf((*err)->msg, WCSERR_MSG_LENGTH, format, argp);
+    vsnprintf(err->msg, WCSERR_MSG_LENGTH, fmt, argp);
     va_end(argp);
 
-  } else {
-    if (*err) free(*err);
-    *err = 0x0;
+  } else if (err) {
+    free(err);
+    *errp = 0x0;
   }
 
   return status;
