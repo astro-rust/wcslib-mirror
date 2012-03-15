@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: twcs.f,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp $
+* $Id: twcs.f,v 4.13.1.2 2012/03/15 05:51:17 cal103 Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -343,7 +343,7 @@
       STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (-32, WCS)
       NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_MEMORY,
-     :          'naxis must be positive (got -32)')
+     :          'naxis must not be negative (got -32)')
 
 *     Test 3.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
