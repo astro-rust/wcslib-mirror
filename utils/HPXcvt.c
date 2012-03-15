@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: HPXcvt.c,v 4.13 2012/03/14 07:39:31 cal103 Exp $
+  $Id: HPXcvt.c,v 4.13.1.1 2012/03/14 07:40:39 cal103 Exp cal103 $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage

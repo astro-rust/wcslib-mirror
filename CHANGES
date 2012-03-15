@@ -1,3 +1,12 @@
+WCSLIB version 4.13.1 (2012/03/15)
+----------------------------------
+
+* C library
+
+  - Workaround in wcserr_set() for an unfortunate compiler segv from
+    gcc 4.2.1 in MacOSX 10.7.
+
+
 WCSLIB version 4.13 (2012/03/14)
 --------------------------------
 
@@ -1895,4 +1904,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.13 2012/03/14 07:39:31 cal103 Exp $
+$Id: CHANGES,v 4.13.1.2 2012/03/15 06:18:04 cal103 Exp cal103 $

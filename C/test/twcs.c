@@ -29,7 +29,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: twcs.c,v 4.13 2012/03/14 07:39:30 cal103 Exp $
+  $Id: twcs.c,v 4.13.1.2 2012/03/15 05:50:34 cal103 Exp cal103 $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -402,7 +402,7 @@ int test_errors()
   wcs.flag = -1;
   status = wcsini(1, -32, &wcs);
   nFail += check_error(&wcs, status, WCSERR_MEMORY,
-             "naxis must be positive (got -32)");
+             "naxis must not be negative (got -32)");
 
   /* Test 3. */
   wcs.flag = 0;

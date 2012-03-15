@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tsphdpa.c,v 4.13 2012/03/14 07:39:30 cal103 Exp $
+  $Id: tsphdpa.c,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp cal103 $
 *=============================================================================
 *
 * tsphdpa tests sphdpa().
