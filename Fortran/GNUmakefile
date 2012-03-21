@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp cal103 $
+# $Id: GNUmakefile,v 4.13.1.2 2012/03/21 02:57:40 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -236,7 +236,7 @@ $(SHRLIB) : $(PICLIB)
 	     cd tmp && \
 	     trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
 	     $(AR) x ../$(PICLIB) && \
-	     $(SHRLD) $(LDFLAGS) -o $(@F) *.o && \
+	     $(SHRLD) -o $(@F) *.o $(LDFLAGS) $(LIBS) && \
 	     mv $(@F) ../../C
 
 $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
@@ -263,25 +263,25 @@ tests : $(TESTS)
 
 $(TEST_N) : % : test/%.f $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(LIBS)
+	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 $(TEST_P) : % : test/%.f $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< $(PGSBOXLIB) $(WCSLIB) \
+	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(PGSBOXLIB) $(WCSLIB) \
 	     $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
     $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(LDFLAGS) -o $@ $< getwcstab_f.o \
-	     $(FGETWCSTAB) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
+	   $(FC) $(FFLAGS) -o $@ $< getwcstab_f.o $(FGETWCSTAB) \
+	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h

@@ -1,3 +1,12 @@
+WCSLIB version 4.13.2 (2012/03/21)
+----------------------------------
+
+* Installation
+
+  - Changes to configure.ac and the GNUmakefiles to put '-lm' strictly
+    in the correct sequence when producing the sharable library.
+
+
 WCSLIB version 4.13.1 (2012/03/15)
 ----------------------------------
 

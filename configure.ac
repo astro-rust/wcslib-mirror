@@ -8,12 +8,12 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.13.1.2 2012/03/15 06:18:04 cal103 Exp cal103 $
+# $Id: configure.ac,v 4.13.1.4 2012/03/21 03:08:32 cal103 Exp cal103 $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.13.1], [mcalabre@atnf.csiro.au], [wcslib-4.13.1])
+AC_INIT([WCSLIB], [4.13.2], [mcalabre@atnf.csiro.au], [wcslib-4.13.2])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.13.1.2 $])
+AC_REVISION([$Revision: 4.13.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -261,7 +261,7 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
     # Covers Linux and Solaris at least.
     SHRLIB="libwcs.so.$LIBVER"
     SONAME="libwcs.so.$SHVER"
-    SHRLD="$SHRLD -shared -Wl,-h\$(SONAME) -lm"
+    SHRLD="$SHRLD -shared -Wl,-h\$(SONAME)"
     SHRLN="libwcs.so"
     ;;
   esac
