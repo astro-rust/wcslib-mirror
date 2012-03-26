@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tlog.c,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp cal103 $
+  $Id: tlog.c,v 4.13.1.2 2012/03/26 03:49:31 cal103 Exp cal103 $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
@@ -43,7 +43,7 @@
 
 #define NCRD 10000
 
-const double tol = 1.0e-13;
+const double tol = 2.0e-13;
 
 
 int main()

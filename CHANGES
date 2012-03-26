@@ -1,10 +1,20 @@
+WCSLIB version 4.13.3 (2012/03/26)
+----------------------------------
+
+* Installation
+
+  - Relaxed the closure tolerance slightly in tlog.c for gcc 4.6.3 on
+    Ubuntu 12.04 (reported by Ole Streicher).
+
+
 WCSLIB version 4.13.2 (2012/03/21)
 ----------------------------------
 
 * Installation
 
   - Changes to configure.ac and the GNUmakefiles to put '-lm' strictly
-    in the correct sequence when producing the sharable library.
+    in the correct sequence when producing the sharable library
+    (reported by Ole Streicher).
 
 
 WCSLIB version 4.13.1 (2012/03/15)
@@ -1913,4 +1923,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.13.1.2 2012/03/15 06:18:04 cal103 Exp cal103 $
+$Id: CHANGES,v 4.13.1.3 2012/03/26 03:58:33 cal103 Exp cal103 $
