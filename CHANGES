@@ -1,3 +1,12 @@
+WCSLIB version 4.13.4 (2012/04/02)
+----------------------------------
+
+* Installation
+
+  - Relaxed the closure tolerance slightly in tlog.f as for tlog.c
+    previously.
+
+
 WCSLIB version 4.13.3 (2012/03/26)
 ----------------------------------
 
