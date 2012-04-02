@@ -28,7 +28,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility
 * http://www.atnf.csiro.au/~mcalabre/index.html
-* $Id: tlog.f,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp $
+* $Id: tlog.f,v 4.13.1.2 2012/04/02 03:24:14 cal103 Exp $
 *=======================================================================
 
       PROGRAM TLOG
@@ -39,7 +39,7 @@
 *
 *-----------------------------------------------------------------------
       DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1D-13)
+      PARAMETER (TOL = 2D-13)
 
       INTEGER   NCRD
       PARAMETER (NCRD = 10000)
