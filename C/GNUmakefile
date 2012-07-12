@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.2 2012/03/21 02:55:04 cal103 Exp $
+# $Id: GNUmakefile,v 4.13.1.3 2012/07/12 15:36:09 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -335,6 +335,11 @@ twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
 	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
+tspcaips tspctrne twcs_locale : % : test/%.c $(WCSLIB)
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(LIBS)
+	-@ $(RM) $@.o
+
 getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
@@ -368,7 +373,7 @@ show ::
 
 $(WCSLIB)(cel.o)      : cel.h prj.h sph.h wcsconfig.h wcserr.h wcsmath.h \
                         wcsprintf.h wcstrig.h
-$(WCSLIB)(fitshdr.o)  : wcsconfig.h fitshdr.h
+$(WCSLIB)(fitshdr.o)  : wcsconfig.h fitshdr.h wcsutil.h
 $(WCSLIB)(lin.o)      : lin.h wcserr.h wcsprintf.h
 $(WCSLIB)(log.o)      : log.h
 $(WCSLIB)(prj.o)      : prj.h wcsconfig.h wcserr.h wcsmath.h wcsprintf.h \
@@ -382,17 +387,17 @@ $(WCSLIB)(wcs.o)      : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
                         wcs.h wcsconfig.h wcserr.h wcsmath.h wcsprintf.h \
                         wcstrig.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
-                        wcshdr.h wcsmath.h
+                        wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcserr.o)   : wcserr.h wcsprintf.h
 $(WCSLIB)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
                         wcserr.h wcsfix.h wcsmath.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcshdr.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
                         wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcspih.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
-                        wcshdr.h wcsmath.h
+                        wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcsprintf.o): wcsprintf.h
 $(WCSLIB)(wcstrig.o)  : wcsconfig.h wcsmath.h wcstrig.h
-$(WCSLIB)(wcsulex.o)  : wcserr.h wcsmath.h wcsunits.h
+$(WCSLIB)(wcsulex.o)  : wcserr.h wcsmath.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcsunits.o) : wcserr.h wcsunits.h
 $(WCSLIB)(wcsutil.o)  : wcsutil.h
 $(WCSLIB)(wcsutrn.o)  : wcserr.h wcsunits.h
@@ -411,6 +416,8 @@ tpih2 tpih2_cfitsio : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsconfig.h \
 tprj1   : prj.h wcsconfig.h wcserr.h wcstrig.h
 tprj2   : prj.h wcserr.h
 tspc    : spc.h spx.h wcsconfig.h wcserr.h wcstrig.h
+tspcaips: spc.h
+tspctrne: spc.h wcserr.h
 tsph    : sph.h wcsconfig.h wcstrig.h
 tsphdpa : sph.h
 tspx    : spx.h wcserr.h
@@ -421,6 +428,7 @@ tunits  : wcserr.h wcsunits.h
 twcs    : cel.h lin.h log.h prj.h spc.h sph.h spx.h tab.h wcs.h wcsconfig.h \
           wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h wcslib.h wcsmath.h \
           wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
+twcs_locale : wcs.h wcserr.h wcshdr.h wcsprintf.h
 twcsfix : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h wcsfix.h \
           wcsunits.h
 twcshdr : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
