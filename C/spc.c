@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: spc.c,v 4.13.1.1 2012/03/14 07:40:37 cal103 Exp $
+  $Id: spc.c,v 4.13.1.2 2012/07/12 15:28:47 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -202,13 +202,13 @@ int spcprt(const struct spcprm *spc)
   }
 
   wcsprintf("     spxX2P: %s\n",
-    wcsutil_fptr2str((int (*)())spc->spxX2P, hext));
+    wcsutil_fptr2str((int (*)(void))spc->spxX2P, hext));
   wcsprintf("     spxP2S: %s\n",
-    wcsutil_fptr2str((int (*)())spc->spxP2S, hext));
+    wcsutil_fptr2str((int (*)(void))spc->spxP2S, hext));
   wcsprintf("     spxS2P: %s\n",
-    wcsutil_fptr2str((int (*)())spc->spxS2P, hext));
+    wcsutil_fptr2str((int (*)(void))spc->spxS2P, hext));
   wcsprintf("     spxP2X: %s\n",
-    wcsutil_fptr2str((int (*)())spc->spxP2X, hext));
+    wcsutil_fptr2str((int (*)(void))spc->spxP2X, hext));
 
   return SPCERR_SUCCESS;
 }
