@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcspih.l,v 4.13.1.1 2012/03/14 07:40:37 cal103 Exp $
+  $Id: wcspih.l,v 4.13.1.2 2012/07/12 15:17:21 cal103 Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -111,6 +111,7 @@ STRING	'([^']|'')*'
 #include "wcs.h"
 #include "wcshdr.h"
 #include "wcsmath.h"
+#include "wcsutil.h"
 
 #define INTEGER 0
 #define FLOAT   1
@@ -827,7 +828,7 @@ jmp_buf wcspih_abort_jmp_env;
 	        }
 	
 	        /* Read the keyvalue. */
-	        sscanf(yytext, "%lf", (double *)wptr);
+	        wcsutil_str2double(yytext, "%lf", (double *)wptr);
 	
 	        /* Flag the presence of PCi_ja, or CDi_ja and/or CROTAia. */
 	        if (altlin) {
