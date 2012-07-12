@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: tab.c,v 4.13.1.1 2012/03/14 07:40:37 cal103 Exp $
+  $Id: tab.c,v 4.13.1.2 2012/07/12 15:34:49 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1144,6 +1144,8 @@ int tabs2x(
   /* This is used a lot. */
   M = tab->M;
 
+  tabcoord = 0x0;
+  nv = 0;
   if (M > 1) {
     nv = 1 << M;
     tabcoord = calloc(nv, sizeof(double *));
@@ -1309,7 +1311,7 @@ int tabs2x(
     statp++;
   }
 
-  if (M > 1) free(tabcoord);
+  if (tabcoord) free(tabcoord);
 
   return status;
 }
