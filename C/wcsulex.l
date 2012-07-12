@@ -28,7 +28,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility
   http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: wcsulex.l,v 4.13.1.1 2012/03/14 07:40:37 cal103 Exp $
+  $Id: wcsulex.l,v 4.13.1.2 2012/07/12 15:24:27 cal103 Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -100,6 +100,7 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 #include "wcserr.h"
 #include "wcsmath.h"
 #include "wcsunits.h"
+#include "wcsutil.h"
 
 #define YY_DECL int wcsulexe(const char unitstr[], int *func, double *scale, \
                              double units[], struct wcserr **err)
@@ -113,6 +114,7 @@ jmp_buf wcsulex_abort_jmp_env;
 %%
 	static const char *function = "wcsulexe";
 
+        char ctmp[72];
 	int bracket  = 0;
 	int operator = 0;
 	int paren    = 0;
@@ -866,7 +868,8 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FLOAT}" "*")" {
-	  sscanf(yytext, " (%lf)", &dexp);
+	  sscanf(yytext, " (%s)", ctmp);
+	  wcsutil_str2double(ctmp, "%lf", &dexp);
 	  expon *= dexp;
 	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
