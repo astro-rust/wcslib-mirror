@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 4.13.1.3 2012/07/13 03:34:20 cal103 Exp $
+  $Id: fitshdr.l,v 4.13.1.4 2012/07/13 07:58:31 cal103 Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -117,7 +117,7 @@ const char *fitshdr_errmsg[] = {
 %}
 
 %%
-	char *cptr, ctmp[72], ctmp2[72];
+	char *cptr, ctmp[72];
 	int  blank, continuation, end, j, k, keyno;
 	double dtmp;
 	struct fitskey *kptr;
@@ -367,15 +367,23 @@ const char *fitshdr_errmsg[] = {
 <VALUE>{FCOMPLX} {
 	  /* Floating point complex keyvalue. */
 	  kptr->type = 7;
-	  if (sscanf(yytext, "(%s,%s)", ctmp, ctmp2) < 2) {
-	    kptr->status |= FITSHDR_KEYVALUE;
-	    BEGIN(ERROR);
+	
+	  for (cptr = ctmp, k = 1; yytext[k] != ','; cptr++, k++) {
+	    *cptr = yytext[k];
 	  }
+	  *cptr = '\0';
+	
 	  if (wcsutil_str2double(ctmp, "%lf", kptr->keyvalue.c)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	  }
-	  if (wcsutil_str2double(ctmp2, "%lf", kptr->keyvalue.c+1)) {
+	
+	  for (cptr = ctmp, k++; yytext[k] != ')'; cptr++, k++) {
+	    *cptr = yytext[k];
+	  }
+	  *cptr = '\0';
+	
+	  if (wcsutil_str2double(ctmp, "%lf", kptr->keyvalue.c+1)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	  }
