@@ -16,19 +16,13 @@
   more details.
 
   You should have received a copy of the GNU Lesser General Public License
-  along with WCSLIB.  If not, see <http://www.gnu.org/licenses/>.
+  along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
-  Correspondence concerning WCSLIB may be directed to:
-    Internet email: mcalabre@atnf.csiro.au
-    Postal address: Dr. Mark Calabretta
-                    Australia Telescope National Facility, CSIRO
-                    PO Box 76
-                    Epping NSW 1710
-                    AUSTRALIA
+  Direct correspondence concerning WCSLIB to mark@calabretta.id.au
 
-  Author: Mark Calabretta, Australia Telescope National Facility
-  http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: HPXcvt.c,v 4.13.1.1 2012/03/14 07:40:39 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: HPXcvt.c,v 4.13.1.2 2012/07/13 03:44:50 cal103 Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -880,7 +874,8 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
     "described in \"Mapping on the HEALPix grid\" by Mark Calabretta and",
     &status);
   fits_write_comment(fptr,
-    "Boud Roukema.  See http://www.atnf.csiro.au/people/mcalabre", &status);
+    "Boud Roukema.  See http://www.atnf.csiro.au/people/Mark.Calabretta",
+    &status);
 
   return status;
 }

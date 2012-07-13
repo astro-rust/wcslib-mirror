@@ -16,19 +16,13 @@
   more details.
 
   You should have received a copy of the GNU Lesser General Public License
-  along with PGSBOX.  If not, see <http://www.gnu.org/licenses/>.
+  along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 
-  Correspondence concerning PGSBOX may be directed to:
-    Internet email: mcalabre@atnf.csiro.au
-    Postal address: Dr. Mark Calabretta
-                    Australia Telescope National Facility, CSIRO
-                    PO Box 76
-                    Epping NSW 1710
-                    AUSTRALIA
+  Direct correspondence concerning PGSBOX to mark@calabretta.id.au
 
-  Author: Mark Calabretta, Australia Telescope National Facility
-  http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: cpgtest.c,v 4.13.1.1 2012/03/14 07:40:39 cal103 Exp $
+  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: cpgtest.c,v 4.13.1.2 2012/07/13 03:43:52 cal103 Exp $
 *=============================================================================
 *
 *   cpgtest

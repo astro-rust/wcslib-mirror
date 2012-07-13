@@ -29,9 +29,9 @@
 #      WCSLIB 4.13 sources reside in ../C and ../Fortran (as in the
 #      distribution kit).
 #
-# Author: Mark Calabretta, Australia Telescope National Facility
-# http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.2 2012/03/21 02:58:19 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 4.13.1.3 2012/07/13 03:43:52 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs

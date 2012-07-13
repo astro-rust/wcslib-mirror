@@ -15,9 +15,9 @@
 #   2: In compiling these utilities, this makefile assumes that the WCSLIB 4.13
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
-# Author: Mark Calabretta, Australia Telescope National Facility
-# http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.2 2012/03/21 02:58:52 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 4.13.1.3 2012/07/13 03:44:50 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
