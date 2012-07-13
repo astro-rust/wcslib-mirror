@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility
 # http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.3 2012/07/12 15:36:09 cal103 Exp $
+# $Id: GNUmakefile,v 4.13.1.4 2012/07/13 03:30:49 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -67,9 +67,12 @@ ifneq "$(DO_WCSHDR)" ""
   CPPFLAGS += -DDO_WCSHDR
 endif
 
-# Test programs that don't require CFITSIO or PGPLOT.
+# Test programs that don't require CFITSIO or PGPLOT...
 TEST_N := tlin tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub tpih1 tbth1 \
           tfitshdr tunits twcsfix
+
+# ...and unofficial test programs.
+TEST_n := tspcaips tspctrne twcs_locale
 
 # Test programs that require CFITSIO (they don't need PGPLOT).
 TEST_C := twcstab twcshdr
@@ -277,7 +280,7 @@ clean :
 
 cleaner : clean
 	-  $(RM) .gdb_history
-	-  $(RM) $(TEST_N) $(TEST_X)
+	-  $(RM) $(TEST_N) $(TEST_n) $(TEST_X)
 	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr
 	-  $(RM) tofits bth.fits pih.fits wcstab.fits
 	-  $(RM) t*_cfitsio test_results
@@ -291,7 +294,7 @@ check test : tests $(TESTS:%=run_%)
 
 tests : $(TESTS) $(TEST_X)
 
-$(TEST_N) : % : test/%.c $(WCSLIB)
+$(TEST_N) $(TEST_n) : % : test/%.c $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
@@ -333,11 +336,6 @@ twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) -o $@ $< $(GETWCSTAB) \
 	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
-	-@ $(RM) $@.o
-
-tspcaips tspctrne twcs_locale : % : test/%.c $(WCSLIB)
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 getwcstab.o : getwcstab.c getwcstab.h
