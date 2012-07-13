@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 4.13.1.3 2012/07/13 03:34:20 cal103 Exp $
+  $Id: wcsfix.c,v 4.13.1.4 2012/07/13 08:50:01 cal103 Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -321,9 +321,9 @@ int datfix(struct wcsprm *wcs)
         minute = 0;
         sec = 0.0;
         if (parse_date(dateobs+11, &hour, &minute, &sec)) {
-          dateobs[10] = 'T';
-        } else {
           write_date(dateobs+10, hour, minute, sec);
+        } else {
+          dateobs[10] = 'T';
         }
       }
 
@@ -344,9 +344,9 @@ int datfix(struct wcsprm *wcs)
         minute = 0;
         sec = 0.0;
         if (parse_date(dateobs+11, &hour, &minute, &sec)) {
-          dateobs[10] = 'T';
-        } else {
           write_date(dateobs+10, hour, minute, sec);
+        } else {
+          dateobs[10] = 'T';
         }
       }
 
