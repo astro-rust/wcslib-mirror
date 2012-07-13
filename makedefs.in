@@ -72,9 +72,9 @@
 #      tfitshdr, tbth1, tpih1 and tpih2 by setting preprocessor macro
 #      -DDO_CFITSIO.
 #
-# Author: Mark Calabretta, Australia Telescope National Facility
-# http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: makedefs.in,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: makedefs.in,v 4.13.1.2 2012/07/13 03:29:06 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@

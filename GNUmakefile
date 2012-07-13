@@ -30,9 +30,9 @@
 #   2) Refer also to the makefiles in subdirectories, particularly
 #      C/GNUmakefile.
 #
-# Author: Mark Calabretta, Australia Telescope National Facility
-# http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: GNUmakefile,v 4.13.1.1 2012/03/14 07:40:38 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 4.13.1.2 2012/07/13 03:27:07 cal103 Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include makedefs

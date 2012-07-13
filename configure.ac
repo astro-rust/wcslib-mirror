@@ -6,14 +6,14 @@
 # later to avoid spurious messages about deleting conftest.dSYM when
 # configuring in MacOSX 10.6.
 #
-# Author: Mark Calabretta, Australia Telescope National Facility
-# http://www.atnf.csiro.au/~mcalabre/index.html
-# $Id: configure.ac,v 4.13.1.7 2012/07/12 15:38:50 cal103 Exp $
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: configure.ac,v 4.13.1.8 2012/07/13 03:28:30 cal103 Exp $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [4.13.4], [mcalabre@atnf.csiro.au], [wcslib-4.13.4])
+AC_INIT([WCSLIB], [4.13.4], [mark@calabretta.id.au], [wcslib-4.13.4])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 4.13.1.7 $])
+AC_REVISION([$Revision: 4.13.1.8 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
