@@ -1,6 +1,6 @@
 /*============================================================================
 
-  PGSBOX 4.13 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 4.14 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2012, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -16,19 +16,13 @@
   more details.
 
   You should have received a copy of the GNU Lesser General Public License
-  along with PGSBOX.  If not, see <http://www.gnu.org/licenses/>.
+  along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 
-  Correspondence concerning PGSBOX may be directed to:
-    Internet email: mcalabre@atnf.csiro.au
-    Postal address: Dr. Mark Calabretta
-                    Australia Telescope National Facility, CSIRO
-                    PO Box 76
-                    Epping NSW 1710
-                    AUSTRALIA
+  Direct correspondence concerning PGSBOX to mark@calabretta.id.au
 
-  Author: Mark Calabretta, Australia Telescope National Facility
-  http://www.atnf.csiro.au/~mcalabre/index.html
-  $Id: pgwcsl.h,v 4.13.1.1 2012/03/14 07:40:39 cal103 Exp cal103 $
+  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: pgwcsl.h,v 4.14 2012/07/13 10:02:47 cal103 Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial

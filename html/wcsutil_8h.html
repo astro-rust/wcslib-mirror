@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.13.4: wcsutil.h File Reference</title>
+<title>WCSLIB 4.14: wcsutil.h File Reference</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -39,8 +39,14 @@
 <tr><td class="memItemLeft" nowrap align="right" valign="top">void&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#0d982911e7f694a751f2887ea38890e4">wcsutil_setBit</a> (int nelem, const int *sel, int bits, int *array)</td></tr>
 
 <tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Set bits in selected elements of an array.  <a href="#0d982911e7f694a751f2887ea38890e4"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">char *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#9bc774de065f8937aa9bbffa2df6089c">wcsutil_fptr2str</a> (int(*func)(), char hext[])</td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">char *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#756adaae0acc9c01f52a226a570004d8">wcsutil_fptr2str</a> (int(*func)(void), char hext[])</td></tr>
 
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#e8737835ddec9c1a7ae34529151c86e3">wcsutil_str2double</a> (const char *buf, const char *format, double *value)</td></tr>
+
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Translate string to a double, ignoring the locale.  <a href="#e8737835ddec9c1a7ae34529151c86e3"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">void&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a> (char *buf, const char *format, double value)</td></tr>
+
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Translate double to string ignoring the locale.  <a href="#1f7aec8e3deb2a3f206f81f0cdc50843"></a><br></td></tr>
 </table>
 <hr><a name="_details"></a><h2>Detailed Description</h2>
 Simple utility functions for <b>internal use only</b> by WCSLIB. They are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! <hr><h2>Function Documentation</h2>
@@ -329,14 +335,14 @@ Used mainly to make character strings intelligible in the GNU debugger which pri
 
 </div>
 </div><p>
-<a class="anchor" name="9bc774de065f8937aa9bbffa2df6089c"></a><!-- doxytag: member="wcsutil.h::wcsutil_fptr2str" ref="9bc774de065f8937aa9bbffa2df6089c" args="(int(*func)(), char hext[])" -->
+<a class="anchor" name="756adaae0acc9c01f52a226a570004d8"></a><!-- doxytag: member="wcsutil.h::wcsutil_fptr2str" ref="756adaae0acc9c01f52a226a570004d8" args="(int(*func)(void), char hext[])" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
           <td class="memname">char* wcsutil_fptr2str           </td>
           <td>(</td>
-          <td class="paramtype">int(*)()&nbsp;</td>
+          <td class="paramtype">int(*)(void)&nbsp;</td>
           <td class="paramname"> <em>func</em>, </td>
         </tr>
         <tr>
@@ -358,8 +364,96 @@ Used mainly to make character strings intelligible in the GNU debugger which pri
 
 </div>
 </div><p>
+<a class="anchor" name="e8737835ddec9c1a7ae34529151c86e3"></a><!-- doxytag: member="wcsutil.h::wcsutil_str2double" ref="e8737835ddec9c1a7ae34529151c86e3" args="(const char *buf, const char *format, double *value)" -->
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcsutil_str2double           </td>
+          <td>(</td>
+          <td class="paramtype">const char *&nbsp;</td>
+          <td class="paramname"> <em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&nbsp;</td>
+          <td class="paramname"> <em>format</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&nbsp;</td>
+          <td class="paramname"> <em>value</em></td><td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td><td></td>
+        </tr>
+      </table>
 </div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Mon Apr 2 17:55:24 2012 for WCSLIB 4.13.4 by&nbsp;
+<div class="memdoc">
+
+<p>
+<b>INTERNAL USE ONLY.</b><p>
+<b>wcsutil_str2double</b>() converts a string to a double, but unlike sscanf it ignores the locale and always expects a '.' as the decimal separator.<p>
+<dl compact><dt><b>Parameters:</b></dt><dd>
+  <table border="0" cellspacing="2" cellpadding="0">
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>buf</em>&nbsp;</td><td>The string containing the value </td></tr>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>format</em>&nbsp;</td><td>The formatting directive, such as "lf". This may be any of the forms accepted by sscanf, but should only include a single formatting directive.</td></tr>
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>value</em>&nbsp;</td><td>The double value parsed from the string. </td></tr>
+  </table>
+</dl>
+
+</div>
+</div><p>
+<a class="anchor" name="1f7aec8e3deb2a3f206f81f0cdc50843"></a><!-- doxytag: member="wcsutil.h::wcsutil_double2str" ref="1f7aec8e3deb2a3f206f81f0cdc50843" args="(char *buf, const char *format, double value)" -->
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wcsutil_double2str           </td>
+          <td>(</td>
+          <td class="paramtype">char *&nbsp;</td>
+          <td class="paramname"> <em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&nbsp;</td>
+          <td class="paramname"> <em>format</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&nbsp;</td>
+          <td class="paramname"> <em>value</em></td><td>&nbsp;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td><td></td>
+        </tr>
+      </table>
+</div>
+<div class="memdoc">
+
+<p>
+<b>INTERNAL USE ONLY.</b><p>
+<b>wcsutil_double2str</b>() converts a double to a string, but unlike sprintf it ignores the locale and always uses a '.' as the decimal separator.<p>
+<dl compact><dt><b>Parameters:</b></dt><dd>
+  <table border="0" cellspacing="2" cellpadding="0">
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>buf</em>&nbsp;</td><td>The buffer to write the string into.</td></tr>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>format</em>&nbsp;</td><td>The formatting directive, such as "f". This may be any of the forms accepted by sprintf, but should only include a formatting directive and nothing else. </td></tr>
+    <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>value</em>&nbsp;</td><td>The value to convert to a string. </td></tr>
+  </table>
+</dl>
+
+</div>
+</div><p>
+</div>
+<hr size="1"><address style="text-align: right;"><small>Generated on Fri Jul 13 20:03:28 2012 for WCSLIB 4.14 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>
