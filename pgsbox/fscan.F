@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fscan.F,v 4.14 2012/07/13 10:02:47 cal103 Exp $
+* $Id: fscan.F,v 4.14.1.1 2012/07/13 10:05:05 cal103 Exp $
 *=======================================================================
 *
 * FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
