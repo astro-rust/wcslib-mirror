@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 4.14.1.1 2012/07/13 10:04:44 cal103 Exp $
+  $Id: wcsunits.h,v 4.14.1.2 2012/09/26 07:53:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.14 - C routines that implement the FITS World Coordinate System
@@ -98,7 +98,8 @@
 *                       If enabled, for function return values > 1, this
 *                       struct will contain a detailed error message, see
 *                       wcserr_enable().  May be NULL if an error message is
-*                       not desired.
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
@@ -147,7 +148,8 @@
 *                       If enabled, for function return values > 1, this
 *                       struct will contain a detailed error message, see
 *                       wcserr_enable().  May be NULL if an error message is
-*                       not desired.
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
@@ -240,7 +242,8 @@
 *                       If enabled, for function return values > 1, this
 *                       struct will contain a detailed error message, see
 *                       wcserr_enable().  May be NULL if an error message is
-*                       not desired.
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
