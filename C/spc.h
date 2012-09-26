@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 4.14.1.1 2012/07/13 10:04:44 cal103 Exp $
+  $Id: spc.h,v 4.14.1.2 2012/09/26 07:53:12 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.14 - C routines that implement the spectral coordinate systems
@@ -377,9 +377,11 @@
 *                        X-types) only if restreq%3 != 0.
 *
 *   err       struct wcserr **
-*                       For function return values > 1, this struct will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
@@ -435,9 +437,11 @@
 *                       coordinate.
 *
 *   err       struct wcserr **
-*                       For function return values > 1, this struct will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
@@ -495,9 +499,11 @@
 *                       keyvalue.
 *
 *   err       struct wcserr **
-*                       For function return values > 1, this struct will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
@@ -561,9 +567,11 @@
 *                       units.
 *
 *   err       struct wcserr **
-*                       For function return values > 1, this struct will
-*                       contain a detailed error message.  May be NULL if an
-*                       error message is not desired.
+*                       If enabled, for function return values > 1, this
+*                       struct will contain a detailed error message, see
+*                       wcserr_enable().  May be NULL if an error message is
+*                       not desired.  Otherwise, the user is responsible for
+*                       deleting the memory allocated for the wcserr struct.
 *
 * Function return value:
 *             int       Status return value:
