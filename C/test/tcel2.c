@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tcel2.c,v 4.15 2012/09/26 14:26:06 cal103 Exp $
+  $Id: tcel2.c,v 4.15.1.1 2012/09/26 14:27:52 cal103 Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
