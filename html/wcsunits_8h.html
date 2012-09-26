@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.14: wcsunits.h File Reference</title>
+<title>WCSLIB 4.15: wcsunits.h File Reference</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -514,7 +514,7 @@ A deprecated form of this function, <a class="el" href="wcsunits_8h.html#ef5d64e
 </pre></div> <br>
  Normally <em>offset</em> is zero except for log() or ln() conversions, e.g. "log(MHz)" to "ln(Hz)". Likewise, <em>power</em> is normally unity except for exp() conversions, e.g. "exp(ms)" to "exp(/Hz)". Thus conversions ordinarily consist of <div class="fragment"><pre class="fragment">                          value *= scale;
 </pre></div> </td></tr>
-    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired.</td></tr>
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired. Otherwise, the user is responsible for deleting the memory allocated for the <a class="el" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.</td></tr>
   </table>
 </dl>
 <dl class="return" compact><dt><b>Returns:</b></dt><dd>Status return value:<ul>
@@ -564,7 +564,7 @@ A deprecated form of this function, <a class="el" href="wcsunits_8h.html#560462c
 Thus ctrl == 0 doesn't do any unsafe translations, whereas ctrl == 7 does all of them.</td></tr>
     <tr><td valign="top"><tt>[in,out]</tt>&nbsp;</td><td valign="top"><em>unitstr</em>&nbsp;</td><td>Null-terminated character array containing the units specification to be translated. <br>
  Inline units specifications in the a FITS header keycomment are also handled. If the first non-blank character in unitstr is '[' then the unit string is delimited by its matching ']'. Blanks preceding '[' will be stripped off, but text following the closing bracket will be preserved without modification. </td></tr>
-    <tr><td valign="top"><tt>[in,out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired.</td></tr>
+    <tr><td valign="top"><tt>[in,out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired. Otherwise, the user is responsible for deleting the memory allocated for the <a class="el" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.</td></tr>
   </table>
 </dl>
 <dl class="return" compact><dt><b>Returns:</b></dt><dd>Status return value:<ul>
@@ -656,7 +656,7 @@ A deprecated form of this function, <a class="el" href="wcsunits_8h.html#0e7fd01
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>scale</em>&nbsp;</td><td>Scale factor for the unit specification; multiply a value expressed in the given units by this factor to convert it to canonical units. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>units</em>&nbsp;</td><td>A units specification is decomposed into powers of 16 fundamental unit types: angle, mass, length, time, count, pixel, etc. Preprocessor macro WCSUNITS_NTYPE is defined to dimension this vector, and others such WCSUNITS_PLANE_ANGLE, WCSUNITS_LENGTH, etc. to access its elements. <br>
  Corresponding character strings, wcsunits_types[] and wcsunits_units[], are predefined to describe each quantity and its canonical units. </td></tr>
-    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired.</td></tr>
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired. Otherwise, the user is responsible for deleting the memory allocated for the <a class="el" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.</td></tr>
   </table>
 </dl>
 <dl class="return" compact><dt><b>Returns:</b></dt><dd>Status return value:<ul>
@@ -857,7 +857,7 @@ The remainder are dimensionless.
 </div>
 </div><p>
 </div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Fri Jul 13 20:03:28 2012 for WCSLIB 4.14 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Thu Sep 27 00:26:31 2012 for WCSLIB 4.15 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 4.14 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 4.15 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2012, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 4.14 2012/07/13 10:02:47 cal103 Exp $
+* $Id: pgsbox.f,v 4.15 2012/09/26 14:26:06 cal103 Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -444,7 +444,7 @@
 *   3: Notwithstanding the fact that PGSBOX declares NLCPRM, NLIPRM,
 *      and NLDPRM as single dimension arrays of length NLC, NLI, and
 *      NLD, NLFUNC may treat these as higher-dimensional arrays, for
-*      example, NLDPRM(2,NLD).  (The FORTRAN standard requires that
+*      example, NLDPRM(2,NLD).  (The Fortran standard requires that
 *      only the last dimension is adjustable.)
 *
 *=======================================================================
@@ -661,7 +661,6 @@
                 END IF
 
                 W1PREV = WORLD(1)
-                IYPREV = IY
               END IF
 
               IF (ISANGL(2)) THEN
@@ -681,8 +680,9 @@
                 END IF
 
                 W2PREV = WORLD(2)
-                IYPREV = IY
               END IF
+
+              IYPREV = IY
 
               IF (WORLD(1).LT.WMIN(1)) WMIN(1) = WORLD(1)
               IF (WORLD(1).GT.WMAX(1)) WMAX(1) = WORLD(1)
@@ -2235,7 +2235,7 @@
           IF (MM.NE.1) THEN
             WRITE (TEXT, '(I1)') MM
           ELSE
-*           FORTRAN is really abysmal sometimes.
+*           Fortran is really abysmal sometimes.
             WRITE (TEXT, '(I8)') PP
             DO 240 K = 1, 8
               IF (TEXT(K:K).NE.' ') GO TO 250
@@ -2607,7 +2607,7 @@
 
 
 *=======================================================================
-* This FORTRAN wrapper on PGSBOX exists solely to define fixed-length
+* This Fortran wrapper on PGSBOX exists solely to define fixed-length
 * CHARACTER arguments for cpgsbox().
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
@@ -2636,7 +2636,7 @@
 
 
 *=======================================================================
-* This FORTRAN wrapper on PGLBOX exists solely to define fixed-length
+* This Fortran wrapper on PGLBOX exists solely to define fixed-length
 * CHARACTER arguments for cpglbox().
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
