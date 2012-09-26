@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 4.14 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 4.15 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2012, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fscan.F,v 4.14.1.1 2012/07/13 10:05:05 cal103 Exp $
+* $Id: fscan.F,v 4.15 2012/09/26 14:26:06 cal103 Exp $
 *=======================================================================
 *
 * FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
