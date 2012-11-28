@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsprintf.h,v 4.16.1.1 2012/11/07 04:45:56 cal103 Exp $
+  $Id: wcsprintf.h,v 4.16.1.2 2012/11/28 13:06:28 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.16 - C routines that implement the FITS World Coordinate System
@@ -102,6 +102,8 @@
 
 #ifndef WCSLIB_WCSPRINTF
 #define WCSLIB_WCSPRINTF
+
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {
