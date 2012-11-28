@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 4.16.1.1 2012/11/07 04:45:56 cal103 Exp $
+  $Id: wcsunits.h,v 4.16.1.2 2012/11/28 13:04:03 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.16 - C routines that implement the FITS World Coordinate System
@@ -393,14 +393,15 @@ int wcsunitse(const char have[], const char want[], double *scale,
 
 int wcsutrne(int ctrl, char unitstr[], struct wcserr **err);
 
-int wcsulexe(const char unitstr[], int *func, double *scale, double units[],
-             struct wcserr **err);
+int wcsulexe(const char unitstr[], int *func, double *scale,
+             double units[WCSUNITS_NTYPE], struct wcserr **err);
 
 /* Deprecated. */
 int wcsunits(const char have[], const char want[], double *scale,
              double *offset, double *power);
 int wcsutrn(int ctrl, char unitstr[]);
-int wcsulex(const char unitstr[], int *func, double *scale, double units[]);
+int wcsulex(const char unitstr[], int *func, double *scale,
+            double units[WCSUNITS_NTYPE]);
 
 #ifdef __cplusplus
 }
