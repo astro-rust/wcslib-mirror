@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.h,v 4.16.1.1 2012/11/07 04:45:56 cal103 Exp $
+  $Id: wcserr.h,v 4.16.1.2 2012/11/28 13:07:37 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcserr routines
@@ -212,6 +212,10 @@
 #ifndef WCSLIB_WCSERR
 #define WCSLIB_WCSERR
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define WCSERR_MSG_LENGTH 160
 
 struct wcserr {
@@ -241,5 +245,9 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst);
 
 /* Convenience macro for invoking wcserr_set(). */
 #define WCSERR_SET(status) err, status, function, __FILE__, __LINE__
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* WSCLIB_WCSERR */

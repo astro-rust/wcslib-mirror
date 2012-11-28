@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 4.16.1.1 2012/11/07 04:45:56 cal103 Exp $
+  $Id: wcsutil.h,v 4.16.1.2 2012/11/28 13:07:37 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcsutil routines
@@ -248,6 +248,10 @@
 #ifndef WCSLIB_WCSUTIL
 #define WCSLIB_WCSUTIL
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void wcsutil_blank_fill(int n, char c[]);
 void wcsutil_null_fill (int n, char c[]);
 
@@ -258,5 +262,9 @@ void wcsutil_setBit(int nelem, const int *sel, int bits, int *array);
 char *wcsutil_fptr2str(int (*func)(void), char hext[]);
 int  wcsutil_str2double(const char *buf, const char *format, double *value);
 void wcsutil_double2str(char *buf, const char *format, double value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* WCSLIB_WCSUTIL */
