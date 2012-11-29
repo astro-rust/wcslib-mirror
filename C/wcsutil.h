@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 4.16.1.2 2012/11/28 13:07:37 cal103 Exp $
+  $Id: wcsutil.h,v 4.16.1.3 2012/11/29 04:41:32 cal103 Exp $
 *=============================================================================
 *
 * Summary of the wcsutil routines
@@ -199,7 +199,7 @@
 *   fptr      int (*)() Pointer to function.
 *
 * Returned:
-*   hext      char[]    Null-terminated string.  Should be at least 19 bytes
+*   hext      char[19]  Null-terminated string.  Should be at least 19 bytes
 *                       in size to accomodate a 64-bit address (16 bytes in
 *                       hex), plus the leading "0x" and trailing '\0'.
 *
@@ -259,7 +259,7 @@ int  wcsutil_allEq (int nvec, int nelem, const double *first);
 void wcsutil_setAll(int nvec, int nelem, double *first);
 void wcsutil_setAli(int nvec, int nelem, int *first);
 void wcsutil_setBit(int nelem, const int *sel, int bits, int *array);
-char *wcsutil_fptr2str(int (*func)(void), char hext[]);
+char *wcsutil_fptr2str(int (*func)(void), char hext[19]);
 int  wcsutil_str2double(const char *buf, const char *format, double *value);
 void wcsutil_double2str(char *buf, const char *format, double value);
 
