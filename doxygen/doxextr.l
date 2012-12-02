@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 4.16.1.2 2012/11/29 06:41:06 cal103 Exp $
+  $Id: doxextr.l,v 4.16.1.3 2012/12/02 04:56:00 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -559,7 +559,7 @@ DASH {WS1}-{WS1}
 	  BEGIN(BRIEF);
 	}
 
-<STRUCTURE>{I}(char|int|long|double|struct{WS1}{NAME}|union) {
+<STRUCTURE>{I}(char|int|long|double|struct{WS1}{NAME}|union|void) {
 	  endlist(0, 0, listype, listndt, &ilist);
 	  printf("*/\n");
 	  printf("\n/** @var %s", yytext+lmore+2);
