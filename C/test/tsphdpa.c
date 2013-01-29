@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.16 - an implementation of the FITS WCS standard.
+  WCSLIB 4.17 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2013, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tsphdpa.c,v 4.16.1.2 2013/01/29 05:10:40 cal103 Exp $
+  $Id: tsphdpa.c,v 4.17 2013/01/29 05:29:21 cal103 Exp $
 *=============================================================================
 *
 * tsphdpa tests sphdpa().
