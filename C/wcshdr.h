@@ -1,7 +1,7 @@
 /*============================================================================
 
   WCSLIB 4.16 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2012, Mark Calabretta
+  Copyright (C) 1995-2013, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 4.16.1.1 2012/11/07 04:45:56 cal103 Exp $
+  $Id: wcshdr.h,v 4.16.1.2 2013/01/29 03:44:31 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.16 - C routines that implement the FITS World Coordinate System
@@ -157,7 +157,8 @@
 *                           3: As above, but also report all non-WCS
 *                              keyrecords that were discarded, and the number
 *                              of coordinate representations (nwcs) found.
-*                       The report is written to stderr.
+*                       The report is written to stderr by default, or the
+*                       stream set by wcsprintf_set().
 *
 *                       For ctrl < 0, WCS keyrecords processed by wcspih()
 *                       are removed from header[]:
@@ -285,7 +286,8 @@
 *                           3: As above, but also report all non-WCS
 *                              keyrecords that were discarded, and the number
 *                              of coordinate representations (nwcs) found.
-*                       The report is written to stderr.
+*                       The report is written to stderr by default, or the
+*                       stream set by wcsprintf_set().
 *
 *                       For ctrl < 0, WCS keyrecords processed by wcsbth()
 *                       are removed from header[]:
@@ -424,9 +426,9 @@
 *      - WCSHDR_all: Accept all extensions recognized by the parser.
 *
 *      - WCSHDR_reject: Reject non-standard keywords (that are not otherwise
-*              accepted).  A message will optionally be printed on stderr, as
-*              determined by the ctrl argument, and nreject will be
-*              incremented.
+*              accepted).  A message will optionally be printed on stderr by
+*              default, or the stream set by wcsprintf_set(), as determined by
+*              the ctrl argument, and nreject will be incremented.
 *
 *              This flag may be used to signal the presence of non-standard
 *              keywords, otherwise they are simply passed over as though they
