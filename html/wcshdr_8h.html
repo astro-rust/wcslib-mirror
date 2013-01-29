@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.16: wcshdr.h File Reference</title>
+<title>WCSLIB 4.17: wcshdr.h File Reference</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -738,7 +738,7 @@ Use <a class="el" href="wcshdr_8h.html#dc053d80a9c4da454a52eed34e123633" title="
 Fine-grained control of the degree of permissiveness is also possible as explained in <a class="el" href="wcshdr_8h.html#dc053d80a9c4da454a52eed34e123633" title="FITS WCS parser routine for binary table and image headers.">wcsbth()</a> note 5. </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctrl</em>&nbsp;</td><td>Error reporting and other control options for invalid WCS and other header keyrecords:<ul>
 <li>0: Do not report any rejected header keyrecords.</li><li>1: Produce a one-line message stating the number of WCS keyrecords rejected (nreject).</li><li>2: Report each rejected keyrecord and the reason why it was rejected.</li><li>3: As above, but also report all non-WCS keyrecords that were discarded, and the number of coordinate representations (nwcs) found.</li></ul>
-The report is written to stderr. <br>
+The report is written to stderr by default, or the stream set by <a class="el" href="wcsprintf_8h.html#5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf() and wcsfprintf().">wcsprintf_set()</a>. <br>
  For ctrl &lt; 0, WCS keyrecords processed by <b>wcspih</b>() are removed from header[]:<ul>
 <li>-1: Remove only valid WCS keyrecords whose values were successfully extracted, nothing is reported.</li><li>-2: Also remove WCS keyrecords that were rejected, reporting each one and the reason that it was rejected.</li><li>-3: As above, and also report the number of coordinate representations (nwcs) found.</li><li>-11: Same as -1 but preserving the basic keywords <code><b>'</b>{<b>DATE</b></code>,<code><b>MJD</b>}<b>-</b>{<b>OBS</b></code>,<code><b>AVG</b>}<b>'</b></code> and <code><b>'OBSGEO-</b>{<b>X</b></code>,<code><b>Y</b></code>,<code><b>Z</b>}<b>'</b></code>.</li></ul>
 If any keyrecords are removed from header[] it will be null-terminated (NUL not being a legal FITS header character), otherwise it will contain its original complement of nkeyrec keyrecords and possibly not be null-terminated.</td></tr>
@@ -841,7 +841,7 @@ The API to <b>wcsbth</b>() is similar to that of <a class="el" href="wcshdr_8h.h
 Fine-grained control of the degree of permissiveness is also possible, as explained in note 5 below. </td></tr>
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctrl</em>&nbsp;</td><td>Error reporting and other control options for invalid WCS and other header keyrecords:<ul>
 <li>0: Do not report any rejected header keyrecords.</li><li>1: Produce a one-line message stating the number of WCS keyrecords rejected (nreject).</li><li>2: Report each rejected keyrecord and the reason why it was rejected.</li><li>3: As above, but also report all non-WCS keyrecords that were discarded, and the number of coordinate representations (nwcs) found.</li></ul>
-The report is written to stderr. <br>
+The report is written to stderr by default, or the stream set by <a class="el" href="wcsprintf_8h.html#5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf() and wcsfprintf().">wcsprintf_set()</a>. <br>
  For ctrl &lt; 0, WCS keyrecords processed by <b>wcsbth</b>() are removed from header[]:<ul>
 <li>-1: Remove only valid WCS keyrecords whose values were successfully extracted, nothing is reported.</li><li>-2: Also remove WCS keyrecords that were rejected, reporting each one and the reason that it was rejected.</li><li>-3: As above, and also report the number of coordinate representations (nwcs) found.</li><li>-11: Same as -1 but preserving the basic keywords <code><b>'</b>{<b>DATE</b></code>,<code><b>MJD</b>}<b>-</b>{<b>OBS</b></code>,<code><b>AVG</b>}<b>'</b></code> and <code><b>'OBSGEO-</b>{<b>X</b></code>,<code><b>Y</b></code>,<code><b>Z</b>}<b>'</b></code>.</li></ul>
 If any keyrecords are removed from header[] it will be null-terminated (NUL not being a legal FITS header character), otherwise it will contain its original complement of nkeyrec keyrecords and possibly not be null-terminated. </td></tr>
@@ -900,7 +900,7 @@ WCS Paper I mistakenly defined the pixel list form of <code><b>WCSNAME</b>a</cod
 <a class="el" href="wcshdr_8h.html#0b9b53e5cfd05653cbca75cf1aa8b2ed" title="Bit mask for wcspih() and wcsbth() - accept all extensions.">WCSHDR_all</a>: Accept all extensions recognized by the parser.<p>
 </li>
 <li>
-<a class="el" href="wcshdr_8h.html#fd6d52bed79bd48230f651ac48eb5ca6" title="Bit mask for wcspih() and wcsbth() - reject non-standard keywords.">WCSHDR_reject</a>: Reject non-standard keywords (that are not otherwise accepted). A message will optionally be printed on stderr, as determined by the ctrl argument, and nreject will be incremented.<p>
+<a class="el" href="wcshdr_8h.html#fd6d52bed79bd48230f651ac48eb5ca6" title="Bit mask for wcspih() and wcsbth() - reject non-standard keywords.">WCSHDR_reject</a>: Reject non-standard keywords (that are not otherwise accepted). A message will optionally be printed on stderr by default, or the stream set by <a class="el" href="wcsprintf_8h.html#5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf() and wcsfprintf().">wcsprintf_set()</a>, as determined by the ctrl argument, and nreject will be incremented.<p>
 This flag may be used to signal the presence of non-standard keywords, otherwise they are simply passed over as though they did not exist in the header.<p>
 Useful for testing conformance of a FITS header to the WCS standard.<p>
 </li>
@@ -1113,7 +1113,7 @@ If the image header keywords for "a" <b><em>are</em></b> inherited by a binary t
 For example, to accept <code><b>CD00</b>i<b>00</b>j</code> and <code><b>PC00</b>i<b>00</b>j</code> and reject all other extensions, use <div class="fragment"><pre class="fragment">         relax = <a class="code" href="wcshdr_8h.html#fd6d52bed79bd48230f651ac48eb5ca6" title="Bit mask for wcspih() and wcsbth() - reject non-standard keywords.">WCSHDR_reject</a> | <a class="code" href="wcshdr_8h.html#63eb554461f3df5dc64a25f71891b9f1" title="Bit mask for wcspih() and wcsbth() - accept CD00i00j.">WCSHDR_CD00i00j</a> | <a class="code" href="wcshdr_8h.html#3dea9d7548bdbc9a7cc8d0a04cdd46fb" title="Bit mask for wcspih() and wcsbth() - accept PC00i00j.">WCSHDR_PC00i00j</a>;
 </pre></div><p>
 The parser always treats <code><b>EPOCH</b></code> as subordinate to <code><b>EQUINOX</b>a</code> if both are present, and <code><b>VSOURCE</b>a</code> is always subordinate to <code><b>ZSOURCE</b>a</code>.<p>
-Likewise, <code><b>VELREF</b></code> is subordinate to the formalism of WCS Paper III, see <a class="el" href="spc_8h.html#615d3ef3a505a8be7da1578d9338d218" title="Translate AIPS-convention spectral keywords.">spcaips()</a>.<p>
+Likewise, <code><b>VELREF</b></code> is subordinate to the formalism of WCS Paper III, see <a class="el" href="spc_8h.html#c9dc37c9fdf2db04e23e26b7a51c8e6a" title="Translate AIPS-convention spectral keywords.">spcaips()</a>.<p>
 Neither <a class="el" href="wcshdr_8h.html#c75623ee805ab7d43b0bba684c719a60" title="FITS WCS parser routine for image headers.">wcspih()</a> nor <b>wcsbth</b>() currently recognize the AIPS-convention keywords <code><b>ALTRPIX</b></code> or <code><b>ALTRVAL</b></code> which effectively define an alternative representation for a spectral axis.<p>
 </li>
 <li>
@@ -1521,7 +1521,7 @@ Error messages to match the status value returned from each function. Use wcs_er
 </div>
 </div><p>
 </div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Wed Nov 7 15:44:23 2012 for WCSLIB 4.16 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Tue Jan 29 16:31:03 2013 for WCSLIB 4.17 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>

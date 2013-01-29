@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.16: wcslib.h Source File</title>
+<title>WCSLIB 4.17: wcslib.h Source File</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -16,8 +16,8 @@
   </div>
 <h1>wcslib.h</h1><a href="wcslib_8h.html">Go to the documentation of this file.</a><div class="fragment"><pre class="fragment"><a name="l00001"></a>00001 <span class="comment">/*============================================================================</span>
 <a name="l00002"></a>00002 <span class="comment"></span>
-<a name="l00003"></a>00003 <span class="comment">  WCSLIB 4.16 - an implementation of the FITS WCS standard.</span>
-<a name="l00004"></a>00004 <span class="comment">  Copyright (C) 1995-2012, Mark Calabretta</span>
+<a name="l00003"></a>00003 <span class="comment">  WCSLIB 4.17 - an implementation of the FITS WCS standard.</span>
+<a name="l00004"></a>00004 <span class="comment">  Copyright (C) 1995-2013, Mark Calabretta</span>
 <a name="l00005"></a>00005 <span class="comment"></span>
 <a name="l00006"></a>00006 <span class="comment">  This file is part of WCSLIB.</span>
 <a name="l00007"></a>00007 <span class="comment"></span>
@@ -38,10 +38,10 @@
 <a name="l00022"></a>00022 <span class="comment"></span>
 <a name="l00023"></a>00023 <span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span>
 <a name="l00024"></a>00024 <span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span>
-<a name="l00025"></a>00025 <span class="comment">  $Id: wcslib.h,v 4.16 2012/11/07 04:42:44 cal103 Exp $</span>
+<a name="l00025"></a>00025 <span class="comment">  $Id: wcslib.h,v 4.17 2013/01/29 05:29:20 cal103 Exp $</span>
 <a name="l00026"></a>00026 <span class="comment">*=============================================================================</span>
 <a name="l00027"></a>00027 <span class="comment">*</span>
-<a name="l00028"></a>00028 <span class="comment">* WCSLIB 4.16 - C routines that implement the FITS World Coordinate System</span>
+<a name="l00028"></a>00028 <span class="comment">* WCSLIB 4.17 - C routines that implement the FITS World Coordinate System</span>
 <a name="l00029"></a>00029 <span class="comment">* (WCS) standard.</span>
 <a name="l00030"></a>00030 <span class="comment">*</span>
 <a name="l00031"></a>00031 <span class="comment">* Summary of wcslib.h</span>
@@ -75,51 +75,51 @@
 <a name="l00059"></a>00059 
 <a name="l00060"></a>00060 <span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSLIB */</span>
 <a name="l00061"></a>00061 
-<a name="l01929"></a>01929   <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(1);
-<a name="l01930"></a>01930   <a class="code" href="wcsprintf_8h.html#5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf().">wcsprintf_set</a>(stderr);
-<a name="l01931"></a>01931 
-<a name="l01932"></a>01932   ...
-<a name="l01933"></a>01933 
-<a name="l01934"></a>01934   <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#e5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset</a>(&amp;wcs) {
-<a name="l01935"></a>01935     <a class="code" href="wcs_8h.html#8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr</a>(&amp;wcs);
-<a name="l01936"></a>01936     <span class="keywordflow">return</span> wcs.err-&gt;status;
-<a name="l01937"></a>01937   }
-<a name="l01938"></a>01938 <span class="keyword">@end</span>verbatim
-<a name="l01939"></a>01939 In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#d43dbc765c63162d0af2b9285b8a434f" title="Generic setup routine for the prjprm struct.">prjset</a>() functions,
-<a name="l01940"></a>01940 <a class="code" href="wcs_8h.html#8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#e5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset</a>(), then
-<a name="l01941"></a>01941 <a class="code" href="cel_8h.html#b0f67d1727750616f71c7bfcb3a037b6" title="Setup routine for the celprm struct.">celset</a>(), and finally the particular projection-setting function that
-<a name="l01942"></a>01942 generated the error.  For each of them it would print the status return value,
-<a name="l01943"></a>01943 function name, source file, line number, and an error message which may be
-<a name="l01944"></a>01944 more specific and informative than the general error messages reported in the
-<a name="l01945"></a>01945 first example.  For example, in response to a deliberately generated error,
-<a name="l01946"></a>01946 the @c twcs test program, which tests <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> among other things, produces a
-<a name="l01947"></a>01947 traceback similar to this:
-<a name="l01948"></a>01948 @verbatim
-<a name="l01949"></a>01949 ERROR 5 in wcsset() at line 1564 of file wcs.c:
-<a name="l01950"></a>01950   Invalid parameter value.
-<a name="l01951"></a>01951 ERROR 2 in celset() at line 196 of file cel.c:
-<a name="l01952"></a>01952   Invalid projection parameters.
-<a name="l01953"></a>01953 ERROR 2 in <a class="code" href="prj_8h.html#aec02a8e47d68e126983e9bb07a0c0aa" title="Set up a prjprm struct for Bonne&amp;#39;s (BON) projection.">bonset</a>() at line 5727 of file prj.c:
-<a name="l01954"></a>01954   Invalid parameters for Bonne's projection.
-<a name="l01955"></a>01955 @endverbatim
-<a name="l01956"></a>01956 
-<a name="l01957"></a>01957 Each of the @ref structs "structs" in @ref overview "WCSLIB" includes a
-<a name="l01958"></a>01958 pointer, called @a err, to a <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.  When an error occurs, a struct is
-<a name="l01959"></a>01959 allocated and error information stored in it.  The <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> pointers and the
-<a name="l01960"></a>01960 @ref memory "memory" allocated for them are managed by the routines that
-<a name="l01961"></a>01961 manage the various structs such as <a class="code" href="wcs_8h.html#2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct.">wcsini</a>() and <a class="code" href="wcs_8h.html#4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree</a>().
-<a name="l01962"></a>01962 
-<a name="l01963"></a>01963 <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(), as in the
-<a name="l01964"></a>01964 example above.  If enabled, when an error occurs it is the user's
-<a name="l01965"></a>01965 responsibility to free the memory allocated for the error message using
-<a name="l01966"></a>01966 <a class="code" href="wcs_8h.html#4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree</a>(), <a class="code" href="cel_8h.html#39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct.">celfree</a>(), <a class="code" href="prj_8h.html#50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct.">prjfree</a>(), etc.  Failure to do so before the struct goes
-<a name="l01967"></a>01967 out of scope will result in memory leaks (if execution continues beyond the
-<a name="l01968"></a>01968 error).
-<a name="l01969"></a>01969 */
-<a name="l01970"></a>01970 
-<a name="l01971"></a>01971 
+<a name="l01934"></a>01934   <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(1);
+<a name="l01935"></a>01935   <a class="code" href="wcsprintf_8h.html#5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf() and wcsfprintf().">wcsprintf_set</a>(stderr);
+<a name="l01936"></a>01936 
+<a name="l01937"></a>01937   ...
+<a name="l01938"></a>01938 
+<a name="l01939"></a>01939   <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#e5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset</a>(&amp;wcs) {
+<a name="l01940"></a>01940     <a class="code" href="wcs_8h.html#8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr</a>(&amp;wcs);
+<a name="l01941"></a>01941     <span class="keywordflow">return</span> wcs.err-&gt;status;
+<a name="l01942"></a>01942   }
+<a name="l01943"></a>01943 <span class="keyword">@end</span>verbatim
+<a name="l01944"></a>01944 In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#d43dbc765c63162d0af2b9285b8a434f" title="Generic setup routine for the prjprm struct.">prjset</a>() functions,
+<a name="l01945"></a>01945 <a class="code" href="wcs_8h.html#8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#e5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset</a>(), then
+<a name="l01946"></a>01946 <a class="code" href="cel_8h.html#b0f67d1727750616f71c7bfcb3a037b6" title="Setup routine for the celprm struct.">celset</a>(), and finally the particular projection-setting function that
+<a name="l01947"></a>01947 generated the error.  For each of them it would print the status return value,
+<a name="l01948"></a>01948 function name, source file, line number, and an error message which may be
+<a name="l01949"></a>01949 more specific and informative than the general error messages reported in the
+<a name="l01950"></a>01950 first example.  For example, in response to a deliberately generated error,
+<a name="l01951"></a>01951 the @c twcs test program, which tests <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> among other things, produces a
+<a name="l01952"></a>01952 traceback similar to this:
+<a name="l01953"></a>01953 @verbatim
+<a name="l01954"></a>01954 ERROR 5 in wcsset() at line 1564 of file wcs.c:
+<a name="l01955"></a>01955   Invalid parameter value.
+<a name="l01956"></a>01956 ERROR 2 in celset() at line 196 of file cel.c:
+<a name="l01957"></a>01957   Invalid projection parameters.
+<a name="l01958"></a>01958 ERROR 2 in <a class="code" href="prj_8h.html#aec02a8e47d68e126983e9bb07a0c0aa" title="Set up a prjprm struct for Bonne&amp;#39;s (BON) projection.">bonset</a>() at line 5727 of file prj.c:
+<a name="l01959"></a>01959   Invalid parameters for Bonne's projection.
+<a name="l01960"></a>01960 @endverbatim
+<a name="l01961"></a>01961 
+<a name="l01962"></a>01962 Each of the @ref structs "structs" in @ref overview "WCSLIB" includes a
+<a name="l01963"></a>01963 pointer, called @a err, to a <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.  When an error occurs, a struct is
+<a name="l01964"></a>01964 allocated and error information stored in it.  The <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> pointers and the
+<a name="l01965"></a>01965 @ref memory "memory" allocated for them are managed by the routines that
+<a name="l01966"></a>01966 manage the various structs such as <a class="code" href="wcs_8h.html#2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct.">wcsini</a>() and <a class="code" href="wcs_8h.html#4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree</a>().
+<a name="l01967"></a>01967 
+<a name="l01968"></a>01968 <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(), as in the
+<a name="l01969"></a>01969 example above.  If enabled, when an error occurs it is the user's
+<a name="l01970"></a>01970 responsibility to free the memory allocated for the error message using
+<a name="l01971"></a>01971 <a class="code" href="wcs_8h.html#4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree</a>(), <a class="code" href="cel_8h.html#39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct.">celfree</a>(), <a class="code" href="prj_8h.html#50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct.">prjfree</a>(), etc.  Failure to do so before the struct goes
+<a name="l01972"></a>01972 out of scope will result in memory leaks (if execution continues beyond the
+<a name="l01973"></a>01973 error).
+<a name="l01974"></a>01974 */
+<a name="l01975"></a>01975 
+<a name="l01976"></a>01976 
 </pre></div></div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Wed Nov 7 15:44:22 2012 for WCSLIB 4.16 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Tue Jan 29 16:31:02 2013 for WCSLIB 4.17 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>

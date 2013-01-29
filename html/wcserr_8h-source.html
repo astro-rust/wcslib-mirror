@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.16: wcserr.h Source File</title>
+<title>WCSLIB 4.17: wcserr.h Source File</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -16,8 +16,8 @@
   </div>
 <h1>wcserr.h</h1><a href="wcserr_8h.html">Go to the documentation of this file.</a><div class="fragment"><pre class="fragment"><a name="l00001"></a>00001 <span class="comment">/*============================================================================</span>
 <a name="l00002"></a>00002 <span class="comment"></span>
-<a name="l00003"></a>00003 <span class="comment">  WCSLIB 4.16 - an implementation of the FITS WCS standard.</span>
-<a name="l00004"></a>00004 <span class="comment">  Copyright (C) 1995-2012, Mark Calabretta</span>
+<a name="l00003"></a>00003 <span class="comment">  WCSLIB 4.17 - an implementation of the FITS WCS standard.</span>
+<a name="l00004"></a>00004 <span class="comment">  Copyright (C) 1995-2013, Mark Calabretta</span>
 <a name="l00005"></a>00005 <span class="comment"></span>
 <a name="l00006"></a>00006 <span class="comment">  This file is part of WCSLIB.</span>
 <a name="l00007"></a>00007 <span class="comment"></span>
@@ -39,7 +39,7 @@
 <a name="l00023"></a>00023 <span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span>
 <a name="l00024"></a>00024 <span class="comment">  Module author: Michael Droettboom</span>
 <a name="l00025"></a>00025 <span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span>
-<a name="l00026"></a>00026 <span class="comment">  $Id: wcserr.h,v 4.16 2012/11/07 04:42:44 cal103 Exp $</span>
+<a name="l00026"></a>00026 <span class="comment">  $Id: wcserr.h,v 4.17 2013/01/29 05:29:20 cal103 Exp $</span>
 <a name="l00027"></a>00027 <span class="comment">*=============================================================================</span>
 <a name="l00028"></a>00028 <span class="comment">*</span>
 <a name="l00029"></a>00029 <span class="comment">* Summary of the wcserr routines</span>
@@ -228,39 +228,47 @@
 <a name="l00212"></a>00212 <span class="preprocessor">#ifndef WCSLIB_WCSERR</span>
 <a name="l00213"></a>00213 <span class="preprocessor"></span><span class="preprocessor">#define WCSLIB_WCSERR</span>
 <a name="l00214"></a>00214 <span class="preprocessor"></span>
-<a name="l00215"></a><a class="code" href="wcserr_8h.html#d53f2d5e6a70e53cb3decc6c7b42ad96">00215</a> <span class="preprocessor">#define WCSERR_MSG_LENGTH 160</span>
-<a name="l00216"></a>00216 <span class="preprocessor"></span>
-<a name="l00217"></a><a class="code" href="structwcserr.html">00217</a> <span class="keyword">struct </span><a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> {
-<a name="l00218"></a><a class="code" href="structwcserr.html#417d725c2e5615c3fb73cc210e0ccff2">00218</a>   <span class="keywordtype">int</span>  <a class="code" href="structwcserr.html#417d725c2e5615c3fb73cc210e0ccff2">status</a>;                  <span class="comment">/* Status code for the error.               */</span>
-<a name="l00219"></a><a class="code" href="structwcserr.html#210814c32ace19b9d09e4774e94a3c3c">00219</a>   <span class="keywordtype">int</span>  <a class="code" href="structwcserr.html#210814c32ace19b9d09e4774e94a3c3c">line_no</a>;                 <span class="comment">/* Line number where the error occurred.    */</span>
-<a name="l00220"></a><a class="code" href="structwcserr.html#311c9994c1d3793b2c98d706987bcd09">00220</a>   <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="structwcserr.html#311c9994c1d3793b2c98d706987bcd09">function</a>;         <span class="comment">/* Function name.                           */</span>
-<a name="l00221"></a><a class="code" href="structwcserr.html#278b3daecfc93a28c31750e6a6dc3718">00221</a>   <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="structwcserr.html#278b3daecfc93a28c31750e6a6dc3718">file</a>;             <span class="comment">/* Source file name.                        */</span>
-<a name="l00222"></a><a class="code" href="structwcserr.html#cf8ea013ae1dc84ed25d5ace5a0a7000">00222</a>   <span class="keywordtype">char</span> <a class="code" href="structwcserr.html#cf8ea013ae1dc84ed25d5ace5a0a7000">msg</a>[<a class="code" href="wcserr_8h.html#d53f2d5e6a70e53cb3decc6c7b42ad96">WCSERR_MSG_LENGTH</a>];  <span class="comment">/* Informative error message.               */</span>
-<a name="l00223"></a>00223 };
-<a name="l00224"></a>00224 
-<a name="l00225"></a>00225 <span class="comment">/* Size of the wcserr struct in int units, used by the Fortran wrappers. */</span>
-<a name="l00226"></a><a class="code" href="wcserr_8h.html#7b46d9cbaea3241d91e40d03a2725fd7">00226</a> <span class="preprocessor">#define ERRLEN (sizeof(struct wcserr)/sizeof(int))</span>
-<a name="l00227"></a>00227 <span class="preprocessor"></span>
-<a name="l00228"></a>00228 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(<span class="keywordtype">int</span> enable);
-<a name="l00229"></a>00229 
-<a name="l00230"></a>00230 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#6585b9fc3a59b369e3336f3133dd1ca9" title="Print a wcserr struct.">wcserr_prt</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *err, <span class="keyword">const</span> <span class="keywordtype">char</span> *prefix);
-<a name="l00231"></a>00231 
-<a name="l00232"></a>00232 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#a3843f24df9351294fa4847eaff672bc" title="Clear a wcserr struct.">wcserr_clear</a>(<span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> **err);
+<a name="l00215"></a>00215 <span class="preprocessor">#ifdef __cplusplus</span>
+<a name="l00216"></a>00216 <span class="preprocessor"></span><span class="keyword">extern</span> <span class="stringliteral">"C"</span> {
+<a name="l00217"></a>00217 <span class="preprocessor">#endif</span>
+<a name="l00218"></a>00218 <span class="preprocessor"></span>
+<a name="l00219"></a><a class="code" href="wcserr_8h.html#d53f2d5e6a70e53cb3decc6c7b42ad96">00219</a> <span class="preprocessor">#define WCSERR_MSG_LENGTH 160</span>
+<a name="l00220"></a>00220 <span class="preprocessor"></span>
+<a name="l00221"></a><a class="code" href="structwcserr.html">00221</a> <span class="keyword">struct </span><a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> {
+<a name="l00222"></a><a class="code" href="structwcserr.html#417d725c2e5615c3fb73cc210e0ccff2">00222</a>   <span class="keywordtype">int</span>  <a class="code" href="structwcserr.html#417d725c2e5615c3fb73cc210e0ccff2">status</a>;                  <span class="comment">/* Status code for the error.               */</span>
+<a name="l00223"></a><a class="code" href="structwcserr.html#210814c32ace19b9d09e4774e94a3c3c">00223</a>   <span class="keywordtype">int</span>  <a class="code" href="structwcserr.html#210814c32ace19b9d09e4774e94a3c3c">line_no</a>;                 <span class="comment">/* Line number where the error occurred.    */</span>
+<a name="l00224"></a><a class="code" href="structwcserr.html#311c9994c1d3793b2c98d706987bcd09">00224</a>   <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="structwcserr.html#311c9994c1d3793b2c98d706987bcd09">function</a>;         <span class="comment">/* Function name.                           */</span>
+<a name="l00225"></a><a class="code" href="structwcserr.html#278b3daecfc93a28c31750e6a6dc3718">00225</a>   <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="structwcserr.html#278b3daecfc93a28c31750e6a6dc3718">file</a>;             <span class="comment">/* Source file name.                        */</span>
+<a name="l00226"></a><a class="code" href="structwcserr.html#cf8ea013ae1dc84ed25d5ace5a0a7000">00226</a>   <span class="keywordtype">char</span> <a class="code" href="structwcserr.html#cf8ea013ae1dc84ed25d5ace5a0a7000">msg</a>[<a class="code" href="wcserr_8h.html#d53f2d5e6a70e53cb3decc6c7b42ad96">WCSERR_MSG_LENGTH</a>];  <span class="comment">/* Informative error message.               */</span>
+<a name="l00227"></a>00227 };
+<a name="l00228"></a>00228 
+<a name="l00229"></a>00229 <span class="comment">/* Size of the wcserr struct in int units, used by the Fortran wrappers. */</span>
+<a name="l00230"></a><a class="code" href="wcserr_8h.html#7b46d9cbaea3241d91e40d03a2725fd7">00230</a> <span class="preprocessor">#define ERRLEN (sizeof(struct wcserr)/sizeof(int))</span>
+<a name="l00231"></a>00231 <span class="preprocessor"></span>
+<a name="l00232"></a>00232 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable</a>(<span class="keywordtype">int</span> enable);
 <a name="l00233"></a>00233 
-<a name="l00234"></a>00234 
-<a name="l00235"></a>00235 <span class="comment">/* INTERNAL USE ONLY -------------------------------------------------------*/</span>
-<a name="l00236"></a>00236 
-<a name="l00237"></a>00237 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#b0945d3588b604205b9c1b3d661a794f" title="Fill in the contents of an error object.">wcserr_set</a>(<span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> **err, <span class="keywordtype">int</span> status, <span class="keyword">const</span> <span class="keywordtype">char</span> *function,
-<a name="l00238"></a>00238   <span class="keyword">const</span> <span class="keywordtype">char</span> *file, <span class="keywordtype">int</span> line_no, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, ...);
-<a name="l00239"></a>00239 
-<a name="l00240"></a>00240 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#d970e4ae584d3052b7bec2f1afb4689d" title="Copy an error object.">wcserr_copy</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *src, <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *dst);
-<a name="l00241"></a>00241 
-<a name="l00242"></a>00242 <span class="comment">/* Convenience macro for invoking wcserr_set(). */</span>
-<a name="l00243"></a><a class="code" href="wcserr_8h.html#cfa8a447539633296d50e67c7ab466c2">00243</a> <span class="preprocessor">#define WCSERR_SET(status) err, status, function, __FILE__, __LINE__</span>
-<a name="l00244"></a>00244 <span class="preprocessor"></span>
-<a name="l00245"></a>00245 <span class="preprocessor">#endif </span><span class="comment">/* WSCLIB_WCSERR */</span>
+<a name="l00234"></a>00234 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#6585b9fc3a59b369e3336f3133dd1ca9" title="Print a wcserr struct.">wcserr_prt</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *err, <span class="keyword">const</span> <span class="keywordtype">char</span> *prefix);
+<a name="l00235"></a>00235 
+<a name="l00236"></a>00236 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#a3843f24df9351294fa4847eaff672bc" title="Clear a wcserr struct.">wcserr_clear</a>(<span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> **err);
+<a name="l00237"></a>00237 
+<a name="l00238"></a>00238 
+<a name="l00239"></a>00239 <span class="comment">/* INTERNAL USE ONLY -------------------------------------------------------*/</span>
+<a name="l00240"></a>00240 
+<a name="l00241"></a>00241 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#b0945d3588b604205b9c1b3d661a794f" title="Fill in the contents of an error object.">wcserr_set</a>(<span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> **err, <span class="keywordtype">int</span> status, <span class="keyword">const</span> <span class="keywordtype">char</span> *function,
+<a name="l00242"></a>00242   <span class="keyword">const</span> <span class="keywordtype">char</span> *file, <span class="keywordtype">int</span> line_no, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, ...);
+<a name="l00243"></a>00243 
+<a name="l00244"></a>00244 <span class="keywordtype">int</span> <a class="code" href="wcserr_8h.html#d970e4ae584d3052b7bec2f1afb4689d" title="Copy an error object.">wcserr_copy</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *src, <span class="keyword">struct</span> <a class="code" href="structwcserr.html" title="Error message handling.">wcserr</a> *dst);
+<a name="l00245"></a>00245 
+<a name="l00246"></a>00246 <span class="comment">/* Convenience macro for invoking wcserr_set(). */</span>
+<a name="l00247"></a><a class="code" href="wcserr_8h.html#cfa8a447539633296d50e67c7ab466c2">00247</a> <span class="preprocessor">#define WCSERR_SET(status) err, status, function, __FILE__, __LINE__</span>
+<a name="l00248"></a>00248 <span class="preprocessor"></span>
+<a name="l00249"></a>00249 <span class="preprocessor">#ifdef __cplusplus</span>
+<a name="l00250"></a>00250 <span class="preprocessor"></span>}
+<a name="l00251"></a>00251 <span class="preprocessor">#endif</span>
+<a name="l00252"></a>00252 <span class="preprocessor"></span>
+<a name="l00253"></a>00253 <span class="preprocessor">#endif </span><span class="comment">/* WSCLIB_WCSERR */</span>
 </pre></div></div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Wed Nov 7 15:44:22 2012 for WCSLIB 4.16 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Tue Jan 29 16:31:02 2013 for WCSLIB 4.17 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>

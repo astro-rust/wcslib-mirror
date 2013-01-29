@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.16: spc.h File Reference</title>
+<title>WCSLIB 4.17: spc.h File Reference</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -76,28 +76,28 @@
 <tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#e6e89217a5eca87a2101ae195da74347">spcs2x</a> (struct <a class="el" href="structspcprm.html">spcprm</a> *spc, int nspec, int sspec, int sx, const double spec[], double x[], int stat[])</td></tr>
 
 <tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Transform spectral coordinates.  <a href="#e6e89217a5eca87a2101ae195da74347"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#eb46b7cc0b8e5a01be7862b3c446204a">spctype</a> (const char ctype[], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#ebcf04410f900ba05cb9bf1dcf3f28e8">spctype</a> (const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
 
-<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral <code><b>CTYPE</b>ia</code> keyword analysis.  <a href="#eb46b7cc0b8e5a01be7862b3c446204a"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#300fdb21c6e53aca6749db3455e531b2">spcspxe</a> (const char ctypeS[], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral <code><b>CTYPE</b>ia</code> keyword analysis.  <a href="#ebcf04410f900ba05cb9bf1dcf3f28e8"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#006b5cc50a4559c348b544b3288d29c2">spcspxe</a> (const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
 
-<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword analysis.  <a href="#300fdb21c6e53aca6749db3455e531b2"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#99689938e16d737f26bf6504f2e1599a">spcxpse</a> (const char ctypeS[], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword analysis.  <a href="#006b5cc50a4559c348b544b3288d29c2"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#feb4b475bc9b32a7e1047595a3ab67a1">spcxpse</a> (const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
 
-<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword synthesis.  <a href="#99689938e16d737f26bf6504f2e1599a"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#cc0b7b9e5bc5495f24129492e4ff5218">spctrne</a> (const char ctypeS1[], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[], double *crvalS2, double *cdeltS2, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword synthesis.  <a href="#feb4b475bc9b32a7e1047595a3ab67a1"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#5a48828b6fef06053957a51406d31bae">spctrne</a> (const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2, struct <a class="el" href="structwcserr.html">wcserr</a> **err)</td></tr>
 
-<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword translation.  <a href="#cc0b7b9e5bc5495f24129492e4ff5218"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#615d3ef3a505a8be7da1578d9338d218">spcaips</a> (const char ctypeA[], int velref, char ctype[], char specsys[])</td></tr>
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Spectral keyword translation.  <a href="#5a48828b6fef06053957a51406d31bae"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#c9dc37c9fdf2db04e23e26b7a51c8e6a">spcaips</a> (const char ctypeA[9], int velref, char ctype[9], char specsys[9])</td></tr>
 
-<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Translate AIPS-convention spectral keywords.  <a href="#615d3ef3a505a8be7da1578d9338d218"></a><br></td></tr>
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#6f88e6f1a549bffa0d0ab2b9523d2000">spctyp</a> (const char ctype[], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq)</td></tr>
+<tr><td class="mdescLeft">&nbsp;</td><td class="mdescRight">Translate AIPS-convention spectral keywords.  <a href="#c9dc37c9fdf2db04e23e26b7a51c8e6a"></a><br></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#afe9e11caad5ac050e5479041c250a32">spctyp</a> (const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq)</td></tr>
 
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#b9fc42d8e1d281839a0a42ac00bcd180">spcspx</a> (const char ctypeS[], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS)</td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#6bbde2603e62b96e09576e77ed3446c7">spcspx</a> (const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS)</td></tr>
 
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#49f16254df0e3498ae2c1eb641f5232c">spcxps</a> (const char ctypeS[], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX)</td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#a1a03a96e0417b3f5481eb3730386658">spcxps</a> (const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX)</td></tr>
 
-<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#96e8686daa13255e36506c3bfc213e46">spctrn</a> (const char ctypeS1[], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[], double *crvalS2, double *cdeltS2)</td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#467e30a1edcf29d6a096f29f8710395b">spctrn</a> (const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2)</td></tr>
 
 <tr><td colspan="2"><br><h2>Variables</h2></td></tr>
 <tr><td class="memItemLeft" nowrap align="right" valign="top">const char *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="spc_8h.html#96978fec523018fd6898301a3452c166">spc_errmsg</a> []</td></tr>
@@ -112,19 +112,19 @@ A setup routine, <a class="el" href="spc_8h.html#f2ee6399a65f2467841be79e4bbb41c
 A number of routines are provided to aid in analysing or synthesising sets of FITS spectral axis keywords:<p>
 <ul>
 <li>
-<a class="el" href="spc_8h.html#eb46b7cc0b8e5a01be7862b3c446204a" title="Spectral CTYPEia keyword analysis.">spctype()</a> checks a spectral <code><b>CTYPE</b>ia</code> keyword for validity and returns information derived from it.<p>
+<a class="el" href="spc_8h.html#ebcf04410f900ba05cb9bf1dcf3f28e8" title="Spectral CTYPEia keyword analysis.">spctype()</a> checks a spectral <code><b>CTYPE</b>ia</code> keyword for validity and returns information derived from it.<p>
 </li>
 <li>
-Spectral keyword analysis routine <a class="el" href="spc_8h.html#300fdb21c6e53aca6749db3455e531b2" title="Spectral keyword analysis.">spcspxe()</a> computes the values of the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variables for the <img class="formulaInl" alt="$S$" src="form_32.png">-type variables supplied.<p>
+Spectral keyword analysis routine <a class="el" href="spc_8h.html#006b5cc50a4559c348b544b3288d29c2" title="Spectral keyword analysis.">spcspxe()</a> computes the values of the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variables for the <img class="formulaInl" alt="$S$" src="form_32.png">-type variables supplied.<p>
 </li>
 <li>
-Spectral keyword synthesis routine, <a class="el" href="spc_8h.html#99689938e16d737f26bf6504f2e1599a" title="Spectral keyword synthesis.">spcxpse()</a>, computes the <img class="formulaInl" alt="$S$" src="form_32.png">-type variables for the <img class="formulaInl" alt="$X$" src="form_10.png">-types supplied.<p>
+Spectral keyword synthesis routine, <a class="el" href="spc_8h.html#feb4b475bc9b32a7e1047595a3ab67a1" title="Spectral keyword synthesis.">spcxpse()</a>, computes the <img class="formulaInl" alt="$S$" src="form_32.png">-type variables for the <img class="formulaInl" alt="$X$" src="form_10.png">-types supplied.<p>
 </li>
 <li>
-Given a set of spectral keywords, a translation routine, <a class="el" href="spc_8h.html#cc0b7b9e5bc5495f24129492e4ff5218" title="Spectral keyword translation.">spctrne()</a>, produces the corresponding set for the specified spectral <code><b>CTYPE</b>ia</code>.<p>
+Given a set of spectral keywords, a translation routine, <a class="el" href="spc_8h.html#5a48828b6fef06053957a51406d31bae" title="Spectral keyword translation.">spctrne()</a>, produces the corresponding set for the specified spectral <code><b>CTYPE</b>ia</code>.<p>
 </li>
 <li>
-<a class="el" href="spc_8h.html#615d3ef3a505a8be7da1578d9338d218" title="Translate AIPS-convention spectral keywords.">spcaips()</a> translates AIPS-convention spectral <code><b>CTYPE</b>ia</code> and <code><b>VELREF</b></code> keyvalues. </li>
+<a class="el" href="spc_8h.html#c9dc37c9fdf2db04e23e26b7a51c8e6a" title="Translate AIPS-convention spectral keywords.">spcaips()</a> translates AIPS-convention spectral <code><b>CTYPE</b>ia</code> and <code><b>VELREF</b></code> keyvalues. </li>
 </ul>
 <p>
 <b>Spectral variable types - <img class="formulaInl" alt="$S$" src="form_32.png">, <img class="formulaInl" alt="$P$" src="form_33.png">, and <img class="formulaInl" alt="$X$" src="form_10.png">:</b> <br>
@@ -546,7 +546,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div><p>
-<a class="anchor" name="eb46b7cc0b8e5a01be7862b3c446204a"></a><!-- doxytag: member="spc.h::spctype" ref="eb46b7cc0b8e5a01be7862b3c446204a" args="(const char ctype[], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq, struct wcserr **err)" -->
+<a class="anchor" name="ebcf04410f900ba05cb9bf1dcf3f28e8"></a><!-- doxytag: member="spc.h::spctype" ref="ebcf04410f900ba05cb9bf1dcf3f28e8" args="(const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq, struct wcserr **err)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -554,7 +554,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
           <td class="memname">int spctype           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctype</em>[], </td>
+          <td class="paramname"> <em>ctype</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -616,7 +616,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <p>
 <b>spctype</b>() checks whether a <code><b>CTYPE</b>ia</code> keyvalue is a valid spectral axis type and if so returns information derived from it relating to the associated <img class="formulaInl" alt="$S$" src="form_32.png">-, <img class="formulaInl" alt="$P$" src="form_33.png">-, and <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variables (see explanation above).<p>
 The return arguments are guaranteed not be modified if <code><b>CTYPE</b>ia</code> is not a valid spectral type; zero-pointers may be specified for any that are not of interest.<p>
-A deprecated form of this function, <a class="el" href="spc_8h.html#6f88e6f1a549bffa0d0ab2b9523d2000">spctyp()</a>, lacks the wcserr** parameter.<p>
+A deprecated form of this function, <a class="el" href="spc_8h.html#afe9e11caad5ac050e5479041c250a32">spctyp()</a>, lacks the wcserr** parameter.<p>
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctype</em>&nbsp;</td><td>The <code><b>CTYPE</b>ia</code> keyvalue, (eight characters with null termination).</td></tr>
@@ -639,7 +639,7 @@ Thus the rest frequency or wavelength is required for spectral coordinate comput
 
 </div>
 </div><p>
-<a class="anchor" name="300fdb21c6e53aca6749db3455e531b2"></a><!-- doxytag: member="spc.h::spcspxe" ref="300fdb21c6e53aca6749db3455e531b2" args="(const char ctypeS[], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct wcserr **err)" -->
+<a class="anchor" name="006b5cc50a4559c348b544b3288d29c2"></a><!-- doxytag: member="spc.h::spcspxe" ref="006b5cc50a4559c348b544b3288d29c2" args="(const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct wcserr **err)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -647,7 +647,7 @@ Thus the rest frequency or wavelength is required for spectral coordinate comput
           <td class="memname">int spcspxe           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS</em>[], </td>
+          <td class="paramname"> <em>ctypeS</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -714,7 +714,7 @@ Thus the rest frequency or wavelength is required for spectral coordinate comput
 
 <p>
 <b>spcspxe</b>() analyses the <code><b>CTYPE</b>ia</code> and <code><b>CRVAL</b>ia</code> FITS spectral axis keyword values and returns information about the associated <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variable.<p>
-A deprecated form of this function, <a class="el" href="spc_8h.html#b9fc42d8e1d281839a0a42ac00bcd180">spcspx()</a>, lacks the wcserr** parameter.<p>
+A deprecated form of this function, <a class="el" href="spc_8h.html#6bbde2603e62b96e09576e77ed3446c7">spcspx()</a>, lacks the wcserr** parameter.<p>
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctypeS</em>&nbsp;</td><td>Spectral axis type, i.e. the <code><b>CTYPE</b>ia</code> keyvalue, (eight characters with null termination). For non-grism axes, the character code for the <img class="formulaInl" alt="$P$" src="form_33.png">-type spectral variable in the algorithm code (i.e. the eighth character of <code><b>CTYPE</b>ia</code>) may be set to '?' (it will not be reset). </td></tr>
@@ -722,7 +722,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#b9fc42d8e1d2
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>restfrq,restwav</em>&nbsp;</td><td>Rest frequency [Hz] and rest wavelength in vacuo [m], only one of which need be given, the other should be set to zero.</td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>ptype</em>&nbsp;</td><td>Character code for the <img class="formulaInl" alt="$P$" src="form_33.png">-type spectral variable derived from ctypeS, one of 'F', 'W', 'A', or 'V'. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>xtype</em>&nbsp;</td><td>Character code for the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variable derived from ctypeS, one of 'F', 'W', 'A', or 'V'. Also, 'w' and 'a' are synonymous to 'W' and 'A' for grisms in vacuo and air respectively; crvalX and dXdS (see below) will conform to these. </td></tr>
-    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>restreq</em>&nbsp;</td><td>Multivalued flag that indicates whether rest frequency or wavelength is required to compute spectral variables for this <code><b>CTYPE</b>ia</code>, as for <a class="el" href="spc_8h.html#eb46b7cc0b8e5a01be7862b3c446204a" title="Spectral CTYPEia keyword analysis.">spctype()</a>. </td></tr>
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>restreq</em>&nbsp;</td><td>Multivalued flag that indicates whether rest frequency or wavelength is required to compute spectral variables for this <code><b>CTYPE</b>ia</code>, as for <a class="el" href="spc_8h.html#ebcf04410f900ba05cb9bf1dcf3f28e8" title="Spectral CTYPEia keyword analysis.">spctype()</a>. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>crvalX</em>&nbsp;</td><td>Value of the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variable at the reference point, SI units. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>dXdS</em>&nbsp;</td><td>The derivative, <img class="formulaInl" alt="$dX/dS$" src="form_34.png">, evaluated at the reference point, SI units. Multiply the <code><b>CDELT</b>ia</code> keyvalue by this to get the pixel spacing in the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral coordinate. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired. Otherwise, the user is responsible for deleting the memory allocated for the <a class="el" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.</td></tr>
@@ -734,7 +734,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#b9fc42d8e1d2
 
 </div>
 </div><p>
-<a class="anchor" name="99689938e16d737f26bf6504f2e1599a"></a><!-- doxytag: member="spc.h::spcxpse" ref="99689938e16d737f26bf6504f2e1599a" args="(const char ctypeS[], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX, struct wcserr **err)" -->
+<a class="anchor" name="feb4b475bc9b32a7e1047595a3ab67a1"></a><!-- doxytag: member="spc.h::spcxpse" ref="feb4b475bc9b32a7e1047595a3ab67a1" args="(const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX, struct wcserr **err)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -742,7 +742,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#b9fc42d8e1d2
           <td class="memname">int spcxpse           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS</em>[], </td>
+          <td class="paramname"> <em>ctypeS</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -809,7 +809,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#b9fc42d8e1d2
 
 <p>
 <b>spcxpse</b>(), for the spectral axis type specified and the value provided for the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variable at the reference point, deduces the value of the FITS spectral axis keyword <code><b>CRVAL</b>ia</code> and also the derivative <img class="formulaInl" alt="$dS/dX$" src="form_35.png"> which may be used to compute <code><b>CDELT</b>ia</code>. See above for an explanation of the <img class="formulaInl" alt="$S$" src="form_32.png">-, <img class="formulaInl" alt="$P$" src="form_33.png">-, and <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variables.<p>
-A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e3498ae2c1eb641f5232c">spcxps()</a>, lacks the wcserr** parameter.<p>
+A deprecated form of this function, <a class="el" href="spc_8h.html#a1a03a96e0417b3f5481eb3730386658">spcxps()</a>, lacks the wcserr** parameter.<p>
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctypeS</em>&nbsp;</td><td>The required spectral axis type, i.e. the <code><b>CTYPE</b>ia</code> keyvalue, (eight characters with null termination). For non-grism axes, the character code for the <img class="formulaInl" alt="$P$" src="form_33.png">-type spectral variable in the algorithm code (i.e. the eighth character of <code><b>CTYPE</b>ia</code>) may be set to '?' (it will not be reset). </td></tr>
@@ -817,7 +817,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>restfrq,restwav</em>&nbsp;</td><td>Rest frequency [Hz] and rest wavelength in vacuo [m], only one of which need be given, the other should be set to zero.</td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>ptype</em>&nbsp;</td><td>Character code for the <img class="formulaInl" alt="$P$" src="form_33.png">-type spectral variable derived from ctypeS, one of 'F', 'W', 'A', or 'V'. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>xtype</em>&nbsp;</td><td>Character code for the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral variable derived from ctypeS, one of 'F', 'W', 'A', or 'V'. Also, 'w' and 'a' are synonymous to 'W' and 'A' for grisms; crvalX and cdeltX must conform to these. </td></tr>
-    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>restreq</em>&nbsp;</td><td>Multivalued flag that indicates whether rest frequency or wavelength is required to compute spectral variables for this <code><b>CTYPE</b>ia</code>, as for <a class="el" href="spc_8h.html#eb46b7cc0b8e5a01be7862b3c446204a" title="Spectral CTYPEia keyword analysis.">spctype()</a>. </td></tr>
+    <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>restreq</em>&nbsp;</td><td>Multivalued flag that indicates whether rest frequency or wavelength is required to compute spectral variables for this <code><b>CTYPE</b>ia</code>, as for <a class="el" href="spc_8h.html#ebcf04410f900ba05cb9bf1dcf3f28e8" title="Spectral CTYPEia keyword analysis.">spctype()</a>. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>crvalS</em>&nbsp;</td><td>Value of the <img class="formulaInl" alt="$S$" src="form_32.png">-type spectral variable at the reference point (i.e. the appropriate <code><b>CRVAL</b>ia</code> keyvalue), SI units. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>dSdX</em>&nbsp;</td><td>The derivative, <img class="formulaInl" alt="$dS/dX$" src="form_35.png">, evaluated at the reference point, SI units. Multiply this by the pixel spacing in the <img class="formulaInl" alt="$X$" src="form_10.png">-type spectral coordinate to get the <code><b>CDELT</b>ia</code> keyvalue. </td></tr>
     <tr><td valign="top"><tt>[out]</tt>&nbsp;</td><td valign="top"><em>err</em>&nbsp;</td><td>If enabled, for function return values &gt; 1, this struct will contain a detailed error message, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. May be NULL if an error message is not desired. Otherwise, the user is responsible for deleting the memory allocated for the <a class="el" href="structwcserr.html" title="Error message handling.">wcserr</a> struct.</td></tr>
@@ -829,7 +829,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e
 
 </div>
 </div><p>
-<a class="anchor" name="cc0b7b9e5bc5495f24129492e4ff5218"></a><!-- doxytag: member="spc.h::spctrne" ref="cc0b7b9e5bc5495f24129492e4ff5218" args="(const char ctypeS1[], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[], double *crvalS2, double *cdeltS2, struct wcserr **err)" -->
+<a class="anchor" name="5a48828b6fef06053957a51406d31bae"></a><!-- doxytag: member="spc.h::spctrne" ref="5a48828b6fef06053957a51406d31bae" args="(const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2, struct wcserr **err)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -837,7 +837,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e
           <td class="memname">int spctrne           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS1</em>[], </td>
+          <td class="paramname"> <em>ctypeS1</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -867,7 +867,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS2</em>[], </td>
+          <td class="paramname"> <em>ctypeS2</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -898,7 +898,7 @@ A deprecated form of this function, <a class="el" href="spc_8h.html#49f16254df0e
 
 <p>
 <b>spctrne</b>() translates a set of FITS spectral axis keywords into the corresponding set for the specified spectral axis type. For example, a '<code><b>FREQ</b></code>' axis may be translated into <code><b>'ZOPT-F2W'</b></code> and vice versa.<p>
-A deprecated form of this function, <a class="el" href="spc_8h.html#96e8686daa13255e36506c3bfc213e46">spctrn()</a>, lacks the wcserr** parameter.<p>
+A deprecated form of this function, <a class="el" href="spc_8h.html#467e30a1edcf29d6a096f29f8710395b">spctrn()</a>, lacks the wcserr** parameter.<p>
 <dl compact><dt><b>Parameters:</b></dt><dd>
   <table border="0" cellspacing="2" cellpadding="0">
     <tr><td valign="top"><tt>[in]</tt>&nbsp;</td><td valign="top"><em>ctypeS1</em>&nbsp;</td><td>Spectral axis type, i.e. the <code><b>CTYPE</b>ia</code> keyvalue, (eight characters with null termination). For non-grism axes, the character code for the <img class="formulaInl" alt="$P$" src="form_33.png">-type spectral variable in the algorithm code (i.e. the eighth character of <code><b>CTYPE</b>ia</code>) may be set to '?' (it will not be reset). </td></tr>
@@ -917,7 +917,7 @@ A status value of 2 will be returned if restfrq or restwav are not specified whe
 
 </div>
 </div><p>
-<a class="anchor" name="615d3ef3a505a8be7da1578d9338d218"></a><!-- doxytag: member="spc.h::spcaips" ref="615d3ef3a505a8be7da1578d9338d218" args="(const char ctypeA[], int velref, char ctype[], char specsys[])" -->
+<a class="anchor" name="c9dc37c9fdf2db04e23e26b7a51c8e6a"></a><!-- doxytag: member="spc.h::spcaips" ref="c9dc37c9fdf2db04e23e26b7a51c8e6a" args="(const char ctypeA[9], int velref, char ctype[9], char specsys[9])" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -925,7 +925,7 @@ A status value of 2 will be returned if restfrq or restwav are not specified whe
           <td class="memname">int spcaips           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeA</em>[], </td>
+          <td class="paramname"> <em>ctypeA</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -937,13 +937,13 @@ A status value of 2 will be returned if restfrq or restwav are not specified whe
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char&nbsp;</td>
-          <td class="paramname"> <em>ctype</em>[], </td>
+          <td class="paramname"> <em>ctype</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char&nbsp;</td>
-          <td class="paramname"> <em>specsys</em>[]</td><td>&nbsp;</td>
+          <td class="paramname"> <em>specsys</em>[9]</td><td>&nbsp;</td>
         </tr>
         <tr>
           <td></td>
@@ -978,7 +978,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 
 </div>
 </div><p>
-<a class="anchor" name="6f88e6f1a549bffa0d0ab2b9523d2000"></a><!-- doxytag: member="spc.h::spctyp" ref="6f88e6f1a549bffa0d0ab2b9523d2000" args="(const char ctype[], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq)" -->
+<a class="anchor" name="afe9e11caad5ac050e5479041c250a32"></a><!-- doxytag: member="spc.h::spctyp" ref="afe9e11caad5ac050e5479041c250a32" args="(const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -986,7 +986,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
           <td class="memname">int spctyp           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctype</em>[], </td>
+          <td class="paramname"> <em>ctype</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1043,7 +1043,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 
 </div>
 </div><p>
-<a class="anchor" name="b9fc42d8e1d281839a0a42ac00bcd180"></a><!-- doxytag: member="spc.h::spcspx" ref="b9fc42d8e1d281839a0a42ac00bcd180" args="(const char ctypeS[], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS)" -->
+<a class="anchor" name="6bbde2603e62b96e09576e77ed3446c7"></a><!-- doxytag: member="spc.h::spcspx" ref="6bbde2603e62b96e09576e77ed3446c7" args="(const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -1051,7 +1051,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
           <td class="memname">int spcspx           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS</em>[], </td>
+          <td class="paramname"> <em>ctypeS</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1114,7 +1114,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 
 </div>
 </div><p>
-<a class="anchor" name="49f16254df0e3498ae2c1eb641f5232c"></a><!-- doxytag: member="spc.h::spcxps" ref="49f16254df0e3498ae2c1eb641f5232c" args="(const char ctypeS[], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX)" -->
+<a class="anchor" name="a1a03a96e0417b3f5481eb3730386658"></a><!-- doxytag: member="spc.h::spcxps" ref="a1a03a96e0417b3f5481eb3730386658" args="(const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -1122,7 +1122,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
           <td class="memname">int spcxps           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS</em>[], </td>
+          <td class="paramname"> <em>ctypeS</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1185,7 +1185,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 
 </div>
 </div><p>
-<a class="anchor" name="96e8686daa13255e36506c3bfc213e46"></a><!-- doxytag: member="spc.h::spctrn" ref="96e8686daa13255e36506c3bfc213e46" args="(const char ctypeS1[], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[], double *crvalS2, double *cdeltS2)" -->
+<a class="anchor" name="467e30a1edcf29d6a096f29f8710395b"></a><!-- doxytag: member="spc.h::spctrn" ref="467e30a1edcf29d6a096f29f8710395b" args="(const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2)" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
@@ -1193,7 +1193,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
           <td class="memname">int spctrn           </td>
           <td>(</td>
           <td class="paramtype">const char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS1</em>[], </td>
+          <td class="paramname"> <em>ctypeS1</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1223,7 +1223,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char&nbsp;</td>
-          <td class="paramname"> <em>ctypeS2</em>[], </td>
+          <td class="paramname"> <em>ctypeS2</em>[9], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1267,7 +1267,7 @@ Error messages to match the status value returned from each function.
 </div>
 </div><p>
 </div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Wed Nov 7 15:44:22 2012 for WCSLIB 4.16 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Tue Jan 29 16:31:02 2013 for WCSLIB 4.17 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>

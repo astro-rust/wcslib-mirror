@@ -1,6 +1,6 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
-<title>WCSLIB 4.16: wcsprm Struct Reference</title>
+<title>WCSLIB 4.17: wcsprm Struct Reference</title>
 <link href="doxygen.css" rel="stylesheet" type="text/css">
 <link href="tabs.css" rel="stylesheet" type="text/css">
 </head><body>
@@ -136,7 +136,7 @@
 
 <tr><td class="memItemLeft" nowrap align="right" valign="top">int *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#b63cdcf6ff8febd1b40d0e044ca7d7ef">types</a></td></tr>
 
-<tr><td class="memItemLeft" nowrap align="right" valign="top">void *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#b253d36f0dc1716952285c6078622e66">padding</a></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">void *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#0cc4f20f62b3473d2ff3756bdfff6fd4">padding</a></td></tr>
 
 <tr><td class="memItemLeft" nowrap align="right" valign="top">struct <a class="el" href="structlinprm.html">linprm</a>&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#3224bd06f8f4d2d7d398533eb44a49e8">lin</a></td></tr>
 
@@ -146,7 +146,7 @@
 
 <tr><td class="memItemLeft" nowrap align="right" valign="top">struct <a class="el" href="structwcserr.html">wcserr</a> *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#f54ce939604be183231f0ee006e2f8ed">err</a></td></tr>
 
-<tr><td class="memItemLeft" nowrap align="right" valign="top">void *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#603ef3ab7f3bc42cf8d8bf99b79b63ac">m_padding</a></td></tr>
+<tr><td class="memItemLeft" nowrap align="right" valign="top">void *&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#5c80dded8a6e9bbb9e26c32c17443563">m_padding</a></td></tr>
 
 <tr><td class="memItemLeft" nowrap align="right" valign="top">int&nbsp;</td><td class="memItemRight" valign="bottom"><a class="el" href="structwcsprm.html#5780880281f2f9d085d2e06919b7647a">m_flag</a></td></tr>
 
@@ -618,7 +618,7 @@ If <code><b>CROTA</b>ia</code> are present but none is associated with the latit
 <div class="memdoc">
 
 <p>
-(<em>Given</em>) AIPS velocity code <code><b>VELREF</b></code>, refer to <a class="el" href="spc_8h.html#615d3ef3a505a8be7da1578d9338d218" title="Translate AIPS-convention spectral keywords.">spcaips()</a>. 
+(<em>Given</em>) AIPS velocity code <code><b>VELREF</b></code>, refer to <a class="el" href="spc_8h.html#c9dc37c9fdf2db04e23e26b7a51c8e6a" title="Translate AIPS-convention spectral keywords.">spcaips()</a>. 
 </div>
 </div><p>
 <a class="anchor" name="e7609283351ea46484690f873f8ea9c3"></a><!-- doxytag: member="wcsprm::alt" ref="e7609283351ea46484690f873f8ea9c3" args="[4]" -->
@@ -1150,23 +1150,22 @@ For lookup tables: the axis number in a multidimensional table. </li>
 </li>
 </ul>
 <p>
-<code><b>CTYPE</b>ia</code> in "4-3" form with unrecognized algorithm code will have its type set to -1 and generate an error.<p>
-void *padding (An unused variable inserted for alignment purposes only.) 
+<code><b>CTYPE</b>ia</code> in "4-3" form with unrecognized algorithm code will have its type set to -1 and generate an error. 
 </div>
 </div><p>
-<a class="anchor" name="b253d36f0dc1716952285c6078622e66"></a><!-- doxytag: member="wcsprm::padding" ref="b253d36f0dc1716952285c6078622e66" args="" -->
+<a class="anchor" name="0cc4f20f62b3473d2ff3756bdfff6fd4"></a><!-- doxytag: member="wcsprm::padding" ref="0cc4f20f62b3473d2ff3756bdfff6fd4" args="" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void* <a class="el" href="structwcsprm.html#b253d36f0dc1716952285c6078622e66">wcsprm::padding</a>          </td>
+          <td class="memname">void * <a class="el" href="structwcsprm.html#0cc4f20f62b3473d2ff3756bdfff6fd4">wcsprm::padding</a>          </td>
         </tr>
       </table>
 </div>
 <div class="memdoc">
 
 <p>
-
+(An unused variable inserted for alignment purposes only.) 
 </div>
 </div><p>
 <a class="anchor" name="3224bd06f8f4d2d7d398533eb44a49e8"></a><!-- doxytag: member="wcsprm::lin" ref="3224bd06f8f4d2d7d398533eb44a49e8" args="" -->
@@ -1226,23 +1225,22 @@ void *padding (An unused variable inserted for alignment purposes only.)
 <div class="memdoc">
 
 <p>
-(<em>Returned</em>) If enabled, when an error status is returned this struct contains detailed information about the error, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>.<p>
-void *m_padding (For internal use only.) 
+(<em>Returned</em>) If enabled, when an error status is returned this struct contains detailed information about the error, see <a class="el" href="wcserr_8h.html#1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging.">wcserr_enable()</a>. 
 </div>
 </div><p>
-<a class="anchor" name="603ef3ab7f3bc42cf8d8bf99b79b63ac"></a><!-- doxytag: member="wcsprm::m_padding" ref="603ef3ab7f3bc42cf8d8bf99b79b63ac" args="" -->
+<a class="anchor" name="5c80dded8a6e9bbb9e26c32c17443563"></a><!-- doxytag: member="wcsprm::m_padding" ref="5c80dded8a6e9bbb9e26c32c17443563" args="" -->
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void* <a class="el" href="structwcsprm.html#603ef3ab7f3bc42cf8d8bf99b79b63ac">wcsprm::m_padding</a>          </td>
+          <td class="memname">void * <a class="el" href="structwcsprm.html#5c80dded8a6e9bbb9e26c32c17443563">wcsprm::m_padding</a>          </td>
         </tr>
       </table>
 </div>
 <div class="memdoc">
 
 <p>
-
+(For internal use only.) 
 </div>
 </div><p>
 <a class="anchor" name="5780880281f2f9d085d2e06919b7647a"></a><!-- doxytag: member="wcsprm::m_flag" ref="5780880281f2f9d085d2e06919b7647a" args="" -->
@@ -1516,7 +1514,7 @@ void *m_padding (For internal use only.)
 </div>
 </div><p>
 </div>
-<hr size="1"><address style="text-align: right;"><small>Generated on Wed Nov 7 15:44:23 2012 for WCSLIB 4.16 by&nbsp;
+<hr size="1"><address style="text-align: right;"><small>Generated on Tue Jan 29 16:31:03 2013 for WCSLIB 4.17 by&nbsp;
 <a href="http://www.doxygen.org/index.html">
 <img src="doxygen.png" alt="doxygen" align="middle" border="0"></a> 1.5.6 </small></address>
 </body>
