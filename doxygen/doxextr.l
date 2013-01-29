@@ -1,7 +1,7 @@
 /*============================================================================
 
   WCSLIB 4.16 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2012, Mark Calabretta
+  Copyright (C) 1995-2013, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 4.16.1.3 2012/12/02 04:56:00 cal103 Exp $
+  $Id: doxextr.l,v 4.16.1.4 2013/01/29 05:23:47 cal103 Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
