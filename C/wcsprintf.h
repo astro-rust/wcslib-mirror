@@ -1,7 +1,7 @@
 /*============================================================================
 
   WCSLIB 4.16 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2012, Mark Calabretta
+  Copyright (C) 1995-2013, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsprintf.h,v 4.16.1.2 2012/11/28 13:06:28 cal103 Exp $
+  $Id: wcsprintf.h,v 4.16.1.3 2013/01/29 03:45:44 cal103 Exp $
 *=============================================================================
 *
 * WCSLIB 4.16 - C routines that implement the FITS World Coordinate System
@@ -33,13 +33,17 @@
 * These routines allow diagnostic output from celprt(), linprt(), prjprt(),
 * spcprt(), tabprt(), wcsprt(), and wcserr_prt() to be redirected to a file or
 * captured in a string buffer.  Those routines all use wcsprintf() for output.
+* Likewise wcsfprintf() is used by wcsbth() and wcspih().  Both functions may
+* be used by application programmers to have other output go to the same
+* place.
 *
 *
 * wcsprintf() - Print function used by WCSLIB diagnostic routines
 * ---------------------------------------------------------------
-* wcsprintf() is used by the celprt(), linprt(), prjprt(), spcprt(), tabprt(),
-* wcsprt(), and wcserr_prt() routines.  Its output may be redirected to a file
-* or string buffer via wcsprintf_set().  By default output goes to stdout.
+* wcsprintf() is used by celprt(), linprt(), prjprt(), spcprt(), tabprt(),
+* wcsprt(), and wcserr_prt() for diagnostic output which by default goes to
+* stdout.  However, it may be redirected to a file or string buffer via
+* wcsprintf_set().
 *
 * Given:
 *   format    char*     Format string, passed to one of the printf(3) family
@@ -51,13 +55,31 @@
 *             int       Number of bytes written.
 *
 *
-* wcsprintf_set() - Set output disposition for wcsprintf()
-* --------------------------------------------------------
+* wcsfprintf() - Print function used by WCSLIB diagnostic routines
+* ----------------------------------------------------------------
+* wcsfprintf() is used by wcsbth(), and wcspih() for diagnostic output which
+* they send to stderr.  However, it may be redirected to a file or string
+* buffer via wcsprintf_set().
+*
+* Given:
+*   stream    FILE*     The output stream if not overridden by a call to
+*                       wcsprintf_set().
+*
+*   format    char*     Format string, passed to one of the printf(3) family
+*                       of stdio library functions.
+*
+*   ...       mixed     Argument list matching format, as per printf(3).
+*
+* Function return value:
+*             int       Number of bytes written.
+*
+*
+* wcsprintf_set() - Set output disposition for wcsprintf() and wcsfprintf()
+* -------------------------------------------------------------------------
 * wcsprintf_set() sets the output disposition for wcsprintf() which is used by
 * the celprt(), linprt(), prjprt(), spcprt(), tabprt(), wcsprt(), and
-* wcserr_prt() routines.
-*
-* Output goes to stdout by default if wcsprintf_set() has not been called.
+* wcserr_prt() routines, and for wcsfprintf() which is used by wcsbth() and
+* wcspih().
 *
 * Given:
 *   wcsout    FILE*     Pointer to an output stream that has been opened for
@@ -118,6 +140,7 @@ extern "C" {
 
 int wcsprintf_set(FILE *wcsout);
 int wcsprintf(const char *format, ...);
+int wcsfprintf(FILE *stream, const char *format, ...);
 const char *wcsprintf_buf(void);
 
 #ifdef __cplusplus
