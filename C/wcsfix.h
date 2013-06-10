@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.h,v 4.17.1.1 2013/01/29 05:32:32 cal103 Exp $
+  $Id: wcsfix.h,v 4.17.1.2 2013/06/10 03:44:05 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.17 - C routines that implement the FITS World Coordinate System
@@ -259,10 +259,11 @@
 * celfix() translates AIPS-convention celestial projection types, NCP and
 * GLS, set in the ctype[] member of the wcsprm struct.
 *
-* Two additional pv[] keyvalues are created when translating NCP.  If the
-* pv[] array was initially allocated by wcsini() then the array will be
-* expanded if necessary.  Otherwise, error 2 will be returned if two empty
-* slots are not already available for use.
+* Two additional pv[] keyvalues are created when translating NCP, and three
+* are created when translating GLS with non-zero reference point.  If the pv[]
+* array was initially allocated by wcsini() then the array will be expanded if
+* necessary.  Otherwise, error 2 will be returned if sufficient empty slots
+* are not already available for use.
 *
 * Given and returned:
 *   wcs       struct wcsprm*
