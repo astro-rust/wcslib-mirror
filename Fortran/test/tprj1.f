@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 4.17.1.1 2013/01/29 05:32:33 cal103 Exp $
+* $Id: tprj1.f,v 4.17.1.2 2013/07/12 04:11:21 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -178,6 +178,9 @@
       PV(1) = 4D0
       PV(2) = 3D0
       NFAIL = NFAIL + PROJEX ('HPX', PV, 90, -90, TOL)
+
+*     XPH: HEALPix polar, aka "butterfly" projection.
+      NFAIL = NFAIL + PROJEX ('XPH', PV, 90, -90, TOL)
 
 
       IF (NFAIL.NE.0) THEN

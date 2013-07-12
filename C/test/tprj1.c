@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 4.17.1.1 2013/01/29 05:32:33 cal103 Exp $
+  $Id: tprj1.c,v 4.17.1.2 2013/07/12 04:08:06 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -176,6 +176,9 @@ int main()
   prj.pv[2] = 3.0;
   nFail += projex("HPX", &prj, 90, -90, tol);
 
+  /* XPH: HEALPix polar, aka "butterfly" projection. */
+  nFail += projex("XPH", &prj, 90, -90, tol);
+
 
   if (nFail) {
     printf("\nFAIL: %d closure residuals exceed reporting tolerance.\n",
@@ -293,7 +296,7 @@ int projex(
     dlngmx, dlatmx);
 
 
-  /* Test closure at a point close to the reference point. */
+  /* Test closure in the neighbourhood of the reference point. */
   r = 1.0;
   theta = -180.0;
 

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 4.17.1.1 2013/01/29 05:32:33 cal103 Exp $
+  $Id: prj_f.c,v 4.17.1.2 2013/07/12 04:09:20 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -343,3 +343,4 @@ PRJ_FWRAP(tsc, TSC)
 PRJ_FWRAP(csc, CSC)
 PRJ_FWRAP(qsc, QSC)
 PRJ_FWRAP(hpx, HPX)
+PRJ_FWRAP(xph, XPH)
