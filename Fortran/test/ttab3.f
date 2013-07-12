@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab3.f,v 4.17.1.1 2013/01/29 05:32:33 cal103 Exp $
+* $Id: ttab3.f,v 4.17.1.2 2013/07/12 04:12:36 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB3
@@ -165,8 +165,8 @@
           END IF
 
           IK = IK + 1
-          XR(IK) = XY(1,J)
-          YR(IK) = XY(2,J)
+          XR(IK) = REAL(XY(1,J))
+          YR(IK) = REAL(XY(2,J))
  100    CONTINUE
 
         CALL PGLINE (IK, XR, YR)
@@ -202,8 +202,8 @@
           END IF
 
           IK = IK + 1
-          XR(IK) = XY(1,J)
-          YR(IK) = XY(2,J)
+          XR(IK) = REAL(XY(1,J))
+          YR(IK) = REAL(XY(2,J))
  130    CONTINUE
 
         CALL PGLINE (IK, XR, YR)

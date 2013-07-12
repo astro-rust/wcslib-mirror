@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tcel1.f,v 4.17.1.1 2013/01/29 05:32:33 cal103 Exp $
+* $Id: tcel1.f,v 4.17.1.2 2013/07/12 04:12:36 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -176,8 +176,8 @@
                 END IF
 
                 K = K + 1
-                XR(K) = -X(J)
-                YR(K) =  Y(J)
+                XR(K) = -REAL(X(J))
+                YR(K) =  REAL(Y(J))
  50           CONTINUE
 
               CALL PGLINE (K, XR, YR)
@@ -210,8 +210,8 @@
                 END IF
 
                 K = K + 1
-                XR(K) = -X(J)
-                YR(K) =  Y(J)
+                XR(K) = -REAL(X(J))
+                YR(K) =  REAL(Y(J))
  80           CONTINUE
 
               CALL PGLINE (K, XR, YR)
@@ -266,8 +266,8 @@
                 END IF
 
                 K = K + 1
-                XR(K) = -X(J)
-                YR(K) =  Y(J)
+                XR(K) = -REAL(X(J))
+                YR(K) =  REAL(Y(J))
  110          CONTINUE
 
               CALL PGLINE (K, XR, YR)
@@ -321,8 +321,8 @@
                 END IF
 
                 K = K + 1
-                XR(K) = -X(J)
-                YR(K) =  Y(J)
+                XR(K) = -REAL(X(J))
+                YR(K) =  REAL(Y(J))
  140          CONTINUE
 
               CALL PGLINE (K, XR, YR)
