@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab1.c,v 4.18 2013/07/13 10:00:05 mcalabre Exp $
+  $Id: ttab1.c,v 4.18.1.1 2013/07/13 10:02:38 mcalabre Exp $
 *=============================================================================
 *
 * ttab1 tests the -TAB routines for closure.

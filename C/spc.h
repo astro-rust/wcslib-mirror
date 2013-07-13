@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 4.18 2013/07/13 10:00:04 mcalabre Exp $
+  $Id: spc.h,v 4.18.1.1 2013/07/13 10:02:37 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.18 - C routines that implement the spectral coordinate systems
