@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.17 - an implementation of the FITS WCS standard.
+* WCSLIB 4.18 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2013, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsmix.f,v 4.17 2013/01/29 05:29:22 cal103 Exp $
+* $Id: twcsmix.f,v 4.18 2013/07/13 10:00:06 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -275,8 +275,8 @@
           PIXLNG = PIX1(LNGIDX)
           PIXLAT = PIX1(LATIDX)
 
-          IPT(1) = PIXLNG
-          JPT(1) = PIXLAT
+          IPT(1) = REAL(PIXLNG)
+          JPT(1) = REAL(PIXLAT)
           CALL PGPT (1, IPT, JPT, -1)
 
           LNGSPN(1) = LNG1 - 9.3D0
@@ -432,8 +432,8 @@
         DOID = 0
 
         CALL PGSCI (9)
-        IPT(1) = PIXLNG
-        JPT(1) = PIXLAT
+        IPT(1) = REAL(PIXLNG)
+        JPT(1) = REAL(PIXLAT)
         CALL PGPT (1, IPT, JPT, 21)
         CALL PGSCI (2)
       END IF
@@ -533,8 +533,8 @@
         STATUS = LINX2P (LIN, 9, NELEM, IMG, PIX)
 
         DO 30 J = 0, 8
-          IR(J) = PIX(LNGIDX,J)
-          JR(J) = PIX(LATIDX,J)
+          IR(J) = REAL(PIX(LNGIDX,J))
+          JR(J) = REAL(PIX(LATIDX,J))
  30     CONTINUE
 
         CALL PGLINE (9, IR, JR)
@@ -586,8 +586,8 @@
             END IF
           END IF
 
-          IR(K) = PIX(LNGIDX,J)
-          JR(K) = PIX(LATIDX,J)
+          IR(K) = REAL(PIX(LNGIDX,J))
+          JR(K) = REAL(PIX(LATIDX,J))
           J = J + 1
           K = K + 1
  50     CONTINUE
@@ -625,8 +625,8 @@
             END IF
           END IF
 
-          IR(K) = PIX(LNGIDX,J)
-          JR(K) = PIX(LATIDX,J)
+          IR(K) = REAL(PIX(LNGIDX,J))
+          JR(K) = REAL(PIX(LATIDX,J))
           J = J + 1
           K = K + 1
  80     CONTINUE
@@ -677,8 +677,8 @@
             END IF
           END IF
 
-          IR(K) = PIX(LNGIDX,J)
-          JR(K) = PIX(LATIDX,J)
+          IR(K) = REAL(PIX(LNGIDX,J))
+          JR(K) = REAL(PIX(LATIDX,J))
           J = J + 1
           K = K + 1
  110    CONTINUE
@@ -722,8 +722,8 @@
             END IF
           END IF
 
-          IR(K) = PIX(LNGIDX,J)
-          JR(K) = PIX(LATIDX,J)
+          IR(K) = REAL(PIX(LNGIDX,J))
+          JR(K) = REAL(PIX(LATIDX,J))
           J = J + 1
           K = K + 1
  140    CONTINUE

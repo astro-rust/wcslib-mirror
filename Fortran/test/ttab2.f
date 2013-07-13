@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.17 - an implementation of the FITS WCS standard.
+* WCSLIB 4.18 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2013, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab2.f,v 4.17 2013/01/29 05:29:22 cal103 Exp $
+* $Id: ttab2.f,v 4.18 2013/07/13 10:00:06 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB2
@@ -185,8 +185,8 @@
             CALL PGSCI (1)
 
 *           Contour labelling: bottom.
-            V0 = WORLD(2,1,1)
-            V1 = WORLD(2,NP,1)
+            V0 = REAL(WORLD(2,1,1))
+            V1 = REAL(WORLD(2,NP,1))
             IF (V0.NE.V1) THEN
               IF (ABS(INT((V1-V0)/0.2)).LT.10) THEN
                 LSTEP = 20
@@ -204,8 +204,8 @@
             END IF
 
 *           Contour labelling: left.
-            V0 = WORLD(2,1,1)
-            V1 = WORLD(2,1,NP)
+            V0 = REAL(WORLD(2,1,1))
+            V1 = REAL(WORLD(2,1,NP))
             IF (V0.NE.V1) THEN
               IF (ABS(INT((V1-V0)/0.2)).LT.10) THEN
                 LSTEP = 20
@@ -223,8 +223,8 @@
             END IF
 
 *           Contour labelling: right.
-            V0 = WORLD(2,NP,1)
-            V1 = WORLD(2,NP,NP)
+            V0 = REAL(WORLD(2,NP,1))
+            V1 = REAL(WORLD(2,NP,NP))
             IF (V0.NE.V1) THEN
               IF (ABS(INT((V1-V0)/0.2)).LT.10) THEN
                 LSTEP = 20
@@ -242,8 +242,8 @@
             END IF
 
 *           Contour labelling: top.
-            V0 = WORLD(2,1,NP)
-            V1 = WORLD(2,NP,NP)
+            V0 = REAL(WORLD(2,1,NP))
+            V1 = REAL(WORLD(2,NP,NP))
             IF (V0.NE.V1) THEN
               IF (ABS(INT((V1-V0)/0.2)).LT.10) THEN
                 LSTEP = 20
@@ -263,7 +263,7 @@
 *           Draw contours for the second coordinate element.
             DO 140 I = 1, NP
               DO 130 J = 1, NP
-                ARRAY(J,I) = WORLD(2,J,I)
+                ARRAY(J,I) = REAL(WORLD(2,J,I))
  130          CONTINUE
  140        CONTINUE
 

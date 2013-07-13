@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.17 - an implementation of the FITS WCS standard.
+* WCSLIB 4.18 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2013, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 4.17 2013/01/29 05:29:22 cal103 Exp $
+* $Id: tprj1.f,v 4.18 2013/07/13 10:00:06 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -178,6 +178,9 @@
       PV(1) = 4D0
       PV(2) = 3D0
       NFAIL = NFAIL + PROJEX ('HPX', PV, 90, -90, TOL)
+
+*     XPH: HEALPix polar, aka "butterfly" projection.
+      NFAIL = NFAIL + PROJEX ('XPH', PV, 90, -90, TOL)
 
 
       IF (NFAIL.NE.0) THEN

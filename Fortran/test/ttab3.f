@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.17 - an implementation of the FITS WCS standard.
+* WCSLIB 4.18 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2013, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab3.f,v 4.17 2013/01/29 05:29:22 cal103 Exp $
+* $Id: ttab3.f,v 4.18 2013/07/13 10:00:06 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB3
@@ -165,8 +165,8 @@
           END IF
 
           IK = IK + 1
-          XR(IK) = XY(1,J)
-          YR(IK) = XY(2,J)
+          XR(IK) = REAL(XY(1,J))
+          YR(IK) = REAL(XY(2,J))
  100    CONTINUE
 
         CALL PGLINE (IK, XR, YR)
@@ -202,8 +202,8 @@
           END IF
 
           IK = IK + 1
-          XR(IK) = XY(1,J)
-          YR(IK) = XY(2,J)
+          XR(IK) = REAL(XY(1,J))
+          YR(IK) = REAL(XY(2,J))
  130    CONTINUE
 
         CALL PGLINE (IK, XR, YR)
