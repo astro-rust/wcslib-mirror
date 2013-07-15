@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx.h,v 4.18.1.1 2013/07/13 10:02:37 mcalabre Exp $
+  $Id: spx.h,v 4.18.1.2 2013/07/15 14:17:06 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.18 - C routines that implement the spectral coordinate systems
@@ -334,7 +334,7 @@
 *
 *   double dfreqwavn
 *     (Returned) Derivative of frequency with respect to wave number [m/s]
-*     (constant, = c, the speed of light in vacuuo), and ...
+*     (constant, = c, the speed of light in vacuo), and ...
 *   double dwavnfreq
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).
 *
@@ -394,7 +394,7 @@
 *
 *   double dvelobeta
 *     (Returned) Derivative of relativistic velocity with respect to
-*     relativistic beta [m/s] (constant, = c, the speed of light in vacuu0),
+*     relativistic beta [m/s] (constant, = c, the speed of light in vacuo),
 *     and ...
 *   double dbetavelo
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).

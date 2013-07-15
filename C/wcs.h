@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 4.18.1.1 2013/07/13 10:02:37 mcalabre Exp $
+  $Id: wcs.h,v 4.18.1.2 2013/07/15 14:17:06 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.18 - C routines that implement the FITS World Coordinate System
@@ -845,7 +845,7 @@
 *   double restfrq
 *     (Given) The rest frequency [Hz], and/or ...
 *   double restwav
-*     (Given) ... the rest wavelength in vacuuo [m], only one of which need be
+*     (Given) ... the rest wavelength in vacuo [m], only one of which need be
 *     given, the other should be set to zero.
 *
 *   int npv
