@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 4.18.1.1 2013/07/13 10:02:40 mcalabre Exp $
+  $Id: fitshdr.c,v 4.18.1.2 2013/07/23 13:37:06 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -77,7 +77,9 @@ int main(int argc, char **argv)
     switch (argv[i][1]) {
     case 'q':
       if (strlen(argv[i]) == 2) {
-        nhdr = atoi(&argv[++i][0]);
+        if (++i < argc) {
+          nhdr = atoi(argv[i]);
+        }
       } else {
         nhdr = atoi(&argv[i][2]);
       }
