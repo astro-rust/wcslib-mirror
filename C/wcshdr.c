@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 4.18.1.1 2013/07/13 10:02:37 mcalabre Exp $
+  $Id: wcshdr.c,v 4.18.1.2 2013/09/29 08:46:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -588,10 +588,13 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
           break;
         case 'E':
           strcpy(comment, "ecliptic ");
+          break;
         case 'H':
           strcpy(comment, "helioecliptic ");
+          break;
         case 'S':
           strcpy(comment, "supergalactic ");
+          break;
         }
 
         if (i == wcs->lng) {
