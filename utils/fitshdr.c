@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.18 - an implementation of the FITS WCS standard.
+  WCSLIB 4.19 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2013, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 4.18 2013/07/13 10:00:06 mcalabre Exp $
+  $Id: fitshdr.c,v 4.19 2013/09/29 14:17:53 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -77,7 +77,9 @@ int main(int argc, char **argv)
     switch (argv[i][1]) {
     case 'q':
       if (strlen(argv[i]) == 2) {
-        nhdr = atoi(&argv[++i][0]);
+        if (++i < argc) {
+          nhdr = atoi(argv[i]);
+        }
       } else {
         nhdr = atoi(&argv[i][2]);
       }
