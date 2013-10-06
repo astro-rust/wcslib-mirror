@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 4.19.1.1 2013/09/29 14:20:38 mcalabre Exp $
+  $Id: prj.h,v 4.19.1.2 2013/10/06 03:59:39 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.19 - C routines that implement the spherical map projections
@@ -432,8 +432,12 @@
 *     projection-specific default.
 *
 *   int bounds
-*     (Given) Controls strict bounds checking for the AZP, SZP, TAN, SIN, ZPN,
-*     and COP projections; set to zero to disable checking.
+*     (Given) Controls strict bounds checking.  If bounds&1 then enable bounds
+*     checking for the sky-to-pixel (s2x) transformation for the AZP, SZP,
+*     TAN, SIN, ZPN, and COP projections.  If bounds&2 then enable bounds
+*     checking for the pixel-to-sky transformation for the HPX and XPH
+*     projections.  Set to 3 by prjini() by default which enables both.  Zero
+*     it to disable all checking.
 *
 * The remaining members of the prjprm struct are maintained by the setup
 * routines and must not be modified elsewhere:
