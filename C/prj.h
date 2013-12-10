@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 4.19.1.2 2013/10/06 03:59:39 mcalabre Exp $
+  $Id: prj.h,v 4.19.1.3 2013/12/10 23:05:27 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.19 - C routines that implement the spherical map projections
@@ -111,8 +111,9 @@
 * zero).  The projection routines for AZP, SZP, TAN, SIN, ZPN, and COP also
 * return error 2 if (phi,theta) corresponds to the overlapped (far) side of
 * the projection but also return the corresponding value of (x,y).  This
-* strict bounds checking may be relaxed at any time by setting prjprm::bounds
-* to 0 (rather than 1); the projections need not be reinitialized.
+* strict bounds checking may be relaxed at any time by setting
+* prjprm::bounds%2 to 0 (rather than 1); the projections need not be
+* reinitialized.
 *
 * Argument checking (deprojection routines):
 * ------------------------------------------
