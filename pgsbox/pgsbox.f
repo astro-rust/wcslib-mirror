@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 4.19.1.1 2013/09/29 14:20:41 mcalabre Exp $
+* $Id: pgsbox.f,v 4.19.1.2 2013/12/10 23:13:17 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -462,8 +462,8 @@
      :          K, KX, L, LABCTL, LABDEN, LDIV(2), LTABL(6,2:6), NC,
      :          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP,
      :          NSTEP(2), NWJ, NX, NY, TCODE(2,4)
-      REAL      BLC(2), BLC_(2), S, TRC(2), TRC_(2), WXY(4), X1, X2,
-     :          XPOINT, XR(BUFSIZ), XSCL, XSPAN, XTOL, XVP1, XVP2,
+      REAL      BLC(2), BLC_(2), RTIKLN, S, TRC(2), TRC_(2), WXY(4), X1,
+     :          X2, XPOINT, XR(BUFSIZ), XSCL, XSPAN, XTOL, XVP1, XVP2,
      :          Y1, Y2, YR(BUFSIZ), YSCL, YSPAN, YTOL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), DW(2), DX, DY, FACT,
      :          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
@@ -479,8 +479,8 @@
       PARAMETER (DENS0 = 8)
 
 *     Double precision round-off tolerance.
-      DOUBLE PRECISION TOL
-      PARAMETER (TOL = 1D-8)
+      REAL    TOL
+      PARAMETER (TOL = 1E-8)
 
 *     Number of steps per grid line.
       DATA NSTEP /80, 80/
@@ -1111,7 +1111,7 @@
         ELSE
           SW(J) = GSTEP(J)
         END IF
-        NSTEP(J) = ANINT(DW(J)/SW(J))
+        NSTEP(J) = NINT(DW(J)/SW(J))
  70   CONTINUE
 
 
@@ -1148,6 +1148,7 @@
  80   CONTINUE
 
 *     Draw each set of grid lines.
+      RTIKLN = REAL(TIKLEN)
       OVERFL = .FALSE.
       DO 120 J = 1, 2
         IF (GCODE(J).EQ.0) GO TO 120
@@ -1382,8 +1383,8 @@
                         S = SQRT(S)/TCODE(J,FSEG)
                         IF (MAJOR) S = S/1.5
                         NP = NP + 1
-                        XR(NP) = XR(NP-1) + (X2-X1)*TIKLEN/S
-                        YR(NP) = YR(NP-1) + (Y2-Y1)*TIKLEN/S
+                        XR(NP) = XR(NP-1) + (X2-X1)*RTIKLN/S
+                        YR(NP) = YR(NP-1) + (Y2-Y1)*RTIKLN/S
 
                         CALL PGLINE(NP, XR, YR)
                         NP = 1
@@ -1476,8 +1477,8 @@
                         S = (XSCL*(X2-X1))**2 + (YSCL*(Y2-Y1))**2
                         S = SQRT(S)/TCODE(J,FSEG)
                         IF (MAJOR) S = S/1.5
-                        XR(NP-1) = X1 + (X2-X1)*TIKLEN/S
-                        YR(NP-1) = Y1 + (Y2-Y1)*TIKLEN/S
+                        XR(NP-1) = X1 + (X2-X1)*RTIKLN/S
+                        YR(NP-1) = Y1 + (Y2-Y1)*RTIKLN/S
                       END IF
 
 *                     Flush buffer.
@@ -1861,7 +1862,7 @@
           IF (FTYPE(IWRLD).EQ.' ') THEN
 *           Plain numeric.
             IF (CACHE(4,J).EQ.0D0) GO TO 130
-            OMAG(IWRLD) = OMAG(IWRLD) + LOG10(ABS(CACHE(4,J)))
+            OMAG(IWRLD) = OMAG(IWRLD) + LOG10(ABS(REAL(CACHE(4,J))))
             IMAG(IWRLD) = IMAG(IWRLD) + 1
           END IF
  130    CONTINUE
@@ -2070,23 +2071,23 @@
         IF (EDGE.EQ.1) THEN
 *         Bottom.
           FJUST = 0.5
-          X = CACHE(2,J)
+          X = REAL(CACHE(2,J))
           Y = YW1 - 1.5*YCH
         ELSE IF (EDGE.EQ.2) THEN
 *         Left.
           FJUST = 1.0
           X = XW1 - 0.5*XCH
-          Y = CACHE(2,J) - YCH/2.0
+          Y = REAL(CACHE(2,J)) - YCH/2.0
         ELSE IF (EDGE.EQ.3) THEN
 *         Top.
           FJUST = 0.5
-          X = CACHE(2,J)
+          X = REAL(CACHE(2,J))
           Y = YW2 + 0.5*YCH
         ELSE IF (EDGE.EQ.4) THEN
 *         Right.
           FJUST = 0.0
           X = XW2 + 0.5*XCH
-          Y = CACHE(2,J) - YCH/2.0
+          Y = REAL(CACHE(2,J)) - YCH/2.0
         END IF
 
 *       Format the numeric label.
