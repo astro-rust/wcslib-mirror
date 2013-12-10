@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.19.1.1 2013/09/29 14:20:38 mcalabre Exp $
+  $Id: wcs.c,v 4.19.1.2 2013/12/10 23:07:23 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1477,6 +1477,24 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
       }
     }
   }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsbchk(struct wcsprm *wcs, int bounds)
+
+{
+  int status;
+
+  if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  if (wcs->flag != WCSSET) {
+    if ((status = wcsset(wcs))) return status;
+  }
+
+  wcs->cel.prj.bounds = bounds;
 
   return 0;
 }
