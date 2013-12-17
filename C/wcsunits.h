@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 4.19.1.2 2013/12/17 14:54:43 mcalabre Exp $
+  $Id: wcsunits.h,v 4.19.1.3 2013/12/17 14:58:48 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.19 - C routines that implement the FITS World Coordinate System
@@ -158,7 +158,7 @@
 *                         0: Success.
 *                         9: Internal parser error.
 *                        12: Potentially unsafe translation, whether applied
-*                             or not (see notes).
+*                            or not (see notes).
 *
 * Notes:
 *   Translation of non-standard unit specifications: apart from leading and
