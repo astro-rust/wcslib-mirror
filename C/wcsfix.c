@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 4.19.1.1 2013/09/29 14:20:38 mcalabre Exp $
+  $Id: wcsfix.c,v 4.19.1.2 2013/12/17 15:01:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -413,7 +413,7 @@ int datfix(struct wcsprm *wcs)
 int unitfix(int ctrl, struct wcsprm *wcs)
 
 {
-  int  i, k, status = FIXERR_NO_CHANGE;
+  int  i, k, result, status = FIXERR_NO_CHANGE;
   char orig_unit[80], msg[WCSERR_MSG_LENGTH];
   const char *function = "unitfix";
   struct wcserr **err;
@@ -424,7 +424,8 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   strcpy(msg, "Changed units: ");
   for (i = 0; i < wcs->naxis; i++) {
     strncpy(orig_unit, wcs->cunit[i], 80);
-    if (wcsutrne(ctrl, wcs->cunit[i], &(wcs->err)) == 0) {
+    result = wcsutrne(ctrl, wcs->cunit[i], &(wcs->err));
+    if (result == 0 || result == 12) {
       k = strlen(msg);
       sprintf(msg+k, "'%s' -> '%s', ", orig_unit, wcs->cunit[i]);
       status = FIXERR_UNITS_ALIAS;
