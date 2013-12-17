@@ -39,7 +39,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 4.19.1.1 2013/09/29 14:20:41 mcalabre Exp $
+  $Id: mainpage.dox,v 4.19.1.2 2013/12/17 13:03:32 mcalabre Exp $
 @endverbatim
 */
 
@@ -131,6 +131,12 @@ Java is supported via
   - CADC/CCDA Java Native Interface (JNI) bindings to @ref overview "WCSLIB"
     4.2 http://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/cadc/source/ by
     Patrick Dowler.
+
+and Javascript by
+
+  -  <B>wcsjs</B>, https://github.com/astrojs/wcsjs, a port created by Amit
+     Kapadia using Emscripten, an LLVM to Javascript compiler.  wcsjs provides
+     a code base for running @ref overview "WCSLIB" on web browsers.
 
 Recommended WCS-aware FITS image viewers:
 
