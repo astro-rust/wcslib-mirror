@@ -1,5 +1,5 @@
 *=======================================================================
-*                              PGSBOX 4.19
+*                              PGSBOX 4.20
 *-----------------------------------------------------------------------
 *
 * ATTENTION!
@@ -21,7 +21,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrvl.f,v 4.19.1.1 2013/09/29 14:20:41 mcalabre Exp $
+* $Id: pgcrvl.f,v 4.20 2013/12/18 05:42:51 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,

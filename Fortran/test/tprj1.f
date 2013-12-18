@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.19 - an implementation of the FITS WCS standard.
+* WCSLIB 4.20 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2013, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 4.19.1.1 2013/09/29 14:20:40 mcalabre Exp $
+* $Id: tprj1.f,v 4.20 2013/12/18 05:42:50 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
