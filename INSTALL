@@ -93,7 +93,7 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 http://www.atnf.csiro.au/people/Mark.Calabretta
-$Id: INSTALL,v 4.20 2013/12/18 05:42:50 mcalabre Exp $
+$Id: INSTALL,v 4.20.1.1 2013/12/18 05:46:57 mcalabre Exp $
 
 ==============================================================================
 
