@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the documentation for WCSLIB 4.19
+# GNU makefile for building the documentation for WCSLIB 4.20
 #
 # Summary of the main targets
 # ---------------------------
@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.19 2013/09/29 14:17:53 mcalabre Exp $
+# $Id: GNUmakefile,v 4.20 2013/12/18 05:42:50 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -61,7 +61,8 @@ html : ../html/index.html
 pdf : ../wcslib.pdf
 
 ../wcslib.pdf : latex/refman.tex
-	   $(MAKE) -C latex refman.pdf
+	-  $(MAKE) -C latex refman.pdf
+	   cd latex ; pdflatex refman ; pdflatex refman
 	-@ $(RM) $@
 	   mv latex/refman.pdf $@
 
