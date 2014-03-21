@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 4.20.1.1 2013/12/18 05:46:56 mcalabre Exp $
+  $Id: tprj1.c,v 4.20.1.2 2014/03/21 06:13:38 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -215,12 +215,12 @@ int projex(
   double tol)
 
 {
-  int    lat, lng, nFail = 0, stat1[361], stat2[361], status;
-  register int j;
-  double dlat, dlatmx, dlng, dlngmx, dr, drmax;
-  double lat1, lat2[361], lng1[361], lng2[361];
-  double r, theta;
-  double x[361], x1[361], x2[361], y[361], y1[361], y2[361];
+  int    lat, lng, nFail = 0, stat1[361], stat2[361], statr[25][25], status;
+  register int i, j;
+  double dlat, dlatmx, dlng, dlngmx, dr, drmax, dx, dy;
+  double lat1, lat2[361], lng1[361], lng2[361], x[361], y[361];
+  double latr[25][25], lngr[25][25], r, x1[25], x2[25][25], y1[25],
+         y2[25][25];
 
 
   strcpy(prj->code, pcode);
@@ -298,44 +298,47 @@ int projex(
 
   /* Test closure in the neighbourhood of the reference point. */
   r = 1.0;
-  theta = -180.0;
+  x1[12] = y1[12] = 0.0;
+  for (j = 0; j < 12; j++) {
+    x1[j] = -r;
+    y1[j] = -r;
+    x1[24-j] = r;
+    y1[24-j] = r;
 
-  drmax = 0.0;
+    r /= 10.0;
+  }
 
-  for (j = 1; j <= 12; j++) {
-    x1[0] = r*cosd(theta);
-    y1[0] = r*sind(theta);
+  if ((status = prj->prjx2s(prj, 25, 25, 1, 1, x1, y1, lngr[0], latr[0],
+                            statr[0]))) {
+    printf("   %3s(X2S) ERROR: %s\n", pcode, prj_errmsg[status]);
 
-    if ((status = prj->prjx2s(prj, 1, 1, 1, 1, x1, y1, lng1, &lat1, stat2))) {
-      printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  ERROR%3d\n",
-        pcode, x1[0], y1[0], status);
+  } else if ((status = prj->prjs2x(prj, 625, 0, 1, 1, lngr[0], latr[0],
+                                   x2[0], y2[0], statr[0]))) {
+    printf("   %3s(S2X) ERROR: %s\n", pcode, prj_errmsg[status]);
 
-    } else if ((status = prj->prjs2x(prj, 1, 1, 1, 1, lng1, &lat1, x2, y2,
-                                     stat1))) {
-      printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
-        pcode, x1[0], y1[0]);
-      printf("              lng =%20.15f   lat =%20.15f  ERROR%3d\n",
-        lng1[0], lat1, status);
+  } else {
+    drmax = 0.0;
+    for (i = 0; i < 25; i++) {
+      for (j = 0; j < 25; j++) {
+        dx = x2[i][j] - x1[j];
+        dy = y2[i][j] - y1[i];
+        dr = sqrt(dx*dx + dy*dy);
 
-    } else {
-      dr = sqrt((x2[0]-x1[0])*(x2[0]-x1[0]) + (y2[0]-y1[0])*(y2[0]-y1[0]));
-      if (dr > drmax) drmax = dr;
-      if (dr > tol) {
-        nFail++;
-        printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
-          pcode, x1[0], y1[0]);
-        printf("              lng =%20.15f   lat =%20.15f\n",
-          lng1[0], lat1);
-        printf("               x2 =%20.15f    y2 =%20.15f\n",
-          x2[0], y2[0]);
+        if (dr > drmax) drmax = dr;
+        if (dr > tol) {
+          nFail++;
+          printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
+            pcode, x1[j], y1[i]);
+          printf("              lng =%20.15f   lat =%20.15f\n",
+            lngr[i][j], latr[i][j]);
+          printf("               x2 =%20.15f    y2 =%20.15f\n",
+            x2[i][j], y2[i][j]);
+        }
       }
     }
 
-    r /= 10.0;
-    theta += 15.0;
+    printf("             Maximum residual (ref):  dR%8.1e\n", drmax);
   }
-
-  printf("             Maximum residual (ref):  dR%8.1e\n", drmax);
 
   prjini(prj);
 
