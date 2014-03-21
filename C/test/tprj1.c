@@ -1,7 +1,7 @@
 /*============================================================================
 
   WCSLIB 4.20 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2013, Mark Calabretta
+  Copyright (C) 1995-2014, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 4.20.1.2 2014/03/21 06:13:38 mcalabre Exp $
+  $Id: tprj1.c,v 4.20.1.3 2014/03/21 06:26:03 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
