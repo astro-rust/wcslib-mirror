@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 4.20.1.2 2014/03/21 06:39:02 mcalabre Exp $
+  $Id: prj_f.c,v 4.20.1.3 2014/03/22 06:05:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -37,6 +37,7 @@
 #define prjget_  F77_FUNC(prjget,  PRJGET)
 #define prjfree_ F77_FUNC(prjfree, PRJFREE)
 #define prjprt_  F77_FUNC(prjprt,  PRJPRT)
+#define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
 
 #define prjptc_  F77_FUNC(prjptc,  PRJPTC)
 #define prjptd_  F77_FUNC(prjptd,  PRJPTD)
@@ -271,6 +272,21 @@ int prjprt_(int *prj)
   fflush(NULL);
 
   return prjprt((struct prjprm *)prj);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int prjbchk_(
+  const double *tol,
+  const int *nphi,
+  const int *ntheta,
+  const int *spt,
+  double phi[],
+  double theta[],
+  int stat[])
+
+{
+  return prjbchk(*tol, *nphi, *ntheta, *spt, phi, theta, stat);
 }
 
 /*--------------------------------------------------------------------------*/
