@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 4.20.1.3 2014/03/21 06:26:03 mcalabre Exp $
+  $Id: tprj1.c,v 4.20.1.4 2014/03/22 04:42:30 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -257,10 +257,13 @@ int projex(
       if (stat1[j]) continue;
 
       if (stat2[j]) {
+        nFail++;
         printf("   %3s(X2S): lng1 =%20.15f  lat1 =%20.15f\n",
           pcode, lng1[j], lat1);
-        printf("                x =%20.15f     y =%20.15f  ERROR%3d\n",
-          x[j], y[j], stat2[j]);
+        printf("                x =%20.15f     y =%20.15f\n",
+          x[j], y[j]);
+        printf("             lng2 =%20.15f  lat2 =%20.15f  ERROR%3d\n",
+          lng2[j], lat2[j], stat2[j]);
         continue;
       }
 
