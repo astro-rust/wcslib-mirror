@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 4.20.1.4 2014/03/22 04:42:30 mcalabre Exp $
+  $Id: tprj1.c,v 4.20.1.5 2014/03/24 05:07:05 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -302,11 +302,11 @@ int projex(
   /* Test closure in the neighbourhood of the reference point. */
   r = 1.0;
   x1[12] = y1[12] = 0.0;
-  for (j = 0; j < 12; j++) {
-    x1[j] = -r;
-    y1[j] = -r;
-    x1[24-j] = r;
-    y1[24-j] = r;
+  for (i = 0; i < 12; i++) {
+    x1[i] = -r;
+    y1[i] = -r;
+    x1[24-i] = r;
+    y1[24-i] = r;
 
     r /= 10.0;
   }
@@ -321,21 +321,21 @@ int projex(
 
   } else {
     drmax = 0.0;
-    for (i = 0; i < 25; i++) {
-      for (j = 0; j < 25; j++) {
-        dx = x2[i][j] - x1[j];
-        dy = y2[i][j] - y1[i];
+    for (j = 0; j < 25; j++) {
+      for (i = 0; i < 25; i++) {
+        dx = x2[j][i] - x1[i];
+        dy = y2[j][i] - y1[j];
         dr = sqrt(dx*dx + dy*dy);
 
         if (dr > drmax) drmax = dr;
         if (dr > tol) {
           nFail++;
           printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
-            pcode, x1[j], y1[i]);
+            pcode, x1[i], y1[j]);
           printf("              lng =%20.15f   lat =%20.15f\n",
-            lngr[i][j], latr[i][j]);
+            lngr[j][i], latr[j][i]);
           printf("               x2 =%20.15f    y2 =%20.15f\n",
-            x2[i][j], y2[i][j]);
+            x2[j][i], y2[j][i]);
         }
       }
     }
