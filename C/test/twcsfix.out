@@ -155,7 +155,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
               0           -1.8049    
        phi0:  0.000000
      theta0: 90.000000
-     bounds: 3
+     bounds: 7
 
        name: "orthographic/synthesis"
    category: 1 (zenithal)
@@ -335,7 +335,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
               0           -1.8049    
        phi0:  0.000000
      theta0: 90.000000
-     bounds: 3
+     bounds: 7
 
        name: "orthographic/synthesis"
    category: 1 (zenithal)

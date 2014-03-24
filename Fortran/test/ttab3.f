@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 4.20 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2013, Mark Calabretta
+* WCSLIB 4.21 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2014, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab3.f,v 4.20 2013/12/18 05:42:50 mcalabre Exp $
+* $Id: ttab3.f,v 4.21 2014/03/24 05:12:29 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB3
@@ -113,18 +113,20 @@
  60   CONTINUE
 
       STATUS = PRJINI (PRJ)
-      STATUS = PRJPUT (PRJ, PRJ_PV, 35D0, 1)
+      STATUS = PRJPTD (PRJ, PRJ_PV, 35D0, 1)
+
+*     Disable bounds checking (or alternatively, simply ignore
+*     out-of-bounds errors).  This is necessary to provide continuity
+*     beyond the -180 and +180 meridians, noting that bonx2s() computes
+*     out-of-bounds values so as to provide continuity.
+      STATUS = PRJPTI (PRJ, PRJ_BOUNDS, 0, 0)
+
       STATUS = BONX2S (PRJ, K1, K2, 1, 2, X, Y, COORD(1,1,1),
      :                 COORD(2,1,1), STAT)
 
       IK = 1
       DO 80 J = 1, K2
         DO 70 I = 1, K1
-          IF (STAT(I,J).NE.0) THEN
-            COORD(1,I,J) = 999D0
-            COORD(2,I,J) = 999D0
-          END IF
-
           STATUS = TABPUT (TAB, TAB_COORD, COORD(1,I,J), IK, 0)
           STATUS = TABPUT (TAB, TAB_COORD, COORD(2,I,J), IK+1, 0)
           IK = IK + 2

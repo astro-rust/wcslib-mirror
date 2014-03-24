@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.4"/>
-<title>WCSLIB 4.20: prj.h File Reference</title>
+<title>WCSLIB 4.21: prj.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -17,7 +17,7 @@
  <tbody>
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
-   <div id="projectname">WCSLIB 4.20
+   <div id="projectname">WCSLIB 4.21
    </div>
   </td>
  </tr>
@@ -120,6 +120,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5">prjprt</a> (const struct <a class="el" href="structprjprm.html">prjprm</a> *prj)</td></tr>
 <tr class="memdesc:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print routine for the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct.  <a href="#a8785bdf33bdaa3d9d52fd51b621ec8d5">More...</a><br/></td></tr>
 <tr class="separator:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a147e82f4cede2e6d9ba0ff76b11a2ab2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#a147e82f4cede2e6d9ba0ff76b11a2ab2">prjbchk</a> (double tol, int nx, int ny, int spt, double phi[], double theta[], int stat[])</td></tr>
+<tr class="memdesc:a147e82f4cede2e6d9ba0ff76b11a2ab2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bounds checking on native coordinates.  <a href="#a147e82f4cede2e6d9ba0ff76b11a2ab2">More...</a><br/></td></tr>
+<tr class="separator:a147e82f4cede2e6d9ba0ff76b11a2ab2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad43dbc765c63162d0af2b9285b8a434f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f">prjset</a> (struct <a class="el" href="structprjprm.html">prjprm</a> *prj)</td></tr>
 <tr class="memdesc:ad43dbc765c63162d0af2b9285b8a434f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generic setup routine for the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct.  <a href="#ad43dbc765c63162d0af2b9285b8a434f">More...</a><br/></td></tr>
 <tr class="separator:ad43dbc765c63162d0af2b9285b8a434f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -420,7 +423,7 @@ Variables</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>These routines implement the spherical map projections defined by the FITS WCS standard. They are based on the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p>Routine <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a> is provided to initialize the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct with default values, <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct. ">prjfree()</a> reclaims any memory that may have been allocated to store an error message, and <a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct. ">prjprt()</a> prints its contents.</p>
+<p>Routine <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a> is provided to initialize the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct with default values, <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct. ">prjfree()</a> reclaims any memory that may have been allocated to store an error message, and <a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct. ">prjprt()</a> prints its contents. <a class="el" href="prj_8h.html#a147e82f4cede2e6d9ba0ff76b11a2ab2" title="Bounds checking on native coordinates. ">prjbchk()</a> performs bounds checking on native spherical coordinates.</p>
 <p>Setup routines for each projection with names of the form <b>???set()</b>, where "???" is the down-cased three-letter projection code, compute intermediate values in the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set by the projection's setup routine but that need not be called explicitly - refer to the explanation of <a class="el" href="structprjprm.html#ad304d66b3f3aa64fe9c7251d3c420d02">prjprm::flag</a>.</p>
 <p>Each map projection is implemented via separate functions for the spherical projection, <b>???s2x()</b>, and deprojection, <b>???x2s()</b>.</p>
 <p>A set of driver routines, <a class="el" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f" title="Generic setup routine for the prjprm struct. ">prjset()</a>, <a class="el" href="prj_8h.html#a9a387f05414e7b59487fdcb03ff79ced" title="Generic Cartesian-to-spherical deprojection. ">prjx2s()</a>, and <a class="el" href="prj_8h.html#abe28216295d9e7ad7dbb01bf5985df9f" title="Generic spherical-to-Cartesian projection. ">prjs2x()</a>, provides a generic interface to the specific projection routines which they invoke via pointers-to-functions stored in the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct.</p>
@@ -430,7 +433,11 @@ Variables</h2></td></tr>
 <li>
 <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a> Initialization routine for the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct. </li>
 <li>
-<p class="startli"><a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct. ">prjprt()</a> Routine to print the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct.</p>
+<a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct. ">prjfree()</a> Reclaim memory allocated for error messages. </li>
+<li>
+<a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct. ">prjprt()</a> Print the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct. </li>
+<li>
+<p class="startli"><a class="el" href="prj_8h.html#a147e82f4cede2e6d9ba0ff76b11a2ab2" title="Bounds checking on native coordinates. ">prjbchk()</a> Bounds checking on native coordinates.</p>
 <p class="endli"></p>
 </li>
 <li>
@@ -498,7 +505,7 @@ Variables</h2></td></tr>
  The values of <img class="formulaInl" alt="$\phi$" src="form_24.png"/> and <img class="formulaInl" alt="$\theta$" src="form_25.png"/> (the native longitude and latitude) normally lie in the range <img class="formulaInl" alt="$[-180^\circ,180^\circ]$" src="form_26.png"/> for <img class="formulaInl" alt="$\phi$" src="form_24.png"/>, and <img class="formulaInl" alt="$[-90^\circ,90^\circ]$" src="form_27.png"/> for <img class="formulaInl" alt="$\theta$" src="form_25.png"/>. However, all projection routines will accept any value of <img class="formulaInl" alt="$\phi$" src="form_24.png"/> and will not normalize it.</p>
 <p>The projection routines do not explicitly check that <img class="formulaInl" alt="$\theta$" src="form_25.png"/> lies within the range <img class="formulaInl" alt="$[-90^\circ,90^\circ]$" src="form_27.png"/>. They do check for any value of <img class="formulaInl" alt="$\theta$" src="form_25.png"/> that produces an invalid argument to the projection equations (e.g. leading to division by zero). The projection routines for <code><b>AZP</b></code>, <code><b>SZP</b></code>, <code><b>TAN</b></code>, <code><b>SIN</b></code>, <code><b>ZPN</b></code>, and <code><b>COP</b></code> also return error 2 if <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/> corresponds to the overlapped (far) side of the projection but also return the corresponding value of <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/>. This strict bounds checking may be relaxed at any time by setting <a class="el" href="structprjprm.html#ab8dd3d8b1e462a2b261fc9e304885943">prjprm::bounds</a>%2 to 0 (rather than 1); the projections need not be reinitialized.</p>
 <p><b>Argument checking (deprojection routines):</b> <br/>
- Error checking on the projected coordinates <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/> is limited to that required to ascertain whether a solution exists. Where a solution does exist no check is made that the value of <img class="formulaInl" alt="$\phi$" src="form_24.png"/> and <img class="formulaInl" alt="$\theta$" src="form_25.png"/> obtained lie within the ranges <img class="formulaInl" alt="$[-180^\circ,180^\circ]$" src="form_26.png"/> for <img class="formulaInl" alt="$\phi$" src="form_24.png"/>, and <img class="formulaInl" alt="$[-90^\circ,90^\circ]$" src="form_27.png"/> for <img class="formulaInl" alt="$\theta$" src="form_25.png"/>.</p>
+ Error checking on the projected coordinates <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/> is limited to that required to ascertain whether a solution exists. Where a solution does exist, an optional check is made that the value of <img class="formulaInl" alt="$\phi$" src="form_24.png"/> and <img class="formulaInl" alt="$\theta$" src="form_25.png"/> obtained lie within the ranges <img class="formulaInl" alt="$[-180^\circ,180^\circ]$" src="form_26.png"/> for <img class="formulaInl" alt="$\phi$" src="form_24.png"/>, and <img class="formulaInl" alt="$[-90^\circ,90^\circ]$" src="form_27.png"/> for <img class="formulaInl" alt="$\theta$" src="form_25.png"/>. This check, performed by <a class="el" href="prj_8h.html#a147e82f4cede2e6d9ba0ff76b11a2ab2" title="Bounds checking on native coordinates. ">prjbchk()</a>, is enabled by default. It may be disabled by setting <a class="el" href="structprjprm.html#ab8dd3d8b1e462a2b261fc9e304885943">prjprm::bounds</a>%4 to 0 (rather than 1); the projections need not be reinitialized.</p>
 <p><b>Accuracy:</b> <br/>
  No warranty is given for the accuracy of these routines (refer to the copyright notice); intending users must satisfy for themselves their adequacy for the intended purpose. However, closure to a precision of at least <img class="formulaInl" alt="$0^\circ.0000000001$" src="form_28.png"/> of longitude and latitude has been verified for typical projection parameters on the <img class="formulaInl" alt="$1^\circ$" src="form_20.png"/> degree graticule of native longitude and latitude (to within <img class="formulaInl" alt="$5^\circ$" src="form_22.png"/> of any latitude where the projection may diverge). Refer to the tprj1.c and tprj2.c test routines that accompany this software. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
@@ -733,6 +740,84 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a class="anchor" id="a147e82f4cede2e6d9ba0ff76b11a2ab2"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int prjbchk </td>
+          <td>(</td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>tol</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>nx</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>ny</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>spt</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>phi</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>theta</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>stat</em>[]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>prjbchk</b>() performs bounds checking on native spherical coordinates. As returned by the deprojection (x2s) routines, native longitude is expected to lie in the closed interval <img class="formulaInl" alt="$[-180^\circ,180^\circ]$" src="form_26.png"/>, with latitude in <img class="formulaInl" alt="$[-90^\circ,90^\circ]$" src="form_27.png"/>.</p>
+<p>A tolerance may be specified to provide a small allowance for numerical imprecision. Values that lie outside the allowed range by not more than the specified tolerance will be adjusted back into range.</p>
+<p>If <a class="el" href="structprjprm.html#ab8dd3d8b1e462a2b261fc9e304885943">prjprm::bounds</a>&amp;4 is set, as it is by <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a>, then <b>prjbchk</b>() will be invoked automatically by the Cartesian-to-spherical deprojection (x2s) routines with an appropriate tolerance set for each projection.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">tol</td><td>Tolerance for the bounds check [deg]. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">nphi,ntheta</td><td>Vector lengths. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">spt</td><td>Vector stride.</td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">phi,theta</td><td>Native longitude and latitude <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/> [deg].</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status value for each vector element:<ul>
+<li>0: Valid value of <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/>.</li>
+<li>1: Invalid value.</li>
+</ul>
+</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: One or more of the <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/> coordinates were, invalid, as indicated by the stat vector. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="ad43dbc765c63162d0af2b9285b8a434f"></a>
 <div class="memitem">
 <div class="memproto">
@@ -786,7 +871,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
     <tr><td class="paramdir">[in]</td><td class="paramname">sxy,spt</td><td>Vector strides. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">x,y</td><td>Projected coordinates.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">phi,theta</td><td>Longitude and latitude <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/> of the projected point in native spherical coordinates [deg]. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status return value for each vector element:<ul>
+    <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status value for each vector element:<ul>
 <li>0: Success.</li>
 <li>1: Invalid value of <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/>.</li>
 </ul>
@@ -826,7 +911,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
     <tr><td class="paramdir">[in]</td><td class="paramname">spt,sxy</td><td>Vector strides. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">phi,theta</td><td>Longitude and latitude <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/> of the projected point in native spherical coordinates [deg].</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">x,y</td><td>Projected coordinates. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status return value for each vector element:<ul>
+    <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status value for each vector element:<ul>
 <li>0: Success.</li>
 <li>1: Invalid value of <img class="formulaInl" alt="$(\phi,\theta)$" src="form_2.png"/>.</li>
 </ul>
@@ -2511,7 +2596,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 18 2013 16:43:15 for WCSLIB 4.20 by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Mon Mar 24 2014 16:12:55 for WCSLIB 4.21 by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.4
 </small></address>

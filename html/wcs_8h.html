@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.4"/>
-<title>WCSLIB 4.20: wcs.h File Reference</title>
+<title>WCSLIB 4.21: wcs.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -17,7 +17,7 @@
  <tbody>
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
-   <div id="projectname">WCSLIB 4.20
+   <div id="projectname">WCSLIB 4.21
    </div>
   </td>
  </tr>
@@ -181,7 +181,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a8fe5dcd9927240dc0348b850ee662367"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print error messages from a wcsprm struct.  <a href="#a8fe5dcd9927240dc0348b850ee662367">More...</a><br/></td></tr>
 <tr class="separator:a8fe5dcd9927240dc0348b850ee662367"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af226d8537fbc578d63f1ba5601078398"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#af226d8537fbc578d63f1ba5601078398">wcsbchk</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int bounds)</td></tr>
-<tr class="memdesc:af226d8537fbc578d63f1ba5601078398"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable/disable strict bounds checking.  <a href="#af226d8537fbc578d63f1ba5601078398">More...</a><br/></td></tr>
+<tr class="memdesc:af226d8537fbc578d63f1ba5601078398"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable/disable bounds checking.  <a href="#af226d8537fbc578d63f1ba5601078398">More...</a><br/></td></tr>
 <tr class="separator:af226d8537fbc578d63f1ba5601078398"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae5cc3f5d249755583403cdf54d2ebb91"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs)</td></tr>
 <tr class="memdesc:ae5cc3f5d249755583403cdf54d2ebb91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Setup routine for the wcsprm struct.  <a href="#ae5cc3f5d249755583403cdf54d2ebb91">More...</a><br/></td></tr>
@@ -822,12 +822,13 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>wcsbchk</b>() is used to control strict bounds checking in the projection routines. Note that <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> always enables strict bounds checking. <b>wcsbchk</b>() will invoke <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> on the wcsprm struct beforehand if necessary.</p>
+<p><b>wcsbchk</b>() is used to control bounds checking in the projection routines. Note that <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> always enables bounds checking. <b>wcsbchk</b>() will invoke <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> on the wcsprm struct beforehand if necessary.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters.</td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">bounds</td><td>If bounds&amp;1 then enable bounds checking for the sky-to-pixel (s2x) transformation for the AZP, SZP, TAN, <code><b>SIN</b></code>, ZPN, and COP projections. <br/>
- If bounds&amp;2 then enable bounds checking for the pixel-to-sky transformation for the HPX and XPH projections. <br/>
+    <tr><td class="paramdir">[in]</td><td class="paramname">bounds</td><td>If bounds&amp;1 then enable strict bounds checking for the spherical-to-Cartesian (s2x) transformation for the AZP, SZP, TAN, <code><b>SIN</b></code>, ZPN, and COP projections. <br/>
+ If bounds&amp;2 then enable strict bounds checking for the Cartesian-to-spherical (x2s) transformation for the HPX and XPH projections. <br/>
+ If bounds&amp;4 then enable bounds checking on the native coordinates returned by the Cartesian-to-spherical (x2s) transformations using prjchk(). <br/>
  Zero it to disable all checking.</td></tr>
   </table>
   </dd>
@@ -874,7 +875,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </ul>
 For returns &gt; 1, a detailed error message is set in <a class="el" href="structwcsprm.html#af54ce939604be183231f0ee006e2f8ed">wcsprm::err</a> if enabled, see <a class="el" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging. ">wcserr_enable()</a>.</dd></dl>
 <p><b>Notes:</b> <br/>
- <b>wcsset</b>() always enables strict bounds checking in the projection routines (via a call to <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a>). Use <a class="el" href="wcs_8h.html#af226d8537fbc578d63f1ba5601078398" title="Enable/disable strict bounds checking. ">wcsbchk()</a> to modify bounds-checking after <b>wcsset</b>() is invoked. </p>
+ <b>wcsset</b>() always enables strict bounds checking in the projection routines (via a call to <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a>). Use <a class="el" href="wcs_8h.html#af226d8537fbc578d63f1ba5601078398" title="Enable/disable bounds checking. ">wcsbchk()</a> to modify bounds-checking after <b>wcsset</b>() is invoked. </p>
 
 </div>
 </div>
@@ -1260,7 +1261,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 18 2013 16:43:15 for WCSLIB 4.20 by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Mon Mar 24 2014 16:12:56 for WCSLIB 4.21 by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.4
 </small></address>

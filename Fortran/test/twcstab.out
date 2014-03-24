@@ -3246,7 +3246,7 @@ imgpix[3][]:   0            0           -1            1
          pv: (not used)
        phi0: UNDEFINED
      theta0: UNDEFINED
-     bounds: 3
+     bounds: 7
 
        name: "undefined"
    category: 0 (undefined)

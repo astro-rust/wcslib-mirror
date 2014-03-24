@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 4.20 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2013, Mark Calabretta
+  WCSLIB 4.21 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2014, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 4.20 2013/12/18 05:42:50 mcalabre Exp $
+  $Id: prj_f.c,v 4.21 2014/03/24 05:12:28 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -37,6 +37,7 @@
 #define prjget_  F77_FUNC(prjget,  PRJGET)
 #define prjfree_ F77_FUNC(prjfree, PRJFREE)
 #define prjprt_  F77_FUNC(prjprt,  PRJPRT)
+#define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
 
 #define prjptc_  F77_FUNC(prjptc,  PRJPTC)
 #define prjptd_  F77_FUNC(prjptd,  PRJPTD)
@@ -271,6 +272,21 @@ int prjprt_(int *prj)
   fflush(NULL);
 
   return prjprt((struct prjprm *)prj);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int prjbchk_(
+  const double *tol,
+  const int *nphi,
+  const int *ntheta,
+  const int *spt,
+  double phi[],
+  double theta[],
+  int stat[])
+
+{
+  return prjbchk(*tol, *nphi, *ntheta, *spt, phi, theta, stat);
 }
 
 /*--------------------------------------------------------------------------*/
