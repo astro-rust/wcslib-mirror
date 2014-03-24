@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 4.20.1.3 2014/03/22 05:37:04 mcalabre Exp $
+  $Id: prj.c,v 4.20.1.4 2014/03/24 03:13:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1237,6 +1237,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -1283,7 +1285,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("tanx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -2015,6 +2017,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -2062,7 +2066,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("arcx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -3183,6 +3187,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -3219,7 +3225,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("cypx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -3608,6 +3614,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -3643,7 +3651,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("carx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -3797,6 +3805,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -3832,7 +3842,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("merx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -4989,6 +4999,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -5038,7 +5050,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("copx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -5501,6 +5513,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -5550,7 +5564,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("codx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -5997,6 +6011,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -6054,7 +6070,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("bonx2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -6224,6 +6240,8 @@ int stat[];
     ny = nx;
   }
 
+  status = 0;
+
 
   /* Do x dependence. */
   xp = x;
@@ -6329,7 +6347,7 @@ int stat[];
     if (!status) status = PRJERR_BAD_PIX_SET("pcox2s");
   }
 
-  return 0;
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
