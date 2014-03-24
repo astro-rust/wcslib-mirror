@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab3.c,v 4.20.1.2 2014/03/21 06:26:03 mcalabre Exp $
+  $Id: ttab3.c,v 4.20.1.3 2014/03/24 03:12:08 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -120,19 +120,15 @@ int main()
 
   prjini(&prj);
   prj.pv[1] = 35.0;
-  status = bonx2s(&prj, K1, K2, 1, 2, x, y, tab.coord, tab.coord+1,
-                  (int *)stat);
 
-  dp = tab.coord;
-  for (j = 0; j < K2; j++) {
-    for (i = 0; i < K1; i++) {
-      if (stat[j][i]) {
-        *dp = 999.0;
-        *(dp+1) = 999.0;
-      }
-      dp += 2;
-    }
-  }
+  /* Disable bounds checking (or alternatively, simply ignore out-of-bounds
+     errors).  This is necessary to provide continuity beyond the -180 and
+     +180 meridians, noting that bonx2s() computes out-of-bounds values so
+     as to provide continuity. */
+  prj.bounds = 0;
+
+  status = bonx2s(&prj, K1, K2, 1, 2, x, y, tab.coord, tab.coord+1,
+                  stat[0]);
 
 
   /* Draw meridians. */
@@ -150,8 +146,7 @@ int main()
     world[0][0] = 0.0;
     world[180][0] = 0.0;
 
-    status = tabs2x(&tab, 181, 2, (double *)world, (double *)xy,
-                    (int *)stat);
+    status = tabs2x(&tab, 181, 2, world[0], xy[0], stat[0]);
 
     k = 0;
     for (j = 0; j < 181; j++) {
@@ -181,8 +176,7 @@ int main()
       world[j][1] = (double)ilat;
     }
 
-    status = tabs2x(&tab, 361, 2, (double *)world, (double *)xy,
-                    (int *)stat);
+    status = tabs2x(&tab, 361, 2, world[0], xy[0], stat[0]);
 
     k = 0;
     for (j = 0; j < 361; j++) {
