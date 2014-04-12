@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 4.21 - an implementation of the FITS WCS standard.
+  WCSLIB 4.22 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2014, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tbth1.c,v 4.21.1.1 2014/03/24 05:15:29 mcalabre Exp $
+  $Id: tbth1.c,v 4.22 2014/04/12 15:03:53 mcalabre Exp $
 *=============================================================================
 *
 * tbth1 tests wcsbth(), the WCS FITS parser for binary table headers, and
