@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcshdr.c,v 4.22.1.1 2014/04/12 15:06:33 mcalabre Exp $
+  $Id: twcshdr.c,v 4.22.1.2 2014/05/04 07:24:25 mcalabre Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
   }
 
   if (dohdr) {
-    if ((status = wcshdo(WCSHDO_all, wcs+2, &nkeyrec, &header))) {
+    if ((status = wcshdo(WCSHDO_all, wcs, &nkeyrec, &header))) {
       return 1;
     }
 
