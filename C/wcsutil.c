@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 4.22.1.1 2014/04/12 15:06:32 mcalabre Exp $
+  $Id: wcsutil.c,v 4.22.1.2 2014/05/04 08:46:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -87,6 +87,60 @@ int wcsutil_allEq(int nvec, int nelem, const double *first)
   v0 = *first;
   for (vp = first+nelem; vp < first + nvec*nelem; vp += nelem) {
     if (*vp != v0) return 0;
+  }
+
+  return 1;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsutil_Eq(int nelem, const double *arr1, const double *arr2)
+
+{
+  int i;
+
+  if (nelem <= 0) return 0;
+  if (arr1 == 0x0 && arr2 == 0x0) return 1;
+  if (arr1 == 0x0 || arr2 == 0x0) return 0;
+
+  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+    if (*arr1 != *arr2) return 0;
+  }
+
+  return 1;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsutil_intEq(int nelem, const int *arr1, const int *arr2)
+
+{
+  int i;
+
+  if (nelem <= 0) return 0;
+  if (arr1 == 0x0 && arr2 == 0x0) return 1;
+  if (arr1 == 0x0 || arr2 == 0x0) return 0;
+
+  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+    if (*arr1 != *arr2) return 0;
+  }
+
+  return 1;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsutil_strEq(int nelem, char (*arr1)[72], char (*arr2)[72])
+
+{
+  int i;
+
+  if (nelem <= 0) return 0;
+  if (arr1 == 0x0 && arr2 == 0x0) return 1;
+  if (arr1 == 0x0 || arr2 == 0x0) return 0;
+
+  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+    if (strncmp(*arr1, *arr2, 72)) return 0;
   }
 
   return 1;
@@ -248,6 +302,36 @@ static void wcsutil_locale_to_dot(char *buf)
 void wcsutil_double2str(char *buf, const char *format, double value)
 
 {
+  char *bp, *cp;
+
   sprintf(buf, format, value);
   wcsutil_locale_to_dot(buf);
+
+  /* Look for a decimal point or exponent. */
+  bp = buf;
+  while (*bp) {
+    if (*bp != ' ') {
+      if (*bp == '.') return;
+      if (*bp == 'e') return;
+      if (*bp == 'E') return;
+    }
+    bp++;
+  }
+
+  /* Not found, add a fractional part. */
+  bp = buf;
+  if (*bp == ' ') {
+    cp = buf + 1;
+    if (*cp == ' ') cp++;
+
+    while (*cp) {
+      *bp = *cp;
+      bp++;
+      cp++;
+    }
+
+    *bp = '.';
+    bp++;
+    if (bp < cp) *bp = '0';
+  }
 }
