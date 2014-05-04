@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 4.22.1.1 2014/04/12 15:06:32 mcalabre Exp $
+  $Id: wcshdr.c,v 4.22.1.2 2014/05/04 14:18:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -709,14 +709,14 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       nkeyrec, header, &status);
   }
 
-  if (!undefined(wcs->restfrq)) {
+  if (wcs->restfrq != 0.0) {
     wcsutil_double2str(keyvalue, "%20.12G", wcs->restfrq);
     wcshdo_util(relax, "RESTFRQ", "RFRQ", 0, 0x0, 0, 0, 0, alt,
       colnum, colax, keyvalue, "[Hz] Line rest frequency",
       nkeyrec, header, &status);
   }
 
-  if (!undefined(wcs->restwav)) {
+  if (wcs->restwav != 0.0) {
     wcsutil_double2str(keyvalue, "%20.12G", wcs->restwav);
     wcshdo_util(relax, "RESTWAV", "RWAV", 0, 0x0, 0, 0, 0, alt,
       colnum, colax, keyvalue, "[Hz] Line rest wavelength",
