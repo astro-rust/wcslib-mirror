@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 4.22.1.1 2014/04/12 15:06:33 mcalabre Exp $
+  $Id: wcs_f.c,v 4.22.1.2 2014/05/10 14:44:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -33,10 +33,11 @@
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
+#define wcsini_  F77_FUNC(wcsini,  WCSINI)
 #define wcsnpv_  F77_FUNC(wcsnpv,  WCSNPV)
 #define wcsnps_  F77_FUNC(wcsnps,  WCSNPS)
-#define wcsini_  F77_FUNC(wcsini,  WCSINI)
 #define wcssub_  F77_FUNC(wcssub,  WCSSUB)
+#define wcscompare_  F77_FUNC(wcscompare,  WCSCOMPARE)
 #define wcscopy_ F77_FUNC(wcscopy, WCSCOPY)
 #define wcsput_  F77_FUNC(wcsput,  WCSPUT)
 #define wcsget_  F77_FUNC(wcsget,  WCSGET)
@@ -120,11 +121,6 @@
 
 /*--------------------------------------------------------------------------*/
 
-int wcsnpv_(int *npvmax) { return wcsnpv(*npvmax); }
-int wcsnps_(int *npsmax) { return wcsnps(*npsmax); }
-
-/*--------------------------------------------------------------------------*/
-
 int wcsini_(const int *naxis, int *wcs)
 
 {
@@ -133,11 +129,25 @@ int wcsini_(const int *naxis, int *wcs)
 
 /*--------------------------------------------------------------------------*/
 
+int wcsnpv_(int *npvmax) { return wcsnpv(*npvmax); }
+int wcsnps_(int *npsmax) { return wcsnps(*npsmax); }
+
+/*--------------------------------------------------------------------------*/
+
 int wcssub_(const int *wcssrc, int *nsub, int axes[], int *wcsdst)
 
 {
   return wcssub(1, (const struct wcsprm *)wcssrc, nsub, axes,
                 (struct wcsprm *)wcsdst);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcscompare_(const int *cmp, const int *wcs1, const int *wcs2, int *equal)
+
+{
+  return wcscompare(*cmp, (const struct wcsprm *)wcs1,
+                          (const struct wcsprm *)wcs2, equal);
 }
 
 /*--------------------------------------------------------------------------*/
