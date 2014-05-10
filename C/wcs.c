@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.22.1.1 2014/04/12 15:06:32 mcalabre Exp $
+  $Id: wcs.c,v 4.22.1.2 2014/05/10 14:26:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -548,8 +548,9 @@ int wcssub(
   static const char *function = "wcssub";
 
   char *c, ctypei[16];
-  int  axis, cubeface, dealloc, dummy, i, itab, j, k, latitude, longitude, m,
-       *map = 0x0, msub, naxis, npv, nps, other, spectral, status, stokes;
+  int  axis, cubeface, dealloc, dummy, i, itab, *itmp = 0x0, j, k, latitude,
+       longitude, m, *map, msub, naxis, npv, nps, ntmp, other, spectral,
+       status, stokes;
   const double *srcp;
   double *dstp;
   struct tabprm *tabp;
@@ -564,10 +565,6 @@ int wcssub(
       "naxis must be positive (got %d)", naxis);
   }
 
-  if (!(map = calloc(naxis, sizeof(int)))) {
-    return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
-  }
-
   if (nsub == 0x0) {
     nsub = &dummy;
     *nsub = naxis;
@@ -575,10 +572,16 @@ int wcssub(
     *nsub = naxis;
   }
 
+  /* Allocate enough temporary storage to hold either axes[] or map[].*/
+  ntmp = (*nsub <= naxis) ? naxis : *nsub;
+  if (!(itmp = calloc(ntmp, sizeof(int)))) {
+    return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+  }
+
   if ((dealloc = (axes == 0x0))) {
     /* Construct an index array. */
     if (!(axes = calloc(naxis, sizeof(int)))) {
-      free(map);
+      free(itmp);
       return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
     }
 
@@ -678,25 +681,25 @@ int wcssub(
 
         /* This axis is wanted, but has it already been added? */
         for (k = 0; k < msub; k++) {
-          if (map[k] == i+1) {
+          if (itmp[k] == i+1) {
             break;
           }
         }
-        if (k == msub) map[msub++] = i+1;
+        if (k == msub) itmp[msub++] = i+1;
       }
 
     } else if (0 < axis && axis <= naxis) {
       /* Check that the requested axis has not already been added. */
       for (k = 0; k < msub; k++) {
-        if (map[k] == axis) {
+        if (itmp[k] == axis) {
           break;
         }
       }
-      if (k == msub) map[msub++] = axis;
+      if (k == msub) itmp[msub++] = axis;
 
     } else if (axis == 0) {
       /* Graft on a new axis. */
-      map[msub++] = 0;
+      itmp[msub++] = 0;
 
     } else {
       status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_SUBIMAGE));
@@ -710,7 +713,7 @@ int wcssub(
   }
 
   for (i = 0; i < *nsub; i++) {
-    axes[i] = map[i];
+    axes[i] = itmp[i];
   }
 
 
@@ -719,6 +722,7 @@ int wcssub(
      axes[i] == 0 means to create a new axis,
       map[i] == j means that input axis i+1 goes to output axis j,
       map[i] == 0 means that input axis i+1 is not used. */
+  map = itmp;
   for (i = 0; i < naxis; i++) {
     map[i] = 0;
   }
@@ -730,16 +734,14 @@ int wcssub(
   }
 
   /* Check that the subimage coordinate system is separable. */
-  if (*nsub < naxis) {
-    srcp = wcssrc->pc;
-    for (i = 0; i < naxis; i++) {
-      for (j = 0; j < naxis; j++) {
-        if (*(srcp++) == 0.0 || j == i) continue;
+  srcp = wcssrc->pc;
+  for (i = 0; i < naxis; i++) {
+    for (j = 0; j < naxis; j++) {
+      if (*(srcp++) == 0.0 || j == i) continue;
 
-        if ((map[i] == 0) != (map[j] == 0)) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_NON_SEPARABLE));
-          goto cleanup;
-        }
+      if ((map[i] == 0) != (map[j] == 0)) {
+        status = wcserr_set(WCS_ERRMSG(WCSERR_NON_SEPARABLE));
+        goto cleanup;
       }
     }
   }
@@ -965,7 +967,7 @@ int wcssub(
 
 
 cleanup:
-  if (map) free(map);
+  if (itmp) free(itmp);
   if (dealloc) {
     free(axes);
   }
