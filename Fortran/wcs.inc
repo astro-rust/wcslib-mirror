@@ -22,18 +22,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 4.22.1.2 2014/05/10 14:42:27 mcalabre Exp $
+* $Id: wcs.inc,v 4.22.1.3 2014/05/10 14:46:56 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD,
-     :          WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR,
-     :          WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P,
-     :          WCSSET, WCSSUB
-      INTEGER   WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD,
-     :          WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR,
-     :          WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P,
-     :          WCSSET, WCSSUB
+      EXTERNAL  WCSBCHK, WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC,
+     :          WCSGTD, WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S,
+     :          WCSPERR, WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI,
+     :          WCSPUT, WCSS2P, WCSSET, WCSSUB
+      INTEGER   WCSBCHK, WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC,
+     :          WCSGTD, WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S,
+     :          WCSPERR, WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI,
+     :          WCSPUT, WCSS2P, WCSSET, WCSSUB
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 416 on 32-bit machines.
