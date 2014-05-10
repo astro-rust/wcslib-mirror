@@ -22,18 +22,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 4.22.1.1 2014/04/12 15:06:33 mcalabre Exp $
+* $Id: wcs.inc,v 4.22.1.2 2014/05/10 14:42:27 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD, WCSGTI,
-     :          WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR, WCSPRT,
-     :          WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P, WCSSET,
-     :          WCSSUB
-      INTEGER   WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD, WCSGTI,
-     :          WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR, WCSPRT,
-     :          WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P, WCSSET,
-     :          WCSSUB
+      EXTERNAL  WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD,
+     :          WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR,
+     :          WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P,
+     :          WCSSET, WCSSUB
+      INTEGER   WCSCOMPARE, WCSCOPY, WCSFREE, WCSGET, WCSGTC, WCSGTD,
+     :          WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S, WCSPERR,
+     :          WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI, WCSPUT, WCSS2P,
+     :          WCSSET, WCSSUB
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 416 on 32-bit machines.
@@ -117,7 +117,7 @@
       PARAMETER (WCS_SPC      = 213)
       PARAMETER (WCS_ERR      = 214)
 
-*     Flag bits for the AXES argument.
+*     Flag bits for WCSSUB's AXES argument.
       INTEGER WCSSUB_CELESTIAL, WCSSUB_CUBEFACE, WCSSUB_LATITUDE,
      :        WCSSUB_LONGITUDE, WCSSUB_SPECTRAL, WCSSUB_STOKES
 
@@ -127,6 +127,13 @@
       PARAMETER (WCSSUB_CELESTIAL = 4096 +  7)
       PARAMETER (WCSSUB_SPECTRAL  = 4096 +  8)
       PARAMETER (WCSSUB_STOKES    = 4096 + 16)
+
+*     Flag bits for WCSCOMPARE's CMP argument.
+      INTEGER WCSCOMPARE_ANCILLARY, WCSCOMPARE_TILING, WCSCOMPARE_CRPIX
+
+      PARAMETER (WCSCOMPARE_ANCILLARY = 1)
+      PARAMETER (WCSCOMPARE_TILING    = 2)
+      PARAMETER (WCSCOMPARE_CRPIX     = 4)
 
 *     Error codes and messages.
       INTEGER   WCSERR_BAD_COORD_TRANS, WCSERR_BAD_CTYPE,
