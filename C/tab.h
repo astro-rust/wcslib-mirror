@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.h,v 4.22.1.1 2014/04/12 15:06:32 mcalabre Exp $
+  $Id: tab.h,v 4.22.1.2 2014/05/10 14:31:17 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.22 - C routines that implement tabular coordinate systems as
@@ -181,6 +181,31 @@
 *                       For returns > 1, a detailed error message is set in
 *                       tabprm::err (associated with tabdst) if enabled, see
 *                       wcserr_enable().
+*
+*
+* tabcmp() - Compare two tabprm structs for equality
+* --------------------------------------------------
+* tabcmp() compares two tabprm structs for equality.
+*
+* Given:
+*   cmp       int       A bit field controlling the strictness of the
+*                       comparison.  At present, this value must always be 0,
+*                       indicating a strict comparison.  In the future, other
+*                       options may be added.
+*
+*   tab1      const struct tabprm*
+*                       The first tabprm struct to compare.
+*
+*   tab2      const struct tabprm*
+*                       The second tabprm struct to compare.
+*
+* Returned:
+*   equal     int*      Non-zero when the given structs are equal.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null pointer passed.
 *
 *
 * tabfree() - Destructor for the tabprm struct
@@ -550,6 +575,9 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab);
 int tabmem(struct tabprm *tab);
 
 int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst);
+
+int tabcmp(int cmp, const struct tabprm *tab1, const struct tabprm *tab2,
+           int *equal);
 
 int tabfree(struct tabprm *tab);
 
