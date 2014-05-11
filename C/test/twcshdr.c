@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.22 - an implementation of the FITS WCS standard.
+  WCSLIB 4.23 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2014, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcshdr.c,v 4.22 2014/04/12 15:03:53 mcalabre Exp $
+  $Id: twcshdr.c,v 4.23 2014/05/13 05:50:52 mcalabre Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
   }
 
   if (dohdr) {
-    if ((status = wcshdo(WCSHDO_all, wcs+2, &nkeyrec, &header))) {
+    if ((status = wcshdo(WCSHDO_all, wcs, &nkeyrec, &header))) {
       return 1;
     }
 

@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.4"/>
-<title>WCSLIB 4.22: wcs.h File Reference</title>
+<title>WCSLIB 4.23: wcs.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -17,7 +17,7 @@
  <tbody>
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
-   <div id="projectname">WCSLIB 4.22
+   <div id="projectname">WCSLIB 4.23
    </div>
   </td>
  </tr>
@@ -99,6 +99,12 @@ Macros</h2></td></tr>
 <tr class="memitem:a6ba6d2640572b12a11e3558fa75a01ed"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a6ba6d2640572b12a11e3558fa75a01ed">WCSSUB_STOKES</a>&#160;&#160;&#160;0x1010</td></tr>
 <tr class="memdesc:a6ba6d2640572b12a11e3558fa75a01ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mask for extraction of <b><code>STOKES</code></b> axis by <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>.  <a href="#a6ba6d2640572b12a11e3558fa75a01ed">More...</a><br/></td></tr>
 <tr class="separator:a6ba6d2640572b12a11e3558fa75a01ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a232a0e8d0de3d599955e6eaef74067bc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a232a0e8d0de3d599955e6eaef74067bc">WCSCOMPARE_ANCILLARY</a>&#160;&#160;&#160;0x0001</td></tr>
+<tr class="separator:a232a0e8d0de3d599955e6eaef74067bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22cc4f926c4cd495e45dfb773a6498d3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a22cc4f926c4cd495e45dfb773a6498d3">WCSCOMPARE_TILING</a>&#160;&#160;&#160;0x0002</td></tr>
+<tr class="separator:a22cc4f926c4cd495e45dfb773a6498d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a49672bfc5329d584fae143b6ddb6dc1d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a49672bfc5329d584fae143b6ddb6dc1d">WCSCOMPARE_CRPIX</a>&#160;&#160;&#160;0x0004</td></tr>
+<tr class="separator:a49672bfc5329d584fae143b6ddb6dc1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6852f6dd2883c82296f1108b897d337e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a6852f6dd2883c82296f1108b897d337e">WCSLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structwcsprm.html">wcsprm</a>)/sizeof(int))</td></tr>
 <tr class="memdesc:a6852f6dd2883c82296f1108b897d337e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the wcsprm struct in int units.  <a href="#a6852f6dd2883c82296f1108b897d337e">More...</a><br/></td></tr>
 <tr class="separator:a6852f6dd2883c82296f1108b897d337e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -171,6 +177,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a864c99fef9f3eee29085ce42d0ee0d64"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64">wcssub</a> (int alloc, const struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcssrc, int *nsub, int axes[], struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcsdst)</td></tr>
 <tr class="memdesc:a864c99fef9f3eee29085ce42d0ee0d64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subimage extraction routine for the wcsprm struct.  <a href="#a864c99fef9f3eee29085ce42d0ee0d64">More...</a><br/></td></tr>
 <tr class="separator:a864c99fef9f3eee29085ce42d0ee0d64"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac9ef9d6ccb376885f1291b43a9d27009"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#ac9ef9d6ccb376885f1291b43a9d27009">wcscompare</a> (int cmp, const struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs1, const struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs2, int *equal)</td></tr>
+<tr class="memdesc:ac9ef9d6ccb376885f1291b43a9d27009"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare two wcsprm structs for equality.  <a href="#ac9ef9d6ccb376885f1291b43a9d27009">More...</a><br/></td></tr>
+<tr class="separator:ac9ef9d6ccb376885f1291b43a9d27009"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4ab38bc642c4656f62c43acf84a849f1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs)</td></tr>
 <tr class="memdesc:a4ab38bc642c4656f62c43acf84a849f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the wcsprm struct.  <a href="#a4ab38bc642c4656f62c43acf84a849f1">More...</a><br/></td></tr>
 <tr class="separator:a4ab38bc642c4656f62c43acf84a849f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -300,6 +309,42 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Mask to use for extracting the <b><code>STOKES</code></b> axis when sub-imaging, refer to the <em>axes</em> argument of <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>. </p>
+
+</div>
+</div>
+<a class="anchor" id="a232a0e8d0de3d599955e6eaef74067bc"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSCOMPARE_ANCILLARY&#160;&#160;&#160;0x0001</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a22cc4f926c4cd495e45dfb773a6498d3"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSCOMPARE_TILING&#160;&#160;&#160;0x0002</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a49672bfc5329d584fae143b6ddb6dc1d"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSCOMPARE_CRPIX&#160;&#160;&#160;0x0004</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -703,6 +748,65 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
+<a class="anchor" id="ac9ef9d6ccb376885f1291b43a9d27009"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcscompare </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>cmp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structwcsprm.html">wcsprm</a> *&#160;</td>
+          <td class="paramname"><em>wcs1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structwcsprm.html">wcsprm</a> *&#160;</td>
+          <td class="paramname"><em>wcs2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *&#160;</td>
+          <td class="paramname"><em>equal</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>wcscompare</b>() compares two wcsprm structs for equality.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">cmp</td><td>A bit field controlling the strictness of the comparison. When 0, all fields must be identical. <br/>
+ The following constants may be or'ed together to relax the comparison:<ul>
+<li>W<code><b>CSC</b></code>OMPARE_ANCILLARY: Ignore ancillary keywords that don't change the WCS transformation, such as <code><b>DATE-OBS</b></code> or EQUINOX.</li>
+<li>W<code><b>CSC</b></code>OMPARE_TILING: Ignore integral differences in <code><b>CRPIX</b>ja</code>. This is the 'tiling' condition, where two WCSes cover different regions of the same map projection and align on the same map grid.</li>
+<li>W<code><b>CSC</b></code>OMPARE_CRPIX: Ignore any differences at all in <code><b>CRPIX</b>ja</code>. The two WCSes cover different regions of the same map projection but may not align on the same grid map. Overrides W<code><b>CSC</b></code>OMPARE_TILING. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">wcs1</td><td>The first wcsprm struct to compare. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">wcs2</td><td>The second wcsprm struct to compare.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">equal</td><td>Non-zero when the given structs are equal.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: Null pointer passed. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="a4ab38bc642c4656f62c43acf84a849f1"></a>
 <div class="memitem">
 <div class="memproto">
@@ -955,9 +1059,8 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
     <tr><td class="paramdir">[out]</td><td class="paramname">world</td><td>Array of world coordinates. For celestial axes, world[][wcs.lng] and world[][wcs.lat] are the celestial longitude and latitude [deg]. For spectral axes, imgcrd[][wcs.spec] is the intermediate spectral coordinate, in SI units. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status return value for each coordinate:<ul>
 <li>0: Success.</li>
-<li>1+: A bit mask indicating invalid pixel coordinate element(s).</li>
 </ul>
-</td></tr>
+1+: A bit mask indicating invalid pixel coordinate element(s).</td></tr>
   </table>
   </dd>
 </dl>
@@ -1052,9 +1155,8 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
     <tr><td class="paramdir">[out]</td><td class="paramname">pixcrd</td><td>Array of pixel coordinates. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status return value for each coordinate:<ul>
 <li>0: Success.</li>
-<li>1+: A bit mask indicating invalid world coordinate element(s).</li>
 </ul>
-</td></tr>
+1+: A bit mask indicating invalid world coordinate element(s).</td></tr>
   </table>
   </dd>
 </dl>
@@ -1261,7 +1363,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 13 2014 01:04:12 for WCSLIB 4.22 by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue May 13 2014 15:51:19 for WCSLIB 4.23 by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.4
 </small></address>

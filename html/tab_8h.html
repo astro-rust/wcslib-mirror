@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.8.4"/>
-<title>WCSLIB 4.22: tab.h File Reference</title>
+<title>WCSLIB 4.23: tab.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -17,7 +17,7 @@
  <tbody>
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
-   <div id="projectname">WCSLIB 4.22
+   <div id="projectname">WCSLIB 4.23
    </div>
   </td>
  </tr>
@@ -118,6 +118,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a87b3a2a84bab396a528af8382ce9ad04"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="tab_8h.html#a87b3a2a84bab396a528af8382ce9ad04">tabcpy</a> (int alloc, const struct <a class="el" href="structtabprm.html">tabprm</a> *tabsrc, struct <a class="el" href="structtabprm.html">tabprm</a> *tabdst)</td></tr>
 <tr class="memdesc:a87b3a2a84bab396a528af8382ce9ad04"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy routine for the tabprm struct.  <a href="#a87b3a2a84bab396a528af8382ce9ad04">More...</a><br/></td></tr>
 <tr class="separator:a87b3a2a84bab396a528af8382ce9ad04"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6e3f227f2ba5a5e7eea430d8d9eadb82"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="tab_8h.html#a6e3f227f2ba5a5e7eea430d8d9eadb82">tabcmp</a> (int cmp, const struct <a class="el" href="structtabprm.html">tabprm</a> *tab1, const struct <a class="el" href="structtabprm.html">tabprm</a> *tab2, int *equal)</td></tr>
+<tr class="memdesc:a6e3f227f2ba5a5e7eea430d8d9eadb82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare two tabprm structs for equality.  <a href="#a6e3f227f2ba5a5e7eea430d8d9eadb82">More...</a><br/></td></tr>
+<tr class="separator:a6e3f227f2ba5a5e7eea430d8d9eadb82"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0f3501cc592c78e0f2cb9922466589f2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="tab_8h.html#a0f3501cc592c78e0f2cb9922466589f2">tabfree</a> (struct <a class="el" href="structtabprm.html">tabprm</a> *tab)</td></tr>
 <tr class="memdesc:a0f3501cc592c78e0f2cb9922466589f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the tabprm struct.  <a href="#a0f3501cc592c78e0f2cb9922466589f2">More...</a><br/></td></tr>
 <tr class="separator:a0f3501cc592c78e0f2cb9922466589f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -415,6 +418,59 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
+<a class="anchor" id="a6e3f227f2ba5a5e7eea430d8d9eadb82"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tabcmp </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>cmp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structtabprm.html">tabprm</a> *&#160;</td>
+          <td class="paramname"><em>tab1</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structtabprm.html">tabprm</a> *&#160;</td>
+          <td class="paramname"><em>tab2</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *&#160;</td>
+          <td class="paramname"><em>equal</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>tabcmp</b>() compares two tabprm structs for equality.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">cmp</td><td>A bit field controlling the strictness of the comparison. At present, this value must always be 0, indicating a strict comparison. In the future, other options may be added. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">tab1</td><td>The first tabprm struct to compare. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">tab2</td><td>The second tabprm struct to compare.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">equal</td><td>Non-zero when the given structs are equal.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: Null pointer passed. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="a0f3501cc592c78e0f2cb9922466589f2"></a>
 <div class="memitem">
 <div class="memproto">
@@ -663,7 +719,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 13 2014 01:04:12 for WCSLIB 4.22 by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue May 13 2014 15:51:19 for WCSLIB 4.23 by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.4
 </small></address>
