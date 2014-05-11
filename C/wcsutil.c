@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 4.22.1.2 2014/05/04 08:46:10 mcalabre Exp $
+  $Id: wcsutil.c,v 4.22.1.3 2014/05/11 04:04:18 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -99,11 +99,13 @@ int wcsutil_Eq(int nelem, const double *arr1, const double *arr2)
 {
   int i;
 
-  if (nelem <= 0) return 0;
+  if (nelem == 0) return 1;
+  if (nelem  < 0) return 0;
+
   if (arr1 == 0x0 && arr2 == 0x0) return 1;
   if (arr1 == 0x0 || arr2 == 0x0) return 0;
 
-  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+  for (i = 0; i < nelem; i++, arr1++, arr2++) {
     if (*arr1 != *arr2) return 0;
   }
 
@@ -117,11 +119,13 @@ int wcsutil_intEq(int nelem, const int *arr1, const int *arr2)
 {
   int i;
 
-  if (nelem <= 0) return 0;
+  if (nelem == 0) return 1;
+  if (nelem  < 0) return 0;
+
   if (arr1 == 0x0 && arr2 == 0x0) return 1;
   if (arr1 == 0x0 || arr2 == 0x0) return 0;
 
-  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+  for (i = 0; i < nelem; i++, arr1++, arr2++) {
     if (*arr1 != *arr2) return 0;
   }
 
@@ -135,11 +139,13 @@ int wcsutil_strEq(int nelem, char (*arr1)[72], char (*arr2)[72])
 {
   int i;
 
-  if (nelem <= 0) return 0;
+  if (nelem == 0) return 1;
+  if (nelem  < 0) return 0;
+
   if (arr1 == 0x0 && arr2 == 0x0) return 1;
   if (arr1 == 0x0 || arr2 == 0x0) return 0;
 
-  for (i = 0; i < nelem; ++i, ++arr1, ++arr2) {
+  for (i = 0; i < nelem; i++, arr1++, arr2++) {
     if (strncmp(*arr1, *arr2, 72)) return 0;
   }
 
@@ -237,43 +243,6 @@ char *wcsutil_fptr2str(int (*func)(void), char hext[19])
 
 /*--------------------------------------------------------------------------*/
 
-static const char *wcsutil_dot_to_locale(const char *inbuf, char *outbuf)
-
-{
-  struct lconv *locale_data = localeconv();
-  const char *decimal_point = locale_data->decimal_point;
-
-  if (decimal_point[0] != '.' || decimal_point[1] != 0) {
-    char *out = outbuf;
-    size_t decimal_point_len = strlen(decimal_point);
-
-    for ( ; *inbuf; ++inbuf) {
-      if (*inbuf == '.') {
-        strncpy(out, decimal_point, decimal_point_len);
-        out += decimal_point_len;
-      } else {
-        *out++ = *inbuf;
-      }
-    }
-
-    *out = '\0';
-
-    return outbuf;
-  } else {
-    return inbuf;
-  }
-}
-
-
-int wcsutil_str2double(const char *buf, const char *format, double *value)
-
-{
-  char ctmp[72];
-  return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value) < 1;
-}
-
-/*--------------------------------------------------------------------------*/
-
 static void wcsutil_locale_to_dot(char *buf)
 
 {
@@ -285,7 +254,7 @@ static void wcsutil_locale_to_dot(char *buf)
     char *inbuf = buf;
     char *outbuf = buf;
 
-    for ( ; *inbuf; ++inbuf) {
+    for ( ; *inbuf; inbuf++) {
       if (strncmp(inbuf, decimal_point, decimal_point_len) == 0) {
         *outbuf++ = '.';
         inbuf += decimal_point_len - 1;
@@ -334,4 +303,41 @@ void wcsutil_double2str(char *buf, const char *format, double value)
     bp++;
     if (bp < cp) *bp = '0';
   }
+}
+
+/*--------------------------------------------------------------------------*/
+
+static const char *wcsutil_dot_to_locale(const char *inbuf, char *outbuf)
+
+{
+  struct lconv *locale_data = localeconv();
+  const char *decimal_point = locale_data->decimal_point;
+
+  if (decimal_point[0] != '.' || decimal_point[1] != 0) {
+    char *out = outbuf;
+    size_t decimal_point_len = strlen(decimal_point);
+
+    for ( ; *inbuf; inbuf++) {
+      if (*inbuf == '.') {
+        strncpy(out, decimal_point, decimal_point_len);
+        out += decimal_point_len;
+      } else {
+        *out++ = *inbuf;
+      }
+    }
+
+    *out = '\0';
+
+    return outbuf;
+  } else {
+    return inbuf;
+  }
+}
+
+
+int wcsutil_str2double(const char *buf, const char *format, double *value)
+
+{
+  char ctmp[72];
+  return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value) < 1;
 }
