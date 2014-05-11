@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 4.22.1.2 2014/05/10 14:31:52 mcalabre Exp $
+  $Id: tab.c,v 4.22.1.3 2014/05/11 04:06:31 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -418,7 +418,7 @@ int tabcmp(int cmp,
 
 {
   int status = 0;
-  int i, M;
+  int m, M, N;
 
   if (tab1  == 0x0) return TABERR_NULL_POINTER;
   if (tab2  == 0x0) return TABERR_NULL_POINTER;
@@ -438,19 +438,16 @@ int tabcmp(int cmp,
     return 0;
   }
 
-  for (i = 0; i < M; ++i) {
-    if (tab1->index[i] == 0x0 && tab2->index[i] == 0x0) {
-      /* Both NULL, therefore equal */
-    } else if (tab1->index[i] == 0x0 || tab2->index[i] == 0x0) {
+  N = M;
+  for (m = 0; m < M; m++) {
+    if (!wcsutil_Eq(tab1->K[m], tab1->index[m], tab2->index[m])) {
       return 0;
-    } else {
-      if (!wcsutil_Eq(tab1->K[i], tab1->index[i], tab2->index[i])) {
-        return 0;
-      }
     }
+
+    N *= tab1->K[m];
   }
 
-  if (!wcsutil_Eq(tab1->nc * M, tab1->coord, tab2->coord)) {
+  if (!wcsutil_Eq(N, tab1->coord, tab2->coord)) {
     return 0;
   }
 
