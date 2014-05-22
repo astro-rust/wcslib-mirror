@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id$
+  $Id: twcscompare.c,v 0.2 2014/05/22 11:14:44 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * Test wcscompare().
@@ -51,7 +51,7 @@ int main()
   wcsini(1, 2, &a);
   wcsini(1, 2, &b);
 
-  if (status = wcscompare(0, &a, &b, &equal)) {
+  if (status = wcscompare(0, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (!equal) {
@@ -61,7 +61,7 @@ int main()
 
   strncpy(b.dateobs, "2014-01-01T00:00:00", 72);
 
-  if (status = wcscompare(0, &a, &b, &equal)) {
+  if (status = wcscompare(0, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (equal) {
@@ -69,7 +69,7 @@ int main()
     return 1;
   }
 
-  if (status = wcscompare(WCSCOMPARE_ANCILLARY, &a, &b, &equal)) {
+  if (status = wcscompare(WCSCOMPARE_ANCILLARY, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (!equal) {
@@ -80,7 +80,7 @@ int main()
   b.crpix[0] = 12.5;
   b.crpix[1] = 12.5;
 
-  if (status = wcscompare(WCSCOMPARE_ANCILLARY, &a, &b, &equal)) {
+  if (status = wcscompare(WCSCOMPARE_ANCILLARY, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (equal) {
@@ -89,7 +89,7 @@ int main()
   }
 
   cmp = WCSCOMPARE_ANCILLARY | WCSCOMPARE_TILING;
-  if (status = wcscompare(cmp, &a, &b, &equal)) {
+  if (status = wcscompare(cmp, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (equal) {
@@ -98,7 +98,7 @@ int main()
   }
 
   cmp = WCSCOMPARE_ANCILLARY | WCSCOMPARE_CRPIX;
-  if (status = wcscompare(cmp, &a, &b, &equal)) {
+  if (status = wcscompare(cmp, 0.0, &a, &b, &equal)) {
     printf("wcscompare ERROR %d: %d.\n", status, wcs_errmsg[status]);
     return 1;
   } else if (!equal) {
