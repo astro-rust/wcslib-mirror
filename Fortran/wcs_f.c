@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 4.23.1.1 2014/05/13 05:53:51 mcalabre Exp $
+  $Id: wcs_f.c,v 4.23.1.2 2014/05/22 11:30:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -143,11 +143,16 @@ int wcssub_(const int *wcssrc, int *nsub, int axes[], int *wcsdst)
 
 /*--------------------------------------------------------------------------*/
 
-int wcscompare_(const int *cmp, const int *wcs1, const int *wcs2, int *equal)
+int wcscompare_(
+  const int *cmp,
+  const double *tol,
+  const int *wcs1,
+  const int *wcs2,
+  int *equal)
 
 {
-  return wcscompare(*cmp, (const struct wcsprm *)wcs1,
-                          (const struct wcsprm *)wcs2, equal);
+  return wcscompare(*cmp, *tol, (const struct wcsprm *)wcs1,
+                    (const struct wcsprm *)wcs2, equal);
 }
 
 /*--------------------------------------------------------------------------*/
