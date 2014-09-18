@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: log.h,v 4.24 2014/09/18 15:25:00 mcalabre Exp $
+  $Id: log.h,v 4.24.1.1 2014/09/18 15:28:09 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.24 - C routines that implement logarithmic coordinate systems as
