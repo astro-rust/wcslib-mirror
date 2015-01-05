@@ -142,7 +142,7 @@ Found 3 alternate coordinate descriptions with indices:
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "FK5"
     equinox: 2000.000000
     specsys: "BARYCENT"
     ssysobs: UNDEFINED

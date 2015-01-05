@@ -99,8 +99,8 @@ Testing WCSTAB and associated routines (twcstab.f)
         wtb: 0x<address>  (see below)
       types: 0x<address>
             2500 2501 3510  520
-     lngtyp: "    "
-     lattyp: "    "
+     lngtyp: "RA"
+     lattyp: "DEC"
         lng: 0
         lat: 1
        spec: 2

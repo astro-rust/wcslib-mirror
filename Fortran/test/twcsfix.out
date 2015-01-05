@@ -57,7 +57,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0,-1)
              UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "ICRS"
     equinox: UNDEFINED
     specsys: "BARYCENT"
     ssysobs: UNDEFINED
@@ -237,7 +237,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0,-1)
              UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "ICRS"
     equinox: UNDEFINED
     specsys: "BARYCENT"
     ssysobs: UNDEFINED

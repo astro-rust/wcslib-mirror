@@ -96,7 +96,7 @@ Extracted 5 coordinate descriptions:
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "FK5"
     equinox: 2000.000000
     specsys: "BARYCENT"
     ssysobs: UNDEFINED
@@ -284,7 +284,7 @@ imgpix[3][]:   0            0            0            1
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "FK5"
     equinox: 2000.000000
     specsys: "BARYCENT"
     ssysobs: UNDEFINED
@@ -472,7 +472,7 @@ imgpix[3][]:   0            0            0            1
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "FK5"
     equinox: 2000.000000
     specsys: "BARYCENT"
     ssysobs: UNDEFINED

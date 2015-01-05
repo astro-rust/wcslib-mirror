@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25 2014/12/14 14:29:38 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.2 2015/01/06 00:56:40 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -77,7 +77,7 @@ clean :
 	- $(RM) core
 
 cleaner distclean realclean : clean
-	- $(RM) doxextr wcslib.h
+	- $(RM) doxextr doxextr.c wcslib.h
 	- $(RM) $(DOXMARX)
 	- $(RM) wcslib.tag
 	- $(RM) -r ./latex

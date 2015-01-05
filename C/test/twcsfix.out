@@ -66,7 +66,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
              UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "ICRS"
     equinox: UNDEFINED
     specsys: "BARYCENT"
     ssysobs: UNDEFINED
@@ -246,7 +246,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
              UNDEFINED     UNDEFINED     UNDEFINED   
       csyer: 0x<address>
              UNDEFINED     UNDEFINED     UNDEFINED   
-    radesys: UNDEFINED
+    radesys: "ICRS"
     equinox: UNDEFINED
     specsys: "BARYCENT"
     ssysobs: UNDEFINED
