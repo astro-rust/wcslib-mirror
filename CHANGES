@@ -1,3 +1,19 @@
+WCSLIB version 4.25.1 (2015/01/05)
+----------------------------------
+
+* C library
+
+  - Updated the test output reference files for tpih1, tbth1, twcsfix,
+    and twcstab to account for the change to wcsset() in release 4.25.
+
+  - Documentation generation moved to doxygen 1.8.9.1 (was 1.8.8).
+
+* Fortran wrappers
+
+  - Updated the test output reference files for tpih1, twcsfix, and
+    twcstab to account for the change to wcsset() in release 4.25.
+
+
 WCSLIB version 4.25 (2014/12/15)
 ----------------------------------
 
@@ -360,7 +376,7 @@ WCSLIB version 4.8.3 (2011/11/17)
 * C library
 
   - Minor generalization of the wcserr diagnostics to allow the return
-    of informative messages which are associated with negative status
+    of informative messages, which are associated with negative status
     values.  wcserr_prt() will now recognize and print them as such.
     Added wcserr_clear() to reset (clear) a wcserr struct.
 
@@ -2165,4 +2181,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.25.1.1 2014/12/14 14:32:47 mcalabre Exp $
+$Id: CHANGES,v 4.25.1.2 2015/01/05 03:28:58 mcalabre Exp $
