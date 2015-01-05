@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcstrig.h,v 4.25.1.1 2014/12/14 14:32:45 mcalabre Exp $
+  $Id: wcstrig.h,v 4.25.1.2 2015/01/05 23:07:30 mcalabre Exp $
 *=============================================================================
 *
 * Summary of the wcstrig routines
@@ -139,8 +139,8 @@
 * atan2d() - Polar angle of (x,y), in degrees
 * -------------------------------------------
 * atan2d() returns the polar angle, beta, in degrees, of polar coordinates
-* (rho,beta) corresponding Cartesian coordinates (x,y).  It is equivalent to
-* the arg(x,y) function of WCS Paper II, though with transposed arguments.
+* (rho,beta) corresponding to Cartesian coordinates (x,y).  It is equivalent
+* to the arg(x,y) function of WCS Paper II, though with transposed arguments.
 *
 * Given:
 *   y         double    Cartesian y-coordinate.
