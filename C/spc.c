@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: spc.c,v 4.25.1.3 2015/03/05 10:09:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -914,7 +914,7 @@ int spcspxe(
     return status;
   }
 
-  if (strstr("LT", xtype)) {
+  if (strchr("LT", (int)(*xtype))) {
     /* Can't handle logarithmic or tabular coordinates. */
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
       "Can't handle logarithmic or tabular coordinates");
@@ -1086,7 +1086,7 @@ int spcxpse(
     return status;
   }
 
-  if (strstr("LT", xtype)) {
+  if (strchr("LT", (int)(*xtype))) {
     /* Can't handle logarithmic or tabular coordinates. */
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
       "Can't handle logarithmic or tabular coordinates");
