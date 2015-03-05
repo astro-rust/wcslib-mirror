@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: prj.c,v 4.25.1.3 2015/03/05 14:39:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -312,35 +312,38 @@ int stat[];
   statp  = stat;
   for (itheta = 0; itheta < ntheta; itheta++) {
     for (iphi = 0; iphi < nphi; iphi++, phip += spt, thetap += spt, statp++) {
-      if (*phip < -180.0) {
-        if (*phip < -180.0-tol) {
-          *statp = 1;
-          status = 1;
-        } else {
-          *phip = -180.0;
+      /* Skip values already marked as illegal. */
+      if (*statp == 0) {
+        if (*phip < -180.0) {
+          if (*phip < -180.0-tol) {
+            *statp = 1;
+            status = 1;
+          } else {
+            *phip = -180.0;
+          }
+        } else if (180.0 < *phip) {
+          if (180.0+tol < *phip) {
+            *statp = 1;
+            status = 1;
+          } else {
+            *phip = 180.0;
+          }
         }
-      } else if (180.0 < *phip) {
-        if (180.0+tol < *phip) {
-          *statp = 1;
-          status = 1;
-        } else {
-          *phip = 180.0;
-        }
-      }
 
-      if (*thetap < -90.0) {
-        if (*thetap < -90.0-tol) {
-          *statp = 1;
-          status = 1;
-        } else {
-          *thetap = -90.0;
-        }
-      } else if (90.0 < *thetap) {
-        if (90.0+tol < *thetap) {
-          *statp = 1;
-          status = 1;
-        } else {
-          *thetap = 90.0;
+        if (*thetap < -90.0) {
+          if (*thetap < -90.0-tol) {
+            *statp = 1;
+            status = 1;
+          } else {
+            *thetap = -90.0;
+          }
+        } else if (90.0 < *thetap) {
+          if (90.0+tol < *thetap) {
+            *statp = 1;
+            status = 1;
+          } else {
+            *thetap = 90.0;
+          }
         }
       }
     }
