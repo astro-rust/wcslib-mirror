@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: wcs.inc,v 4.25.1.3 2015/03/05 08:23:34 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -34,6 +34,11 @@
      :          WCSGTD, WCSGTI, WCSINI, WCSMIX, WCSNPS, WCSNPV, WCSP2S,
      :          WCSPERR, WCSPRT, WCSSPTR, WCSPTC, WCSPTD, WCSPTI,
      :          WCSPUT, WCSS2P, WCSSET, WCSSUB
+
+*     Note that the Fortran API differs from that of the C function.
+      EXTERNAL  WCSLIB_VERSION
+      CHARACTER WCSLIB_VERSION*8
+
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 416 on 32-bit machines.

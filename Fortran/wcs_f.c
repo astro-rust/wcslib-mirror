@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: wcs_f.c,v 4.25.1.3 2015/03/05 08:23:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -50,6 +50,7 @@
 #define wcss2p_  F77_FUNC(wcss2p,  WCSS2P)
 #define wcsmix_  F77_FUNC(wcsmix,  WCSMIX)
 #define wcssptr_ F77_FUNC(wcssptr, WCSSPTR)
+#define wcslib_version_ F77_FUNC(wcslib_version, WCSLIB_VERSION)
 
 #define wcsptc_  F77_FUNC(wcsptc,  WCSPTC)
 #define wcsptd_  F77_FUNC(wcsptd,  WCSPTD)
@@ -795,4 +796,13 @@ int wcssptr_(struct wcsprm *wcs, int *i, char ctype[9])
   wcsutil_blank_fill(9, ctype);
 
   return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+void wcslib_version_(char *wcsver, int nchr)
+
+{
+  strncpy(wcsver, wcslib_version(0x0), nchr);
+  wcsutil_blank_fill(nchr, wcsver);
 }
