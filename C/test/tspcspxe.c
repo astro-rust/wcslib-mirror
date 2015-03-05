@@ -22,10 +22,11 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspcspxe.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: tspcspxe.c,v 4.25.1.3 2015/03/05 10:25:16 mcalabre Exp $
 *=============================================================================
 *
-* tspcspxe tests function spcspxe().  Not part of the official test suite.
+* tspcspxe tests function spcspxe() by deliberately generating an error.
+* Not part of the official test suite.
 *
 *---------------------------------------------------------------------------*/
 
@@ -43,15 +44,17 @@ int main()
 
   wcserr_enable(1);
 
-  spcspxe("WAVE-F2W", 0.0, 1.420e9, 0.0, &ptype, &xtype, &restreq, &crvalX,
-          &dXdS, &(err));
+  if (spcspxe("WAVE-F2W", 0.0, 1.420e9, 0.0, &ptype, &xtype, &restreq,
+        &crvalX, &dXdS, &(err))) {
+    wcserr_prt(err, '\0');
 
-  printf(" P-type: %c\n", ptype);
-  printf(" X-type: %c\n", xtype);
-  printf("restreq: %d\n", restreq);
-  printf(" crvalX: %f\n", crvalX);
-  printf("   dXdS: %f\n", dXdS);
-  wcserr_prt(err, '\0');
+  } else {
+    printf(" P-type: %c\n", ptype);
+    printf(" X-type: %c\n", xtype);
+    printf("restreq: %d\n", restreq);
+    printf(" crvalX: %f\n", crvalX);
+    printf("   dXdS: %f\n", dXdS);
+  }
 
   return 0;
 }
