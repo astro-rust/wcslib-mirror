@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: wcs.c,v 4.25.1.3 2015/03/05 08:20:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3432,4 +3432,23 @@ int wcssptr(
   spcini(&(wcs->spc));
 
   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#define STRINGIZE(s) STRINGIFY(s)
+#define STRINGIFY(s) #s
+
+const char *wcslib_version(
+  int  vers[3])
+
+{
+  static const char *wcsver = STRINGIZE(WCSLIB_VERSION);
+
+  if (vers != 0x0) {
+    vers[2] = 0;
+    sscanf(wcsver, "%d.%d.%d", vers, vers+1, vers+2);
+  }
+
+  return wcsver;
 }
