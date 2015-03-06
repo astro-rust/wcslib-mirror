@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: wcshdr.c,v 4.25.1.3 2015/03/06 02:52:20 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -687,7 +687,6 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   for (k = 0; k < wcs->nps; k++) {
     sprintf(keyvalue, "'%s'", (wcs->ps[k]).value);
-
     wcshdo_util(relax, "PS", "S", WCSHDO_PVn_ma, "PS", wcs->ps[k].i, -1,
       wcs->ps[k].m, alt, colnum, colax, keyvalue,
       "Coordinate transformation parameter",
@@ -1047,22 +1046,40 @@ void wcshdo_util(
     }
   }
 
-  /* Double-up single-quotes in the keyvalue. */
-  hptr = keyvalue + 1;
-  while (*hptr) {
-    if (*hptr == '\'') {
-      kptr = hptr++;
-      if (*hptr) {
-        ch0 = *kptr;
-        while (*kptr) {
-          ch1 = *(++kptr);
-          *kptr = ch0;
-          ch0 = ch1;
+  /* Double-up single-quotes in string keyvalues. */
+  if (*keyvalue == '\'') {
+    hptr = keyvalue + 1;
+    while (*hptr) {
+      if (*hptr == '\'') {
+        kptr = hptr++;
+        if (*hptr) {
+          ch0 = *kptr;
+          while (*kptr) {
+            ch1 = *(++kptr);
+            *kptr = ch0;
+            ch0 = ch1;
+          }
+        } else {
+          break;
         }
       }
+
+      hptr++;
     }
 
-    hptr++;
+    /* Check length. */
+    if (strlen(keyvalue) > 70) {
+      /* Truncate. */
+      keyvalue[69] = '\'';
+      keyvalue[70] = '\0';
+    }
+
+  } else {
+    /* Check length. */
+    if (strlen(keyvalue) > 70) {
+      /* Truncate. */
+      keyvalue[70] = '\0';
+    }
   }
 
   if ((nv = strlen(keyvalue) > 20)) {
