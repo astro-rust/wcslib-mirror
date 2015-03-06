@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tcel2.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: tcel2.c,v 4.25.1.3 2015/03/06 12:01:22 mcalabre Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -525,7 +525,7 @@ int main()
 
           } else {
             printf("Next, skip, break, continue, exit [%c]: ", ctrl);
-            fgets(answer, 16, stdin);
+            if (fgets(answer, 16, stdin) == 0) answer[0] = 0;
 
             if (strchr("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
               ctrl = answer[0];
