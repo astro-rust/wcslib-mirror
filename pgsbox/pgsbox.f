@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 4.25.1.2 2015/01/06 01:03:14 mcalabre Exp $
+* $Id: pgsbox.f,v 4.25.1.3 2015/03/06 11:56:51 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -1958,7 +1958,7 @@
           IWRLD = NINT(CACHE(3,J))
           IF (.NOT.SEXA(IWRLD)) GO TO 210
 
-          L = NINT(100*MOD(CACHE(1,J),1.0)) - 10
+          L = NINT(100*MOD(CACHE(1,J),1D0)) - 10
           IF (L.LE.LMAG(IWRLD)) THEN
 *           Wanted.
             CACHE(1,J) = EDGE
