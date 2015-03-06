@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 4.25.1.3 2015/03/05 08:22:06 mcalabre Exp $
+  $Id: twcs.c,v 4.25.1.4 2015/03/06 00:10:11 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -433,6 +433,8 @@ int test_errors()
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
              "Unmatched celestial axes");
+
+  wcsfree(&wcs);
 
   return nFail;
 }
