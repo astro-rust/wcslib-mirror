@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsmix.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: twcsmix.c,v 4.25.1.3 2015/03/06 03:41:16 mcalabre Exp $
 *=============================================================================
 *
 * twcsmix tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -638,6 +638,8 @@ double imax, imin, jmax, jmin;
 
     cpgline(k, ir, jr);
   }
+
+  wcsfree(&native);
 
 
   /* Draw a colour-coded celestial coordinate graticule. */
