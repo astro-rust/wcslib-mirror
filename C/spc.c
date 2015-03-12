@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 4.25.1.3 2015/03/05 10:09:30 mcalabre Exp $
+  $Id: spc.c,v 4.25.1.4 2015/03/12 07:21:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -932,8 +932,9 @@ int spcspxe(
   if ((status = specx(type, crvalS, restfrq, restwav, &spx))) {
     status = SPCERR_BAD_SPEC_PARAMS;
     if (err) {
-      *err = spx.err;
-      (*err)->status = status;
+      if ((*err = spx.err)) {
+        (*err)->status = status;
+      }
     } else {
       free(spx.err);
     }
@@ -1113,8 +1114,9 @@ int spcxpse(
   if (specx(type, crvalX, restfrq, restwav, &spx)) {
     status = SPCERR_BAD_SPEC_PARAMS;
     if (err) {
-      *err = spx.err;
-      (*err)->status = status;
+      if ((*err = spx.err)) {
+        (*err)->status = status;
+      }
     } else {
       free(spx.err);
     }
