@@ -22,15 +22,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tfitshdr.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: tfitshdr.c,v 4.25.1.3 2015/03/13 06:48:43 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
 * test header and printing the resulting fitskey structs.
 *
-* Input comes from file 'pih.fits' using either fits_hdr2str() from CFITSIO
-* if the DO_CFITSIO preprocessor is defined, or read directly using fgets()
-* otherwise.
+* Input comes from file 'fitshdr.fits' using either fits_hdr2str() from
+* CFITSIO if the DO_CFITSIO preprocessor is defined, or read directly using
+* fgets() otherwise.
 *
 * If the DO_WCSHDR preprocessor macro is defined, wcshdr() will be called
 * first to extract all WCS-related keyrecords from the input header before
@@ -57,7 +57,7 @@
 int main()
 
 {
-  char infile[] = "pih.fits";
+  char infile[] = "fitshdr.fits";
   char text[80];
   int  i, j, k, nkeyrec, nkeyids, nreject, status;
   struct fitskey *keys, *kptr;
@@ -118,7 +118,7 @@ int main()
       k += 80;
       nkeyrec++;
 
-      if (strncmp(keyrec, "END     ", 8) == 0) {
+      if (strncmp(keyrec, "END       ", 10) == 0) {
         /* An END keyrecord was read, but read the rest of the block. */
         end = 1;
       }
