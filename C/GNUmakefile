@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.2 2015/03/06 01:28:00 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.3 2015/03/13 22:25:49 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -75,7 +75,7 @@ TEST_N := tlin tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub tpih1 tbth1 \
 TEST_n := tspcaips tspcspxe tspctrne twcs_locale
 
 # Test programs that require CFITSIO (they don't need PGPLOT).
-TEST_C := twcstab twcshdr
+TEST_C := twcstab twcshdr twcslint
 
 # Test programs that require PGPLOT but not PGSBOX.
 TEST_P := tspc tprj2 tcel1 tcel2 ttab2 ttab3 twcsmix
@@ -108,6 +108,8 @@ endif
 TESTS := $(filter-out $(TEST_X), $(TESTS))
 
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
+
+ADDRE := 0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*
 
 # Pattern rules
 #--------------
@@ -185,7 +187,7 @@ run_% : %
 	         echo 'PASS: C/$<' >> test_results ; \
 	       elif [ -f 'test/$<.out' ] ; then \
 	         trap 'rm -f run_test.tmp' 0 1 2 3 15 ; \
-	         sed -e 's/0x[0-9a-f][0-9a-f][0-9a-f]*/0x<address>/g' $<.out > \
+	         sed -e 's/$(ADDRE)/0x<address>/g' $<.out > \
 	           run_test.tmp ; \
 	         mv -f run_test.tmp $<.out ; \
 	         if cmp -s $<.out test/$<.out ; then \
@@ -280,8 +282,9 @@ clean :
 cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N) $(TEST_n) $(TEST_X)
-	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr
-	-  $(RM) tofits bth.fits pih.fits wcstab.fits
+	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr twcslint
+	-  $(RM) tofits
+	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
 	-  $(RM) t*_cfitsio test_results
 
 cleanest distclean realclean : cleaner
@@ -337,6 +340,11 @@ twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
 	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
+twcslint : test/twcslint
+	-@ echo ''
+	   cp $< .
+	-@ chmod a+x $@
+
 getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
@@ -348,10 +356,16 @@ $(PGSBOXLIB) :
 tofits : test/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
+fitshdr.fits : test/fitshdr.keyrec tofits
+	   ./tofits < $< > $@
+
 pih.fits : test/pih.keyrec tofits
 	   ./tofits < $< > $@
 
 bth.fits : test/bth.keyrec tofits
+	   ./tofits < $< > $@
+
+wcslint.fits : test/wcslint.keyrec tofits
 	   ./tofits < $< > $@
 
 GNUmakefile : ../makedefs ;
@@ -438,7 +452,7 @@ twcstab : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
           wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
 
 run_tbth1 run_tbth1_cfitsio : bth.fits
-run_tfitshdr run_tfitshdr_cfitsio : pih.fits
+run_tfitshdr run_tfitshdr_cfitsio : fitshdr.fits
 run_tpih1 run_tpih1_cfitsio : pih.fits
 run_tpih2 run_tpih2_cfitsio : pih.fits
 run_twcs_locale : pih.fits
