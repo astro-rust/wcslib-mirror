@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tbth1.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: tbth1.c,v 4.25.1.3 2015/03/15 08:37:48 mcalabre Exp $
 *=============================================================================
 *
 * tbth1 tests wcsbth(), the WCS FITS parser for binary table headers, and
@@ -131,7 +131,9 @@ int main()
   ctrl  = -2;
   keysel = 0;
   colsel[0] = 0;
-  fprintf(stderr, "\nIllegal-WCS header keyrecords rejected by wcsbth():\n");
+
+  fprintf(stderr, "\nIllegal or extraneous WCS header keyrecords rejected "
+                  "by wcsbth():\n");
   if ((status = wcsbth(header, nkeyrec, relax, ctrl, keysel, colsel,
                        &nreject, &nwcs, &wcs))) {
     fprintf(stderr, "wcsbth ERROR %d: %s.\n", status, wcs_errmsg[status]);
@@ -140,7 +142,7 @@ int main()
 
 
   /* List the remaining keyrecords. */
-  printf("\n\nHeader keyrecords ignored by wcsbth():\n");
+  printf("\n\nNon-WCS header keyrecords ignored by wcsbth():\n");
   hptr = header;
   while (*hptr) {
     printf("%.80s\n", hptr);
