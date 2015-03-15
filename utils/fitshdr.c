@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 4.25.1.2 2015/01/06 01:03:31 mcalabre Exp $
+  $Id: fitshdr.c,v 4.25.1.3 2015/03/15 11:34:05 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -283,7 +283,7 @@ int main(int argc, char **argv)
 
   if (feof(stdin)) {
     nbyte = blksiz * nblock;
-    printf("Skipped %lld block%s of data of size %d bytes (%lld bytes). \n",
+    printf("Skipped %lld block%s of data of size %d bytes (%lld bytes).\n",
       nblock, (nblock == 1)?"":"s", blksiz, nbyte);
 
     nbyte = blksiz * iblock;
