@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.3 2015/03/13 22:25:49 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.4 2015/03/15 09:01:20 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -455,4 +455,5 @@ run_tbth1 run_tbth1_cfitsio : bth.fits
 run_tfitshdr run_tfitshdr_cfitsio : fitshdr.fits
 run_tpih1 run_tpih1_cfitsio : pih.fits
 run_tpih2 run_tpih2_cfitsio : pih.fits
+run_twcslint : wcslint.fits
 run_twcs_locale : pih.fits
