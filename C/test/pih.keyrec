@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: pih.keyrec,v 4.25.1.3 2015/03/13 07:02:35 mcalabre Exp $
+# $Id: pih.keyrec,v 4.25.1.4 2015/03/15 08:32:09 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tpih1 and tpih2.  See also
@@ -79,10 +79,8 @@ COMMENT  floating-point keyvalues (NOST 100-2.0, Sect. 5.2) most numeric values
 COMMENT  in this header are given in the conventional fixed-format, with only
 COMMENT  CROTA2I, EPOCHI, and VELREFI as exceptions for testing.  Most string
 COMMENT  values are free-format, only those in the "A" representation are fixed.
-COMMENT
-COMMENT  -----------------------------------------------------------------------
 
-COMMENT  -----------------------------------------------------------------------
+COMMENT  =======================================================================
 COMMENT  Primary representation
 COMMENT  ----------------------
 COMMENT
@@ -97,8 +95,8 @@ COMMENT  Several PROJPn keyrecords (non-standard) are also included here for
 COMMENT  test purposes; they were never part of the AIPS convention and only
 COMMENT  appeared in early drafts of the WCS papers.  Their values are not
 COMMENT  actually used in the TAN projection.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 COMMENT  The following two keyrecords are not part of the AIPS convention.
 WCSAXES =                    4 / Four coordinate axes
 WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
@@ -134,7 +132,7 @@ PROJP0  =                  0.0 / Projection parameter (not used)
 PROJP1  =                  0.0 / Projection parameter (not used)
 PROJP2  =                  0.0 / Projection parameter (not used)
 
-COMMENT  -----------------------------------------------------------------------
+COMMENT  =======================================================================
 COMMENT  Alternate representation 'A'
 COMMENT  ----------------------------
 COMMENT
@@ -144,8 +142,8 @@ COMMENT  projection (SZP) in order to test the reading of a number of PVi_ma
 COMMENT  keywords.  It also includes a linear time axis.
 COMMENT
 COMMENT  This representation contains only standard keywords and usage.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 WCSAXESA=                    4 / Four coordinate axes
 WCSNAMEA= 'Standard representation: SZP projection' / Name of this system
 
@@ -202,7 +200,7 @@ CRVAL4A =                 -2e3 / [s] Time at the reference point
 CNAME4A = 'Time offset'        / Axis name for labelling purposes
 PS4_0A  = 'UTC'                / Time measurement system
 
-COMMENT  -----------------------------------------------------------------------
+COMMENT  =======================================================================
 COMMENT  Alternate representation 'I'
 COMMENT  ----------------------------
 COMMENT
@@ -221,8 +219,8 @@ COMMENT  purposes, approximating it by a zenithal polynomial projection (ZPN)
 COMMENT  is even better!  The polynomial coefficients are accurate to the
 COMMENT  number of decimal places given (but don't ever do this in a real
 COMMENT  header).
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 WCSAXESI=                    3 / Three coordinate axes
 WCSNAMEI= 'IRAF representation: ZPN projection' / Name of this coordinate system
 
@@ -278,16 +276,35 @@ CROTA2I =     30.0             / [deg] Bulk image rotation
 EPOCHI  =   2000               / [yr] Equinox of equatorial coordinates
 VELREFI =    258               / Barycentric radio velocity
 
+COMMENT  =======================================================================
+COMMENT  By themselves, these primary image header auxiliary WCS keywords
+COMMENT  should not be sufficient to cause a wcsprm struct to be created for
+COMMENT  representation X, nor should they affect any of the others.
 COMMENT  -----------------------------------------------------------------------
-COMMENT
+
+WCSNAMEX= 'eXtraneous'         / Name of this coordinate system
+LONPOLEX=                180.0 / [deg] Native longitude of the celestial pole
+LATPOLEX=               -999.0 / [deg] Native latitude of the celestial pole
+RESTFRQX=          1667.3590e6 / [Hz] OH maser line rest frequency
+RESTWAVX=           0.17980079 / [m] OH maser line rest wavelength
+EQUINOXX=               1950.0 / [yr] Equinox of equatorial coordinates
+RADESYSX= 'ICRS'               / Mean equatorial coordinates, IAU 1984 system
+SPECSYSX= 'HELIOCEN'           / Reference frame of spectral coordinates
+SSYSOBSX= 'GEOCENTR'           / Reference frame of observation
+SSYSSRCX= 'LSRK'               / Reference frame of source redshift
+VELANGLX=                35.25 / Velocity orientation angle
+VELOSYSX=              30000.0 / [m/s] Bary-topo velocity towards the source
+ZSOURCEX=               0.0456 / Redshift of the source
+
+COMMENT  =======================================================================
 COMMENT  The following keywords have no alternates; they apply to each
 COMMENT  coordinate representation, even that of the AIPS convention for
 COMMENT  which, strictly, only the DATE-OBS keyword should be recognized.
 COMMENT
 COMMENT  The keycomments for OBSGEO-Y and OBSGEO-Z have been omitted
 COMMENT  deliberately for test purposes.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 OBSGEO-X=           -4554231.9 / [m] ITRF observatory coordinates
 OBSGEO-Y=            2816758.3 /
 OBSGEO-Z=           -3454035.9
