@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.1 2014/12/14 14:32:48 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.2 2015/03/16 05:56:27 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -131,11 +131,11 @@ fitshdr.1 : fitshdr
 
 wcsware.1 : wcsware
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
-	  -n "Extract WCS keywords for an image" -N ./$< > $@
+	  -n "Extract FITS WCS keywords for an image" -N ./$< > $@
 
 wcsgrid.1 : wcsgrid
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
-	  -n "Extract WCS keywords for an image" -N ./$< > $@
+	  -n "Extract FITS WCS keywords and plot graticule" -N ./$< > $@
 
 HPXcvt.1 : HPXcvt
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
