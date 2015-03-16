@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 4.25.1.2 2015/01/06 01:03:31 mcalabre Exp $
+  $Id: wcsware.c,v 4.25.1.3 2015/03/16 07:47:12 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -30,11 +30,15 @@
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: wcsware [-a<alt>] [-f] [-h<hdu>] [-p] [-x] [<fitsfile>]\n"
+"Usage: wcsware [OPTION]... [FITSFILE]\n"
 "\n"
 "wcsware extracts the WCS keywords for an image from the specified FITS\n"
 "file, constructs wcsprm structs for each coordinate representation found\n"
-"and performs a variety of operations using them.\n\n"
+"and performs a variety of operations using them.  It features a \"lint\"\n"
+"capability as one of its more useful operations.\n\n"
+"By default, all known extensions to the FITS WCS standard are allowed,\n"
+"including deprecated usage.  However, in \"lint\" mode, strict conformance\n"
+"to the standard is enforced.\n\n"
 "The FITS file may be specified according to the syntax understood by\n"
 "cfitsio, for example \"file.fits.gz+1\" refers to the first extension of\n"
 "a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
@@ -42,15 +46,28 @@ char usage[] =
 "Options:\n"
 "  -a<alt>      Specify an alternate coordinate representation to be used\n"
 "               (ignored if there is only one).\n"
+"  -b           Use wcsbth() for primary image headers, normally wcspih()\n"
+"               is used.  (Implies -i.)\n"
 "  -f           Apply wcsfix() to the header.\n"
 "  -h<hdu>      Move to HDU number (1-relative) which is expected to\n"
 "               contain an image array.  (Useful for input from stdin.)\n"
+"  -i           Allow image header WCS keywords in binary table headers.\n"
+"  -l           Validate (lint) the WCS keyrecords in the specified FITS\n"
+"               header for conformance to the WCS standard.  (Implies -s.)\n"
 "  -p           Print the struct(s) using wcsprt() (default operation).\n"
 "  -P           Same as -p but don't print a default struct.\n"
-"  -x           Convert pixel coordinates, obtained from stdin, to world\n"
-"               coordinates using wcsp2s().\n"
+"  -r           Require strict adherence to the FITS WCS standard, though\n"
+"               allowing the deprecated AIPS-convention keywords, CROTAn,\n"
+"               EPOCH, and VELREF, and also some other deprecated usage.\n"
+"               (Must follow -l if relaxed linting is required.)\n"
+"  -s           Require strict adherence to the FITS WCS standard,\n"
+"               disallowing all deprecated features.\n"
+"  -t           Terse (with -l), report rejected WCS keyrecords only.\n"
+"  -v           Verbose (with -l), report recognised WCS keyrecords as well.\n"
 "  -w           Convert world coordinates, obtained from stdin, to pixel\n"
-"               coordinates using wcss2p().\n";
+"               coordinates using wcss2p().\n"
+"  -x           Convert pixel coordinates, obtained from stdin, to world\n"
+"               coordinates using wcsp2s().\n";
 
 #include <ctype.h>
 #include <stdio.h>
@@ -60,21 +77,35 @@ char usage[] =
 
 #include <fitsio.h>
 
+#include <wcs.h>
 #include <wcshdr.h>
 #include <wcsfix.h>
-#include <wcs.h>
+#include <wcsprintf.h>
 #include <getwcstab.h>
 
 int main(int argc, char **argv)
 
 {
   char alt = ' ', *header, *infile, wcsname[72];
-  int  alts[27], c, dofix = 0, doprt = 0, dopix = 0, doworld = 0, hdunum = 1,
-       hdutype, i, j, nelem, nkeyrec, nreject, nwcs, *stat = 0x0, status;
+  int  allimg, alts[27], c, ctrl, dobth, dofix, dolint, doprt, dopix, dowrld,
+       hdunum, hdutype, i, j, keysel, nelem, nkeyrec, nreject, nwcs, relax,
+       *stat = 0x0, status, strict;
   double *imgcrd = 0x0, phi, *pixcrd = 0x0, theta, *world = 0x0;
   struct wcsprm *wcs;
   fitsfile *fptr;
 
+  /* Initialise control variables. */
+  allimg = 0;
+  ctrl   = -3;
+  dobth  = 0;
+  dofix  = 0;
+  dolint = 0;
+  dopix  = 0;
+  doprt  = 0;
+  dowrld = 0;
+  hdunum = 1;
+  relax  = WCSHDR_all;
+  strict = 0;
 
   /* Parse options. */
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
@@ -82,44 +113,94 @@ int main(int argc, char **argv)
 
     switch (argv[i][1]) {
     case 'a':
+      /* Select an alternate WCS. */
       alt = toupper(argv[i][2]);
       break;
 
+    case 'b':
+      /* Use wcsbth() for image headers. */
+      dobth  = 1;
+      allimg = 1;
+      break;
+
     case 'f':
-      dofix = 1;
+      /* Apply wcsfix(). */
+      dofix  = 1;
       break;
 
     case 'h':
+      /* Move to HDU number. */
       hdunum = atoi(argv[i]+2);
       break;
 
+    case 'i':
+      /* Allow image header keywords in bintables. */
+      allimg = 1;
+      break;
+
+    case 'l':
+      /* Lint. */
+      strict = 1;
+      relax  = WCSHDR_strict;
+      ctrl   = 3;
+      dolint = 1;
+      break;
+
     case 'p':
-      doprt = 1;
+      /* Print structs. */
+      doprt  = 1;
       break;
 
     case 'P':
-      doprt = -1;
+      /* Print non-default structs. */
+      doprt  = -1;
       break;
 
-    case 'x':
-      dopix = 1;
+    case 'r':
+      /* Strict, but allow some deprecated usage. */
+      strict = 0;
+      relax  = WCSHDR_reject;
+      break;
+
+    case 's':
+      /* Strict, really strict. */
+      strict = 1;
+      relax  = WCSHDR_strict;
+      break;
+
+    case 't':
+      /* Terse. */
+      ctrl   = 2;
+      break;
+
+    case 'v':
+      /* Verbose. */
+      ctrl   = 4;
       break;
 
     case 'w':
-      doworld = 1;
+      dowrld = 1;
+      break;
+
+    case 'x':
+      dopix  = 1;
       break;
 
     default:
-      fprintf(stderr, "%s", usage);
+      wcsfprintf(stderr, "%s", usage);
       return 1;
     }
+  }
+
+  if (allimg) {
+    relax |= WCSHDR_ALLIMG;
   }
 
   if (i < argc) {
     infile = argv[i++];
 
     if (i < argc) {
-      fprintf(stderr, "%s", usage);
+      wcsfprintf(stderr, "%s", usage);
       return 1;
     }
   } else {
@@ -128,22 +209,17 @@ int main(int argc, char **argv)
 
   /* Check accessibility of the input file. */
   if (strcmp(infile, "-") && access(infile, R_OK) == -1) {
-    printf("wcsware: Cannot access %s.\n", infile);
+    wcsfprintf(stderr, "wcsware: Cannot access %s.\n", infile);
     return 1;
   }
 
-  if (!dopix && !doworld && !doprt) doprt = 1;
+  if (!(dolint || doprt || dopix || dowrld)) doprt = 1;
 
 
   /* Open the FITS file and move to the required HDU. */
   status = 0;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
   if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
-  if (hdutype != IMAGE_HDU) {
-    fprintf(stderr, "ERROR, HDU number %d does not contain an image array.\n",
-      hdunum);
-    return 1;
-  }
 
   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
@@ -152,17 +228,45 @@ int main(int argc, char **argv)
 
 
   /* Interpret the WCS keywords. */
-  if ((status = wcspih(header, nkeyrec, WCSHDR_all, -3, &nreject, &nwcs,
-                       &wcs))) {
-    fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcshdr_errmsg[status]);
+  if ((hdutype == BINARY_TBL) ||
+     ((hdutype == IMAGE_HDU) && dobth)) {
+    keysel = (hdutype == BINARY_TBL) ? 0 : WCSHDR_IMGHEAD;
+    if ((status = wcsbth(header, nkeyrec, relax, ctrl, keysel, 0x0, &nreject,
+                    &nwcs, &wcs))) {
+      wcsfprintf(stderr, "wcsbth ERROR %d: %s.\n", status,
+                 wcshdr_errmsg[status]);
+      return 1;
+    }
+  } else if (hdutype == IMAGE_HDU) {
+    if ((status = wcspih(header, nkeyrec, relax, ctrl, &nreject,
+                    &nwcs, &wcs))) {
+      wcsfprintf(stderr, "wcspih ERROR %d: %s.\n", status,
+                 wcshdr_errmsg[status]);
+      return 1;
+    }
+  } else {
+    wcsfprintf(stderr, "wcslint: Invalid FITS extension type.\n");
     return 1;
   }
+
   free(header);
 
-  if (wcs == 0x0) {
-    fprintf(stderr, "No world coordinate systems found.\n");
-    return 1;
+  if (nreject) {
+    if (ctrl <= 3) {
+      wcsprintf("\n%d WCS keyrecords were rejected.\n", nreject);
+    }
+    wcsprintf("\nThe rejected keyrecords do not conform%s to the FITS WCS "
+              "standard.\n", strict?" strictly":"");
+  } else if (nwcs == 0) {
+    if (2 < ctrl) wcsprintf("\n");
+    wcsprintf("No world coordinate systems found.\n");
+    fits_close_file(fptr, &status);
+    return 0;
+
+  } else if (2 < ctrl) {
+    wcsprintf("\nNo invalid WCS keyrecords were found.\n");
   }
+
 
   /* Read -TAB arrays from the binary table extension (if necessary). */
   if (fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb, &status)) {
@@ -178,8 +282,8 @@ int main(int argc, char **argv)
     if ((status = wcsfix(7, 0, wcs, stat))) {
       for (i = 0; i < NWCSFIX; i++) {
         if (stat[i] > 0) {
-           fprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
-                   wcsfix_errmsg[stat[i]]);
+           wcsfprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
+                      wcsfix_errmsg[stat[i]]);
         }
       }
 
@@ -193,18 +297,18 @@ int main(int argc, char **argv)
 
     if (alt == ' ') {
       if (alts[0] == -1) {
-        fprintf(stderr, "WARNING, no primary coordinate representation.\n");
+        wcsfprintf(stderr, "WARNING, no primary coordinate representation.\n");
         alt = '\0';
       }
 
     } else if (alt < 'A' || alt > 'Z') {
-      fprintf(stderr, "WARNING, alternate specifier \"%c\" is invalid.\n",
+      wcsfprintf(stderr, "WARNING, alternate specifier \"%c\" is invalid.\n",
         alt);
       alt = '\0';
 
     } else {
       if (alts[alt - 'A' + 1] == -1) {
-        fprintf(stderr, "WARNING, no alternate coordinate representation "
+        wcsfprintf(stderr, "WARNING, no alternate coordinate representation "
                         "\"%c\".\n", alt);
         alt = '\0';
       }
@@ -217,12 +321,12 @@ int main(int argc, char **argv)
     if (alt && (wcs+i)->alt[0] != alt) {
       continue;
     } else if (i) {
-      printf("\nType <CR> for next: ");
+      wcsprintf("\nType <CR> for next: ");
       fgetc(stdin);
     }
 
     if ((status = wcsset(wcs+i))) {
-      fprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
+      wcsfprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
       continue;
     }
 
@@ -233,7 +337,7 @@ int main(int argc, char **argv)
     if (doprt) {
       if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
         if (strlen(wcsname)) {
-          printf("\n%s\n", wcsname);
+          wcsprintf("\n%s\n", wcsname);
         }
 
         wcsprt(wcs+i);
@@ -241,9 +345,9 @@ int main(int argc, char **argv)
     }
 
     /* Transform coordinates? */
-    if (dopix || doworld) {
+    if (dopix || dowrld) {
       if (strlen(wcsname)) {
-        printf("\n%s\n", wcsname);
+        wcsprintf("\n%s\n", wcsname);
       }
 
       nelem = (wcs+i)->naxis;
@@ -255,11 +359,11 @@ int main(int argc, char **argv)
       if (dopix) {
         /* Transform pixel coordinates. */
         while (1) {
-          printf("\nEnter %d pixel coordinate element%s: ", nelem,
+          wcsprintf("\nEnter %d pixel coordinate element%s: ", nelem,
             (nelem==1)?"":"s");
           c = fgetc(stdin);
           if (c == EOF || c == '\n') {
-            if (c == EOF) printf("\n");
+            if (c == EOF) wcsprintf("\n");
             break;
           }
           ungetc(c, stdin);
@@ -270,50 +374,50 @@ int main(int argc, char **argv)
           }
           while (fgetc(stdin) != '\n');
 
-          printf("Pixel: ");
+          wcsprintf("Pixel: ");
           for (j = 0; j < nelem; j++) {
-            printf("%s%14.9g", j?", ":"", pixcrd[j]);
+            wcsprintf("%s%14.9g", j?", ":"", pixcrd[j]);
           }
 
           if ((status = wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta,
                                world, stat))) {
-            fprintf(stderr, "wcsp2s ERROR %d: %s.\n", status,
+            wcsfprintf(stderr, "wcsp2s ERROR %d: %s.\n", status,
               wcs_errmsg[status]);
 
           } else {
-            printf("\nImage: ");
+            wcsprintf("\nImage: ");
             for (j = 0; j < nelem; j++) {
               if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
                 /* Print angles in fixed format. */
-                printf("%s%14.6f", j?", ":"", imgcrd[j]);
+                wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
               } else {
-                printf("%s%14.9g", j?", ":"", imgcrd[j]);
+                wcsprintf("%s%14.9g", j?", ":"", imgcrd[j]);
               }
             }
 
-            printf("\nWorld: ");
+            wcsprintf("\nWorld: ");
             for (j = 0; j < nelem; j++) {
               if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
                 /* Print angles in fixed format. */
-                printf("%s%14.6f", j?", ":"", world[j]);
+                wcsprintf("%s%14.6f", j?", ":"", world[j]);
               } else {
-                printf("%s%14.9g", j?", ":"", world[j]);
+                wcsprintf("%s%14.9g", j?", ":"", world[j]);
               }
             }
-            printf("\n");
+            wcsprintf("\n");
           }
         }
       }
 
 
-      if (doworld) {
+      if (dowrld) {
         /* Transform world coordinates. */
         while (1) {
-          printf("\nEnter %d world coordinate element%s: ", nelem,
+          wcsprintf("\nEnter %d world coordinate element%s: ", nelem,
             (nelem==1)?"":"s");
           c = fgetc(stdin);
           if (c == EOF || c == '\n') {
-            if (c == EOF) printf("\n");
+            if (c == EOF) wcsprintf("\n");
             break;
           }
           ungetc(c, stdin);
@@ -324,37 +428,37 @@ int main(int argc, char **argv)
           }
           while (fgetc(stdin) != '\n');
 
-          printf("World: ");
+          wcsprintf("World: ");
           for (j = 0; j < nelem; j++) {
             if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
               /* Print angles in fixed format. */
-              printf("%s%14.6f", j?", ":"", world[j]);
+              wcsprintf("%s%14.6f", j?", ":"", world[j]);
             } else {
-              printf("%s%14.9g", j?", ":"", world[j]);
+              wcsprintf("%s%14.9g", j?", ":"", world[j]);
             }
           }
 
           if ((status = wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd,
                                pixcrd, stat))) {
-            fprintf(stderr, "wcss2p ERROR %d: %s.\n", status,
+            wcsfprintf(stderr, "wcss2p ERROR %d: %s.\n", status,
               wcs_errmsg[status]);
 
           } else {
-            printf("\nImage: ");
+            wcsprintf("\nImage: ");
             for (j = 0; j < nelem; j++) {
               if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
                 /* Print angles in fixed format. */
-                printf("%s%14.6f", j?", ":"", imgcrd[j]);
+                wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
               } else {
-                printf("%s%14.9g", j?", ":"", imgcrd[j]);
+                wcsprintf("%s%14.9g", j?", ":"", imgcrd[j]);
               }
             }
 
-            printf("\nPixel: ");
+            wcsprintf("\nPixel: ");
             for (j = 0; j < nelem; j++) {
-              printf("%s%14.9g", j?", ":"", pixcrd[j]);
+              wcsprintf("%s%14.9g", j?", ":"", pixcrd[j]);
             }
-            printf("\n");
+            wcsprintf("\n");
           }
         }
       }
