@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 4.25.1.3 2015/04/03 02:22:45 mcalabre Exp $
+  $Id: lin.c,v 4.25.1.4 2015/04/03 04:09:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -555,7 +555,7 @@ int linperr(const struct linprm *lin, const char *prefix)
 {
   if (lin == 0x0) return LINERR_NULL_POINTER;
 
-  if (!wcserr_prt(lin->err, prefix)) {
+  if (lin->err && wcserr_prt(lin->err, prefix) == 0) {
     if (lin->dispre) wcserr_prt(lin->dispre->err, prefix);
     if (lin->disseq) wcserr_prt(lin->disseq->err, prefix);
   }
