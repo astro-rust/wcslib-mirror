@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 4.25.1.4 2015/03/06 00:10:11 mcalabre Exp $
+  $Id: twcs.c,v 4.25.1.5 2015/04/03 03:21:31 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -117,6 +117,10 @@ int main()
   s = (sizeof(struct celprm) == sizeof(int)*CELLEN) ? ok : mismatch;
   printf("         celprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct celprm),
          CELLEN, s);
+
+  s = (sizeof(struct disprm) == sizeof(int)*DISLEN) ? ok : mismatch;
+  printf("         disprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct disprm),
+         DISLEN, s);
 
   s = (sizeof(struct fitskey) == sizeof(int)*KEYLEN) ? ok : mismatch;
   printf("        fitskey:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct fitskey),
