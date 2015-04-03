@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.25.1.4 2015/04/03 02:17:33 mcalabre Exp $
+  $Id: wcs.c,v 4.25.1.5 2015/04/03 04:02:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -152,13 +152,11 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
     if (wcs->lin.err) free(wcs->lin.err);
     if (wcs->cel.err) free(wcs->cel.err);
     if (wcs->spc.err) free(wcs->spc.err);
-    if (wcs->cel.prj.err) free(wcs->cel.prj.err);
   }
   wcs->err = 0x0;
   wcs->lin.err = 0x0;
   wcs->cel.err = 0x0;
   wcs->spc.err = 0x0;
-  wcs->cel.prj.err = 0x0;
 
 
   /* Initialize pointers. */
@@ -1663,7 +1661,7 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  if (!wcserr_prt(wcs->err, prefix)) {
+  if (wcs->err && wcserr_prt(wcs->err, prefix) == 0) {
     linperr(&(wcs->lin), prefix);
     celperr(&(wcs->cel), prefix);
     wcserr_prt(wcs->spc.err, prefix);
