@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.h,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: cel.h,v 4.25.1.3 2015/04/03 01:50:15 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the FITS World Coordinate System
@@ -52,6 +52,9 @@
 * Routine celini() is provided to initialize the celprm struct with default
 * values, celfree() reclaims any memory that may have been allocated to store
 * an error message, and celprt() prints its contents.
+*
+* celperr() prints the error message(s), if any, stored in a celprm struct and
+* the prjprm struct that it contains.
 *
 * A setup routine, celset(), computes intermediate values in the celprm struct
 * from parameters in it that were supplied by the user.  The struct always
@@ -102,6 +105,25 @@
 * Given:
 *   cel       const struct celprm*
 *                       Celestial transformation parameters.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null celprm pointer passed.
+*
+* celperr() - Print error messages from a celprm struct
+* -----------------------------------------------------
+* celperr() prints the error message(s), if any, stored in a celprm struct and
+* the prjprm struct that it contains.  If there are no errors then nothing is
+* printed.  It uses wcserr_prt(), q.v.
+*
+* Given:
+*   cel       const struct celprm*
+*                       Coordinate transformation parameters.
+*
+*   prefix    const char *
+*                       If non-NULL, each output line will be prefixed with
+*                       this string.
 *
 * Function return value:
 *             int       Status return value:
@@ -329,7 +351,7 @@
 *     computation.
 *
 *   struct wcserr *err
-*     (Returned) If enabled, when an error status is returned this struct
+*     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
 *   void *padding
@@ -345,7 +367,6 @@
 #define WCSLIB_CEL
 
 #include "prj.h"
-#include "wcserr.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -407,6 +428,8 @@ int celini(struct celprm *cel);
 int celfree(struct celprm *cel);
 
 int celprt(const struct celprm *cel);
+
+int celperr(const struct celprm *cel, const char *prefix);
 
 int celset(struct celprm *cel);
 
