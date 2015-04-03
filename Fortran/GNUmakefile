@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.1 2014/12/14 14:32:47 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.2 2015/04/03 06:53:26 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -141,6 +141,9 @@ $(PICLIB)(%.o) : %.f
 %.o : %.f
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
+
+%.fits : ../C/test/%.keyrec tofits
+	   sed '/^BADKEYREC/q' $< | ./tofits > $@
 
 run_% : %
 	-@ echo ''
@@ -252,7 +255,7 @@ cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N)
 	-  $(RM) $(TEST_P) tpih2 twcstab
-	-  $(RM) tofits pih.fits test_results
+	-  $(RM) tofits fitshdr.fits pih.fits test_results
 
 cleanest distclean realclean : cleaner
 	-  $(RM) $(WCSLIB) $(PICLIB) $(SHRLIB)
@@ -298,9 +301,6 @@ $(PGSBOXLIB) :
 
 tofits : ../C/test/tofits.c
 	   $(CC) $(CFLAGS) -o $@ $<
-
-pih.fits : ../C/test/pih.keyrec tofits
-	   sed '/^BADKEYREC/q' $< | ./tofits > $@
 
 GNUmakefile : ../makedefs ;
 
@@ -353,5 +353,6 @@ twcsmix : cel.inc lin.inc prj.inc wcs.inc
 twcssub : wcs.inc
 twcstab : getwcstab.inc wcs.inc wcsfix.inc wcshdr.inc
 
-run_tfitshdr run_tpih1 run_tpih2: pih.fits
+run_tfitshdr : fitshdr.fits
+run_tpih1 run_tpih2: pih.fits
 run_twcstab: ../C/wcstab.fits
