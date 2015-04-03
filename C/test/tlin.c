@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tlin.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp $
+  $Id: tlin.c,v 4.25.1.3 2015/04/03 03:05:15 mcalabre Exp $
 *=============================================================================
 *
 *  tlin tests the linear transformation routines supplied with WCSLIB.
@@ -66,7 +66,7 @@ int main()
 
   /* List status return messages. */
   printf("\nList of lin status return values:\n");
-  for (status = 1; status <= 3; status++) {
+  for (status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, lin_errmsg[status]);
   }
 
