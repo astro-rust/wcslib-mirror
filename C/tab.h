@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.h,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: tab.h,v 4.25.1.3 2015/04/03 01:16:12 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement tabular coordinate systems as
@@ -469,7 +469,7 @@
 *     inverse table lookup function, tabs2x(), to speed up table searches.
 *
 *   struct wcserr *err
-*     (Returned) If enabled, when an error status is returned this struct
+*     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
 *   int m_flag
@@ -502,8 +502,6 @@
 
 #ifndef WCSLIB_TAB
 #define WCSLIB_TAB
-
-#include "wcserr.h"
 
 #ifdef __cplusplus
 extern "C" {

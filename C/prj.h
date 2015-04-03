@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: prj.h,v 4.25.1.3 2015/04/03 01:14:14 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the spherical map projections
@@ -557,7 +557,7 @@
 *     (phi_0,theta_0).
 *
 *   struct wcserr *err
-*     (Returned) If enabled, when an error status is returned this struct
+*     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
 *   void *padding
@@ -575,7 +575,7 @@
 *     projections).
 *
 *   int (*prjx2s)(PRJX2S_ARGS)
-*     (Returned) Pointer to the projection ...
+*     (Returned) Pointer to the spherical projection ...
 *   int (*prjs2x)(PRJ_ARGS)
 *     (Returned) ... and deprojection routines.
 *
@@ -588,8 +588,6 @@
 
 #ifndef WCSLIB_PROJ
 #define WCSLIB_PROJ
-
-#include "wcserr.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx.h,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: spx.h,v 4.25.1.3 2015/04/03 01:15:51 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the spectral coordinate systems
@@ -400,7 +400,7 @@
 *     (Returned) ... vice versa [s/m] (constant, = 1/c, always available).
 *
 *   struct wcserr *err
-*     (Returned) If enabled, when an error status is returned this struct
+*     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
 *   void *padding
@@ -418,8 +418,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "wcserr.h"
 
 extern const char *spx_errmsg[];
 
