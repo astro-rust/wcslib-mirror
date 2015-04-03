@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 4.25.1.3 2015/03/06 02:52:20 mcalabre Exp $
+  $Id: wcshdr.c,v 4.25.1.4 2015/04/03 01:39:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -30,8 +30,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "wcsutil.h"
+#include "wcserr.h"
 #include "wcsmath.h"
+#include "wcsutil.h"
 #include "wcshdr.h"
 #include "tab.h"
 #include "wcs.h"
@@ -46,6 +47,16 @@ const char *wcshdr_errmsg[] = {
   "Invalid column selection",
   "Fatal error returned by Flex parser",
   "Invalid tabular parameters"};
+
+/* Map error returns for lower-level routines. */
+const int wcshdr_taberr[] = {
+  WCSHDRERR_SUCCESS,		/*  0: TABERR_SUCCESS         */
+  WCSHDRERR_NULL_POINTER,	/*  1: TABERR_NULL_POINTER    */
+  WCSHDRERR_MEMORY,		/*  2: TABERR_MEMORY          */
+  WCSHDRERR_BAD_TABULAR_PARAMS	/*  3: TABERR_BAD_PARAMS      */
+				/*  4: TABERR_BAD_X           */
+				/*  5: TABERR_BAD_WORLD       */
+};
 
 /* Convenience macro for invoking wcserr_set(). */
 #define WCSHDR_ERRMSG(status) WCSERR_SET(status), wcshdr_errmsg[status]
@@ -226,8 +237,7 @@ int wcstab(struct wcsprm *wcs)
 
   for (itab = 0; itab < wcs->ntab; itab++) {
     if ((status = tabini(1, wcs->tab[itab].M, 0, wcs->tab + itab))) {
-      if (status == 3) status = 5;
-      wcserr_set(WCSHDR_ERRMSG(status));
+      status = wcserr_set(WCSHDR_ERRMSG(wcshdr_taberr[status]));
       goto cleanup;
     }
   }
