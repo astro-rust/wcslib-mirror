@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.5 2015/04/03 02:25:01 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.6 2015/04/03 07:08:41 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -62,11 +62,6 @@ vpath %.in ..
 
 # For building and exercising the test suite
 # ------------------------------------------
-# Signals tfitshdr to use wcshdr().
-ifneq "$(DO_WCSHDR)" ""
-  CPPFLAGS += -DDO_WCSHDR
-endif
-
 # Test programs that don't require CFITSIO or PGPLOT...
 TEST_N := tlin tdis1 tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub tpih1 \
           tbth1 tfitshdr tunits twcsfix twcscompare
