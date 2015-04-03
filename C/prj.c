@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 4.25.1.3 2015/03/05 14:39:08 mcalabre Exp $
+  $Id: prj.c,v 4.25.1.4 2015/04/03 01:51:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -225,7 +225,7 @@ const struct prjprm *prj;
     if (prj->pvrange/100) {
       wcsprintf(" (0)");
     } else {
-      wcsprintf(" %- 11.5g", prj->pv[0]);
+      wcsprintf("  %#- 11.5g", prj->pv[0]);
       n--;
     }
 
@@ -237,7 +237,7 @@ const struct prjprm *prj;
       if (undefined(prj->pv[i])) {
         wcsprintf("  UNDEFINED   ");
       } else {
-        wcsprintf("  %- 11.5g", prj->pv[i]);
+        wcsprintf("  %#- 11.5g", prj->pv[i]);
       }
     }
     wcsprintf("\n");
@@ -276,11 +276,11 @@ const struct prjprm *prj;
 
   wcsprintf("        w[]:");
   for (i = 0; i < 5; i++) {
-    wcsprintf("  %- 11.5g", prj->w[i]);
+    wcsprintf("  %#- 11.5g", prj->w[i]);
   }
   wcsprintf("\n            ");
   for (i = 5; i < 10; i++) {
-    wcsprintf("  %- 11.5g", prj->w[i]);
+    wcsprintf("  %#- 11.5g", prj->w[i]);
   }
   wcsprintf("\n");
   wcsprintf("          m: %d\n", prj->m);
@@ -2408,7 +2408,7 @@ int stat[];
           }
           zd = zd2;
         } else {
-          /* Disect the interval. */
+          /* Dissect the interval. */
           for (j = 0; j < 100; j++) {
             lambda = (r2 - r)/(r2 - r1);
             if (lambda < 0.1) {
