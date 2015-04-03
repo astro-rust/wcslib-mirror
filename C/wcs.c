@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.25.1.3 2015/03/05 08:20:35 mcalabre Exp $
+  $Id: wcs.c,v 4.25.1.4 2015/04/03 02:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -37,6 +37,7 @@
 #include "wcsunits.h"
 #include "wcsutil.h"
 #include "lin.h"
+#include "dis.h"
 #include "log.h"
 #include "spc.h"
 #include "prj.h"
@@ -57,16 +58,63 @@ const char *wcs_errmsg[] = {
   "Null wcsprm pointer passed",
   "Memory allocation failed",
   "Linear transformation matrix is singular",
-  "Inconsistent or unrecognized coordinate axis types",
+  "Inconsistent or unrecognized coordinate axis type",
   "Invalid parameter value",
-  "Invalid coordinate transformation parameters",
-  "Ill-conditioned coordinate transformation parameters",
+  "Unrecognized coordinate transformation parameter",
+  "Ill-conditioned coordinate transformation parameter",
   "One or more of the pixel coordinates were invalid",
   "One or more of the world coordinates were invalid",
   "Invalid world coordinate",
   "No solution found in the specified interval",
   "Invalid subimage specification",
   "Non-separable subimage coordinate system"};
+
+/* Map error returns for lower-level routines. */
+const int wcs_linerr[] = {
+  WCSERR_SUCCESS,		/*  0: LINERR_SUCCESS         */
+  WCSERR_NULL_POINTER,		/*  1: LINERR_NULL_POINTER    */
+  WCSERR_MEMORY,		/*  2: LINERR_MEMORY          */
+  WCSERR_SINGULAR_MTX,		/*  3: LINERR_SINGULAR_MTX    */
+  WCSERR_BAD_PARAM,		/*  4: LINERR_DISTORT_INIT    */
+  WCSERR_BAD_PIX,		/*  5: LINERR_DISTORT         */
+  WCSERR_BAD_WORLD		/*  6: LINERR_DEDISTORT       */
+};
+
+const int wcs_logerr[] = {
+  WCSERR_SUCCESS,		/*  0: LOGERR_SUCCESS         */
+  WCSERR_NULL_POINTER,		/*  1: LOGERR_NULL_POINTER    */
+  WCSERR_BAD_PARAM,		/*  2: LOGERR_BAD_LOG_REF_VAL */
+  WCSERR_BAD_PIX,		/*  3: LOGERR_BAD_X           */
+  WCSERR_BAD_WORLD		/*  4: LOGERR_BAD_WORLD       */
+};
+
+const int wcs_spcerr[] = {
+				/* -1: SPCERR_NO_CHANGE       */
+  WCSERR_SUCCESS,		/*  0: SPCERR_SUCCESS         */
+  WCSERR_NULL_POINTER,		/*  1: SPCERR_NULL_POINTER    */
+  WCSERR_BAD_PARAM,		/*  2: SPCERR_BAD_SPEC_PARAMS */
+  WCSERR_BAD_PIX,		/*  3: SPCERR_BAD_X           */
+  WCSERR_BAD_WORLD		/*  4: SPCERR_BAD_SPEC        */
+};
+
+const int wcs_celerr[] = {
+  WCSERR_SUCCESS,		/*  0: CELERR_SUCCESS         */
+  WCSERR_NULL_POINTER,		/*  1: CELERR_NULL_POINTER    */
+  WCSERR_BAD_PARAM,		/*  2: CELERR_BAD_PARAM       */
+  WCSERR_BAD_COORD_TRANS,	/*  3: CELERR_BAD_COORD_TRANS */
+  WCSERR_ILL_COORD_TRANS,	/*  4: CELERR_ILL_COORD_TRANS */
+  WCSERR_BAD_PIX,		/*  5: CELERR_BAD_PIX         */
+  WCSERR_BAD_WORLD		/*  6: CELERR_BAD_WORLD       */
+};
+
+const int wcs_taberr[] = {
+  WCSERR_SUCCESS,		/*  0: TABERR_SUCCESS         */
+  WCSERR_NULL_POINTER,		/*  1: TABERR_NULL_POINTER    */
+  WCSERR_MEMORY,		/*  2: TABERR_MEMORY          */
+  WCSERR_BAD_PARAM,		/*  3: TABERR_BAD_PARAMS      */
+  WCSERR_BAD_PIX,		/*  4: TABERR_BAD_X           */
+  WCSERR_BAD_WORLD		/*  5: TABERR_BAD_WORLD       */
+};
 
 /* Convenience macro for invoking wcserr_set(). */
 #define WCS_ERRMSG(status) WCSERR_SET(status), wcs_errmsg[status]
@@ -116,9 +164,9 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
   /* Initialize pointers. */
   if (wcs->flag == -1 || wcs->m_flag != WCSSET) {
     if (wcs->flag == -1) {
+      wcs->tab   = 0x0;
       wcs->types = 0x0;
       wcs->lin.flag = -1;
-      wcs->tab = 0x0;
     }
 
     /* Initialize memory management. */
@@ -181,7 +229,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->crpix = wcs->m_crpix;
 
       } else {
-        if (!(wcs->crpix = calloc(naxis, sizeof(double)))) {
+        if ((wcs->crpix = calloc(naxis, sizeof(double))) == 0x0) {
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
 
@@ -197,7 +245,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->pc = wcs->m_pc;
 
       } else {
-        if (!(wcs->pc = calloc(naxis*naxis, sizeof(double)))) {
+        if ((wcs->pc = calloc(naxis*naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -214,7 +262,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->cdelt = wcs->m_cdelt;
 
       } else {
-        if (!(wcs->cdelt = calloc(naxis, sizeof(double)))) {
+        if ((wcs->cdelt = calloc(naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -231,7 +279,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->crval = wcs->m_crval;
 
       } else {
-        if (!(wcs->crval = calloc(naxis, sizeof(double)))) {
+        if ((wcs->crval = calloc(naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -248,7 +296,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->cunit = wcs->m_cunit;
 
       } else {
-        if (!(wcs->cunit = calloc(naxis, sizeof(char [72])))) {
+        if ((wcs->cunit = calloc(naxis, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -265,7 +313,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->ctype = wcs->m_ctype;
 
       } else {
-        if (!(wcs->ctype = calloc(naxis, sizeof(char [72])))) {
+        if ((wcs->ctype = calloc(naxis, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -283,7 +331,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
 
       } else {
         if (NPVMAX) {
-          if (!(wcs->pv = calloc(NPVMAX, sizeof(struct pvcard)))) {
+          if ((wcs->pv = calloc(NPVMAX, sizeof(struct pvcard))) == 0x0) {
             wcsfree(wcs);
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
@@ -306,7 +354,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
 
       } else {
         if (NPSMAX) {
-          if (!(wcs->ps = calloc(NPSMAX, sizeof(struct pscard)))) {
+          if ((wcs->ps = calloc(NPSMAX, sizeof(struct pscard))) == 0x0) {
             wcsfree(wcs);
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
@@ -328,7 +376,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->cd = wcs->m_cd;
 
       } else {
-        if (!(wcs->cd = calloc(naxis*naxis, sizeof(double)))) {
+        if ((wcs->cd = calloc(naxis*naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -345,7 +393,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->crota = wcs->m_crota;
 
       } else {
-        if (!(wcs->crota = calloc(naxis, sizeof(double)))) {
+        if ((wcs->crota = calloc(naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -362,7 +410,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->colax = wcs->m_colax;
 
       } else {
-        if (!(wcs->colax = calloc(naxis, sizeof(int)))) {
+        if ((wcs->colax = calloc(naxis, sizeof(int))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -379,7 +427,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->cname = wcs->m_cname;
 
       } else {
-        if (!(wcs->cname = calloc(naxis, sizeof(char [72])))) {
+        if ((wcs->cname = calloc(naxis, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -396,7 +444,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->crder = wcs->m_crder;
 
       } else {
-        if (!(wcs->crder = calloc(naxis, sizeof(double)))) {
+        if ((wcs->crder = calloc(naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -413,7 +461,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->csyer = wcs->m_csyer;
 
       } else {
-        if (!(wcs->csyer = calloc(naxis, sizeof(double)))) {
+        if ((wcs->csyer = calloc(naxis, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -434,9 +482,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
   wcs->lin.crpix  = wcs->crpix;
   wcs->lin.pc     = wcs->pc;
   wcs->lin.cdelt  = wcs->cdelt;
-  wcs->lin.m_flag = 0;
   if ((status = linini(0, naxis, &(wcs->lin)))) {
-    return wcserr_set(WCS_ERRMSG(status));
+    return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
 
 
@@ -575,13 +622,13 @@ int wcssub(
 
   /* Allocate enough temporary storage to hold either axes[] or map[].*/
   ntmp = (*nsub <= naxis) ? naxis : *nsub;
-  if (!(itmp = calloc(ntmp, sizeof(int)))) {
+  if ((itmp = calloc(ntmp, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
 
   if ((dealloc = (axes == 0x0))) {
     /* Construct an index array. */
-    if (!(axes = calloc(naxis, sizeof(int)))) {
+    if ((axes = calloc(naxis, sizeof(int))) == 0x0) {
       free(itmp);
       return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
     }
@@ -939,7 +986,7 @@ int wcssub(
 
   if (wcsdst->ntab) {
     /* Allocate memory for tabprm structs. */
-    if (!(wcsdst->tab = calloc(wcsdst->ntab, sizeof(struct tabprm)))) {
+    if ((wcsdst->tab = calloc(wcsdst->ntab, sizeof(struct tabprm))) == 0x0) {
       wcsdst->ntab = 0;
 
       status = wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
@@ -956,7 +1003,7 @@ int wcssub(
 
       if (map[i-1]) {
         if ((status = tabcpy(1, wcssrc->tab + itab, tabp))) {
-          wcserr_set(WCS_ERRMSG(status));
+          wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
           goto cleanup;
         }
 
@@ -973,7 +1020,11 @@ cleanup:
     free(axes);
   }
 
-  if (status && wcsdst->m_tab) free(wcsdst->m_tab);
+  if (status && wcsdst->m_tab) {
+    free(wcsdst->m_tab);
+    wcsdst->tab   = 0x0;
+    wcsdst->m_tab = 0x0;
+  }
 
   return status;
 }
@@ -1245,7 +1296,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      crpix: ", wcs->crpix, "\n");
   wcsprintf("            ");
   for (i = 0; i < wcs->naxis; i++) {
-    wcsprintf("  %- 11.5g", wcs->crpix[i]);
+    wcsprintf("  %#- 11.5g", wcs->crpix[i]);
   }
   wcsprintf("\n");
 
@@ -1255,7 +1306,7 @@ int wcsprt(const struct wcsprm *wcs)
   for (i = 0; i < wcs->naxis; i++) {
     wcsprintf("    pc[%d][]:", i);
     for (j = 0; j < wcs->naxis; j++) {
-      wcsprintf("  %- 11.5g", wcs->pc[k++]);
+      wcsprintf("  %#- 11.5g", wcs->pc[k++]);
     }
     wcsprintf("\n");
   }
@@ -1264,7 +1315,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      cdelt: ", wcs->cdelt, "\n");
   wcsprintf("            ");
   for (i = 0; i < wcs->naxis; i++) {
-    wcsprintf("  %- 11.5g", wcs->cdelt[i]);
+    wcsprintf("  %#- 11.5g", wcs->cdelt[i]);
   }
   wcsprintf("\n");
 
@@ -1272,7 +1323,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      crval: ", wcs->crval, "\n");
   wcsprintf("            ");
   for (i = 0; i < wcs->naxis; i++) {
-    wcsprintf("  %- 11.5g", wcs->crval[i]);
+    wcsprintf("  %#- 11.5g", wcs->crval[i]);
   }
   wcsprintf("\n");
 
@@ -1302,7 +1353,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("     npvmax: %d\n", wcs->npvmax);
   WCSPRINTF_PTR("         pv: ", wcs->pv, "\n");
   for (i = 0; i < wcs->npv; i++) {
-    wcsprintf("             %3d%4d  %- 11.5g\n", (wcs->pv[i]).i,
+    wcsprintf("             %3d%4d  %#- 11.5g\n", (wcs->pv[i]).i,
       (wcs->pv[i]).m, (wcs->pv[i]).value);
   }
   wcsprintf("        nps: %d\n", wcs->nps);
@@ -1320,7 +1371,7 @@ int wcsprt(const struct wcsprm *wcs)
     for (i = 0; i < wcs->naxis; i++) {
       wcsprintf("    cd[%d][]:", i);
       for (j = 0; j < wcs->naxis; j++) {
-        wcsprintf("  %- 11.5g", wcs->cd[k++]);
+        wcsprintf("  %#- 11.5g", wcs->cd[k++]);
       }
       wcsprintf("\n");
     }
@@ -1330,7 +1381,7 @@ int wcsprt(const struct wcsprm *wcs)
   if (wcs->crota) {
     wcsprintf("            ");
     for (i = 0; i < wcs->naxis; i++) {
-      wcsprintf("  %- 11.5g", wcs->crota[i]);
+      wcsprintf("  %#- 11.5g", wcs->crota[i]);
     }
     wcsprintf("\n");
   }
@@ -1377,7 +1428,7 @@ int wcsprt(const struct wcsprm *wcs)
       if (undefined(wcs->crder[i])) {
         wcsprintf("  UNDEFINED   ");
       } else {
-        wcsprintf("  %- 11.5g", wcs->crder[i]);
+        wcsprintf("  %#- 11.5g", wcs->crder[i]);
       }
     }
     wcsprintf("\n");
@@ -1390,7 +1441,7 @@ int wcsprt(const struct wcsprm *wcs)
       if (undefined(wcs->csyer[i])) {
         wcsprintf("  UNDEFINED   ");
       } else {
-        wcsprintf("  %- 11.5g", wcs->csyer[i]);
+        wcsprintf("  %#- 11.5g", wcs->csyer[i]);
       }
     }
     wcsprintf("\n");
@@ -1443,7 +1494,7 @@ int wcsprt(const struct wcsprm *wcs)
     if (undefined(wcs->obsgeo[i])) {
       wcsprintf("UNDEFINED     ");
     } else {
-      wcsprintf("%- 11.5g  ", wcs->obsgeo[i]);
+      wcsprintf("  %#- 11.5g", wcs->obsgeo[i]);
     }
   }
   wcsprintf("\n");
@@ -1613,9 +1664,8 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
   if (!wcserr_prt(wcs->err, prefix)) {
-    wcserr_prt(wcs->lin.err, prefix);
-    wcserr_prt(wcs->cel.err, prefix);
-    wcserr_prt(wcs->cel.prj.err, prefix);
+    linperr(&(wcs->lin), prefix);
+    celperr(&(wcs->cel), prefix);
     wcserr_prt(wcs->spc.err, prefix);
     if (wcs->tab) {
       for (j = 0; j < wcs->ntab; j++) {
@@ -1653,9 +1703,11 @@ int wcsset(struct wcsprm *wcs)
   static const char *function = "wcsset";
 
   char scode[4], stype[5];
-  int i, j, k, m, naxis, status;
-  double lambda, rho;
+  int i, j, k, m, npv, naxis, nparm, status;
+  double lambda, rho, value;
   double *cd, *pc;
+  struct disprm *dis;
+  struct linprm *wcslin = &(wcs->lin);
   struct celprm *wcscel = &(wcs->cel);
   struct prjprm *wcsprj = &(wcscel->prj);
   struct spcprm *wcsspc = &(wcs->spc);
@@ -1675,6 +1727,8 @@ int wcsset(struct wcsprm *wcs)
     return status;
   }
 
+  naxis = wcs->naxis;
+
 
   /* Non-linear celestial axes present? */
   if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
@@ -1685,6 +1739,118 @@ int wcsset(struct wcsprm *wcs)
     wcscel->ref[1] = wcs->crval[wcs->lat];
     wcscel->ref[2] = wcs->lonpole;
     wcscel->ref[3] = wcs->latpole;
+
+    /* Do alias translation for TPU/TPV before dealing with PVi_ma. */
+    strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
+    wcsprj->code[3] = '\0';
+    if (strncmp(wcsprj->code, "TPU", 3) == 0 ||
+        strncmp(wcsprj->code, "TPV", 3) == 0) {
+      /* Translate the PV parameters. */
+      if ((dis = calloc(naxis, sizeof(struct disprm))) == 0x0) {
+        return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+      }
+
+      /* Attach it to linprm.  Also inits it. */
+      dis->flag = -1;
+      if (strncmp(wcsprj->code, "TPU", 3) == 0) {
+        /* Prior distortion. */
+        lindis(1, wcslin, dis);
+      } else {
+        /* Sequent distortion. */
+        lindis(2, wcslin, dis);
+      }
+
+      strcpy(dis->dtype[wcs->lng], "TPV");
+      strcpy(dis->dtype[wcs->lat], "TPV");
+
+      /* Noting that axmap axis numbers are 1-relative. */
+      dis->axmap[wcs->lng][0] = wcs->lng + 1;
+      dis->axmap[wcs->lng][1] = wcs->lat + 1;
+      dis->axmap[wcs->lat][0] = wcs->lat + 1;
+      dis->axmap[wcs->lat][1] = wcs->lng + 1;
+
+      /* What is the maximum parameter index for each celestial axis? */
+      for (k = 0; k < wcs->npv; k++) {
+        i = wcs->pv[k].i - 1;
+
+        if (i == wcs->lng || i == wcs->lat) {
+          nparm = wcs->pv[k].m + 1;
+          if (dis->nparm[i] < nparm) dis->nparm[i] = nparm;
+        }
+      }
+
+      /* Determine the correct number of parameters for TPV. */
+      for (k = 0; k < 2; k++) {
+        if (k == 0) {
+          i = wcs->lng;
+        } else {
+          i = wcs->lat;
+        }
+
+        nparm = dis->nparm[i];
+        if (nparm <= 4) {
+          /* First order. */
+          dis->nparm[i] = 4;
+        } else if (nparm <= 7) {
+          /* Second order. */
+          dis->nparm[i] = 7;
+        } else if (nparm <= 12) {
+          /* Third order. */
+          dis->nparm[i] = 12;
+        } else if (nparm <= 17) {
+          /* Fourth order. */
+          dis->nparm[i] = 17;
+        } else if (nparm <= 24) {
+          /* Fifth order. */
+          dis->nparm[i] = 24;
+        } else if (nparm <= 31) {
+          /* Sixth order. */
+          dis->nparm[i] = 31;
+        } else if (nparm <= 40) {
+          /* Seventh order. */
+          dis->nparm[i] = 40;
+        } else {
+          return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+            "Invalid number of parameters (%d) for %s", nparm, wcsprj->code);
+        }
+      }
+
+      /* Allocate distortion parameter arrays. */
+      disalloc(dis);
+
+      /* Copy the distortion parameters. */
+      for (k = 0; k < wcs->npv; k++) {
+        i = wcs->pv[k].i - 1;
+        m = wcs->pv[k].m;
+        dis->parms[i][m] = wcs->pv[k].value;
+      }
+
+      /* Hide PVi_ma associated with the celestial axes. */
+      npv = 0;
+      for (k = 0; k < wcs->npv; k++) {
+        i = wcs->pv[k].i - 1;
+        if (i == wcs->lng || i == wcs->lat) continue;
+
+        i = wcs->pv[k].i;
+        m = wcs->pv[k].m;
+        value = wcs->pv[k].value;
+
+        for (j = k; j > npv; j--) {
+          wcs->pv[j].i = wcs->pv[j-1].i;
+          wcs->pv[j].m = wcs->pv[j-1].m;
+          wcs->pv[j].value = wcs->pv[j-1].value;
+        }
+
+        wcs->pv[npv].i = i;
+        wcs->pv[npv].m = m;
+        wcs->pv[npv].value = value;
+
+        npv++;
+      }
+
+      wcs->npv = npv;
+      strcpy(wcsprj->code, "TAN");
+    }
 
     /* PVi_ma keyvalues. */
     for (k = 0; k < wcs->npv; k++) {
@@ -1748,16 +1914,12 @@ int wcsset(struct wcsprm *wcs)
       strcpy(wcsprj->code, "SIN");
       wcsprj->pv[1] = 0.0;
       wcsprj->pv[2] = cosd(wcscel->ref[1])/sind(wcscel->ref[1]);
-
-    } else {
-      strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
-      wcsprj->code[3] = '\0';
     }
 
     /* Initialize the celestial transformation routines. */
     wcsprj->r0 = 0.0;
     if ((status = celset(wcscel))) {
-      return wcserr_set(WCS_ERRMSG(status+3));
+      return wcserr_set(WCS_ERRMSG(wcs_celerr[status]));
     }
 
     /* Update LONPOLE, LATPOLE, and PVi_ma keyvalues. */
@@ -1818,7 +1980,7 @@ int wcsset(struct wcsprm *wcs)
 
     /* Initialize the spectral transformation routines. */
     if ((status = spcset(wcsspc))) {
-      return wcserr_set(WCS_ERRMSG(status+3));
+      return wcserr_set(WCS_ERRMSG(wcs_spcerr[status]));
     }
   }
 
@@ -1826,13 +1988,12 @@ int wcsset(struct wcsprm *wcs)
   /* Tabular axes present? */
   for (j = 0; j < wcs->ntab; j++) {
     if ((status = tabset(wcs->tab + j))) {
-      return wcserr_set(WCS_ERRMSG(status+3));
+      return wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
     }
   }
 
 
   /* Initialize the linear transformation. */
-  naxis = wcs->naxis;
   wcs->altlin &= 7;
   if (wcs->altlin > 1 && !(wcs->altlin & 1)) {
     pc = wcs->pc;
@@ -1870,7 +2031,7 @@ int wcsset(struct wcsprm *wcs)
   wcs->lin.pc     = wcs->pc;
   wcs->lin.cdelt  = wcs->cdelt;
   if ((status = linset(&(wcs->lin)))) {
-    return wcserr_set(WCS_ERRMSG(status));
+    return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
 
 
@@ -1933,8 +2094,8 @@ int wcs_types(struct wcsprm *wcs)
 {
   static const char *function = "wcs_types";
 
-  const int  nalias = 2;
-  const char aliases [2][4] = {"NCP", "GLS"};
+  const int  nalias = 4;
+  const char aliases [4][4] = {"NCP", "GLS", "TPU", "TPV"};
 
   const char *alt = "";
   char ctypei[16], pcode[4], requir[9], scode[4], specsys[9];
@@ -1957,8 +2118,7 @@ int wcs_types(struct wcsprm *wcs)
 
   naxis = wcs->naxis;
   if (wcs->types) free(wcs->types);
-  wcs->types = calloc(naxis, sizeof(int));
-  if (wcs->types == NULL) {
+  if ((wcs->types = calloc(naxis, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
 
@@ -2306,11 +2466,11 @@ int wcsp2s(
 
   /* Apply pixel-to-world linear transformation. */
   if ((status = linp2x(&(wcs->lin), ncoord, nelem, pixcrd, imgcrd))) {
-    return wcserr_set(WCS_ERRMSG(status));
+    return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
 
   /* Initialize status vectors. */
-  if (!(istatp = calloc(ncoord, sizeof(int)))) {
+  if ((istatp = calloc(ncoord, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
 
@@ -2401,11 +2561,11 @@ int wcsp2s(
       if ((istat = celx2s(wcscel, nx, ny, nelem, nelem, imgcrd+i,
                           imgcrd+wcs->lat, phi, theta, world+i,
                           world+wcs->lat, istatp))) {
-        if (istat == CELERR_BAD_PIX) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
-        } else {
-          status = wcserr_set(WCS_ERRMSG(istat+3));
-          goto cleanup;
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_celerr[istat]));
+          if (status != WCSERR_BAD_PIX) {
+            goto cleanup;
+          }
         }
       }
 
@@ -2435,23 +2595,21 @@ int wcsp2s(
         /* Spectral coordinates. */
         istat = spcx2s(&(wcs->spc), nx, nelem, nelem, imgcrd+i, world+i,
                        istatp);
-        if (istat == SPCERR_BAD_X) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
-        } else if (istat) {
-          status = wcserr_set(WCS_ERRMSG(istat+3));
-          goto cleanup;
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_spcerr[istat]));
+          if (status != WCSERR_BAD_PIX) {
+            goto cleanup;
+          }
         }
       } else if (type == 4) {
         /* Logarithmic coordinates. */
         istat = logx2s(wcs->crval[i], nx, nelem, nelem, imgcrd+i, world+i,
                        istatp);
-        if (istat == LOGERR_BAD_X) {
-          if (*err == 0x0) {
-            wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_logerr[istat]));
+          if (status != WCSERR_BAD_PIX) {
+            goto cleanup;
           }
-        } else if (istat == LOGERR_BAD_LOG_REF_VAL) {
-          wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM), log_errmsg[istat]);
-          goto cleanup;
         }
       }
 
@@ -2472,19 +2630,19 @@ int wcsp2s(
   for (itab = 0; itab < wcs->ntab; itab++) {
     istat = tabx2s(wcs->tab + itab, ncoord, nelem, imgcrd, world, istatp);
 
-    if (istat == TABERR_BAD_X) {
-      status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
+    if (istat) {
+      status = wcserr_set(WCS_ERRMSG(wcs_taberr[istat]));
 
-      bits = 0;
-      for (m = 0; m < wcs->tab[itab].M; m++) {
-        bits |= 1 << wcs->tab[itab].map[m];
+      if (status != WCSERR_BAD_PIX) {
+        goto cleanup;
+
+      } else {
+        bits = 0;
+        for (m = 0; m < wcs->tab[itab].M; m++) {
+          bits |= 1 << wcs->tab[itab].map[m];
+        }
+        wcsutil_setBit(ncoord, istatp, bits, stat);
       }
-      wcsutil_setBit(ncoord, istatp, bits, stat);
-
-    } else if (istat) {
-      if (istat == TABERR_BAD_PARAMS) istat = WCSERR_BAD_PARAM;
-      status = wcserr_set(WCS_ERRMSG(istat));
-      goto cleanup;
     }
   }
 
@@ -2541,7 +2699,7 @@ int wcss2p(
   }
 
   /* Initialize status vectors. */
-  if (!(istatp = calloc(ncoord, sizeof(int)))) {
+  if ((istatp = calloc(ncoord, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
 
@@ -2583,11 +2741,11 @@ int wcss2p(
       if ((istat = cels2x(wcscel, nlng, nlat, nelem, nelem, world+i,
                           world+wcs->lat, phi, theta, imgcrd+i,
                           imgcrd+wcs->lat, istatp))) {
-        if (istat == CELERR_BAD_WORLD) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD));
-        } else {
-          status = wcserr_set(WCS_ERRMSG(istat+3));
-          goto cleanup;
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_celerr[istat]));
+          if (status != WCSERR_BAD_WORLD) {
+            goto cleanup;
+          }
         }
       }
 
@@ -2652,22 +2810,21 @@ int wcss2p(
         /* Spectral coordinates. */
         istat = spcs2x(&(wcs->spc), nwrld, nelem, nelem, world+i,
                        imgcrd+i, istatp);
-        if (istat == SPCERR_BAD_SPEC) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD));
-        } else if (istat) {
-          status = wcserr_set(WCS_ERRMSG(istat+3));
-          goto cleanup;
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_spcerr[istat]));
+          if (status != WCSERR_BAD_WORLD) {
+            goto cleanup;
+          }
         }
       } else if (type == 4) {
         /* Logarithmic coordinates. */
         istat = logs2x(wcs->crval[i], nwrld, nelem, nelem, world+i,
                        imgcrd+i, istatp);
-        if (istat == LOGERR_BAD_WORLD) {
-          status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD));
-        } else if (istat == LOGERR_BAD_LOG_REF_VAL) {
-          status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-                     log_errmsg[istat]);
-          goto cleanup;
+        if (istat) {
+          status = wcserr_set(WCS_ERRMSG(wcs_logerr[istat]));
+          if (status != WCSERR_BAD_WORLD) {
+            goto cleanup;
+          }
         }
       }
 
@@ -2688,19 +2845,19 @@ int wcss2p(
   for (itab = 0; itab < wcs->ntab; itab++) {
     istat = tabs2x(wcs->tab + itab, ncoord, nelem, world, imgcrd, istatp);
 
-    if (istat == TABERR_BAD_WORLD) {
-      status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD));
+    if (istat) {
+      status = wcserr_set(WCS_ERRMSG(wcs_taberr[istat]));
 
-      bits = 0;
-      for (m = 0; m < wcs->tab[itab].M; m++) {
-        bits |= 1 << wcs->tab[itab].map[m];
+      if (status == WCSERR_BAD_WORLD) {
+        bits = 0;
+        for (m = 0; m < wcs->tab[itab].M; m++) {
+          bits |= 1 << wcs->tab[itab].map[m];
+        }
+        wcsutil_setBit(ncoord, istatp, bits, stat);
+
+      } else {
+        goto cleanup;
       }
-      wcsutil_setBit(ncoord, istatp, bits, stat);
-
-    } else if (istat) {
-      if (istat == TABERR_BAD_PARAMS) istat = WCSERR_BAD_PARAM;
-      status = wcserr_set(WCS_ERRMSG(istat));
-      goto cleanup;
     }
   }
 
@@ -2714,7 +2871,7 @@ int wcss2p(
 
   /* Apply world-to-pixel linear transformation. */
   if ((istat = linx2p(&(wcs->lin), ncoord, nelem, imgcrd, pixcrd))) {
-    status = wcserr_set(WCS_ERRMSG(istat));
+    status = wcserr_set(WCS_ERRMSG(wcs_linerr[istat]));
     goto cleanup;
   }
 
@@ -3414,9 +3571,10 @@ int wcssptr(
   }
 
   /* Translate the spectral axis. */
-  if (spctrne(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j], wcs->restfrq,
-              wcs->restwav, ctype, &crval, &cdelt, &(wcs->spc.err))) {
-    return wcserr_set(WCS_ERRMSG(WCSERR_BAD_COORD_TRANS));
+  if ((status = spctrne(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j],
+                        wcs->restfrq, wcs->restwav, ctype, &crval, &cdelt,
+                        &(wcs->spc.err)))) {
+    return wcserr_set(WCS_ERRMSG(wcs_spcerr[status]));
   }
 
 
