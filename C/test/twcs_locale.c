@@ -23,7 +23,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs_locale.c,v 4.25.1.3 2015/03/06 02:55:39 mcalabre Exp $
+  $Id: twcs_locale.c,v 4.25.1.4 2015/04/03 03:03:41 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a
@@ -43,7 +43,8 @@
 
 #define HEADER_SIZE 36000
 
-int main(int argc, char** argv)
+int main()
+
 {
   struct wcsprm *wcs, *wcsp;
   char header[HEADER_SIZE];
@@ -68,7 +69,7 @@ int main(int argc, char** argv)
   fclose(fd);
 
   if (wcspih(header, real_size / 80, WCSHDR_all, 0, &nreject, &nwcs, &wcs)) {
-    wcserr_prt(wcs->err, 0x0);
+    wcsperr(wcs, 0x0);
     return 1;
   }
 
@@ -76,7 +77,7 @@ int main(int argc, char** argv)
   wcsp = wcs + 1;
 
   if (wcsset(wcsp)) {
-    wcserr_prt(wcsp->err, 0x0);
+    wcsperr(wcsp, 0x0);
     return 1;
   }
 
