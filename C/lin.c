@@ -22,16 +22,18 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp $
+  $Id: lin.c,v 4.25.1.3 2015/04/03 02:22:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 
 #include "wcserr.h"
 #include "wcsprintf.h"
 #include "lin.h"
+#include "dis.h"
 
 const int LINSET = 137;
 
@@ -40,17 +42,27 @@ const char *lin_errmsg[] = {
   "Success",
   "Null linprm pointer passed",
   "Memory allocation failed",
-  "PCi_ja matrix is singular"};
+  "PCi_ja matrix is singular",
+  "Failed to initialize distortion functions",
+  "Distort error",
+  "De-distort error"};
+
+/* Map error returns for lower-level routines. */
+const int lin_diserr[] = {
+  LINERR_SUCCESS,		/*  0: DISERR_SUCCESS         */
+  LINERR_NULL_POINTER,		/*  1: DISERR_NULL_POINTER    */
+  LINERR_MEMORY,		/*  2: DISERR_MEMORY          */
+  LINERR_DISTORT_INIT,		/*  3: DISERR_BAD_PARAM       */
+  LINERR_DISTORT,		/*  4: DISERR_DISTORT         */
+  LINERR_DEDISTORT		/*  5: DISERR_DEDISTORT       */
+};
 
 /* Convenience macro for invoking wcserr_set(). */
 #define LIN_ERRMSG(status) WCSERR_SET(status), lin_errmsg[status]
 
 /*--------------------------------------------------------------------------*/
 
-int linini(alloc, naxis, lin)
-
-int alloc, naxis;
-struct linprm *lin;
+int linini(int alloc, int naxis, struct linprm *lin)
 
 {
   static const char *function = "linini";
@@ -71,13 +83,20 @@ struct linprm *lin;
 
   /* Initialize memory management. */
   if (lin->flag == -1 || lin->m_flag != LINSET) {
-    lin->m_flag  = 0;
-    lin->m_naxis = 0x0;
-    lin->m_crpix = 0x0;
-    lin->m_pc    = 0x0;
-    lin->m_cdelt = 0x0;
-  }
+    if (lin->flag == -1) {
+      lin->dispre = 0x0;
+      lin->disseq = 0x0;
+      lin->tmpcrd = 0x0;
+    }
 
+    lin->m_flag   = 0;
+    lin->m_naxis  = 0;
+    lin->m_crpix  = 0x0;
+    lin->m_pc     = 0x0;
+    lin->m_cdelt  = 0x0;
+    lin->m_dispre = 0x0;
+    lin->m_disseq = 0x0;
+  }
 
   if (naxis < 0) {
     return wcserr_set(WCSERR_SET(LINERR_MEMORY),
@@ -85,11 +104,19 @@ struct linprm *lin;
   }
 
 
+  /* Create work arrays. */
+  if (lin->tmpcrd) free(lin->tmpcrd);
+  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
+    linfree(lin);
+    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  }
+
+
   /* Allocate memory for arrays if required. */
   if (alloc ||
-     lin->crpix == 0x0 ||
-     lin->pc    == 0x0 ||
-     lin->cdelt == 0x0) {
+      lin->crpix  == 0x0 ||
+      lin->pc     == 0x0 ||
+      lin->cdelt  == 0x0) {
 
     /* Was sufficient allocated previously? */
     if (lin->m_flag == LINSET && lin->m_naxis < naxis) {
@@ -103,7 +130,7 @@ struct linprm *lin;
         lin->crpix = lin->m_crpix;
 
       } else {
-        if (!(lin->crpix = calloc(naxis, sizeof(double)))) {
+        if ((lin->crpix = calloc(naxis, sizeof(double))) == 0x0) {
           return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
         }
 
@@ -119,7 +146,7 @@ struct linprm *lin;
         lin->pc = lin->m_pc;
 
       } else {
-        if (!(lin->pc = calloc(naxis*naxis, sizeof(double)))) {
+        if ((lin->pc = calloc(naxis*naxis, sizeof(double))) == 0x0) {
           linfree(lin);
           return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
         }
@@ -136,7 +163,7 @@ struct linprm *lin;
         lin->cdelt = lin->m_cdelt;
 
       } else {
-        if (!(lin->cdelt = calloc(naxis, sizeof(double)))) {
+        if ((lin->cdelt = calloc(naxis, sizeof(double))) == 0x0) {
           linfree(lin);
           return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
         }
@@ -148,15 +175,29 @@ struct linprm *lin;
     }
   }
 
+
+  /* Reinitialize disprm structs if we are managing them. */
+  if (lin->m_dispre) {
+    disini(1, naxis, lin->dispre);
+  }
+
+  if (lin->m_disseq) {
+    disini(1, naxis, lin->disseq);
+  }
+
+
   /* Free memory allocated by linset(). */
   if (lin->flag == LINSET) {
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
   }
 
-  lin->piximg = 0x0;
-  lin->imgpix = 0x0;
-  lin->i_naxis = 0x0;
+  lin->piximg  = 0x0;
+  lin->imgpix  = 0x0;
+  lin->i_naxis = 0;
+  lin->unity   = 0;
+  lin->affine  = 0;
+  lin->simple  = 0;
 
   lin->flag  = 0;
   lin->naxis = naxis;
@@ -166,7 +207,6 @@ struct linprm *lin;
   for (j = 0; j < naxis; j++) {
     lin->crpix[j] = 0.0;
   }
-
 
   /* PCi_ja defaults to the unit matrix. */
   pc = lin->pc;
@@ -181,7 +221,6 @@ struct linprm *lin;
     }
   }
 
-
   /* CDELTia defaults to 1.0. */
   for (i = 0; i < naxis; i++) {
     lin->cdelt[i] = 1.0;
@@ -193,11 +232,48 @@ struct linprm *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int lincpy(alloc, linsrc, lindst)
+int lindis(int sequence, struct linprm *lin, struct disprm *dis)
 
-int alloc;
-const struct linprm *linsrc;
-struct linprm *lindst;
+{
+  static const char *function = "lindis";
+
+  int status;
+  struct wcserr **err;
+
+  if (lin == 0x0) return LINERR_NULL_POINTER;
+  err = &(lin->err);
+
+  if (sequence == 1) {
+    if (lin->m_dispre) free(lin->m_dispre);
+
+    lin->dispre   = dis;
+    lin->m_flag   = LINSET;
+    lin->m_dispre = dis;
+
+  } else if (sequence == 2) {
+    if (lin->m_disseq) free(lin->m_disseq);
+
+    lin->disseq   = dis;
+    lin->m_flag   = LINSET;
+    lin->m_disseq = dis;
+
+  } else {
+    return wcserr_set(WCSERR_SET(LINERR_DISTORT_INIT),
+      "Invalid sequence (%d)", sequence);
+  }
+
+  if (dis) {
+    if ((status = disini(1, lin->naxis, dis))) {
+      return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+    }
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int lincpy(int alloc, const struct linprm *linsrc, struct linprm *lindst)
 
 {
   static const char *function = "lincpy";
@@ -241,14 +317,50 @@ struct linprm *lindst;
     *(dstp++) = *(srcp++);
   }
 
-  return 0;
+  if (linsrc->dispre) {
+    if (!lindst->dispre) {
+      if ((lindst->dispre = calloc(1, sizeof(struct disprm))) == 0x0) {
+        return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+      }
+
+      lindst->m_dispre = lindst->dispre;
+    }
+
+    if ((status = discpy(alloc, linsrc->dispre, lindst->dispre))) {
+      status = wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      goto cleanup;
+    }
+  }
+
+  if (linsrc->disseq) {
+    if (!lindst->disseq) {
+      if ((lindst->disseq = calloc(1, sizeof(struct disprm))) == 0x0) {
+        return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+      }
+
+      lindst->m_disseq = lindst->disseq;
+    }
+
+    if ((status = discpy(alloc, linsrc->disseq, lindst->disseq))) {
+      status = wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      goto cleanup;
+    }
+  }
+
+cleanup:
+  if (status && (lindst->m_dispre || lindst->m_disseq)) {
+    if (lindst->dispre) free(lindst->dispre);
+    if (lindst->disseq) free(lindst->disseq);
+    lindst->dispre = 0x0;
+    lindst->disseq = 0x0;
+  }
+
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
 
-int linfree(lin)
-
-struct linprm *lin;
+int linfree(struct linprm *lin)
 
 {
   if (lin == 0x0) return LINERR_NULL_POINTER;
@@ -256,21 +368,39 @@ struct linprm *lin;
   if (lin->flag != -1) {
     /* Free memory allocated by linini(). */
     if (lin->m_flag == LINSET) {
-      if (lin->crpix == lin->m_crpix) lin->crpix = 0x0;
-      if (lin->pc    == lin->m_pc)    lin->pc    = 0x0;
-      if (lin->cdelt == lin->m_cdelt) lin->cdelt = 0x0;
+      if (lin->crpix  == lin->m_crpix)  lin->crpix  = 0x0;
+      if (lin->pc     == lin->m_pc)     lin->pc     = 0x0;
+      if (lin->cdelt  == lin->m_cdelt)  lin->cdelt  = 0x0;
+      if (lin->dispre == lin->m_dispre) lin->dispre = 0x0;
+      if (lin->disseq == lin->m_disseq) lin->disseq = 0x0;
 
-      if (lin->m_crpix) free(lin->m_crpix);
-      if (lin->m_pc)    free(lin->m_pc);
-      if (lin->m_cdelt) free(lin->m_cdelt);
+      if (lin->tmpcrd)   free(lin->tmpcrd);
+
+      if (lin->m_crpix)  free(lin->m_crpix);
+      if (lin->m_pc)     free(lin->m_pc);
+      if (lin->m_cdelt)  free(lin->m_cdelt);
+
+      if (lin->m_dispre) {
+        disfree(lin->m_dispre);
+        free(lin->m_dispre);
+      }
+
+      if (lin->m_disseq) {
+        disfree(lin->m_disseq);
+        free(lin->m_disseq);
+      }
     }
   }
 
-  lin->m_flag  = 0;
-  lin->m_naxis = 0;
-  lin->m_crpix = 0x0;
-  lin->m_pc    = 0x0;
-  lin->m_cdelt = 0x0;
+  lin->tmpcrd   = 0x0;
+
+  lin->m_flag   = 0;
+  lin->m_naxis  = 0;
+  lin->m_crpix  = 0x0;
+  lin->m_pc     = 0x0;
+  lin->m_cdelt  = 0x0;
+  lin->m_dispre = 0x0;
+  lin->m_disseq = 0x0;
 
 
   /* Free memory allocated by linset(). */
@@ -279,8 +409,8 @@ struct linprm *lin;
     if (lin->imgpix) free(lin->imgpix);
   }
 
-  lin->piximg = 0x0;
-  lin->imgpix = 0x0;
+  lin->piximg  = 0x0;
+  lin->imgpix  = 0x0;
   lin->i_naxis = 0;
 
   if (lin->err) {
@@ -295,9 +425,7 @@ struct linprm *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int linprt(lin)
-
-const struct linprm *lin;
+int linprt(const struct linprm *lin)
 
 {
   int i, j, k;
@@ -308,13 +436,15 @@ const struct linprm *lin;
     wcsprintf("The linprm struct is UNINITIALIZED.\n");
     return 0;
   }
-
   wcsprintf("       flag: %d\n", lin->flag);
+
+  /* Parameters supplied. */
   wcsprintf("      naxis: %d\n", lin->naxis);
+
   WCSPRINTF_PTR("      crpix: ", lin->crpix, "\n");
   wcsprintf("            ");
-  for (i = 0; i < lin->naxis; i++) {
-    wcsprintf("  %- 11.5g", lin->crpix[i]);
+  for (j = 0; j < lin->naxis; j++) {
+    wcsprintf("  %#- 11.5g", lin->crpix[j]);
   }
   wcsprintf("\n");
 
@@ -323,7 +453,7 @@ const struct linprm *lin;
   for (i = 0; i < lin->naxis; i++) {
     wcsprintf("    pc[%d][]:", i);
     for (j = 0; j < lin->naxis; j++) {
-      wcsprintf("  %- 11.5g", lin->pc[k++]);
+      wcsprintf("  %#- 11.5g", lin->pc[k++]);
     }
     wcsprintf("\n");
   }
@@ -331,17 +461,18 @@ const struct linprm *lin;
   WCSPRINTF_PTR("      cdelt: ", lin->cdelt, "\n");
   wcsprintf("            ");
   for (i = 0; i < lin->naxis; i++) {
-    wcsprintf("  %- 11.5g", lin->cdelt[i]);
+    wcsprintf("  %#- 11.5g", lin->cdelt[i]);
   }
   wcsprintf("\n");
 
-  wcsprintf("      unity: %d\n", lin->unity);
+  WCSPRINTF_PTR("     dispre: ", lin->dispre, "");
+  if (lin->dispre != 0x0) wcsprintf("  (see below)");
+  wcsprintf("\n");
+  WCSPRINTF_PTR("     disseq: ", lin->disseq, "");
+  if (lin->disseq != 0x0) wcsprintf("  (see below)");
+  wcsprintf("\n");
 
-  WCSPRINTF_PTR("        err: ", lin->err, "\n");
-  if (lin->err) {
-    wcserr_prt(lin->err, "             ");
-  }
-
+  /* Derived values. */
   if (lin->piximg == 0x0) {
     wcsprintf("     piximg: (nil)\n");
   } else {
@@ -349,7 +480,7 @@ const struct linprm *lin;
     for (i = 0; i < lin->naxis; i++) {
       wcsprintf("piximg[%d][]:", i);
       for (j = 0; j < lin->naxis; j++) {
-        wcsprintf("  %- 11.5g", lin->piximg[k++]);
+        wcsprintf("  %#- 11.5g", lin->piximg[k++]);
       }
       wcsprintf("\n");
     }
@@ -362,12 +493,27 @@ const struct linprm *lin;
     for (i = 0; i < lin->naxis; i++) {
       wcsprintf("imgpix[%d][]:", i);
       for (j = 0; j < lin->naxis; j++) {
-        wcsprintf("  %- 11.5g", lin->imgpix[k++]);
+        wcsprintf("  %#- 11.5g", lin->imgpix[k++]);
       }
       wcsprintf("\n");
     }
   }
 
+  wcsprintf("    i_naxis: %d\n", lin->i_naxis);
+  wcsprintf("      unity: %d\n", lin->unity);
+  wcsprintf("     affine: %d\n", lin->affine);
+  wcsprintf("     simple: %d\n", lin->simple);
+
+  /* Error handling. */
+  WCSPRINTF_PTR("        err: ", lin->err, "\n");
+  if (lin->err) {
+    wcserr_prt(lin->err, "             ");
+  }
+
+  /* Work arrays. */
+  WCSPRINTF_PTR("     tmpcrd: ", lin->tmpcrd, "\n");
+
+  /* Memory management. */
   wcsprintf("     m_flag: %d\n", lin->m_flag);
   wcsprintf("    m_naxis: %d\n", lin->m_naxis);
   WCSPRINTF_PTR("    m_crpix: ", lin->m_crpix, "");
@@ -379,15 +525,47 @@ const struct linprm *lin;
   WCSPRINTF_PTR("    m_cdelt: ", lin->m_cdelt, "");
   if (lin->m_cdelt == lin->cdelt) wcsprintf("  (= cdelt)");
   wcsprintf("\n");
+  WCSPRINTF_PTR("   m_dispre: ", lin->m_dispre, "");
+  if (lin->dispre && lin->m_dispre == lin->dispre) wcsprintf("  (= dispre)");
+  wcsprintf("\n");
+  WCSPRINTF_PTR("   m_disseq: ", lin->m_disseq, "");
+  if (lin->disseq && lin->m_disseq == lin->disseq) wcsprintf("  (= disseq)");
+  wcsprintf("\n");
+
+  /* Distortion parameters (from above). */
+  if (lin->dispre) {
+    wcsprintf("\n");
+    wcsprintf("dispre.*\n");
+    disprt(lin->dispre);
+  }
+
+  if (lin->disseq) {
+    wcsprintf("\n");
+    wcsprintf("disseq.*\n");
+    disprt(lin->disseq);
+  }
 
   return 0;
 }
 
 /*--------------------------------------------------------------------------*/
 
-int linset(lin)
+int linperr(const struct linprm *lin, const char *prefix)
 
-struct linprm *lin;
+{
+  if (lin == 0x0) return LINERR_NULL_POINTER;
+
+  if (!wcserr_prt(lin->err, prefix)) {
+    if (lin->dispre) wcserr_prt(lin->dispre->err, prefix);
+    if (lin->disseq) wcserr_prt(lin->disseq->err, prefix);
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int linset(struct linprm *lin)
 
 {
   static const char *function = "linset";
@@ -428,8 +606,8 @@ struct linprm *lin;
       if (lin->imgpix) free(lin->imgpix);
     }
 
-    lin->piximg = 0x0;
-    lin->imgpix = 0x0;
+    lin->piximg  = 0x0;
+    lin->imgpix  = 0x0;
     lin->i_naxis = 0;
 
   } else {
@@ -441,11 +619,11 @@ struct linprm *lin;
       }
 
       /* Allocate memory for internal arrays. */
-      if (!(lin->piximg = calloc(n*n, sizeof(double)))) {
+      if ((lin->piximg = calloc(n*n, sizeof(double))) == 0x0) {
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 
-      if (!(lin->imgpix = calloc(n*n, sizeof(double)))) {
+      if ((lin->imgpix = calloc(n*n, sizeof(double))) == 0x0) {
         free(lin->piximg);
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
@@ -458,7 +636,12 @@ struct linprm *lin;
     piximg = lin->piximg;
     for (i = 0; i < n; i++) {
       for (j = 0; j < n; j++) {
-        *(piximg++) = lin->cdelt[i] * (*(pc++));
+        if (lin->disseq == 0x0) {
+          /* No sequent distortions, incorporate cdelt into piximg. */
+          *(piximg++) = lin->cdelt[i] * (*(pc++));
+        } else {
+          *(piximg++) = *(pc++);
+        }
       }
     }
 
@@ -466,7 +649,28 @@ struct linprm *lin;
     if ((status = matinv(n, lin->piximg, lin->imgpix))) {
       return wcserr_set(LIN_ERRMSG(status));
     }
+
+
+    /* Set up the distortion functions. */
+    lin->affine = 1;
+    if (lin->dispre) {
+      if ((status = disset(lin->dispre))) {
+        return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      }
+
+      lin->affine = 0;
+    }
+
+    if (lin->disseq) {
+      if ((status = disset(lin->disseq))) {
+        return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      }
+
+      lin->affine = 0;
+    }
   }
+
+  lin->simple = lin->unity && lin->affine;
 
 
   lin->flag = LINSET;
@@ -476,22 +680,27 @@ struct linprm *lin;
 
 /*--------------------------------------------------------------------------*/
 
-int linp2x(lin, ncoord, nelem, pixcrd, imgcrd)
-
-struct linprm *lin;
-int ncoord, nelem;
-const double pixcrd[];
-double imgcrd[];
+int linp2x(
+  struct linprm *lin,
+  int ncoord,
+  int nelem,
+  const double pixcrd[],
+  double imgcrd[])
 
 {
-  int i, j, k, n, status;
+  static const char *function = "linp2x";
+
+  int i, j, k, n, ndbl, nelemn, status;
   double temp;
   register const double *pix;
-  register double *img, *piximg;
+  register double *img, *piximg, *tmp;
+  struct wcserr **err;
 
 
   /* Initialize. */
   if (lin == 0x0) return LINERR_NULL_POINTER;
+  err = &(lin->err);
+
   if (lin->flag != LINSET) {
     if ((status = linset(lin))) return status;
   }
@@ -503,33 +712,85 @@ double imgcrd[];
   pix = pixcrd;
   img = imgcrd;
 
-  if (lin->unity) {
+  if (lin->simple) {
+    /* Handle the simplest and most common case with maximum efficiency. */
+    nelemn = nelem - n;
     for (k = 0; k < ncoord; k++) {
       for (i = 0; i < n; i++) {
         *(img++) = lin->cdelt[i] * (*(pix++) - lin->crpix[i]);
       }
 
-      pix += (nelem - n);
-      img += (nelem - n);
+      pix += nelemn;
+      img += nelemn;
     }
 
-  } else {
+  } else if (lin->affine) {
+    /* No distortions. */
+    ndbl   = n * sizeof(double);
+    nelemn = nelem - n;
     for (k = 0; k < ncoord; k++) {
-      for (i = 0; i < n; i++) {
-        img[i] = 0.0;
-      }
+      memset(img, 0, ndbl);
 
       for (j = 0; j < n; j++) {
+        /* cdelt will have been incorporated into piximg. */
+        piximg = lin->piximg + j;
+
         /* Column-wise multiplication allows this to be cached. */
         temp = *(pix++) - lin->crpix[j];
-
-        piximg = lin->piximg + j;
         for (i = 0; i < n; i++, piximg += n) {
           img[i] += *piximg * temp;
         }
       }
 
-      pix += (nelem - n);
+      pix += nelemn;
+      img += nelem;
+    }
+
+  } else {
+    /* Distortions are present. */
+    ndbl = n * sizeof(double);
+    tmp  = lin->tmpcrd;
+
+    for (k = 0; k < ncoord; k++) {
+      if (lin->dispre) {
+        if ((status = disp2x(lin->dispre, pix, tmp))) {
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        }
+      } else {
+        memcpy(tmp, pix, ndbl);
+      }
+
+      if (lin->unity) {
+        for (i = 0; i < n; i++) {
+          img[i] = lin->cdelt[i] * (tmp[i] - lin->crpix[i]);
+        }
+
+      } else {
+        for (j = 0; j < n; j++) {
+          tmp[j] -= lin->crpix[j];
+        }
+
+        piximg = lin->piximg;
+        for (i = 0; i < n; i++) {
+          img[i] = 0.0;
+          for (j = 0; j < n; j++) {
+            img[i] += *(piximg++) * tmp[j];
+          }
+        }
+      }
+
+      if (lin->disseq) {
+        if ((status = disp2x(lin->disseq, img, tmp))) {
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        }
+
+        /* With sequent distortions, cdelt is not incorporated into piximg. */
+        for (i = 0; i < n; i++) {
+          img[i] = lin->cdelt[i] * tmp[i];
+        }
+      }
+
+      pix += nelem;
       img += nelem;
     }
   }
@@ -539,21 +800,26 @@ double imgcrd[];
 
 /*--------------------------------------------------------------------------*/
 
-int linx2p(lin, ncoord, nelem, imgcrd, pixcrd)
-
-struct linprm *lin;
-int ncoord, nelem;
-const double imgcrd[];
-double pixcrd[];
+int linx2p(
+  struct linprm *lin,
+  int ncoord,
+  int nelem,
+  const double imgcrd[],
+  double pixcrd[])
 
 {
-  int i, j, k, n, status;
+  static const char *function = "linx2p";
+
+  int i, j, k, n, ndbl, nelemn, status;
   register const double *img;
-  register double *imgpix, *pix;
+  register double *imgpix, *pix, *tmp;
+  struct wcserr **err;
 
 
   /* Initialize. */
   if (lin == 0x0) return LINERR_NULL_POINTER;
+  err = &(lin->err);
+
   if (lin->flag != LINSET) {
     if ((status = linset(lin))) return status;
   }
@@ -565,18 +831,23 @@ double pixcrd[];
   img = imgcrd;
   pix = pixcrd;
 
-  if (lin->unity) {
+  if (lin->simple) {
+    /* Handle the simplest and most common case with maximum efficiency. */
+    nelemn = nelem - n;
     for (k = 0; k < ncoord; k++) {
       for (j = 0; j < n; j++) {
         *(pix++) = (*(img++) / lin->cdelt[j]) + lin->crpix[j];
       }
 
-      pix += (nelem - n);
-      img += (nelem - n);
+      img += nelemn;
+      pix += nelemn;
     }
 
-  } else {
+  } else if (lin->affine) {
+    /* No distortions. */
+    nelemn = nelem - n;
     for (k = 0; k < ncoord; k++) {
+      /* cdelt will have been incorporated into imgpix. */
       imgpix = lin->imgpix;
 
       for (j = 0; j < n; j++) {
@@ -589,8 +860,51 @@ double pixcrd[];
         *(pix++) += lin->crpix[j];
       }
 
-      pix += (nelem - n);
       img += nelem;
+      pix += nelemn;
+    }
+
+  } else {
+    /* Distortions are present. */
+    ndbl = n * sizeof(double);
+    tmp  = lin->tmpcrd;
+
+    for (k = 0; k < ncoord; k++) {
+      if (lin->disseq) {
+        /* With sequent distortions, cdelt is not incorporated into imgpix. */
+        for (i = 0; i < n; i++) {
+          tmp[i] = img[i] / lin->cdelt[i];
+        }
+
+        if ((status = disx2p(lin->disseq, tmp, pix))) {
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        }
+
+        memcpy(tmp, pix, ndbl);
+
+      } else {
+        memcpy(tmp, img, ndbl);
+      }
+
+      imgpix = lin->imgpix;
+
+      for (j = 0; j < n; j++) {
+        pix[j] = lin->crpix[j];
+        for (i = 0; i < n; i++) {
+          pix[j] += *(imgpix++) * tmp[i];
+        }
+      }
+
+      if (lin->dispre) {
+        memcpy(tmp, pix, ndbl);
+
+        if ((status = disx2p(lin->dispre, tmp, pix))) {
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        }
+      }
+
+      img += nelem;
+      pix += nelem;
     }
   }
 
@@ -608,21 +922,21 @@ int matinv(int n, const double mat[], double inv[])
 
 
   /* Allocate memory for internal arrays. */
-  if (!(mxl = calloc(n, sizeof(int)))) {
+  if ((mxl = calloc(n, sizeof(int))) == 0x0) {
     return LINERR_MEMORY;
   }
-  if (!(lxm = calloc(n, sizeof(int)))) {
+  if ((lxm = calloc(n, sizeof(int))) == 0x0) {
     free(mxl);
     return LINERR_MEMORY;
   }
 
-  if (!(rowmax = calloc(n, sizeof(double)))) {
+  if ((rowmax = calloc(n, sizeof(double))) == 0x0) {
     free(mxl);
     free(lxm);
     return LINERR_MEMORY;
   }
 
-  if (!(lu = calloc(n*n, sizeof(double)))) {
+  if ((lu = calloc(n*n, sizeof(double))) == 0x0) {
     free(mxl);
     free(lxm);
     free(rowmax);
