@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 4.25.1.3 2015/03/15 08:59:20 mcalabre Exp $
+  $Id: wcsbth.l,v 4.25.1.4 2015/04/03 01:52:32 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -35,7 +35,7 @@
 *
 * Implementation notes
 * --------------------
-* wcsbth() may be invoked with an option that causes it to recognise the
+* wcsbth() may be invoked with an option that causes it to recognize the
 * image-header form of WCS keywords as defaults for each alternate coordinate
 * representation (up to 27).  By design, with this option enabled wcsbth() can
 * also handle primary image and image extension headers, effectively treating
@@ -1372,7 +1372,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (relax & WCSHDR_reject) {
 	      /* Violates the basic FITS standard. */
-	      errmsg = "indices in parameterised keywords must not have "
+	      errmsg = "indices in parameterized keywords must not have "
 	               "leading zeroes";
 	      BEGIN(ERROR);
 	
@@ -1544,7 +1544,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	      BEGIN(VALUE);
 	
 	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "indices in parameterised keywords must not have "
+	      errmsg = "indices in parameterized keywords must not have "
 	             "leading zeroes";
 	      BEGIN(ERROR);
 	
@@ -1932,7 +1932,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	      BEGIN(VALUE);
 	
 	    } else if (relax & WCSHDR_reject) {
-	      errmsg = "indices in parameterised keywords must not have "
+	      errmsg = "indices in parameterized keywords must not have "
 	               "leading zeroes";
 	      BEGIN(ERROR);
 	
@@ -2365,7 +2365,7 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	
 	    } else if (2 < ctrl) {
 	      nother++;
-	      wcsfprintf(stderr, "%.80s\n  Not a recognised WCS keyword.\n",
+	      wcsfprintf(stderr, "%.80s\n  Not a recognized WCS keyword.\n",
 	        keyrec);
 	    }
 	  }
@@ -2472,9 +2472,9 @@ int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 	      wcsfprintf(stderr, "\n");
 	      wcsfprintf(stderr, "%5d keyrecord%s rejected for syntax or "
 	        "other errors,\n", *nreject, (*nreject==1)?" was":"s were");
-	      wcsfprintf(stderr, "%5d %s recognised as syntactically valid, "
+	      wcsfprintf(stderr, "%5d %s recognized as syntactically valid, "
 	        "and\n", nvalid, (nvalid==1)?"was":"were");
-	      wcsfprintf(stderr, "%5d other%s were not recognised as WCS "
+	      wcsfprintf(stderr, "%5d other%s were not recognized as WCS "
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	

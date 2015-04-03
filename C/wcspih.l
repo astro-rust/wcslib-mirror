@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 4.25.1.3 2015/03/15 08:59:20 mcalabre Exp $
+  $Id: wcspih.l,v 4.25.1.4 2015/04/03 01:53:15 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -679,7 +679,7 @@ jmp_buf wcspih_abort_jmp_env;
 <CCCCCia>00{I1} {
 	  if (relax & WCSHDR_reject) {
 	    /* Violates the basic FITS standard. */
-	    errmsg = "indices in parameterised keywords must not have "
+	    errmsg = "indices in parameterized keywords must not have "
 	             "leading zeroes";
 	    BEGIN(ERROR);
 	
@@ -748,7 +748,7 @@ jmp_buf wcspih_abort_jmp_env;
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "indices in parameterised keywords must not have "
+	    errmsg = "indices in parameterized keywords must not have "
 	             "leading zeroes";
 	    BEGIN(ERROR);
 	
@@ -905,7 +905,7 @@ jmp_buf wcspih_abort_jmp_env;
 	    BEGIN(VALUE);
 	
 	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "indices in parameterised keywords must not have "
+	    errmsg = "indices in parameterized keywords must not have "
 	             "leading zeroes";
 	    BEGIN(ERROR);
 	
@@ -1026,7 +1026,6 @@ jmp_buf wcspih_abort_jmp_env;
 	  } else {
 	    /* Read the keyvalue. */
 	    sscanf(yytext, "%d", &inttmp);
-	    
 	
 	    BEGIN(COMMENT);
 	  }
@@ -1214,7 +1213,7 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	    } else if (2 < ctrl) {
 	      nother++;
-	      wcsfprintf(stderr, "%.80s\n  Not a recognised WCS keyword.\n",
+	      wcsfprintf(stderr, "%.80s\n  Not a recognized WCS keyword.\n",
 	        keyrec);
 	    }
 	  }
@@ -1316,9 +1315,9 @@ jmp_buf wcspih_abort_jmp_env;
 	      wcsfprintf(stderr, "\n");
 	      wcsfprintf(stderr, "%5d keyrecord%s rejected for syntax or "
 	        "other errors,\n", *nreject, (*nreject==1)?" was":"s were");
-	      wcsfprintf(stderr, "%5d %s recognised as syntactically valid, "
+	      wcsfprintf(stderr, "%5d %s recognized as syntactically valid, "
 	        "and\n", nvalid, (nvalid==1)?"was":"were");
-	      wcsfprintf(stderr, "%5d other%s were not recognised as WCS "
+	      wcsfprintf(stderr, "%5d other%s were not recognized as WCS "
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
