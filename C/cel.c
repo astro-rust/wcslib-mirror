@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 4.25.1.3 2015/04/03 01:48:54 mcalabre Exp $
+  $Id: cel.c,v 4.25.1.4 2015/04/03 04:07:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -172,7 +172,7 @@ int celperr(const struct celprm *cel, const char *prefix)
 {
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
-  if (!wcserr_prt(cel->err, prefix)) {
+  if (cel->err && wcserr_prt(cel->err, prefix) == 0) {
     wcserr_prt(cel->prj.err, prefix);
   }
 
