@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tfitshdr.c,v 4.25.1.3 2015/03/13 06:48:43 mcalabre Exp $
+  $Id: tfitshdr.c,v 4.25.1.4 2015/04/03 07:09:34 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -32,9 +32,8 @@
 * CFITSIO if the DO_CFITSIO preprocessor is defined, or read directly using
 * fgets() otherwise.
 *
-* If the DO_WCSHDR preprocessor macro is defined, wcshdr() will be called
-* first to extract all WCS-related keyrecords from the input header before
-* passing it on to fitshdr().
+* wcshdr() is called first to extract all WCS-related keyrecords from the
+* input header before passing it on to fitshdr().
 *
 *---------------------------------------------------------------------------*/
 
@@ -48,10 +47,7 @@
 #include <fitsio.h>
 #endif
 
-#ifdef DO_WCSHDR
 #include <wcshdr.h>
-#endif
-
 #include <fitshdr.h>
 
 int main()
@@ -71,10 +67,8 @@ int main()
   FILE *fptr;
 #endif
 
-#ifdef DO_WCSHDR
   struct wcsprm *wcs;
   int  ctrl, nwcs, relax;
-#endif
 
 
   /* Set line buffering in case stdout is redirected to a file, otherwise
@@ -132,7 +126,6 @@ int main()
   printf("Found %d header keyrecords.\n", nkeyrec);
 
 
-#ifdef DO_WCSHDR
   /* Cull recognized, syntactically valid WCS keyrecords from the header. */
   relax = WCSHDR_all;
   ctrl = -1;
@@ -144,7 +137,6 @@ int main()
 
   /* Number remaining. */
   nkeyrec = strlen(header) / 80;
-#endif
 
 
   /* Specific keywords to be located or culled. */
