@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 4.25.1.5 2015/04/03 04:02:46 mcalabre Exp $
+  $Id: wcs.c,v 4.25.1.6 2015/04/05 06:00:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1744,7 +1744,7 @@ int wcsset(struct wcsprm *wcs)
     if (strncmp(wcsprj->code, "TPU", 3) == 0 ||
         strncmp(wcsprj->code, "TPV", 3) == 0) {
       /* Translate the PV parameters. */
-      if ((dis = calloc(naxis, sizeof(struct disprm))) == 0x0) {
+      if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
         return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
       }
 
@@ -1814,7 +1814,7 @@ int wcsset(struct wcsprm *wcs)
       }
 
       /* Allocate distortion parameter arrays. */
-      disalloc(dis);
+      disparms(dis);
 
       /* Copy the distortion parameters. */
       for (k = 0; k < wcs->npv; k++) {
