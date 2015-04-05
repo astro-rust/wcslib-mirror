@@ -22,56 +22,50 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: lin_f.c,v 4.25.1.3 2015/04/05 06:43:54 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
+#include <string.h>
 
+#include <wcserr.h>
+#include <dis.h>
 #include <lin.h>
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
-#define linini_  F77_FUNC(linini,  LININI)
-#define lincpy_  F77_FUNC(lincpy,  LINCPY)
 #define linput_  F77_FUNC(linput,  LINPUT)
+#define linptd_  F77_FUNC(linptd,  LINPTD)
+#define linpti_  F77_FUNC(linpti,  LINPTI)
 #define linget_  F77_FUNC(linget,  LINGET)
+#define lingtd_  F77_FUNC(lingtd,  LINGTD)
+#define lingti_  F77_FUNC(lingti,  LINGTI)
+
+#define linini_  F77_FUNC(linini,  LININI)
+#define lindis_  F77_FUNC(lindis,  LINDIS)
+#define lincpy_  F77_FUNC(lincpy,  LINCPY)
 #define linfree_ F77_FUNC(linfree, LINFREE)
 #define linprt_  F77_FUNC(linprt,  LINPRT)
+#define linperr_ F77_FUNC(linperr, LINPERR)
 #define linset_  F77_FUNC(linset,  LINSET)
 #define linp2x_  F77_FUNC(linp2x,  LINP2X)
 #define linx2p_  F77_FUNC(linx2p,  LINX2P)
-
-#define linptd_  F77_FUNC(linptd,  LINPTD)
-#define linpti_  F77_FUNC(linpti,  LINPTI)
-#define lingtd_  F77_FUNC(lingtd,  LINGTD)
-#define lingti_  F77_FUNC(lingti,  LINGTI)
 
 #define LIN_FLAG   100
 #define LIN_NAXIS  101
 #define LIN_CRPIX  102
 #define LIN_PC     103
 #define LIN_CDELT  104
+#define LIN_DISPRE 105
+#define LIN_DISSEQ 106
 
 #define LIN_PIXIMG 200
 #define LIN_IMGPIX 201
-#define LIN_UNITY  202
-#define LIN_ERR    203
-
-/*--------------------------------------------------------------------------*/
-
-int linini_(const int *naxis, int *lin)
-
-{
-  return linini(1, *naxis, (struct linprm *)lin);
-}
-
-/*--------------------------------------------------------------------------*/
-
-int lincpy_(const int *linsrc, int *lindst)
-
-{
-  return lincpy(1, (const struct linprm *)linsrc, (struct linprm *)lindst);
-}
+#define LIN_INAXIS 202
+#define LIN_UNITY  203
+#define LIN_AFFINE 204
+#define LIN_SIMPLE 205
+#define LIN_ERR    206
 
 /*--------------------------------------------------------------------------*/
 
@@ -83,7 +77,7 @@ int linput_(
   const int *j)
 
 {
-  int i0, j0, k;
+  int i0, j0, k, status = 0;
   const int *ivalp;
   const double *dvalp;
   struct linprm *linp;
@@ -97,14 +91,13 @@ int linput_(
   i0 = *i - 1;
   j0 = *j - 1;
 
-  linp->flag = 0;
-
   switch (*what) {
   case LIN_FLAG:
     linp->flag = *ivalp;
     break;
   case LIN_NAXIS:
     linp->naxis = *ivalp;
+    linp->flag = 0;
     break;
   case LIN_CRPIX:
     linp->crpix[i0] = *dvalp;
@@ -112,24 +105,36 @@ int linput_(
   case LIN_PC:
     k = (i0)*(linp->naxis) + (j0);
     *(linp->pc+k) = *dvalp;
+    linp->flag = 0;
     break;
   case LIN_CDELT:
     linp->cdelt[i0] = *dvalp;
+    linp->flag = 0;
+    break;
+  case LIN_DISPRE:
+    /* N.B. value is the address of an allocated disprm struct. */
+    status = lindis(1, linp, (struct disprm *)value);
+    linp->flag = 0;
+    break;
+  case LIN_DISSEQ:
+    /* N.B. value is the address of an allocated disprm struct. */
+    status = lindis(2, linp, (struct disprm *)value);
+    linp->flag = 0;
     break;
   default:
     return 1;
   }
 
-  return 0;
+  return status;
 }
 
-int linptd_( int *lin, const int *what, const double *value,
+int linptd_(int *lin, const int *what, const double *value,
   const int *i, const int *j)
 {
   return linput_(lin, what, value, i, j);
 }
 
-int linpti_( int *lin, const int *what, const int *value,
+int linpti_(int *lin, const int *what, const int *value,
   const int *i, const int *j)
 {
   return linput_(lin, what, value, i, j);
@@ -143,6 +148,7 @@ int linget_(const int *lin, const int *what, void *value)
   int i, j, k, naxis;
   int *ivalp;
   double *dvalp;
+  struct disprm **disvalp;
   const int *ilinp;
   const double *dlinp;
   const struct linprm *linp;
@@ -151,6 +157,7 @@ int linget_(const int *lin, const int *what, void *value)
   linp  = (const struct linprm *)lin;
   ivalp = (int *)value;
   dvalp = (double *)value;
+  disvalp = (struct disprm **)value;
 
   naxis = linp->naxis;
 
@@ -181,6 +188,14 @@ int linget_(const int *lin, const int *what, void *value)
       *(dvalp++) = linp->cdelt[i];
     }
     break;
+  case LIN_DISPRE:
+    /* N.B. the value returned is the address of a disprm struct. */
+    *disvalp = linp->dispre;
+    break;
+  case LIN_DISSEQ:
+    /* N.B. the value returned is the address of a disprm struct. */
+    *disvalp = linp->disseq;
+    break;
   case LIN_PIXIMG:
     /* C row-major to FORTRAN column-major. */
     for (j = 0; j < naxis; j++) {
@@ -201,8 +216,17 @@ int linget_(const int *lin, const int *what, void *value)
       }
     }
     break;
+  case LIN_INAXIS:
+    *ivalp = linp->i_naxis;
+    break;
   case LIN_UNITY:
     *ivalp = linp->unity;
+    break;
+  case LIN_AFFINE:
+    *ivalp = linp->affine;
+    break;
+  case LIN_SIMPLE:
+    *ivalp = linp->simple;
     break;
   case LIN_ERR:
     /* Copy the contents of the wcserr struct. */
@@ -236,6 +260,30 @@ int lingti_(const int *lin, const int *what, int *value)
 
 /*--------------------------------------------------------------------------*/
 
+int linini_(const int *naxis, int *lin)
+
+{
+  return linini(1, *naxis, (struct linprm *)lin);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int lindis_(const int *sequence, int *lin, int *dis)
+
+{
+  return lindis(*sequence, (struct linprm *)lin, (struct disprm *)dis);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int lincpy_(const int *linsrc, int *lindst)
+
+{
+  return lincpy(1, (const struct linprm *)linsrc, (struct linprm *)lindst);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int linfree_(int *lin)
 
 {
@@ -244,14 +292,42 @@ int linfree_(int *lin)
 
 /*--------------------------------------------------------------------------*/
 
-int linprt_(int *lin)
+int linprt_(const int *lin)
 
 {
   /* This may or may not force the Fortran I/O buffers to be flushed.  If
    * not, try CALL FLUSH(6) before calling LINPRT in the Fortran code. */
   fflush(NULL);
 
-  return linprt((struct linprm *)lin);
+  return linprt((const struct linprm *)lin);
+}
+
+/*--------------------------------------------------------------------------*/
+
+/* prefix should be null-terminated, or else of length 72 in which case
+ * trailing blanks are not significant. */
+
+int linperr_(int *lin, const char prefix[72])
+
+{
+  char prefix_[72];
+  int  i;
+
+  strncpy(prefix_, prefix, 72);
+  if (prefix_[71] == ' ') {
+    for (i = 70; i >= 0; i--) {
+      if (prefix_[i] != ' ') break;
+      prefix_[i] = '\0';
+    }
+  } else {
+    prefix_[71] = '\0';
+  }
+
+  /* This may or may not force the Fortran I/O buffers to be flushed. */
+  /* If not, try CALL FLUSH(6) before calling LINPERR in the Fortran code. */
+  fflush(NULL);
+
+  return linperr((struct linprm *)lin, prefix_);
 }
 
 /*--------------------------------------------------------------------------*/
