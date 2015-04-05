@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.6 2015/04/03 07:08:41 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.7 2015/04/05 08:27:41 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -104,7 +104,7 @@ TESTS := $(filter-out $(TEST_X), $(TESTS))
 
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 
-ADDRE := 0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*
+ADDRE := 0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*
 
 # Pattern rules
 #--------------
