@@ -22,16 +22,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsfix_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: wcsfix_data.f,v 4.25.1.3 2015/04/05 06:39:12 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA WCSFIX_BLOCK_DATA
 
-      CHARACTER WCSFIX_ERRMSG(0:10)*80
+      CHARACTER WCSFIX_ERRMSG(-1:10)*80
 
       COMMON /WCSFIX_DATA/ WCSFIX_ERRMSG
 
       DATA WCSFIX_ERRMSG /
+     :  'No change (not an error)',
      :  'Success',
      :  'Null wcsprm pointer passed',
      :  'Memory allocation failed',
