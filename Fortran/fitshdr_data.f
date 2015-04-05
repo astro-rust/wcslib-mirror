@@ -22,18 +22,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fitshdr_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: fitshdr_data.f,v 4.25.1.3 2015/04/05 06:34:03 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA FITSHDR_BLOCK_DATA
 
-      CHARACTER FITSHDR_ERRMSG(0:2)*80
+      CHARACTER FITSHDR_ERRMSG(0:3)*80
 
       COMMON /FITSHDR_DATA/ FITSHDR_ERRMSG
 
       DATA FITSHDR_ERRMSG /
      :  'Success',
      :  'Null fitskey pointer-pointer passed',
-     :  'Memory allocation failed'/
+     :  'Memory allocation failed',
+     :  'Fatal error returned by Flex parser'/
 
       END
