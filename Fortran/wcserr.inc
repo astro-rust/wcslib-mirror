@@ -22,14 +22,15 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcserr.inc,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: wcserr.inc,v 4.25.1.3 2015/04/05 06:29:19 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  WCSERR_ENABLE, WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
-     :          WCSERR_PRT
-      INTEGER   WCSERR_ENABLE, WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
-     :          WCSERR_PRT
+      EXTERNAL  WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
+     :          WCSERR_ENABLE, WCSERR_PRT, WCSERR_CLEAR
+
+      INTEGER   WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
+     :          WCSERR_ENABLE, WCSERR_PRT, WCSERR_CLEAR
 
 *     Length of the WCSERR data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 44 on 32-bit machines.
@@ -37,8 +38,8 @@
       PARAMETER (ERRLEN = 46)
 
 *     Codes for WCSERR data structure elements used by WCSERR_GET.
-      INTEGER   WCSERR_FILE, WCSERR_FUNCTION, WCSERR_LINE_NO,
-     :          WCSERR_MSG, WCSERR_STATUS
+      INTEGER   WCSERR_STATUS, WCSERR_LINE_NO, WCSERR_FUNCTION,
+     :          WCSERR_FILE, WCSERR_MSG
 
       PARAMETER (WCSERR_STATUS   = 200)
       PARAMETER (WCSERR_LINE_NO  = 201)
