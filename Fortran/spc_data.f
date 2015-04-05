@@ -22,16 +22,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: spc_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: spc_data.f,v 4.25.1.3 2015/04/05 06:35:05 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA SPC_BLOCK_DATA
 
-      CHARACTER SPC_ERRMSG(0:4)*80
+      CHARACTER SPC_ERRMSG(-1:4)*80
 
       COMMON /SPC_DATA/ SPC_ERRMSG
 
       DATA SPC_ERRMSG /
+     :  'No change (not an error)',
      :  'Success',
      :  'Null spcprm pointer passed',
      :  'Invalid spectral parameters',
