@@ -22,11 +22,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: spx_f.c,v 4.25.1.3 2015/04/05 07:01:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
 
+#include <wcserr.h>
 #include <spx.h>
 
 /* Fortran name mangling. */
