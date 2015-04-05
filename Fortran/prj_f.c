@@ -22,29 +22,31 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: prj_f.c,v 4.25.1.3 2015/04/05 06:47:15 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
 #include <string.h>
 
+#include <wcserr.h>
 #include <prj.h>
 
-/* Fortran name mangling. */
+/* Fortran name mangling (see below for the remainder). */
 #include <wcsconfig_f77.h>
-#define prjini_  F77_FUNC(prjini,  PRJINI)
 #define prjput_  F77_FUNC(prjput,  PRJPUT)
-#define prjget_  F77_FUNC(prjget,  PRJGET)
-#define prjfree_ F77_FUNC(prjfree, PRJFREE)
-#define prjprt_  F77_FUNC(prjprt,  PRJPRT)
-#define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
-
 #define prjptc_  F77_FUNC(prjptc,  PRJPTC)
 #define prjptd_  F77_FUNC(prjptd,  PRJPTD)
 #define prjpti_  F77_FUNC(prjpti,  PRJPTI)
+#define prjget_  F77_FUNC(prjget,  PRJGET)
 #define prjgtc_  F77_FUNC(prjgtc,  PRJGTC)
 #define prjgtd_  F77_FUNC(prjgtd,  PRJGTD)
 #define prjgti_  F77_FUNC(prjgti,  PRJGTI)
+
+#define prjini_  F77_FUNC(prjini,  PRJINI)
+#define prjfree_ F77_FUNC(prjfree, PRJFREE)
+#define prjprt_  F77_FUNC(prjprt,  PRJPRT)
+#define prjperr_ F77_FUNC(prjperr, PRJPERR)
+#define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
 
 #define PRJ_FLAG      100
 #define PRJ_CODE      101
@@ -70,14 +72,6 @@
 
 /*--------------------------------------------------------------------------*/
 
-int prjini_(int *prj)
-
-{
-  return prjini((struct prjprm *)prj);
-}
-
-/*--------------------------------------------------------------------------*/
-
 int prjput_(int *prj, const int *what, const void *value, const int *m)
 
 {
@@ -92,8 +86,6 @@ int prjput_(int *prj, const int *what, const void *value, const int *m)
   ivalp = (const int *)value;
   dvalp = (const double *)value;
 
-  prjp->flag = 0;
-
   switch (*what) {
   case PRJ_FLAG:
     prjp->flag = *ivalp;
@@ -101,18 +93,23 @@ int prjput_(int *prj, const int *what, const void *value, const int *m)
   case PRJ_CODE:
     strncpy(prjp->code, cvalp, 3);
     prjp->code[3] = '\0';
+    prjp->flag = 0;
     break;
   case PRJ_R0:
     prjp->r0 = *dvalp;
+    prjp->flag = 0;
     break;
   case PRJ_PV:
     prjp->pv[*m] = *dvalp;
+    prjp->flag = 0;
     break;
   case PRJ_PHI0:
     prjp->phi0 = *dvalp;
+    prjp->flag = 0;
     break;
   case PRJ_THETA0:
     prjp->theta0 = *dvalp;
+    prjp->flag = 0;
     break;
   case PRJ_BOUNDS:
     prjp->bounds = *ivalp;
@@ -256,6 +253,14 @@ int prjgti_(const int *prj, const int *what, int *value)
 
 /*--------------------------------------------------------------------------*/
 
+int prjini_(int *prj)
+
+{
+  return prjini((struct prjprm *)prj);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int prjfree_(int *prj)
 
 {
@@ -264,14 +269,42 @@ int prjfree_(int *prj)
 
 /*--------------------------------------------------------------------------*/
 
-int prjprt_(int *prj)
+int prjprt_(const int *prj)
 
 {
   /* This may or may not force the Fortran I/O buffers to be flushed.  If
    * not, try CALL FLUSH(6) before calling PRJPRT in the Fortran code. */
   fflush(NULL);
 
-  return prjprt((struct prjprm *)prj);
+  return prjprt((const struct prjprm *)prj);
+}
+
+/*--------------------------------------------------------------------------*/
+
+/* prefix should be null-terminated, or else of length 72 in which case
+ * trailing blanks are not significant. */
+
+int prjperr_(int *prj, const char prefix[72])
+
+{
+  char prefix_[72];
+  int  i;
+
+  strncpy(prefix_, prefix, 72);
+  if (prefix_[71] == ' ') {
+    for (i = 70; i >= 0; i--) {
+      if (prefix_[i] != ' ') break;
+      prefix_[i] = '\0';
+    }
+  } else {
+    prefix_[71] = '\0';
+  }
+
+  /* This may or may not force the Fortran I/O buffers to be flushed. */
+  /* If not, try CALL FLUSH(6) before calling PRJPERR in the Fortran code. */
+  fflush(NULL);
+
+  return wcserr_prt(((struct prjprm *)prj)->err, prefix_);
 }
 
 /*--------------------------------------------------------------------------*/
