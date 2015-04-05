@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.25 - an implementation of the FITS WCS standard.
+  WCSLIB 5.0 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcscompare.c,v 4.25.1.3 2015/03/06 03:02:01 mcalabre Exp $
+  $Id: twcscompare.c,v 5.0 2015/04/05 12:25:01 mcalabre Exp $
 *=============================================================================
 *
 * Test wcscompare().

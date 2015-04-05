@@ -1,3 +1,66 @@
+WCSLIB version 5.0 (2015/04/05)
+--------------------------------
+
+* C library
+
+  - Implemented the framework of WCS Paper IV (the draft distortions
+    proposal) based on a new struct, disprm, and suite of routines with
+    header dis.h: disini(), disalloc(), discpy(), disfree(), disprt(),
+    disset(), disp2x(), and disx2p().  New test program tdis1.
+    
+    Consequent changes to the linprm struct have altered its ABI, thus
+    necessitating an increment in the WCSLIB major verion number.
+
+  - wcsset() now recognises the "TPV" projection proposed in an early
+    draft of WCS Paper II, and translates it into a disprm distortion.
+    Additionally, it recognises "TPU" as equivalent to "TPV" but using
+    a prior distortion (coming before the linear transformation matrix)
+    rather than sequent (coming after it).
+
+  - Added a "lint" function to wcsware to check a FITS header for
+    conformance to the WCS standard.  New test program twcslint.
+
+  - In wcspih() and wcsbth(), added relaxation flags to allow PC0i_0ja,
+    PV0j_0ma, and PS0j_0ma (i.e. with leading zeroes on the index).
+
+  - Added wcslib_version() to return the WCSLIB version number, as
+    suggested by Ole Streicher.
+
+  - Fixed problems uncovered by valgrind in prjbchk() (reported by
+    Ger van Diepen), sphx2s(), sphx2s(), spcspxe(), spcxpse(), tabini(),
+    and wcshdo_util().
+
+  - Tidied up error reporting, particularly relating to translating
+    status returns from lower-level functions.  New functions linperr()
+    and celperr() report error messages from the structs they contain
+    in addition to their own.
+
+  - Changed output formatting of floating point values in linprt(),
+    celprt(), prjprt(), spcprt(), tabprt(), and wcsprt().  Updated the
+    test output reference files for tbth1, tpih1, twcsfix, twcssub, and
+    twcstab to suit.
+
+  - Tidied up several of the test programs, mostly to free memory
+    explicitly before exit so that valgrind doesn't report leaks.
+
+* Fortran wrappers
+
+  - Wrappers for the new distortion functions.  New test programs
+    tdis1.f and tdis2.f.
+
+  - Updates following changes to wcspih() and wcsbth().
+
+  - Added wrappers for linperr() and celperr().  Also added prjperr_(),
+    spcperr_(), and tabperr_() as convenient wrappers on wcserr_prt().
+
+  - Wrapper for wcslib_version().
+
+* PGSBOX
+
+  - In PGCRLB, fixed an incorrect use of the MOD intrinsic reported by
+    'gfortran -std=f95' via Jean-Baptiste Marquette.
+
+
 WCSLIB version 4.25.1 (2015/01/05)
 ----------------------------------
 
@@ -2181,4 +2244,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 4.25.1.2 2015/01/05 03:28:58 mcalabre Exp $
+$Id: CHANGES,v 5.0 2015/04/05 12:25:02 mcalabre Exp $

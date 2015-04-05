@@ -1,0 +1,106 @@
+#-----------------------------------------------------------------------------
+# WCSLIB 5.0 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2015, Mark Calabretta
+#
+# This file is part of WCSLIB.
+#
+# WCSLIB is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+# more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with WCSLIB.  If not, see http://www.gnu.org/licenses.
+#
+# Direct correspondence concerning WCSLIB to mark@calabretta.id.au
+#
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: TPV7.keyrec,v 5.0 2015/04/05 12:25:01 mcalabre Exp $
+#-----------------------------------------------------------------------------
+#
+# FITS header keyrecords used for testing the handling of the "TPV" projection
+# by wcsset() and the disprm routines.
+#
+# Use 'tofits' (supplied) to convert this file to proper FITS format via
+#
+#     tofits < TPV7.keyrec > TPV7.fits
+#
+# Lines in this file beginning with '#' are ignored by tofits.
+#
+#-----------------------------------------------------------------------------
+SIMPLE  =                    T / Conform to FITS standard
+BITPIX  =                  -32 / IEEE single precision floating point
+NAXIS   =                    2 / 2-D image
+NAXIS1  =                 8192 / Length of axis 1
+NAXIS2  =                 8192 / Length of axis 2
+
+WCSAXES =                    2 / Two coordinate axes
+CRPIX1  =               4096.0 / Pixel coordinate of reference point
+CRPIX2  =               4096.0 / Pixel coordinate of reference point
+PC1_1   =          0.866025404 / Linear transformation matrix element
+PC1_2   =          0.500000000 / Linear transformation matrix element
+PC2_1   =         -0.500000000 / Linear transformation matrix element
+PC2_2   =          0.866025404 / Linear transformation matrix element
+CDELT1  =                -0.01 / [deg] x-scale
+CDELT2  =                 0.01 / [deg] y-scale
+CUNIT1  = 'deg'                / Degree units are required
+CUNIT2  = 'deg'                / Degree units are required
+CTYPE1  = 'RA---TPV'           / TAN (gnomonic) projection + prior distortions
+CTYPE2  = 'DEC--TPV'           / TAN (gnomonic) projection + prior distortions
+CRVAL1  =                150.0 / [deg] Right ascension at the reference point
+CRVAL2  =                -30.0 / [deg] Declination at the reference point
+LONPOLE =                180.0 / [deg] Native longitude of the NCP
+EQUINOX =               2000.0 / [yr] Equinox of equatorial coordinates
+
+COMMENT  -----------------------------------------------------------------------
+COMMENT  TPV coefficients for DEIMOS CCD distortion:
+COMMENT  -----------------------------------------------------------------------
+PV1_0   =        3.0939038E-01 / TPV coefficient: 1
+PV1_1   =        9.8842111E-01 / TPV coefficient: x
+PV1_3   =       -2.1923537E-03 / TPV coefficient: r
+PV1_4   =        2.8380911E-06 / TPV coefficient: xx
+PV1_6   =        3.6847677E-06 / TPV coefficient: yy
+PV1_7   =        9.6423020E-10 / TPV coefficient: xxx
+PV1_9   =        6.0581305E-10 / TPV coefficient: xyy
+PV1_11  =       -4.0302249E-09 / TPV coefficient: rrr
+PV1_12  =        1.7927040E-12 / TPV coefficient: xxxx
+PV1_14  =        3.5994619E-12 / TPV coefficient: xxyy
+PV1_16  =        1.7547166E-12 / TPV coefficient: yyyy
+PV1_17  =       -2.0309873E-17 / TPV coefficient: xxxxx
+PV1_19  =       -2.2638628E-17 / TPV coefficient: xxxyy
+PV1_21  =        3.6912827E-18 / TPV coefficient: xyyyy
+PV1_23  =       -3.7770972E-16 / TPV coefficient: rrrrr
+PV1_24  =        4.0080945E-20 / TPV coefficient: xxxxxx
+PV1_26  =        1.1799892E-19 / TPV coefficient: xxxxyy
+PV1_28  =        1.1810387E-19 / TPV coefficient: xxyyyy
+PV1_30  =        4.0113938E-20 / TPV coefficient: yyyyyy
+PV1_31  =        3.0321154E-25 / TPV coefficient: xxxxxxx
+PV1_33  =        6.3742904E-25 / TPV coefficient: xxxxxyy
+PV1_35  =        2.0537657E-25 / TPV coefficient: xxxyyyy
+PV1_37  =       -1.9848702E-25 / TPV coefficient: xyyyyyy
+PV1_39  =       -1.6392798E-24 / TPV coefficient: rrrrrrr
+
+PV2_1   =        9.9348652E-01 / TPV coefficient: y
+PV2_5   =       -1.8103805E-06 / TPV coefficient: yx
+PV2_7   =        4.7932276E-11 / TPV coefficient: yyy
+PV2_9   =        6.1848457E-10 / TPV coefficient: yxx
+PV2_13  =        1.4059187E-13 / TPV coefficient: yyyx
+PV2_15  =        8.7740187E-14 / TPV coefficient: yxxx
+PV2_17  =        2.8940294E-17 / TPV coefficient: yyyyy
+PV2_19  =        1.5913817E-18 / TPV coefficient: yyyxx
+PV2_21  =       -1.0279657E-17 / TPV coefficient: yxxxx
+PV2_25  =       -2.8008330E-21 / TPV coefficient: yyyyyx
+PV2_27  =       -3.2402087E-21 / TPV coefficient: yyyxxx
+PV2_29  =       -7.9355520E-22 / TPV coefficient: yxxxxx
+PV2_31  =       -6.7738093E-25 / TPV coefficient: yyyyyyy
+PV2_33  =       -3.0173086E-25 / TPV coefficient: yyyyyxx
+PV2_35  =        2.8026002E-25 / TPV coefficient: yyyxxxx
+PV2_37  =        1.4550459E-25 / TPV coefficient: yxxxxxx
+
+END
