@@ -22,9 +22,9 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsmath.inc,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: wcsmath.inc,v 4.25.1.3 2015/04/05 09:16:48 mcalabre Exp $
 *=======================================================================
 
 *     The value used to represent an undefined parameter.
       DOUBLE PRECISION UNDEFINED
-      PARAMETER (UNDEFINED = 987654321.0D99) 
+      PARAMETER (UNDEFINED = 987654321.0D99)
