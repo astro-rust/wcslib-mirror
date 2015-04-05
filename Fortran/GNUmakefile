@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 4.25.1.3 2015/04/03 07:44:59 mcalabre Exp $
+# $Id: GNUmakefile,v 4.25.1.4 2015/04/05 06:54:51 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -66,8 +66,8 @@ vpath %.in ..
 # For building and exercising the test suite
 # ------------------------------------------
 # Test programs that don't require CFITSIO or PGPLOT.
-TEST_N := tlin tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 tfitshdr tunits \
-          twcsfix
+TEST_N := tlin tdis1 tdis2 tlog tprj1 tsph tspx ttab1 twcs twcssub tpih1 \
+          tfitshdr tunits twcsfix
 
 # Test programs that require CFITSIO (they don't need PGPLOT).
 TEST_C := twcstab
@@ -143,7 +143,7 @@ $(PICLIB)(%.o) : %.f
 	   $(FC) $(FFLAGS) -c $<
 
 %.fits : ../C/test/%.keyrec tofits
-	   sed '/^BADKEYREC/q' $< | ./tofits > $@
+	   ./tofits < $< > $@
 
 run_% : %
 	-@ echo ''
@@ -255,7 +255,7 @@ cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N)
 	-  $(RM) $(TEST_P) tpih2 twcstab
-	-  $(RM) tofits fitshdr.fits pih.fits test_results
+	-  $(RM) tofits fitshdr.fits pih.fits TPV7.fits test_results
 
 cleanest distclean realclean : cleaner
 	-  $(RM) $(WCSLIB) $(PICLIB) $(SHRLIB)
@@ -338,6 +338,8 @@ $(WCSLIB)(wcsunits_f.o) : wcsconfig_f77.h wcserr.h wcsunits.h wcsutil.h
 tcel1   : cel.inc prj.inc
 tfitshdr: fitshdr.inc wcshdr.inc
 tlin    : lin.inc
+tdis1   : wcserr.inc wcshdr.inc lin.inc
+tdis2   : wcserr.inc wcshdr.inc lin.inc dis.inc
 tlog    : log.inc
 tpih1   : wcs.inc wcsfix.inc wcshdr.inc
 tpih2   : wcs.inc wcshdr.inc
@@ -355,6 +357,7 @@ twcsmix : cel.inc lin.inc prj.inc wcs.inc
 twcssub : wcs.inc
 twcstab : getwcstab.inc wcs.inc wcsfix.inc wcshdr.inc
 
+run_tdis1 run_tdis2 : TPV7.fits
 run_tfitshdr : fitshdr.fits
 run_tpih1 run_tpih2: pih.fits
 run_twcstab: ../C/wcstab.fits
