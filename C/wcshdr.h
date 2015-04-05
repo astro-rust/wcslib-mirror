@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 4.25.1.3 2015/03/15 08:47:22 mcalabre Exp $
+  $Id: wcshdr.h,v 4.25.1.4 2015/04/05 06:38:51 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the FITS World Coordinate System
@@ -415,7 +415,7 @@
 *   4: WCS Paper I mistakenly defined the pixel list form of WCSNAMEa as
 *      TWCSna instead of WCSNna; the 'T' is meant to substitute for the axis
 *      number in the binary table form of the keyword - note that keywords
-*      defined in WCS Papers II and III that are not parameterised by axis
+*      defined in WCS Papers II and III that are not parameterized by axis
 *      number have identical forms for binary tables and pixel lists.
 *      Consequently wcsbth() always treats WCSNna and TWCSna as equivalent.
 *
@@ -490,10 +490,10 @@
 *      - WCSHDR_PV0i_0ma: Accept PV0i_0ja (wcspih()).
 *      - WCSHDR_PS0i_0ma: Accept PS0i_0ja (wcspih()).
 *              Allow the numerical index to have a leading zero in doubly-
-*              parameterised keywords, for example, PC01_01.  WCS Paper I
+*              parameterized keywords, for example, PC01_01.  WCS Paper I
 *              (Sects 2.1.2 & 2.1.4) explicitly disallows leading zeroes.
 *              The FITS 3.0 standard document (Sect. 4.1.2.1) states that the
-*              index in singly-parameterised keywords (e.g. CTYPEia) "shall
+*              index in singly-parameterized keywords (e.g. CTYPEia) "shall
 *              not have leading zeroes", and later in Sect. 8.1 that "leading
 *              zeroes must not be used" on PVi_ma and PSi_ma.  However, by an
 *              oversight, it is silent on PCi_ja and CDi_ja.

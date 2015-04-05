@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 4.25.1.5 2015/04/05 06:01:11 mcalabre Exp $
+  $Id: wcs.h,v 4.25.1.6 2015/04/05 06:38:51 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the FITS World Coordinate System
@@ -1506,7 +1506,7 @@ enum wcs_errmsg_enum {
   WCSERR_BAD_CTYPE       =  4,	/* Inconsistent or unrecognized coordinate
 				   axis type. */
   WCSERR_BAD_PARAM       =  5,	/* Invalid parameter value. */
-  WCSERR_BAD_COORD_TRANS =  6,	/* Unrecognised coordinate transformation
+  WCSERR_BAD_COORD_TRANS =  6,	/* Unrecognized coordinate transformation
 				   parameter. */
   WCSERR_ILL_COORD_TRANS =  7,	/* Ill-conditioned coordinate transformation
 				   parameter. */
