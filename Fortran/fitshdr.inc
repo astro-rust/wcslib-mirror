@@ -22,14 +22,15 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fitshdr.inc,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: fitshdr.inc,v 4.25.1.3 2015/04/05 06:11:32 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  FITSHDR, FREEKEYS, KEYGET, KEYIDGET, KEYIDGTC, KEYIDGTI,
-     :          KEYIDPTC, KEYIDPUT
-      INTEGER   FITSHDR, FREEKEYS, KEYGET, KEYIDGET, KEYIDGTC, KEYIDGTI,
-     :          KEYIDPTC, KEYIDPUT
+      EXTERNAL  KEYIDPUT, KEYIDPTC, KEYIDGET, KEYIDGTC, KEYIDGTI,
+     :          KEYGET,   FREEKEYS, FITSHDR
+
+      INTEGER   KEYIDPUT, KEYIDPTC, KEYIDGET, KEYIDGTC, KEYIDGTI,
+     :          KEYGET,   FREEKEYS, FITSHDR
 
 *     Length of FITSKEY and FITSKEYID data structures (INTEGER arrays)
 *     on 64-bit machines.  These are the same for 32-bit machines.
@@ -38,15 +39,15 @@
       PARAMETER (KEYIDLEN = 6)
 
 *     Codes for KEYID data structure elements used by KEYIDPUT/GET.
-      INTEGER   KEYID_COUNT, KEYID_IDX, KEYID_NAME
+      INTEGER   KEYID_NAME, KEYID_COUNT, KEYID_IDX
 
       PARAMETER (KEYID_NAME    = 100)
       PARAMETER (KEYID_COUNT   = 101)
       PARAMETER (KEYID_IDX     = 102)
 
 *     Codes for KEY data structure elements used by KEYGET.
-      INTEGER   KEY_COMMENT, KEY_KEYID, KEY_KEYNO, KEY_KEYVALUE,
-     :          KEY_KEYWORD, KEY_STATUS, KEY_TYPE, KEY_ULEN
+      INTEGER   KEY_KEYNO, KEY_KEYID, KEY_STATUS, KEY_KEYWORD, KEY_TYPE,
+     :          KEY_KEYVALUE, KEY_ULEN, KEY_COMMENT
 
       PARAMETER (KEY_KEYNO     = 200)
       PARAMETER (KEY_KEYID     = 201)
@@ -57,5 +58,5 @@
       PARAMETER (KEY_ULEN      = 206)
       PARAMETER (KEY_COMMENT   = 207)
 
-      CHARACTER FITSHDR_ERRMSG(0:2)*80
+      CHARACTER FITSHDR_ERRMSG(0:3)*80
       COMMON /FITSHDR_DATA/ FITSHDR_ERRMSG
