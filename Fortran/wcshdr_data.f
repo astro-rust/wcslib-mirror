@@ -22,12 +22,12 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcshdr_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: wcshdr_data.f,v 4.25.1.3 2015/04/05 06:39:33 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA WCSHDR_BLOCK_DATA
 
-      CHARACTER WCSHDR_ERRMSG(0:3)*80
+      CHARACTER WCSHDR_ERRMSG(0:5)*80
 
       COMMON /WCSHDR_DATA/ WCSHDR_ERRMSG
 
@@ -35,6 +35,8 @@
      :  'Success',
      :  'Null wcsprm pointer passed',
      :  'Memory allocation failed',
+     :  'Invalid column selection',
+     :  'Fatal error returned by Flex parser',
      :  'Invalid tabular parameters'/
 
       END
