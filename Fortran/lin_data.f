@@ -22,12 +22,12 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lin_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: lin_data.f,v 4.25.1.3 2015/04/05 06:34:26 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA LIN_BLOCK_DATA
 
-      CHARACTER LIN_ERRMSG(0:3)*80
+      CHARACTER LIN_ERRMSG(0:6)*80
 
       COMMON /LIN_DATA/ LIN_ERRMSG
 
@@ -35,6 +35,9 @@
      :  'Success',
      :  'Null linprm pointer passed',
      :  'Memory allocation failed',
-     :  'PCi_ja matrix is singular'/
+     :  'PCi_ja matrix is singular',
+     :  'Failed to initialize distortion functions',
+     :  'Distort error',
+     :  'De-distort error'/
 
       END
