@@ -22,30 +22,33 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: cel_f.c,v 4.25.1.3 2015/04/05 06:40:57 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
+#include <string.h>
 
+#include <wcserr.h>
 #include <cel.h>
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
-#define celini_  F77_FUNC(celini,  CELINI)
 #define celput_  F77_FUNC(celput,  CELPUT)
-#define celget_  F77_FUNC(celget,  CELGET)
-#define celfree_ F77_FUNC(celfree, CELFREE)
-#define celprt_  F77_FUNC(celprt,  CELPRT)
-#define celset_  F77_FUNC(celset,  CELSET)
-#define celx2s_  F77_FUNC(celx2s,  CELX2S)
-#define cels2x_  F77_FUNC(cels2x,  CELS2X)
-
 #define celptc_  F77_FUNC(celptc,  CELPTC)
 #define celptd_  F77_FUNC(celptd,  CELPTD)
 #define celpti_  F77_FUNC(celpti,  CELPTI)
+#define celget_  F77_FUNC(celget,  CELGET)
 #define celgtc_  F77_FUNC(celgtc,  CELGTC)
 #define celgtd_  F77_FUNC(celgtd,  CELGTD)
 #define celgti_  F77_FUNC(celgti,  CELGTI)
+
+#define celini_  F77_FUNC(celini,  CELINI)
+#define celfree_ F77_FUNC(celfree, CELFREE)
+#define celprt_  F77_FUNC(celprt,  CELPRT)
+#define celperr_ F77_FUNC(celperr, CELPERR)
+#define celset_  F77_FUNC(celset,  CELSET)
+#define celx2s_  F77_FUNC(celx2s,  CELX2S)
+#define cels2x_  F77_FUNC(cels2x,  CELS2X)
 
 #define CEL_FLAG   100
 #define CEL_OFFSET 101
@@ -58,14 +61,6 @@
 #define CEL_LATPRQ 201
 #define CEL_ISOLAT 202
 #define CEL_ERR    203
-
-/*--------------------------------------------------------------------------*/
-
-int celini_(int *cel)
-
-{
-  return celini((struct celprm *)cel);
-}
 
 /*--------------------------------------------------------------------------*/
 
@@ -218,6 +213,14 @@ int celgti_(const int *cel, const int *what, int *value)
 
 /*--------------------------------------------------------------------------*/
 
+int celini_(int *cel)
+
+{
+  return celini((struct celprm *)cel);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int celfree_(int *cel)
 
 {
@@ -226,14 +229,42 @@ int celfree_(int *cel)
 
 /*--------------------------------------------------------------------------*/
 
-int celprt_(int *cel)
+int celprt_(const int *cel)
 
 {
   /* This may or may not force the Fortran I/O buffers to be flushed.  If
    * not, try CALL FLUSH(6) before calling CELPRT in the Fortran code. */
   fflush(NULL);
 
-  return celprt((struct celprm *)cel);
+  return celprt((const struct celprm *)cel);
+}
+
+/*--------------------------------------------------------------------------*/
+
+/* prefix should be null-terminated, or else of length 72 in which case
+ * trailing blanks are not significant. */
+
+int celperr_(int *cel, const char prefix[72])
+
+{
+  char prefix_[72];
+  int  i;
+
+  strncpy(prefix_, prefix, 72);
+  if (prefix_[71] == ' ') {
+    for (i = 70; i >= 0; i--) {
+      if (prefix_[i] != ' ') break;
+      prefix_[i] = '\0';
+    }
+  } else {
+    prefix_[71] = '\0';
+  }
+
+  /* This may or may not force the Fortran I/O buffers to be flushed. */
+  /* If not, try CALL FLUSH(6) before calling CELPERR in the Fortran code. */
+  fflush(NULL);
+
+  return celperr((struct celprm *)cel, prefix_);
 }
 
 /*--------------------------------------------------------------------------*/
