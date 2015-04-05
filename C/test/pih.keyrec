@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: pih.keyrec,v 4.25.1.4 2015/03/15 08:32:09 mcalabre Exp $
+# $Id: pih.keyrec,v 4.25.1.5 2015/04/05 06:04:00 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tpih1 and tpih2.  See also
@@ -30,7 +30,7 @@
 #
 # Use 'tofits' (supplied) to convert this file to proper FITS format via
 #
-#     tofits < bth.keyrec > bth.fits
+#     tofits < pih.keyrec > pih.fits
 #
 # Lines in this file beginning with '#' are ignored by tofits.
 #
