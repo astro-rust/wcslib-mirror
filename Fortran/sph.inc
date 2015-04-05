@@ -22,9 +22,9 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: sph.inc,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+* $Id: sph.inc,v 4.25.1.3 2015/04/05 06:19:30 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  SPHDPA, SPHPAD, SPHS2X, SPHX2S
-      INTEGER   SPHDPA, SPHPAD, SPHS2X, SPHX2S
+      EXTERNAL  SPHX2S, SPHS2X, SPHDPA, SPHPAD
+      INTEGER   SPHX2S, SPHS2X, SPHDPA, SPHPAD
