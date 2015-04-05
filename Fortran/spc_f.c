@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp $
+  $Id: spc_f.c,v 4.25.1.3 2015/04/05 06:51:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -34,11 +34,19 @@
 
 /* Fortran name mangling. */
 #include <wcsconfig_f77.h>
-#define spcini_  F77_FUNC(spcini,  SPCINI)
 #define spcput_  F77_FUNC(spcput,  SPCPUT)
+#define spcptc_  F77_FUNC(spcptc,  SPCPTC)
+#define spcptd_  F77_FUNC(spcptd,  SPCPTD)
+#define spcpti_  F77_FUNC(spcpti,  SPCPTI)
 #define spcget_  F77_FUNC(spcget,  SPCGET)
+#define spcgtc_  F77_FUNC(spcgtc,  SPCGTC)
+#define spcgtd_  F77_FUNC(spcgtd,  SPCGTD)
+#define spcgti_  F77_FUNC(spcgti,  SPCGTI)
+
+#define spcini_  F77_FUNC(spcini,  SPCINI)
 #define spcfree_ F77_FUNC(spcfree, SPCFREE)
 #define spcprt_  F77_FUNC(spcprt,  SPCPRT)
+#define spcperr_ F77_FUNC(spcperr, SPCPERR)
 #define spcset_  F77_FUNC(spcset,  SPCSET)
 #define spcx2s_  F77_FUNC(spcx2s,  SPCX2S)
 #define spcs2x_  F77_FUNC(spcs2x,  SPCS2X)
@@ -47,13 +55,6 @@
 #define spcxpse_ F77_FUNC(spcxpse, SPCXPSE)
 #define spctrne_ F77_FUNC(spctrne, SPCTRNE)
 #define spcaips_ F77_FUNC(spcaips, SPCAIPS)
-
-#define spcptc_  F77_FUNC(spcptc,  SPCPTC)
-#define spcptd_  F77_FUNC(spcptd,  SPCPTD)
-#define spcpti_  F77_FUNC(spcpti,  SPCPTI)
-#define spcgtc_  F77_FUNC(spcgtc,  SPCGTC)
-#define spcgtd_  F77_FUNC(spcgtd,  SPCGTD)
-#define spcgti_  F77_FUNC(spcgti,  SPCGTI)
 
 /* Deprecated. */
 #define spctyp_  F77_FUNC(spctyp,  SPCTYP)
@@ -72,14 +73,6 @@
 #define SPC_W       200
 #define SPC_ISGRISM 201
 #define SPC_ERR     202
-
-/*--------------------------------------------------------------------------*/
-
-int spcini_(int *spc)
-
-{
-  return spcini((struct spcprm *)spc);
-}
 
 /*--------------------------------------------------------------------------*/
 
@@ -232,6 +225,14 @@ int spcgti_(const int *spc, const int *what, int *value)
 
 /*--------------------------------------------------------------------------*/
 
+int spcini_(int *spc)
+
+{
+  return spcini((struct spcprm *)spc);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int spcfree_(int *spc)
 
 {
@@ -240,14 +241,42 @@ int spcfree_(int *spc)
 
 /*--------------------------------------------------------------------------*/
 
-int spcprt_(int *spc)
+int spcprt_(const int *spc)
 
 {
   /* This may or may not force the Fortran I/O buffers to be flushed.  If
    * not, try CALL FLUSH(6) before calling SPCPRT in the Fortran code. */
   fflush(NULL);
 
-  return spcprt((struct spcprm *)spc);
+  return spcprt((const struct spcprm *)spc);
+}
+
+/*--------------------------------------------------------------------------*/
+
+/* prefix should be null-terminated, or else of length 72 in which case
+ * trailing blanks are not significant. */
+
+int spcperr_(int *spc, const char prefix[72])
+
+{
+  char prefix_[72];
+  int  i;
+
+  strncpy(prefix_, prefix, 72);
+  if (prefix_[71] == ' ') {
+    for (i = 70; i >= 0; i--) {
+      if (prefix_[i] != ' ') break;
+      prefix_[i] = '\0';
+    }
+  } else {
+    prefix_[71] = '\0';
+  }
+
+  /* This may or may not force the Fortran I/O buffers to be flushed. */
+  /* If not, try CALL FLUSH(6) before calling SPCPERR in the Fortran code. */
+  fflush(NULL);
+
+  return wcserr_prt(((struct spcprm *)spc)->err, prefix_);
 }
 
 /*--------------------------------------------------------------------------*/
