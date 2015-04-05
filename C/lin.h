@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 4.25.1.3 2015/04/03 01:57:42 mcalabre Exp $
+  $Id: lin.h,v 4.25.1.4 2015/04/05 05:57:07 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the FITS World Coordinate System
@@ -348,6 +348,9 @@
 *     (Given) Pointer to the first element of an array of double containing
 *     the coordinate reference pixel, CRPIXja.
 *
+*     It is not necessary to reset the linprm struct (via linset()) when
+*     linprm::crpix is changed.
+*
 *   double *pc
 *     (Given) Pointer to the first element of the PCi_ja (pixel coordinate)
 *     transformation matrix.  The expected order is
@@ -439,7 +442,8 @@
 *     linprm::piximg matrix.
 *
 *   int i_naxis
-*     (Returned) The dimension of piximg and imgpix (normally equal to naxis).
+*     (Returned) The dimension of linprm::piximg and linprm::imgpix (normally
+*     equal to naxis).
 *
 *   int unity
 *     (Returned) True if the linear transformation matrix is unity.

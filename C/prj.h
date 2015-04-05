@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 4.25.1.3 2015/04/03 01:14:14 mcalabre Exp $
+  $Id: prj.h,v 4.25.1.4 2015/04/05 05:58:16 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 4.25 - C routines that implement the spherical map projections
@@ -485,6 +485,9 @@
 *     bounds checking on the computed native coordinates, with a tolerance set
 *     to suit each projection.  bounds is set to 7 by prjini() by default
 *     which enables all checks.  Zero it to disable all checking.
+*
+*     It is not necessary to reset the prjprm struct (via prjset() or
+*     ???set()) when prjprm::bounds is changed.
 *
 * The remaining members of the prjprm struct are maintained by the setup
 * routines and must not be modified elsewhere:
