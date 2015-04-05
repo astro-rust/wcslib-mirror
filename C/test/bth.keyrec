@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 4.25 - an implementation of the FITS WCS standard.
+# WCSLIB 5.0 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: bth.keyrec,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp mcalabre $
+# $Id: bth.keyrec,v 5.0 2015/04/05 12:25:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tbth1.
@@ -57,11 +57,9 @@ COMMENT  The main extension to the standard is the presence of image header
 COMMENT  keywords in what is meant to be a binary table extension header.  The
 COMMENT  usage notes for wcsbth() in wcshdr.h explains how it interprets these
 COMMENT  keywords.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
 
 COMMENT  =======================================================================
-COMMENT
 COMMENT  The primary image header keywords define a coordinate representation
 COMMENT  using AIPS-convention WCS keywords.  As it happens, no binary table
 COMMENT  image array inherits these keywords and consequently they define an
@@ -81,8 +79,8 @@ COMMENT  here solely for identification purposes.
 COMMENT
 COMMENT  This representation contains only standard image header keywords, but
 COMMENT  their use in a binary table header is non-standard.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 COMMENT  The following keyrecord is not part of the AIPS convention.
 WCSNAME =   'AIPS convention: TAN projection' / Name of this coordinate system
 
@@ -113,7 +111,6 @@ CTYPE4  = 'STOKES  '           / Stokes convention axis (I, Q, U, V)
 CRVAL4  =                  1.0 / Stokes I
 
 COMMENT  =======================================================================
-COMMENT
 COMMENT  This coordinate representation utilizing a PCi_ja matrix expresses the
 COMMENT  above AIPS convention header using standard WCS keywords.  This set of
 COMMENT  image header keywords with alternate representation 'I' is defined for
@@ -123,8 +120,8 @@ COMMENT  representation above.
 COMMENT
 COMMENT  This representation contains only standard image header keywords but
 COMMENT  their use in a binary table header is non-standard.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 WCSAXESI=                    4 / Number of coordinate axes
 
 CRPIX1I =                  513 / Pixel coordinate of reference point
@@ -164,6 +161,26 @@ RESTWAVI=                    0 / [Hz] Line rest wavelength
 WCSNAMEI= 'AIPS convention: TAN projection' / Coordinate system title
 EQUINOXI=                 2000 / [yr] Equinox of equatorial coordinates
 SPECSYSI= 'BARYCENT'           / Reference frame of spectral coordinates
+
+COMMENT  =======================================================================
+COMMENT  By themselves, these primary image header auxiliary WCS keywords
+COMMENT  should not be sufficient to cause a wcsprm struct to be created for
+COMMENT  representation X, nor should they affect any of the others.
+COMMENT  -----------------------------------------------------------------------
+
+WCSNAMEX= 'eXtraneous'         / Name of this coordinate system
+LONPOLEX=                180.0 / [deg] Native longitude of the NCP
+LATPOLEX=                999.0 / [deg] Native latitude of the NCP
+RESTFRQX=         1.42040575e9 / [Hz] HI rest frequency
+RESTWAVX=          0.211061141 / [m] HI rest wavelength
+EQUINOXX=               2000.0 / [yr] Equinox of equatorial coordinates
+RADESYSX= 'ICRS'               / Mean equatorial coordinates, IAU 1984 system
+SPECSYSX= 'BARYCENT'           / Reference frame of spectral coordinates
+SSYSOBSX= 'TOPOCENT'           / Reference frame of observation
+SSYSSRCX= 'LSRK'               / Reference frame of source redshift
+VELANGLX=                35.25 / Velocity orientation angle
+VELOSYSX=               1500.0 / [m/s] Bary-topo velocity towards the source
+ZSOURCEX=               0.0025 / Redshift of the source
 
 COMMENT  =======================================================================
 COMMENT  Binary table column 33 contains an image array, most of whose WCS
@@ -384,15 +401,14 @@ DOBS8   = '1957-02-14T15:00:00' / ISO-8601 observation date matching MJDOB8
 DAVG8   = '1957-02-14T16:48:00' / ISO-8601 mid-observation date matching MJDA8
 
 COMMENT  =======================================================================
-COMMENT
 COMMENT  The following keywords have no alternates; they apply to each
 COMMENT  coordinate representation, even that of the AIPS convention for
 COMMENT  which, strictly, only the DATE-OBS keyword should be recognized.
 COMMENT
 COMMENT  The keycomments for OBSGEO-Y and OBSGEO-Z have been omitted
 COMMENT  deliberately for test purposes.
-COMMENT
 COMMENT  -----------------------------------------------------------------------
+
 OBSGEO-X=           -4554231.9 / [m] ITRF observatory coordinates
 OBSGEO-Y=            2816758.3 /
 OBSGEO-Z=           -3454035.9
@@ -400,5 +416,7 @@ MJD-OBS =            35883.625 / [d] MJD at start of observation (UTC)
 MJD-AVG =            35883.700 / [d] MJD mid-observation time (UTC)
 DATE-OBS= '1957-02-14T15:00:00'/ UTC date corresponding to MJD-OBS
 DATE-AVG= '1957-02-14T16:48:00'/ UTC date corresponding to MJD-AVG
+
 OBSGX99 =           -4000000.0 / [m] ITRF observatory X-coordinate
+
 END

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.25 - an implementation of the FITS WCS standard.
+* WCSLIB 5.0 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,12 +22,12 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lin_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp mcalabre $
+* $Id: lin_data.f,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA LIN_BLOCK_DATA
 
-      CHARACTER LIN_ERRMSG(0:3)*80
+      CHARACTER LIN_ERRMSG(0:6)*80
 
       COMMON /LIN_DATA/ LIN_ERRMSG
 
@@ -35,6 +35,9 @@
      :  'Success',
      :  'Null linprm pointer passed',
      :  'Memory allocation failed',
-     :  'PCi_ja matrix is singular'/
+     :  'PCi_ja matrix is singular',
+     :  'Failed to initialize distortion functions',
+     :  'Distort error',
+     :  'De-distort error'/
 
       END

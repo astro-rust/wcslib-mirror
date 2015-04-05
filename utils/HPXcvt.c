@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.25 - an implementation of the FITS WCS standard.
+  WCSLIB 5.0 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 4.25.1.2 2015/01/06 01:03:31 mcalabre Exp mcalabre $
+  $Id: HPXcvt.c,v 5.0 2015/04/05 12:25:03 mcalabre Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -855,7 +855,7 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
   if (hpxdat->layout) {
     lonpole = 180.0f;
-    sprintf(comment, "[deg] Native longitude of the celestial pole", descr1);
+    sprintf(comment, "[deg] Native longitude of the celestial pole");
     fits_write_key(fptr, TFLOAT, "LONPOLE", &lonpole, comment, &status);
   }
 

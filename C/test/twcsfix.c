@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.25 - an implementation of the FITS WCS standard.
+  WCSLIB 5.0 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 4.25.1.2 2015/01/06 01:01:52 mcalabre Exp mcalabre $
+  $Id: twcsfix.c,v 5.0 2015/04/05 12:25:01 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -110,7 +110,7 @@ int main()
   /* Extract information from the FITS header. */
   if (wcsset(&wcs)) {
     wcsprintf("\n");
-    wcserr_prt(wcs.err, 0x0);
+    wcsperr(&wcs, 0x0);
   }
 
   wcsprintf("\n");
@@ -122,12 +122,12 @@ int main()
   strcpy(ctypeS, "FREQ-???");
   i = -1;
   if (wcssptr(&wcs, &i, ctypeS)) {
-    wcserr_prt(wcs.err, 0x0);
+    wcsperr(&wcs, 0x0);
     return 1;
   }
 
   if (wcsset(&wcs)) {
-    wcserr_prt(wcs.err, 0x0);
+    wcsperr(&wcs, 0x0);
     return 1;
   }
 

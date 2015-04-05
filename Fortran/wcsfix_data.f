@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.25 - an implementation of the FITS WCS standard.
+* WCSLIB 5.0 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,16 +22,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsfix_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp mcalabre $
+* $Id: wcsfix_data.f,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA WCSFIX_BLOCK_DATA
 
-      CHARACTER WCSFIX_ERRMSG(0:10)*80
+      CHARACTER WCSFIX_ERRMSG(-1:10)*80
 
       COMMON /WCSFIX_DATA/ WCSFIX_ERRMSG
 
       DATA WCSFIX_ERRMSG /
+     :  'No change (not an error)',
      :  'Success',
      :  'Null wcsprm pointer passed',
      :  'Memory allocation failed',

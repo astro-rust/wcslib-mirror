@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 4.25 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 5.0 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2015, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 4.25.1.2 2015/01/06 01:03:14 mcalabre Exp mcalabre $
+* $Id: pgsbox.f,v 5.0 2015/04/05 12:25:03 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -1958,7 +1958,7 @@
           IWRLD = NINT(CACHE(3,J))
           IF (.NOT.SEXA(IWRLD)) GO TO 210
 
-          L = NINT(100*MOD(CACHE(1,J),1.0)) - 10
+          L = NINT(100*MOD(CACHE(1,J),1D0)) - 10
           IF (L.LE.LMAG(IWRLD)) THEN
 *           Wanted.
             CACHE(1,J) = EDGE

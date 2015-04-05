@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 4.25 - an implementation of the FITS WCS standard.
+  WCSLIB 5.0 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 4.25.1.2 2015/01/06 01:01:06 mcalabre Exp mcalabre $
+  $Id: fitshdr.l,v 5.0 2015/04/05 12:24:59 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -61,7 +61,7 @@ INT32	[+-]?0*[0-9]{1,9}
 INT64	[+-]?0*[0-9]{10,18}
 INTVL	[+-]?0*[0-9]{19,}
 INTEGER	[+-]?[0-9]+
-FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?
+FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][+-]?[0-9]+)?
 ICOMPLX	\(" "*{INTEGER}" "*," "*{INTEGER}" "*\)
 FCOMPLX	\(" "*{FLOAT}" "*," "*{FLOAT}" "*\)
 STRING	'([^']|'')*'

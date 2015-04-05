@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.25 - an implementation of the FITS WCS standard.
+* WCSLIB 5.0 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,12 +22,12 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: log_data.f,v 4.25.1.2 2015/01/06 01:02:17 mcalabre Exp mcalabre $
+* $Id: log_data.f,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA LOG_BLOCK_DATA
 
-      CHARACTER LOG_ERRMSG(0:3)*80
+      CHARACTER LOG_ERRMSG(0:4)*80
 
       COMMON /LOG_DATA/ LOG_ERRMSG
 
@@ -35,6 +35,7 @@
      :  'Success',
      :  ' ',
      :  'Invalid log-coordinate reference value',
-     :  'One or more of x coordinates were invalid'/
+     :  'One or more of the x coordinates were invalid',
+     :  'One or more of the world coordinates were invalid'/
 
       END

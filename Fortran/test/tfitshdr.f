@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 4.25 - an implementation of the FITS WCS standard.
+* WCSLIB 5.0 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 4.25.1.2 2015/01/06 01:02:37 mcalabre Exp mcalabre $
+* $Id: tfitshdr.f,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -31,7 +31,7 @@
 * TFITSHDR tests FITSHDR, the FITS parser for image headers, by reading
 * a test header and printing the resulting fitskey structs.
 *
-* Input comes from file 'pih.fits'.
+* Input comes from file 'fitshdr.fits'.
 *
 * WCSHDR is called first to extract all WCS-related keyrecords from the
 * input header before passing it on to FITSHDR.
@@ -45,14 +45,14 @@
      :          KTYP, NC, NKEYRC, NKEYID, NREJECT, NWCS, RELAX, STATUS,
      :          ULEN, WCSP
       DOUBLE PRECISION FVAL(2)
-      CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*9,
+      CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*12,
      :          TEXT*84
 
       INCLUDE 'wcshdr.inc'
       INCLUDE 'fitshdr.inc'
       INTEGER KEYIDS(KEYIDLEN,8)
 
-      DATA INFILE /'pih.fits'/
+      DATA INFILE /'fitshdr.fits'/
 *-----------------------------------------------------------------------
       WRITE (*, 10)
  10   FORMAT ('Testing FITS image header parser (tfitshdr.f)',/,
@@ -84,7 +84,7 @@
           K = K + 80
           NKEYRC = NKEYRC + 1
 
-          IF (KEYREC(:8).EQ.'END     ') THEN
+          IF (KEYREC(:10).EQ.'END       ') THEN
 *           An END keyrecord was read, read the rest of the block.
             GOTEND = .TRUE.
           END IF

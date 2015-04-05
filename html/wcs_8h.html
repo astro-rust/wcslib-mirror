@@ -60,8 +60,6 @@
 <div class="textblock"><code>#include &quot;<a class="el" href="lin_8h_source.html">lin.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="cel_8h_source.html">cel.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="spc_8h_source.html">spc.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="tab_8h_source.html">tab.h</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="wcserr_8h_source.html">wcserr.h</a>&quot;</code><br />
 </div>
 <p><a href="wcs_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -208,6 +206,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a57975833fe0588eb7c7b6d79f13a7693"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a57975833fe0588eb7c7b6d79f13a7693">wcssptr</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int *i, char ctype[9])</td></tr>
 <tr class="memdesc:a57975833fe0588eb7c7b6d79f13a7693"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spectral axis translation.  <a href="#a57975833fe0588eb7c7b6d79f13a7693">More...</a><br /></td></tr>
 <tr class="separator:a57975833fe0588eb7c7b6d79f13a7693"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a319c3945e70d0bb10587e4925b589229"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a319c3945e70d0bb10587e4925b589229">wcslib_version</a> (int vers[3])</td></tr>
+<tr class="separator:a319c3945e70d0bb10587e4925b589229"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="var-members"></a>
 Variables</h2></td></tr>
@@ -223,6 +223,7 @@ Variables</h2></td></tr>
 <p><a class="el" href="wcs_8h.html#a27d3dd209db3e76cf4c50f48c01ba986" title="Pixel-to-world transformation. ">wcsp2s()</a> and <a class="el" href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07" title="World-to-pixel transformation. ">wcss2p()</a> implement the WCS world coordinate transformations. In fact, they are high level driver routines for the WCS linear, logarithmic, celestial, spectral and tabular transformation routines described in <a class="el" href="lin_8h.html">lin.h</a>, <a class="el" href="log_8h.html">log.h</a>, <a class="el" href="cel_8h.html">cel.h</a>, <a class="el" href="spc_8h.html">spc.h</a> and <a class="el" href="tab_8h.html">tab.h</a>.</p>
 <p>Given either the celestial longitude or latitude plus an element of the pixel coordinate a hybrid routine, <a class="el" href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81" title="Hybrid coordinate transformation. ">wcsmix()</a>, iteratively solves for the unknown elements.</p>
 <p><a class="el" href="wcs_8h.html#a57975833fe0588eb7c7b6d79f13a7693" title="Spectral axis translation. ">wcssptr()</a> translates the spectral axis in a wcsprm struct. For example, a '<code><b>FREQ</b></code>' axis may be translated into <code><b>'ZOPT-F2W'</b></code> and vice versa.</p>
+<p><a class="el" href="wcs_8h.html#a319c3945e70d0bb10587e4925b589229">wcslib_version()</a> returns the WCSLIB version number.</p>
 <p><b>Quadcube projections:</b> <br />
  The quadcube projections (<code><b>TSC</b></code>, <code><b>CSC</b></code>, <code><b>QSC</b></code>) may be represented in FITS in either of two ways:</p>
 <p>a: The six faces may be laid out in one plane and numbered as follows: </p><div class="fragment"><div class="line">         0</div>
@@ -1351,6 +1352,22 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
+<a class="anchor" id="a319c3945e70d0bb10587e4925b589229"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char* wcslib_version </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>vers</em>[3]</td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Variable Documentation</h2>
 <a class="anchor" id="ad16bd8db875ee05b014429efdc1f3471"></a>
 <div class="memitem">
@@ -1368,7 +1385,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Jan 6 2015 12:18:19 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Sun Apr 5 2015 22:25:18 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>
