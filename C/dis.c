@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.2 2015/04/07 23:28:21 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -981,10 +981,10 @@ int diswarp(
       dssq += dpx2;
     }
 
+    totdis = sqrt(dssq);
     sumtot += totdis;
     ssqtot += totdis*totdis;
 
-    totdis = sqrt(dssq);
     if (maxtot && *maxtot < totdis) *maxtot = totdis;
 
     /* Next pixel. */
