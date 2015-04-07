@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.1.1.2 2015/04/07 23:28:05 mcalabre Exp $
+  $Id: lin.c,v 5.1.1.3 2015/04/07 23:43:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -1278,12 +1278,12 @@ int matinv(int n, const double mat[], double inv[])
       }
       inv[i*n+k] /= lu[i*n+i];
     }
-   }
+  }
 
-   free(mxl);
-   free(lxm);
-   free(rowmax);
-   free(lu);
+  free(mxl);
+  free(lxm);
+  free(rowmax);
+  free(lu);
 
-   return 0;
+  return 0;
 }
