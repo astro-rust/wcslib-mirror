@@ -1,7 +1,25 @@
-WCSLIB version 5.0 (2015/04/05)
---------------------------------
+WCSLIB version 5.1 (2015/04/07)
+-------------------------------
 
 * C library
+
+  - Distortions-related bug fixes to linset(), linp2x(), and linx2p().
+
+  - New functions diswarp() and linwarp() compute statistics of the
+    distortion functions over a specified domain.  Changed tdis1.c to
+    test them.
+
+  - Changes to disprm (so changed ABI).
+
+* Fortran wrappers
+
+  - Wrappers for diswarp() and linwarp().
+
+
+WCSLIB version 5.0 (2015/04/05)
+-------------------------------
+
+* C library (beta release)
 
   - Implemented the framework of WCS Paper IV (the draft distortions
     proposal) based on a new struct, disprm, and suite of routines with
@@ -12,10 +30,10 @@ WCSLIB version 5.0 (2015/04/05)
     necessitating an increment in the WCSLIB major verion number.
 
   - wcsset() now recognises the "TPV" projection proposed in an early
-    draft of WCS Paper II, and translates it into a disprm distortion.
-    Additionally, it recognises "TPU" as equivalent to "TPV" but using
-    a prior distortion (coming before the linear transformation matrix)
-    rather than sequent (coming after it).
+    draft of WCS Paper II, and translates it into a disprm distortion -
+    by request of Octavi Fors.  Additionally, it recognises "TPU" as
+    equivalent to "TPV" but using a prior distortion (coming before the
+    linear transformation matrix) rather than sequent (coming after it).
 
   - Added a "lint" function to wcsware to check a FITS header for
     conformance to the WCS standard.  New test program twcslint.
@@ -41,7 +59,7 @@ WCSLIB version 5.0 (2015/04/05)
     twcstab to suit.
 
   - Tidied up several of the test programs, mostly to free memory
-    explicitly before exit so that valgrind doesn't report leaks.
+    explicitly before exit so that valgrind doesn't report (non-)leaks.
 
 * Fortran wrappers
 
@@ -2244,4 +2262,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.0.1.1 2015/04/05 12:28:04 mcalabre Exp $
+$Id: CHANGES,v 5.1 2015/04/07 10:56:39 mcalabre Exp $
