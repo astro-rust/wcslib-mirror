@@ -22,12 +22,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.0.1.1 2015/04/05 12:28:02 mcalabre Exp $
+  $Id: tdis1.c,v 5.0.1.2 2015/04/07 08:54:17 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
-* the* FITS file specified as an argument, or else from TPV7.fits.  The test
-* is done via linp2x() and linx2p().
+* the FITS file specified as an argument, which must contain a 2D image, or
+* else from TPV7.fits.  The test is done via linp2x() and linx2p().
 *
 *---------------------------------------------------------------------------*/
 
@@ -57,11 +57,13 @@ int main(int argc, char *argv[])
   char *infile = "TPV7.fits";
 
   char keyrec[81], header[288001];
-  int  gotend, iblock, ikeyrec, inc, j, k, n, naxis[4], naxis1, naxis2,
-       nClosure, nFail, nkeyrec, nreject, nTest, nwcs, p1, p2, status;
-  double dp1, dp2, *img, px, *px0, *px1, rel, resid, absmax, relmax;
-  FILE *fptr;
-  struct linprm *lin;
+  int  gotend, iblock, ikeyrec, inc, j, k, n, naxis[2], naxis1, naxis2,
+       nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2, status;
+  double absmax, dp1, dp2, *img, pix[8], pixblc[2], pixsamp[2], pixtrc[2], px,
+         *px0, *px1, pxi[8], rel, resid, relmax;
+  double *avgdis, *avgtot, *maxdis, *maxtot, *rmsdis, *rmstot, stats[9];
+  FILE   *fptr;
+  struct linprm *lin, affine;
   struct wcsprm *wcs;
 
 
@@ -110,7 +112,15 @@ int main(int argc, char *argv[])
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
       if (strncmp(keyrec, "NAXIS", 5) == 0) {
-        if (keyrec[5] == ' ') continue;
+        if (keyrec[5] == ' ') {
+          sscanf(keyrec+10, "%d", &n);
+          if (n != 2) {
+            wcsprintf("ERROR, expecting a 2D image.\n");
+            return 1;
+          }
+          continue;
+        }
+
         sscanf(keyrec+5, "%d = %d", &j, &n);
         if (j <= 4) naxis[j-1] = n;
         continue;
@@ -149,12 +159,128 @@ int main(int argc, char *argv[])
 
 
   /* The image size determines the test domain. */
-  if ((naxis1 = naxis[wcs->lng]) == 0) {
-    naxis1 = 2*wcs->crpix[wcs->lng] + 1;
+  if ((naxis1 = naxis[0]) == 0) {
+    naxis1 = 2*wcs->crpix[0] + 1;
   }
-  if ((naxis2 = naxis[wcs->lat]) == 0) {
-    naxis2 = 2*wcs->crpix[wcs->lat] + 1;
+  if ((naxis2 = naxis[1]) == 0) {
+    naxis2 = 2*wcs->crpix[1] + 1;
   }
+
+  /* Get statistics on the distortion in the inner quarter of the image. */
+  maxdis = stats;
+  maxtot = maxdis + 2;
+  avgdis = maxtot + 1;
+  avgtot = avgdis + 2;
+  rmsdis = avgtot + 1;
+  rmstot = rmsdis + 2;
+
+  pixblc[0]  =  0.25 * naxis[0];
+  pixblc[1]  =  0.25 * naxis[1];
+  pixtrc[0]  =  0.75 * naxis[0];
+  pixtrc[1]  =  0.75 * naxis[1];
+  pixsamp[0] = (pixtrc[0] - pixblc[0])/512.0;
+  pixsamp[1] = (pixtrc[1] - pixblc[1])/512.0;
+  if (linwarp(lin, pixblc, pixtrc, pixsamp, &nsamp, maxdis, maxtot, avgdis,
+              avgtot, rmsdis, rmstot)) {
+    linperr(lin, 0x0);
+    return 1;
+  }
+
+  for (k = 0; k < 9; k++) {
+    if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
+  }
+
+  wcsprintf("linwarp() statistics computed over %d sample points:\n"
+            "  Max distortion, axis 1: %8.3f pixels\n"
+            "                  axis 2: %8.3f pixels\n"
+            "                   total: %8.3f pixels\n"
+            " Mean distortion, axis 1: %8.3f pixels\n"
+            "                  axis 2: %8.3f pixels\n"
+            "                   total: %8.3f pixels\n"
+            "  RMS distortion, axis 1: %8.3f pixels\n"
+            "                  axis 2: %8.3f pixels\n"
+            "                   total: %8.3f pixels\n\n",
+            nsamp, maxdis[0], maxdis[1], *maxtot,
+                   avgdis[0], avgdis[1], *avgtot,
+                   rmsdis[0], rmsdis[1], *rmstot);
+
+  /* Exercise diswarp() as well. */ 
+  if (lin->disseq) {
+    /* Define a rectangle in intermediate pixel coordinates that just */
+    /* encompasses the inner quarter of the image.  For this we need  */
+    /* to switch off CDELTia scaling and all distortions.             */
+    affine.flag = -1;
+    if ((status = lincpy(1, lin, &affine))) {
+      linperr(lin, 0x0);
+      return 1;
+    }
+
+    affine.cdelt[0] = 1.0;
+    affine.cdelt[1] = 1.0;
+    if ((status = (lindis(1, &affine, 0x0) ||
+                   lindis(2, &affine, 0x0) ||
+                   linset(&affine)))) {
+      linperr(&affine, 0x0);
+      return 1;
+    }
+
+    pix[0] = pixblc[0];
+    pix[1] = pixblc[1];
+    pix[2] = pixtrc[0];
+    pix[3] = pixblc[1];
+    pix[4] = pixtrc[0];
+    pix[5] = pixtrc[1];
+    pix[6] = pixblc[0];
+    pix[7] = pixtrc[1];
+    if (linp2x(&affine, 4, 2, pix, pxi)) {
+      linperr(&affine, 0x0);
+      return 1;
+    }
+
+    linfree(&affine);
+
+    pixblc[0] = pxi[0];
+    pixblc[1] = pxi[1];
+    pixtrc[0] = pxi[0];
+    pixtrc[1] = pxi[1];
+    k = 2;
+    for (j = 1; j < 4; j++) {
+      if (pixblc[0] > pxi[k]) pixblc[0] = pxi[k];
+      if (pixtrc[0] < pxi[k]) pixtrc[0] = pxi[k];
+      k++;
+      if (pixblc[1] > pxi[k]) pixblc[1] = pxi[k];
+      if (pixtrc[1] < pxi[k]) pixtrc[1] = pxi[k];
+      k++;
+    }
+
+    pixsamp[0] = (pixtrc[0] - pixblc[0])/512.0;
+    pixsamp[1] = (pixtrc[1] - pixblc[1])/512.0;
+
+    if (diswarp(lin->disseq, pixblc, pixtrc, pixsamp, &nsamp, maxdis, maxtot,
+                avgdis, avgtot, rmsdis, rmstot)) {
+      wcserr_prt(lin->disseq->err, 0x0);
+      return 1;
+    }
+
+    for (k = 0; k < 9; k++) {
+      if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
+    }
+
+    wcsprintf("diswarp() statistics computed over %d sample points:\n"
+              "  Max distortion, axis 1: %8.3f units\n"
+              "                  axis 2: %8.3f units\n"
+              "                   total: %8.3f units\n"
+              " Mean distortion, axis 1: %8.3f units\n"
+              "                  axis 2: %8.3f units\n"
+              "                   total: %8.3f units\n"
+              "  RMS distortion, axis 1: %8.3f units\n"
+              "                  axis 2: %8.3f units\n"
+              "                   total: %8.3f units\n\n",
+              nsamp, maxdis[0], maxdis[1], *maxtot,
+                     avgdis[0], avgdis[1], *avgtot,
+                     rmsdis[0], rmsdis[1], *rmstot);
+  }
+
 
   /* Limit the number of tests. */
   inc = 1;
@@ -163,7 +289,7 @@ int main(int argc, char *argv[])
   }
 
   n   = naxis1 / inc;
-  px0 = calloc(3*(2*n ), sizeof(double));
+  px0 = calloc(3*(2*n), sizeof(double));
   px1 = px0 + 2*n ;
   img = px1 + 2*n ;
 
