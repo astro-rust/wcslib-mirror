@@ -131,8 +131,8 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
      imgpix: (nil)
     i_naxis: 0
       unity: 1
-     affine: 0
-     simple: 0
+     affine: 1
+     simple: 1
         err: 0x0
      tmpcrd: 0x<address>
      m_flag: 0
@@ -319,8 +319,8 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
      imgpix: (nil)
     i_naxis: 0
       unity: 1
-     affine: 0
-     simple: 0
+     affine: 1
+     simple: 1
         err: 0x0
      tmpcrd: 0x<address>
      m_flag: 0

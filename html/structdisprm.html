@@ -77,6 +77,10 @@ Data Fields</h2></td></tr>
 <tr class="separator:ac107b9b4c645a461036476290a87ab22"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a10a16217368a5cdd34d802fff442f383"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html#a10a16217368a5cdd34d802fff442f383">totdis</a></td></tr>
 <tr class="separator:a10a16217368a5cdd34d802fff442f383"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7fae0b75ba71ee0eaafaa1d3a20cc6af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html#a7fae0b75ba71ee0eaafaa1d3a20cc6af">ndis</a></td></tr>
+<tr class="separator:a7fae0b75ba71ee0eaafaa1d3a20cc6af"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a813473ae9d7c62ff0fd265d96832d539"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html#a813473ae9d7c62ff0fd265d96832d539">padding</a></td></tr>
+<tr class="separator:a813473ae9d7c62ff0fd265d96832d539"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a40a81085335f9d9aa617eb9605ae9421"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structwcserr.html">wcserr</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html#a40a81085335f9d9aa617eb9605ae9421">err</a></td></tr>
 <tr class="separator:a40a81085335f9d9aa617eb9605ae9421"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a43a6e8d5c70b82c5eb573de7e0d2fbfa"><td class="memItemLeft" align="right" valign="top">int(**&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html#a43a6e8d5c70b82c5eb573de7e0d2fbfa">disp2x</a> )(<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
@@ -276,6 +280,32 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 <p>(<em>Given</em>) The maximum absolute value of the combination of all distortion functions specified as an offset in pixel coordinates computed over the whole image.</p>
 <p>It is not necessary to reset the <b>disprm</b> struct (via <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>) when <a class="el" href="structdisprm.html#a10a16217368a5cdd34d802fff442f383">disprm::totdis</a> is changed. </p>
+
+</div>
+</div>
+<a class="anchor" id="a7fae0b75ba71ee0eaafaa1d3a20cc6af"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int disprm::ndis</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>(<em>Returned</em>) The number of distortion functions. </p>
+
+</div>
+</div>
+<a class="anchor" id="a813473ae9d7c62ff0fd265d96832d539"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int disprm::padding</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>(An unused variable inserted for alignment purposes only.) </p>
 
 </div>
 </div>
@@ -501,7 +531,7 @@ Data Fields</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 5 2015 22:25:18 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

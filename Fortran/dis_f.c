@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.0 - an implementation of the FITS WCS standard.
+  WCSLIB 5.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
+  $Id: dis_f.c,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -65,6 +65,7 @@
 #define disset_   F77_FUNC(disset,   DISSET)
 #define disp2x_   F77_FUNC(disp2x,   DISP2X)
 #define disx2p_   F77_FUNC(disx2p,   DISX2P)
+#define diswarp_  F77_FUNC(diswarp,  DISWARP)
 
 #define DIS_FLAG   100
 #define DIS_NAXIS  101
@@ -484,4 +485,24 @@ int disx2p_(
   }
 
   return disx2p(disp, discrd, rawcrd);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int diswarp_(
+  int *dis,
+  const double pixblc[],
+  const double pixtrc[],
+  const double pixsamp[],
+  int    *nsamp,
+  double maxdis[],
+  double *maxtot,
+  double avgdis[],
+  double *avgtot,
+  double rmsdis[],
+  double *rmstot)
+
+{
+  return diswarp((struct disprm *)dis, pixblc, pixtrc, pixsamp, nsamp,
+                 maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot);
 }

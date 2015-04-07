@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 5.0 and its test suite.
+# GNU makefile for building WCSLIB 5.1 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.0 2015/04/05 12:24:59 mcalabre Exp $
+# $Id: GNUmakefile,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -353,7 +353,7 @@ $(PGSBOXLIB) :
 	   $(MAKE) -C ../pgsbox $(notdir $@)
 
 tofits : test/tofits.c
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 GNUmakefile : ../makedefs ;
 

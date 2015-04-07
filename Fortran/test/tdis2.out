@@ -36,6 +36,7 @@ offset[1][]:   0.0021000    0.0022000
      maxdis: 0x<address>
                2.0010       2.0020    
      totdis:   3.0000    
+       ndis: 2
         err: 0x0
      disp2x: 0x<address>
   disp2x[0]: 0x<address>  (= tpv7)
@@ -93,6 +94,7 @@ offset[1][]:   0.0021000    0.0022000
      maxdis: 0x<address>
                2.0010       2.0020    
      totdis:   0.0000    
+       ndis: 2
         err: 0x0
      disp2x: 0x<address>
   disp2x[0]: 0x<address>  (= tpv7)
@@ -150,6 +152,7 @@ offset[1][]:   0.0021000    0.0022000
      maxdis: 0x<address>
                2.0010       2.0020    
      totdis:   3.0000    
+       ndis: 2
         err: 0x0
      disp2x: 0x<address>
   disp2x[0]: 0x<address>  (= tpv7)

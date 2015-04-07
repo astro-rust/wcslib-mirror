@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.0 - an implementation of the FITS WCS standard.
+  WCSLIB 5.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.0 2015/04/05 12:24:59 mcalabre Exp $
+  $Id: dis.c,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -304,6 +304,9 @@ int disini(int alloc, int naxis, struct disprm *dis)
   memset(dis->maxdis,    0, naxis*sizeof(double));
   dis->totdis = 0.0;
 
+  dis->ndis = 0;
+  dis->padding = 0;
+
   return 0;
 }
 
@@ -552,6 +555,9 @@ int disprt(const struct disprm *dis)
 
   wcsprintf("     totdis:  %#- 11.5g\n", dis->totdis);
 
+  /* Derived values. */
+  wcsprintf("       ndis: %d\n", dis->ndis);
+
   /* Error handling. */
   WCSPRINTF_PTR("        err: ", dis->err, "\n");
   if (dis->err) {
@@ -625,7 +631,7 @@ int disset(struct disprm *dis)
 {
   static const char *function = "disset";
 
-  int j, naxis, status;
+  int j, naxis, ndis, status;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
@@ -634,6 +640,7 @@ int disset(struct disprm *dis)
   naxis = dis->naxis;
 
   /* Identify the distortion functions. */
+  ndis = 0;
   for (j = 0; j < naxis; j++) {
     if (strlen(dis->dtype[j]) == 0) {
       /* No distortion on this axis. */
@@ -649,8 +656,11 @@ int disset(struct disprm *dis)
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
         "Unrecognized/unimplemented distortion function, %s", dis->dtype[j]);
     }
+
+    ndis++;
   }
 
+  dis->ndis = ndis;
   dis->flag = DISSET;
 
   return 0;
@@ -751,7 +761,7 @@ int disx2p(
   /* Furthermore, a is assumed to be small, and b close to unity.         */
   memcpy(rawcrd, discrd, naxis*sizeof(double));
 
-  /* Iteratively invert the (well behaved!) distortion function. */
+  /* Iteratively invert the (well-behaved!) distortion function. */
   for (iter = 0; iter < ITERMAX; iter++) {
     if ((status = disp2x(dis, rawcrd, dcrd0))) {
       return wcserr_set(DIS_ERRMSG(status));
@@ -856,6 +866,159 @@ int disx2p(
 
 
   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int diswarp(
+  struct disprm *dis,
+  const double pixblc[],
+  const double pixtrc[],
+  const double pixsamp[],
+  int    *nsamp,
+  double maxdis[],
+  double *maxtot,
+  double avgdis[],
+  double *avgtot,
+  double rmsdis[],
+  double *rmstot)
+
+{
+  static const char *function = "diswarp";
+
+  int carry, j, naxis, status = 0;
+  double dpix, dpx2, dssq, *pix0, *pix1, *pixend, *pixinc, pixspan, *ssqdis,
+         ssqtot, *sumdis, sumtot, totdis;
+  struct wcserr **err;
+
+
+  /* Initialize. */
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+  err = &(dis->err);
+
+  naxis = dis->naxis;
+
+  if (nsamp) *nsamp = 0;
+  for (j = 0; j < naxis; j++) {
+    if (maxdis) maxdis[j] = 0.0;
+    if (avgdis) avgdis[j] = 0.0;
+    if (rmsdis) rmsdis[j] = 0.0;
+  }
+  if (maxtot) *maxtot = 0.0;
+  if (avgtot) *avgtot = 0.0;
+  if (rmstot) *rmstot = 0.0;
+
+  /* Quick return if no distortions. */
+  if (dis->ndis == 0) return 0;
+
+  /* Carve up working memory, noting that disp2x() gets to it first. */
+  pixinc = dis->tmpmem + naxis;
+  pixend = pixinc + naxis;
+  sumdis = pixend + naxis;
+  ssqdis = sumdis + naxis;
+
+  /* Work out increments on each axis. */
+  for (j = 0; j < naxis; j++) {
+    pixspan = pixtrc[j] - (pixblc ? pixblc[j] : 1.0);
+
+    if (pixsamp == 0x0) {
+      pixinc[j] = 1.0;
+    } else if (pixsamp[j] == 0.0) {
+      pixinc[j] = 1.0;
+    } else if (pixsamp[j] > 0.0) {
+      pixinc[j] = pixsamp[j];
+    } else if (pixsamp[j] > -1.5) {
+      pixinc[j] = 2.0*pixspan;
+    } else {
+      pixinc[j] = pixspan / ((int)(-pixsamp[j] - 0.5));
+    }
+  }
+
+  /* Get some more memory for coordinate vectors. */
+  if ((pix0 = calloc(2*naxis, sizeof(double))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  pix1 = pix0 + naxis;
+
+
+  /* Set up the array of pixel coordinates. */
+  for (j = 0; j < naxis; j++) {
+    pix0[j] = pixblc ? pixblc[j] : 1.0;
+    pixend[j] = pixtrc[j] + 0.5*pixinc[j];
+  }
+
+  /* Initialize accumulators. */
+  for (j = 0; j < naxis; j++) {
+    sumdis[j] = 0.0;
+    ssqdis[j] = 0.0;
+  }
+  sumtot = 0.0;
+  ssqtot = 0.0;
+
+
+  /* Loop over N dimensions. */
+  carry = 0;
+  while (carry == 0) {
+    if ((status = disp2x(dis, pix0, pix1))) {
+      wcserr_set(DIS_ERRMSG(status));
+      goto cleanup;
+    }
+
+    /* Accumulate statistics. */
+    (*nsamp)++;
+
+    dssq = 0.0;
+    for (j = 0; j < naxis; j++) {
+      dpix = pix1[j] - pix0[j];
+      dpx2 = dpix*dpix;
+
+      sumdis[j] += dpix;
+      ssqdis[j] += dpx2;
+
+      if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) maxdis[j] = dpix;
+
+      dssq += dpx2;
+    }
+
+    sumtot += totdis;
+    ssqtot += totdis*totdis;
+
+    totdis = sqrt(dssq);
+    if (maxtot && *maxtot < totdis) *maxtot = totdis;
+
+    /* Next pixel. */
+    for (j = 0; j < naxis; j++) {
+      pix0[j] += pixinc[j];
+      if (pix0[j] < pixend[j]) {
+        carry = 0;
+        break;
+      }
+
+      pix0[j] = pixblc ? pixblc[j] : 1.0;
+      carry = 1;
+    }
+  }
+
+
+  /* Compute the means and RMSs. */
+  for (j = 0; j < naxis; j++) {
+    ssqdis[j] /= *nsamp;
+    sumdis[j] /= *nsamp;
+    if (avgdis) avgdis[j] = sumdis[j];
+    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j] - sumdis[j]*sumdis[j]);
+  }
+
+  ssqtot /= *nsamp;
+  sumtot /= *nsamp;
+  if (avgtot) *avgtot = sumtot;
+  if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
+
+
+cleanup:
+  free(pix0);
+
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/

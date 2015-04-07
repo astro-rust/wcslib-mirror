@@ -49,7 +49,7 @@
 <div class="contents">
 <a href="wcslib_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*============================================================================</span></div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"></span></div>
-<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.0 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.1 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment">  Copyright (C) 1995-2015, Mark Calabretta</span></div>
 <div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment">  This file is part of WCSLIB.</span></div>
@@ -71,10 +71,10 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcslib.h,v 5.0 2015/04/05 12:24:59 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcslib.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.0 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.1 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.</span></div>
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">* Summary of wcslib.h</span></div>
@@ -109,49 +109,49 @@
 <div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;</div>
 <div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSLIB */</span><span class="preprocessor"></span></div>
 <div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;</div>
-<div class="line"><a name="l02632"></a><span class="lineno"> 2632</span>&#160;  <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(1);</div>
-<div class="line"><a name="l02633"></a><span class="lineno"> 2633</span>&#160;  <a class="code" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6">wcsprintf_set</a>(stderr);</div>
-<div class="line"><a name="l02634"></a><span class="lineno"> 2634</span>&#160;</div>
-<div class="line"><a name="l02635"></a><span class="lineno"> 2635</span>&#160;  ...</div>
-<div class="line"><a name="l02636"></a><span class="lineno"> 2636</span>&#160;</div>
-<div class="line"><a name="l02637"></a><span class="lineno"> 2637</span>&#160;  <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(&amp;wcs) {</div>
-<div class="line"><a name="l02638"></a><span class="lineno"> 2638</span>&#160;    <a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>(&amp;wcs);</div>
-<div class="line"><a name="l02639"></a><span class="lineno"> 2639</span>&#160;    <span class="keywordflow">return</span> wcs.err-&gt;status;</div>
-<div class="line"><a name="l02640"></a><span class="lineno"> 2640</span>&#160;  }</div>
-<div class="line"><a name="l02641"></a><span class="lineno"> 2641</span>&#160;<span class="keyword">@end</span>verbatim</div>
-<div class="line"><a name="l02642"></a><span class="lineno"> 2642</span>&#160;In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f">prjset</a>() functions,</div>
-<div class="line"><a name="l02643"></a><span class="lineno"> 2643</span>&#160;<a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(), then</div>
-<div class="line"><a name="l02644"></a><span class="lineno"> 2644</span>&#160;<a class="code" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6">celset</a>(), and finally the particular projection-setting function that</div>
-<div class="line"><a name="l02645"></a><span class="lineno"> 2645</span>&#160;generated the error.  For each of them it would print the status return value,</div>
-<div class="line"><a name="l02646"></a><span class="lineno"> 2646</span>&#160;function name, source file, line number, and an error message which may be</div>
-<div class="line"><a name="l02647"></a><span class="lineno"> 2647</span>&#160;more specific and informative than the general error messages reported in the</div>
-<div class="line"><a name="l02648"></a><span class="lineno"> 2648</span>&#160;first example.  For example, in response to a deliberately generated error,</div>
-<div class="line"><a name="l02649"></a><span class="lineno"> 2649</span>&#160;the @c twcs test program, which tests <a class="code" href="structwcserr.html">wcserr</a> among other things, produces a</div>
-<div class="line"><a name="l02650"></a><span class="lineno"> 2650</span>&#160;traceback similar to this:</div>
-<div class="line"><a name="l02651"></a><span class="lineno"> 2651</span>&#160;@verbatim</div>
-<div class="line"><a name="l02652"></a><span class="lineno"> 2652</span>&#160;ERROR 5 in wcsset() at line 1564 of file wcs.c:</div>
-<div class="line"><a name="l02653"></a><span class="lineno"> 2653</span>&#160;  Invalid parameter value.</div>
-<div class="line"><a name="l02654"></a><span class="lineno"> 2654</span>&#160;ERROR 2 in celset() at line 196 of file cel.c:</div>
-<div class="line"><a name="l02655"></a><span class="lineno"> 2655</span>&#160;  Invalid projection parameters.</div>
-<div class="line"><a name="l02656"></a><span class="lineno"> 2656</span>&#160;ERROR 2 in <a class="code" href="prj_8h.html#aaec02a8e47d68e126983e9bb07a0c0aa">bonset</a>() at line 5727 of file prj.c:</div>
-<div class="line"><a name="l02657"></a><span class="lineno"> 2657</span>&#160;  Invalid parameters for Bonne&#39;s projection.</div>
-<div class="line"><a name="l02658"></a><span class="lineno"> 2658</span>&#160;@endverbatim</div>
-<div class="line"><a name="l02659"></a><span class="lineno"> 2659</span>&#160;</div>
-<div class="line"><a name="l02660"></a><span class="lineno"> 2660</span>&#160;Each of the @ref structs &quot;structs&quot; in @ref overview &quot;WCSLIB&quot; includes a</div>
-<div class="line"><a name="l02661"></a><span class="lineno"> 2661</span>&#160;pointer, called @a err, to a <a class="code" href="structwcserr.html">wcserr</a> struct.  When an error occurs, a struct is</div>
-<div class="line"><a name="l02662"></a><span class="lineno"> 2662</span>&#160;allocated and error information stored in it.  The <a class="code" href="structwcserr.html">wcserr</a> pointers and the</div>
-<div class="line"><a name="l02663"></a><span class="lineno"> 2663</span>&#160;@ref memory &quot;memory&quot; allocated for them are managed by the routines that</div>
-<div class="line"><a name="l02664"></a><span class="lineno"> 2664</span>&#160;manage the various structs such as <a class="code" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45">wcsini</a>() and <a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>().</div>
-<div class="line"><a name="l02665"></a><span class="lineno"> 2665</span>&#160;</div>
-<div class="line"><a name="l02666"></a><span class="lineno"> 2666</span>&#160;<a class="code" href="structwcserr.html">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(), as in the</div>
-<div class="line"><a name="l02667"></a><span class="lineno"> 2667</span>&#160;example above.  If enabled, when an error occurs it is the user&#39;s</div>
-<div class="line"><a name="l02668"></a><span class="lineno"> 2668</span>&#160;responsibility to free the memory allocated for the error message using</div>
-<div class="line"><a name="l02669"></a><span class="lineno"> 2669</span>&#160;<a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>(), <a class="code" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a>(), <a class="code" href="prj_8h.html#a50db1538981df162709b81be0b2961ab">prjfree</a>(), etc.  Failure to do so before the struct goes</div>
-<div class="line"><a name="l02670"></a><span class="lineno"> 2670</span>&#160;out of scope will result in memory leaks (if execution continues beyond the</div>
-<div class="line"><a name="l02671"></a><span class="lineno"> 2671</span>&#160;error).</div>
-<div class="line"><a name="l02672"></a><span class="lineno"> 2672</span>&#160;*/</div>
-<div class="line"><a name="l02673"></a><span class="lineno"> 2673</span>&#160;</div>
-<div class="line"><a name="l02674"></a><span class="lineno"> 2674</span>&#160;</div>
+<div class="line"><a name="l02822"></a><span class="lineno"> 2822</span>&#160;  <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(1);</div>
+<div class="line"><a name="l02823"></a><span class="lineno"> 2823</span>&#160;  <a class="code" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6">wcsprintf_set</a>(stderr);</div>
+<div class="line"><a name="l02824"></a><span class="lineno"> 2824</span>&#160;</div>
+<div class="line"><a name="l02825"></a><span class="lineno"> 2825</span>&#160;  ...</div>
+<div class="line"><a name="l02826"></a><span class="lineno"> 2826</span>&#160;</div>
+<div class="line"><a name="l02827"></a><span class="lineno"> 2827</span>&#160;  <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(&amp;wcs) {</div>
+<div class="line"><a name="l02828"></a><span class="lineno"> 2828</span>&#160;    <a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>(&amp;wcs);</div>
+<div class="line"><a name="l02829"></a><span class="lineno"> 2829</span>&#160;    <span class="keywordflow">return</span> wcs.err-&gt;status;</div>
+<div class="line"><a name="l02830"></a><span class="lineno"> 2830</span>&#160;  }</div>
+<div class="line"><a name="l02831"></a><span class="lineno"> 2831</span>&#160;<span class="keyword">@end</span>verbatim</div>
+<div class="line"><a name="l02832"></a><span class="lineno"> 2832</span>&#160;In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f">prjset</a>() functions,</div>
+<div class="line"><a name="l02833"></a><span class="lineno"> 2833</span>&#160;<a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(), then</div>
+<div class="line"><a name="l02834"></a><span class="lineno"> 2834</span>&#160;<a class="code" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6">celset</a>(), and finally the particular projection-setting function that</div>
+<div class="line"><a name="l02835"></a><span class="lineno"> 2835</span>&#160;generated the error.  For each of them it would print the status return value,</div>
+<div class="line"><a name="l02836"></a><span class="lineno"> 2836</span>&#160;function name, source file, line number, and an error message which may be</div>
+<div class="line"><a name="l02837"></a><span class="lineno"> 2837</span>&#160;more specific and informative than the general error messages reported in the</div>
+<div class="line"><a name="l02838"></a><span class="lineno"> 2838</span>&#160;first example.  For example, in response to a deliberately generated error,</div>
+<div class="line"><a name="l02839"></a><span class="lineno"> 2839</span>&#160;the @c twcs test program, which tests <a class="code" href="structwcserr.html">wcserr</a> among other things, produces a</div>
+<div class="line"><a name="l02840"></a><span class="lineno"> 2840</span>&#160;traceback similar to this:</div>
+<div class="line"><a name="l02841"></a><span class="lineno"> 2841</span>&#160;@verbatim</div>
+<div class="line"><a name="l02842"></a><span class="lineno"> 2842</span>&#160;ERROR 5 in wcsset() at line 1564 of file wcs.c:</div>
+<div class="line"><a name="l02843"></a><span class="lineno"> 2843</span>&#160;  Invalid parameter value.</div>
+<div class="line"><a name="l02844"></a><span class="lineno"> 2844</span>&#160;ERROR 2 in celset() at line 196 of file cel.c:</div>
+<div class="line"><a name="l02845"></a><span class="lineno"> 2845</span>&#160;  Invalid projection parameters.</div>
+<div class="line"><a name="l02846"></a><span class="lineno"> 2846</span>&#160;ERROR 2 in <a class="code" href="prj_8h.html#aaec02a8e47d68e126983e9bb07a0c0aa">bonset</a>() at line 5727 of file prj.c:</div>
+<div class="line"><a name="l02847"></a><span class="lineno"> 2847</span>&#160;  Invalid parameters for Bonne&#39;s projection.</div>
+<div class="line"><a name="l02848"></a><span class="lineno"> 2848</span>&#160;@endverbatim</div>
+<div class="line"><a name="l02849"></a><span class="lineno"> 2849</span>&#160;</div>
+<div class="line"><a name="l02850"></a><span class="lineno"> 2850</span>&#160;Each of the @ref structs &quot;structs&quot; in @ref overview &quot;WCSLIB&quot; includes a</div>
+<div class="line"><a name="l02851"></a><span class="lineno"> 2851</span>&#160;pointer, called @a err, to a <a class="code" href="structwcserr.html">wcserr</a> struct.  When an error occurs, a struct is</div>
+<div class="line"><a name="l02852"></a><span class="lineno"> 2852</span>&#160;allocated and error information stored in it.  The <a class="code" href="structwcserr.html">wcserr</a> pointers and the</div>
+<div class="line"><a name="l02853"></a><span class="lineno"> 2853</span>&#160;@ref memory &quot;memory&quot; allocated for them are managed by the routines that</div>
+<div class="line"><a name="l02854"></a><span class="lineno"> 2854</span>&#160;manage the various structs such as <a class="code" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45">wcsini</a>() and <a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>().</div>
+<div class="line"><a name="l02855"></a><span class="lineno"> 2855</span>&#160;</div>
+<div class="line"><a name="l02856"></a><span class="lineno"> 2856</span>&#160;<a class="code" href="structwcserr.html">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(), as in the</div>
+<div class="line"><a name="l02857"></a><span class="lineno"> 2857</span>&#160;example above.  If enabled, when an error occurs it is the user&#39;s</div>
+<div class="line"><a name="l02858"></a><span class="lineno"> 2858</span>&#160;responsibility to free the memory allocated for the error message using</div>
+<div class="line"><a name="l02859"></a><span class="lineno"> 2859</span>&#160;<a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>(), <a class="code" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a>(), <a class="code" href="prj_8h.html#a50db1538981df162709b81be0b2961ab">prjfree</a>(), etc.  Failure to do so before the struct goes</div>
+<div class="line"><a name="l02860"></a><span class="lineno"> 2860</span>&#160;out of scope will result in memory leaks (if execution continues beyond the</div>
+<div class="line"><a name="l02861"></a><span class="lineno"> 2861</span>&#160;error).</div>
+<div class="line"><a name="l02862"></a><span class="lineno"> 2862</span>&#160;*/</div>
+<div class="line"><a name="l02863"></a><span class="lineno"> 2863</span>&#160;</div>
+<div class="line"><a name="l02864"></a><span class="lineno"> 2864</span>&#160;</div>
 <div class="ttc" id="wcs_8h_html_a4ab38bc642c4656f62c43acf84a849f1"><div class="ttname"><a href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a></div><div class="ttdeci">int wcsfree(struct wcsprm *wcs)</div><div class="ttdoc">Destructor for the wcsprm struct. </div></div>
 <div class="ttc" id="dis_8h_html"><div class="ttname"><a href="dis_8h.html">dis.h</a></div></div>
 <div class="ttc" id="wcshdr_8h_html"><div class="ttname"><a href="wcshdr_8h.html">wcshdr.h</a></div></div>
@@ -186,7 +186,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 5 2015 22:25:18 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 7 2015 20:56:52 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

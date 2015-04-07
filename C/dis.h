@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.0 - an implementation of the FITS WCS standard.
+  WCSLIB 5.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.0 2015/04/05 12:24:59 mcalabre Exp $
+  $Id: dis.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.0 - experimental C routines that implement proposed extensions to
+* WCSLIB 5.1 - experimental C routines that implement proposed extensions to
 * the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of distortions in FITS world coordinate systems",
@@ -55,6 +55,9 @@
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
 * separate functions, such as tpv1(), to do the computation.
+*
+* An auxiliary routine, diswarp(), computes various measures of the distortion
+* over a specified range of pixels.
 *
 *
 * disini() - Default constructor for the disprm struct
@@ -241,11 +244,12 @@
 *                       Distortion function parameters.
 *
 * Given:
-*   rawcrd    const double[]
+*   rawcrd    const double[naxis]
 *                       Array of coordinates.
 *
 * Returned:
-*   discrd    double[]  Array of coordinates to which the distortion functions
+*   discrd    double[naxis]
+*                       Array of coordinates to which the distortion functions
 *                       have been applied.
 *
 * Function return value:
@@ -283,11 +287,12 @@
 *                       Distortion function parameters.
 *
 * Given:
-*   discrd    const double[]
+*   discrd    const double[naxis]
 *                       Array of coordinates.
 *
 * Returned:
-*   rawcrd    double[]  Array of coordinates to which the inverse distortion
+*   rawcrd    double[naxis]
+*                       Array of coordinates to which the inverse distortion
 *                       functions have been applied.
 *
 * Function return value:
@@ -300,6 +305,100 @@
 *
 *                       For returns > 1, a detailed error message is set in
 *                       disprm::err if enabled, see wcserr_enable().
+*
+*
+* diswarp() - Compute measures of distortion
+* ------------------------------------------
+* diswarp() computes various measures of the distortion over the specified
+* range of coordinates.
+*
+* For prior distortions, the measures may be interpreted simply as an offset
+* in pixel coordinates.  For sequent distortions, the interpretation depends
+* on the nature of the linear transformation matrix (PCi_ja or CDi_ja).  If
+* the latter introduces a scaling, then the measures will also be scaled.
+* Note also that the image domain, which is rectangular in pixel coordinates,
+* may be rotated, skewed, and/or stretched in intermediate pixel coordinates,
+* and in general cannot be defined using pixblc[] and pixtrc[].
+*
+* PLEASE NOTE: the measures of total distortion may be essentially meaningless
+* if there are multiple sequent distortions with different scaling.
+*
+* See also linwarp().
+*
+* Given and returned:
+*   dis       struct disprm*
+*                       Distortion function parameters.
+*
+* Given:
+*   pixblc    const double[naxis]
+*                       Start of the range of pixel coordinates (for prior
+*                       distortions), or intermediate pixel coordinates (for
+*                       sequent distortions).  May be specified as a NULL
+*                       pointer which is interpreted as (1,1,...).
+*
+*   pixtrc    const double[naxis]
+*                       End of the range of pixel coordinates (prior) or
+*                       intermediate pixel coordinates (sequent).
+*
+*   pixsamp   const double[naxis]
+*                       If positive or zero, the increment on the particular
+*                       axis, starting at pixblc[].  Zero is interpreted as a
+*                       unit increment.  pixsamp may also be specified as a
+*                       NULL pointer which is interpreted as all zeroes, i.e.
+*                       unit increments on all axes.
+*
+*                       If negative, the grid size on the particular axis (the
+*                       absolute value being rounded to the nearest integer).
+*                       For example, if pixsamp is (-128.0,-128.0,...) then
+*                       each axis will be sampled at 128 points between
+*                       pixblc[] and pixtrc[] inclusive.  Use caution when
+*                       using this option on non-square images.
+*
+* Returned:
+*   nsamp     int*      The number of pixel coordinates sampled.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   maxdis    double[naxis]
+*                       For each individual distortion function, the
+*                       maximum absolute value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   maxtot    double*   For the combination of all distortion functions, the
+*                       maximum absolute value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   avgdis    double[naxis]
+*                       For each individual distortion function, the
+*                       mean value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   avgtot    double*   For the combination of all distortion functions, the
+*                       mean value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   rmsdis    double[naxis]
+*                       For each individual distortion function, the
+*                       root mean square deviation of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   rmstot    double*   For the combination of all distortion functions, the
+*                       root mean square deviation of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null disprm pointer passed.
+*                         2: Memory allocation failed.
+*                         3: Invalid parameter.
+*                         4: Distort error.
 *
 *
 * disprm struct - Distortion parameters
@@ -419,6 +518,12 @@
 *     It is not necessary to reset the disprm struct (via disset()) when
 *     disprm::totdis is changed.
 *
+*   int ndis
+*     (Returned) The number of distortion functions.
+*
+*   int padding
+*     (An unused variable inserted for alignment purposes only.)
+*
 *   struct wcserr *err
 *     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
@@ -511,6 +616,11 @@ struct disprm {
   double *maxdis;		/* For each axis, the maximum distortion.   */
   double totdis;		/* The maximum combined distortion.         */
 
+  /* Information derived from the parameters supplied.                      */
+  /*------------------------------------------------------------------------*/
+  int    ndis;			/* The number of distortion functions.      */
+  int    padding;		/* (Dummy inserted for alignment purposes.) */
+
   /* Error handling, if enabled.                                            */
   /*------------------------------------------------------------------------*/
   struct wcserr *err;
@@ -553,6 +663,12 @@ int disset(struct disprm *dis);
 int disp2x(struct disprm *dis, const double rawcrd[], double discrd[]);
 
 int disx2p(struct disprm *dis, const double discrd[], double rawcrd[]);
+
+int diswarp(struct disprm *dis, const double pixblc[], const double pixtrc[],
+            const double pixsamp[], int *nsamp,
+            double maxdis[], double *maxtot,
+            double avgdis[], double *avgtot,
+            double rmsdis[], double *rmstot);
 
 
 /* Specialist distortion functions (internal use only). */

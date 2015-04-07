@@ -137,6 +137,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a5490027e9699680dfefe370c28691243"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="lin_8h.html#a5490027e9699680dfefe370c28691243">linx2p</a> (struct <a class="el" href="structlinprm.html">linprm</a> *lin, int ncoord, int nelem, const double imgcrd[], double pixcrd[])</td></tr>
 <tr class="memdesc:a5490027e9699680dfefe370c28691243"><td class="mdescLeft">&#160;</td><td class="mdescRight">World-to-pixel linear transformation.  <a href="#a5490027e9699680dfefe370c28691243">More...</a><br /></td></tr>
 <tr class="separator:a5490027e9699680dfefe370c28691243"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a27a7a4a2cc3183bb1cd639efaade2265"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="lin_8h.html#a27a7a4a2cc3183bb1cd639efaade2265">linwarp</a> (struct <a class="el" href="structlinprm.html">linprm</a> *lin, const double pixblc[], const double pixtrc[], const double pixsamp[], int *nsamp, double maxdis[], double *maxtot, double avgdis[], double *avgtot, double rmsdis[], double *rmstot)</td></tr>
+<tr class="memdesc:a27a7a4a2cc3183bb1cd639efaade2265"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute measures of distortion.  <a href="#a27a7a4a2cc3183bb1cd639efaade2265">More...</a><br /></td></tr>
+<tr class="separator:a27a7a4a2cc3183bb1cd639efaade2265"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acc7d26efba3ca08d36047253a9315dcc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="lin_8h.html#acc7d26efba3ca08d36047253a9315dcc">matinv</a> (int n, const double mat[], double inv[])</td></tr>
 <tr class="memdesc:acc7d26efba3ca08d36047253a9315dcc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Matrix inversion.  <a href="#acc7d26efba3ca08d36047253a9315dcc">More...</a><br /></td></tr>
 <tr class="separator:acc7d26efba3ca08d36047253a9315dcc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -153,6 +156,7 @@ Variables</h2></td></tr>
 <p><a class="el" href="lin_8h.html#a7bdde709fac889f1c386e9c8993d74f7" title="Print error messages from a linprm struct. ">linperr()</a> prints the error message(s) (if any) stored in a <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct, and the disprm structs that it may contain.</p>
 <p>A setup routine, <a class="el" href="lin_8h.html#a5c01c0991c8d0c4437581a7c1453b09a" title="Setup routine for the linprm struct. ">linset()</a>, computes intermediate values in the <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="lin_8h.html#a5c01c0991c8d0c4437581a7c1453b09a" title="Setup routine for the linprm struct. ">linset()</a> but need not be called explicitly - refer to the explanation of <a class="el" href="structlinprm.html#a5bb0b2b2ce1f160a8a70f6437a893eea">linprm::flag</a>.</p>
 <p><a class="el" href="lin_8h.html#ae4947608476c198ad27759d1e562d655" title="Pixel-to-world linear transformation. ">linp2x()</a> and <a class="el" href="lin_8h.html#a5490027e9699680dfefe370c28691243" title="World-to-pixel linear transformation. ">linx2p()</a> implement the WCS linear transformations.</p>
+<p>An auxiliary routine, <a class="el" href="lin_8h.html#a27a7a4a2cc3183bb1cd639efaade2265" title="Compute measures of distortion. ">linwarp()</a>, computes various measures of the distortion over a specified range of pixel coordinates.</p>
 <p>An auxiliary matrix inversion routine, <a class="el" href="lin_8h.html#acc7d26efba3ca08d36047253a9315dcc" title="Matrix inversion. ">matinv()</a>, is included. It uses LU-triangular factorization with scaled partial pivoting. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a class="anchor" id="afce62bec193631f6e6b58c5b786cd660"></a>
@@ -686,6 +690,121 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
+<a class="anchor" id="a27a7a4a2cc3183bb1cd639efaade2265"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int linwarp </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structlinprm.html">linprm</a> *&#160;</td>
+          <td class="paramname"><em>lin</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixblc</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixtrc</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixsamp</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *&#160;</td>
+          <td class="paramname"><em>nsamp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>maxdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>maxtot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>avgdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>avgtot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>rmsdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>rmstot</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>linwarp</b>() computes various measures of the distortion over the specified range of pixel coordinates.</p>
+<p>All distortion measures are specified as an offset in pixel coordinates, as given directly by prior distortions. The offset in intermediate pixel coordinates given by sequent distortions is translated back to pixel coordinates by applying the inverse of the linear transformation matrix (<code><b>PC</b>i<b>_</b>ja</code> or <code><b>CD</b>i<b>_</b>ja</code>). The difference may be significant if the matrix introduced a scaling.</p>
+<p>If all distortions are prior, then <b>linwarp</b>() uses <a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116" title="Compute measures of distortion. ">diswarp()</a>, q.v.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">lin</td><td>Linear transformation parameters plus distortions.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixblc</td><td>Start of the range of pixel coordinates (i.e. &quot;bottom left-hand corner&quot; in the conventional FITS image display orientation). May be specified as a NULL pointer which is interpreted as (1,1,...). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixtrc</td><td>End of the range of pixel coordinates (i.e. &quot;top right-hand corner&quot; in the conventional FITS image display orientation). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixsamp</td><td>If positive or zero, the increment on the particular axis, starting at pixblc[]. Zero is interpreted as a unit increment. pixsamp may also be specified as a NULL pointer which is interpreted as all zeroes, i.e. unit increments on all axes. <br />
+ If negative, the grid size on the particular axis (the absolute value being rounded to the nearest integer). For example, if pixsamp is (-128.0,-128.0,...) then each axis will be sampled at 128 points between pixblc[] and pixtrc[] inclusive. Use caution when using this option on non-square images.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">nsamp</td><td>The number of pixel coordinates sampled. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">maxdis</td><td>For each individual distortion function, the maximum absolute value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">maxtot</td><td>For the combination of all distortion functions, the maximum absolute value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">avgdis</td><td>For each individual distortion function, the mean value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">avgtot</td><td>For the combination of all distortion functions, the mean value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">rmsdis</td><td>For each individual distortion function, the root mean square deviation of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">rmstot</td><td>For the combination of all distortion functions, the root mean square deviation of the distortion. <br />
+ Can be specified as a NULL pointer if not required.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: Null <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> pointer passed.</li>
+<li>2: Memory allocation failed.</li>
+<li>3: Invalid parameter.</li>
+<li>4: Distort error. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="acc7d26efba3ca08d36047253a9315dcc"></a>
 <div class="memitem">
 <div class="memproto">
@@ -750,7 +869,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 5 2015 22:25:18 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

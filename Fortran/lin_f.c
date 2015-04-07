@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.0 - an implementation of the FITS WCS standard.
+  WCSLIB 5.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 5.0 2015/04/05 12:25:02 mcalabre Exp $
+  $Id: lin_f.c,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -50,6 +50,7 @@
 #define linset_  F77_FUNC(linset,  LINSET)
 #define linp2x_  F77_FUNC(linp2x,  LINP2X)
 #define linx2p_  F77_FUNC(linx2p,  LINX2P)
+#define linwarp_ F77_FUNC(linwarp, LINWARP)
 
 #define LIN_FLAG   100
 #define LIN_NAXIS  101
@@ -362,4 +363,24 @@ int linx2p_(
 
 {
   return linx2p((struct linprm *)lin, *ncoord, *nelem, imgcrd, pixcrd);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int linwarp_(
+  int *lin,
+  const double pixblc[],
+  const double pixtrc[],
+  const double pixsamp[],
+  int    *nsamp,
+  double maxdis[],
+  double *maxtot,
+  double avgdis[],
+  double *avgtot,
+  double rmsdis[],
+  double *rmstot)
+
+{
+  return linwarp((struct linprm *)lin, pixblc, pixtrc, pixsamp, nsamp,
+                 maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot);
 }

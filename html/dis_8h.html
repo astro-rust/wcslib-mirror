@@ -115,6 +115,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ac589d5e85afe3d775cba4c06734ce653"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653">disx2p</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis, const double discrd[], double rawcrd[])</td></tr>
 <tr class="memdesc:ac589d5e85afe3d775cba4c06734ce653"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply de-distortion function.  <a href="#ac589d5e85afe3d775cba4c06734ce653">More...</a><br /></td></tr>
 <tr class="separator:ac589d5e85afe3d775cba4c06734ce653"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a91fa2d34c30be042516a0246d393b116"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116">diswarp</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis, const double pixblc[], const double pixtrc[], const double pixsamp[], int *nsamp, double maxdis[], double *maxtot, double avgdis[], double *avgtot, double rmsdis[], double *rmstot)</td></tr>
+<tr class="memdesc:a91fa2d34c30be042516a0246d393b116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute measures of distortion.  <a href="#a91fa2d34c30be042516a0246d393b116">More...</a><br /></td></tr>
+<tr class="separator:a91fa2d34c30be042516a0246d393b116"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a402a8a2a75907d0849cee87a0d72b5f5">tpvset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:a402a8a2a75907d0849cee87a0d72b5f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a402a8a2a75907d0849cee87a0d72b5f5">More...</a><br /></td></tr>
 <tr class="separator:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -150,7 +153,8 @@ Variables</h2></td></tr>
 <div class="textblock"><p>These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
 <p>Four routines, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>, <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct. ">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct. ">disprt()</a>, prints its contents.</p>
 <p>A setup routine, <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, computes intermediate values in the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, though <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> need not be called explicitly - refer to the explanation of <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a>.</p>
-<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#a4182d3cd45a022e930c44c4f933c0639" title="(Internal use only.) ">tpv1()</a>, to do the computation. </p>
+<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#a4182d3cd45a022e930c44c4f933c0639" title="(Internal use only.) ">tpv1()</a>, to do the computation.</p>
+<p>An auxiliary routine, <a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116" title="Compute measures of distortion. ">diswarp()</a>, computes various measures of the distortion over a specified range of pixels. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a class="anchor" id="a23068602f42552a4257462b2875d8c51"></a>
 <div class="memitem">
@@ -519,6 +523,122 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
+<a class="anchor" id="a91fa2d34c30be042516a0246d393b116"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int diswarp </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
+          <td class="paramname"><em>dis</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixblc</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixtrc</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const double&#160;</td>
+          <td class="paramname"><em>pixsamp</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *&#160;</td>
+          <td class="paramname"><em>nsamp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>maxdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>maxtot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>avgdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>avgtot</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>rmsdis</em>[], </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>rmstot</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>diswarp</b>() computes various measures of the distortion over the specified range of coordinates.</p>
+<p>For prior distortions, the measures may be interpreted simply as an offset in pixel coordinates. For sequent distortions, the interpretation depends on the nature of the linear transformation matrix (<code><b>PC</b>i<b>_</b>ja</code> or <code><b>CD</b>i<b>_</b>ja</code>). If the latter introduces a scaling, then the measures will also be scaled. Note also that the image domain, which is rectangular in pixel coordinates, may be rotated, skewed, and/or stretched in intermediate pixel coordinates, and in general cannot be defined using pixblc[] and pixtrc[].</p>
+<p><b>PLEASE NOTE:</b> the measures of total distortion may be essentially meaningless if there are multiple sequent distortions with different scaling.</p>
+<p>See also <a class="el" href="lin_8h.html#a27a7a4a2cc3183bb1cd639efaade2265" title="Compute measures of distortion. ">linwarp()</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dis</td><td>Distortion function parameters.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixblc</td><td>Start of the range of pixel coordinates (for prior distortions), or intermediate pixel coordinates (for sequent distortions). May be specified as a NULL pointer which is interpreted as (1,1,...). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixtrc</td><td>End of the range of pixel coordinates (prior) or intermediate pixel coordinates (sequent). </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">pixsamp</td><td>If positive or zero, the increment on the particular axis, starting at pixblc[]. Zero is interpreted as a unit increment. pixsamp may also be specified as a NULL pointer which is interpreted as all zeroes, i.e. unit increments on all axes. <br />
+ If negative, the grid size on the particular axis (the absolute value being rounded to the nearest integer). For example, if pixsamp is (-128.0,-128.0,...) then each axis will be sampled at 128 points between pixblc[] and pixtrc[] inclusive. Use caution when using this option on non-square images.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">nsamp</td><td>The number of pixel coordinates sampled. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">maxdis</td><td>For each individual distortion function, the maximum absolute value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">maxtot</td><td>For the combination of all distortion functions, the maximum absolute value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">avgdis</td><td>For each individual distortion function, the mean value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">avgtot</td><td>For the combination of all distortion functions, the mean value of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">rmsdis</td><td>For each individual distortion function, the root mean square deviation of the distortion. <br />
+ Can be specified as a NULL pointer if not required. </td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">rmstot</td><td>For the combination of all distortion functions, the root mean square deviation of the distortion. <br />
+ Can be specified as a NULL pointer if not required.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: Null <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> pointer passed.</li>
+<li>2: Memory allocation failed.</li>
+<li>3: Invalid parameter.</li>
+<li>4: Distort error. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="a402a8a2a75907d0849cee87a0d72b5f5"></a>
 <div class="memitem">
 <div class="memproto">
@@ -682,7 +802,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Apr 5 2015 22:25:18 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

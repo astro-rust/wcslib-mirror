@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.0 - an implementation of the FITS WCS standard.
+  WCSLIB 5.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 5.0 2015/04/05 12:24:59 mcalabre Exp $
+  $Id: lin.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.0 - C routines that implement the FITS World Coordinate System
+* WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
@@ -55,6 +55,9 @@
 * the explanation of linprm::flag.
 *
 * linp2x() and linx2p() implement the WCS linear transformations.
+*
+* An auxiliary routine, linwarp(), computes various measures of the distortion
+* over a specified range of pixel coordinates.
 *
 * An auxiliary matrix inversion routine, matinv(), is included.  It uses
 * LU-triangular factorization with scaled partial pivoting.
@@ -311,6 +314,97 @@
 *                       linprm::err if enabled, see wcserr_enable().
 *
 *
+* linwarp() - Compute measures of distortion
+* ------------------------------------------
+* linwarp() computes various measures of the distortion over the specified
+* range of pixel coordinates.
+*
+* All distortion measures are specified as an offset in pixel coordinates,
+* as given directly by prior distortions.  The offset in intermediate pixel
+* coordinates given by sequent distortions is translated back to pixel
+* coordinates by applying the inverse of the linear transformation matrix
+* (PCi_ja or CDi_ja).  The difference may be significant if the matrix
+* introduced a scaling.
+*
+* If all distortions are prior, then linwarp() uses diswarp(), q.v.
+*
+* Given and returned:
+*   lin       struct linprm*
+*                       Linear transformation parameters plus distortions.
+*
+* Given:
+*   pixblc    const double[naxis]
+*                       Start of the range of pixel coordinates (i.e. "bottom
+*                       left-hand corner" in the conventional FITS image
+*                       display orientation).  May be specified as a NULL
+*                       pointer which is interpreted as (1,1,...).
+*
+*   pixtrc    const double[naxis]
+*                       End of the range of pixel coordinates (i.e. "top
+*                       right-hand corner" in the conventional FITS image
+*                       display orientation).
+*
+*   pixsamp   const double[naxis]
+*                       If positive or zero, the increment on the particular
+*                       axis, starting at pixblc[].  Zero is interpreted as a
+*                       unit increment.  pixsamp may also be specified as a
+*                       NULL pointer which is interpreted as all zeroes, i.e.
+*                       unit increments on all axes.
+*
+*                       If negative, the grid size on the particular axis (the
+*                       absolute value being rounded to the nearest integer).
+*                       For example, if pixsamp is (-128.0,-128.0,...) then
+*                       each axis will be sampled at 128 points between
+*                       pixblc[] and pixtrc[] inclusive.  Use caution when
+*                       using this option on non-square images.
+*
+* Returned:
+*   nsamp     int*      The number of pixel coordinates sampled.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   maxdis    double[naxis]
+*                       For each individual distortion function, the
+*                       maximum absolute value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   maxtot    double*   For the combination of all distortion functions, the
+*                       maximum absolute value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   avgdis    double[naxis]
+*                       For each individual distortion function, the
+*                       mean value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   avgtot    double*   For the combination of all distortion functions, the
+*                       mean value of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   rmsdis    double[naxis]
+*                       For each individual distortion function, the
+*                       root mean square deviation of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+*   rmstot    double*   For the combination of all distortion functions, the
+*                       root mean square deviation of the distortion.
+*
+*                       Can be specified as a NULL pointer if not required.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null linprm pointer passed.
+*                         2: Memory allocation failed.
+*                         3: Invalid parameter.
+*                         4: Distort error.
+*
+*
 * linprm struct - Linear transformation parameters
 * ------------------------------------------------
 * The linprm struct contains all of the information required to perform a
@@ -561,6 +655,12 @@ int linp2x(struct linprm *lin, int ncoord, int nelem, const double pixcrd[],
 
 int linx2p(struct linprm *lin, int ncoord, int nelem, const double imgcrd[],
            double pixcrd[]);
+
+int linwarp(struct linprm *lin, const double pixblc[], const double pixtrc[],
+            const double pixsamp[], int *nsamp,
+            double maxdis[], double *maxtot,
+            double avgdis[], double *avgtot,
+            double rmsdis[], double *rmstot);
 
 int matinv(int n, const double mat[], double inv[]);
 

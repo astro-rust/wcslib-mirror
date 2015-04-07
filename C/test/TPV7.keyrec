@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 5.0 - an implementation of the FITS WCS standard.
+# WCSLIB 5.1 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: TPV7.keyrec,v 5.0 2015/04/05 12:25:01 mcalabre Exp $
+# $Id: TPV7.keyrec,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the handling of the "TPV" projection
@@ -40,13 +40,8 @@ NAXIS   =                    2 / 2-D image
 NAXIS1  =                 8192 / Length of axis 1
 NAXIS2  =                 8192 / Length of axis 2
 
-WCSAXES =                    2 / Two coordinate axes
 CRPIX1  =               4096.0 / Pixel coordinate of reference point
 CRPIX2  =               4096.0 / Pixel coordinate of reference point
-PC1_1   =          0.866025404 / Linear transformation matrix element
-PC1_2   =          0.500000000 / Linear transformation matrix element
-PC2_1   =         -0.500000000 / Linear transformation matrix element
-PC2_2   =          0.866025404 / Linear transformation matrix element
 CDELT1  =                -0.01 / [deg] x-scale
 CDELT2  =                 0.01 / [deg] y-scale
 CUNIT1  = 'deg'                / Degree units are required
