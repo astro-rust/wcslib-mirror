@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+  $Id: lin.h,v 5.1.1.2 2015/04/07 23:44:48 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
@@ -316,8 +316,8 @@
 *
 * linwarp() - Compute measures of distortion
 * ------------------------------------------
-* linwarp() computes various measures of the distortion over the specified
-* range of pixel coordinates.
+* linwarp() computes various measures of the distortion over a specified range
+* of pixel coordinates.
 *
 * All distortion measures are specified as an offset in pixel coordinates,
 * as given directly by prior distortions.  The offset in intermediate pixel
