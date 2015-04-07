@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.0.1.1 2015/04/05 12:28:00 mcalabre Exp $
+# $Id: GNUmakefile,v 5.0.1.2 2015/04/07 09:49:49 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -353,7 +353,7 @@ $(PGSBOXLIB) :
 	   $(MAKE) -C ../pgsbox $(notdir $@)
 
 tofits : test/tofits.c
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 GNUmakefile : ../makedefs ;
 
