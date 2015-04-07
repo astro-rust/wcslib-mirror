@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.0.1.1 2015/04/05 12:28:03 mcalabre Exp $
+# $Id: GNUmakefile,v 5.0.1.2 2015/04/07 09:48:23 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -117,7 +117,7 @@ $(WCSLIB)(%.o) : %.f
 
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(SHRFLAGS) -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
 	   $(AR) r $(PICLIB) $%
 	-@ $(RM) $%
 
@@ -300,7 +300,7 @@ $(PGSBOXLIB) :
 	   $(MAKE) -C ../pgsbox lib
 
 tofits : ../C/test/tofits.c
-	   $(CC) $(CFLAGS) -o $@ $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 ../C/wcstab.fits : ;
 
