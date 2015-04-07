@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+  $Id: dis.h,v 5.1.1.2 2015/04/07 23:44:31 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - experimental C routines that implement proposed extensions to
@@ -57,7 +57,7 @@
 * separate functions, such as tpv1(), to do the computation.
 *
 * An auxiliary routine, diswarp(), computes various measures of the distortion
-* over a specified range of pixels.
+* over a specified range of coordinates.
 *
 *
 * disini() - Default constructor for the disprm struct
@@ -309,8 +309,8 @@
 *
 * diswarp() - Compute measures of distortion
 * ------------------------------------------
-* diswarp() computes various measures of the distortion over the specified
-* range of coordinates.
+* diswarp() computes various measures of the distortion over a specified range
+* of coordinates.
 *
 * For prior distortions, the measures may be interpreted simply as an offset
 * in pixel coordinates.  For sequent distortions, the interpretation depends
