@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: makedefs.in,v 5.0.1.1 2015/04/05 12:28:04 mcalabre Exp $
+# $Id: makedefs.in,v 5.0.1.2 2015/04/07 09:43:46 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -89,7 +89,7 @@
 
 # C preprocessor and options.
   CPP      := @CPP@
-  CPPFLAGS := @DEFS@
+  CPPFLAGS := @CPPFLAGS@ @DEFS@
   WCSTRIG  := WRAPPER
 
 # C compiler and options.
