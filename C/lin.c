@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.0.1.1 2015/04/05 12:28:00 mcalabre Exp $
+  $Id: lin.c,v 5.0.1.2 2015/04/07 08:46:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -610,6 +610,13 @@ int linset(struct linprm *lin)
     lin->imgpix  = 0x0;
     lin->i_naxis = 0;
 
+    /* Check cdelt. */
+    for (i = 0; i < n; i++) {
+      if (lin->cdelt[i] == 0.0) {
+        return wcserr_set(LIN_ERRMSG(LINERR_SINGULAR_MTX));
+      }
+    }
+
   } else {
     if (lin->flag != LINSET || lin->i_naxis < n) {
       if (lin->flag == LINSET) {
@@ -649,25 +656,25 @@ int linset(struct linprm *lin)
     if ((status = matinv(n, lin->piximg, lin->imgpix))) {
       return wcserr_set(LIN_ERRMSG(status));
     }
+  }
 
 
-    /* Set up the distortion functions. */
-    lin->affine = 1;
-    if (lin->dispre) {
-      if ((status = disset(lin->dispre))) {
-        return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
-      }
-
-      lin->affine = 0;
+  /* Set up the distortion functions. */
+  lin->affine = 1;
+  if (lin->dispre) {
+    if ((status = disset(lin->dispre))) {
+      return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
     }
 
-    if (lin->disseq) {
-      if ((status = disset(lin->disseq))) {
-        return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
-      }
+    lin->affine = 0;
+  }
 
-      lin->affine = 0;
+  if (lin->disseq) {
+    if ((status = disset(lin->disseq))) {
+      return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
     }
+
+    lin->affine = 0;
   }
 
   lin->simple = lin->unity && lin->affine;
@@ -762,7 +769,7 @@ int linp2x(
 
       if (lin->unity) {
         for (i = 0; i < n; i++) {
-          img[i] = lin->cdelt[i] * (tmp[i] - lin->crpix[i]);
+          img[i] = tmp[i] - lin->crpix[i];
         }
 
       } else {
@@ -787,6 +794,12 @@ int linp2x(
         /* With sequent distortions, cdelt is not incorporated into piximg. */
         for (i = 0; i < n; i++) {
           img[i] = lin->cdelt[i] * tmp[i];
+        }
+
+      } else if (lin->unity) {
+        /* ...nor if the matrix is unity. */
+        for (i = 0; i < n; i++) {
+          img[i] *= lin->cdelt[i];
         }
       }
 
@@ -882,16 +895,29 @@ int linx2p(
 
         memcpy(tmp, pix, ndbl);
 
+      } else if (lin->unity) {
+        /* ...nor if the matrix is unity. */
+        for (i = 0; i < n; i++) {
+          tmp[i] = img[i] / lin->cdelt[i];
+        }
+
       } else {
+        /* cdelt will have been incorporated into imgpix. */
         memcpy(tmp, img, ndbl);
       }
 
-      imgpix = lin->imgpix;
+      if (lin->unity) {
+        for (j = 0; j < n; j++) {
+          pix[j] = tmp[j] + lin->crpix[j];
+        }
 
-      for (j = 0; j < n; j++) {
-        pix[j] = lin->crpix[j];
-        for (i = 0; i < n; i++) {
-          pix[j] += *(imgpix++) * tmp[i];
+      } else {
+        imgpix = lin->imgpix;
+        for (j = 0; j < n; j++) {
+          pix[j] = lin->crpix[j];
+          for (i = 0; i < n; i++) {
+            pix[j] += *(imgpix++) * tmp[i];
+          }
         }
       }
 
@@ -909,6 +935,206 @@ int linx2p(
   }
 
   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int linwarp(
+  struct linprm *lin,
+  const double pixblc[],
+  const double pixtrc[],
+  const double pixsamp[],
+  int    *nsamp,
+  double maxdis[],
+  double *maxtot,
+  double avgdis[],
+  double *avgtot,
+  double rmsdis[],
+  double *rmstot)
+
+{
+  static const char *function = "linwarp";
+
+  int carry, i, j, naxis, ncoord, status = 0;
+  double dpix, dpx2, dssq, *img, *pix0, *pix0p, *pix1, *pix1p, *pixend,
+         *pixinc, pixspan, *ssqdis, ssqtot, *sumdis, sumtot, totdis;
+  struct linprm affine;
+  struct wcserr **err;
+
+
+  /* Initialize. */
+  if (lin == 0x0) return LINERR_NULL_POINTER;
+  err = &(lin->err);
+
+  naxis = lin->naxis;
+
+  if (nsamp) *nsamp = 0;
+  for (j = 0; j < naxis; j++) {
+    if (maxdis) maxdis[j] = 0.0;
+    if (avgdis) avgdis[j] = 0.0;
+    if (rmsdis) rmsdis[j] = 0.0;
+  }
+  if (maxtot) *maxtot = 0.0;
+  if (avgtot) *avgtot = 0.0;
+  if (rmstot) *rmstot = 0.0;
+
+  /* Quick return if no distortions. */
+  if (lin->affine) return 0;
+
+  /* It's easier if there are no sequent distortions! */
+  if (lin->disseq == 0x0) {
+    status = diswarp(lin->dispre, pixblc, pixtrc, pixsamp, nsamp,
+                     maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot);
+    return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+  }
+
+  /* Make a reference copy of lin without distortions. */
+  affine.flag = -1;
+  if ((status = (lincpy(1, lin, &affine) ||
+                 lindis(1, &affine, 0x0) ||
+                 lindis(2, &affine, 0x0) ||
+                 linset(&affine)))) {
+    return wcserr_set(LIN_ERRMSG(status));
+  }
+
+  /* Work out increments on each axis. */
+  pixinc = lin->tmpcrd;
+  for (j = 0; j < naxis; j++) {
+    pixspan = pixtrc[j] - (pixblc ? pixblc[j] : 1.0);
+
+    if (pixsamp == 0x0) {
+      pixinc[j] = 1.0;
+    } else if (pixsamp[j] == 0.0) {
+      pixinc[j] = 1.0;
+    } else if (pixsamp[j] > 0.0) {
+      pixinc[j] = pixsamp[j];
+    } else if (pixsamp[j] > -1.5) {
+      pixinc[j] = 2.0*pixspan;
+    } else {
+      pixinc[j] = pixspan / ((int)(-pixsamp[j] - 0.5));
+    }
+
+    if (j == 0) {
+      /* Number of samples on axis 1. */
+      ncoord = 1 + (int)((pixspan/pixinc[0]) + 0.5);
+    }
+  }
+
+  /* Get memory for processing the image row by row. */
+  if ((pix0 = calloc((3*ncoord+4)*naxis, sizeof(double))) == 0x0) {
+    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  }
+
+  img    = pix0 + naxis*ncoord;
+  pix1   = img  + naxis*ncoord;
+  pixinc = pix1 + naxis*ncoord;
+  pixend = pixinc + naxis;
+  sumdis = pixend + naxis;
+  ssqdis = sumdis + naxis;
+
+
+  /* Copy tmpcrd since linp2x() will overwrite it. */
+  memcpy(pixinc, lin->tmpcrd, naxis*sizeof(double));
+
+  /* Set up the array of pixel coordinates. */
+  for (j = 0; j < naxis; j++) {
+    pix0[j] = pixblc ? pixblc[j] : 1.0;
+    pixend[j] = pixtrc[j] + 0.5*pixinc[j];
+  }
+
+  pix0p = pix0 + naxis;
+  for (i = 1; i < ncoord; i++) {
+    *(pix0p++) = pix0[0] + i*pixinc[0];
+
+    for (j = 1; j < naxis; j++) {
+      *(pix0p++) = pix0[j];
+    }
+  }
+
+  /* Initialize accumulators. */
+  for (j = 0; j < naxis; j++) {
+    sumdis[j] = 0.0;
+    ssqdis[j] = 0.0;
+  }
+  sumtot = 0.0;
+  ssqtot = 0.0;
+
+
+  /* Loop over N dimensions. */
+  carry = 0;
+  while (carry == 0) {
+    if ((status = linp2x(lin, ncoord, naxis, pix0, img))) {
+      wcserr_set(LIN_ERRMSG(status));
+      goto cleanup;
+    }
+
+    if ((status = linx2p(&affine, ncoord, naxis, img, pix1))) {
+      wcserr_set(LIN_ERRMSG(status));
+      goto cleanup;
+    }
+
+    /* Accumulate statistics. */
+    pix0p = pix0;
+    pix1p = pix1;
+    for (i = 0; i < ncoord; i++) {
+      (*nsamp)++;
+
+      dssq = 0.0;
+      for (j = 0; j < naxis; j++) {
+        dpix = *(pix1p++) - *(pix0p++);
+        dpx2 = dpix*dpix;
+
+        sumdis[j] += dpix;
+        ssqdis[j] += dpx2;
+
+        if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) maxdis[j] = dpix;
+
+        dssq += dpx2;
+      }
+
+      sumtot += totdis;
+      ssqtot += totdis*totdis;
+
+      totdis = sqrt(dssq);
+      if (maxtot && *maxtot < totdis) *maxtot = totdis;
+    }
+
+    /* Next array of pixel coordinates. */
+    for (j = 1; j < naxis; j++) {
+      pix0[j] += pixinc[j];
+      if ((carry = (pix0[j] > pixend[j]))) {
+        pix0[j] = pixblc ? pixblc[j] : 1.0;
+      }
+
+      pix0p = pix0 + naxis + j;
+      for (i = 1; i < ncoord; i++) {
+        *pix0p = pix0[j];
+        pix0p += naxis;
+      }
+
+      if (carry == 0) break;
+    }
+  }
+
+
+  /* Compute the means and RMSs. */
+  for (j = 0; j < naxis; j++) {
+    ssqdis[j] /= *nsamp;
+    sumdis[j] /= *nsamp;
+    if (avgdis) avgdis[j] = sumdis[j];
+    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j] - sumdis[j]*sumdis[j]);
+  }
+
+  ssqtot /= *nsamp;
+  sumtot /= *nsamp;
+  if (avgtot) *avgtot = sumtot;
+  if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
+
+
+cleanup:
+  free(pix0);
+
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
