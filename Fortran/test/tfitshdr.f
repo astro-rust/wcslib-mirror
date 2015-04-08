@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 5.1.1.2 2015/04/08 08:26:14 mcalabre Exp $
+* $Id: tfitshdr.f,v 5.1.1.3 2015/04/08 08:28:27 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -36,9 +36,9 @@
 * WCSHDR is called first to extract all WCS-related keyrecords from the
 * input header before passing it on to FITSHDR.
 *
-* KEYS, which is meant to hold a pointer, is declared as an array of
-* length 2 to accomodate 64-bit machines for which sizeof(void *) =
-* 2*sizeof(int).
+* KEYS and WCSP, which are meant to hold pointers, are declared as
+* integer arrays of length 2 to accomodate 64-bit machines for which
+* sizeof(void *) = 2*sizeof(int).
 *-----------------------------------------------------------------------
       LOGICAL   GOTEND
       INTEGER   CTRL, I, IERR, IVAL(8), J, K, KEYNO, KEYS(2), KEYTYP,
