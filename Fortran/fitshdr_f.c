@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+  $Id: fitshdr_f.c,v 5.1.1.2 2015/04/08 09:14:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -71,7 +71,8 @@ int keyidput_(int *keyid, const int *i, const int *what, const void *value)
 
   switch (*what) {
   case KEYID_NAME:
-    strncpy(kidp->name, cvalp, 12);
+    strncpy(kidp->name, cvalp, 8);
+    kidp->name[8] = '\0';
     wcsutil_null_fill(12, kidp->name);
     break;
   default:
