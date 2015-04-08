@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcs.f,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+* $Id: twcs.f,v 5.1.1.2 2015/04/08 09:41:11 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -322,7 +322,11 @@
 *-----------------------------------------------------------------------
       INTEGER FUNCTION TEST_ERRORS()
 *-----------------------------------------------------------------------
+      CHARACTER NULL*1
+      PARAMETER (NULL = CHAR(0))
+
       INTEGER   CHECK_ERROR, ETEST, NFAIL, STATUS
+      CHARACTER CTYPE*72
 
 *     On some systems, such as Sun Sparc, the struct MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
@@ -347,18 +351,19 @@
       STATUS = WCSINI (2, WCS)
       NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_SUCCESS, ' ')
 
-*     Test 4.
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'CUBEFACE', 1, 0)
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'CUBEFACE', 2, 0)
+*     Test 4; CTYPE strings handled with CHARACTER*72 variable.
+      CTYPE = 'CUBEFACE'
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE, 2, 0)
       STATUS = WCSSET (WCS)
       NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_BAD_CTYPE,
      :          'Multiple CUBEFACE axes (in CTYPE1 and CTYPE2)')
 
-*     Test 5.
+*     Test 5; CTYPE strings handled C-style, i.e. with trailing '\0'.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSINI (2, WCS)
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---FOO', 1, 0)
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'DEC--BAR', 2, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---FOO'//NULL, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, 'DEC--BAR'//NULL, 2, 0)
       STATUS = WCSSET (WCS)
       NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_BAD_CTYPE,
      :          'Unrecognized projection code (FOO in CTYPE1)')
@@ -366,8 +371,8 @@
 *     Test 6.
       STATUS = WCSPUT (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSINI (2, WCS)
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---TAN', 1, 0)
-      STATUS = WCSPUT (WCS, WCS_CTYPE, 'FREQ-LOG', 2, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, 'RA---TAN'//NULL, 1, 0)
+      STATUS = WCSPUT (WCS, WCS_CTYPE, 'FREQ-LOG'//NULL, 2, 0)
       STATUS = WCSSET (WCS)
       NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_BAD_CTYPE,
      :          'Unmatched celestial axes')
