@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+* $Id: tfitshdr.f,v 5.1.1.2 2015/04/08 08:26:14 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -43,7 +43,7 @@
       LOGICAL   GOTEND
       INTEGER   CTRL, I, IERR, IVAL(8), J, K, KEYNO, KEYS(2), KEYTYP,
      :          KTYP, NC, NKEYRC, NKEYID, NREJECT, NWCS, RELAX, STATUS,
-     :          ULEN, WCSP
+     :          ULEN, WCSP(2)
       DOUBLE PRECISION FVAL(2)
       CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*12,
      :          TEXT*84
