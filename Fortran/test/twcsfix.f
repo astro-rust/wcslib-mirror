@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsfix.f,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+* $Id: twcsfix.f,v 5.1.1.2 2015/04/08 08:30:53 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -59,7 +59,7 @@
       INCLUDE 'wcs.inc'
       INCLUDE 'wcsfix.inc'
       INTEGER   STAT(WCSFIX_NWCS), STATUS
-      CHARACTER CTYPES*8
+      CHARACTER CTYPES*9
       INTEGER   WCS(WCSLEN)
       DOUBLE PRECISION DUMMY
       EQUIVALENCE (WCS,DUMMY)
