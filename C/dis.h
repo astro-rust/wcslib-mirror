@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1.1.2 2015/04/07 23:44:31 mcalabre Exp $
+  $Id: dis.h,v 5.1.1.3 2015/04/10 09:52:01 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - experimental C routines that implement proposed extensions to
@@ -31,6 +31,14 @@
 *   "Representations of distortions in FITS world coordinate systems",
 *   Calabretta, M.R. et al. (Paper IV), draft dated 2004/04/22 available from
 *   http://www.atnf.csiro.au/people/Mark.Calabretta
+*
+* The distortion function component of the TPV "projection" is also supported.
+* The TPV projection, originally proposed in a draft of WCS Paper II, consists
+* of a TAN projection with sequent polynomial distortion, the coefficients of
+* which are encoded in PVi_ja keyrecords.  Full details may be found at the
+* registry of FITS conventions:
+*
+*   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
 *
 * Refer to the README file provided with WCSLIB for an overview of the
 * library.
@@ -54,7 +62,7 @@
 * explicitly - refer to the explanation of disprm::flag.
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
-* separate functions, such as tpv1(), to do the computation.
+* separate functions, such as tpv7(), to do the computation.
 *
 * An auxiliary routine, diswarp(), computes various measures of the distortion
 * over a specified range of coordinates.
@@ -494,6 +502,8 @@
 =              5:  24
 =              6:  31
 =              7:  40
+*
+*     Refer to http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html for details.
 *
 *   double **parms
 *     (Given) Pointer to the first element of an array of double* containing
