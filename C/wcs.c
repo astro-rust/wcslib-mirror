@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+  $Id: wcs.c,v 5.1.1.2 2015/04/10 15:47:22 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -220,7 +220,6 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
       wcsfree(wcs);
     }
 
-
     if (alloc || wcs->crpix == 0x0) {
       if (wcs->m_crpix) {
         /* In case the caller fiddled with it. */
@@ -334,7 +333,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
         } else {
-          wcs->pv = (struct pvcard *)0;
+          wcs->pv = 0x0;
         }
 
         wcs->npvmax  = NPVMAX;
@@ -357,7 +356,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
         } else {
-          wcs->ps = (struct pscard *)0;
+          wcs->ps = 0x0;
         }
 
         wcs->npsmax  = NPSMAX;
