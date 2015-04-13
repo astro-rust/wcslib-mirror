@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+  $Id: wcshdr.h,v 5.1.1.2 2015/04/13 08:28:38 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
@@ -168,9 +168,9 @@
 *                          -1: Remove only valid WCS keyrecords whose values
 *                              were successfully extracted, nothing is
 *                              reported.
-*                          -2: Also remove WCS keyrecords that were rejected,
-*                              reporting each one and the reason that it was
-*                              rejected.
+*                          -2: As above, but also remove WCS keyrecords that
+*                              were rejected, reporting each one and the
+*                              reason that it was rejected.
 *                          -3: As above, and also report the number of
 *                              coordinate representations (nwcs) found.
 *                         -11: Same as -1 but preserving the basic keywords
