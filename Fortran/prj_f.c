@@ -22,13 +22,14 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+  $Id: prj_f.c,v 5.1.1.2 2015/04/13 11:42:23 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
 #include <string.h>
 
 #include <wcserr.h>
+#include <wcsutil.h>
 #include <prj.h>
 
 /* Fortran name mangling (see below for the remainder). */
@@ -288,17 +289,9 @@ int prjperr_(int *prj, const char prefix[72])
 
 {
   char prefix_[72];
-  int  i;
 
   strncpy(prefix_, prefix, 72);
-  if (prefix_[71] == ' ') {
-    for (i = 70; i >= 0; i--) {
-      if (prefix_[i] != ' ') break;
-      prefix_[i] = '\0';
-    }
-  } else {
-    prefix_[71] = '\0';
-  }
+  wcsutil_null_fill(72, prefix_);
 
   /* This may or may not force the Fortran I/O buffers to be flushed. */
   /* If not, try CALL FLUSH(6) before calling PRJPERR in the Fortran code. */
