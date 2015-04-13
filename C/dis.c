@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.5 2015/04/13 13:23:46 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.6 2015/04/13 14:40:20 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1117,9 +1117,9 @@ int polyset(int j, struct disprm *dis)
   static const char *function = "polyset";
 
   char   *fp, id[32];
-  int    i, idp, jhat, k, K, m, M, naxis, Nhat, nKparm, nparm, ntot, nTparm,
-         offset;
-  double *pptr;
+  int    i, idp, jhat, k, K, lenidx, lendp, m, M, naxis, ndparm, Nhat, niparm,
+         nKparm, nTparm, nTpow, offset;
+  double power, *pptr;
   struct dpkey *keyp;
   struct wcserr **err;
 
@@ -1164,28 +1164,38 @@ int polyset(int j, struct disprm *dis)
 
   Nhat = dis->Nhat[j];
   nKparm = 2*(Nhat + 1);
-  nTparm = 1 + Nhat + K;
-  nparm  = K*nKparm + M*nTparm;
+  nTpow  = Nhat + K;
+  nTparm = 1 + nTpow;
+  ndparm = K*nKparm + M*nTparm;
+
+  /* Add extra for integer exponents.  When the power is integral, */
+  /* it is faster to multiply repeatedly than call pow().          */
+  lenidx = 10;
+  niparm = lenidx + 2*M*nTpow;
+
+  /* Add extra memory for temporaries. */
+  lendp = ndparm + K;
 
   /* Record indexing parameters. */
-  if ((dis->iparm[j] = calloc(7, sizeof(int))) == 0x0) {
+  if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
-  /* Add extra memory for temporaries. */
-  ntot = nparm + K;
-
-  dis->iparm[j][0] = 6;
-  dis->iparm[j][1] = nparm;
-  dis->iparm[j][2] = ntot;
-  dis->iparm[j][3] = K;
-  dis->iparm[j][4] = M;
-  dis->iparm[j][5] = nKparm;
-  dis->iparm[j][6] = nTparm;
+  /* The first two are required by disprt(). */
+  dis->iparm[j][0] = niparm;
+  dis->iparm[j][1] = ndparm;
+  dis->iparm[j][2] = lenidx;
+  dis->iparm[j][3] = lendp;
+  dis->iparm[j][4] = K;
+  dis->iparm[j][5] = M;
+  dis->iparm[j][6] = nKparm;
+  dis->iparm[j][7] = nTparm;
+  dis->iparm[j][8] = nTpow;
+  dis->iparm[j][9] = M*nTpow;
 
 
   /* Allocate memory for the parameter array and fill it. */
-  if ((dis->dparm[j] = calloc(ntot, sizeof(double))) == 0x0) {
+  if ((dis->dparm[j] = calloc(lendp, sizeof(double))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
@@ -1280,7 +1290,16 @@ int polyset(int j, struct disprm *dis)
         }
 
         i = K*nKparm + (m-1)*nTparm + 1 + (jhat-1);
-        dis->dparm[j][i] = keyp->value.f;
+        power = keyp->value.f;
+        dis->dparm[j][i] = power;
+
+        /* Is it integral? */
+        if (floor(power) == ceil(power)) {
+          i = lenidx + (m-1)*nTpow + (jhat-1);
+          dis->iparm[j][i] = 1;
+          i += M*nTpow;
+          dis->iparm[j][i] = (int)power;
+        }
 
       } else if (strncmp(fp, "AUX.", 4) == 0) {
         /* N.B. k here is 1-relative. */
@@ -1292,7 +1311,16 @@ int polyset(int j, struct disprm *dis)
         }
 
         i = K*nKparm + (m-1)*nTparm + 1 + Nhat + (k-1);
-        dis->dparm[j][i] = keyp->value.f;
+        power = keyp->value.f;
+        dis->dparm[j][i] = power;
+
+        /* Is it integral? */
+        if (floor(power) == ceil(power)) {
+          i = lenidx + (m-1)*nTpow + Nhat + (k-1);
+          dis->iparm[j][i] = 1;
+          i += M*nTpow;
+          dis->iparm[j][i] = (int)power;
+        }
 
       } else {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1327,14 +1355,17 @@ int dispoly(
   double *discrd)
 
 {
-  int    jhat, k, K, m, M, nKparm, nparm;
+  const int *doip, *ipowp;
+  int    jhat, k, K, lenidx, m, M, MnTpow, n, nKparm, ndparm;
   const double *cptr, *pptr;
   double *aux, auxp0, term;
 
-  nparm  = ip[1];
-  K      = ip[3];
-  M      = ip[4];
-  nKparm = ip[5];
+  ndparm = ip[1];
+  lenidx = ip[2];
+  K      = ip[4];
+  M      = ip[5];
+  nKparm = ip[6];
+  MnTpow = ip[9];
 
   /* Check for zeroes. */
   for (jhat = 0; jhat < Nhat; jhat++) {
@@ -1345,7 +1376,7 @@ int dispoly(
   }
 
   /* Working memory was allocated at the end of p[]. */
-  aux = (double *)(p + nparm);
+  aux = (double *)(p + ndparm);
 
   /* Compute the auxiliary variables. */
   for (k = 0; k < K; k++) {
@@ -1370,20 +1401,32 @@ int dispoly(
 
   /* Loop for each term of the polynomial. */
   *discrd = 0.0;
-  pptr = p + K*nKparm;
+  doip  = ip + lenidx;
+  ipowp = doip + MnTpow;
+  pptr  = p + K*nKparm;
   for (m = 0; m < M; m++) {
     term = *(pptr++);
 
     /* Loop over the independent variables. */
-    for (jhat = 0; jhat < Nhat; jhat++, pptr++) {
-      if (*pptr != 0.0) {
+    for (jhat = 0; jhat < Nhat; jhat++, pptr++, doip++, ipowp++) {
+      if (*doip) {
+        /* The power is integral, multiply in a loop. */       
+        for (n = 0; n < *ipowp; n++) {
+          term *= rawcrd[jhat];
+	}
+      } else {
         term *= pow(rawcrd[jhat], *pptr);
       }
     }
 
     /* Loop over the auxiliary variables. */
-    for (k = 0; k < K; k++, pptr++) {
-      if (*pptr != 0.0) {
+    for (k = 0; k < K; k++, pptr++, doip++, ipowp++) {
+      if (*doip) {
+        /* The power is integral, multiply in a loop. */       
+        for (n = 0; n < *ipowp; n++) {
+          term *= aux[k];
+	}
+      } else {
         term *= pow(aux[k], *pptr);
       }
     }
@@ -1403,7 +1446,7 @@ int tpvset(int j, struct disprm *dis)
   static const char *function = "tpvset";
 
   char   *fp, id[16];
-  int    idp, k, nparm;
+  int    idp, k, ndparm;
   struct dpkey *keyp;
   struct wcserr **err;
 
@@ -1420,7 +1463,7 @@ int tpvset(int j, struct disprm *dis)
   }
 
   /* Find the number of parameters. */
-  nparm = 0;
+  ndparm = 0;
   keyp = dis->dp;
   for (idp = 0; idp < dis->ndp; idp++, keyp++) {
     if (keyp->j-1 != j) continue;
@@ -1434,7 +1477,7 @@ int tpvset(int j, struct disprm *dis)
     if (strncmp(fp, "TPV.", 4) == 0) {
       sscanf(fp+4, "%d", &k);
       if (0 <= k && k <= 39) {
-        if (nparm < k+1) nparm = k+1;
+        if (ndparm < k+1) ndparm = k+1;
 
       } else {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1450,37 +1493,37 @@ int tpvset(int j, struct disprm *dis)
     }
   }
 
-  if (nparm <= 4) {
+  if (ndparm <= 4) {
     /* First degree. */
-    nparm = 4;
+    ndparm = 4;
     dis->disp2x[j] = tpv1;
-  } else if (nparm <= 7) {
+  } else if (ndparm <= 7) {
     /* Second degree. */
-    nparm = 7;
+    ndparm = 7;
     dis->disp2x[j] = tpv2;
-  } else if (nparm <= 12) {
+  } else if (ndparm <= 12) {
     /* Third degree. */
-    nparm = 12;
+    ndparm = 12;
     dis->disp2x[j] = tpv3;
-  } else if (nparm <= 17) {
+  } else if (ndparm <= 17) {
     /* Fourth degree. */
-    nparm = 17;
+    ndparm = 17;
     dis->disp2x[j] = tpv4;
-  } else if (nparm <= 24) {
+  } else if (ndparm <= 24) {
     /* Fifth degree. */
-    nparm = 24;
+    ndparm = 24;
     dis->disp2x[j] = tpv5;
-  } else if (nparm <= 31) {
+  } else if (ndparm <= 31) {
     /* Sixth degree. */
-    nparm = 31;
+    ndparm = 31;
     dis->disp2x[j] = tpv6;
-  } else if (nparm <= 40) {
+  } else if (ndparm <= 40) {
     /* Seventh degree. */
-    nparm = 40;
+    ndparm = 40;
     dis->disp2x[j] = tpv7;
   } else {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-      "Invalid number of parameters (%d) for %s", nparm, id);
+      "Invalid number of parameters (%d) for %s", ndparm, id);
   }
 
   /* Record indexing parameters. */
@@ -1488,12 +1531,13 @@ int tpvset(int j, struct disprm *dis)
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
+  /* Parameters required by disprt(). */
   dis->iparm[j][0] = 2;
-  dis->iparm[j][1] = nparm;
+  dis->iparm[j][1] = ndparm;
 
 
   /* Allocate memory for the polynomial coefficients and fill it. */
-  if ((dis->dparm[j] = calloc(nparm, sizeof(double))) == 0x0) {
+  if ((dis->dparm[j] = calloc(ndparm, sizeof(double))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
