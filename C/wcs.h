@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 5.1.1.3 2015/04/13 09:36:30 mcalabre Exp $
+  $Id: wcs.h,v 5.1.1.4 2015/04/13 11:46:15 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
@@ -1532,12 +1532,18 @@ struct pvcard {
   double value;			/* Parameter value.                         */
 };
 
+/* Size of the pvcard struct in int units, used by the Fortran wrappers. */
+#define PVLEN (sizeof(struct pvcard)/sizeof(int))
+
 /* Struct used for storing PSi_ma keywords. */
 struct pscard {
   int i;			/* Axis number, as in PSi_ma (1-relative).  */
   int m;			/* Parameter number, ditto  (0-relative).   */
   char value[72];		/* Parameter value.                         */
 };
+
+/* Size of the pscard struct in int units, used by the Fortran wrappers. */
+#define PSLEN (sizeof(struct pscard)/sizeof(int))
 
 				/* For extracting wcstab arrays.  Matches   */
 				/* the wtbarr typedef defined in CFITSIO    */
