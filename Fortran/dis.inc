@@ -22,21 +22,21 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+* $Id: dis.inc,v 5.1.1.2 2015/04/13 08:45:11 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  DISALLOC,
-     :          DISPUT, DISPTC,   DISPTD, DISPTI,
-     :          DISGET, DISGTC,   DISGTD, DISGTI,
-     :          DISINI, DISPARMS, DISCPY, DISFREE, DISPRT, DISPERR,
-     :          DISSET, DISP2X,   DISX2P, DISWARP
+     :          DISPUT, DISPTC, DISPTD,  DISPTI,
+     :          DISGET, DISGTC, DISGTD,  DISGTI,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISSET, DISP2X, DISX2P,  DISWARP
 
       INTEGER   DISALLOC,
-     :          DISPUT, DISPTC,   DISPTD, DISPTI,
-     :          DISGET, DISGTC,   DISGTD, DISGTI,
-     :          DISINI, DISPARMS, DISCPY, DISFREE, DISPRT, DISPERR,
-     :          DISSET, DISP2X,   DISX2P, DISWARP
+     :          DISPUT, DISPTC, DISPTD,  DISPTI,
+     :          DISGET, DISGTC, DISGTD,  DISGTI,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISSET, DISP2X, DISX2P,  DISWARP
 
 *     Length of the DISPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 28 on 32-bit machines.
