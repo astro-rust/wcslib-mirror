@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 5.1.1.2 2015/04/13 08:27:21 mcalabre Exp $
+  $Id: wcs.h,v 5.1.1.3 2015/04/13 09:36:30 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
@@ -52,8 +52,8 @@
 * maintained by these routines, somewhat like a C++ class but with no
 * encapsulation.
 *
-* Three routines, wcsini(), wcssub(), and wcsfree() are provided to manage the
-* wcsprm struct and another, wcsprt(), to prints its contents.  Refer to the
+* wcsnpv(), wcsnps(), wcsini(), wcssub(), and wcsfree() are provided to manage
+* the wcsprm struct and another, wcsprt(), prints its contents.  Refer to the
 * description of the wcsprm struct for an explanation of the anticipated usage
 * of these routines.  wcscopy(), which does a deep copy of one wcsprm struct
 * to another, is defined as a preprocessor macro function that invokes
