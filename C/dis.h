@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1.1.4 2015/04/13 08:29:53 mcalabre Exp $
+  $Id: dis.h,v 5.1.1.5 2015/04/13 09:37:42 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - experimental C routines that implement proposed extensions to
@@ -53,14 +53,13 @@
 * are maintained by these routines, somewhat like a C++ class but with no
 * encapsulation.
 *
-* Three routines, disini(), discpy(), and disfree() are provided to manage the
-* disprm struct, and another, disprt(), prints its contents.
+* disndp(), dpfill(), disini(), discpy(), and disfree() are provided to manage
+* the disprm struct, and another, disprt(), prints its contents.
 *
 * A setup routine, disset(), computes intermediate values in the disprm struct
 * from parameters in it that were supplied by the user.  The struct always
 * needs to be set up by disset(), though disset() need not be called
-* explicitly - refer to the explanation of disprm::flag.  A little utility
-* routine, dpfill(), aids in filling the contents of the dpkey struct.
+* explicitly - refer to the explanation of disprm::flag.
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
 * separate functions, such as tpv7(), to do the computation.
@@ -82,6 +81,45 @@
 *
 * Function return value:
 *             int       Current value of NDPMAX.
+*
+*
+* dpfill() - Fill the contents of a dpkey struct
+* ----------------------------------------------
+* dpfill() is a utility routine to aid in filling the contents of the dpkey
+* struct.  No checks are done on the validity of the inputs.
+*
+* Given and returned:
+*   dp        struct dpkey*
+*                       Store for DPja and DQia keyrecords.
+*
+* Given:
+*   keyword   const char *
+*   field     const char *
+*                       These arguments are concatenated with an intervening
+*                       "." to construct the full record field name, i.e.
+*                       including the keyword name, DPja or DQia (but
+*                       excluding the colon delimiter which is NOT part of the
+*                       name).  Either may be given as a NULL pointer.  Set
+*                       both NULL to omit setting this component of the
+*                       struct.
+*
+*   j         int       Axis number (1-relative), i.e. the j in DPja or
+*                       i in DQia.  Can be given as 0, in which case the axis
+*                       number will be obtained from the keyword component of
+*                       the field name which must either have been given or
+*                       preset.
+*
+*   type      int       Data type of the record's value
+*                         1: Integer,
+*                         2: Floating point.
+*
+*   ival      int       For type == 1, the integer value of the record.
+*
+*   fval      double    For type == 1, the floating point value of the record.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
 *
 *
 * disini() - Default constructor for the disprm struct
@@ -125,45 +163,6 @@
 *
 *                       For returns > 1, a detailed error message is set in
 *                       disprm::err if enabled, see wcserr_enable().
-*
-*
-* dpfill() - Fill the contents of a dpkey struct
-* ----------------------------------------------
-* dpfill() is a little utility routine to aid in filling the contents of the
-* dpkey struct.  No checks are done on the validity of the inputs.
-*
-* Given and returned:
-*   dp        struct dpkey*
-*                       Store for DPja and DQia keyrecords.
-*
-* Given:
-*   keyword   const char *
-*   field     const char *
-*                       These arguments are concatenated with an intervening
-*                       "." to construct the full record field name, i.e.
-*                       including the keyword name, DPja or DQia (but
-*                       excluding the colon delimiter which is NOT part of the
-*                       name).  Either may be given as a NULL pointer.  Set
-*                       both NULL to omit setting this component of the
-*                       struct.
-*
-*   j         int       Axis number (1-relative), i.e. the j in DPja or
-*                       i in DQia.  Can be given as 0, in which case the axis
-*                       number will be obtained from the keyword component of
-*                       the field name which must either have been given or
-*                       preset.
-*
-*   type      int       Data type of the record's value
-*                         1: Integer,
-*                         2: Floating point.
-*
-*   ival      int       For type == 1, the integer value of the record.
-*
-*   fval      double    For type == 1, the floating point value of the record.
-*
-* Function return value:
-*             int       Status return value:
-*                         0: Success.
 *
 *
 * discpy() - Copy routine for the disprm struct
@@ -712,10 +711,10 @@ struct disprm {
 
 int disndp(int n);
 
-int disini(int alloc, int naxis, struct disprm *dis);
-
 int dpfill(struct dpkey *dp, const char *keyword, const char *field, int j,
            int type, int ival, double fval);
+
+int disini(int alloc, int naxis, struct disprm *dis);
 
 int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst);
 
