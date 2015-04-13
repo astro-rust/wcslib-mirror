@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.1.1.2 2015/04/10 15:47:22 mcalabre Exp $
+  $Id: wcs.c,v 5.1.1.3 2015/04/13 08:35:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1227,6 +1227,8 @@ int wcsfree(struct wcsprm *wcs)
       if (wcs->m_wtb) free(wcs->m_wtb);
     }
 
+    if (wcs->err) free(wcs->err);
+
     /* Free memory allocated by wcsset(). */
     if (wcs->types) free(wcs->types);
 
@@ -1259,12 +1261,9 @@ int wcsfree(struct wcsprm *wcs)
 
   wcs->types = 0x0;
 
-  wcs->flag = 0;
+  wcs->err  = 0x0;
 
-  if (wcs->err) {
-    free(wcs->err);
-    wcs->err = 0x0;
-  }
+  wcs->flag = 0;
 
   linfree(&(wcs->lin));
   celfree(&(wcs->cel));
@@ -1699,11 +1698,12 @@ int wcsset(struct wcsprm *wcs)
 {
   static const char *function = "wcsset";
 
-  char scode[4], stype[5];
-  int i, j, k, m, npv, naxis, nparm, status;
-  double lambda, rho, value;
+  char   dpq[8], scode[4], stype[5];
+  int i, j, k, m, n, naxis, status;
+  double lambda, rho;
   double *cd, *pc;
   struct disprm *dis;
+  struct dpkey  *keyp;
   struct linprm *wcslin = &(wcs->lin);
   struct celprm *wcscel = &(wcs->cel);
   struct prjprm *wcsprj = &(wcscel->prj);
@@ -1747,105 +1747,67 @@ int wcsset(struct wcsprm *wcs)
         return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
       }
 
+      disndp(6+wcs->npv);
+
       /* Attach it to linprm.  Also inits it. */
       dis->flag = -1;
       if (strncmp(wcsprj->code, "TPU", 3) == 0) {
         /* Prior distortion. */
         lindis(1, wcslin, dis);
+        strcpy(dpq, "DP");
       } else {
         /* Sequent distortion. */
         lindis(2, wcslin, dis);
+        strcpy(dpq, "DQ");
       }
 
+      /* Yes, the distortion type is "TPV" even for TPU. */
       strcpy(dis->dtype[wcs->lng], "TPV");
       strcpy(dis->dtype[wcs->lat], "TPV");
 
-      /* Noting that axmap axis numbers are 1-relative. */
-      dis->axmap[wcs->lng][0] = wcs->lng + 1;
-      dis->axmap[wcs->lng][1] = wcs->lat + 1;
-      dis->axmap[wcs->lat][0] = wcs->lat + 1;
-      dis->axmap[wcs->lat][1] = wcs->lng + 1;
+      /* Keep the keywords in axis-order to aid debugging. */
+      keyp = dis->dp;
 
-      /* What is the maximum parameter index for each celestial axis? */
+      sprintf(dpq+2, "%d", wcs->lng+1);
+      dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
+      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
+      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
+
+      /* Copy distortion parameters for the longitude axis. */
       for (k = 0; k < wcs->npv; k++) {
-        i = wcs->pv[k].i - 1;
-
-        if (i == wcs->lng || i == wcs->lat) {
-          nparm = wcs->pv[k].m + 1;
-          if (dis->nparm[i] < nparm) dis->nparm[i] = nparm;
-        }
+        if (wcs->pv[k].i != wcs->lng+1) continue;
+        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+        dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
       }
 
-      /* Determine the correct number of parameters for TPV. */
-      for (k = 0; k < 2; k++) {
-        if (k == 0) {
-          i = wcs->lng;
-        } else {
-          i = wcs->lat;
-        }
+      /* Now the latitude axis. */
+      sprintf(dpq+2, "%d", wcs->lat+1);
+      dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
+      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
+      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
 
-        nparm = dis->nparm[i];
-        if (nparm <= 4) {
-          /* First order. */
-          dis->nparm[i] = 4;
-        } else if (nparm <= 7) {
-          /* Second order. */
-          dis->nparm[i] = 7;
-        } else if (nparm <= 12) {
-          /* Third order. */
-          dis->nparm[i] = 12;
-        } else if (nparm <= 17) {
-          /* Fourth order. */
-          dis->nparm[i] = 17;
-        } else if (nparm <= 24) {
-          /* Fifth order. */
-          dis->nparm[i] = 24;
-        } else if (nparm <= 31) {
-          /* Sixth order. */
-          dis->nparm[i] = 31;
-        } else if (nparm <= 40) {
-          /* Seventh order. */
-          dis->nparm[i] = 40;
-        } else {
-          return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-            "Invalid number of parameters (%d) for %s", nparm, wcsprj->code);
-        }
-      }
-
-      /* Allocate distortion parameter arrays. */
-      disparms(dis);
-
-      /* Copy the distortion parameters. */
       for (k = 0; k < wcs->npv; k++) {
-        i = wcs->pv[k].i - 1;
-        m = wcs->pv[k].m;
-        dis->parms[i][m] = wcs->pv[k].value;
+        if (wcs->pv[k].i != wcs->lat+1) continue;
+        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+        dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
       }
 
-      /* Hide PVi_ma associated with the celestial axes. */
-      npv = 0;
+      dis->ndp = keyp - dis->dp;
+
+      /* Erase PVi_ma associated with the celestial axes. */
+      n = 0;
       for (k = 0; k < wcs->npv; k++) {
         i = wcs->pv[k].i - 1;
         if (i == wcs->lng || i == wcs->lat) continue;
 
-        i = wcs->pv[k].i;
-        m = wcs->pv[k].m;
-        value = wcs->pv[k].value;
+        wcs->pv[n].i = wcs->pv[k].i;
+        wcs->pv[n].m = wcs->pv[k].m;
+        wcs->pv[n].value = wcs->pv[k].value;
 
-        for (j = k; j > npv; j--) {
-          wcs->pv[j].i = wcs->pv[j-1].i;
-          wcs->pv[j].m = wcs->pv[j-1].m;
-          wcs->pv[j].value = wcs->pv[j-1].value;
-        }
-
-        wcs->pv[npv].i = i;
-        wcs->pv[npv].m = m;
-        wcs->pv[npv].value = value;
-
-        npv++;
+        n++;
       }
 
-      wcs->npv = npv;
+      wcs->npv = n;
       strcpy(wcsprj->code, "TAN");
     }
 
