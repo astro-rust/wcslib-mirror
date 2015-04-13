@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1.1.5 2015/04/13 09:37:42 mcalabre Exp $
+  $Id: dis.h,v 5.1.1.6 2015/04/13 11:47:26 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - experimental C routines that implement proposed extensions to
@@ -655,6 +655,9 @@ struct dpkey {
     double f;			/* Floating point record value.             */
   } value;			/* Record value.                            */
 };
+
+/* Size of the dpkey struct in int units, used by the Fortran wrappers. */
+#define DPLEN (sizeof(struct dpkey)/sizeof(int))
 
 
 struct disprm {
