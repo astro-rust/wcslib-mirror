@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+  $Id: dis_f.c,v 5.1.1.2 2015/04/13 08:45:11 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -57,7 +57,6 @@
 #define disgti_   F77_FUNC(disgti,   DISGTI)
 
 #define disini_   F77_FUNC(disini,   DISINI)
-#define disparms_ F77_FUNC(disparms, DISPARMS)
 #define discpy_   F77_FUNC(discpy,   DISCPY)
 #define disfree_  F77_FUNC(disfree,  DISFREE)
 #define disprt_   F77_FUNC(disprt,   DISPRT)
@@ -319,22 +318,6 @@ int disini_(const int *deref, const int *naxis, int *dis)
   }
 
   return disini(1, *naxis, disp);
-}
-
-/*--------------------------------------------------------------------------*/
-
-int disparms_(const int *deref, int *dis)
-
-{
-  struct disprm *disp;
-
-  if (*deref == 0) {
-    disp = (struct disprm *)dis;
-  } else {
-    disp = *(struct disprm **)dis;
-  }
-
-  return disparms(disp);
 }
 
 /*--------------------------------------------------------------------------*/
