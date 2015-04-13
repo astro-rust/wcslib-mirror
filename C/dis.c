@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.3 2015/04/13 08:32:43 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.4 2015/04/13 09:35:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -55,6 +55,48 @@ const char *dis_errmsg[] = {
 /*--------------------------------------------------------------------------*/
 
 int disndp(int ndpmax) { if (ndpmax >= 0) NDPMAX = ndpmax; return NDPMAX; }
+
+/*--------------------------------------------------------------------------*/
+
+int dpfill(
+  struct dpkey *dp,
+  const char *keyword,
+  const char *field,
+  int j,
+  int type,
+  int ival,
+  double fval)
+
+{
+  char *cp;
+
+  if (keyword) {
+    if (field) {
+      sprintf(dp->field, "%s.%s", keyword, field);
+    } else {
+      strcpy(dp->field, keyword);
+    }
+  } else if (field) {
+    strcpy(dp->field, field);
+  }
+
+  if (j) {
+    dp->j = j;
+  } else {
+    /* The field name must either be given or preset. */
+    if ((cp = strpbrk(dp->field, "0123456789")) != 0x0) {
+      sscanf(cp, "%d.", &(dp->j));
+    }
+  }
+
+  if ((dp->type = type)) {
+    dp->value.f = fval;
+  } else {
+    dp->value.i = ival;
+  }
+
+  return 0;
+}
 
 /*--------------------------------------------------------------------------*/
 
@@ -303,48 +345,6 @@ int disini(int alloc, int naxis, struct disprm *dis)
   memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
   memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
   memset(dis->tmpmem, 0, naxis*sizeof(double));
-
-  return 0;
-}
-
-/*--------------------------------------------------------------------------*/
-
-int dpfill(
-  struct dpkey *dp,
-  const char *keyword,
-  const char *field,
-  int j,
-  int type,
-  int ival,
-  double fval)
-
-{
-  char *cp;
-
-  if (keyword) {
-    if (field) {
-      sprintf(dp->field, "%s.%s", keyword, field);
-    } else {
-      strcpy(dp->field, keyword);
-    }
-  } else if (field) {
-    strcpy(dp->field, field);
-  }
-
-  if (j) {
-    dp->j = j;
-  } else {
-    /* The field name must either be given or preset. */
-    if ((cp = strpbrk(dp->field, "0123456789")) != 0x0) {
-      sscanf(cp, "%d.", &(dp->j));
-    }
-  }
-
-  if ((dp->type = type)) {
-    dp->value.f = fval;
-  } else {
-    dp->value.i = ival;
-  }
 
   return 0;
 }
