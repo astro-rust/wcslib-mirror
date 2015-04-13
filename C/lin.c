@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.1.1.3 2015/04/07 23:43:33 mcalabre Exp $
+  $Id: lin.c,v 5.1.1.4 2015/04/13 08:24:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -101,14 +101,6 @@ int linini(int alloc, int naxis, struct linprm *lin)
   if (naxis < 0) {
     return wcserr_set(WCSERR_SET(LINERR_MEMORY),
       "naxis must not be negative (got %d)", naxis);
-  }
-
-
-  /* Create work arrays. */
-  if (lin->tmpcrd) free(lin->tmpcrd);
-  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
-    linfree(lin);
-    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
   }
 
 
@@ -198,6 +190,15 @@ int linini(int alloc, int naxis, struct linprm *lin)
   lin->unity   = 0;
   lin->affine  = 0;
   lin->simple  = 0;
+
+
+  /* Create work arrays. */
+  if (lin->tmpcrd) free(lin->tmpcrd);
+  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
+    linfree(lin);
+    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  }
+
 
   lin->flag  = 0;
   lin->naxis = naxis;
@@ -366,15 +367,13 @@ int linfree(struct linprm *lin)
   if (lin == 0x0) return LINERR_NULL_POINTER;
 
   if (lin->flag != -1) {
-    /* Free memory allocated by linini(). */
+    /* Optionally allocated by linini() for given parameters. */
     if (lin->m_flag == LINSET) {
       if (lin->crpix  == lin->m_crpix)  lin->crpix  = 0x0;
       if (lin->pc     == lin->m_pc)     lin->pc     = 0x0;
       if (lin->cdelt  == lin->m_cdelt)  lin->cdelt  = 0x0;
       if (lin->dispre == lin->m_dispre) lin->dispre = 0x0;
       if (lin->disseq == lin->m_disseq) lin->disseq = 0x0;
-
-      if (lin->tmpcrd)   free(lin->tmpcrd);
 
       if (lin->m_crpix)  free(lin->m_crpix);
       if (lin->m_pc)     free(lin->m_pc);
@@ -390,9 +389,15 @@ int linfree(struct linprm *lin)
         free(lin->m_disseq);
       }
     }
+
+    /* Allocated unconditionally by linini() or linset(). */
+    if (lin->piximg) free(lin->piximg);
+    if (lin->imgpix) free(lin->imgpix);
+    if (lin->tmpcrd) free(lin->tmpcrd);
+
+    if (lin->err) free(lin->err);
   }
 
-  lin->tmpcrd   = 0x0;
 
   lin->m_flag   = 0;
   lin->m_naxis  = 0;
@@ -402,21 +407,13 @@ int linfree(struct linprm *lin)
   lin->m_dispre = 0x0;
   lin->m_disseq = 0x0;
 
+  lin->piximg   = 0x0;
+  lin->imgpix   = 0x0;
+  lin->i_naxis  = 0;
 
-  /* Free memory allocated by linset(). */
-  if (lin->flag == LINSET) {
-    if (lin->piximg) free(lin->piximg);
-    if (lin->imgpix) free(lin->imgpix);
-  }
+  lin->tmpcrd   = 0x0;
 
-  lin->piximg  = 0x0;
-  lin->imgpix  = 0x0;
-  lin->i_naxis = 0;
-
-  if (lin->err) {
-    free(lin->err);
-    lin->err = 0x0;
-  }
+  lin->err  = 0x0;
 
   lin->flag = 0;
 
