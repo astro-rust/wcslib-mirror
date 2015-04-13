@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.4 2015/04/13 09:35:41 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.5 2015/04/13 13:23:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1375,13 +1375,17 @@ int dispoly(
     term = *(pptr++);
 
     /* Loop over the independent variables. */
-    for (jhat = 0; jhat < Nhat; jhat++) {
-      term *= pow(rawcrd[jhat], *(pptr++));
+    for (jhat = 0; jhat < Nhat; jhat++, pptr++) {
+      if (*pptr != 0.0) {
+        term *= pow(rawcrd[jhat], *pptr);
+      }
     }
 
     /* Loop over the auxiliary variables. */
-    for (k = 0; k < K; k++) {
-      term *= pow(aux[k], *(pptr++));
+    for (k = 0; k < K; k++, pptr++) {
+      if (*pptr != 0.0) {
+        term *= pow(aux[k], *pptr);
+      }
     }
 
     *discrd += term;
