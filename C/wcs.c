@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.1.1.3 2015/04/13 08:35:43 mcalabre Exp $
+  $Id: wcs.c,v 5.1.1.4 2015/04/15 09:08:37 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1182,7 +1182,7 @@ int wcsfree(struct wcsprm *wcs)
     wcs->lin.flag = -1;
 
   } else {
-    /* Free memory allocated by wcsini(). */
+    /* Optionally allocated by wcsini() for given parameters. */
     if (wcs->m_flag == WCSSET) {
       if (wcs->crpix == wcs->m_crpix) wcs->crpix = 0x0;
       if (wcs->pc    == wcs->m_pc)    wcs->pc    = 0x0;
@@ -1216,7 +1216,7 @@ int wcsfree(struct wcsprm *wcs)
       if (wcs->m_crder)  free(wcs->m_crder);
       if (wcs->m_csyer)  free(wcs->m_csyer);
 
-      /* Free memory allocated by wcstab(). */
+      /* Allocated unconditionally by wcstab(). */
       if (wcs->m_tab) {
         for (j = 0; j < wcs->ntab; j++) {
           tabfree(wcs->m_tab + j);
@@ -1229,7 +1229,7 @@ int wcsfree(struct wcsprm *wcs)
 
     if (wcs->err) free(wcs->err);
 
-    /* Free memory allocated by wcsset(). */
+    /* Allocated unconditionally by wcsset(). */
     if (wcs->types) free(wcs->types);
 
     if (wcs->lin.crpix == wcs->m_crpix) wcs->lin.crpix = 0x0;
