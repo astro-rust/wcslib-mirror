@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 5.1.1.1 2015/04/07 11:01:11 mcalabre Exp $
+  $Id: twcs.c,v 5.1.1.2 2015/04/15 09:26:11 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -109,6 +109,7 @@ int main()
   printf("          int *:%5"MODZ"u\n", sizeof(int *));
   printf("        float *:%5"MODZ"u\n", sizeof(float *));
   printf("       double *:%5"MODZ"u\n", sizeof(double *));
+  printf("struct  dpkey *:%5"MODZ"u\n", sizeof(struct dpkey *));
   printf("struct pvcard *:%5"MODZ"u\n", sizeof(struct pvcard *));
   printf("struct pscard *:%5"MODZ"u\n", sizeof(struct pscard *));
 
@@ -121,6 +122,10 @@ int main()
   s = (sizeof(struct disprm) == sizeof(int)*DISLEN) ? ok : mismatch;
   printf("         disprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct disprm),
          DISLEN, s);
+
+  s = (sizeof(struct dpkey)  == sizeof(int)*DPLEN)  ? ok : mismatch;
+  printf("          dpkey:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct dpkey),
+         DPLEN, s);
 
   s = (sizeof(struct fitskey) == sizeof(int)*KEYLEN) ? ok : mismatch;
   printf("        fitskey:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct fitskey),
@@ -137,6 +142,14 @@ int main()
   s = (sizeof(struct prjprm) == sizeof(int)*PRJLEN) ? ok : mismatch;
   printf("         prjprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct prjprm),
          PRJLEN, s);
+
+  s = (sizeof(struct pscard) == sizeof(int)*PSLEN)  ? ok : mismatch;
+  printf("         pscard:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct pscard),
+         PSLEN, s);
+
+  s = (sizeof(struct pvcard) == sizeof(int)*PVLEN)  ? ok : mismatch;
+  printf("         pvcard:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct pvcard),
+         PVLEN, s);
 
   s = (sizeof(struct spcprm) == sizeof(int)*SPCLEN) ? ok : mismatch;
   printf("         spcprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct spcprm),
