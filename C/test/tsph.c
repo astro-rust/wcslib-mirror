@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tsph.c,v 5.2 2015/04/15 12:35:08 mcalabre Exp $
+  $Id: tsph.c,v 5.2.1.1 2015/04/15 12:39:16 mcalabre Exp $
 *=============================================================================
 *
 * tsph tests the spherical coordinate transformation routines for closure.
