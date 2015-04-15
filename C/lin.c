@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.1.1.4 2015/04/13 08:24:25 mcalabre Exp $
+  $Id: lin.c,v 5.1.1.5 2015/04/15 09:16:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -182,6 +182,7 @@ int linini(int alloc, int naxis, struct linprm *lin)
   if (lin->flag == LINSET) {
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
+    if (lin->tmpcrd) free(lin->tmpcrd);
   }
 
   lin->piximg  = 0x0;
@@ -190,14 +191,7 @@ int linini(int alloc, int naxis, struct linprm *lin)
   lin->unity   = 0;
   lin->affine  = 0;
   lin->simple  = 0;
-
-
-  /* Create work arrays. */
-  if (lin->tmpcrd) free(lin->tmpcrd);
-  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
-    linfree(lin);
-    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
-  }
+  lin->tmpcrd  = 0x0;
 
 
   lin->flag  = 0;
@@ -390,7 +384,7 @@ int linfree(struct linprm *lin)
       }
     }
 
-    /* Allocated unconditionally by linini() or linset(). */
+    /* Allocated unconditionally by linset(). */
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
     if (lin->tmpcrd) free(lin->tmpcrd);
@@ -567,20 +561,20 @@ int linset(struct linprm *lin)
 {
   static const char *function = "linset";
 
-  int i, j, n, status;
+  int i, j, naxis, status;
   double *pc, *piximg;
   struct wcserr **err;
 
   if (lin == 0x0) return LINERR_NULL_POINTER;
   err = &(lin->err);
 
-  n = lin->naxis;
+  naxis = lin->naxis;
 
   /* Check for a unit matrix. */
   lin->unity = 1;
   pc = lin->pc;
-  for (i = 0; i < n; i++) {
-    for (j = 0; j < n; j++) {
+  for (i = 0; i < naxis; i++) {
+    for (j = 0; j < naxis; j++) {
       if (j == i) {
         if (*(pc++) != 1.0) {
           lin->unity = 0;
@@ -608,14 +602,14 @@ int linset(struct linprm *lin)
     lin->i_naxis = 0;
 
     /* Check cdelt. */
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < naxis; i++) {
       if (lin->cdelt[i] == 0.0) {
         return wcserr_set(LIN_ERRMSG(LINERR_SINGULAR_MTX));
       }
     }
 
   } else {
-    if (lin->flag != LINSET || lin->i_naxis < n) {
+    if (lin->flag != LINSET || lin->i_naxis < naxis) {
       if (lin->flag == LINSET) {
         /* Free memory that may have been allocated previously. */
         if (lin->piximg) free(lin->piximg);
@@ -623,23 +617,23 @@ int linset(struct linprm *lin)
       }
 
       /* Allocate memory for internal arrays. */
-      if ((lin->piximg = calloc(n*n, sizeof(double))) == 0x0) {
+      if ((lin->piximg = calloc(naxis*naxis, sizeof(double))) == 0x0) {
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 
-      if ((lin->imgpix = calloc(n*n, sizeof(double))) == 0x0) {
+      if ((lin->imgpix = calloc(naxis*naxis, sizeof(double))) == 0x0) {
         free(lin->piximg);
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 
-      lin->i_naxis = n;
+      lin->i_naxis = naxis;
     }
 
     /* Compute the pixel-to-image transformation matrix. */
     pc     = lin->pc;
     piximg = lin->piximg;
-    for (i = 0; i < n; i++) {
-      for (j = 0; j < n; j++) {
+    for (i = 0; i < naxis; i++) {
+      for (j = 0; j < naxis; j++) {
         if (lin->disseq == 0x0) {
           /* No sequent distortions, incorporate cdelt into piximg. */
           *(piximg++) = lin->cdelt[i] * (*(pc++));
@@ -650,7 +644,7 @@ int linset(struct linprm *lin)
     }
 
     /* Compute the image-to-pixel transformation matrix. */
-    if ((status = matinv(n, lin->piximg, lin->imgpix))) {
+    if ((status = matinv(naxis, lin->piximg, lin->imgpix))) {
       return wcserr_set(LIN_ERRMSG(status));
     }
   }
@@ -675,6 +669,14 @@ int linset(struct linprm *lin)
   }
 
   lin->simple = lin->unity && lin->affine;
+
+
+  /* Create work arrays. */
+  if (lin->tmpcrd) free(lin->tmpcrd);
+  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
+    linfree(lin);
+    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  }
 
 
   lin->flag = LINSET;
