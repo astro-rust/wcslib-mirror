@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.1.1.3 2015/04/13 08:39:46 mcalabre Exp $
+  $Id: tdis1.c,v 5.1.1.4 2015/04/15 09:24:23 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -63,12 +63,12 @@ int main(int argc, char *argv[])
   int  gotend, iblock, ikeyrec, inc, itest, j, k, n, naxis[2], naxis1, naxis2,
        nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2, status;
   clock_t t0, tp2x, tx2p;
-  double absmax, dp1, dp2, *img, pix[8], pixblc[2], pixsamp[2], pixtrc[2], px,
-         *px0, *px1, pxi[8], rel, resid, relmax;
+  double absmax, dp1, dp2, *img, *img1, *img2, pix[8], pixblc[2], pixsamp[2],
+         pixtrc[2], px, *px0, *px1, pxi[8], rel, resid, relmax;
   double *avgdis, *avgtot, *maxdis, *maxtot, *rmsdis, *rmstot, stats[9];
   FILE   *fptr;
-  struct linprm *lin, affine;
-  struct wcsprm *wcs;
+  struct linprm affine, *lin, *linpol, *lintpv;
+  struct wcsprm *wcs, wcspol;
 
 
   wcserr_enable(1);
@@ -151,6 +151,21 @@ int main(int argc, char *argv[])
     return 1;
   }
 
+  /* Copy it and translate to Polynomial for later use. */
+  if (wcscopy(1, wcs, &wcspol)) {
+    wcsperr(wcs, 0x0);
+    return 1;
+  }
+
+  /* Translate TPV to Polynomial. */
+  tpv2poly(&wcspol);
+
+  if (wcsset(&wcspol)) {
+    wcsperr(&wcspol, 0x0);
+    return 1;
+  }
+
+
   /* Translate the TPV "projection" into a sequent distortion. */
   if (wcsset(wcs)) {
     wcsperr(wcs, 0x0);
@@ -194,13 +209,15 @@ int main(int argc, char *argv[])
             "                   total: %8.3f pixels\n"
             "  RMS distortion, axis 1: %8.3f pixels\n"
             "                  axis 2: %8.3f pixels\n"
-            "                   total: %8.3f pixels\n\n",
+            "                   total: %8.3f pixels\n",
             nsamp, maxdis[0], maxdis[1], *maxtot,
                    avgdis[0], avgdis[1], *avgtot,
                    rmsdis[0], rmsdis[1], *rmstot);
 
   /* Exercise diswarp() as well. */
   if (lin->disseq) {
+    wcsprintf("\n");
+
     /* Define a rectangle in intermediate pixel coordinates that just */
     /* encompasses the inner quarter of the image.  For this we need  */
     /* to switch off CDELTia scaling and all distortions.             */
@@ -270,7 +287,7 @@ int main(int argc, char *argv[])
               "                   total: %8.3f units\n"
               "  RMS distortion, axis 1: %8.3f units\n"
               "                  axis 2: %8.3f units\n"
-              "                   total: %8.3f units\n\n",
+              "                   total: %8.3f units\n",
               nsamp, maxdis[0], maxdis[1], *maxtot,
                      avgdis[0], avgdis[1], *avgtot,
                      rmsdis[0], rmsdis[1], *rmstot);
@@ -292,34 +309,20 @@ int main(int argc, char *argv[])
   }
 
   n   = naxis1 / inc;
-  px0 = calloc(3*(2*n), sizeof(double));
+  px0 = calloc(4*(2*n), sizeof(double));
   px1 = px0 + 2*n ;
   img = px1 + 2*n ;
+  img1 = img;
+  img2 = img + 2*n;
 
   disfn = "TPV";
   for (itest = 0; itest < 2; itest++) {
     if (itest) {
       disfn = "Polynomial";
-      wcsprintf("\n");
-
-      wcsvfree(&nwcs, &wcs);
-
-      /* Parse the header. */
-      if ((wcspih(header, nkeyrec, WCSHDR_none, 2, &nreject, &nwcs, &wcs))) {
-        wcsperr(wcs, 0x0);
-        return 1;
-      }
-
-      /* Translate TPV to Polynomial. */
-      tpv2poly(wcs);
-
-      if (wcsset(wcs)) {
-        wcsperr(wcs, 0x0);
-        return 1;
-      }
-
-      lin = &(wcs->lin);
+      lin = &(wcspol.lin);
     }
+
+    wcsprintf("\n");
 
     /* Now the closure test. */
     tp2x  = 0;
@@ -363,7 +366,7 @@ int main(int argc, char *argv[])
 
         if (resid > ATOL) {
           nClosure++;
-          wcsprintf("   Absolute closure error:\n");
+          wcsprintf("Absolute closure error:\n");
           wcsprintf("    pix: %18.12f %18.12f\n", px0[k], px0[k+1]);
           wcsprintf(" -> img: %18.12f %18.12f\n", img[k], img[k+1]);
           wcsprintf(" -> pix: %18.12f %18.12f\n", px1[k], px1[k+1]);
@@ -380,7 +383,7 @@ int main(int argc, char *argv[])
 
         if (resid > FTOL) {
           nClosure++;
-          wcsprintf("   Relative closure error:\n");
+          wcsprintf("Relative closure error:\n");
           wcsprintf("    pix: %18.12f %18.12f\n", px0[k], px0[k+1]);
           wcsprintf(" -> img: %18.12f %18.12f\n", img[k], img[k+1]);
           wcsprintf(" -> pix: %18.12f %18.12f\n", px1[k], px1[k+1]);
@@ -397,12 +400,12 @@ int main(int argc, char *argv[])
     } else {
       wcsprintf("linp2x/linx2p with %s distortions:\n"
         "  Completed %d closure tests.\n"
-        "  Maximum absolute closure residual = %.1e pixel.\n"
-        "  Maximum relative closure residual = %.1e.\n", disfn,
+        "  Maximum absolute closure residual = %.2e pixel.\n"
+        "  Maximum relative closure residual = %.2e.\n", disfn,
         nTest, absmax, relmax);
       wcsprintf("\n");
 
-      wcsprintf("  linp2x time (ns): %5.0f\n  linx2p time (ns): %5.0f\n\n",
+      wcsprintf("  linp2x time (ns): %6.0f\n  linx2p time (ns): %6.0f\n\n",
         1.0e9*((double)tp2x/CLOCKS_PER_SEC)/nTest,
         1.0e9*((double)tx2p/CLOCKS_PER_SEC)/nTest);
 
@@ -417,17 +420,80 @@ int main(int argc, char *argv[])
     }
   }
 
+  wcsprintf("\n");
+
+
+  /* Compare TPV with Polynomial over the test domain. */
+  nTest  = 0;
+  nFail  = 0;
+  absmax = 0.0;
+  lintpv = &(wcs->lin);
+  linpol = &(wcspol.lin);
+  for (p2 = 1; p2 <= naxis2; p2 += inc) {
+    k = 0;
+    for (p1 = 1; p1 <= naxis1; p1 += inc) {
+      px0[k++] = (double)p1;
+      px0[k++] = (double)p2;
+    }
+
+    if (linp2x(lintpv, n, 2, px0, img1)) {
+      linperr(lintpv, 0x0);
+      break;
+    }
+
+    if (linp2x(linpol, n, 2, px0, img2)) {
+      linperr(linpol, 0x0);
+      break;
+    }
+
+    /* Check agreement. */
+    k = 0;
+    for (k = 0; k < 2*n ; k += 2) {
+      dp1 = fabs(img2[k]   - img1[k]);
+      dp2 = fabs(img2[k+1] - img1[k+1]);
+
+      resid = (dp1 > dp2) ? dp1 : dp2;
+      if (resid > absmax) absmax = resid;
+
+      if (resid > ATOL) {
+        nFail++;
+        wcsprintf("TPV - Polynomial disagreement:\n");
+        wcsprintf("    pix: %18.12f %18.12f\n", px0[k],  px0[k+1]);
+        wcsprintf(" -> TPV: %18.12f %18.12f\n", img1[k], img1[k+1]);
+        wcsprintf(" -> Pol: %18.12f %18.12f\n", img2[k], img2[k+1]);
+        wcsprintf("\n");
+        continue;
+      }
+    }
+
+    nTest += n;
+  }
+
+  wcsprintf("linp2x, TPV vs Polynomial distortions:\n"
+    "  Completed %d comparisons.\n"
+    "  Maximum absolute disagreement = %.2e units.\n", nTest, absmax);
+  wcsprintf("\n");
+
+  if (nFail) {
+    wcsprintf("FAIL: %d comparisons exceed reporting tolerance.\n", nFail);
+
+  } else {
+    wcsprintf("PASS: All TPV vs Polynomial comparisons are within reporting "
+              "tolerance.\n");
+  }
+
 
   free(px0);
   wcsvfree(&nwcs, &wcs);
+  wcsfree(&wcspol);
 
   return nFail || nClosure;
 }
 
 /*----------------------------------------------------------------------------
 * Translate a TPV "projection" to a general Polynomial distortion.  Must be
-* done before wcsset() which automatically translates the PVi_ma keyvalues to
-* a TPV distortion and elides them.
+* done before wcsset() which automatically translates PVi_ma keyvalues to a
+* TPV distortion and elides them.
 ----------------------------------------------------------------------------*/
 
 int tpv2poly(struct wcsprm *wcs)
