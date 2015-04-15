@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.7 2015/04/15 01:44:40 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.8 2015/04/15 09:09:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -105,7 +105,6 @@ int disini(int alloc, int naxis, struct disprm *dis)
 {
   static const char *function = "disini";
 
-  int j;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
@@ -222,103 +221,6 @@ int disini(int alloc, int naxis, struct disprm *dis)
   }
 
 
-  /* Allocate memory for derived parameters and work arrays. */
-  if (dis->i_naxis < naxis) {
-    if (dis->i_naxis) {
-      /* Recall that axmap, offset, and scale are allocated in bulk. */
-      free(dis->axmap[0]);
-      free(dis->axmap);
-      free(dis->Nhat);
-      free(dis->offset[0]);
-      free(dis->offset);
-      free(dis->scale[0]);
-      free(dis->scale);
-
-      for (j = 0; j < dis->i_naxis; j++) {
-        /* Memory allocated by disset() separately for each axis. */
-        if (dis->iparm[j]) free(dis->iparm[j]);
-        if (dis->dparm[j]) free(dis->dparm[j]);
-      }
-      free(dis->iparm);
-      free(dis->dparm);
-
-      free(dis->disp2x);
-      free(dis->disx2p);
-
-      free(dis->tmpmem);
-    }
-
-    if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    /* Carve up the 2D arrays. */
-    for (j = 1; j < naxis; j++) {
-      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
-      dis->offset[j] = dis->offset[j-1] + naxis;
-      dis->scale[j]  = dis->scale[j-1]  + naxis;
-    }
-
-    if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->tmpmem = calloc(5*naxis, sizeof(double))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    dis->i_naxis = naxis;
-  }
-
-
   /* Set defaults. */
   dis->flag  = 0;
   dis->naxis = naxis;
@@ -328,23 +230,6 @@ int disini(int alloc, int naxis, struct disprm *dis)
   memset(dis->dp,     0, NDPMAX*sizeof(struct dpkey));
   memset(dis->maxdis, 0, naxis*sizeof(double));
   dis->totdis = 0.0;
-
-
-  /* Ensure that disset() starts with a clean slate. */
-  memset(dis->axmap[0],  0, naxis*naxis*sizeof(int));
-  memset(dis->Nhat,      0, naxis*sizeof(int));
-  memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
-
-  for (j = 0; j < naxis*naxis; j++) {
-    dis->scale[0][j] = 1.0;
-  }
-
-  dis->ndis = 0;
-
-  /* (disset() must look after iparm and dparm.) */
-  memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
-  memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
-  memset(dis->tmpmem, 0, naxis*sizeof(double));
 
   return 0;
 }
@@ -412,7 +297,7 @@ int disfree(struct disprm *dis)
       if (dis->m_maxdis) free(dis->m_maxdis);
     }
 
-    /* Recall that these were allocated in bulk by disini(). */
+    /* Recall that these were allocated in bulk by disset(). */
     if (dis->axmap  && dis->axmap[0])  free(dis->axmap[0]);
     if (dis->offset && dis->offset[0]) free(dis->offset[0]);
     if (dis->scale  && dis->scale[0])  free(dis->scale[0]);
@@ -634,6 +519,136 @@ int disset(struct disprm *dis)
   err = &(dis->err);
 
   naxis = dis->naxis;
+
+
+  /* Allocate memory for derived parameters and work arrays. */
+  if (dis->i_naxis < naxis) {
+    if (dis->i_naxis) {
+      /* Recall that axmap, offset, and scale are allocated in bulk. */
+      free(dis->axmap[0]);
+      free(dis->axmap);
+      free(dis->Nhat);
+      free(dis->offset[0]);
+      free(dis->offset);
+      free(dis->scale[0]);
+      free(dis->scale);
+
+      for (j = 0; j < dis->i_naxis; j++) {
+        /* Memory allocated separately for each axis. */
+        if (dis->iparm[j]) free(dis->iparm[j]);
+        if (dis->dparm[j]) free(dis->dparm[j]);
+      }
+      free(dis->iparm);
+      free(dis->dparm);
+
+      free(dis->disp2x);
+      free(dis->disx2p);
+
+      free(dis->tmpmem);
+    }
+
+    if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate axmap[][] in bulk and then carve it up. */
+    if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
+    }
+
+    if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate offset[][] in bulk and then carve it up. */
+    if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->offset[j] = dis->offset[j-1] + naxis;
+    }
+
+    if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate scale[][] in bulk and then carve it up. */
+    if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->scale[j]  = dis->scale[j-1]  + naxis;
+    }
+
+    if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Carve up the 2D arrays. */
+    for (j = 1; j < naxis; j++) {
+      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
+      dis->offset[j] = dis->offset[j-1] + naxis;
+      dis->scale[j]  = dis->scale[j-1]  + naxis;
+    }
+
+    if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->tmpmem = calloc(5*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    dis->i_naxis = naxis;
+  }
+
+  /* Start with a clean slate. */
+  memset(dis->axmap[0],  0, naxis*naxis*sizeof(int));
+  memset(dis->Nhat,      0, naxis*sizeof(int));
+  memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
+
+  for (j = 0; j < naxis*naxis; j++) {
+    dis->scale[0][j] = 1.0;
+  }
+
+  /* polyset() etc. must look after iparm[][] and dparm[][]. */
+
+  dis->i_naxis = naxis;
+  dis->ndis    = 0;
+
+  memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
+  memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
+  memset(dis->tmpmem, 0, naxis*sizeof(double));
 
 
   /* Handle DPja or DQia keywords common to all distortions. */
@@ -1179,8 +1194,8 @@ int polyset(int j, struct disprm *dis)
 #define I_NVAR    8	/* No. of independent + auxiliary variables.        */
 #define I_MNVAR   9	/* No. of powers (exponents) in the polynomial.     */
 #define I_DPOLY  10	/* dparm offset for polynomial coefficients.        */
-#define I_DAUX   11     /* dparm offset for auxiliary coefficients.         */
-#define I_DVPOW  12     /* dparm offset for integral powers of variables.   */
+#define I_DAUX   11	/* dparm offset for auxiliary coefficients.         */
+#define I_DVPOW  12	/* dparm offset for integral powers of variables.   */
 #define I_MAXPOW 13	/* iparm offset for max powers.                     */
 #define I_DPOFF  14	/* iparm offset for dparm offsets.                  */
 #define I_FLAGS  15	/* iparm offset for flags.                          */
