@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis2.f,v 5.1.1.1 2015/04/07 11:01:12 mcalabre Exp $
+* $Id: tdis2.f,v 5.1.1.2 2015/04/15 09:22:54 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS2
@@ -39,17 +39,14 @@
 *
 * Test input comes from TPV7.fits.
 *-----------------------------------------------------------------------
-      INTEGER   AXMAX, PMAX
-      PARAMETER (AXMAX = 4)
-      PARAMETER (PMAX  = 40)
+      INTEGER   DPMAX
+      PARAMETER (DPMAX = 256)
 
       LOGICAL   GOTEND
-      INTEGER   AXMAP(AXMAX*AXMAX), DISP(2), IBLOCK, IKEYRC, J, JK, JN,
-     :          K, NAXIS, NKEYRC, NPARM(AXMAX), NREJECT, NWCS, STATUS,
-     :          WCSP(2)
-      DOUBLE PRECISION MAXDIS(AXMAX), OFFSET(AXMAX*AXMAX),
-     :          PARMS(AXMAX*PMAX), SCALE(AXMAX*AXMAX), TOTDIS
-      CHARACTER DTYPE(AXMAX)*16, KEYREC*80, HEADER*288000, INFILE*9
+      INTEGER   DISP(2), IBLOCK, IKEYRC, J, JK, JN, K, NAXIS, NDP,
+     :          NKEYRC, NREJECT, NWCS, STATUS, WCSP(2)
+      DOUBLE PRECISION MAXDIS(2), TOTDIS
+      CHARACTER DTYPE(2)*16, KEYREC*80, HEADER*288000, INFILE*9
 
 *     On some systems, such as Sun Sparc, the structs MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
@@ -59,11 +56,12 @@
       INCLUDE 'wcs.inc'
       INCLUDE 'lin.inc'
       INCLUDE 'dis.inc'
-      INTEGER   WCS(WCSLEN), LIN(LINLEN), DISL(DISLEN)
-      DOUBLE PRECISION DUMMY1, DUMMY2, DUMMY3
-      EQUIVALENCE (WCS, DUMMY1)
-      EQUIVALENCE (LIN, DUMMY2)
-      EQUIVALENCE (DISL, DUMMY3)
+      INTEGER   DP(DPMAX*DPLEN), WCS(WCSLEN), LIN(LINLEN), DISL(DISLEN)
+      DOUBLE PRECISION DUMMY1, DUMMY2, DUMMY3, DUMMY4
+      EQUIVALENCE (DUMMY1, DP)
+      EQUIVALENCE (DUMMY2, WCS)
+      EQUIVALENCE (DUMMY3, LIN)
+      EQUIVALENCE (DUMMY4, DISL)
 
       DATA INFILE /'TPV7.fits'/
 *-----------------------------------------------------------------------
@@ -92,7 +90,7 @@
           READ (1, '(A80)', REC=36*IBLOCK+IKEYRC, IOSTAT=STATUS) KEYREC
           IF (STATUS.NE.0) THEN
             WRITE (*, 30) STATUS
- 30         FORMAT ('ERROR',I3,' reading header.')
+ 30         FORMAT ('ERROR',I5,' reading header.')
             GO TO 999
           END IF
 
@@ -148,33 +146,17 @@
       END IF
 
 *     Add a little texture.
-      STATUS = DISPTD (1, DISP, DIS_OFFSET, 0.0011D0, 1, 1)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_OFFSET, 0.0012D0, 1, 2)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_OFFSET, 0.0021D0, 2, 1)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_OFFSET, 0.0022D0, 2, 2)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_SCALE,  1.0011D0, 1, 1)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_SCALE,  1.0012D0, 1, 2)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_SCALE,  1.0021D0, 2, 1)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISPTD (1, DISP, DIS_SCALE,  1.0022D0, 2, 2)
-      IF (STATUS.NE.0) GO TO 998
       STATUS = DISPTD (1, DISP, DIS_MAXDIS, 2.0010D0, 1, 0)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
       STATUS = DISPTD (1, DISP, DIS_MAXDIS, 2.0020D0, 2, 0)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
       STATUS = DISPTD (1, DISP, DIS_TOTDIS, 3.0000D0, 0, 0)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
 
 *     Print its contents.
       CALL FLUSH(6)
       STATUS = DISPRT(1, DISP)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
 
       WRITE (*, 70)
  70   FORMAT (/,'------------------------------------',
@@ -184,23 +166,17 @@
 *   Copy it the long way first to test the various PUT and GET routines.
 *     Start by reading everything from the first.
       STATUS = DISGET (1, DISP, DIS_NAXIS,  NAXIS)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
       STATUS = DISGTC (1, DISP, DIS_DTYPE,  DTYPE)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISGTI (1, DISP, DIS_AXMAP,  AXMAP)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISGTD (1, DISP, DIS_OFFSET, OFFSET)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISGTD (1, DISP, DIS_SCALE,  SCALE)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISGTI (1, DISP, DIS_NPARM,  NPARM)
-      IF (STATUS.NE.0) GO TO 998
-      STATUS = DISGTD (1, DISP, DIS_PARMS,  PARMS)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
+      STATUS = DISGTI (1, DISP, DIS_NDP,    NDP)
+      IF (STATUS.NE.0) GO TO 997
+      STATUS = DISGTD (1, DISP, DIS_DP,     DP)
+      IF (STATUS.NE.0) GO TO 997
       STATUS = DISGTD (1, DISP, DIS_MAXDIS, MAXDIS)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
       STATUS = DISGTD (1, DISP, DIS_TOTDIS, TOTDIS)
-      IF (STATUS.NE.0) GO TO 998
+      IF (STATUS.NE.0) GO TO 997
 
 *     Initialize the destination.
       STATUS = DISPUT (0, DISL, DIS_FLAG, -1, 0, 0)
@@ -208,42 +184,25 @@
       STATUS = DISINI (0, NAXIS, DISL)
       IF (STATUS.NE.0) GO TO 998
 
-*     Copy NPARMS in order to allocate memory for the parameters.
-      DO 100 J = 1, NAXIS
-        STATUS = DISPTI (0, DISL, DIS_NPARM, NPARM(J), J, 0)
-        IF (STATUS.NE.0) GO TO 998
- 100  CONTINUE
-
-      STATUS = DISPARMS (0, DISL)
-      IF (STATUS.NE.0) GO TO 998
-
-*     Copy the rest.
+*     Copy to the destination.
       JK = 0
       JN = 0
-      DO 130 J = 1, NAXIS
+      DO 110 J = 1, NAXIS
         STATUS = DISPTD (0, DISL, DIS_DTYPE, DTYPE, J, 0)
         IF (STATUS.NE.0) GO TO 998
+ 110  CONTINUE
 
-        DO 110 K = 1, NAXIS
-          JK = JK + 1
-          STATUS = DISPTI (0, DISL, DIS_AXMAP,  AXMAP(JK),  J, K)
-          IF (STATUS.NE.0) GO TO 998
-          STATUS = DISPTD (0, DISL, DIS_OFFSET, OFFSET(JK), J, K)
-          IF (STATUS.NE.0) GO TO 998
-          STATUS = DISPTD (0, DISL, DIS_SCALE,  SCALE(JK),  J, K)
-          IF (STATUS.NE.0) GO TO 998
- 110    CONTINUE
+      DO 120 K = 1, NDP*DPLEN, DPLEN
+        STATUS = DISPTI (0, DISL, DIS_DP, DP(K), 0, 0)
+ 120  CONTINUE
 
+      DO 130 J = 1, NAXIS
         STATUS = DISPTI (0, DISL, DIS_MAXDIS, MAXDIS(J), J, 0)
         IF (STATUS.NE.0) GO TO 998
-
-*       The distortion parameters.
-        DO 120 K = 1, NPARM(J)
-          JN = JN + 1
-          STATUS = DISPTD (0, DISL, DIS_PARMS, PARMS(JN), J, K)
-          IF (STATUS.NE.0) GO TO 998
- 120    CONTINUE
  130  CONTINUE
+
+      STATUS = DISPTI (0, DISL, DIS_TOTDIS, TOTDIS, J, 0)
+      IF (STATUS.NE.0) GO TO 998
 
       STATUS = DISSET (0, DISL)
       IF (STATUS.NE.0) GO TO 998
@@ -276,9 +235,16 @@
 
 
 *   Cleanup.
- 998  IF (STATUS.NE.0) THEN
+ 997  IF (STATUS.NE.0) THEN
         STATUS = DISPERR(1, DISP, CHAR(0))
       END IF
+
+      GO TO 999
+
+ 998  IF (STATUS.NE.0) THEN
+        STATUS = DISPERR(0, DISL, CHAR(0))
+      END IF
+
       STATUS = DISFREE (0, DISL)
 
 *     Free memory allocated by WCSPIH, WCSINI, etc.
