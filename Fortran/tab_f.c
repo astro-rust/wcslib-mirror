@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,13 +22,14 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
+  $Id: tab_f.c,v 5.2 2015/04/15 12:35:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
 #include <string.h>
 
 #include <wcserr.h>
+#include <wcsutil.h>
 #include <tab.h>
 
 /* Fortran name mangling. */
@@ -314,17 +315,9 @@ int tabperr_(int *tab, const char prefix[72])
 
 {
   char prefix_[72];
-  int  i;
 
   strncpy(prefix_, prefix, 72);
-  if (prefix_[71] == ' ') {
-    for (i = 70; i >= 0; i--) {
-      if (prefix_[i] != ' ') break;
-      prefix_[i] = '\0';
-    }
-  } else {
-    prefix_[71] = '\0';
-  }
+  wcsutil_null_fill(72, prefix_);
 
   /* This may or may not force the Fortran I/O buffers to be flushed. */
   /* If not, try CALL FLUSH(6) before calling TABPERR in the Fortran code. */

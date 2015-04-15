@@ -794,7 +794,7 @@ Fine-grained control of the degree of permissiveness is also possible as explain
 The report is written to stderr by default, or the stream set by <a class="el" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6" title="Set output disposition for wcsprintf() and wcsfprintf(). ">wcsprintf_set()</a>. <br />
  For ctrl &lt; 0, WCS keyrecords processed by <b>wcspih</b>() are removed from header[]:<ul>
 <li>-1: Remove only valid WCS keyrecords whose values were successfully extracted, nothing is reported.</li>
-<li>-2: Also remove WCS keyrecords that were rejected, reporting each one and the reason that it was rejected.</li>
+<li>-2: As above, but also remove WCS keyrecords that were rejected, reporting each one and the reason that it was rejected.</li>
 <li>-3: As above, and also report the number of coordinate representations (nwcs) found.</li>
 <li>-11: Same as -1 but preserving the basic keywords <code><b>'</b>{<b>DATE</b></code>,<code><b>MJD</b>}<b>-</b>{<b>OBS</b></code>,<code><b>AVG</b>}<b>'</b></code> and <code><b>'OBSGEO-</b>{<b>X</b></code>,<code><b>Y</b></code>,<code><b>Z</b>}<b>'</b></code>.</li>
 </ul>
@@ -1639,7 +1639,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Wed Apr 15 2015 22:35:26 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: lin.c,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -104,14 +104,6 @@ int linini(int alloc, int naxis, struct linprm *lin)
   }
 
 
-  /* Create work arrays. */
-  if (lin->tmpcrd) free(lin->tmpcrd);
-  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
-    linfree(lin);
-    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
-  }
-
-
   /* Allocate memory for arrays if required. */
   if (alloc ||
       lin->crpix  == 0x0 ||
@@ -190,6 +182,7 @@ int linini(int alloc, int naxis, struct linprm *lin)
   if (lin->flag == LINSET) {
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
+    if (lin->tmpcrd) free(lin->tmpcrd);
   }
 
   lin->piximg  = 0x0;
@@ -198,6 +191,8 @@ int linini(int alloc, int naxis, struct linprm *lin)
   lin->unity   = 0;
   lin->affine  = 0;
   lin->simple  = 0;
+  lin->tmpcrd  = 0x0;
+
 
   lin->flag  = 0;
   lin->naxis = naxis;
@@ -366,15 +361,13 @@ int linfree(struct linprm *lin)
   if (lin == 0x0) return LINERR_NULL_POINTER;
 
   if (lin->flag != -1) {
-    /* Free memory allocated by linini(). */
+    /* Optionally allocated by linini() for given parameters. */
     if (lin->m_flag == LINSET) {
       if (lin->crpix  == lin->m_crpix)  lin->crpix  = 0x0;
       if (lin->pc     == lin->m_pc)     lin->pc     = 0x0;
       if (lin->cdelt  == lin->m_cdelt)  lin->cdelt  = 0x0;
       if (lin->dispre == lin->m_dispre) lin->dispre = 0x0;
       if (lin->disseq == lin->m_disseq) lin->disseq = 0x0;
-
-      if (lin->tmpcrd)   free(lin->tmpcrd);
 
       if (lin->m_crpix)  free(lin->m_crpix);
       if (lin->m_pc)     free(lin->m_pc);
@@ -390,9 +383,15 @@ int linfree(struct linprm *lin)
         free(lin->m_disseq);
       }
     }
+
+    /* Allocated unconditionally by linset(). */
+    if (lin->piximg) free(lin->piximg);
+    if (lin->imgpix) free(lin->imgpix);
+    if (lin->tmpcrd) free(lin->tmpcrd);
+
+    if (lin->err) free(lin->err);
   }
 
-  lin->tmpcrd   = 0x0;
 
   lin->m_flag   = 0;
   lin->m_naxis  = 0;
@@ -402,21 +401,13 @@ int linfree(struct linprm *lin)
   lin->m_dispre = 0x0;
   lin->m_disseq = 0x0;
 
+  lin->piximg   = 0x0;
+  lin->imgpix   = 0x0;
+  lin->i_naxis  = 0;
 
-  /* Free memory allocated by linset(). */
-  if (lin->flag == LINSET) {
-    if (lin->piximg) free(lin->piximg);
-    if (lin->imgpix) free(lin->imgpix);
-  }
+  lin->tmpcrd   = 0x0;
 
-  lin->piximg  = 0x0;
-  lin->imgpix  = 0x0;
-  lin->i_naxis = 0;
-
-  if (lin->err) {
-    free(lin->err);
-    lin->err = 0x0;
-  }
+  lin->err  = 0x0;
 
   lin->flag = 0;
 
@@ -570,20 +561,20 @@ int linset(struct linprm *lin)
 {
   static const char *function = "linset";
 
-  int i, j, n, status;
+  int i, j, naxis, status;
   double *pc, *piximg;
   struct wcserr **err;
 
   if (lin == 0x0) return LINERR_NULL_POINTER;
   err = &(lin->err);
 
-  n = lin->naxis;
+  naxis = lin->naxis;
 
   /* Check for a unit matrix. */
   lin->unity = 1;
   pc = lin->pc;
-  for (i = 0; i < n; i++) {
-    for (j = 0; j < n; j++) {
+  for (i = 0; i < naxis; i++) {
+    for (j = 0; j < naxis; j++) {
       if (j == i) {
         if (*(pc++) != 1.0) {
           lin->unity = 0;
@@ -611,14 +602,14 @@ int linset(struct linprm *lin)
     lin->i_naxis = 0;
 
     /* Check cdelt. */
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < naxis; i++) {
       if (lin->cdelt[i] == 0.0) {
         return wcserr_set(LIN_ERRMSG(LINERR_SINGULAR_MTX));
       }
     }
 
   } else {
-    if (lin->flag != LINSET || lin->i_naxis < n) {
+    if (lin->flag != LINSET || lin->i_naxis < naxis) {
       if (lin->flag == LINSET) {
         /* Free memory that may have been allocated previously. */
         if (lin->piximg) free(lin->piximg);
@@ -626,23 +617,23 @@ int linset(struct linprm *lin)
       }
 
       /* Allocate memory for internal arrays. */
-      if ((lin->piximg = calloc(n*n, sizeof(double))) == 0x0) {
+      if ((lin->piximg = calloc(naxis*naxis, sizeof(double))) == 0x0) {
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 
-      if ((lin->imgpix = calloc(n*n, sizeof(double))) == 0x0) {
+      if ((lin->imgpix = calloc(naxis*naxis, sizeof(double))) == 0x0) {
         free(lin->piximg);
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 
-      lin->i_naxis = n;
+      lin->i_naxis = naxis;
     }
 
     /* Compute the pixel-to-image transformation matrix. */
     pc     = lin->pc;
     piximg = lin->piximg;
-    for (i = 0; i < n; i++) {
-      for (j = 0; j < n; j++) {
+    for (i = 0; i < naxis; i++) {
+      for (j = 0; j < naxis; j++) {
         if (lin->disseq == 0x0) {
           /* No sequent distortions, incorporate cdelt into piximg. */
           *(piximg++) = lin->cdelt[i] * (*(pc++));
@@ -653,7 +644,7 @@ int linset(struct linprm *lin)
     }
 
     /* Compute the image-to-pixel transformation matrix. */
-    if ((status = matinv(n, lin->piximg, lin->imgpix))) {
+    if ((status = matinv(naxis, lin->piximg, lin->imgpix))) {
       return wcserr_set(LIN_ERRMSG(status));
     }
   }
@@ -678,6 +669,14 @@ int linset(struct linprm *lin)
   }
 
   lin->simple = lin->unity && lin->affine;
+
+
+  /* Create work arrays. */
+  if (lin->tmpcrd) free(lin->tmpcrd);
+  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
+    linfree(lin);
+    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  }
 
 
   lin->flag = LINSET;
@@ -1092,10 +1091,10 @@ int linwarp(
         dssq += dpx2;
       }
 
+      totdis = sqrt(dssq);
       sumtot += totdis;
       ssqtot += totdis*totdis;
 
-      totdis = sqrt(dssq);
       if (maxtot && *maxtot < totdis) *maxtot = totdis;
     }
 
@@ -1278,12 +1277,12 @@ int matinv(int n, const double mat[], double inv[])
       }
       inv[i*n+k] /= lu[i*n+i];
     }
-   }
+  }
 
-   free(mxl);
-   free(lxm);
-   free(rowmax);
-   free(lu);
+  free(mxl);
+  free(lxm);
+  free(rowmax);
+  free(lu);
 
-   return 0;
+  return 0;
 }

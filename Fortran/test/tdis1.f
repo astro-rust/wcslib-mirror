@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 5.1 - an implementation of the FITS WCS standard.
+* WCSLIB 5.2 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis1.f,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
+* $Id: tdis1.f,v 5.2 2015/04/15 12:35:09 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS1
@@ -99,9 +99,11 @@
           IF (KEYREC(:8).EQ.'HISTORY ') GO TO 40
 
           IF (KEYREC(:5).EQ.'NAXIS') THEN
-            READ (KEYREC(6:6), '(I1)') J
-            READ (KEYREC(11:), *) NAXIS(J)
-            GO TO 40
+            IF  (KEYREC(6:6).NE.' ') THEN
+              READ (KEYREC(6:6), '(I1)') J
+              READ (KEYREC(11:), *) NAXIS(J)
+              GO TO 40
+            END IF
           END IF
 
           HEADER(K:) = KEYREC

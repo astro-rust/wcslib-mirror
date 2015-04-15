@@ -12,7 +12,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 5.1 2015/04/07 10:56:39 mcalabre Exp $
+# $Id: flavours,v 5.2 2015/04/15 12:35:09 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -47,6 +47,7 @@ endif
 
 
 # Linux with gcc/gfortran (also works for Darwin).
+# Reminder: add -fsanitize-address with gcc 4.8.
 ifeq "$(FLAVOUR)" "Linux"
   F := $(FLAVOUR)
   export CC       := gcc -std=c89 -pedantic

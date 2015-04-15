@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 5.1 - an implementation of the FITS WCS standard.
+* WCSLIB 5.2 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
+* $Id: tfitshdr.f,v 5.2 2015/04/15 12:35:09 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -36,14 +36,14 @@
 * WCSHDR is called first to extract all WCS-related keyrecords from the
 * input header before passing it on to FITSHDR.
 *
-* KEYS, which is meant to hold a pointer, is declared as an array of
-* length 2 to accomodate 64-bit machines for which sizeof(void *) =
-* 2*sizeof(int).
+* KEYS and WCSP, which are meant to hold pointers, are declared as
+* integer arrays of length 2 to accomodate 64-bit machines for which
+* sizeof(void *) = 2*sizeof(int).
 *-----------------------------------------------------------------------
       LOGICAL   GOTEND
       INTEGER   CTRL, I, IERR, IVAL(8), J, K, KEYNO, KEYS(2), KEYTYP,
      :          KTYP, NC, NKEYRC, NKEYID, NREJECT, NWCS, RELAX, STATUS,
-     :          ULEN, WCSP
+     :          ULEN, WCSP(2)
       DOUBLE PRECISION FVAL(2)
       CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*12,
      :          TEXT*84

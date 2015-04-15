@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 5.1 - an implementation of the FITS WCS standard.
+* WCSLIB 5.2 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,46 +22,60 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
+* $Id: dis.inc,v 5.2 2015/04/15 12:35:08 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  DISALLOC,
-     :          DISPUT, DISPTC,   DISPTD, DISPTI,
-     :          DISGET, DISGTC,   DISGTD, DISGTI,
-     :          DISINI, DISPARMS, DISCPY, DISFREE, DISPRT, DISPERR,
-     :          DISSET, DISP2X,   DISX2P, DISWARP
+     :          DISPUT, DISPTC, DISPTD,  DISPTI,
+     :          DISGET, DISGTC, DISGTD,  DISGTI,
+     :          DISNDP, DPFILL,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISSET, DISP2X, DISX2P,  DISWARP
 
       INTEGER   DISALLOC,
-     :          DISPUT, DISPTC,   DISPTD, DISPTI,
-     :          DISGET, DISGTC,   DISGTD, DISGTI,
-     :          DISINI, DISPARMS, DISCPY, DISFREE, DISPRT, DISPERR,
-     :          DISSET, DISP2X,   DISX2P, DISWARP
+     :          DISPUT, DISPTC, DISPTD, DISPTI,
+     :          DISGET, DISGTC, DISGTD, DISGTI,
+     :          DISNDP, DPFILL,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISSET, DISP2X, DISX2P, DISWARP
 
-*     Length of the DISPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 28 on 32-bit machines.
-      INTEGER   DISLEN
+*     Length of the DISPRM and DPKEY data structures (INTEGER arrays)
+*     on 64-bit machines.  DISLEN only needs to be 28 on 32-bit
+*     machines.  DPLEN does not differ.
+      INTEGER   DISLEN, DPLEN
       PARAMETER (DISLEN = 48)
+      PARAMETER (DPLEN  = 22)
 
 *     Codes for DIS data structure elements used by DISPUT and DISGET.
-      INTEGER   DIS_FLAG, DIS_NAXIS, DIS_DTYPE, DIS_AXMAP, DIS_OFFSET,
-     :          DIS_SCALE, DIS_NPARM, DIS_PARMS, DIS_MAXDIS, DIS_TOTDIS
+      INTEGER   DIS_FLAG, DIS_NAXIS, DIS_DTYPE, DIS_NDP, DIS_NDPMAX,
+     :          DIS_DP, DIS_MAXDIS, DIS_TOTDIS
 
       PARAMETER (DIS_FLAG   = 100)
       PARAMETER (DIS_NAXIS  = 101)
       PARAMETER (DIS_DTYPE  = 102)
-      PARAMETER (DIS_AXMAP  = 103)
-      PARAMETER (DIS_OFFSET = 104)
-      PARAMETER (DIS_SCALE  = 105)
-      PARAMETER (DIS_NPARM  = 106)
-      PARAMETER (DIS_PARMS  = 107)
-      PARAMETER (DIS_MAXDIS = 108)
-      PARAMETER (DIS_TOTDIS = 109)
+      PARAMETER (DIS_NDP    = 103)
+      PARAMETER (DIS_NDPMAX = 104)
+      PARAMETER (DIS_DP     = 105)
+      PARAMETER (DIS_MAXDIS = 106)
+      PARAMETER (DIS_TOTDIS = 107)
+
+*     Codes for DIS data structure elements used by DISGET (only).
+      INTEGER   DIS_AXMAP, DIS_NHAT, DIS_OFFSET, DIS_SCALE, DIS_IPARM,
+     :          DIS_DPARM, DIS_INAXIS, DIS_NDIS
+      PARAMETER (DIS_AXMAP  = 200)
+      PARAMETER (DIS_NHAT   = 201)
+      PARAMETER (DIS_OFFSET = 202)
+      PARAMETER (DIS_SCALE  = 203)
+      PARAMETER (DIS_IPARM  = 204)
+      PARAMETER (DIS_DPARM  = 205)
+      PARAMETER (DIS_INAXIS = 206)
+      PARAMETER (DIS_NDIS   = 207)
 
 *     Codes for DIS data structure elements used by DISGET (only).
       INTEGER   DIS_ERR
 
-      PARAMETER (DIS_ERR    = 201)
+      PARAMETER (DIS_ERR    = 208)
 
 *     Error codes and messages.
       INTEGER   DISERR_SUCCESS, DISERR_NULL_POINTER, DISERR_MEMORY,

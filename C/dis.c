@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: dis.c,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -36,6 +36,9 @@
 #include "dis.h"
 
 const int DISSET = 137;
+
+/* Maximum number of DPja or DQia keywords. */
+int NDPMAX = 256;
 
 /* Map status return value to message. */
 const char *dis_errmsg[] = {
@@ -51,12 +54,57 @@ const char *dis_errmsg[] = {
 
 /*--------------------------------------------------------------------------*/
 
+int disndp(int ndpmax) { if (ndpmax >= 0) NDPMAX = ndpmax; return NDPMAX; }
+
+/*--------------------------------------------------------------------------*/
+
+int dpfill(
+  struct dpkey *dp,
+  const char *keyword,
+  const char *field,
+  int j,
+  int type,
+  int ival,
+  double fval)
+
+{
+  char *cp;
+
+  if (keyword) {
+    if (field) {
+      sprintf(dp->field, "%s.%s", keyword, field);
+    } else {
+      strcpy(dp->field, keyword);
+    }
+  } else if (field) {
+    strcpy(dp->field, field);
+  }
+
+  if (j) {
+    dp->j = j;
+  } else {
+    /* The field name must either be given or preset. */
+    if ((cp = strpbrk(dp->field, "0123456789")) != 0x0) {
+      sscanf(cp, "%d.", &(dp->j));
+    }
+  }
+
+  if ((dp->type = type)) {
+    dp->value.f = fval;
+  } else {
+    dp->value.i = ival;
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
 int disini(int alloc, int naxis, struct disprm *dis)
 
 {
   static const char *function = "disini";
 
-  int j;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
@@ -69,27 +117,29 @@ int disini(int alloc, int naxis, struct disprm *dis)
   dis->err = 0x0;
 
 
-  /* Initialize memory management. */
+  /* Initialize pointers. */
   if (dis->flag == -1 || dis->m_flag != DISSET) {
     if (dis->flag == -1) {
-      dis->disp2x  = 0x0;
-      dis->disx2p  = 0x0;
-      dis->tmpmem  = 0x0;
-      dis->iwrk    = 0x0;
-      dis->dwrk    = 0x0;
+      dis->axmap  = 0x0;
+      dis->Nhat   = 0x0;
+      dis->offset = 0x0;
+      dis->scale  = 0x0;
+      dis->iparm  = 0x0;
+      dis->dparm  = 0x0;
+
+      dis->disp2x = 0x0;
+      dis->disx2p = 0x0;
+      dis->tmpmem = 0x0;
+
+      dis->i_naxis = 0;
     }
 
-    dis->m_flag    = 0;
-    dis->m_naxis   = 0;
-    dis->m_dtype   = 0x0;
-    dis->m_axmap   = 0x0;
-    dis->m_offset  = 0x0;
-    dis->m_scale   = 0x0;
-    dis->m_nparm   = 0x0;
-    dis->m_parms   = 0x0;
-    dis->m_maxdis  = 0x0;
-    dis->m_alloc   = 0;
-    dis->m_padding = 0;
+    /* Initialize memory management. */
+    dis->m_flag   = 0;
+    dis->m_naxis  = 0;
+    dis->m_dtype  = 0x0;
+    dis->m_dp     = 0x0;
+    dis->m_maxdis = 0x0;
   }
 
   if (naxis < 0) {
@@ -98,41 +148,16 @@ int disini(int alloc, int naxis, struct disprm *dis)
   }
 
 
-  /* Create work arrays. */
-  if (dis->disp2x) free(dis->disp2x);
-  if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
-    disfree(dis);
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-  }
-
-  if (dis->disx2p) free(dis->disx2p);
-  if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
-    disfree(dis);
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-  }
-
-  if (dis->tmpmem) free(dis->tmpmem);
-  if ((dis->tmpmem = calloc(5*naxis, sizeof(double))) == 0x0) {
-    disfree(dis);
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-  }
-
-  if (dis->iwrk) free(dis->iwrk);
-  if (dis->dwrk) free(dis->dwrk);
-
-
   /* Allocate memory for arrays if required. */
   if (alloc ||
       dis->dtype  == 0x0 ||
-      dis->axmap  == 0x0 ||
-      dis->offset == 0x0 ||
-      dis->scale  == 0x0 ||
-      dis->nparm  == 0x0 ||
-      dis->parms  == 0x0 ||
+      (NDPMAX && dis->dp == 0x0) ||
       dis->maxdis == 0x0) {
 
     /* Was sufficient allocated previously? */
-    if (dis->m_flag == DISSET && dis->m_naxis < naxis) {
+    if (dis->m_flag == DISSET &&
+       (dis->m_naxis < naxis  ||
+        dis->ndpmax  < NDPMAX)) {
       /* No, free it. */
       disfree(dis);
     }
@@ -154,115 +179,26 @@ int disini(int alloc, int naxis, struct disprm *dis)
       }
     }
 
-    if (alloc || dis->axmap == 0x0) {
-      if (dis->m_axmap) {
+    if (alloc || dis->dp == 0x0) {
+      if (dis->m_dp) {
         /* In case the caller fiddled with it. */
-        dis->axmap = dis->m_axmap;
+        dis->dp = dis->m_dp;
 
       } else {
-        if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        if (NDPMAX) {
+          if ((dis->dp = calloc(NDPMAX, sizeof(struct dpkey))) == 0x0) {
+            disfree(dis);
+            return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+          }
+        } else {
+          dis->dp = 0x0;
         }
 
-        if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        for (j = 1; j < naxis; j++) {
-          dis->axmap[j] = dis->axmap[j-1] + naxis;
-        }
+        dis->ndpmax  = NDPMAX;
 
         dis->m_flag  = DISSET;
         dis->m_naxis = naxis;
-        dis->m_axmap = dis->axmap;
-      }
-    }
-
-    if (alloc || dis->offset == 0x0) {
-      if (dis->m_offset) {
-        /* In case the caller fiddled with it. */
-        dis->offset = dis->m_offset;
-
-      } else {
-        if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        for (j = 1; j < naxis; j++) {
-          dis->offset[j] = dis->offset[j-1] + naxis;
-        }
-
-        dis->m_flag  = DISSET;
-        dis->m_naxis = naxis;
-        dis->m_offset = dis->offset;
-      }
-    }
-
-    if (alloc || dis->scale == 0x0) {
-      if (dis->m_scale) {
-        /* In case the caller fiddled with it. */
-        dis->scale = dis->m_scale;
-
-      } else {
-        if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        for (j = 1; j < naxis; j++) {
-          dis->scale[j] = dis->scale[j-1] + naxis;
-        }
-
-        dis->m_flag  = DISSET;
-        dis->m_naxis = naxis;
-        dis->m_scale = dis->scale;
-      }
-    }
-
-    if (alloc || dis->nparm == 0x0) {
-      if (dis->m_nparm) {
-        /* In case the caller fiddled with it. */
-        dis->nparm = dis->m_nparm;
-
-      } else {
-        if ((dis->nparm = calloc(naxis, sizeof(int))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        dis->m_flag  = DISSET;
-        dis->m_naxis = naxis;
-        dis->m_nparm = dis->nparm;
-      }
-    }
-
-    if (alloc || dis->parms == 0x0) {
-      if (dis->m_parms) {
-        /* In case the caller fiddled with it. */
-        dis->parms = dis->m_parms;
-
-      } else {
-        if ((dis->parms = calloc(naxis, sizeof(double *))) == 0x0) {
-          disfree(dis);
-          return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-        }
-
-        dis->m_flag  = DISSET;
-        dis->m_naxis = naxis;
-        dis->m_parms = dis->parms;
+        dis->m_dp    = dis->dp;
       }
     }
 
@@ -284,67 +220,16 @@ int disini(int alloc, int naxis, struct disprm *dis)
     }
   }
 
-  dis->m_alloc = 0;
-
 
   /* Set defaults. */
   dis->flag  = 0;
   dis->naxis = naxis;
 
-  memset(dis->dtype,     0, naxis*sizeof(char [16]));
-  memset(dis->axmap[0],  0, naxis*naxis*sizeof(int));
-  memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
-
-  for (j = 0; j < naxis*naxis; j++) {
-    dis->scale[0][j] = 1.0;
-  }
-
-  memset(dis->nparm,     0, naxis*sizeof(int));
-  memset(dis->parms,     0, naxis*sizeof(double *));
-  memset(dis->maxdis,    0, naxis*sizeof(double));
+  memset(dis->dtype,  0, naxis*sizeof(char [16]));
+  dis->ndp = 0;
+  memset(dis->dp,     0, NDPMAX*sizeof(struct dpkey));
+  memset(dis->maxdis, 0, naxis*sizeof(double));
   dis->totdis = 0.0;
-
-  dis->ndis = 0;
-  dis->padding = 0;
-
-  return 0;
-}
-
-/*--------------------------------------------------------------------------*/
-
-int disparms(struct disprm *dis)
-
-{
-  static const char *function = "disparms";
-
-  int j;
-  struct wcserr **err;
-
-  if (dis == 0x0) return DISERR_NULL_POINTER;
-  err = &(dis->err);
-
-
-  /* Free memory previously allocated. */
-  if (dis->m_alloc) {
-    for (j = 0; j < dis->naxis; j++) {
-      if (dis->parms[j]) {
-        free(dis->parms[j]);
-        dis->parms[j] = 0x0;
-      }
-    }
-  }
-
-  /* Allocate memory for distortion parameter arrays. */
-  for (j = 0; j < dis->naxis; j++) {
-    if (dis->nparm[j]) {
-      if ((dis->parms[j] = calloc(dis->nparm[j], sizeof(double))) == 0x0) {
-        return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-      }
-
-      dis->m_flag  = DISSET;
-      dis->m_alloc = 1;
-    }
-  }
 
   return 0;
 }
@@ -357,7 +242,7 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
 {
   static const char *function = "discpy";
 
-  int j, naxis, status;
+  int naxis, ndp, status;
   struct wcserr **err;
 
   if (dissrc == 0x0) return DISERR_NULL_POINTER;
@@ -370,28 +255,20 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
       "naxis must be positive (got %d)", naxis);
   }
 
+  ndp = NDPMAX;
+  NDPMAX = dissrc->ndpmax;
+
   if ((status = disini(alloc, naxis, disdst))) {
     return status;
   }
 
+  NDPMAX = ndp;
+
   memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [16]));
-  for (j = 0; j < naxis; j++) {
-    memcpy(disdst->axmap[j],  dissrc->axmap[j],  naxis*sizeof(int));
-    memcpy(disdst->offset[j], dissrc->offset[j], naxis*sizeof(double));
-    memcpy(disdst->scale[j],  dissrc->scale[j],  naxis*sizeof(double));
-  }
-  memcpy(disdst->nparm, dissrc->nparm, naxis*sizeof(int));
 
-  if (alloc) {
-    disparms(disdst);
-  }
-
-  for (j = 0; j < naxis; j++) {
-    if (dissrc->nparm[j]) {
-      memcpy(disdst->parms[j], dissrc->parms[j],
-             dissrc->nparm[j]*sizeof(double));
-    }
-  }
+  disdst->ndp = dissrc->ndp;
+  disdst->ndpmax = dissrc->ndpmax;
+  memcpy(disdst->dp, dissrc->dp, dissrc->ndpmax*sizeof(struct dpkey));
 
   memcpy(disdst->maxdis, dissrc->maxdis, naxis*sizeof(double));
   disdst->totdis = dissrc->totdis;
@@ -409,69 +286,59 @@ int disfree(struct disprm *dis)
   if (dis == 0x0) return DISERR_NULL_POINTER;
 
   if (dis->flag != -1) {
-    /* Free memory allocated by disini(). */
+    /* Optionally allocated by disini() for given parameters. */
     if (dis->m_flag == DISSET) {
-      /* Recall that these were allocated in bulk. */
-      if (dis->m_axmap)  free(dis->axmap[0]);
-      if (dis->m_offset) free(dis->offset[0]);
-      if (dis->m_scale)  free(dis->scale[0]);
-
-      if (dis->m_alloc) {
-        for (j = 0; j < dis->naxis; j++) {
-          if (dis->parms[j]) {
-            free(dis->parms[j]);
-            dis->parms[j] = 0x0;
-          }
-        }
-      }
-
       if (dis->dtype  == dis->m_dtype)  dis->dtype  = 0x0;
-      if (dis->axmap  == dis->m_axmap)  dis->axmap  = 0x0;
-      if (dis->offset == dis->m_offset) dis->offset = 0x0;
-      if (dis->scale  == dis->m_scale)  dis->scale  = 0x0;
-      if (dis->nparm  == dis->m_nparm)  dis->nparm  = 0x0;
-      if (dis->parms  == dis->m_parms)  dis->parms  = 0x0;
+      if (dis->dp     == dis->m_dp)     dis->dp     = 0x0;
       if (dis->maxdis == dis->m_maxdis) dis->maxdis = 0x0;
 
-      if (dis->disp2x) free(dis->disp2x);
-      if (dis->disx2p) free(dis->disx2p);
-      if (dis->tmpmem) free(dis->tmpmem);
-      if (dis->iwrk)   free(dis->iwrk);
-      if (dis->dwrk)   free(dis->dwrk);
-
       if (dis->m_dtype)  free(dis->m_dtype);
-      if (dis->m_axmap)  free(dis->m_axmap);
-      if (dis->m_offset) free(dis->m_offset);
-      if (dis->m_scale)  free(dis->m_scale);
-      if (dis->m_nparm)  free(dis->m_nparm);
-      if (dis->m_parms)  free(dis->m_parms);
+      if (dis->m_dp)     free(dis->m_dp);
       if (dis->m_maxdis) free(dis->m_maxdis);
     }
-  }
 
-  dis->disp2x  = 0x0;
-  dis->disx2p  = 0x0;
-  dis->tmpmem  = 0x0;
-  dis->iwrk    = 0x0;
-  dis->dwrk    = 0x0;
+    /* Recall that these were allocated in bulk by disset(). */
+    if (dis->axmap  && dis->axmap[0])  free(dis->axmap[0]);
+    if (dis->offset && dis->offset[0]) free(dis->offset[0]);
+    if (dis->scale  && dis->scale[0])  free(dis->scale[0]);
+
+    if (dis->axmap)  free(dis->axmap);
+    if (dis->Nhat)   free(dis->Nhat);
+    if (dis->offset) free(dis->offset);
+    if (dis->scale)  free(dis->scale);
+    for (j = 0; j < dis->i_naxis; j++) {
+      if (dis->iparm[j]) free(dis->iparm[j]);
+      if (dis->dparm[j]) free(dis->dparm[j]);
+    }
+    if (dis->iparm)  free(dis->iparm);
+    if (dis->dparm)  free(dis->dparm);
+
+    if (dis->disp2x) free(dis->disp2x);
+    if (dis->disx2p) free(dis->disx2p);
+    if (dis->tmpmem) free(dis->tmpmem);
+
+    if (dis->err) free(dis->err);
+  }
 
   dis->m_flag   = 0;
   dis->m_naxis  = 0;
   dis->m_dtype  = 0x0;
-  dis->m_axmap  = 0x0;
-  dis->m_offset = 0x0;
-  dis->m_scale  = 0x0;
-  dis->m_nparm  = 0x0;
-  dis->m_parms  = 0x0;
+  dis->m_dp     = 0x0;
   dis->m_maxdis = 0x0;
-  dis->m_alloc  = 0;
+
+  dis->axmap  = 0x0;
+  dis->Nhat   = 0x0;
+  dis->offset = 0x0;
+  dis->scale  = 0x0;
+  dis->iparm  = 0x0;
+  dis->dparm  = 0x0;
+  dis->disp2x = 0x0;
+  dis->disx2p = 0x0;
+  dis->tmpmem = 0x0;
+
+  dis->err  = 0x0;
 
   dis->flag = 0;
-
-  if (dis->err) {
-    free(dis->err);
-    dis->err = 0x0;
-  }
 
   return 0;
 }
@@ -500,6 +367,29 @@ int disprt(const struct disprm *dis)
     wcsprintf("             \"%s\"\n", dis->dtype[j]);
   }
 
+  wcsprintf("        ndp: %d\n", dis->ndp);
+  wcsprintf("     ndpmax: %d\n", dis->ndpmax);
+  WCSPRINTF_PTR("         dp: ", dis->dp, "\n");
+  for (i = 0; i < dis->ndp; i++) {
+    if (dis->dp[i].type) {
+      wcsprintf("             %3d%3d  %#- 11.5g  %.32s\n",
+        dis->dp[i].j, dis->dp[i].type, dis->dp[i].value.f, dis->dp[i].field);
+    } else {
+      wcsprintf("             %3d%3d  %11d  %.32s\n",
+        dis->dp[i].j, dis->dp[i].type, dis->dp[i].value.i, dis->dp[i].field);
+    }
+  }
+
+  WCSPRINTF_PTR("     maxdis: ", dis->maxdis, "\n");
+  wcsprintf("            ");
+  for (j = 0; j < dis->naxis; j++) {
+    wcsprintf("  %#- 11.5g", dis->maxdis[j]);
+  }
+  wcsprintf("\n");
+
+  wcsprintf("     totdis:  %#- 11.5g\n", dis->totdis);
+
+  /* Derived values. */
   WCSPRINTF_PTR("      axmap: ", dis->axmap, "\n");
   for (j = 0; j < dis->naxis; j++) {
     wcsprintf(" axmap[%d][]:", j);
@@ -508,6 +398,13 @@ int disprt(const struct disprm *dis)
     }
     wcsprintf("\n");
   }
+
+  WCSPRINTF_PTR("       Nhat: ", dis->Nhat, "\n");
+  wcsprintf("            ");
+  for (j = 0; j < dis->naxis; j++) {
+    wcsprintf("%6d", dis->Nhat[j]);
+  }
+  wcsprintf("\n");
 
   WCSPRINTF_PTR("     offset: ", dis->offset, "\n");
   for (j = 0; j < dis->naxis; j++) {
@@ -527,35 +424,31 @@ int disprt(const struct disprm *dis)
     wcsprintf("\n");
   }
 
-  WCSPRINTF_PTR("      nparm: ", dis->nparm, "\n");
-  wcsprintf("            ");
+  WCSPRINTF_PTR("      iparm: ", dis->iparm, "\n");
   for (j = 0; j < dis->naxis; j++) {
-    wcsprintf("%6d", dis->nparm[j]);
-  }
-  wcsprintf("\n");
-
-  WCSPRINTF_PTR("      parms: ", dis->parms, "\n");
-  for (j = 0; j < dis->naxis; j++) {
-    wcsprintf(" parms[%d][]:", j);
-    for (k = 0; k < dis->nparm[j]; k++) {
+    wcsprintf(" iparm[%d][]:", j);
+    for (k = 0; k < dis->iparm[j][0]; k++) {
       if (k && k%5 == 0) {
         wcsprintf("\n            ");
       }
-      wcsprintf("  %#- 11.5g", dis->parms[j][k]);
+      wcsprintf("  %11d", dis->iparm[j][k]);
     }
     wcsprintf("\n");
   }
 
-  WCSPRINTF_PTR("     maxdis: ", dis->maxdis, "\n");
-  wcsprintf("            ");
+  WCSPRINTF_PTR("      dparm: ", dis->dparm, "\n");
   for (j = 0; j < dis->naxis; j++) {
-    wcsprintf("  %#- 11.5g", dis->maxdis[j]);
+    wcsprintf(" dparm[%d][]:", j);
+    for (k = 0; k < dis->iparm[j][1]; k++) {
+      if (k && k%5 == 0) {
+        wcsprintf("\n            ");
+      }
+      wcsprintf("  %#- 11.5g", dis->dparm[j][k]);
+    }
+    wcsprintf("\n");
   }
-  wcsprintf("\n");
 
-  wcsprintf("     totdis:  %#- 11.5g\n", dis->totdis);
-
-  /* Derived values. */
+  wcsprintf("    i_naxis: %d\n", dis->i_naxis);
   wcsprintf("       ndis: %d\n", dis->ndis);
 
   /* Error handling. */
@@ -593,8 +486,6 @@ int disprt(const struct disprm *dis)
       wcsutil_fptr2str((int (*)(void))dis->disx2p[j], hext));
   }
   WCSPRINTF_PTR("     tmpmem: ", dis->tmpmem, "\n");
-  WCSPRINTF_PTR("       iwrk: ", dis->iwrk, "\n");
-  WCSPRINTF_PTR("       dwrk: ", dis->dwrk, "\n");
 
   /* Memory management. */
   wcsprintf("     m_flag: %d\n", dis->m_flag);
@@ -602,20 +493,8 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("    m_dtype: ", dis->m_dtype, "");
   if (dis->m_dtype  == dis->dtype)  wcsprintf("  (= dtype)");
   wcsprintf("\n");
-  WCSPRINTF_PTR("    m_axmap: ", dis->m_axmap, "");
-  if (dis->m_axmap  == dis->axmap)  wcsprintf("  (= axmap)");
-  wcsprintf("\n");
-  WCSPRINTF_PTR("   m_offset: ", dis->m_offset, "");
-  if (dis->m_offset == dis->offset) wcsprintf("  (= offset)");
-  wcsprintf("\n");
-  WCSPRINTF_PTR("    m_scale: ", dis->m_scale, "");
-  if (dis->m_scale  == dis->scale)  wcsprintf("  (= scale)");
-  wcsprintf("\n");
-  WCSPRINTF_PTR("    m_nparm: ", dis->m_nparm, "");
-  if (dis->m_nparm  == dis->nparm)  wcsprintf("  (= nparm)");
-  wcsprintf("\n");
-  WCSPRINTF_PTR("    m_parms: ", dis->m_parms, "");
-  if (dis->m_parms  == dis->parms)  wcsprintf("  (= parms)");
+  WCSPRINTF_PTR("       m_dp: ", dis->m_dp, "");
+  if (dis->m_dp     == dis->dp)     wcsprintf("  (= dp)");
   wcsprintf("\n");
   WCSPRINTF_PTR("   m_maxdis: ", dis->m_maxdis, "");
   if (dis->m_maxdis == dis->maxdis) wcsprintf("  (= maxdis)");
@@ -631,7 +510,9 @@ int disset(struct disprm *dis)
 {
   static const char *function = "disset";
 
-  int j, naxis, ndis, status;
+  char   *fp;
+  int    i, idp, j, k, naxis, ndis, Nhat, status;
+  struct dpkey *keyp;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
@@ -639,22 +520,248 @@ int disset(struct disprm *dis)
 
   naxis = dis->naxis;
 
+
+  /* Allocate memory for derived parameters and work arrays. */
+  if (dis->i_naxis < naxis) {
+    if (dis->i_naxis) {
+      /* Recall that axmap, offset, and scale are allocated in bulk. */
+      free(dis->axmap[0]);
+      free(dis->axmap);
+      free(dis->Nhat);
+      free(dis->offset[0]);
+      free(dis->offset);
+      free(dis->scale[0]);
+      free(dis->scale);
+
+      for (j = 0; j < dis->i_naxis; j++) {
+        /* Memory allocated separately for each axis. */
+        if (dis->iparm[j]) free(dis->iparm[j]);
+        if (dis->dparm[j]) free(dis->dparm[j]);
+      }
+      free(dis->iparm);
+      free(dis->dparm);
+
+      free(dis->disp2x);
+      free(dis->disx2p);
+
+      free(dis->tmpmem);
+    }
+
+    if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate axmap[][] in bulk and then carve it up. */
+    if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
+    }
+
+    if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate offset[][] in bulk and then carve it up. */
+    if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->offset[j] = dis->offset[j-1] + naxis;
+    }
+
+    if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Allocate scale[][] in bulk and then carve it up. */
+    if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    for (j = 1; j < naxis; j++) {
+      dis->scale[j]  = dis->scale[j-1]  + naxis;
+    }
+
+    if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    /* Carve up the 2D arrays. */
+    for (j = 1; j < naxis; j++) {
+      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
+      dis->offset[j] = dis->offset[j-1] + naxis;
+      dis->scale[j]  = dis->scale[j-1]  + naxis;
+    }
+
+    if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    if ((dis->tmpmem = calloc(5*naxis, sizeof(double))) == 0x0) {
+      disfree(dis);
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+
+    dis->i_naxis = naxis;
+  }
+
+  /* Start with a clean slate. */
+  memset(dis->axmap[0],  0, naxis*naxis*sizeof(int));
+  memset(dis->Nhat,      0, naxis*sizeof(int));
+  memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
+
+  for (j = 0; j < naxis*naxis; j++) {
+    dis->scale[0][j] = 1.0;
+  }
+
+  /* polyset() etc. must look after iparm[][] and dparm[][]. */
+
+  dis->i_naxis = naxis;
+  dis->ndis    = 0;
+
+  memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
+  memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
+  memset(dis->tmpmem, 0, naxis*sizeof(double));
+
+
+  /* Handle DPja or DQia keywords common to all distortions. */
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    j = keyp->j;
+
+    if (j < 1 || naxis < j) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid axis number (%d) in %s", j, keyp->field);
+    }
+
+    if ((fp = strpbrk(keyp->field, ".")) == 0x0) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid record field name: %s", j, keyp->field);
+    }
+    fp++;
+
+    j--;
+    if (strncmp(fp, "NAXES", 6) == 0) {
+      Nhat = keyp->value.i;
+      if (Nhat < 0 || naxis < Nhat) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid value of Nhat for %s distortion in %s: %d", dis->dtype[j],
+          keyp->field, Nhat);
+      }
+
+      dis->Nhat[j] = Nhat;
+
+    } else if (strncmp(fp, "AXIS.", 5) == 0) {
+      sscanf(fp+5, "%d", &i);
+      if (i < 0 || naxis < i) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid axis in axis map for %s distortion in %s: %d",
+          dis->dtype[j], keyp->field, i);
+      }
+
+      dis->axmap[j][i-1] = keyp->value.i;
+
+    } else if (strncmp(fp, "OFFSET.", 7) == 0) {
+      sscanf(fp+7, "%d", &i);
+      dis->offset[j][i-1] = keyp->value.f;
+
+    } else if (strncmp(fp, "SCALE.", 6) == 0) {
+      sscanf(fp+6, "%d", &i);
+      dis->scale[j][i-1] = keyp->value.f;
+    }
+  }
+
+  /* Sanity check on the axis maps. */
+  for (j = 0; j < naxis; j++) {
+    Nhat = 0;
+    for (i = 0; i < naxis; i++) {
+      if (dis->axmap[j][i] != 0) Nhat = i+1;
+    }
+
+    if (Nhat != dis->Nhat[j]) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Mismatch in length of axis map for %s distortion on axis %d",
+        dis->dtype[j], j+1);
+    }
+
+    for (i = 0; i < Nhat; i++) {
+      if (dis->axmap[j][i] == 0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid axis map for %s distortion on axis %d", dis->dtype[j],
+          j+1);
+      }
+
+      /* Check uniqueness. */
+      for (k = 0; k < i; k++) {
+        if (dis->axmap[j][i] == dis->axmap[j][k]) {
+          return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+            "Duplicated entry in axis map for %s distortion on axis %d",
+            dis->dtype[j], j+1);
+        }
+      }
+    }
+  }
+
+
   /* Identify the distortion functions. */
   ndis = 0;
   for (j = 0; j < naxis; j++) {
     if (strlen(dis->dtype[j]) == 0) {
       /* No distortion on this axis. */
       continue;
+    }
+
+    if (dis->Nhat[j] == 0) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Empty axis map for %s distortion on axis %d", dis->dtype[j], j+1);
+    }
+
+
+    /* Invoke the specific setup functions for each distortion. */
+    if (strcmp(dis->dtype[j], "Polynomial") == 0) {
+      /* General polynomial distortion. */
+      if ((status = polyset(j, dis))) {
+        /* (Preserve the error message set by polyset().) */
+        return status;
+      }
 
     } else if (strcmp(dis->dtype[j], "TPV") == 0) {
       /* The TPV "projection" is a special case. */
       if ((status = tpvset(j, dis))) {
-        return wcserr_set(DIS_ERRMSG(status));
+        /* (Preserve the error message set by tpvset().) */
+        return status;
       }
 
     } else {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Unrecognized/unimplemented distortion function, %s", dis->dtype[j]);
+        "Unrecognized/unimplemented distortion function: %s", dis->dtype[j]);
     }
 
     ndis++;
@@ -676,7 +783,7 @@ int disp2x(
 {
   static const char *function = "disp2x";
 
-  int axisi, i, j, naxis, ncrd, status;
+  int axisi, i, j, naxis, Nhat, status;
   double dtmp, *tmpcrd;
   struct wcserr **err;
 
@@ -696,18 +803,14 @@ int disp2x(
   tmpcrd = dis->tmpmem;
   for (j = 0; j < naxis; j++) {
     if (dis->disp2x[j]) {
-      ncrd = 0;
-      for (i = 0; i < naxis; i++) {
-        if ((axisi = dis->axmap[j][i])) {
-          /* N.B. the axis numbers in the map are 1-relative. */
-          tmpcrd[i] = (rawcrd[axisi-1] - dis->offset[j][i])*dis->scale[j][i];
-          ncrd++;
-        } else {
-          tmpcrd[i] = 0.0;
-        }
+      Nhat = dis->Nhat[j];
+      for (i = 0; i < Nhat; i++) {
+        /* N.B. the axis numbers in the map are 1-relative. */
+        axisi = dis->axmap[j][i] - 1;
+        tmpcrd[i] = (rawcrd[axisi] - dis->offset[j][i])*dis->scale[j][i];
       }
 
-      if ((status = (dis->disp2x[j])(dis->nparm[j], dis->parms[j], ncrd,
+      if ((status = (dis->disp2x[j])(dis->iparm[j], dis->dparm[j], Nhat,
                                      tmpcrd, &dtmp))) {
         return wcserr_set(DIS_ERRMSG(DISERR_DISTORT));
       }
@@ -981,10 +1084,10 @@ int diswarp(
       dssq += dpx2;
     }
 
+    totdis = sqrt(dssq);
     sumtot += totdis;
     ssqtot += totdis*totdis;
 
-    totdis = sqrt(dssq);
     if (maxtot && *maxtot < totdis) *maxtot = totdis;
 
     /* Next pixel. */
@@ -1023,63 +1126,543 @@ cleanup:
 
 /*--------------------------------------------------------------------------*/
 
+int polyset(int j, struct disprm *dis)
+
+{
+  static const char *function = "polyset";
+
+  char   *fp, id[32];
+  int    i, idp, *iparm, ipow, ivar, jhat, k, K, lendp, m, M, naxis, ndparm,
+         Nhat, niparm, nKparm, npow, nTparm, nVar, offset;
+  double *dparm, *dptr, power;
+  struct dpkey *keyp;
+  struct wcserr **err;
+
+
+  /* Initialize. */
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+  err = &(dis->err);
+
+  naxis = dis->naxis;
+  sprintf(id, "Polynomial on axis %d", j+1);
+
+
+  /* Find the number of auxiliary variables and terms. */
+  K = 0;
+  M = 0;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
+
+    if ((fp = strpbrk(keyp->field, ".")) == 0x0) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid field name for %s: %s", id, keyp->field);
+    }
+    fp++;
+
+    if (strcmp(fp, "NAUX") == 0) {
+      K = keyp->value.i;
+    } else if (strcmp(fp, "NTERMS") == 0) {
+      M = keyp->value.i;
+    }
+  }
+
+  if (K < 0) {
+    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+      "Invalid number of auxiliaries (%d) for %s", K, id);
+  }
+
+  if (M <= 0) {
+    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+      "Invalid number of terms (%d) for %s", M, id);
+  }
+
+  Nhat = dis->Nhat[j];
+  nKparm = 2*(Nhat + 1);
+  nVar   = Nhat + K;
+  nTparm = 1 + nVar;
+  ndparm = K*nKparm + M*nTparm;
+
+#define I_NIPARM  0	/* Full (allocated) length of iparm[].              */
+#define I_NDPARM  1	/* No. of parameters in dparm[], excl. work space.  */
+#define I_NIDX    2	/* No. of indexes in iparm[].                       */
+#define I_LENDP   3	/* Full (allocated) length of dparm[].              */
+#define I_K       4	/* No. of independent variables.                    */
+#define I_M       5	/* No. of terms in the polynomial.                  */
+#define I_NKPARM  6	/* No. of parameters used to define each auxiliary. */
+#define I_NTPARM  7	/* No. of parameters used to define each term.      */
+#define I_NVAR    8	/* No. of independent + auxiliary variables.        */
+#define I_MNVAR   9	/* No. of powers (exponents) in the polynomial.     */
+#define I_DPOLY  10	/* dparm offset for polynomial coefficients.        */
+#define I_DAUX   11	/* dparm offset for auxiliary coefficients.         */
+#define I_DVPOW  12	/* dparm offset for integral powers of variables.   */
+#define I_MAXPOW 13	/* iparm offset for max powers.                     */
+#define I_DPOFF  14	/* iparm offset for dparm offsets.                  */
+#define I_FLAGS  15	/* iparm offset for flags.                          */
+#define I_IPOW   16	/* iparm offset for integral powers.                */
+#define NIDX     17
+
+  /* Add extra for integer exponents.  See "Optimization" below. */
+  niparm = NIDX + (2 + 2*M)*nVar;
+
+  /* Add extra memory for temporaries. */
+  lendp = ndparm + K;
+
+  /* Allocate memory for the indexes and parameter array. */
+  if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  if ((dis->dparm[j] = calloc(lendp, sizeof(double))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  /* These help a bit to stop the code from turning into hieroglyphics. */
+  iparm = dis->iparm[j];
+  dparm = dis->dparm[j];
+
+
+  /* Record the indexing parameters.  The first two are used by disprt(). */
+  iparm[I_NIPARM] = niparm;
+  iparm[I_NDPARM] = ndparm;
+  iparm[I_NIDX]   = NIDX;
+  iparm[I_LENDP]  = lendp;
+  iparm[I_K]      = K;
+  iparm[I_M]      = M;
+  iparm[I_NKPARM] = nKparm;
+  iparm[I_NTPARM] = nTparm;
+  iparm[I_NVAR]   = nVar;
+  iparm[I_MNVAR]  = M*nVar;
+  iparm[I_DPOLY]  = K*nKparm;
+  iparm[I_DAUX]   = ndparm;
+  iparm[I_DVPOW]  = ndparm + K;
+  iparm[I_MAXPOW] = iparm[I_NIDX];
+  iparm[I_DPOFF]  = iparm[I_MAXPOW] + nVar;
+  iparm[I_FLAGS]  = iparm[I_DPOFF]  + nVar;
+  iparm[I_IPOW]   = iparm[I_FLAGS]  + M*nVar;
+
+  /* Set default values of POWER for the auxiliary variables. */
+  dptr = dparm + (1 + Nhat);
+  for (k = 0; k < K; k++) {
+    for (jhat = 0; jhat <= Nhat; jhat++) {
+      dptr[jhat] = 1.0;
+    }
+    dptr += nKparm;
+  }
+
+  /* Set default values of COEFF for the independent variables. */
+  dptr = dparm + iparm[I_DPOLY];
+  for (m = 0; m < M; m++) {
+    *dptr = 1.0;
+    dptr += nTparm;
+  }
+
+  /* Extract parameter values from DPja or DQia. */
+  k = m = 0;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    /* N.B. keyp->j is 1-relative, but j is 0-relative. */
+    if (keyp->j-1 != j) continue;
+
+    fp = strpbrk(keyp->field, ".") + 1;
+
+    if (strncmp(fp, "AUX.", 4) == 0) {
+      /* N.B. k here is 1-relative. */
+      fp += 4;
+      sscanf(fp, "%d", &k);
+      if (k < 1 || K < k) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Bad auxiliary variable (%d) for %s: %s", k, id, keyp->field);
+      }
+
+      if ((fp = strpbrk(fp, ".")) == 0x0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid field name for %s: %s", id, keyp->field);
+      }
+      fp++;
+
+      if (strncmp(fp, "COEFF.", 6) == 0) {
+        offset = 0;
+
+      } else if (strncmp(fp, "POWER.", 6) == 0) {
+        offset = 1 + Nhat;
+
+      } else {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Unrecognized field name for %s: %s", id, keyp->field);
+      }
+
+      fp += 6;
+      sscanf(fp, "%d", &jhat);
+      if (jhat < 0 || naxis < jhat) {
+        /* N.B. jhat == 0 is ok. */
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid axis number (%d) for %s: %s", jhat, id, keyp->field);
+      }
+
+      i = (k-1)*nKparm + offset + jhat;
+      dparm[i] = keyp->value.f;
+
+    } else if (strncmp(fp, "TERM.", 5) == 0) {
+      /* N.B. m here is 1-relative. */
+      fp += 5;
+      sscanf(fp, "%d", &m);
+      if (m < 1 || M < m) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Bad term (%d) for %s: %s", m, id, keyp->field);
+      }
+
+      if ((fp = strpbrk(fp, ".")) == 0x0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid field name for %s: %s", id, keyp->field);
+      }
+      fp++;
+
+      if (strcmp(fp, "COEFF") == 0) {
+        i = iparm[I_DPOLY] + (m-1)*nTparm;
+        dparm[i] = keyp->value.f;
+
+      } else if (strncmp(fp, "VAR.", 4) == 0) {
+        /* N.B. jhat here is 1-relative. */
+        fp += 4;
+        sscanf(fp, "%d", &jhat);
+        if (jhat < 1 || naxis < jhat) {
+          return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid axis number (%d) for %s: %s", jhat, id, keyp->field);
+        }
+
+        i = iparm[I_DPOLY] + (m-1)*nTparm + 1 + (jhat-1);
+        power = keyp->value.f;
+        dparm[i] = power;
+
+      } else if (strncmp(fp, "AUX.", 4) == 0) {
+        /* N.B. k here is 1-relative. */
+        fp += 4;
+        sscanf(fp, "%d", &k);
+        if (k < 1 || K < k) {
+          return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+            "Bad auxiliary variable (%d) for %s: %s", k, id, keyp->field);
+        }
+
+        i = iparm[I_DPOLY] + (m-1)*nTparm + 1 + Nhat + (k-1);
+        power = keyp->value.f;
+        dparm[i] = power;
+
+      } else {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Unrecognized field name for %s: %s", id, keyp->field);
+      }
+
+    } else if (strcmp(fp, "NAXES")  &&
+              strncmp(fp, "AXIS.",   5) &&
+              strncmp(fp, "OFFSET.", 7) &&
+              strncmp(fp, "SCALE.",  6) &&
+               strcmp(fp, "NAUX")   &&
+               strcmp(fp, "NTERMS")) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Unrecognized field name for %s: %s", id, keyp->field);
+    }
+  }
+
+
+  /* Optimization: when the power is integral, it is faster to multiply     */
+  /* ------------  repeatedly than call pow().  iparm[] is constructed as   */
+  /*               follows:                                                 */
+  /*     NIDX indexing parameters, as above,                                */
+  /*     nVar elements record the largest integral power for each variable, */
+  /*     nVar elements record offsets into dparm for each variable,         */
+  /*   M*nVar flags to signal whether the power is integral,                */
+  /*   M*nVar integral powers.                                              */
+  for (ivar = 0; ivar < nVar; ivar++) {
+    /* Want at least the first degree power for all variables. */
+    i = iparm[I_MAXPOW] + ivar;
+    iparm[i] = 1;
+  }
+
+  for (ivar = 0; ivar < nVar; ivar++) {
+    for (m = 0; m < M; m++) {
+      i = iparm[I_DPOLY] + m*nTparm + 1 + ivar;
+      power = dparm[i];
+
+      /* Is it integral?  (Positive, negative, or zero.) */
+      ipow = (int)power;
+      if (power == (double)ipow) {
+        /* Signal that the power is integral. */
+        i = iparm[I_FLAGS] + m*nVar + ivar;
+        if (ipow == 0) {
+          iparm[i] = 3;
+        } else {
+          iparm[i] = 1;
+        }
+
+        /* The integral power itself. */
+        i = iparm[I_IPOW] + m*nVar + ivar;
+        iparm[i] = ipow;
+      }
+
+      /* Record the largest integral power for each variable. */
+      i = iparm[I_MAXPOW] + ivar;
+      if (iparm[i] < abs(ipow)) {
+        iparm[i] = abs(ipow);
+      }
+    }
+  }
+
+  /* How many of all powers of each variable will there be? */
+  npow = 0;
+  for (ivar = 0; ivar < nVar; ivar++) {
+    /* Offset into dparm. */
+    i = iparm[I_DPOFF] + ivar;
+    iparm[i] = lendp + npow;
+
+    i = iparm[I_MAXPOW] + ivar;
+    npow += iparm[i];
+  }
+
+  /* Expand dparm to store the extra powers. */
+  if (npow) {
+    lendp += npow;
+    iparm[I_LENDP] = lendp;
+    if ((dis->dparm[j] = realloc(dparm, lendp*sizeof(double))) == 0x0) {
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+  }
+
+
+  /* No specialist deprojections. */
+  dis->disp2x[j] = dispoly;
+  dis->disx2p[j] = 0x0;
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int dispoly(
+  const int iparm[],
+  const double dparm[],
+  int Nhat,
+  const double rawcrd[],
+  double *discrd)
+
+{
+  const int *iflgp, *imaxp, *imaxpow, *ipowp;
+  int    ip, ivar, jhat, k, m;
+  const double *cptr, *dpolp, *pptr;
+  double *aux, auxp0, *dvarpow, *dpowp, term, var;
+
+  /* Check for zeroes. */
+  for (jhat = 0; jhat < Nhat; jhat++) {
+    if (rawcrd[jhat] == 0.0) {
+      *discrd = 0.0;
+      return 0;
+    }
+  }
+
+  /* Working memory for auxiliaries &c. was allocated at the end of p[]. */
+  aux = (double *)(dparm + iparm[I_DAUX]);
+
+  /* Compute the auxiliary variables. */
+  for (k = 0; k < iparm[I_K]; k++) {
+    cptr = dparm + k*iparm[I_NKPARM];
+    pptr = cptr + (1+Nhat);
+
+    aux[k] = *(cptr++);
+    auxp0  = *(pptr++);
+
+    for (jhat = 0; jhat < Nhat; jhat++) {
+      aux[k] += *(cptr++)*pow(rawcrd[jhat], *(pptr++));
+    }
+
+    aux[k] = pow(aux[k], auxp0);
+
+    /* Check for zeroes. */
+    if (aux[k] == 0.0) {
+      *discrd = 0.0;
+      return 0;
+    }
+  }
+
+
+  /* Compute all required integral powers of the variables. */
+  imaxpow = iparm + iparm[I_MAXPOW];
+  dvarpow = (double *)(dparm + iparm[I_DVPOW]);
+
+  imaxp = imaxpow;
+  dpowp = dvarpow;
+  for (jhat = 0; jhat < Nhat; jhat++, imaxp++) {
+    var = 1.0;
+    for (ip = 0; ip < *imaxp; ip++, dpowp++) {
+      var *= rawcrd[jhat];
+      *dpowp = var;
+    }
+  }
+
+  for (k = 0; k < iparm[I_K]; k++, imaxp++) {
+    var = 1.0;
+    for (ip = 0; ip < *imaxp; ip++, dpowp++) {
+      var *= aux[k];
+      *dpowp = var;
+    }
+  }
+
+  /* Loop for each term of the polynomial. */
+  *discrd = 0.0;
+  iflgp = iparm + iparm[I_FLAGS];
+  ipowp = iparm + iparm[I_IPOW];
+  dpolp = dparm + iparm[I_DPOLY];
+  for (m = 0; m < iparm[I_M]; m++) {
+    term = *(dpolp++);
+
+    /* Loop over all variables. */
+    imaxp = imaxpow;
+    dpowp = dvarpow - 1;
+    for (ivar = 0; ivar < iparm[I_NVAR]; ivar++) {
+      if (*iflgp & 2) {
+        /* Nothing (zero power). */
+
+      } else if (*iflgp) {
+        /* Integral power. */
+        if (*ipowp < 0) {
+          /* Negative. */
+          term /= dpowp[*ipowp];
+        } else {
+          /* Positive. */
+          term *= dpowp[*ipowp];
+        }
+
+      } else {
+        /* Fractional power. */
+        term *= pow(dpowp[0], *dpolp);
+      }
+
+      iflgp++;
+      ipowp++;
+      dpolp++;
+
+      dpowp += *imaxp;
+      imaxp++;
+    }
+
+    *discrd += term;
+  }
+
+  return 0;
+}
+
+
+/*--------------------------------------------------------------------------*/
+
 int tpvset(int j, struct disprm *dis)
 
 {
   static const char *function = "tpvset";
 
-  int i, nparm;
+  char   *fp, id[16];
+  int    idp, k, ndparm;
+  struct dpkey *keyp;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
   err = &(dis->err);
 
+  sprintf(id, "TPV on axis %d", j+1);
+
 
   /* TPV "projection". */
-  if (dis->axmap[j][0] == 0) {
+  if (dis->Nhat[j] != 2) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-      "Invalid axis 1 mapping for TPV on axis %d", j);
+      "Axis map for %s must contain 2 entries, not %d", id, dis->Nhat[j]);
   }
 
-  if (dis->axmap[j][1] == 0 || dis->axmap[j][1] == dis->axmap[j][0]) {
-    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-      "Invalid axis 2 mapping for TPV on axis %d", j);
-  }
+  /* Find the number of parameters. */
+  ndparm = 0;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
 
-  for (i = 2; i < dis->naxis; i++) {
-    if (dis->axmap[j][i]) {
+    if ((fp = strpbrk(keyp->field, ".")) == 0x0) {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid axis map for TPV on axis %d, more than two entries", j);
+        "Invalid field name for %s: %s", id, keyp->field);
+    }
+    fp++;
+
+    if (strncmp(fp, "TPV.", 4) == 0) {
+      sscanf(fp+4, "%d", &k);
+      if (0 <= k && k <= 39) {
+        if (ndparm < k+1) ndparm = k+1;
+
+      } else {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid parameter number (%d) for %s: %s", k, id, keyp->field);
+      }
+
+    } else if (strcmp(fp, "NAXES")  &&
+              strncmp(fp, "AXIS.",   5) &&
+              strncmp(fp, "OFFSET.", 7) &&
+              strncmp(fp, "SCALE.",  6)) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Unrecognized field name for %s: %s", id, keyp->field);
     }
   }
 
-  /* Determine the degree of the polynomial. */
-  nparm = dis->nparm[j];
-  if (nparm == 4) {
+  if (ndparm <= 4) {
     /* First degree. */
+    ndparm = 4;
     dis->disp2x[j] = tpv1;
-  } else if (nparm == 7) {
+  } else if (ndparm <= 7) {
     /* Second degree. */
+    ndparm = 7;
     dis->disp2x[j] = tpv2;
-  } else if (nparm == 12) {
+  } else if (ndparm <= 12) {
     /* Third degree. */
+    ndparm = 12;
     dis->disp2x[j] = tpv3;
-  } else if (nparm == 17) {
+  } else if (ndparm <= 17) {
     /* Fourth degree. */
+    ndparm = 17;
     dis->disp2x[j] = tpv4;
-  } else if (nparm == 24) {
+  } else if (ndparm <= 24) {
     /* Fifth degree. */
+    ndparm = 24;
     dis->disp2x[j] = tpv5;
-  } else if (nparm == 31) {
+  } else if (ndparm <= 31) {
     /* Sixth degree. */
+    ndparm = 31;
     dis->disp2x[j] = tpv6;
-  } else if (nparm == 40) {
+  } else if (ndparm <= 40) {
     /* Seventh degree. */
+    ndparm = 40;
     dis->disp2x[j] = tpv7;
   } else {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-      "Invalid number of parameters (%d) for TPV on axis %d", nparm, j);
+      "Invalid number of parameters (%d) for %s", ndparm, id);
   }
+
+  /* Record indexing parameters. */
+  if ((dis->iparm[j] = calloc(2, sizeof(int))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  /* Parameters required by disprt(). */
+  dis->iparm[j][0] = 2;
+  dis->iparm[j][1] = ndparm;
+
+
+  /* Allocate memory for the polynomial coefficients and fill it. */
+  if ((dis->dparm[j] = calloc(ndparm, sizeof(double))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
+
+    fp = strpbrk(keyp->field, ".")+5;
+    sscanf(fp, "%d:", &k);
+    dis->dparm[j][k] = keyp->value.f;
+  }
+
 
   /* No specialist deprojections. */
   dis->disx2p[j] = 0x0;
@@ -1090,16 +1673,16 @@ int tpvset(int j, struct disprm *dis)
 /*--------------------------------------------------------------------------*/
 
 int tpv1(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 4 || ncrd != 2) {
+  if (i[1] != 4 || Nhat != 2) {
     return 1;
   }
 
@@ -1117,16 +1700,16 @@ int tpv1(
 /*--------------------------------------------------------------------------*/
 
 int tpv2(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 7 || ncrd != 2) {
+  if (i[1] != 7 || Nhat != 2) {
     return 1;
   }
 
@@ -1148,16 +1731,16 @@ int tpv2(
 /*--------------------------------------------------------------------------*/
 
 int tpv3(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 12 || ncrd != 2) {
+  if (i[1] != 12 || Nhat != 2) {
     return 1;
   }
 
@@ -1180,16 +1763,16 @@ int tpv3(
 /*--------------------------------------------------------------------------*/
 
 int tpv4(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 17 || ncrd != 2) {
+  if (i[1] != 17 || Nhat != 2) {
     return 1;
   }
 
@@ -1213,16 +1796,16 @@ int tpv4(
 /*--------------------------------------------------------------------------*/
 
 int tpv5(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 24 || ncrd != 2) {
+  if (i[1] != 24 || Nhat != 2) {
     return 1;
   }
 
@@ -1247,16 +1830,16 @@ int tpv5(
 /*--------------------------------------------------------------------------*/
 
 int tpv6(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 31 || ncrd != 2) {
+  if (i[1] != 31 || Nhat != 2) {
     return 1;
   }
 
@@ -1282,16 +1865,16 @@ int tpv6(
 /*--------------------------------------------------------------------------*/
 
 int tpv7(
-  int nparm,
+  const int i[],
   const double p[],
-  int ncrd,
+  int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
   double r, s, u, v;
 
-  if (nparm != 40 || ncrd != 2) {
+  if (i[1] != 40 || Nhat != 2) {
     return 1;
   }
 

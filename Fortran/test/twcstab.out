@@ -122,7 +122,7 @@ Testing WCSTAB and associated routines (twcstab.f)
        m_cd: 0x0
     m_crota: 0x0
 
-    m_colax: 0x<address>  (= colax)
+    m_colax: 0x0
     m_cname: 0x0
     m_crder: 0x0
     m_csyer: 0x0

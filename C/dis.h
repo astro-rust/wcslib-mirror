@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,15 +22,23 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: dis.h,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.1 - experimental C routines that implement proposed extensions to
+* WCSLIB 5.2 - experimental C routines that implement proposed extensions to
 * the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of distortions in FITS world coordinate systems",
 *   Calabretta, M.R. et al. (Paper IV), draft dated 2004/04/22 available from
 *   http://www.atnf.csiro.au/people/Mark.Calabretta
+*
+* The distortion function component of the TPV "projection" is also supported.
+* The TPV projection, originally proposed in a draft of WCS Paper II, consists
+* of a TAN projection with sequent polynomial distortion, the coefficients of
+* which are encoded in PVi_ma keyrecords.  Full details may be found at the
+* registry of FITS conventions:
+*
+*   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
 *
 * Refer to the README file provided with WCSLIB for an overview of the
 * library.
@@ -45,8 +53,8 @@
 * are maintained by these routines, somewhat like a C++ class but with no
 * encapsulation.
 *
-* Four routines, disini(), disparms(), discpy(), and disfree() are provided to
-* manage the disprm struct, and another, disprt(), prints its contents.
+* disndp(), dpfill(), disini(), discpy(), and disfree() are provided to manage
+* the disprm struct, and another, disprt(), prints its contents.
 *
 * A setup routine, disset(), computes intermediate values in the disprm struct
 * from parameters in it that were supplied by the user.  The struct always
@@ -54,27 +62,75 @@
 * explicitly - refer to the explanation of disprm::flag.
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
-* separate functions, such as tpv1(), to do the computation.
+* separate functions, such as dispoly() and tpv7(), to do the computation.
 *
 * An auxiliary routine, diswarp(), computes various measures of the distortion
-* over a specified range of pixels.
+* over a specified range of coordinates.
+*
+* PLEASE NOTE: Distortions are not currently handled by wcspih(), wcsbth(),
+*              wcssub(), wcscompare(), or wcshdo().
+*
+*
+* disndp() - Memory allocation for DPja and DQia
+* ----------------------------------------------
+* disndp() changes the value of NDPMAX (default 256).  This global variable
+* controls the number of dpkey structs, for holding DPja or DQia keyvalues,
+* that disini() should allocate space for.
+*
+* PLEASE NOTE: This function is not thread-safe.
+*
+* Given:
+*   n         int       Value of NDPMAX; ignored if < 0.
+*
+* Function return value:
+*             int       Current value of NDPMAX.
+*
+*
+* dpfill() - Fill the contents of a dpkey struct
+* ----------------------------------------------
+* dpfill() is a utility routine to aid in filling the contents of the dpkey
+* struct.  No checks are done on the validity of the inputs.
+*
+* Given and returned:
+*   dp        struct dpkey*
+*                       Store for DPja and DQia keyrecords.
+*
+* Given:
+*   keyword   const char *
+*   field     const char *
+*                       These arguments are concatenated with an intervening
+*                       "." to construct the full record field name, i.e.
+*                       including the keyword name, DPja or DQia (but
+*                       excluding the colon delimiter which is NOT part of the
+*                       name).  Either may be given as a NULL pointer.  Set
+*                       both NULL to omit setting this component of the
+*                       struct.
+*
+*   j         int       Axis number (1-relative), i.e. the j in DPja or
+*                       i in DQia.  Can be given as 0, in which case the axis
+*                       number will be obtained from the keyword component of
+*                       the field name which must either have been given or
+*                       preset.
+*
+*   type      int       Data type of the record's value
+*                         1: Integer,
+*                         2: Floating point.
+*
+*   ival      int       For type == 1, the integer value of the record.
+*
+*   fval      double    For type == 1, the floating point value of the record.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
 *
 *
 * disini() - Default constructor for the disprm struct
 * ----------------------------------------------------
 * disini() allocates memory for arrays in a disprm struct and sets all members
-* of the struct to default values.
-*
-* In general, different distortion functions may be associated with each axis,
-* and at the point where disini() is invoked, it is usually not known how many
-* distortion parameters may be required for each.  Hence a separate routine,
-* disparms(), is provided to allocate memory for the parameter arrays if
-* desired.  One way or the other, after invoking disini(), it is the caller's
-* responsibility to allocate memory (if necessary) for the distortion
-* parameters.  If disparms() is used for this purpose, then disfree() will
-* free it and subsequent calls to disini() will manage it, e.g. if naxis
-* changes.  Of course, if there is no distortion function on an axis then
-* there is no need to allocate memory for any parameters.
+* of the struct to default values.  Memory is allocated for up to NDPMAX DPja
+* or DQia keywords per WCS representation.  This may be changed via disndp()
+* before disini() is called.
 *
 * PLEASE NOTE: every disprm struct must be initialized by disini(), possibly
 * repeatedly.  On the first invokation, and only the first invokation,
@@ -112,30 +168,6 @@
 *                       disprm::err if enabled, see wcserr_enable().
 *
 *
-* disparms() - Allocate memory for parameters in a disprm struct
-* --------------------------------------------------------------
-* disparms() allocates memory for the arrays of distortion function parameters
-* in a disprm struct.  It relies on disprm::nparm[] having been set to
-* determine the number of parameters for each distortion function.  The
-* allocated memory will be freed by disfree().
-*
-* Given and returned:
-*   dis       struct disprm*
-*                       disprm::nparm[] is used to determine the number of
-*                       parameters in each distortion function.  Memory is
-*                       allocated for the distortion function parameters,
-*                       disprm::parms[][], and it is initialized to zero.
-*
-* Function return value:
-*             int       Status return value:
-*                         0: Success.
-*                         1: Null disprm pointer passed.
-*                         2: Memory allocation failed.
-*
-*                       For returns > 1, a detailed error message is set in
-*                       disprm::err if enabled, see wcserr_enable().
-*
-*
 * discpy() - Copy routine for the disprm struct
 * ---------------------------------------------
 * discpy() does a deep copy of one disprm struct to another, using disini() to
@@ -145,8 +177,7 @@
 *
 * Given:
 *   alloc     int       If true, allocate memory unconditionally for arrays in
-*                       the destination, including the parameter array via a
-*                       call to disparms().  Otherwise, it is assumed that
+*                       the destination.  Otherwise, it is assumed that
 *                       pointers to these arrays have been set by the user
 *                       except if they are null pointers in which case memory
 *                       will be allocated for them regardless.
@@ -172,9 +203,9 @@
 *
 * disfree() - Destructor for the disprm struct
 * --------------------------------------------
-* disfree() frees memory allocated for the disprm arrays by disini() and/or
-* disparms().  disini() and disparms() keep a record of the memory they
-* allocate and disfree() will only attempt to free this.
+* disfree() frees memory allocated for the disprm arrays by disini().
+* disini() keeps a record of the memory it allocates and disfree() will only
+* attempt to free this.
 *
 * PLEASE NOTE: disfree() must not be invoked on a disprm struct that was not
 * initialized by disini().
@@ -309,8 +340,8 @@
 *
 * diswarp() - Compute measures of distortion
 * ------------------------------------------
-* diswarp() computes various measures of the distortion over the specified
-* range of coordinates.
+* diswarp() computes various measures of the distortion over a specified range
+* of coordinates.
 *
 * For prior distortions, the measures may be interpreted simply as an offset
 * in pixel coordinates.  For sequent distortions, the interpretation depends
@@ -406,7 +437,9 @@
 * The disprm struct contains all of the information required to apply a set of
 * distortion functions.  It consists of certain members that must be set by
 * the user ("given") and others that are set by the WCSLIB routines
-* ("returned").
+* ("returned").  While the addresses of the arrays themselves may be set by
+* disini() if it (optionally) allocates memory, their contents must be set by
+* the user.
 *
 *   int flag
 *     (Given and returned) This flag must be set to zero whenever any of the
@@ -414,9 +447,8 @@
 *
 *       - disprm::naxis,
 *       - disprm::dtype,
-*       - disprm::axmap,
-*       - disprm::nparm,
-*       - disprm::parms.
+*       - disprm::ndp,
+*       - disprm::dp.
 *
 *     This signals the initialization routine, disset(), to recompute the
 *     returned members of the disprm struct.  disset() will reset flag to
@@ -438,69 +470,22 @@
 *     (Given) Pointer to the first element of an array of char[16] containing
 *     the name of the distortion function for each axis.
 *
-*   int **axmap
-*     (Given) Pointer to the first element of an array of int* containing
-*     pointers to the first elements of the axis mapping arrays for each axis.
+*   int ndp
+*     (Given) The number of entries in the disprm::dp[] array.
 *
-*     An axis mapping associates the independent variables of a distortion
-*     function with the 1-relative image axis number.  For example, consider
-*     an image with a spectrum on the first axis, followed by RA, Dec, and
-*     time axes.  For a distortion in (RA,Dec) and no distortion on the
-*     spectral or time axes, the axis mapping arrays, axmap[j][], would be
+*   int ndpmax
+*     (Given) The length of the disprm::dp[] array.
 *
-=       j=0: [0, 0, 0, 0]   ...no  distortion on spectral axis,
-=         1: [2, 3, 0, 0]   ...RA  distortion depends on RA and Dec,
-=         2: [3, 2, 0, 0]   ...Dec distortion depends on Dec and RA,
-=         3: [0, 0, 0, 0]   ...no  distortion on time axis,
+*     ndpmax will be set by disini() if it allocates memory for disprm::dp[],
+*     otherwise it must be set by the user.  See also disndp().
 *
-*     where zero indicates that there is no corresponding independent
-*     variable.
+*   struct dpkey dp
+*     (Given) Address of the first element of an array of length ndpmax of
+*     dpkey structs.
 *
-*   double **offset
-*     (Given) Pointer to the first element of an array of double* containing
-*     an offset used to renormalize the independent variables of the
-*     distortion function for each axis.
-*
-*     The offsets are subtracted from the independent variables before
-*     scaling.
-*
-*     It is not necessary to reset the disprm struct (via disset()) when
-*     disprm::offset is changed.
-*
-*   double **scale
-*     (Given) Pointer to the first element of an array of double* containing
-*     a scale used to renormalize the independent variables of the distortion
-*     function for each axis.
-*
-*     The scale is applied to the independent variables after the offsets are
-*     subtracted.
-*
-*     It is not necessary to reset the disprm struct (via disset()) when
-*     disprm::scale is changed.
-*
-*   int *nparm
-*     (Given) Pointer to the first element of an array of int containing the
-*     number of distortion parameters for each axis.
-*
-*     The number of parameters specified must satisfy the requirements of the
-*     particular distortion function.  For example, the polynomial distortion
-*     associated with the TPV "projection" must have a number that corresponds
-*     to the degree of the polynomial:
-*
-=       Degree 1:   4
-=              2:   7
-=              3:  12
-=              4:  17
-=              5:  24
-=              6:  31
-=              7:  40
-*
-*   double **parms
-*     (Given) Pointer to the first element of an array of double* containing
-*     pointers to the first elements of the arrays of distortion parameters
-*     for each axis.
-*
-*     disparms() may be used to allocate memory for these arrays.
+*     As a FITS header parser encounters each DPja or DQia keyword it should
+*     load it into a dpkey struct in the array and increment ndp.  disset()
+*     interprets these as required.
 *
 *   double *maxdis
 *     (Given) Pointer to the first element of an array of double specifying
@@ -518,11 +503,60 @@
 *     It is not necessary to reset the disprm struct (via disset()) when
 *     disprm::totdis is changed.
 *
+*   int **axmap
+*     (Returned) Pointer to the first element of an array of int* containing
+*     pointers to the first elements of the axis mapping arrays for each axis.
+*
+*     An axis mapping associates the independent variables of a distortion
+*     function with the 1-relative image axis number.  For example, consider
+*     an image with a spectrum on the first axis, followed by RA, Dec, and
+*     time axes.  For a distortion in (RA,Dec) and no distortion on the
+*     spectral or time axes, the axis mapping arrays, axmap[j][], would be
+*
+=       j=0: [0, 0, 0, 0]   ...no  distortion on spectral axis,
+=         1: [2, 3, 0, 0]   ...RA  distortion depends on RA and Dec,
+=         2: [3, 2, 0, 0]   ...Dec distortion depends on Dec and RA,
+=         3: [0, 0, 0, 0]   ...no  distortion on time axis,
+*
+*     where zero indicates that there is no corresponding independent
+*     variable.
+*
+*   int *Nhat
+*     (Returned) Pointer to the first element of an array of int* containing
+*     the number of coordinate axes that form the independent variables of the
+*     distortion function.
+*
+*   double **offset
+*     (Returned) Pointer to the first element of an array of double*
+*     containing an offset used to renormalize the independent variables of
+*     the distortion function for each axis.
+*
+*     The offsets are subtracted from the independent variables before
+*     scaling.
+*
+*   double **scale
+*     (Returned) Pointer to the first element of an array of double*
+*     containing a scale used to renormalize the independent variables of the
+*     distortion function for each axis.
+*
+*     The scale is applied to the independent variables after the offsets are
+*     subtracted.
+*
+*   int **iparm
+*     (Returned) Pointer to the first element of an array of int*
+*     containing pointers to the first elements of the arrays of integer
+*     distortion parameters for each axis.
+*
+*   double **dparm
+*     (Returned) Pointer to the first element of an array of double*
+*     containing pointers to the first elements of the arrays of floating
+*     point distortion parameters for each axis.
+*
+*   int i_naxis
+*     (Returned) Dimension of the internal arrays (normally equal to naxis).
+*
 *   int ndis
 *     (Returned) The number of distortion functions.
-*
-*   int padding
-*     (An unused variable inserted for alignment purposes only.)
 *
 *   struct wcserr *err
 *     (Returned) If enabled, when an error status is returned, this struct
@@ -534,32 +568,50 @@
 *     (For internal use only.)
 *   double *tmpmem
 *     (For internal use only.)
-*   int **iwrk
-*     (For internal use only.)
-*   double **dwrk
-*     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
 *   int m_naxis
 *     (For internal use only.)
 *   char (*m_dtype)[16]
 *     (For internal use only.)
-*   int **m_axmap
-*     (For internal use only.)
-*   double **m_offset
-*     (For internal use only.)
-*   double **m_scale
-*     (For internal use only.)
-*   int *m_nparm
-*     (For internal use only.)
-*   double **m_parms
+*   double **m_dp
 *     (For internal use only.)
 *   double *m_maxdis
 *     (For internal use only.)
-*   int m_alloc
-*     (For internal use only.)
-*   int m_padding
-*     (For internal use only.)
+*
+*
+* dpkey struct - Store for DPja and DQia keyrecords
+* -------------------------------------------------
+* The dpkey struct is used to pass the parsed contents of DPja and DQia
+* keyrecords to disset() via the disprm struct.
+*
+* All members of this struct are to be set by the user.
+*
+*   char field[72]
+*     (Given) The full field name of the record, including the keyword name.
+*     Note that the colon delimiter separating the field name and the value in
+*     record-valued keyvalues is not part of the field name.  For example, in
+*     the following:
+*
+=       DP3A = 'AXIS.1: 2'
+*
+*     the full record field name is "DP3A.AXIS.1", and the record's value
+*     is 2.
+*
+*   int j
+*     (Given) Axis number (1-relative), i.e. the j in DPja or i in DQia.
+*
+*   int type
+*     (Given) The data type of the record's value
+*       - 0: Integer (stored as an int),
+*       - 1: Floating point (stored as a double).
+*
+*   union value
+*     (Given) A union comprised of
+*       - dpkey::ival,
+*       - dpkey::fval,
+*
+*     the record's value.
 *
 *
 * Global variable: const char *dis_errmsg[] - Status return messages
@@ -588,12 +640,27 @@ enum dis_errmsg_enum {
 };
 
 /* For use in declaring distortion function prototypes. */
-#define DISP2X_ARGS int nparm, const double parms[], int ncrd, \
+#define DISP2X_ARGS const int iparm[], const double dparm[], int ncrd, \
 const double rawcrd[], double *discrd
 
 /* For use in declaring de-distortion function prototypes. */
-#define DISX2P_ARGS int nparm, const double parms[], int ncrd, \
+#define DISX2P_ARGS const int iparm[], const double dparm[], int ncrd, \
 const double discrd[], double rawcrd[]
+
+
+/* Struct used for storing DPja and DQia keyvalues. */
+struct dpkey {
+  char field[72];		/* Full record field name (no colon).       */
+  int j;			/* Axis number, as in DPja (1-relative).    */
+  int type;			/* Data type of value.                      */
+  union {
+    int    i;			/* Integer record value.                    */
+    double f;			/* Floating point record value.             */
+  } value;			/* Record value.                            */
+};
+
+/* Size of the dpkey struct in int units, used by the Fortran wrappers. */
+#define DPLEN (sizeof(struct dpkey)/sizeof(int))
 
 
 struct disprm {
@@ -606,20 +673,26 @@ struct disprm {
   int naxis;			/* The number of pixel coordinate elements, */
 				/* given by NAXIS.                          */
   char   (*dtype)[16];		/* For each axis, the distortion type.      */
-  int    **axmap;		/* For each axis, the axis mapping array.   */
-  double **offset;		/* For each axis, renormalization offset.   */
-  double **scale;		/* For each axis, renormalization scale.    */
-  int    *nparm;		/* For each axis, the number of distortion  */
-				/* parameters.                              */
-  double **parms;		/* For each axis, the array of distortion   */
-				/* parameters.                              */
+  int    ndp;			/* Number of DPja or DQia keywords, and the */
+  int    ndpmax;		/* number for which space was allocated.    */
+  struct dpkey *dp;		/* DPja and DQia keyvalues.                 */
   double *maxdis;		/* For each axis, the maximum distortion.   */
   double totdis;		/* The maximum combined distortion.         */
 
   /* Information derived from the parameters supplied.                      */
   /*------------------------------------------------------------------------*/
+  int    **axmap;		/* For each axis, the axis mapping array.   */
+  int    *Nhat;			/* For each axis, the number of coordinate  */
+				/* axes that form the independent variables */
+				/* of the distortion function.              */
+  double **offset;		/* For each axis, renormalization offsets.  */
+  double **scale;		/* For each axis, renormalization scales.   */
+  int    **iparm;		/* For each axis, the array of integer      */
+				/* distortion parameters.                   */
+  double **dparm;		/* For each axis, the array of floating     */
+				/* point distortion parameters.             */
+  int    i_naxis;		/* Dimension of the internal arrays.        */
   int    ndis;			/* The number of distortion functions.      */
-  int    padding;		/* (Dummy inserted for alignment purposes.) */
 
   /* Error handling, if enabled.                                            */
   /*------------------------------------------------------------------------*/
@@ -631,26 +704,23 @@ struct disprm {
   int (**disx2p)(DISX2P_ARGS);	/* distortion function and its inverse.     */
 
   double *tmpmem;
-  double **iwrk;
-  double **dwrk;
 
   int    m_flag, m_naxis;	/* The remainder are for memory management. */
   char   (*m_dtype)[16];
-  int    **m_axmap;
-  double **m_offset, **m_scale;
-  int    *m_nparm;
-  double **m_parms;
+  struct dpkey *m_dp;
   double *m_maxdis;
-  int    m_alloc, m_padding;
 };
 
 /* Size of the disprm struct in int units, used by the Fortran wrappers. */
 #define DISLEN (sizeof(struct disprm)/sizeof(int))
 
 
-int disini(int alloc, int naxis, struct disprm *dis);
+int disndp(int n);
 
-int disparms(struct disprm *dis);
+int dpfill(struct dpkey *dp, const char *keyword, const char *field, int j,
+           int type, int ival, double fval);
+
+int disini(int alloc, int naxis, struct disprm *dis);
 
 int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst);
 
@@ -672,6 +742,9 @@ int diswarp(struct disprm *dis, const double pixblc[], const double pixtrc[],
 
 
 /* Specialist distortion functions (internal use only). */
+int polyset(int j, struct disprm *dis);
+int dispoly(DISP2X_ARGS);
+
 int tpvset(int j, struct disprm *dis);
 int tpv1(DISP2X_ARGS);
 int tpv2(DISP2X_ARGS);

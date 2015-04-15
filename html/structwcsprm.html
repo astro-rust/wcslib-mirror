@@ -213,7 +213,8 @@ Data Fields</h2></td></tr>
 <tr class="separator:ace7e0986c79d73bd3a0613034b71974f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The <b>wcsprm</b> struct contains information required to transform world coordinates. It consists of certain members that must be set by the user (<em>given</em>) and others that are set by the WCSLIB routines (<em>returned</em>). Some of the former are not actually required for transforming coordinates. These are described as &quot;auxiliary&quot;; the struct simply provides a place to store them, though they may be used by <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> in constructing a FITS header from a <b>wcsprm</b> struct. Some of the returned values are supplied for informational purposes and others are for internal use only as indicated.</p>
+<div class="textblock"><p>The <b>wcsprm</b> struct contains information required to transform world coordinates. It consists of certain members that must be set by the user (<em>given</em>) and others that are set by the WCSLIB routines (<em>returned</em>). While the addresses of the arrays themselves may be set by <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> if it (optionally) allocates memory, their contents must be set by the user.</p>
+<p>Some parameters that are given are not actually required for transforming coordinates. These are described as &quot;auxiliary&quot;; the struct simply provides a place to store them, though they may be used by <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> in constructing a FITS header from a <b>wcsprm</b> struct. Some of the returned values are supplied for informational purposes and others are for internal use only as indicated.</p>
 <p>In practice, it is expected that a WCS parser would scan the FITS header to determine the number of coordinate axes. It would then use <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> to allocate memory for arrays in the <b>wcsprm</b> struct and set default values. Then as it reread the header and identified each WCS keyrecord it would load the value into the relevant <b>wcsprm</b> array element. This is essentially what <a class="el" href="wcshdr_8h.html#ac75623ee805ab7d43b0bba684c719a60" title="FITS WCS parser routine for image headers. ">wcspih()</a> does - refer to the prologue of <a class="el" href="wcshdr_8h.html">wcshdr.h</a>. As the final step, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> is invoked, either directly or indirectly, to set the derived members of the <b>wcsprm</b> struct. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> strips off trailing blanks in all string members and null-fills the character array. </p>
 </div><h2 class="groupheader">Field Documentation</h2>
 <a class="anchor" id="a35bff8de85e5a8892e1b68db69ca7a68"></a>
@@ -475,7 +476,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>(Given or returned) Address of the first element of an array of length npvmax of pvcard structs. Set by <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> if it allocates memory for pv[], otherwise it must be set by the user. See also <a class="el" href="wcs_8h.html#a42b2578d76ace7ca6114d82b7ae46a89" title="Memory allocation for PVi_ma. ">wcsnpv()</a>.</p>
+<p>(<em>Given</em>) Address of the first element of an array of length npvmax of pvcard structs.</p>
 <p>As a FITS header parser encounters each <code><b>PV</b>i<b>_</b>ma</code> keyword it should load it into a pvcard struct in the array and increment npv. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> interprets these as required.</p>
 <p>Note that, if they were not given, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> resets the entries for <b><code>PV</code>i<code>_1</code>a</b>, <b><code>PV</code>i<code>_2</code>a</b>, <b><code>PV</code>i<code>_3</code>a</b>, and <b><code>PV</code>i<code>_4</code>a</b> for longitude axis <b>i</b> to match phi_0 and theta_0 (the native longitude and latitude of the reference point), <code><b>LONPOLE</b>a</code> and <code><b>LATPOLE</b>a</code> respectively. </p>
 
@@ -517,7 +518,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>(Given or returned) Address of the first element of an array of length npsmax of pscard structs. Set by <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> if it allocates memory for ps[], otherwise it must be set by the user. See also <a class="el" href="wcs_8h.html#ae790c9ce6c9b7a4845cf1c3c97b1e97a" title="Memory allocation for PSi_ma. ">wcsnps()</a>.</p>
+<p>(<em>Given</em>) Address of the first element of an array of length npsmax of pscard structs.</p>
 <p>As a FITS header parser encounters each <code><b>PS</b>i<b>_</b>ma</code> keyword it should load it into a pscard struct in the array and increment nps. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> interprets these as required (currently no <code><b>PS</b>i<b>_</b>ma</code> keyvalues are recognized). </p>
 
 </div>
@@ -1414,7 +1415,7 @@ For lookup tables: the axis number in a multidimensional table. </li>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Wed Apr 15 2015 22:35:26 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

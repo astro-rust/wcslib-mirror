@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: wcshdr.h,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
+* WCSLIB 5.2 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
@@ -168,9 +168,9 @@
 *                          -1: Remove only valid WCS keyrecords whose values
 *                              were successfully extracted, nothing is
 *                              reported.
-*                          -2: Also remove WCS keyrecords that were rejected,
-*                              reporting each one and the reason that it was
-*                              rejected.
+*                          -2: As above, but also remove WCS keyrecords that
+*                              were rejected, reporting each one and the
+*                              reason that it was rejected.
 *                          -3: As above, and also report the number of
 *                              coordinate representations (nwcs) found.
 *                         -11: Same as -1 but preserving the basic keywords

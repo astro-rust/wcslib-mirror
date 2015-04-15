@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.1 2015/04/07 10:56:38 mcalabre Exp $
+  $Id: dis_f.c,v 5.2 2015/04/15 12:35:08 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -56,8 +56,9 @@
 #define disgtd_   F77_FUNC(disgtd,   DISGTD)
 #define disgti_   F77_FUNC(disgti,   DISGTI)
 
+#define disndp_   F77_FUNC(disndp,   DISNDP)
+#define dpfill_   F77_FUNC(dpfill,   DPFILL)
 #define disini_   F77_FUNC(disini,   DISINI)
-#define disparms_ F77_FUNC(disparms, DISPARMS)
 #define discpy_   F77_FUNC(discpy,   DISCPY)
 #define disfree_  F77_FUNC(disfree,  DISFREE)
 #define disprt_   F77_FUNC(disprt,   DISPRT)
@@ -70,15 +71,22 @@
 #define DIS_FLAG   100
 #define DIS_NAXIS  101
 #define DIS_DTYPE  102
-#define DIS_AXMAP  103
-#define DIS_OFFSET 104
-#define DIS_SCALE  105
-#define DIS_NPARM  106
-#define DIS_PARMS  107
-#define DIS_MAXDIS 108
-#define DIS_TOTDIS 109
+#define DIS_NDP    103
+#define DIS_NDPMAX 104
+#define DIS_DP     105
+#define DIS_MAXDIS 106
+#define DIS_TOTDIS 107
 
-#define DIS_ERR    201
+#define DIS_AXMAP  200
+#define DIS_NHAT   201
+#define DIS_OFFSET 202
+#define DIS_SCALE  203
+#define DIS_IPARM  204
+#define DIS_DPARM  205
+#define DIS_INAXIS 206
+#define DIS_NDIS   207
+
+#define DIS_ERR    208
 
 /*--------------------------------------------------------------------------*/
 
@@ -106,7 +114,7 @@ int disput_(
   const int *k)
 
 {
-  int j0, k0;
+  int j0;
   const char *cvalp;
   const int  *ivalp;
   const double *dvalp;
@@ -126,7 +134,6 @@ int disput_(
   /* Convert 1-relative FITS (and Fortran) axis numbers and parameter */
   /* indices to 0-relative C array indices.                           */
   j0 = *j - 1;
-  k0 = *k - 1;
 
   switch (*what) {
   case DIS_FLAG:
@@ -141,22 +148,14 @@ int disput_(
     wcsutil_null_fill(16, disp->dtype[j0]);
     disp->flag = 0;
     break;
-  case DIS_AXMAP:
-    disp->axmap[j0][k0] = *ivalp;
-    disp->flag = 0;
+  case DIS_NDP:
+  case DIS_NDPMAX:
+    return 1;
     break;
-  case DIS_OFFSET:
-    disp->offset[j0][k0] = *dvalp;
-    break;
-  case DIS_SCALE:
-    disp->scale[j0][k0] = *dvalp;
-    break;
-  case DIS_NPARM:
-    disp->nparm[j0] = *ivalp;
-    disp->flag = 0;
-    break;
-  case DIS_PARMS:
-    disp->parms[j0][k0] = *dvalp;
+  case DIS_DP:
+    /* Use DPFILL to create the struct. */
+    memcpy((char *)(disp->dp + disp->ndp), cvalp, DPLEN*sizeof(int));
+    (disp->ndp)++;
     disp->flag = 0;
     break;
   case DIS_MAXDIS:
@@ -229,11 +228,33 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
       cvalp += 16;
     }
     break;
+  case DIS_NDP:
+    *ivalp = disp->ndp;
+    break;
+  case DIS_NDPMAX:
+    *ivalp = disp->ndpmax;
+    break;
+  case DIS_DP:
+    memcpy(cvalp, (char *)disp->dp, disp->ndp*DPLEN*sizeof(int));
+    break;
+  case DIS_MAXDIS:
+    for (j = 0; j < naxis; j++) {
+      *(dvalp++) = disp->maxdis[j];
+    }
+    break;
+  case DIS_TOTDIS:
+    *dvalp = disp->totdis;
+    break;
   case DIS_AXMAP:
     for (j = 0; j < naxis; j++) {
       for (k = 0; k < naxis; k++) {
         *(ivalp++) = disp->axmap[j][k];
       }
+    }
+    break;
+  case DIS_NHAT:
+    for (j = 0; j < naxis; j++) {
+      *(ivalp++) = disp->Nhat[j];
     }
     break;
   case DIS_OFFSET:
@@ -250,25 +271,25 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
       }
     }
     break;
-  case DIS_NPARM:
+  case DIS_IPARM:
     for (j = 0; j < naxis; j++) {
-      *(ivalp++) = disp->nparm[j];
-    }
-    break;
-  case DIS_PARMS:
-    for (j = 0; j < naxis; j++) {
-      for (k = 0; k < disp->nparm[j]; k++) {
-        *(dvalp++) = disp->parms[j][k];
+      for (k = 0; k < disp->iparm[j][0]; k++) {
+        *(ivalp++) = disp->iparm[j][k];
       }
     }
     break;
-  case DIS_MAXDIS:
+  case DIS_DPARM:
     for (j = 0; j < naxis; j++) {
-      *(dvalp++) = disp->maxdis[j];
+      for (k = 0; k < disp->iparm[j][1]; k++) {
+        *(dvalp++) = disp->dparm[j][k];
+      }
     }
     break;
-  case DIS_TOTDIS:
-    *dvalp = disp->totdis;
+  case DIS_INAXIS:
+    *ivalp = disp->i_naxis;
+    break;
+  case DIS_NDIS:
+    *ivalp = disp->ndis;
     break;
   case DIS_ERR:
     /* Copy the contents of the wcserr struct. */
@@ -307,6 +328,37 @@ int disgti_(const int *deref, const int *dis, const int *what, int *value)
 
 /*--------------------------------------------------------------------------*/
 
+int disndp_(int *ndpmax) { return disndp(*ndpmax); }
+
+/*--------------------------------------------------------------------------*/
+
+/* keyword and field should be null-terminated, or else of length 72 in which
+ * case trailing blanks are not significant. */
+
+int dpfill_(
+  const int *dp,
+  const char *keyword,
+  const char *field,
+  int *j,
+  int *type,
+  int *ival,
+  double *fval)
+
+{
+  char field_[72], keyword_[72];
+
+  strncpy(keyword_, keyword, 72);
+  wcsutil_null_fill(72, keyword_);
+
+  strncpy(keyword_, field, 72);
+  wcsutil_null_fill(72, field_);
+
+  return dpfill((struct dpkey *)dp, keyword_, field_, *j, *type, *ival,
+                 *fval);
+}
+
+/*--------------------------------------------------------------------------*/
+
 int disini_(const int *deref, const int *naxis, int *dis)
 
 {
@@ -319,22 +371,6 @@ int disini_(const int *deref, const int *naxis, int *dis)
   }
 
   return disini(1, *naxis, disp);
-}
-
-/*--------------------------------------------------------------------------*/
-
-int disparms_(const int *deref, int *dis)
-
-{
-  struct disprm *disp;
-
-  if (*deref == 0) {
-    disp = (struct disprm *)dis;
-  } else {
-    disp = *(struct disprm **)dis;
-  }
-
-  return disparms(disp);
 }
 
 /*--------------------------------------------------------------------------*/
@@ -405,7 +441,6 @@ int disperr_(const int *deref, int *dis, const char prefix[72])
 
 {
   char prefix_[72];
-  int  i;
   const struct disprm *disp;
 
   if (*deref == 0) {
@@ -415,14 +450,7 @@ int disperr_(const int *deref, int *dis, const char prefix[72])
   }
 
   strncpy(prefix_, prefix, 72);
-  if (prefix_[71] == ' ') {
-    for (i = 70; i >= 0; i--) {
-      if (prefix_[i] != ' ') break;
-      prefix_[i] = '\0';
-    }
-  } else {
-    prefix_[71] = '\0';
-  }
+  wcsutil_null_fill(72, prefix_);
 
   /* This may or may not force the Fortran I/O buffers to be flushed. */
   /* If not, try CALL FLUSH(6) before calling DISPERR in the Fortran code. */

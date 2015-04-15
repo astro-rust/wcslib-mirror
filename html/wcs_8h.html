@@ -104,6 +104,10 @@ Macros</h2></td></tr>
 <tr class="separator:a22cc4f926c4cd495e45dfb773a6498d3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49672bfc5329d584fae143b6ddb6dc1d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a49672bfc5329d584fae143b6ddb6dc1d">WCSCOMPARE_CRPIX</a>&#160;&#160;&#160;0x0004</td></tr>
 <tr class="separator:a49672bfc5329d584fae143b6ddb6dc1d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1566e29507c2ebab2367e00b2411a3ec"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a1566e29507c2ebab2367e00b2411a3ec">PVLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structpvcard.html">pvcard</a>)/sizeof(int))</td></tr>
+<tr class="separator:a1566e29507c2ebab2367e00b2411a3ec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62456c216a0945640783a5c3c68a4777"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a62456c216a0945640783a5c3c68a4777">PSLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structpscard.html">pscard</a>)/sizeof(int))</td></tr>
+<tr class="separator:a62456c216a0945640783a5c3c68a4777"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6852f6dd2883c82296f1108b897d337e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a6852f6dd2883c82296f1108b897d337e">WCSLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structwcsprm.html">wcsprm</a>)/sizeof(int))</td></tr>
 <tr class="memdesc:a6852f6dd2883c82296f1108b897d337e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size of the wcsprm struct in int units.  <a href="#a6852f6dd2883c82296f1108b897d337e">More...</a><br /></td></tr>
 <tr class="separator:a6852f6dd2883c82296f1108b897d337e"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -217,7 +221,7 @@ Variables</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>These routines implement the FITS World Coordinate System (WCS) standard which defines methods to be used for computing world coordinates from image pixel coordinates, and vice versa. They are based on the wcsprm struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p>Three routines, <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a>, <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>, and <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a> are provided to manage the wcsprm struct and another, <a class="el" href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8" title="Print routine for the wcsprm struct. ">wcsprt()</a>, to prints its contents. Refer to the description of the wcsprm struct for an explanation of the anticipated usage of these routines. <a class="el" href="wcs_8h.html#ac55946dadc53ac592cb686275902ae7b" title="Copy routine for the wcsprm struct. ">wcscopy()</a>, which does a deep copy of one wcsprm struct to another, is defined as a preprocessor macro function that invokes <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>.</p>
+<p><a class="el" href="wcs_8h.html#a42b2578d76ace7ca6114d82b7ae46a89" title="Memory allocation for PVi_ma. ">wcsnpv()</a>, <a class="el" href="wcs_8h.html#ae790c9ce6c9b7a4845cf1c3c97b1e97a" title="Memory allocation for PSi_ma. ">wcsnps()</a>, <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a>, <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>, and <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a> are provided to manage the wcsprm struct and another, <a class="el" href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8" title="Print routine for the wcsprm struct. ">wcsprt()</a>, prints its contents. Refer to the description of the wcsprm struct for an explanation of the anticipated usage of these routines. <a class="el" href="wcs_8h.html#ac55946dadc53ac592cb686275902ae7b" title="Copy routine for the wcsprm struct. ">wcscopy()</a>, which does a deep copy of one wcsprm struct to another, is defined as a preprocessor macro function that invokes <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>.</p>
 <p><a class="el" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct. ">wcsperr()</a> prints the error message(s) (if any) stored in a wcsprm struct, and the linprm, celprm, prjprm, spcprm, and tabprm structs that it contains.</p>
 <p>A setup routine, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a>, computes intermediate values in the wcsprm struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> but this need not be called explicitly - refer to the explanation of <a class="el" href="structwcsprm.html#a35bff8de85e5a8892e1b68db69ca7a68">wcsprm::flag</a>.</p>
 <p><a class="el" href="wcs_8h.html#a27d3dd209db3e76cf4c50f48c01ba986" title="Pixel-to-world transformation. ">wcsp2s()</a> and <a class="el" href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07" title="World-to-pixel transformation. ">wcss2p()</a> implement the WCS world coordinate transformations. In fact, they are high level driver routines for the WCS linear, logarithmic, celestial, spectral and tabular transformation routines described in <a class="el" href="lin_8h.html">lin.h</a>, <a class="el" href="log_8h.html">log.h</a>, <a class="el" href="cel_8h.html">cel.h</a>, <a class="el" href="spc_8h.html">spc.h</a> and <a class="el" href="tab_8h.html">tab.h</a>.</p>
@@ -343,6 +347,30 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define WCSCOMPARE_CRPIX&#160;&#160;&#160;0x0004</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a1566e29507c2ebab2367e00b2411a3ec"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define PVLEN&#160;&#160;&#160;(sizeof(struct <a class="el" href="structpvcard.html">pvcard</a>)/sizeof(int))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a62456c216a0945640783a5c3c68a4777"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define PSLEN&#160;&#160;&#160;(sizeof(struct <a class="el" href="structpscard.html">pscard</a>)/sizeof(int))</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -569,7 +597,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>wcsnpv</b>() changes the value of NPVMAX (default 64). This global variable controls the number of <code><b>PV</b>i<b>_</b>ma</code> keywords that <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> should allocate space for.</p>
+<p><b>wcsnpv</b>() changes the value of NPVMAX (default 64). This global variable controls the number of pvcard structs, for holding <code><b>PV</b>i<b>_</b>ma</code> keyvalues, that <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> should allocate space for.</p>
 <p><b>PLEASE NOTE:</b> This function is not thread-safe.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -594,7 +622,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>wcsnps</b>() changes the values of NPSMAX (default 8). This global variable controls the number of <code><b>PS</b>i<b>_</b>ma</code> keywords that <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> should allocate space for.</p>
+<p><b>wcsnps</b>() changes the values of NPSMAX (default 8). This global variable controls the number of pscard structs, for holding <code><b>PS</b>i<b>_</b>ma</code> keyvalues, that <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct. ">wcsini()</a> should allocate space for.</p>
 <p><b>PLEASE NOTE:</b> This function is not thread-safe.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -1385,7 +1413,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Wed Apr 15 2015 22:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

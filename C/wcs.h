@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: wcs.h,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.1 - C routines that implement the FITS World Coordinate System
+* WCSLIB 5.2 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to
 *
 *   "Representations of world coordinates in FITS",
@@ -52,8 +52,8 @@
 * maintained by these routines, somewhat like a C++ class but with no
 * encapsulation.
 *
-* Three routines, wcsini(), wcssub(), and wcsfree() are provided to manage the
-* wcsprm struct and another, wcsprt(), to prints its contents.  Refer to the
+* wcsnpv(), wcsnps(), wcsini(), wcssub(), and wcsfree() are provided to manage
+* the wcsprm struct and another, wcsprt(), prints its contents.  Refer to the
 * description of the wcsprm struct for an explanation of the anticipated usage
 * of these routines.  wcscopy(), which does a deep copy of one wcsprm struct
 * to another, is defined as a preprocessor macro function that invokes
@@ -109,6 +109,36 @@
 *   routines.
 *
 *
+* wcsnpv() - Memory allocation for PVi_ma
+* ---------------------------------------
+* wcsnpv() changes the value of NPVMAX (default 64).  This global variable
+* controls the number of pvcard structs, for holding PVi_ma keyvalues, that
+* wcsini() should allocate space for.
+*
+* PLEASE NOTE: This function is not thread-safe.
+*
+* Given:
+*   n         int       Value of NPVMAX; ignored if < 0.
+*
+* Function return value:
+*             int       Current value of NPVMAX.
+*
+*
+* wcsnps() - Memory allocation for PSi_ma
+* ---------------------------------------
+* wcsnps() changes the values of NPSMAX (default 8).  This global variable
+* controls the number of pscard structs, for holding PSi_ma keyvalues, that
+* wcsini() should allocate space for.
+*
+* PLEASE NOTE: This function is not thread-safe.
+*
+* Given:
+*   n         int       Value of NPSMAX; ignored if < 0.
+*
+* Function return value:
+*             int       Current value of NPSMAX.
+*
+*
 * wcsini() - Default constructor for the wcsprm struct
 * ----------------------------------------------------
 * wcsini() optionally allocates memory for arrays in a wcsprm struct and sets
@@ -153,36 +183,6 @@
 *
 *                       For returns > 1, a detailed error message is set in
 *                       wcsprm::err if enabled, see wcserr_enable().
-*
-*
-* wcsnpv() - Memory allocation for PVi_ma
-* ---------------------------------------
-* wcsnpv() changes the value of NPVMAX (default 64).  This global variable
-* controls the number of PVi_ma keywords that wcsini() should allocate space
-* for.
-*
-* PLEASE NOTE: This function is not thread-safe.
-*
-* Given:
-*   n         int       Value of NPVMAX; ignored if < 0.
-*
-* Function return value:
-*             int       Current value of NPVMAX.
-*
-*
-* wcsnps() - Memory allocation for PSi_ma
-* ---------------------------------------
-* wcsnps() changes the values of NPSMAX (default 8).  This global variable
-* controls the number of PSi_ma keywords that wcsini() should allocate space
-* for.
-*
-* PLEASE NOTE: This function is not thread-safe.
-*
-* Given:
-*   n         int       Value of NPSMAX; ignored if < 0.
-*
-* Function return value:
-*             int       Current value of NPSMAX.
 *
 *
 * wcssub() - Subimage extraction routine for the wcsprm struct
@@ -802,11 +802,15 @@
 * The wcsprm struct contains information required to transform world
 * coordinates.  It consists of certain members that must be set by the user
 * ("given") and others that are set by the WCSLIB routines ("returned").
-* Some of the former are not actually required for transforming coordinates.
-* These are described as "auxiliary"; the struct simply provides a place to
-* store them, though they may be used by wcshdo() in constructing a FITS
-* header from a wcsprm struct.  Some of the returned values are supplied for
-* informational purposes and others are for internal use only as indicated.
+* While the addresses of the arrays themselves may be set by wcsini() if it
+* (optionally) allocates memory, their contents must be set by the user.
+*
+* Some parameters that are given are not actually required for transforming
+* coordinates.  These are described as "auxiliary"; the struct simply provides
+* a place to store them, though they may be used by wcshdo() in constructing a
+* FITS header from a wcsprm struct.  Some of the returned values are supplied
+* for informational purposes and others are for internal use only as
+* indicated.
 *
 * In practice, it is expected that a WCS parser would scan the FITS header to
 * determine the number of coordinate axes.  It would then use wcsini() to
@@ -972,9 +976,8 @@
 *     otherwise it must be set by the user.  See also wcsnpv().
 *
 *   struct pvcard *pv
-*     (Given or returned) Address of the first element of an array of length
-*     npvmax of pvcard structs.  Set by wcsini() if it allocates memory for
-*     pv[], otherwise it must be set by the user.  See also wcsnpv().
+*     (Given) Address of the first element of an array of length npvmax of
+*     pvcard structs.
 *
 *     As a FITS header parser encounters each PVi_ma keyword it should load it
 *     into a pvcard struct in the array and increment npv.  wcsset()
@@ -995,9 +998,8 @@
 *     otherwise it must be set by the user.  See also wcsnps().
 *
 *   struct pscard *ps
-*     (Given or returned) Address of the first element of an array of length
-*     npsmax of pscard structs.  Set by wcsini() if it allocates memory for
-*     ps[], otherwise it must be set by the user.  See also wcsnps().
+*     (Given) Address of the first element of an array of length npsmax of
+*     pscard structs.
 *
 *     As a FITS header parser encounters each PSi_ma keyword it should load it
 *     into a pscard struct in the array and increment nps.  wcsset()
@@ -1379,23 +1381,6 @@
 *     (For internal use only.)
 *
 *
-* pscard struct - Store for PSi_ma keyrecords
-* -------------------------------------------
-* The pscard struct is used to pass the parsed contents of PSi_ma keyrecords
-* to wcsset() via the wcsprm struct.
-*
-* All members of this struct are to be set by the user.
-*
-*   int i
-*     (Given) Axis number (1-relative), as in the FITS PSi_ma keyword.
-*
-*   int m
-*     (Given) Parameter number (non-negative), as in the FITS PSi_ma keyword.
-*
-*   char value[72]
-*     (Given) Parameter value.
-*
-*
 * pvcard struct - Store for PVi_ma keyrecords
 * -------------------------------------------
 * The pvcard struct is used to pass the parsed contents of PVi_ma keyrecords
@@ -1411,6 +1396,23 @@
 *     (Given) Parameter number (non-negative), as in the FITS PVi_ma keyword.
 *
 *   double value
+*     (Given) Parameter value.
+*
+*
+* pscard struct - Store for PSi_ma keyrecords
+* -------------------------------------------
+* The pscard struct is used to pass the parsed contents of PSi_ma keyrecords
+* to wcsset() via the wcsprm struct.
+*
+* All members of this struct are to be set by the user.
+*
+*   int i
+*     (Given) Axis number (1-relative), as in the FITS PSi_ma keyword.
+*
+*   int m
+*     (Given) Parameter number (non-negative), as in the FITS PSi_ma keyword.
+*
+*   char value[72]
 *     (Given) Parameter value.
 *
 *
@@ -1530,12 +1532,18 @@ struct pvcard {
   double value;			/* Parameter value.                         */
 };
 
+/* Size of the pvcard struct in int units, used by the Fortran wrappers. */
+#define PVLEN (sizeof(struct pvcard)/sizeof(int))
+
 /* Struct used for storing PSi_ma keywords. */
 struct pscard {
   int i;			/* Axis number, as in PSi_ma (1-relative).  */
   int m;			/* Parameter number, ditto  (0-relative).   */
   char value[72];		/* Parameter value.                         */
 };
+
+/* Size of the pscard struct in int units, used by the Fortran wrappers. */
+#define PSLEN (sizeof(struct pscard)/sizeof(int))
 
 				/* For extracting wcstab arrays.  Matches   */
 				/* the wtbarr typedef defined in CFITSIO    */

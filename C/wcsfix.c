@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.1 - an implementation of the FITS WCS standard.
+  WCSLIB 5.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 5.1 2015/04/07 10:56:36 mcalabre Exp $
+  $Id: wcsfix.c,v 5.2 2015/04/15 12:35:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -564,7 +564,7 @@ int celfix(struct wcsprm *wcs)
       strcpy(wcs->ctype[wcs->lat]+5, "SIN");
 
       if (wcs->npvmax < wcs->npv + 2) {
-        /* Allocate space for two more PVi_ja keyvalues. */
+        /* Allocate space for two more PVi_ma keyvalues. */
         if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
           if (!(wcs->pv = calloc(wcs->npv+2, sizeof(struct pvcard)))) {
             wcs->pv = wcs->m_pv;
@@ -612,7 +612,7 @@ int celfix(struct wcsprm *wcs)
          * the linear transformation and instead is accomplished here by
          * setting theta_0. */
         if (wcs->npvmax < wcs->npv + 3) {
-          /* Allocate space for three more PVi_ja keyvalues. */
+          /* Allocate space for three more PVi_ma keyvalues. */
           if (wcs->m_flag == WCSSET && wcs->pv == wcs->m_pv) {
             if (!(wcs->pv = calloc(wcs->npv+3, sizeof(struct pvcard)))) {
               wcs->pv = wcs->m_pv;

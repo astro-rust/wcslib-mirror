@@ -62,6 +62,9 @@
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Data Structures</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdpkey.html">dpkey</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store for DPja and DQia keyrecords.  <a href="structdpkey.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html">disprm</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distortion parameters.  <a href="structdisprm.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -72,6 +75,8 @@ Macros</h2></td></tr>
 <tr class="separator:a23068602f42552a4257462b2875d8c51"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac593cd79fb7f89b1c7395d0ecf2f7876"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ac593cd79fb7f89b1c7395d0ecf2f7876">DISX2P_ARGS</a></td></tr>
 <tr class="separator:ac593cd79fb7f89b1c7395d0ecf2f7876"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a10a6a35bdc567bcbedf1ec10c4aa94c3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a10a6a35bdc567bcbedf1ec10c4aa94c3">DPLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structdpkey.html">dpkey</a>)/sizeof(int))</td></tr>
+<tr class="separator:a10a6a35bdc567bcbedf1ec10c4aa94c3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5df41117cb392fc0c5d051002b441aa9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a5df41117cb392fc0c5d051002b441aa9">DISLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structdisprm.html">disprm</a>)/sizeof(int))</td></tr>
 <tr class="separator:a5df41117cb392fc0c5d051002b441aa9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -91,12 +96,15 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:aa5486b870327544f7423ad2751fb4120"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120">disndp</a> (int n)</td></tr>
+<tr class="memdesc:aa5486b870327544f7423ad2751fb4120"><td class="mdescLeft">&#160;</td><td class="mdescRight">Memory allocation for DPja and DQia.  <a href="#aa5486b870327544f7423ad2751fb4120">More...</a><br /></td></tr>
+<tr class="separator:aa5486b870327544f7423ad2751fb4120"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa046ed4b0f59ea7ea7ddffda45225b45"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa046ed4b0f59ea7ea7ddffda45225b45">dpfill</a> (struct <a class="el" href="structdpkey.html">dpkey</a> *dp, const char *keyword, const char *field, int j, int type, int ival, double fval)</td></tr>
+<tr class="memdesc:aa046ed4b0f59ea7ea7ddffda45225b45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill the contents of a dpkey struct.  <a href="#aa046ed4b0f59ea7ea7ddffda45225b45">More...</a><br /></td></tr>
+<tr class="separator:aa046ed4b0f59ea7ea7ddffda45225b45"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8896e2a5330e55cd85da4a28ed6ee463"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463">disini</a> (int alloc, int naxis, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:a8896e2a5330e55cd85da4a28ed6ee463"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default constructor for the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct.  <a href="#a8896e2a5330e55cd85da4a28ed6ee463">More...</a><br /></td></tr>
 <tr class="separator:a8896e2a5330e55cd85da4a28ed6ee463"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:acb2f2341971a191fdbea544602405723"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723">disparms</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
-<tr class="memdesc:acb2f2341971a191fdbea544602405723"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocate memory for parameters in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct.  <a href="#acb2f2341971a191fdbea544602405723">More...</a><br /></td></tr>
-<tr class="separator:acb2f2341971a191fdbea544602405723"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a42e03676a3def43ef6b936cd7beb4dd5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5">discpy</a> (int alloc, const struct <a class="el" href="structdisprm.html">disprm</a> *dissrc, struct <a class="el" href="structdisprm.html">disprm</a> *disdst)</td></tr>
 <tr class="memdesc:a42e03676a3def43ef6b936cd7beb4dd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy routine for the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct.  <a href="#a42e03676a3def43ef6b936cd7beb4dd5">More...</a><br /></td></tr>
 <tr class="separator:a42e03676a3def43ef6b936cd7beb4dd5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -118,6 +126,10 @@ Functions</h2></td></tr>
 <tr class="memitem:a91fa2d34c30be042516a0246d393b116"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116">diswarp</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis, const double pixblc[], const double pixtrc[], const double pixsamp[], int *nsamp, double maxdis[], double *maxtot, double avgdis[], double *avgtot, double rmsdis[], double *rmstot)</td></tr>
 <tr class="memdesc:a91fa2d34c30be042516a0246d393b116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute measures of distortion.  <a href="#a91fa2d34c30be042516a0246d393b116">More...</a><br /></td></tr>
 <tr class="separator:a91fa2d34c30be042516a0246d393b116"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6ced29afed16cae90a18af67d4bc043b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a6ced29afed16cae90a18af67d4bc043b">polyset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
+<tr class="separator:a6ced29afed16cae90a18af67d4bc043b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa017c658558c0dfe6e1c05bd540f8303"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa017c658558c0dfe6e1c05bd540f8303">dispoly</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="separator:aa017c658558c0dfe6e1c05bd540f8303"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a402a8a2a75907d0849cee87a0d72b5f5">tpvset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:a402a8a2a75907d0849cee87a0d72b5f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a402a8a2a75907d0849cee87a0d72b5f5">More...</a><br /></td></tr>
 <tr class="separator:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -151,10 +163,12 @@ Variables</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p>Four routines, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>, <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct. ">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct. ">disprt()</a>, prints its contents.</p>
+<p><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a>, <a class="el" href="dis_8h.html#aa046ed4b0f59ea7ea7ddffda45225b45" title="Fill the contents of a dpkey struct. ">dpfill()</a>, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct. ">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct. ">disprt()</a>, prints its contents.</p>
 <p>A setup routine, <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, computes intermediate values in the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, though <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> need not be called explicitly - refer to the explanation of <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a>.</p>
-<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#a4182d3cd45a022e930c44c4f933c0639" title="(Internal use only.) ">tpv1()</a>, to do the computation.</p>
-<p>An auxiliary routine, <a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116" title="Compute measures of distortion. ">diswarp()</a>, computes various measures of the distortion over a specified range of pixels. </p>
+<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#aa017c658558c0dfe6e1c05bd540f8303">dispoly()</a> and <a class="el" href="dis_8h.html#a952910ebfd260e7d9b59e134674f8f26" title="(Internal use only.) ">tpv7()</a>, to do the computation.</p>
+<p>An auxiliary routine, <a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116" title="Compute measures of distortion. ">diswarp()</a>, computes various measures of the distortion over a specified range of coordinates.</p>
+<p><b><b>PLEASE NOTE:</b></b> <br />
+ <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>, <a class="el" href="wcs_8h.html#a78d5d27f74218723acde6d3aa232c4a5" title="Compare two wcsprm structs for equality. ">wcscompare()</a>, or <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a>. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a class="anchor" id="a23068602f42552a4257462b2875d8c51"></a>
 <div class="memitem">
@@ -165,7 +179,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keywordtype">int</span> nparm, <span class="keyword">const</span> <span class="keywordtype">double</span> parms[], <span class="keywordtype">int</span> ncrd, \</div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], <span class="keywordtype">int</span> ncrd, \</div>
 <div class="line">const <span class="keywordtype">double</span> rawcrd[], <span class="keywordtype">double</span> *discrd</div>
 </div><!-- fragment -->
 </div>
@@ -179,9 +193,21 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keywordtype">int</span> nparm, <span class="keyword">const</span> <span class="keywordtype">double</span> parms[], <span class="keywordtype">int</span> ncrd, \</div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], <span class="keywordtype">int</span> ncrd, \</div>
 <div class="line">const <span class="keywordtype">double</span> discrd[], <span class="keywordtype">double</span> rawcrd[]</div>
 </div><!-- fragment -->
+</div>
+</div>
+<a class="anchor" id="a10a6a35bdc567bcbedf1ec10c4aa94c3"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DPLEN&#160;&#160;&#160;(sizeof(struct <a class="el" href="structdpkey.html">dpkey</a>)/sizeof(int))</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
 </div>
 </div>
 <a class="anchor" id="a5df41117cb392fc0c5d051002b441aa9"></a>
@@ -224,6 +250,108 @@ Variables</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
+<a class="anchor" id="aa5486b870327544f7423ad2751fb4120"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int disndp </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>n</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>disndp</b>() changes the value of NDPMAX (default 256). This global variable controls the number of dpkey structs, for holding DPja or DQia keyvalues, that <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> should allocate space for.</p>
+<p><b>PLEASE NOTE:</b> This function is not thread-safe.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">n</td><td>Value of NDPMAX; ignored if &lt; 0.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Current value of NDPMAX. </dd></dl>
+
+</div>
+</div>
+<a class="anchor" id="aa046ed4b0f59ea7ea7ddffda45225b45"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int dpfill </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structdpkey.html">dpkey</a> *&#160;</td>
+          <td class="paramname"><em>dp</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>keyword</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>field</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>j</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>type</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>ival</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double&#160;</td>
+          <td class="paramname"><em>fval</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>dpfill</b>() is a utility routine to aid in filling the contents of the dpkey struct. No checks are done on the validity of the inputs.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Store for DPja and DQia keyrecords.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">keyword</td><td></td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">field</td><td>These arguments are concatenated with an intervening &quot;.&quot; to construct the full record field name, i.e. including the keyword name, DPja or DQia (but excluding the colon delimiter which is NOT part of the name). Either may be given as a NULL pointer. Set both NULL to omit setting this component of the struct. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j</td><td>Axis number (1-relative), i.e. the j in DPja or i in DQia. Can be given as 0, in which case the axis number will be obtained from the keyword component of the field name which must either have been given or preset. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">type</td><td>Data type of the record's value<ul>
+<li>1: Integer,</li>
+<li>2: Floating point. </li>
+</ul>
+</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ival</td><td>For type == 1, the integer value of the record. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">fval</td><td>For type == 1, the floating point value of the record.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a class="anchor" id="a8896e2a5330e55cd85da4a28ed6ee463"></a>
 <div class="memitem">
 <div class="memproto">
@@ -253,8 +381,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>disini</b>() allocates memory for arrays in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct and sets all members of the struct to default values.</p>
-<p>In general, different distortion functions may be associated with each axis, and at the point where <b>disini</b>() is invoked, it is usually not known how many distortion parameters may be required for each. Hence a separate routine, <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a>, is provided to allocate memory for the parameter arrays if desired. One way or the other, after invoking <b>disini</b>(), it is the caller's responsibility to allocate memory (if necessary) for the distortion parameters. If <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a> is used for this purpose, then <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> will free it and subsequent calls to <b>disini</b>() will manage it, e.g. if naxis changes. Of course, if there is no distortion function on an axis then there is no need to allocate memory for any parameters.</p>
+<p><b>disini</b>() allocates memory for arrays in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct and sets all members of the struct to default values. Memory is allocated for up to NDPMAX DPja or DQia keywords per WCS representation. This may be changed via <a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a> before <b>disini</b>() is called.</p>
 <p><b>PLEASE NOTE:</b> every <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct must be initialized by <b>disini</b>(), possibly repeatedly. On the first invokation, and only the first invokation, <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a> must be set to -1 to initialize memory management, regardless of whether <b>disini</b>() will actually be used to allocate memory.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -262,35 +389,6 @@ Variables</h2></td></tr>
  If false, it is assumed that pointers to these arrays have been set by the user except if they are null pointers in which case memory will be allocated for them regardless. (In other words, setting alloc true saves having to initalize these pointers to zero.) </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">naxis</td><td>The number of world coordinate axes, used to determine array sizes.</td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">dis</td><td>Distortion function parameters. Note that, in order to initialize memory management <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a> must be set to -1 when dis is initialized for the first time (memory leaks may result if it had already been initialized).</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
-<li>0: Success.</li>
-<li>1: Null <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> pointer passed.</li>
-<li>2: Memory allocation failed.</li>
-</ul>
-For returns &gt; 1, a detailed error message is set in <a class="el" href="structdisprm.html#a40a81085335f9d9aa617eb9605ae9421">disprm::err</a> if enabled, see <a class="el" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53" title="Enable/disable error messaging. ">wcserr_enable()</a>. </dd></dl>
-
-</div>
-</div>
-<a class="anchor" id="acb2f2341971a191fdbea544602405723"></a>
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int disparms </td>
-          <td>(</td>
-          <td class="paramtype">struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
-          <td class="paramname"><em>dis</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p><b>disparms</b>() allocates memory for the arrays of distortion function parameters in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct. It relies on <a class="el" href="structdisprm.html#afd6bd50c561b27d0a1223e9c6c4f8baa">disprm::nparm</a>[] having been set to determine the number of parameters for each distortion function. The allocated memory will be freed by <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a>.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">dis</td><td><a class="el" href="structdisprm.html#afd6bd50c561b27d0a1223e9c6c4f8baa">disprm::nparm</a>[] is used to determine the number of parameters in each distortion function. Memory is allocated for the distortion function parameters, <a class="el" href="structdisprm.html#a25efb5ab856ffa06135a5d429e1c6b02">disprm::parms</a>[][], and it is initialized to zero.</td></tr>
   </table>
   </dd>
 </dl>
@@ -335,7 +433,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <p><b>discpy</b>() does a deep copy of one <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct to another, using <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> to allocate memory unconditionally for its arrays if required. Only the &quot;information to be provided&quot; part of the struct is copied; a call to <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> is required to initialize the remainder.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">alloc</td><td>If true, allocate memory unconditionally for arrays in the destination, including the parameter array via a call to <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a>. Otherwise, it is assumed that pointers to these arrays have been set by the user except if they are null pointers in which case memory will be allocated for them regardless. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">alloc</td><td>If true, allocate memory unconditionally for arrays in the destination. Otherwise, it is assumed that pointers to these arrays have been set by the user except if they are null pointers in which case memory will be allocated for them regardless. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">dissrc</td><td>Struct to copy from.</td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">disdst</td><td>Struct to copy to. <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a> should be set to -1 if disdst was not previously initialized (memory leaks may result if it was previously initialized).</td></tr>
   </table>
@@ -363,7 +461,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>disfree</b>() frees memory allocated for the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> arrays by <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> and/or <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a>. <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> and <a class="el" href="dis_8h.html#acb2f2341971a191fdbea544602405723" title="Allocate memory for parameters in a disprm struct. ">disparms()</a> keep a record of the memory they allocate and <b>disfree</b>() will only attempt to free this.</p>
+<p><b>disfree</b>() frees memory allocated for the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> arrays by <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>. <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> keeps a record of the memory it allocates and <b>disfree</b>() will only attempt to free this.</p>
 <p><b>PLEASE NOTE:</b> <b>disfree</b>() must not be invoked on a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct that was not initialized by <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -600,7 +698,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>diswarp</b>() computes various measures of the distortion over the specified range of coordinates.</p>
+<p><b>diswarp</b>() computes various measures of the distortion over a specified range of coordinates.</p>
 <p>For prior distortions, the measures may be interpreted simply as an offset in pixel coordinates. For sequent distortions, the interpretation depends on the nature of the linear transformation matrix (<code><b>PC</b>i<b>_</b>ja</code> or <code><b>CD</b>i<b>_</b>ja</code>). If the latter introduces a scaling, then the measures will also be scaled. Note also that the image domain, which is rectangular in pixel coordinates, may be rotated, skewed, and/or stretched in intermediate pixel coordinates, and in general cannot be defined using pixblc[] and pixtrc[].</p>
 <p><b>PLEASE NOTE:</b> the measures of total distortion may be essentially meaningless if there are multiple sequent distortions with different scaling.</p>
 <p>See also <a class="el" href="lin_8h.html#a27a7a4a2cc3183bb1cd639efaade2265" title="Compute measures of distortion. ">linwarp()</a>.</p>
@@ -636,6 +734,48 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <li>4: Distort error. </li>
 </ul>
 </dd></dl>
+
+</div>
+</div>
+<a class="anchor" id="a6ced29afed16cae90a18af67d4bc043b"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int polyset </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>j</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
+          <td class="paramname"><em>dis</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="aa017c658558c0dfe6e1c05bd540f8303"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int dispoly </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -802,7 +942,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 7 2015 20:56:53 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Wed Apr 15 2015 22:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>
