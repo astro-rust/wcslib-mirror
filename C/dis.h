@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.1.1.6 2015/04/13 11:47:26 mcalabre Exp $
+  $Id: dis.h,v 5.1.1.7 2015/04/15 01:39:03 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.1 - experimental C routines that implement proposed extensions to
@@ -35,7 +35,7 @@
 * The distortion function component of the TPV "projection" is also supported.
 * The TPV projection, originally proposed in a draft of WCS Paper II, consists
 * of a TAN projection with sequent polynomial distortion, the coefficients of
-* which are encoded in PVi_ja keyrecords.  Full details may be found at the
+* which are encoded in PVi_ma keyrecords.  Full details may be found at the
 * registry of FITS conventions:
 *
 *   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
@@ -62,10 +62,13 @@
 * explicitly - refer to the explanation of disprm::flag.
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
-* separate functions, such as tpv7(), to do the computation.
+* separate functions, such as dispoly() and tpv7(), to do the computation.
 *
 * An auxiliary routine, diswarp(), computes various measures of the distortion
 * over a specified range of coordinates.
+*
+* PLEASE NOTE: Distortions are not currently handled by wcspih(), wcsbth(),
+*              wcssub(), wcscompare(), or wcshdo().
 *
 *
 * disndp() - Memory allocation for DPja and DQia
