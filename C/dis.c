@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.1.1.6 2015/04/13 14:40:20 mcalabre Exp $
+  $Id: dis.c,v 5.1.1.7 2015/04/15 01:44:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1117,9 +1117,9 @@ int polyset(int j, struct disprm *dis)
   static const char *function = "polyset";
 
   char   *fp, id[32];
-  int    i, idp, jhat, k, K, lenidx, lendp, m, M, naxis, ndparm, Nhat, niparm,
-         nKparm, nTparm, nTpow, offset;
-  double power, *pptr;
+  int    i, idp, *iparm, ipow, ivar, jhat, k, K, lendp, m, M, naxis, ndparm,
+         Nhat, niparm, nKparm, npow, nTparm, nVar, offset;
+  double *dparm, *dptr, power;
   struct dpkey *keyp;
   struct wcserr **err;
 
@@ -1164,55 +1164,82 @@ int polyset(int j, struct disprm *dis)
 
   Nhat = dis->Nhat[j];
   nKparm = 2*(Nhat + 1);
-  nTpow  = Nhat + K;
-  nTparm = 1 + nTpow;
+  nVar   = Nhat + K;
+  nTparm = 1 + nVar;
   ndparm = K*nKparm + M*nTparm;
 
-  /* Add extra for integer exponents.  When the power is integral, */
-  /* it is faster to multiply repeatedly than call pow().          */
-  lenidx = 10;
-  niparm = lenidx + 2*M*nTpow;
+#define I_NIPARM  0	/* Full (allocated) length of iparm[].              */
+#define I_NDPARM  1	/* No. of parameters in dparm[], excl. work space.  */
+#define I_NIDX    2	/* No. of indexes in iparm[].                       */
+#define I_LENDP   3	/* Full (allocated) length of dparm[].              */
+#define I_K       4	/* No. of independent variables.                    */
+#define I_M       5	/* No. of terms in the polynomial.                  */
+#define I_NKPARM  6	/* No. of parameters used to define each auxiliary. */
+#define I_NTPARM  7	/* No. of parameters used to define each term.      */
+#define I_NVAR    8	/* No. of independent + auxiliary variables.        */
+#define I_MNVAR   9	/* No. of powers (exponents) in the polynomial.     */
+#define I_DPOLY  10	/* dparm offset for polynomial coefficients.        */
+#define I_DAUX   11     /* dparm offset for auxiliary coefficients.         */
+#define I_DVPOW  12     /* dparm offset for integral powers of variables.   */
+#define I_MAXPOW 13	/* iparm offset for max powers.                     */
+#define I_DPOFF  14	/* iparm offset for dparm offsets.                  */
+#define I_FLAGS  15	/* iparm offset for flags.                          */
+#define I_IPOW   16	/* iparm offset for integral powers.                */
+#define NIDX     17
+
+  /* Add extra for integer exponents.  See "Optimization" below. */
+  niparm = NIDX + (2 + 2*M)*nVar;
 
   /* Add extra memory for temporaries. */
   lendp = ndparm + K;
 
-  /* Record indexing parameters. */
+  /* Allocate memory for the indexes and parameter array. */
   if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
-  /* The first two are required by disprt(). */
-  dis->iparm[j][0] = niparm;
-  dis->iparm[j][1] = ndparm;
-  dis->iparm[j][2] = lenidx;
-  dis->iparm[j][3] = lendp;
-  dis->iparm[j][4] = K;
-  dis->iparm[j][5] = M;
-  dis->iparm[j][6] = nKparm;
-  dis->iparm[j][7] = nTparm;
-  dis->iparm[j][8] = nTpow;
-  dis->iparm[j][9] = M*nTpow;
-
-
-  /* Allocate memory for the parameter array and fill it. */
   if ((dis->dparm[j] = calloc(lendp, sizeof(double))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
+  /* These help a bit to stop the code from turning into hieroglyphics. */
+  iparm = dis->iparm[j];
+  dparm = dis->dparm[j];
+
+
+  /* Record the indexing parameters.  The first two are used by disprt(). */
+  iparm[I_NIPARM] = niparm;
+  iparm[I_NDPARM] = ndparm;
+  iparm[I_NIDX]   = NIDX;
+  iparm[I_LENDP]  = lendp;
+  iparm[I_K]      = K;
+  iparm[I_M]      = M;
+  iparm[I_NKPARM] = nKparm;
+  iparm[I_NTPARM] = nTparm;
+  iparm[I_NVAR]   = nVar;
+  iparm[I_MNVAR]  = M*nVar;
+  iparm[I_DPOLY]  = K*nKparm;
+  iparm[I_DAUX]   = ndparm;
+  iparm[I_DVPOW]  = ndparm + K;
+  iparm[I_MAXPOW] = iparm[I_NIDX];
+  iparm[I_DPOFF]  = iparm[I_MAXPOW] + nVar;
+  iparm[I_FLAGS]  = iparm[I_DPOFF]  + nVar;
+  iparm[I_IPOW]   = iparm[I_FLAGS]  + M*nVar;
+
   /* Set default values of POWER for the auxiliary variables. */
-  pptr = dis->dparm[j] + (1 + Nhat);
+  dptr = dparm + (1 + Nhat);
   for (k = 0; k < K; k++) {
     for (jhat = 0; jhat <= Nhat; jhat++) {
-      pptr[jhat] = 1.0;
+      dptr[jhat] = 1.0;
     }
-    pptr += nKparm;
+    dptr += nKparm;
   }
 
   /* Set default values of COEFF for the independent variables. */
-  pptr = dis->dparm[j] + K*nKparm;
+  dptr = dparm + iparm[I_DPOLY];
   for (m = 0; m < M; m++) {
-    *pptr = 1.0;
-    pptr += nTparm;
+    *dptr = 1.0;
+    dptr += nTparm;
   }
 
   /* Extract parameter values from DPja or DQia. */
@@ -1259,7 +1286,7 @@ int polyset(int j, struct disprm *dis)
       }
 
       i = (k-1)*nKparm + offset + jhat;
-      dis->dparm[j][i] = keyp->value.f;
+      dparm[i] = keyp->value.f;
 
     } else if (strncmp(fp, "TERM.", 5) == 0) {
       /* N.B. m here is 1-relative. */
@@ -1277,8 +1304,8 @@ int polyset(int j, struct disprm *dis)
       fp++;
 
       if (strcmp(fp, "COEFF") == 0) {
-        i = K*nKparm + (m-1)*nTparm;
-        dis->dparm[j][i] = keyp->value.f;
+        i = iparm[I_DPOLY] + (m-1)*nTparm;
+        dparm[i] = keyp->value.f;
 
       } else if (strncmp(fp, "VAR.", 4) == 0) {
         /* N.B. jhat here is 1-relative. */
@@ -1289,17 +1316,9 @@ int polyset(int j, struct disprm *dis)
           "Invalid axis number (%d) for %s: %s", jhat, id, keyp->field);
         }
 
-        i = K*nKparm + (m-1)*nTparm + 1 + (jhat-1);
+        i = iparm[I_DPOLY] + (m-1)*nTparm + 1 + (jhat-1);
         power = keyp->value.f;
-        dis->dparm[j][i] = power;
-
-        /* Is it integral? */
-        if (floor(power) == ceil(power)) {
-          i = lenidx + (m-1)*nTpow + (jhat-1);
-          dis->iparm[j][i] = 1;
-          i += M*nTpow;
-          dis->iparm[j][i] = (int)power;
-        }
+        dparm[i] = power;
 
       } else if (strncmp(fp, "AUX.", 4) == 0) {
         /* N.B. k here is 1-relative. */
@@ -1310,17 +1329,9 @@ int polyset(int j, struct disprm *dis)
             "Bad auxiliary variable (%d) for %s: %s", k, id, keyp->field);
         }
 
-        i = K*nKparm + (m-1)*nTparm + 1 + Nhat + (k-1);
+        i = iparm[I_DPOLY] + (m-1)*nTparm + 1 + Nhat + (k-1);
         power = keyp->value.f;
-        dis->dparm[j][i] = power;
-
-        /* Is it integral? */
-        if (floor(power) == ceil(power)) {
-          i = lenidx + (m-1)*nTpow + Nhat + (k-1);
-          dis->iparm[j][i] = 1;
-          i += M*nTpow;
-          dis->iparm[j][i] = (int)power;
-        }
+        dparm[i] = power;
 
       } else {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1338,6 +1349,71 @@ int polyset(int j, struct disprm *dis)
     }
   }
 
+
+  /* Optimization: when the power is integral, it is faster to multiply     */
+  /* ------------  repeatedly than call pow().  iparm[] is constructed as   */
+  /*               follows:                                                 */
+  /*     NIDX indexing parameters, as above,                                */
+  /*     nVar elements record the largest integral power for each variable, */
+  /*     nVar elements record offsets into dparm for each variable,         */
+  /*   M*nVar flags to signal whether the power is integral,                */
+  /*   M*nVar integral powers.                                              */
+  for (ivar = 0; ivar < nVar; ivar++) {
+    /* Want at least the first degree power for all variables. */
+    i = iparm[I_MAXPOW] + ivar;
+    iparm[i] = 1;
+  }
+
+  for (ivar = 0; ivar < nVar; ivar++) {
+    for (m = 0; m < M; m++) {
+      i = iparm[I_DPOLY] + m*nTparm + 1 + ivar;
+      power = dparm[i];
+
+      /* Is it integral?  (Positive, negative, or zero.) */
+      ipow = (int)power;
+      if (power == (double)ipow) {
+        /* Signal that the power is integral. */
+        i = iparm[I_FLAGS] + m*nVar + ivar;
+        if (ipow == 0) {
+          iparm[i] = 3;
+        } else {
+          iparm[i] = 1;
+        }
+
+        /* The integral power itself. */
+        i = iparm[I_IPOW] + m*nVar + ivar;
+        iparm[i] = ipow;
+      }
+
+      /* Record the largest integral power for each variable. */
+      i = iparm[I_MAXPOW] + ivar;
+      if (iparm[i] < abs(ipow)) {
+        iparm[i] = abs(ipow);
+      }
+    }
+  }
+
+  /* How many of all powers of each variable will there be? */
+  npow = 0;
+  for (ivar = 0; ivar < nVar; ivar++) {
+    /* Offset into dparm. */
+    i = iparm[I_DPOFF] + ivar;
+    iparm[i] = lendp + npow;
+
+    i = iparm[I_MAXPOW] + ivar;
+    npow += iparm[i];
+  }
+
+  /* Expand dparm to store the extra powers. */
+  if (npow) {
+    lendp += npow;
+    iparm[I_LENDP] = lendp;
+    if ((dis->dparm[j] = realloc(dparm, lendp*sizeof(double))) == 0x0) {
+      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    }
+  }
+
+
   /* No specialist deprojections. */
   dis->disp2x[j] = dispoly;
   dis->disx2p[j] = 0x0;
@@ -1348,24 +1424,17 @@ int polyset(int j, struct disprm *dis)
 /*--------------------------------------------------------------------------*/
 
 int dispoly(
-  const int ip[],
-  const double p[],
+  const int iparm[],
+  const double dparm[],
   int Nhat,
   const double rawcrd[],
   double *discrd)
 
 {
-  const int *doip, *ipowp;
-  int    jhat, k, K, lenidx, m, M, MnTpow, n, nKparm, ndparm;
-  const double *cptr, *pptr;
-  double *aux, auxp0, term;
-
-  ndparm = ip[1];
-  lenidx = ip[2];
-  K      = ip[4];
-  M      = ip[5];
-  nKparm = ip[6];
-  MnTpow = ip[9];
+  const int *iflgp, *imaxp, *imaxpow, *ipowp;
+  int    ip, ivar, jhat, k, m;
+  const double *cptr, *dpolp, *pptr;
+  double *aux, auxp0, *dvarpow, *dpowp, term, var;
 
   /* Check for zeroes. */
   for (jhat = 0; jhat < Nhat; jhat++) {
@@ -1375,12 +1444,12 @@ int dispoly(
     }
   }
 
-  /* Working memory was allocated at the end of p[]. */
-  aux = (double *)(p + ndparm);
+  /* Working memory for auxiliaries &c. was allocated at the end of p[]. */
+  aux = (double *)(dparm + iparm[I_DAUX]);
 
   /* Compute the auxiliary variables. */
-  for (k = 0; k < K; k++) {
-    cptr = p + k*nKparm;
+  for (k = 0; k < iparm[I_K]; k++) {
+    cptr = dparm + k*iparm[I_NKPARM];
     pptr = cptr + (1+Nhat);
 
     aux[k] = *(cptr++);
@@ -1399,36 +1468,65 @@ int dispoly(
     }
   }
 
+
+  /* Compute all required integral powers of the variables. */
+  imaxpow = iparm + iparm[I_MAXPOW];
+  dvarpow = (double *)(dparm + iparm[I_DVPOW]);
+
+  imaxp = imaxpow;
+  dpowp = dvarpow;
+  for (jhat = 0; jhat < Nhat; jhat++, imaxp++) {
+    var = 1.0;
+    for (ip = 0; ip < *imaxp; ip++, dpowp++) {
+      var *= rawcrd[jhat];
+      *dpowp = var;
+    }
+  }
+
+  for (k = 0; k < iparm[I_K]; k++, imaxp++) {
+    var = 1.0;
+    for (ip = 0; ip < *imaxp; ip++, dpowp++) {
+      var *= aux[k];
+      *dpowp = var;
+    }
+  }
+
   /* Loop for each term of the polynomial. */
   *discrd = 0.0;
-  doip  = ip + lenidx;
-  ipowp = doip + MnTpow;
-  pptr  = p + K*nKparm;
-  for (m = 0; m < M; m++) {
-    term = *(pptr++);
+  iflgp = iparm + iparm[I_FLAGS];
+  ipowp = iparm + iparm[I_IPOW];
+  dpolp = dparm + iparm[I_DPOLY];
+  for (m = 0; m < iparm[I_M]; m++) {
+    term = *(dpolp++);
 
-    /* Loop over the independent variables. */
-    for (jhat = 0; jhat < Nhat; jhat++, pptr++, doip++, ipowp++) {
-      if (*doip) {
-        /* The power is integral, multiply in a loop. */       
-        for (n = 0; n < *ipowp; n++) {
-          term *= rawcrd[jhat];
-	}
-      } else {
-        term *= pow(rawcrd[jhat], *pptr);
-      }
-    }
+    /* Loop over all variables. */
+    imaxp = imaxpow;
+    dpowp = dvarpow - 1;
+    for (ivar = 0; ivar < iparm[I_NVAR]; ivar++) {
+      if (*iflgp & 2) {
+        /* Nothing (zero power). */
 
-    /* Loop over the auxiliary variables. */
-    for (k = 0; k < K; k++, pptr++, doip++, ipowp++) {
-      if (*doip) {
-        /* The power is integral, multiply in a loop. */       
-        for (n = 0; n < *ipowp; n++) {
-          term *= aux[k];
-	}
+      } else if (*iflgp) {
+        /* Integral power. */
+        if (*ipowp < 0) {
+          /* Negative. */
+          term /= dpowp[*ipowp];
+        } else {
+          /* Positive. */
+          term *= dpowp[*ipowp];
+        }
+
       } else {
-        term *= pow(aux[k], *pptr);
+        /* Fractional power. */
+        term *= pow(dpowp[0], *dpolp);
       }
+
+      iflgp++;
+      ipowp++;
+      dpolp++;
+
+      dpowp += *imaxp;
+      imaxp++;
     }
 
     *discrd += term;
