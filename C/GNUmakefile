@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.1.1.1 2015/04/07 11:01:10 mcalabre Exp $
+# $Id: GNUmakefile,v 5.1.1.2 2015/04/15 09:20:45 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -177,7 +177,13 @@ run_% : %
 	           ./$< < /dev/null > $<.out 2>&1 ; \
 	         fi ; \
 	       fi ; \
-	       if grep 'PASS:' $<.out > /dev/null ; then \
+	       if grep 'FAIL:' $<.out > /dev/null ; then \
+	         if [ '$(MODE)' != interactive ] ; then \
+	           head -2 $<.out ; \
+	           grep 'FAIL:' $<.out ; \
+	         fi ; \
+	         echo 'FAIL: C/$<' >> test_results ; \
+	       elif grep 'PASS:' $<.out > /dev/null ; then \
 	         if [ '$(MODE)' != interactive ] ; then \
 	           head -2 $<.out ; \
 	           grep 'PASS:' $<.out ; \
