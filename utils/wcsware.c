@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.2.1.1 2015/04/15 12:39:19 mcalabre Exp $
+  $Id: wcsware.c,v 5.2.1.2 2015/04/18 07:31:54 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -86,7 +86,7 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char alt = ' ', *header, *infile, wcsname[72];
+  char alt = '\0', *header, *infile, wcsname[72];
   int  allimg, alts[27], c, ctrl, dobth, dofix, dolint, doprt, dopix, dowrld,
        hdunum, hdutype, i, j, keysel, nelem, nkeyrec, nreject, nwcs, relax,
        *stat = 0x0, status, strict;
@@ -317,16 +317,18 @@ int main(int argc, char **argv)
 
 
   /* Initialize and possibly print the structs. */
+  wcserr_enable(1);
+  wcsprintf_set(stdout);
   for (i = 0; i < nwcs; i++) {
-    if (alt && (wcs+i)->alt[0] != alt) {
-      continue;
+    if (alt) {
+      if ((wcs+i)->alt[0] != alt) continue;
     } else if (i) {
       wcsprintf("\nType <CR> for next: ");
       fgetc(stdin);
     }
 
     if ((status = wcsset(wcs+i))) {
-      wcsfprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
+      wcsperr(wcs+i, "");
       continue;
     }
 
@@ -381,8 +383,7 @@ int main(int argc, char **argv)
 
           if ((status = wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta,
                                world, stat))) {
-            wcsfprintf(stderr, "wcsp2s ERROR %d: %s.\n", status,
-              wcs_errmsg[status]);
+            wcsperr(wcs+i, "");
 
           } else {
             wcsprintf("\nImage: ");
@@ -440,8 +441,7 @@ int main(int argc, char **argv)
 
           if ((status = wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd,
                                pixcrd, stat))) {
-            wcsfprintf(stderr, "wcss2p ERROR %d: %s.\n", status,
-              wcs_errmsg[status]);
+            wcsperr(wcs+i, "");
 
           } else {
             wcsprintf("\nImage: ");
