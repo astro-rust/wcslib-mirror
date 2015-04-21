@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sph.h,v 5.4 2015/04/21 14:41:05 mcalabre Exp $
+  $Id: sph.h,v 5.4.1.1 2015/04/21 14:44:28 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.4 - C routines that implement the spherical coordinate
