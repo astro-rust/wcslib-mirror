@@ -53,7 +53,7 @@
 <div class="contents">
 <a href="lin_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*============================================================================</span></div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"></span></div>
-<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.2 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.3 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment">  Copyright (C) 1995-2015, Mark Calabretta</span></div>
 <div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment">  This file is part of WCSLIB.</span></div>
@@ -75,10 +75,10 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: lin.h,v 5.2 2015/04/15 12:35:07 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: lin.h,v 5.3 2015/04/21 02:50:51 mcalabre Exp $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.2 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.3 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to</span></div>
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*   &quot;Representations of world coordinates in FITS&quot;,</span></div>
@@ -746,19 +746,19 @@
 <div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:221</div></div>
 <div class="ttc" id="structlinprm_html_aeefcacedf2989970f0df2c246d84bfb7"><div class="ttname"><a href="structlinprm.html#aeefcacedf2989970f0df2c246d84bfb7">linprm::m_naxis</a></div><div class="ttdeci">int m_naxis</div><div class="ttdef"><b>Definition:</b> lin.h:630</div></div>
 <div class="ttc" id="structlinprm_html_a2975830d4214bb6b35cb1ca922875057"><div class="ttname"><a href="structlinprm.html#a2975830d4214bb6b35cb1ca922875057">linprm::err</a></div><div class="ttdeci">struct wcserr * err</div><div class="ttdef"><b>Definition:</b> lin.h:624</div></div>
-<div class="ttc" id="structdisprm_html_a201bc2948f326bbed9a0e1f818720ef9"><div class="ttname"><a href="structdisprm.html#a201bc2948f326bbed9a0e1f818720ef9">disprm::naxis</a></div><div class="ttdeci">int naxis</div><div class="ttdef"><b>Definition:</b> dis.h:673</div></div>
+<div class="ttc" id="structdisprm_html_a201bc2948f326bbed9a0e1f818720ef9"><div class="ttname"><a href="structdisprm.html#a201bc2948f326bbed9a0e1f818720ef9">disprm::naxis</a></div><div class="ttdeci">int naxis</div><div class="ttdef"><b>Definition:</b> dis.h:688</div></div>
 <div class="ttc" id="lin_8h_html_acc7d26efba3ca08d36047253a9315dcc"><div class="ttname"><a href="lin_8h.html#acc7d26efba3ca08d36047253a9315dcc">matinv</a></div><div class="ttdeci">int matinv(int n, const double mat[], double inv[])</div><div class="ttdoc">Matrix inversion. </div></div>
 <div class="ttc" id="structlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters. </div><div class="ttdef"><b>Definition:</b> lin.h:599</div></div>
 <div class="ttc" id="lin_8h_html_a7bdf034bd750df1e518db9feeebf7a79"><div class="ttname"><a href="lin_8h.html#a7bdf034bd750df1e518db9feeebf7a79">lin_errmsg</a></div><div class="ttdeci">const char * lin_errmsg[]</div><div class="ttdoc">Status return messages. </div></div>
 <div class="ttc" id="lin_8h_html_a27a7a4a2cc3183bb1cd639efaade2265"><div class="ttname"><a href="lin_8h.html#a27a7a4a2cc3183bb1cd639efaade2265">linwarp</a></div><div class="ttdeci">int linwarp(struct linprm *lin, const double pixblc[], const double pixtrc[], const double pixsamp[], int *nsamp, double maxdis[], double *maxtot, double avgdis[], double *avgtot, double rmsdis[], double *rmstot)</div><div class="ttdoc">Compute measures of distortion. </div></div>
-<div class="ttc" id="structdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters. </div><div class="ttdef"><b>Definition:</b> dis.h:666</div></div>
+<div class="ttc" id="structdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters. </div><div class="ttdef"><b>Definition:</b> dis.h:681</div></div>
 <div class="ttc" id="lin_8h_html_a7bdde709fac889f1c386e9c8993d74f7"><div class="ttname"><a href="lin_8h.html#a7bdde709fac889f1c386e9c8993d74f7">linperr</a></div><div class="ttdeci">int linperr(const struct linprm *lin, const char *prefix)</div><div class="ttdoc">Print error messages from a linprm struct. </div></div>
 <div class="ttc" id="structlinprm_html_aeaaf26fd243da58fee173b075bed1de7"><div class="ttname"><a href="structlinprm.html#aeaaf26fd243da58fee173b075bed1de7">linprm::piximg</a></div><div class="ttdeci">double * piximg</div><div class="ttdef"><b>Definition:</b> lin.h:615</div></div>
 <div class="ttc" id="structlinprm_html_af3a8524b6c3c11315e4048d4bd6864c8"><div class="ttname"><a href="structlinprm.html#af3a8524b6c3c11315e4048d4bd6864c8">linprm::simple</a></div><div class="ttdeci">int simple</div><div class="ttdef"><b>Definition:</b> lin.h:620</div></div>
 <div class="ttc" id="structlinprm_html_a596f68ff17fce142f36530d72dd838c4"><div class="ttname"><a href="structlinprm.html#a596f68ff17fce142f36530d72dd838c4">linprm::i_naxis</a></div><div class="ttdeci">int i_naxis</div><div class="ttdef"><b>Definition:</b> lin.h:617</div></div>
 <div class="ttc" id="structlinprm_html_a091103ceb860eeed1a280effa0df28df"><div class="ttname"><a href="structlinprm.html#a091103ceb860eeed1a280effa0df28df">linprm::m_crpix</a></div><div class="ttdeci">double * m_crpix</div><div class="ttdef"><b>Definition:</b> lin.h:631</div></div>
 <div class="ttc" id="structlinprm_html_a7ecd987ea3b41b7d0a1c4489e882c1f4"><div class="ttname"><a href="structlinprm.html#a7ecd987ea3b41b7d0a1c4489e882c1f4">linprm::m_disseq</a></div><div class="ttdeci">struct disprm * m_disseq</div><div class="ttdef"><b>Definition:</b> lin.h:632</div></div>
-<div class="ttc" id="structdisprm_html_ac107b9b4c645a461036476290a87ab22"><div class="ttname"><a href="structdisprm.html#ac107b9b4c645a461036476290a87ab22">disprm::maxdis</a></div><div class="ttdeci">double * maxdis</div><div class="ttdef"><b>Definition:</b> dis.h:679</div></div>
+<div class="ttc" id="structdisprm_html_ac107b9b4c645a461036476290a87ab22"><div class="ttname"><a href="structdisprm.html#ac107b9b4c645a461036476290a87ab22">disprm::maxdis</a></div><div class="ttdeci">double * maxdis</div><div class="ttdef"><b>Definition:</b> dis.h:694</div></div>
 <div class="ttc" id="lin_8h_html_aef9ead7c6ea6ab08f3ba3fc6a1c30303"><div class="ttname"><a href="lin_8h.html#aef9ead7c6ea6ab08f3ba3fc6a1c30303">linfree</a></div><div class="ttdeci">int linfree(struct linprm *lin)</div><div class="ttdoc">Destructor for the linprm struct. </div></div>
 <div class="ttc" id="lin_8h_html_a5c01c0991c8d0c4437581a7c1453b09a"><div class="ttname"><a href="lin_8h.html#a5c01c0991c8d0c4437581a7c1453b09a">linset</a></div><div class="ttdeci">int linset(struct linprm *lin)</div><div class="ttdoc">Setup routine for the linprm struct. </div></div>
 <div class="ttc" id="lin_8h_html_a6690044d47c6784a4cc0ccf6f52bfc1fa2544660be2086b8225623e8a7b534dfb"><div class="ttname"><a href="lin_8h.html#a6690044d47c6784a4cc0ccf6f52bfc1fa2544660be2086b8225623e8a7b534dfb">LINERR_SUCCESS</a></div><div class="ttdef"><b>Definition:</b> lin.h:590</div></div>
@@ -782,7 +782,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 15 2015 22:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 21 2015 12:51:09 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

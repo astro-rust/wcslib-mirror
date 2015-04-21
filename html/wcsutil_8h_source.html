@@ -53,7 +53,7 @@
 <div class="contents">
 <a href="wcsutil_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*============================================================================</span></div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"></span></div>
-<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.2 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.3 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment">  Copyright (C) 1995-2015, Mark Calabretta</span></div>
 <div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment">  This file is part of WCSLIB.</span></div>
@@ -75,7 +75,7 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcsutil.h,v 5.2 2015/04/15 12:35:07 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcsutil.h,v 5.3 2015/04/21 02:50:51 mcalabre Exp $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* Summary of the wcsutil routines</span></div>
@@ -368,43 +368,81 @@
 <div class="line"><a name="l00315"></a><span class="lineno">  315</span>&#160;<span class="comment">* Returned:</span></div>
 <div class="line"><a name="l00316"></a><span class="lineno">  316</span>&#160;<span class="comment">*   value     double *  The double value parsed from the string.</span></div>
 <div class="line"><a name="l00317"></a><span class="lineno">  317</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;<span class="comment">*===========================================================================*/</span></div>
-<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;</div>
-<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;<span class="preprocessor">#ifndef WCSLIB_WCSUTIL</span></div>
-<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;<span class="preprocessor">#define WCSLIB_WCSUTIL</span></div>
-<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;</div>
-<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;<span class="keyword">extern</span> <span class="stringliteral">&quot;C&quot;</span> {</div>
-<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;</div>
-<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">wcsutil_blank_fill</a>(<span class="keywordtype">int</span> n, <span class="keywordtype">char</span> c[]);</div>
-<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a9d96f343fc444f8c6f1fa01367c4d765">wcsutil_null_fill</a> (<span class="keywordtype">int</span> n, <span class="keywordtype">char</span> c[]);</div>
-<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;</div>
-<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#a4c7c5a686aaa39f511598b32e944ac68">wcsutil_allEq</a> (<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">double</span> *first);</div>
-<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#ace5c877000ea9cfc7978be31202fea94">wcsutil_Eq</a>(<span class="keywordtype">int</span> nelem, <span class="keywordtype">double</span> tol, <span class="keyword">const</span> <span class="keywordtype">double</span> *arr1,</div>
-<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;                <span class="keyword">const</span> <span class="keywordtype">double</span> *arr2);</div>
-<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#aa5bbbba74625c61cc2aec6f592021239">wcsutil_intEq</a>(<span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">int</span> *arr1, <span class="keyword">const</span> <span class="keywordtype">int</span> *arr2);</div>
-<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#abd917d05f3d66f641a2edf11edc34137">wcsutil_strEq</a>(<span class="keywordtype">int</span> nelem, <span class="keywordtype">char</span> (*arr1)[72], <span class="keywordtype">char</span> (*arr2)[72]);</div>
-<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#afe7f963c2038673015bbce204c4a8171">wcsutil_setAll</a>(<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keywordtype">double</span> *first);</div>
-<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#ab32722081f8cda184d7ada6d734c637c">wcsutil_setAli</a>(<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keywordtype">int</span> *first);</div>
-<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a0d982911e7f694a751f2887ea38890e4">wcsutil_setBit</a>(<span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">int</span> *sel, <span class="keywordtype">int</span> bits, <span class="keywordtype">int</span> *array);</div>
-<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;<span class="keywordtype">char</span> *<a class="code" href="wcsutil_8h.html#a3ef49870f09968c7e6b8703454eceaf7">wcsutil_fptr2str</a>(<span class="keywordtype">int</span> (*func)(<span class="keywordtype">void</span>), <span class="keywordtype">char</span> hext[19]);</div>
-<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#ae8737835ddec9c1a7ae34529151c86e3">wcsutil_str2double</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *buf, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, <span class="keywordtype">double</span> *value);</div>
-<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a>(<span class="keywordtype">char</span> *buf, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, <span class="keywordtype">double</span> value);</div>
-<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;</div>
-<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;}</div>
-<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;</div>
-<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSUTIL */</span><span class="preprocessor"></span></div>
+<div class="line"><a name="l00318"></a><span class="lineno">  318</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00319"></a><span class="lineno">  319</span>&#160;<span class="comment">* wcsutil_dpkey_int() - Convert the data type in a dpkey struct to int</span></div>
+<div class="line"><a name="l00320"></a><span class="lineno">  320</span>&#160;<span class="comment">* --------------------------------------------------------------------</span></div>
+<div class="line"><a name="l00321"></a><span class="lineno">  321</span>&#160;<span class="comment">* INTERNAL USE ONLY.</span></div>
+<div class="line"><a name="l00322"></a><span class="lineno">  322</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00323"></a><span class="lineno">  323</span>&#160;<span class="comment">* wcsutil_dpkey_int(), if necessary, converts the data type in a dpkey struct</span></div>
+<div class="line"><a name="l00324"></a><span class="lineno">  324</span>&#160;<span class="comment">* to floating point.  The double value itself is returned.</span></div>
+<div class="line"><a name="l00325"></a><span class="lineno">  325</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00326"></a><span class="lineno">  326</span>&#160;<span class="comment">* Given and returned:</span></div>
+<div class="line"><a name="l00327"></a><span class="lineno">  327</span>&#160;<span class="comment">*   dp        struct dpkey *</span></div>
+<div class="line"><a name="l00328"></a><span class="lineno">  328</span>&#160;<span class="comment">*                       Parsed contents of a DPja or DQia keyrecords.</span></div>
+<div class="line"><a name="l00329"></a><span class="lineno">  329</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00330"></a><span class="lineno">  330</span>&#160;<span class="comment">* Function return value:</span></div>
+<div class="line"><a name="l00331"></a><span class="lineno">  331</span>&#160;<span class="comment">*             int       The record&#39;s value as int.</span></div>
+<div class="line"><a name="l00332"></a><span class="lineno">  332</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00333"></a><span class="lineno">  333</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00334"></a><span class="lineno">  334</span>&#160;<span class="comment">* wcsutil_dpkey_double() - Convert the data type in a dpkey struct to double</span></div>
+<div class="line"><a name="l00335"></a><span class="lineno">  335</span>&#160;<span class="comment">* --------------------------------------------------------------------------</span></div>
+<div class="line"><a name="l00336"></a><span class="lineno">  336</span>&#160;<span class="comment">* INTERNAL USE ONLY.</span></div>
+<div class="line"><a name="l00337"></a><span class="lineno">  337</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00338"></a><span class="lineno">  338</span>&#160;<span class="comment">* wcsutil_dpkey_double(), if necessary, converts the data type in a dpkey</span></div>
+<div class="line"><a name="l00339"></a><span class="lineno">  339</span>&#160;<span class="comment">* struct to floating point.  The integer value itself is returned.</span></div>
+<div class="line"><a name="l00340"></a><span class="lineno">  340</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00341"></a><span class="lineno">  341</span>&#160;<span class="comment">* Given and returned:</span></div>
+<div class="line"><a name="l00342"></a><span class="lineno">  342</span>&#160;<span class="comment">*   dp        struct dpkey *</span></div>
+<div class="line"><a name="l00343"></a><span class="lineno">  343</span>&#160;<span class="comment">*                       Parsed contents of a DPja or DQia keyrecords.</span></div>
+<div class="line"><a name="l00344"></a><span class="lineno">  344</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00345"></a><span class="lineno">  345</span>&#160;<span class="comment">* Function return value:</span></div>
+<div class="line"><a name="l00346"></a><span class="lineno">  346</span>&#160;<span class="comment">*             double    The record&#39;s value as double.</span></div>
+<div class="line"><a name="l00347"></a><span class="lineno">  347</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00348"></a><span class="lineno">  348</span>&#160;<span class="comment">*===========================================================================*/</span></div>
+<div class="line"><a name="l00349"></a><span class="lineno">  349</span>&#160;</div>
+<div class="line"><a name="l00350"></a><span class="lineno">  350</span>&#160;<span class="preprocessor">#ifndef WCSLIB_WCSUTIL</span></div>
+<div class="line"><a name="l00351"></a><span class="lineno">  351</span>&#160;<span class="preprocessor">#define WCSLIB_WCSUTIL</span></div>
+<div class="line"><a name="l00352"></a><span class="lineno">  352</span>&#160;</div>
+<div class="line"><a name="l00353"></a><span class="lineno">  353</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="dis_8h.html">dis.h</a>&quot;</span></div>
+<div class="line"><a name="l00354"></a><span class="lineno">  354</span>&#160;</div>
+<div class="line"><a name="l00355"></a><span class="lineno">  355</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a name="l00356"></a><span class="lineno">  356</span>&#160;<span class="keyword">extern</span> <span class="stringliteral">&quot;C&quot;</span> {</div>
+<div class="line"><a name="l00357"></a><span class="lineno">  357</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00358"></a><span class="lineno">  358</span>&#160;</div>
+<div class="line"><a name="l00359"></a><span class="lineno">  359</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">wcsutil_blank_fill</a>(<span class="keywordtype">int</span> n, <span class="keywordtype">char</span> c[]);</div>
+<div class="line"><a name="l00360"></a><span class="lineno">  360</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a9d96f343fc444f8c6f1fa01367c4d765">wcsutil_null_fill</a> (<span class="keywordtype">int</span> n, <span class="keywordtype">char</span> c[]);</div>
+<div class="line"><a name="l00361"></a><span class="lineno">  361</span>&#160;</div>
+<div class="line"><a name="l00362"></a><span class="lineno">  362</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#a4c7c5a686aaa39f511598b32e944ac68">wcsutil_allEq</a> (<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">double</span> *first);</div>
+<div class="line"><a name="l00363"></a><span class="lineno">  363</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#ace5c877000ea9cfc7978be31202fea94">wcsutil_Eq</a>(<span class="keywordtype">int</span> nelem, <span class="keywordtype">double</span> tol, <span class="keyword">const</span> <span class="keywordtype">double</span> *arr1,</div>
+<div class="line"><a name="l00364"></a><span class="lineno">  364</span>&#160;                <span class="keyword">const</span> <span class="keywordtype">double</span> *arr2);</div>
+<div class="line"><a name="l00365"></a><span class="lineno">  365</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#aa5bbbba74625c61cc2aec6f592021239">wcsutil_intEq</a>(<span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">int</span> *arr1, <span class="keyword">const</span> <span class="keywordtype">int</span> *arr2);</div>
+<div class="line"><a name="l00366"></a><span class="lineno">  366</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#abd917d05f3d66f641a2edf11edc34137">wcsutil_strEq</a>(<span class="keywordtype">int</span> nelem, <span class="keywordtype">char</span> (*arr1)[72], <span class="keywordtype">char</span> (*arr2)[72]);</div>
+<div class="line"><a name="l00367"></a><span class="lineno">  367</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#afe7f963c2038673015bbce204c4a8171">wcsutil_setAll</a>(<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keywordtype">double</span> *first);</div>
+<div class="line"><a name="l00368"></a><span class="lineno">  368</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#ab32722081f8cda184d7ada6d734c637c">wcsutil_setAli</a>(<span class="keywordtype">int</span> nvec, <span class="keywordtype">int</span> nelem, <span class="keywordtype">int</span> *first);</div>
+<div class="line"><a name="l00369"></a><span class="lineno">  369</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a0d982911e7f694a751f2887ea38890e4">wcsutil_setBit</a>(<span class="keywordtype">int</span> nelem, <span class="keyword">const</span> <span class="keywordtype">int</span> *sel, <span class="keywordtype">int</span> bits, <span class="keywordtype">int</span> *array);</div>
+<div class="line"><a name="l00370"></a><span class="lineno">  370</span>&#160;<span class="keywordtype">char</span> *<a class="code" href="wcsutil_8h.html#a3ef49870f09968c7e6b8703454eceaf7">wcsutil_fptr2str</a>(<span class="keywordtype">int</span> (*func)(<span class="keywordtype">void</span>), <span class="keywordtype">char</span> hext[19]);</div>
+<div class="line"><a name="l00371"></a><span class="lineno">  371</span>&#160;<span class="keywordtype">int</span>  <a class="code" href="wcsutil_8h.html#ae8737835ddec9c1a7ae34529151c86e3">wcsutil_str2double</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *buf, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, <span class="keywordtype">double</span> *value);</div>
+<div class="line"><a name="l00372"></a><span class="lineno">  372</span>&#160;<span class="keywordtype">void</span> <a class="code" href="wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a>(<span class="keywordtype">char</span> *buf, <span class="keyword">const</span> <span class="keywordtype">char</span> *format, <span class="keywordtype">double</span> value);</div>
+<div class="line"><a name="l00373"></a><span class="lineno">  373</span>&#160;<span class="keywordtype">int</span>    <a class="code" href="wcsutil_8h.html#adb3a09144a7f62a728ead952fbfef8d6">wcsutil_dpkey_int</a>(<span class="keyword">struct</span> <a class="code" href="structdpkey.html">dpkey</a> *dp);</div>
+<div class="line"><a name="l00374"></a><span class="lineno">  374</span>&#160;<span class="keywordtype">double</span> <a class="code" href="wcsutil_8h.html#a751292c561fe91824127d43cfc1e1ce1">wcsutil_dpkey_double</a>(<span class="keyword">struct</span> <a class="code" href="structdpkey.html">dpkey</a> *dp);</div>
+<div class="line"><a name="l00375"></a><span class="lineno">  375</span>&#160;</div>
+<div class="line"><a name="l00376"></a><span class="lineno">  376</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a name="l00377"></a><span class="lineno">  377</span>&#160;}</div>
+<div class="line"><a name="l00378"></a><span class="lineno">  378</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00379"></a><span class="lineno">  379</span>&#160;</div>
+<div class="line"><a name="l00380"></a><span class="lineno">  380</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSUTIL */</span><span class="preprocessor"></span></div>
+<div class="ttc" id="dis_8h_html"><div class="ttname"><a href="dis_8h.html">dis.h</a></div></div>
+<div class="ttc" id="structdpkey_html"><div class="ttname"><a href="structdpkey.html">dpkey</a></div><div class="ttdoc">Store for DPja and DQia keyvalues. </div><div class="ttdef"><b>Definition:</b> dis.h:667</div></div>
 <div class="ttc" id="wcsutil_8h_html_aa5bbbba74625c61cc2aec6f592021239"><div class="ttname"><a href="wcsutil_8h.html#aa5bbbba74625c61cc2aec6f592021239">wcsutil_intEq</a></div><div class="ttdeci">int wcsutil_intEq(int nelem, const int *arr1, const int *arr2)</div><div class="ttdoc">Test for equality of two int arrays. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a9d96f343fc444f8c6f1fa01367c4d765"><div class="ttname"><a href="wcsutil_8h.html#a9d96f343fc444f8c6f1fa01367c4d765">wcsutil_null_fill</a></div><div class="ttdeci">void wcsutil_null_fill(int n, char c[])</div><div class="ttdoc">Fill a character string with NULLs. </div></div>
 <div class="ttc" id="wcsutil_8h_html_abd917d05f3d66f641a2edf11edc34137"><div class="ttname"><a href="wcsutil_8h.html#abd917d05f3d66f641a2edf11edc34137">wcsutil_strEq</a></div><div class="ttdeci">int wcsutil_strEq(int nelem, char(*arr1)[72], char(*arr2)[72])</div><div class="ttdoc">Test for equality of two string arrays. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a0d982911e7f694a751f2887ea38890e4"><div class="ttname"><a href="wcsutil_8h.html#a0d982911e7f694a751f2887ea38890e4">wcsutil_setBit</a></div><div class="ttdeci">void wcsutil_setBit(int nelem, const int *sel, int bits, int *array)</div><div class="ttdoc">Set bits in selected elements of an array. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a4c7c5a686aaa39f511598b32e944ac68"><div class="ttname"><a href="wcsutil_8h.html#a4c7c5a686aaa39f511598b32e944ac68">wcsutil_allEq</a></div><div class="ttdeci">int wcsutil_allEq(int nvec, int nelem, const double *first)</div><div class="ttdoc">Test for equality of a particular vector element. </div></div>
+<div class="ttc" id="wcsutil_8h_html_a751292c561fe91824127d43cfc1e1ce1"><div class="ttname"><a href="wcsutil_8h.html#a751292c561fe91824127d43cfc1e1ce1">wcsutil_dpkey_double</a></div><div class="ttdeci">double wcsutil_dpkey_double(struct dpkey *dp)</div><div class="ttdoc">Convert the data type in a dpkey struct to double. </div></div>
 <div class="ttc" id="wcsutil_8h_html_afe7f963c2038673015bbce204c4a8171"><div class="ttname"><a href="wcsutil_8h.html#afe7f963c2038673015bbce204c4a8171">wcsutil_setAll</a></div><div class="ttdeci">void wcsutil_setAll(int nvec, int nelem, double *first)</div><div class="ttdoc">Set a particular vector element. </div></div>
 <div class="ttc" id="wcsutil_8h_html_ace5c877000ea9cfc7978be31202fea94"><div class="ttname"><a href="wcsutil_8h.html#ace5c877000ea9cfc7978be31202fea94">wcsutil_Eq</a></div><div class="ttdeci">int wcsutil_Eq(int nelem, double tol, const double *arr1, const double *arr2)</div><div class="ttdoc">Test for equality of two double arrays. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a38322fa65b3bad54552d374d873ad037"><div class="ttname"><a href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">wcsutil_blank_fill</a></div><div class="ttdeci">void wcsutil_blank_fill(int n, char c[])</div><div class="ttdoc">Fill a character string with blanks. </div></div>
+<div class="ttc" id="wcsutil_8h_html_adb3a09144a7f62a728ead952fbfef8d6"><div class="ttname"><a href="wcsutil_8h.html#adb3a09144a7f62a728ead952fbfef8d6">wcsutil_dpkey_int</a></div><div class="ttdeci">int wcsutil_dpkey_int(struct dpkey *dp)</div><div class="ttdoc">Convert the data type in a dpkey struct to int. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a1f7aec8e3deb2a3f206f81f0cdc50843"><div class="ttname"><a href="wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a></div><div class="ttdeci">void wcsutil_double2str(char *buf, const char *format, double value)</div><div class="ttdoc">Translate double to string ignoring the locale. </div></div>
 <div class="ttc" id="wcsutil_8h_html_a3ef49870f09968c7e6b8703454eceaf7"><div class="ttname"><a href="wcsutil_8h.html#a3ef49870f09968c7e6b8703454eceaf7">wcsutil_fptr2str</a></div><div class="ttdeci">char * wcsutil_fptr2str(int(*func)(void), char hext[19])</div><div class="ttdoc">Translate pointer-to-function to string. </div></div>
 <div class="ttc" id="wcsutil_8h_html_ab32722081f8cda184d7ada6d734c637c"><div class="ttname"><a href="wcsutil_8h.html#ab32722081f8cda184d7ada6d734c637c">wcsutil_setAli</a></div><div class="ttdeci">void wcsutil_setAli(int nvec, int nelem, int *first)</div><div class="ttdoc">Set a particular vector element. </div></div>
@@ -412,7 +450,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 15 2015 22:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 21 2015 12:51:09 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

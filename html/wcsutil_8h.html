@@ -53,7 +53,8 @@
 <div class="title">wcsutil.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-
+<div class="textblock"><code>#include &quot;<a class="el" href="dis_8h_source.html">dis.h</a>&quot;</code><br />
+</div>
 <p><a href="wcsutil_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
@@ -94,6 +95,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a> (char *buf, const char *format, double value)</td></tr>
 <tr class="memdesc:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate double to string ignoring the locale.  <a href="#a1f7aec8e3deb2a3f206f81f0cdc50843">More...</a><br /></td></tr>
 <tr class="separator:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb3a09144a7f62a728ead952fbfef8d6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#adb3a09144a7f62a728ead952fbfef8d6">wcsutil_dpkey_int</a> (struct <a class="el" href="structdpkey.html">dpkey</a> *dp)</td></tr>
+<tr class="memdesc:adb3a09144a7f62a728ead952fbfef8d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the data type in a dpkey struct to int.  <a href="#adb3a09144a7f62a728ead952fbfef8d6">More...</a><br /></td></tr>
+<tr class="separator:adb3a09144a7f62a728ead952fbfef8d6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a751292c561fe91824127d43cfc1e1ce1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a751292c561fe91824127d43cfc1e1ce1">wcsutil_dpkey_double</a> (struct <a class="el" href="structdpkey.html">dpkey</a> *dp)</td></tr>
+<tr class="memdesc:a751292c561fe91824127d43cfc1e1ce1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert the data type in a dpkey struct to double.  <a href="#a751292c561fe91824127d43cfc1e1ce1">More...</a><br /></td></tr>
+<tr class="separator:a751292c561fe91824127d43cfc1e1ce1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Simple utility functions for <b>internal use only</b> by WCSLIB. They are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! </p>
@@ -641,10 +648,60 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a class="anchor" id="adb3a09144a7f62a728ead952fbfef8d6"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcsutil_dpkey_int </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structdpkey.html">dpkey</a> *&#160;</td>
+          <td class="paramname"><em>dp</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>INTERNAL USE ONLY.</b></p>
+<p><b>wcsutil_dpkey_int</b>(), if necessary, converts the data type in a dpkey struct to floating point. The double value itself is returned.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Parsed contents of a DPja or DQia keyrecords.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The record's value as int. </dd></dl>
+
+</div>
+</div>
+<a class="anchor" id="a751292c561fe91824127d43cfc1e1ce1"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double wcsutil_dpkey_double </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structdpkey.html">dpkey</a> *&#160;</td>
+          <td class="paramname"><em>dp</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>INTERNAL USE ONLY.</b></p>
+<p><b>wcsutil_dpkey_double</b>(), if necessary, converts the data type in a dpkey struct to floating point. The integer value itself is returned.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Parsed contents of a DPja or DQia keyrecords.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The record's value as double. </dd></dl>
+
+</div>
+</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 15 2015 22:35:26 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 21 2015 12:51:10 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

@@ -63,7 +63,7 @@
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdpkey.html">dpkey</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store for DPja and DQia keyrecords.  <a href="structdpkey.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store for DPja and DQia keyvalues.  <a href="structdpkey.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html">disprm</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distortion parameters.  <a href="structdisprm.html#details">More...</a><br /></td></tr>
@@ -179,8 +179,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], <span class="keywordtype">int</span> ncrd, \</div>
-<div class="line">const <span class="keywordtype">double</span> rawcrd[], <span class="keywordtype">double</span> *discrd</div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], \</div>
+<div class="line">int ncrd, <span class="keyword">const</span> <span class="keywordtype">double</span> rawcrd[], <span class="keywordtype">double</span> *discrd</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -193,8 +193,8 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], <span class="keywordtype">int</span> ncrd, \</div>
-<div class="line">const <span class="keywordtype">double</span> discrd[], <span class="keywordtype">double</span> rawcrd[]</div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> iparm[], <span class="keyword">const</span> <span class="keywordtype">double</span> dparm[], \</div>
+<div class="line">int ncrd, <span class="keyword">const</span> <span class="keywordtype">double</span> discrd[], <span class="keywordtype">double</span> *rawcrd</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -329,18 +329,20 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p><b>dpfill</b>() is a utility routine to aid in filling the contents of the dpkey struct. No checks are done on the validity of the inputs.</p>
+<p>WCS Paper IV specifies the syntax of a record-valued keyword as </p><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;keyword = &#39;&lt;field-specifier&gt;: &lt;float&gt;&#39;</div>
+</div><!-- fragment --><p>However, some DPja and DQia record values, such as those of DPja.NAXES and DPja.AXIS.j, are intrinsically integer-valued. While FITS header parsers are not expected to know in advance which of DPja and DQia are integral and which are floating point, if the record's value parses as an integer (i.e. without decimal point or exponent), then preferably enter it into the dpkey struct as an integer. Either way, it doesn't matter as <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> accepts either data type for all record values.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Store for DPja and DQia keyrecords.</td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Store for DPja and DQia keyvalues.</td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">keyword</td><td></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">field</td><td>These arguments are concatenated with an intervening &quot;.&quot; to construct the full record field name, i.e. including the keyword name, DPja or DQia (but excluding the colon delimiter which is NOT part of the name). Either may be given as a NULL pointer. Set both NULL to omit setting this component of the struct. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">j</td><td>Axis number (1-relative), i.e. the j in DPja or i in DQia. Can be given as 0, in which case the axis number will be obtained from the keyword component of the field name which must either have been given or preset. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">type</td><td>Data type of the record's value<ul>
-<li>1: Integer,</li>
-<li>2: Floating point. </li>
+<li>0: Integer,</li>
+<li>1: Floating point. </li>
 </ul>
 </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ival</td><td>For type == 1, the integer value of the record. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ival</td><td>For type == 0, the integer value of the record. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">fval</td><td>For type == 1, the floating point value of the record.</td></tr>
   </table>
   </dd>
@@ -942,7 +944,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 15 2015 22:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 21 2015 12:51:09 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

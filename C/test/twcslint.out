@@ -489,7 +489,6 @@ END
    28 others were not recognized as WCS keyrecords.
 
 The rejected keyrecords do not conform strictly to the FITS WCS standard.
-WARNING, no primary coordinate representation.
 
 wcslint test header
        flag: 137
