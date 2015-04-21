@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab2.c,v 5.3 2015/04/21 02:50:52 mcalabre Exp $
+  $Id: ttab2.c,v 5.3.1.1 2015/04/21 02:54:03 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * ttab2 tests the -TAB routines using PGPLOT for graphical display.  It
