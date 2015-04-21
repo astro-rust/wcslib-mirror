@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.3.1.2 2015/04/21 12:43:13 mcalabre Exp $
+  $Id: tdis1.c,v 5.3.1.3 2015/04/21 14:03:00 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -60,8 +60,9 @@ int main(int argc, char *argv[])
   char *infile = "TPV7.fits";
 
   char keyrec[81], header[288001], *disfn;
-  int  gotend, iblock, ikeyrec, inc, itest, j, k, n, naxis[2], naxis1, naxis2,
-       nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2, status;
+  int  dopoly, gotend, iblock, ikeyrec, inc, itest, j, k, n, naxis[2], naxis1,
+       naxis2, nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2,
+       status;
   clock_t t0, tp2x, tx2p;
   double absmax, dp1, dp2, *img, *img1, *img2, pix[8], pixblc[2], pixsamp[2],
          pixtrc[2], px, *px0, *px1, pxi[8], rel, resid, relmax;
@@ -151,23 +152,30 @@ int main(int argc, char *argv[])
     return 1;
   }
 
-  /* Copy it and translate to Polynomial for later use. */
-  wcspol.flag = -1;
-  if (wcscopy(1, wcs, &wcspol)) {
-    wcsperr(wcs, 0x0);
-    return 1;
+  /* Is it TPV? */
+  dopoly = 0;
+  if (strcmp(wcs->ctype[0], "RA---TPV") == 0) {
+    /* Copy it and translate to Polynomial for later use. */
+    wcspol.flag = -1;
+    if (wcscopy(1, wcs, &wcspol)) {
+      wcsperr(wcs, 0x0);
+      return 1;
+    }
+
+    /* Translate TPV to Polynomial. */
+    tpv2poly(&wcspol);
+
+    wcspol.flag = -1;
+    if (wcsset(&wcspol)) {
+      wcsperr(&wcspol, 0x0);
+      return 1;
+    }
+
+    dopoly = 1;
   }
 
-  /* Translate TPV to Polynomial. */
-  tpv2poly(&wcspol);
 
-  if (wcsset(&wcspol)) {
-    wcsperr(&wcspol, 0x0);
-    return 1;
-  }
-
-
-  /* Translate the TPV "projection" into a sequent distortion. */
+  /* wcsset() translates the TPV "projection" into a sequent distortion. */
   if (wcsset(wcs)) {
     wcsperr(wcs, 0x0);
     return 1;
@@ -190,6 +198,8 @@ int main(int argc, char *argv[])
   pixtrc[1]  =  0.75 * naxis[1];
   pixsamp[0] = (pixtrc[0] - pixblc[0])/512.0;
   pixsamp[1] = (pixtrc[1] - pixblc[1])/512.0;
+  if (pixsamp[0] < 1.0) pixsamp[0] = 1.0;
+  if (pixsamp[1] < 1.0) pixsamp[1] = 1.0;
 
   if (linwarp(lin, pixblc, pixtrc, pixsamp, &nsamp,
               maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot)) {
@@ -215,8 +225,8 @@ int main(int argc, char *argv[])
                    avgdis[0], avgdis[1], *avgtot,
                    rmsdis[0], rmsdis[1], *rmstot);
 
-  /* Exercise diswarp() as well. */
   if (lin->disseq) {
+    /* Exercise diswarp() as well. */
     wcsprintf("\n");
 
     /* Define a rectangle in intermediate pixel coordinates that just */
@@ -316,11 +326,17 @@ int main(int argc, char *argv[])
   img1 = img;
   img2 = img + 2*n;
 
-  disfn = "TPV";
   for (itest = 0; itest < 2; itest++) {
     if (itest) {
-      disfn = "Polynomial";
+      if (!dopoly) break;
+
       lin = &(wcspol.lin);
+    }
+
+    if (lin->dispre) {
+      disfn = lin->dispre->dtype[0];
+    } else if (lin->disseq) {
+      disfn = lin->disseq->dtype[0];
     }
 
     wcsprintf("\n");
@@ -421,66 +437,68 @@ int main(int argc, char *argv[])
     }
   }
 
-  wcsprintf("\n");
-
 
   /* Compare TPV with Polynomial over the test domain. */
-  nTest  = 0;
-  nFail  = 0;
-  absmax = 0.0;
-  lintpv = &(wcs->lin);
-  linpol = &(wcspol.lin);
-  for (p2 = 1; p2 <= naxis2; p2 += inc) {
-    k = 0;
-    for (p1 = 1; p1 <= naxis1; p1 += inc) {
-      px0[k++] = (double)p1;
-      px0[k++] = (double)p2;
-    }
+  if (dopoly) {
+    wcsprintf("\n");
 
-    if (linp2x(lintpv, n, 2, px0, img1)) {
-      linperr(lintpv, 0x0);
-      break;
-    }
-
-    if (linp2x(linpol, n, 2, px0, img2)) {
-      linperr(linpol, 0x0);
-      break;
-    }
-
-    /* Check agreement. */
-    k = 0;
-    for (k = 0; k < 2*n ; k += 2) {
-      dp1 = fabs(img2[k]   - img1[k]);
-      dp2 = fabs(img2[k+1] - img1[k+1]);
-
-      resid = (dp1 > dp2) ? dp1 : dp2;
-      if (resid > absmax) absmax = resid;
-
-      if (resid > ATOL) {
-        nFail++;
-        wcsprintf("TPV - Polynomial disagreement:\n");
-        wcsprintf("    pix: %18.12f %18.12f\n", px0[k],  px0[k+1]);
-        wcsprintf(" -> TPV: %18.12f %18.12f\n", img1[k], img1[k+1]);
-        wcsprintf(" -> Pol: %18.12f %18.12f\n", img2[k], img2[k+1]);
-        wcsprintf("\n");
-        continue;
+    nTest  = 0;
+    nFail  = 0;
+    absmax = 0.0;
+    lintpv = &(wcs->lin);
+    linpol = &(wcspol.lin);
+    for (p2 = 1; p2 <= naxis2; p2 += inc) {
+      k = 0;
+      for (p1 = 1; p1 <= naxis1; p1 += inc) {
+        px0[k++] = (double)p1;
+        px0[k++] = (double)p2;
       }
+
+      if (linp2x(lintpv, n, 2, px0, img1)) {
+        linperr(lintpv, 0x0);
+        break;
+      }
+
+      if (linp2x(linpol, n, 2, px0, img2)) {
+        linperr(linpol, 0x0);
+        break;
+      }
+
+      /* Check agreement. */
+      k = 0;
+      for (k = 0; k < 2*n ; k += 2) {
+        dp1 = fabs(img2[k]   - img1[k]);
+        dp2 = fabs(img2[k+1] - img1[k+1]);
+
+        resid = (dp1 > dp2) ? dp1 : dp2;
+        if (resid > absmax) absmax = resid;
+
+        if (resid > ATOL) {
+          nFail++;
+          wcsprintf("TPV - Polynomial disagreement:\n");
+          wcsprintf("    pix: %18.12f %18.12f\n", px0[k],  px0[k+1]);
+          wcsprintf(" -> TPV: %18.12f %18.12f\n", img1[k], img1[k+1]);
+          wcsprintf(" -> Pol: %18.12f %18.12f\n", img2[k], img2[k+1]);
+          wcsprintf("\n");
+          continue;
+        }
+      }
+
+      nTest += n;
     }
 
-    nTest += n;
-  }
+    wcsprintf("linp2x, TPV vs Polynomial distortions:\n"
+      "  Completed %d comparisons.\n"
+      "  Maximum absolute disagreement = %.2e units.\n", nTest, absmax);
+    wcsprintf("\n");
 
-  wcsprintf("linp2x, TPV vs Polynomial distortions:\n"
-    "  Completed %d comparisons.\n"
-    "  Maximum absolute disagreement = %.2e units.\n", nTest, absmax);
-  wcsprintf("\n");
+    if (nFail) {
+      wcsprintf("FAIL: %d comparisons exceed reporting tolerance.\n", nFail);
 
-  if (nFail) {
-    wcsprintf("FAIL: %d comparisons exceed reporting tolerance.\n", nFail);
-
-  } else {
-    wcsprintf("PASS: All TPV vs Polynomial comparisons are within reporting "
-              "tolerance.\n");
+    } else {
+      wcsprintf("PASS: All TPV vs Polynomial comparisons are within "
+                "reporting tolerance.\n");
+    }
   }
 
 
@@ -520,14 +538,15 @@ int tpv2poly(struct wcsprm *wcs)
     return 1;
   }
 
+  /* Set values in the disprm struct. */
   dis->flag = -1;
   disndp(22 + 3*wcs->npv);
   lindis(2, &(wcs->lin), dis);
 
 
-  /* Set values in the disprm struct. */
-  sprintf(dis->dtype[0], "Polynomial");
-  sprintf(dis->dtype[1], "Polynomial");
+  /* The asterisk after the name prevents translation to TPD. */
+  sprintf(dis->dtype[0], "Polynomial*");
+  sprintf(dis->dtype[1], "Polynomial*");
 
   keyp = dis->dp;
   for (i = 1; i <= 2; i++) {
