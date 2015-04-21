@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.3 - an implementation of the FITS WCS standard.
+  WCSLIB 5.4 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.3.1.1 2015/04/21 02:54:02 mcalabre Exp mcalabre $
+  $Id: dis.h,v 5.4 2015/04/21 14:41:05 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.3 - experimental C routines that implement proposed extensions to
+* WCSLIB 5.4 - experimental C routines that implement proposed extensions to
 * the FITS World Coordinate System (WCS) standard.  Refer to
 *
 *   "Representations of distortions in FITS world coordinate systems",
@@ -62,13 +62,13 @@
 * explicitly - refer to the explanation of disprm::flag.
 *
 * disp2x() and disx2p() implement the WCS distortion functions, disp2x() using
-* separate functions, such as dispoly() and tpv7(), to do the computation.
+* separate functions, such as dispoly() and tpd7(), to do the computation.
 *
 * An auxiliary routine, diswarp(), computes various measures of the distortion
 * over a specified range of coordinates.
 *
-* PLEASE NOTE: Distortions are not currently handled by wcspih(), wcsbth(),
-*              wcssub(), wcscompare(), or wcshdo().
+* PLEASE NOTE: Distortions are not currently handled by wcsbth(), wcssub(),
+*              wcscompare(), or wcshdo().
 *
 *
 * disndp() - Memory allocation for DPja and DQia
@@ -655,11 +655,11 @@ enum dis_errmsg_enum {
 };
 
 /* For use in declaring distortion function prototypes (= DISX2P_ARGS). */
-#define DISP2X_ARGS const int iparm[], const double dparm[], \
+#define DISP2X_ARGS int inverse, const int iparm[], const double dparm[], \
 int ncrd, const double rawcrd[], double *discrd
 
 /* For use in declaring de-distortion function prototypes (= DISP2X_ARGS). */
-#define DISX2P_ARGS const int iparm[], const double dparm[], \
+#define DISX2P_ARGS int inverse, const int iparm[], const double dparm[], \
 int ncrd, const double discrd[], double *rawcrd
 
 
@@ -758,17 +758,22 @@ int diswarp(struct disprm *dis, const double pixblc[], const double pixtrc[],
 
 /* Specialist distortion functions (internal use only). */
 int polyset(int j, struct disprm *dis);
+int pol2tpd(int j, struct disprm *dis);
 int dispoly(DISP2X_ARGS);
 
+int tpdset(int j, struct disprm *dis);
 int tpvset(int j, struct disprm *dis);
+int sipset(int j, struct disprm *dis);
 
-int tpv1(DISP2X_ARGS);
-int tpv2(DISP2X_ARGS);
-int tpv3(DISP2X_ARGS);
-int tpv4(DISP2X_ARGS);
-int tpv5(DISP2X_ARGS);
-int tpv6(DISP2X_ARGS);
-int tpv7(DISP2X_ARGS);
+int tpd1(DISP2X_ARGS);
+int tpd2(DISP2X_ARGS);
+int tpd3(DISP2X_ARGS);
+int tpd4(DISP2X_ARGS);
+int tpd5(DISP2X_ARGS);
+int tpd6(DISP2X_ARGS);
+int tpd7(DISP2X_ARGS);
+int tpd8(DISP2X_ARGS);
+int tpd9(DISP2X_ARGS);
 
 #ifdef __cplusplus
 }

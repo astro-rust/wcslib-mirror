@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 5.3 and its test suite.
+# GNU makefile for building WCSLIB 5.4 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.3.1.1 2015/04/21 02:54:02 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 5.4 2015/04/21 14:41:05 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -289,7 +289,7 @@ cleaner : clean
 	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr twcslint
 	-  $(RM) tofits
 	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
-	-  $(RM) TPV3.fits TPV5.fits TPV7.fits
+	-  $(RM) TPV3.fits TPV5.fits TPV7.fits SIP.fits
 	-  $(RM) t*_cfitsio test_results
 
 cleanest distclean realclean : cleaner

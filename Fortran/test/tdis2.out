@@ -58,8 +58,10 @@ Testing WCSLIB Fortran disprm access routines (tdis2.f)
                2.0010       2.0020    
      totdis:   3.0000    
       axmap: 0x<address>
- axmap[0][]:     1     2
- axmap[1][]:     2     1
+ axmap[0][]:     0     1
+                 0     1
+ axmap[1][]:     1     0
+                 1     0
        Nhat: 0x<address>
                  2     2
      offset: 0x<address>
@@ -69,8 +71,8 @@ offset[1][]:   0.0000       0.0000
  scale[0][]:   1.0000       1.0000    
  scale[1][]:   1.0000       1.0000    
       iparm: 0x<address>
- iparm[0][]:            2           40
- iparm[1][]:            2           40
+ iparm[0][]:            1            5           40           40            1
+ iparm[1][]:            1            5           40           40            0
       dparm: 0x<address>
  dparm[0][]:   0.30939      0.98842      0.0000      -0.0021924    2.8381e-06
                0.0000       3.6848e-06   9.6423e-10   0.0000       6.0581e-10
@@ -92,8 +94,8 @@ offset[1][]:   0.0000       0.0000
        ndis: 2
         err: 0x0
      disp2x: 0x<address>
-  disp2x[0]: 0x<address>  (= tpv7)
-  disp2x[1]: 0x<address>  (= tpv7)
+  disp2x[0]: 0x<address>  (= tpd7)
+  disp2x[1]: 0x<address>  (= tpd7)
      disx2p: 0x<address>
   disx2p[0]: 0x0
   disx2p[1]: 0x0
@@ -163,8 +165,10 @@ offset[1][]:   0.0000       0.0000
                2.0010       2.0020    
      totdis:   3.0000    
       axmap: 0x<address>
- axmap[0][]:     1     2
- axmap[1][]:     2     1
+ axmap[0][]:     0     1
+                 0     1
+ axmap[1][]:     1     0
+                 1     0
        Nhat: 0x<address>
                  2     2
      offset: 0x<address>
@@ -174,8 +178,8 @@ offset[1][]:   0.0000       0.0000
  scale[0][]:   1.0000       1.0000    
  scale[1][]:   1.0000       1.0000    
       iparm: 0x<address>
- iparm[0][]:            2           40
- iparm[1][]:            2           40
+ iparm[0][]:            1            5           40           40            1
+ iparm[1][]:            1            5           40           40            0
       dparm: 0x<address>
  dparm[0][]:   0.30939      0.98842      0.0000      -0.0021924    2.8381e-06
                0.0000       3.6848e-06   9.6423e-10   0.0000       6.0581e-10
@@ -197,8 +201,8 @@ offset[1][]:   0.0000       0.0000
        ndis: 2
         err: 0x0
      disp2x: 0x<address>
-  disp2x[0]: 0x<address>  (= tpv7)
-  disp2x[1]: 0x<address>  (= tpv7)
+  disp2x[0]: 0x<address>  (= tpd7)
+  disp2x[1]: 0x<address>  (= tpd7)
      disx2p: 0x<address>
   disx2p[0]: 0x0
   disx2p[1]: 0x0
@@ -268,8 +272,10 @@ offset[1][]:   0.0000       0.0000
                2.0010       2.0020    
      totdis:   3.0000    
       axmap: 0x<address>
- axmap[0][]:     1     2
- axmap[1][]:     2     1
+ axmap[0][]:     0     1
+                 0     1
+ axmap[1][]:     1     0
+                 1     0
        Nhat: 0x<address>
                  2     2
      offset: 0x<address>
@@ -279,8 +285,8 @@ offset[1][]:   0.0000       0.0000
  scale[0][]:   1.0000       1.0000    
  scale[1][]:   1.0000       1.0000    
       iparm: 0x<address>
- iparm[0][]:            2           40
- iparm[1][]:            2           40
+ iparm[0][]:            1            5           40           40            1
+ iparm[1][]:            1            5           40           40            0
       dparm: 0x<address>
  dparm[0][]:   0.30939      0.98842      0.0000      -0.0021924    2.8381e-06
                0.0000       3.6848e-06   9.6423e-10   0.0000       6.0581e-10
@@ -302,8 +308,8 @@ offset[1][]:   0.0000       0.0000
        ndis: 2
         err: 0x0
      disp2x: 0x<address>
-  disp2x[0]: 0x<address>  (= tpv7)
-  disp2x[1]: 0x<address>  (= tpv7)
+  disp2x[0]: 0x<address>  (= tpd7)
+  disp2x[1]: 0x<address>  (= tpd7)
      disx2p: 0x<address>
   disx2p[0]: 0x0
   disx2p[1]: 0x0

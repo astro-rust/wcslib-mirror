@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 5.3 - an implementation of the FITS WCS standard.
+# WCSLIB 5.4 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: TPV7.keyrec,v 5.3.1.1 2015/04/21 02:54:03 mcalabre Exp mcalabre $
+# $Id: TPV7.keyrec,v 5.4 2015/04/21 14:41:06 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the handling of the "TPV" projection
@@ -126,18 +126,18 @@ DQ1A    = 'TPV.4:   2.8380911E-06' / TPV coefficient: xx
 DQ1A    = 'TPV.6:   3.6847677E-06' / TPV coefficient: yy
 DQ1A    = 'TPV.7:   9.6423020E-10' / TPV coefficient: xxx
 DQ1A    = 'TPV.9:   6.0581305E-10' / TPV coefficient: xyy
-DQ1A    = 'TPV.11: -4.0302249E-09' / TPV coefficient: xyy
-DQ1A    = 'TPV.12:  1.7927040E-12' / TPV coefficient: rrr
-DQ1A    = 'TPV.14:  3.5994619E-12' / TPV coefficient: xxxx
-DQ1A    = 'TPV.16:  1.7547166E-12' / TPV coefficient: xxyy
-DQ1A    = 'TPV.17: -2.0309873E-17' / TPV coefficient: yyyy
-DQ1A    = 'TPV.19: -2.2638628E-17' / TPV coefficient: xxxxx
-DQ1A    = 'TPV.21:  3.6912827E-18' / TPV coefficient: xxxyy
-DQ1A    = 'TPV.23: -3.7770972E-16' / TPV coefficient: xyyyy
-DQ1A    = 'TPV.24:  4.0080945E-20' / TPV coefficient: rrrrr
-DQ1A    = 'TPV.26:  1.1799892E-19' / TPV coefficient: xxxxxx
-DQ1A    = 'TPV.28:  1.1810387E-19' / TPV coefficient: xxxxyy
-DQ1A    = 'TPV.30:  4.0113938E-20' / TPV coefficient: xxyyyy
+DQ1A    = 'TPV.11: -4.0302249E-09' / TPV coefficient: rrr
+DQ1A    = 'TPV.12:  1.7927040E-12' / TPV coefficient: xxxx
+DQ1A    = 'TPV.14:  3.5994619E-12' / TPV coefficient: xxyy
+DQ1A    = 'TPV.16:  1.7547166E-12' / TPV coefficient: yyyy
+DQ1A    = 'TPV.17: -2.0309873E-17' / TPV coefficient: xxxxx
+DQ1A    = 'TPV.19: -2.2638628E-17' / TPV coefficient: xxxyy
+DQ1A    = 'TPV.21:  3.6912827E-18' / TPV coefficient: xyyyy
+DQ1A    = 'TPV.23: -3.7770972E-16' / TPV coefficient: rrrrr
+DQ1A    = 'TPV.24:  4.0080945E-20' / TPV coefficient: xxxxxx
+DQ1A    = 'TPV.26:  1.1799892E-19' / TPV coefficient: xxxxyy
+DQ1A    = 'TPV.28:  1.1810387E-19' / TPV coefficient: xxyyyy
+DQ1A    = 'TPV.30:  4.0113938E-20' / TPV coefficient: yyyyyy
 DQ1A    = 'TPV.31:  3.0321154E-25' / TPV coefficient: xxxxxxx
 DQ1A    = 'TPV.33:  6.3742904E-25' / TPV coefficient: xxxxxyy
 DQ1A    = 'TPV.35:  2.0537657E-25' / TPV coefficient: xxxyyyy
