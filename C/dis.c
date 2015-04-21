@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.2.1.2 2015/04/18 07:46:19 mcalabre Exp $
+  $Id: dis.c,v 5.2.1.3 2015/04/21 01:42:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -349,7 +349,7 @@ int disprt(const struct disprm *dis)
 
 {
   char hext[32];
-  int i, j, k;
+  int i, j, k, naxis;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
 
@@ -357,13 +357,17 @@ int disprt(const struct disprm *dis)
     wcsprintf("The disprm struct is UNINITIALIZED.\n");
     return 0;
   }
+
+  naxis = dis->naxis;
+
+
   wcsprintf("       flag: %d\n", dis->flag);
 
   /* Parameters supplied. */
-  wcsprintf("      naxis: %d\n", dis->naxis);
+  wcsprintf("      naxis: %d\n", naxis);
 
   WCSPRINTF_PTR("      dtype: ", dis->dtype, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("             \"%s\"\n", dis->dtype[j]);
   }
 
@@ -382,7 +386,7 @@ int disprt(const struct disprm *dis)
 
   WCSPRINTF_PTR("     maxdis: ", dis->maxdis, "\n");
   wcsprintf("            ");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("  %#- 11.5g", dis->maxdis[j]);
   }
   wcsprintf("\n");
@@ -391,9 +395,9 @@ int disprt(const struct disprm *dis)
 
   /* Derived values. */
   WCSPRINTF_PTR("      axmap: ", dis->axmap, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf(" axmap[%d][]:", j);
-    for (i = 0; i < dis->naxis; i++) {
+    for (i = 0; i < naxis; i++) {
       wcsprintf("%6d", dis->axmap[j][i]);
     }
     wcsprintf("\n");
@@ -401,31 +405,31 @@ int disprt(const struct disprm *dis)
 
   WCSPRINTF_PTR("       Nhat: ", dis->Nhat, "\n");
   wcsprintf("            ");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("%6d", dis->Nhat[j]);
   }
   wcsprintf("\n");
 
   WCSPRINTF_PTR("     offset: ", dis->offset, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("offset[%d][]:", j);
-    for (i = 0; i < dis->naxis; i++) {
+    for (i = 0; i < naxis; i++) {
       wcsprintf("  %#- 11.5g", dis->offset[j][i]);
     }
     wcsprintf("\n");
   }
 
   WCSPRINTF_PTR("      scale: ", dis->scale, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf(" scale[%d][]:", j);
-    for (i = 0; i < dis->naxis; i++) {
+    for (i = 0; i < naxis; i++) {
       wcsprintf("  %#- 11.5g", dis->scale[j][i]);
     }
     wcsprintf("\n");
   }
 
   WCSPRINTF_PTR("      iparm: ", dis->iparm, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf(" iparm[%d][]:", j);
     for (k = 0; k < dis->iparm[j][0]; k++) {
       if (k && k%5 == 0) {
@@ -437,7 +441,7 @@ int disprt(const struct disprm *dis)
   }
 
   WCSPRINTF_PTR("      dparm: ", dis->dparm, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf(" dparm[%d][]:", j);
     for (k = 0; k < dis->iparm[j][1]; k++) {
       if (k && k%5 == 0) {
@@ -459,10 +463,12 @@ int disprt(const struct disprm *dis)
 
   /* Work arrays. */
   WCSPRINTF_PTR("     disp2x: ", dis->disp2x, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("  disp2x[%d]: %s", j,
       wcsutil_fptr2str((int (*)(void))dis->disp2x[j], hext));
-    if (dis->disp2x[j] == tpv1) {
+    if (dis->disp2x[j] == dispoly) {
+      wcsprintf("  (= dispoly)\n");
+    } else if (dis->disp2x[j] == tpv1) {
       wcsprintf("  (= tpv1)\n");
     } else if (dis->disp2x[j] == tpv2) {
       wcsprintf("  (= tpv2)\n");
@@ -481,7 +487,7 @@ int disprt(const struct disprm *dis)
     }
   }
   WCSPRINTF_PTR("     disx2p: ", dis->disx2p, "\n");
-  for (j = 0; j < dis->naxis; j++) {
+  for (j = 0; j < naxis; j++) {
     wcsprintf("  disx2p[%d]: %s\n", j,
       wcsutil_fptr2str((int (*)(void))dis->disx2p[j], hext));
   }
@@ -511,7 +517,7 @@ int disset(struct disprm *dis)
   static const char *function = "disset";
 
   char   *dpq, *fp;
-  int    i, idp, j, k, naxis, ndis, Nhat, status;
+  int    idp, j, jhat, k, naxis, ndis, Nhat, status;
   struct dpkey *keyp;
   struct wcserr **err;
 
@@ -592,7 +598,7 @@ int disset(struct disprm *dis)
     }
 
     for (j = 1; j < naxis; j++) {
-      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
+      dis->axmap[j] = dis->axmap[j-1] + naxis;
     }
 
     if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
@@ -627,7 +633,7 @@ int disset(struct disprm *dis)
     }
 
     for (j = 1; j < naxis; j++) {
-      dis->scale[j]  = dis->scale[j-1]  + naxis;
+      dis->scale[j] = dis->scale[j-1] + naxis;
     }
 
     if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
@@ -638,13 +644,6 @@ int disset(struct disprm *dis)
     if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
       disfree(dis);
       return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    /* Carve up the 2D arrays. */
-    for (j = 1; j < naxis; j++) {
-      dis->axmap[j]  = dis->axmap[j-1]  + naxis;
-      dis->offset[j] = dis->offset[j-1] + naxis;
-      dis->scale[j]  = dis->scale[j-1]  + naxis;
     }
 
     if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
@@ -718,22 +717,23 @@ int disset(struct disprm *dis)
       dis->Nhat[j] = Nhat;
 
     } else if (strncmp(fp, "AXIS.", 5) == 0) {
-      sscanf(fp+5, "%d", &i);
-      if (i < 0 || naxis < i) {
+      sscanf(fp+5, "%d", &jhat);
+      if (jhat < 0 || naxis < jhat) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
           "Invalid axis in axis map for %s distortion in %s: %d",
-          dis->dtype[j], keyp->field, i);
+          dis->dtype[j], keyp->field, jhat);
       }
 
-      dis->axmap[j][i-1] = wcsutil_dpkey_int(keyp);
+      /* N.B. axis numbers in the map are 1-relative. */
+      dis->axmap[j][jhat-1] = wcsutil_dpkey_int(keyp);
 
     } else if (strncmp(fp, "OFFSET.", 7) == 0) {
-      sscanf(fp+7, "%d", &i);
-      dis->offset[j][i-1] = wcsutil_dpkey_double(keyp);
+      sscanf(fp+7, "%d", &jhat);
+      dis->offset[j][jhat-1] = wcsutil_dpkey_double(keyp);
 
     } else if (strncmp(fp, "SCALE.", 6) == 0) {
-      sscanf(fp+6, "%d", &i);
-      dis->scale[j][i-1] = wcsutil_dpkey_double(keyp);
+      sscanf(fp+6, "%d", &jhat);
+      dis->scale[j][jhat-1] = wcsutil_dpkey_double(keyp);
     }
   }
 
@@ -762,16 +762,16 @@ int disset(struct disprm *dis)
 
     /* Set defaults for axmap[][]. */
     Nhat = dis->Nhat[j];
-    for (i = 0; i < Nhat; i++) {
-      if (dis->axmap[j][i] == 0) {
-        dis->axmap[j][i] = i;
+    for (jhat = 0; jhat < Nhat; jhat++) {
+      if (dis->axmap[j][jhat] == 0) {
+        dis->axmap[j][jhat] = jhat;
       }
     }
 
     /* Sanity check on the length of the axis map. */
     Nhat = 0;
-    for (i = 0; i < naxis; i++) {
-      if (dis->axmap[j][i] != 0) Nhat = i+1;
+    for (jhat = 0; jhat < naxis; jhat++) {
+      if (dis->axmap[j][jhat] != 0) Nhat = jhat+1;
     }
 
     if (Nhat != dis->Nhat[j]) {
@@ -781,9 +781,9 @@ int disset(struct disprm *dis)
     }
 
     /* Check uniqueness of entries in the axis map. */
-    for (i = 0; i < Nhat; i++) {
-      for (k = 0; k < i; k++) {
-        if (dis->axmap[j][i] == dis->axmap[j][k]) {
+    for (jhat = 0; jhat < Nhat; jhat++) {
+      for (k = 0; k < jhat; k++) {
+        if (dis->axmap[j][jhat] == dis->axmap[j][k]) {
           return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
             "Duplicated entry in axis map for %s distortion on axis %d",
             dis->dtype[j], j+1);
@@ -806,19 +806,18 @@ int disset(struct disprm *dis)
         "Empty axis map for %s distortion on axis %d", dis->dtype[j], j+1);
     }
 
-
     /* Invoke the specific setup functions for each distortion. */
-    if (strcmp(dis->dtype[j], "Polynomial") == 0) {
-      /* General polynomial distortion. */
-      if ((status = polyset(j, dis))) {
-        /* (Preserve the error message set by polyset().) */
+    if (strcmp(dis->dtype[j], "TPV") == 0) {
+      /* TPV "projection". */
+      if ((status = tpvset(j, dis))) {
+        /* (Preserve the error message set by tpvset().) */
         return status;
       }
 
-    } else if (strcmp(dis->dtype[j], "TPV") == 0) {
-      /* The TPV "projection" is a special case. */
-      if ((status = tpvset(j, dis))) {
-        /* (Preserve the error message set by tpvset().) */
+    } else if (strcmp(dis->dtype[j], "Polynomial") == 0) {
+      /* General polynomial distortion. */
+      if ((status = polyset(j, dis))) {
+        /* (Preserve the error message set by polyset().) */
         return status;
       }
 
@@ -846,8 +845,8 @@ int disp2x(
 {
   static const char *function = "disp2x";
 
-  int axisi, i, j, naxis, Nhat, status;
-  double dtmp, *tmpcrd;
+  int axisj, j, jhat, naxis, Nhat, status;
+  double dtmp, *offset, *scale, *tmpcrd;
   struct wcserr **err;
 
 
@@ -865,12 +864,15 @@ int disp2x(
   /* Invoke the distortion functions for each axis. */
   tmpcrd = dis->tmpmem;
   for (j = 0; j < naxis; j++) {
+    offset = dis->offset[j];
+    scale  = dis->scale[j];
+
     if (dis->disp2x[j]) {
       Nhat = dis->Nhat[j];
-      for (i = 0; i < Nhat; i++) {
+      for (jhat = 0; jhat < Nhat; jhat++) {
         /* N.B. the axis numbers in the map are 1-relative. */
-        axisi = dis->axmap[j][i] - 1;
-        tmpcrd[i] = (rawcrd[axisi] - dis->offset[j][i])*dis->scale[j][i];
+        axisj = dis->axmap[j][jhat] - 1;
+        tmpcrd[jhat] = (rawcrd[axisj] - offset[jhat])*scale[jhat];
       }
 
       if ((status = (dis->disp2x[j])(dis->iparm[j], dis->dparm[j], Nhat,
@@ -1127,7 +1129,7 @@ int diswarp(
   carry = 0;
   while (carry == 0) {
     if ((status = disp2x(dis, pix0, pix1))) {
-      wcserr_set(DIS_ERRMSG(status));
+      /* (Preserve the error message set by disp2x().) */
       goto cleanup;
     }
 
@@ -1142,7 +1144,9 @@ int diswarp(
       sumdis[j] += dpix;
       ssqdis[j] += dpx2;
 
-      if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) maxdis[j] = dpix;
+      if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) {
+        maxdis[j] = dpix;
+      }
 
       dssq += dpx2;
     }
@@ -1151,7 +1155,9 @@ int diswarp(
     sumtot += totdis;
     ssqtot += totdis*totdis;
 
-    if (maxtot && *maxtot < totdis) *maxtot = totdis;
+    if (maxtot && *maxtot < totdis) {
+      *maxtot = totdis;
+    }
 
     /* Next pixel. */
     for (j = 0; j < naxis; j++) {
@@ -1492,7 +1498,7 @@ int polyset(int j, struct disprm *dis)
   }
 
 
-  /* No specialist deprojections. */
+  /* No specialist de-distortions. */
   dis->disp2x[j] = dispoly;
   dis->disx2p[j] = 0x0;
 
@@ -1698,6 +1704,9 @@ int tpvset(int j, struct disprm *dis)
       "Invalid number of parameters (%d) for %s", ndparm, id);
   }
 
+  /* No specialist de-distortions. */
+  dis->disx2p[j] = 0x0;
+
   /* Record indexing parameters. */
   if ((dis->iparm[j] = calloc(2, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
@@ -1724,10 +1733,6 @@ int tpvset(int j, struct disprm *dis)
       dis->dparm[j][k] = wcsutil_dpkey_double(keyp);
     }
   }
-
-
-  /* No specialist deprojections. */
-  dis->disx2p[j] = 0x0;
 
   return 0;
 }
