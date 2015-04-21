@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.2.1.1 2015/04/15 12:39:14 mcalabre Exp $
+  $Id: lin.c,v 5.2.1.2 2015/04/21 01:38:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -1063,12 +1063,12 @@ int linwarp(
   carry = 0;
   while (carry == 0) {
     if ((status = linp2x(lin, ncoord, naxis, pix0, img))) {
-      wcserr_set(LIN_ERRMSG(status));
+      /* (Preserve the error message set by linp2x().) */
       goto cleanup;
     }
 
     if ((status = linx2p(&affine, ncoord, naxis, img, pix1))) {
-      wcserr_set(LIN_ERRMSG(status));
+      /* (Preserve the error message set by linx2p().) */
       goto cleanup;
     }
 
