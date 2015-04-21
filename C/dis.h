@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.2.1.2 2015/04/18 07:40:21 mcalabre Exp $
+  $Id: dis.h,v 5.2.1.3 2015/04/21 01:40:28 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.2 - experimental C routines that implement proposed extensions to
@@ -654,13 +654,13 @@ enum dis_errmsg_enum {
   DISERR_DEDISTORT    = 5	/* De-distortion error. */
 };
 
-/* For use in declaring distortion function prototypes. */
-#define DISP2X_ARGS const int iparm[], const double dparm[], int ncrd, \
-const double rawcrd[], double *discrd
+/* For use in declaring distortion function prototypes (= DISX2P_ARGS). */
+#define DISP2X_ARGS const int iparm[], const double dparm[], \
+int ncrd, const double rawcrd[], double *discrd
 
-/* For use in declaring de-distortion function prototypes. */
-#define DISX2P_ARGS const int iparm[], const double dparm[], int ncrd, \
-const double discrd[], double rawcrd[]
+/* For use in declaring de-distortion function prototypes (= DISP2X_ARGS). */
+#define DISX2P_ARGS const int iparm[], const double dparm[], \
+int ncrd, const double discrd[], double *rawcrd
 
 
 /* Struct used for storing DPja and DQia keyvalues. */
@@ -761,6 +761,7 @@ int polyset(int j, struct disprm *dis);
 int dispoly(DISP2X_ARGS);
 
 int tpvset(int j, struct disprm *dis);
+
 int tpv1(DISP2X_ARGS);
 int tpv2(DISP2X_ARGS);
 int tpv3(DISP2X_ARGS);
