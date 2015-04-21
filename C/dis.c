@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.2.1.3 2015/04/21 01:42:58 mcalabre Exp $
+  $Id: dis.c,v 5.2.1.4 2015/04/21 02:36:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -264,7 +264,7 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
 
   NDPMAX = ndp;
 
-  memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [16]));
+  memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [72]));
 
   disdst->ndp = dissrc->ndp;
   disdst->ndpmax = dissrc->ndpmax;
