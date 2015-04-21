@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.2.1.1 2015/04/15 12:39:17 mcalabre Exp $
+  $Id: dis_f.c,v 5.2.1.2 2015/04/21 02:37:12 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -144,8 +144,8 @@ int disput_(
     disp->flag = 0;
     break;
   case DIS_DTYPE:
-    strncpy(disp->dtype[j0], cvalp, 16);
-    wcsutil_null_fill(16, disp->dtype[j0]);
+    strncpy(disp->dtype[j0], cvalp, 72);
+    wcsutil_null_fill(72, disp->dtype[j0]);
     disp->flag = 0;
     break;
   case DIS_NDP:
@@ -223,9 +223,9 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
     break;
   case DIS_DTYPE:
     for (j = 0; j < naxis; j++) {
-      strncpy(cvalp, disp->dtype[j], 16);
-      wcsutil_blank_fill(16, cvalp);
-      cvalp += 16;
+      strncpy(cvalp, disp->dtype[j], 72);
+      wcsutil_blank_fill(72, cvalp);
+      cvalp += 72;
     }
     break;
   case DIS_NDP:
