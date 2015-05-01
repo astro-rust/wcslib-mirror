@@ -1,3 +1,17 @@
+WCSLIB version 5.4.1 (2015/05/01)
+---------------------------------
+
+* C library
+
+  - Added a fairly lengthy section to the dis.h prologue describing
+    the Paper IV keywords and the distortion functions currently
+    implemented.
+
+* User manual
+
+  - Added a new section on WCSLIB version numbers.
+
+
 WCSLIB version 5.4 (2015/04/21)
 -------------------------------
 
@@ -7,7 +21,7 @@ WCSLIB version 5.4 (2015/04/21)
     keywords (CPDISja, CQDISia, DPja, DQia, etc.), thus handling record-
     valued keywords.  SIP keywords are also parsed and translated into
     Paper IV keywords.
-    
+
   - TPV, SIP, and whereever possible, the general Polynomial distortion
     function of Paper IV are now implemented by the Template Polynomial
     Distortion (TPD), that being a superset of TPV and SIP.  TPD, which
@@ -2366,4 +2380,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.4 2015/04/21 14:41:07 mcalabre Exp $
+$Id: CHANGES,v 5.4.1.2 2015/05/01 08:23:47 mcalabre Exp mcalabre $

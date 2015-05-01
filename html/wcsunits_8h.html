@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -171,7 +171,13 @@ Variables</h2></td></tr>
 <tr class="separator:acd49d777bc04d68cdfdd29f5b6a7252b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Routines in this suite deal with units specifications and conversions:</p>
+<div class="textblock"><p>Routines in this suite deal with units specifications and conversions, as described in </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of world coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</div>
+</div><!-- fragment --><p>The Flexible Image Transport System (FITS), a data format widely used in astronomy for data interchange and archive, is described in </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Definition of the Flexible Image Transport System (FITS), version 3.0&quot;</span>,</div>
+<div class="line">Pence, W.D., Chiappetti, L., Page, C.G., Shaw, R.A., &amp; Stobie, E. 2010,</div>
+<div class="line">A&amp;A, 524, A42 - http:<span class="comment">//dx.doi.org/10.1051/0004-6361/201015362</span></div>
+</div><!-- fragment --><p><b>See also http:</b> <br />
+ These routines perform basic units-related operations:</p>
 <ul>
 <li>
 <p class="startli"><a class="el" href="wcsunits_8h.html#a47aa4e0a54f11d7ed5146c00906a3984" title="FITS units specification conversion. ">wcsunitse()</a>: given two unit specifications, derive the conversion from one to the other.</p>
@@ -711,7 +717,7 @@ scale and units[] are zeroed on return if an error occurs.</dd></dl>
 <p class="endli"></p>
 </li>
 <li>
-Function types log(), ln() and exp() may only occur at the start of the units specification. The scale and units[] returned for these refers to the string inside the function &quot;argument&quot;, e.g. to &quot;MHz&quot; in log(MHz) for which a scale of <img class="formulaInl" alt="$10^6$" src="form_74.png"/> will be returned. </li>
+Function types log(), ln() and exp() may only occur at the start of the units specification. The scale and units[] returned for these refers to the string inside the function &quot;argument&quot;, e.g. to &quot;MHz&quot; in log(MHz) for which a scale of <img class="formulaInl" alt="$10^6$" src="form_76.png"/> will be returned. </li>
 </ol>
 
 </div>
@@ -896,7 +902,7 @@ Function types log(), ln() and exp() may only occur at the start of the units sp
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

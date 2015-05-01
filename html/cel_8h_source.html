@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -75,32 +75,32 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: cel.h,v 5.4 2015/04/21 14:41:05 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: cel.h,v 5.4.1.2 2015/04/23 11:03:11 mcalabre Exp mcalabre $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.4 - C routines that implement the FITS World Coordinate System</span></div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to</span></div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*   &quot;Representations of world coordinates in FITS&quot;,</span></div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">*   Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (Paper I)</span></div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">*   &quot;Representations of celestial coordinates in FITS&quot;,</span></div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">*   Calabretta, M.R., &amp; Greisen, E.W. 2002, A&amp;A, 395, 1077 (Paper II)</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">* Refer to the README file provided with WCSLIB for an overview of the</span></div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">* library.</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">* Summary of the cel routines</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">* ---------------------------</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">* These routines implement the part of the FITS World Coordinate System (WCS)</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">* standard that deals with celestial coordinates.  They define methods to be</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">* used for computing celestial world coordinates from intermediate world</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">* coordinates (a linear transformation of image pixel coordinates), and vice</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">* versa.  They are based on the celprm struct which contains all information</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">* needed for the computations.  This struct contains some elements that must</span></div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">* be set by the user, and others that are maintained by these routines,</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">* somewhat like a C++ class but with no encapsulation.</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">* overview of the library.</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">* Summary of the cel routines</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">* ---------------------------</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">* Routines in this suite implement the part of the FITS World Coordinate</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">* System (WCS) standard that deals with celestial coordinates, as described in</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">=   &quot;Representations of world coordinates in FITS&quot;,</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">=   Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">=</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">=   &quot;Representations of celestial coordinates in FITS&quot;,</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">=   Calabretta, M.R., &amp; Greisen, E.W. 2002, A&amp;A, 395, 1077 (WCS Paper II)</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">* These routines define methods to be used for computing celestial world</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">* coordinates from intermediate world coordinates (a linear transformation</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">* of image pixel coordinates), and vice versa.  They are based on the celprm</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">* struct which contains all information needed for the computations.  This</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">* struct contains some elements that must be set by the user, and others that</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">* are maintained by these routines, somewhat like a C++ class but with no</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">* encapsulation.</span></div>
 <div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">* Routine celini() is provided to initialize the celprm struct with default</span></div>
 <div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">* values, celfree() reclaims any memory that may have been allocated to store</span></div>
@@ -515,13 +515,13 @@
 <div class="ttc" id="cel_8h_html_ab20292954fb236dafb2cd78aee121c31a7fa1e5cb9c23e5f138638dad3f938e1e"><div class="ttname"><a href="cel_8h.html#ab20292954fb236dafb2cd78aee121c31a7fa1e5cb9c23e5f138638dad3f938e1e">CELERR_NULL_POINTER</a></div><div class="ttdef"><b>Definition:</b> cel.h:380</div></div>
 <div class="ttc" id="cel_8h_html_a6661c05703158b0808038b7d551f1ea1"><div class="ttname"><a href="cel_8h.html#a6661c05703158b0808038b7d551f1ea1">cels2x</a></div><div class="ttdeci">int cels2x(struct celprm *cel, int nlng, int nlat, int sll, int sxy, const double lng[], const double lat[], double phi[], double theta[], double x[], double y[], int stat[])</div><div class="ttdoc">World-to-pixel celestial transformation. </div></div>
 <div class="ttc" id="prj_8h_html"><div class="ttname"><a href="prj_8h.html">prj.h</a></div></div>
-<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:221</div></div>
+<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:225</div></div>
 <div class="ttc" id="structcelprm_html"><div class="ttname"><a href="structcelprm.html">celprm</a></div><div class="ttdoc">Celestial transformation parameters. </div><div class="ttdef"><b>Definition:</b> cel.h:392</div></div>
 <div class="ttc" id="cel_8h_html_ab20292954fb236dafb2cd78aee121c31"><div class="ttname"><a href="cel_8h.html#ab20292954fb236dafb2cd78aee121c31">cel_errmsg_enum</a></div><div class="ttdeci">cel_errmsg_enum</div><div class="ttdef"><b>Definition:</b> cel.h:378</div></div>
 <div class="ttc" id="structcelprm_html_a74585275b64c292b394b74f2f19a8048"><div class="ttname"><a href="structcelprm.html#a74585275b64c292b394b74f2f19a8048">celprm::offset</a></div><div class="ttdeci">int offset</div><div class="ttdef"><b>Definition:</b> cel.h:399</div></div>
 <div class="ttc" id="cel_8h_html_ab20292954fb236dafb2cd78aee121c31acb1dec1ea393b198b93a26425ee901a2"><div class="ttname"><a href="cel_8h.html#ab20292954fb236dafb2cd78aee121c31acb1dec1ea393b198b93a26425ee901a2">CELERR_ILL_COORD_TRANS</a></div><div class="ttdef"><b>Definition:</b> cel.h:384</div></div>
 <div class="ttc" id="cel_8h_html_ab20292954fb236dafb2cd78aee121c31a44042efc5a9894182447dfcbcd24e1d4"><div class="ttname"><a href="cel_8h.html#ab20292954fb236dafb2cd78aee121c31a44042efc5a9894182447dfcbcd24e1d4">CELERR_BAD_PIX</a></div><div class="ttdef"><b>Definition:</b> cel.h:386</div></div>
-<div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:639</div></div>
+<div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:645</div></div>
 <div class="ttc" id="cel_8h_html_a8a8c50a25396bc2d8ff9b3a4e6d6e4c8"><div class="ttname"><a href="cel_8h.html#a8a8c50a25396bc2d8ff9b3a4e6d6e4c8">celperr</a></div><div class="ttdeci">int celperr(const struct celprm *cel, const char *prefix)</div></div>
 <div class="ttc" id="cel_8h_html_a39bb7bf8e545c200191d51884ecfb89b"><div class="ttname"><a href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a></div><div class="ttdeci">int celfree(struct celprm *cel)</div><div class="ttdoc">Destructor for the celprm struct. </div></div>
 <div class="ttc" id="structcelprm_html_a756c8f0991a748ab47361b0215c4577b"><div class="ttname"><a href="structcelprm.html#a756c8f0991a748ab47361b0215c4577b">celprm::latpreq</a></div><div class="ttdeci">int latpreq</div><div class="ttdef"><b>Definition:</b> cel.h:410</div></div>
@@ -543,7 +543,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:20 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

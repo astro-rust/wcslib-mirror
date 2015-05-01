@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -37,7 +37,7 @@
   </div>
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="index.html">WCSLIB 5.4 and PGSBOX 5.4</a></li>  </ul>
+<li class="navelem"><a class="el" href="index.html">WCSLIB 5.4.1 and PGSBOX 5.4.1</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -93,9 +93,9 @@
 <li><a class="el" href="wcstrig_8h.html#a42ae26d339f06986ca7f12ba02abcd32" title="Cosine of an angle in degrees. ">cosd()</a>, <a class="el" href="wcstrig_8h.html#a2b83ceb814c90ebfa042a26d884ac159" title="Sine of an angle in degrees. ">sind()</a>, <a class="el" href="wcstrig_8h.html#aee847369fa66666bfe1e72e7872499b6" title="Sine and cosine of an angle in degrees. ">sincosd()</a>, <a class="el" href="wcstrig_8h.html#a666bbac788099d5bc6d88e685f2713a3" title="Tangent of an angle in degrees. ">tand()</a>, <a class="el" href="wcstrig_8h.html#ab4e520246350c50275f899c9b97c68d3" title="Inverse cosine, returning angle in degrees. ">acosd()</a>, <a class="el" href="wcstrig_8h.html#a7a2ae59365f19adb4af90f4df3074e50" title="Inverse sine, returning angle in degrees. ">asind()</a>, <a class="el" href="wcstrig_8h.html#a872bdab5707df527946ecbad24ee03ab" title="Inverse tangent, returning angle in degrees. ">atand()</a>, <a class="el" href="wcstrig_8h.html#ad029e98723548c7236e805c7b48c7c90" title="Polar angle of , in degrees. ">atan2d()</a></li>
 </ul>
 <br />
- These "trigd" routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. wcstrig.c provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/>. <br />
+ These "trigd" routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. wcstrig.c provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/>. <br />
 <br />
- However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/> (compile with <code>-DWCSTRIG_MACRO</code>). These are typically 20% faster but may lead to problems near the poles.<ul>
+ However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/> (compile with <code>-DWCSTRIG_MACRO</code>). These are typically 20% faster but may lead to problems near the poles.<ul>
 <li><a class="el" href="wcsmath_8h.html">wcsmath.h</a> &ndash; Defines mathematical and other constants.</li>
 <li><a class="el" href="wcstrig_8h.html">wcstrig.h</a>,c &ndash; Various implementations of trigd functions.</li>
 <li><a class="el" href="wcsutil_8h.html">wcsutil.h</a>,c &ndash; Simple utility functions for string manipulation, etc. used by WCSLIB.</li>
@@ -114,7 +114,7 @@
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

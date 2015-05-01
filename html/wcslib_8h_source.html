@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -71,87 +71,88 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcslib.h,v 5.4 2015/04/21 14:41:05 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: wcslib.h,v 5.4.1.2 2015/04/23 11:03:11 mcalabre Exp mcalabre $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.4 - C routines that implement the FITS World Coordinate System</span></div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.</span></div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">* Summary of wcslib.h</span></div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">* -------------------</span></div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">* This header file is provided purely for convenience.  Use it to include all</span></div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">* of the separate WCSLIB headers.</span></div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">*===========================================================================*/</span></div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="preprocessor">#ifndef WCSLIB_WCSLIB</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="preprocessor">#define WCSLIB_WCSLIB</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="cel_8h.html">cel.h</a>&quot;</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="dis_8h.html">dis.h</a>&quot;</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="fitshdr_8h.html">fitshdr.h</a>&quot;</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="lin_8h.html">lin.h</a>&quot;</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="log_8h.html">log.h</a>&quot;</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="prj_8h.html">prj.h</a>&quot;</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spc_8h.html">spc.h</a>&quot;</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="sph_8h.html">sph.h</a>&quot;</span></div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spx_8h.html">spx.h</a>&quot;</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="tab_8h.html">tab.h</a>&quot;</span></div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcs_8h.html">wcs.h</a>&quot;</span></div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcserr_8h.html">wcserr.h</a>&quot;</span></div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsfix_8h.html">wcsfix.h</a>&quot;</span></div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcshdr_8h.html">wcshdr.h</a>&quot;</span></div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsmath_8h.html">wcsmath.h</a>&quot;</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsprintf_8h.html">wcsprintf.h</a>&quot;</span></div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcstrig_8h.html">wcstrig.h</a>&quot;</span></div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsunits_8h.html">wcsunits.h</a>&quot;</span></div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsutil_8h.html">wcsutil.h</a>&quot;</span></div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSLIB */</span><span class="preprocessor"></span></div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;</div>
-<div class="line"><a name="l02876"></a><span class="lineno"> 2876</span>&#160;  <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(1);</div>
-<div class="line"><a name="l02877"></a><span class="lineno"> 2877</span>&#160;  <a class="code" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6">wcsprintf_set</a>(stderr);</div>
-<div class="line"><a name="l02878"></a><span class="lineno"> 2878</span>&#160;</div>
-<div class="line"><a name="l02879"></a><span class="lineno"> 2879</span>&#160;  ...</div>
-<div class="line"><a name="l02880"></a><span class="lineno"> 2880</span>&#160;</div>
-<div class="line"><a name="l02881"></a><span class="lineno"> 2881</span>&#160;  <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(&amp;wcs) {</div>
-<div class="line"><a name="l02882"></a><span class="lineno"> 2882</span>&#160;    <a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>(&amp;wcs);</div>
-<div class="line"><a name="l02883"></a><span class="lineno"> 2883</span>&#160;    <span class="keywordflow">return</span> wcs.err-&gt;status;</div>
-<div class="line"><a name="l02884"></a><span class="lineno"> 2884</span>&#160;  }</div>
-<div class="line"><a name="l02885"></a><span class="lineno"> 2885</span>&#160;<span class="keyword">@end</span>verbatim</div>
-<div class="line"><a name="l02886"></a><span class="lineno"> 2886</span>&#160;In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f">prjset</a>() functions,</div>
-<div class="line"><a name="l02887"></a><span class="lineno"> 2887</span>&#160;<a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(), then</div>
-<div class="line"><a name="l02888"></a><span class="lineno"> 2888</span>&#160;<a class="code" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6">celset</a>(), and finally the particular projection-setting function that</div>
-<div class="line"><a name="l02889"></a><span class="lineno"> 2889</span>&#160;generated the error.  For each of them it would print the status return value,</div>
-<div class="line"><a name="l02890"></a><span class="lineno"> 2890</span>&#160;function name, source file, line number, and an error message which may be</div>
-<div class="line"><a name="l02891"></a><span class="lineno"> 2891</span>&#160;more specific and informative than the general error messages reported in the</div>
-<div class="line"><a name="l02892"></a><span class="lineno"> 2892</span>&#160;first example.  For example, in response to a deliberately generated error,</div>
-<div class="line"><a name="l02893"></a><span class="lineno"> 2893</span>&#160;the @c twcs test program, which tests <a class="code" href="structwcserr.html">wcserr</a> among other things, produces a</div>
-<div class="line"><a name="l02894"></a><span class="lineno"> 2894</span>&#160;traceback similar to this:</div>
-<div class="line"><a name="l02895"></a><span class="lineno"> 2895</span>&#160;@verbatim</div>
-<div class="line"><a name="l02896"></a><span class="lineno"> 2896</span>&#160;ERROR 5 in wcsset() at line 1564 of file wcs.c:</div>
-<div class="line"><a name="l02897"></a><span class="lineno"> 2897</span>&#160;  Invalid parameter value.</div>
-<div class="line"><a name="l02898"></a><span class="lineno"> 2898</span>&#160;ERROR 2 in celset() at line 196 of file cel.c:</div>
-<div class="line"><a name="l02899"></a><span class="lineno"> 2899</span>&#160;  Invalid projection parameters.</div>
-<div class="line"><a name="l02900"></a><span class="lineno"> 2900</span>&#160;ERROR 2 in <a class="code" href="prj_8h.html#aaec02a8e47d68e126983e9bb07a0c0aa">bonset</a>() at line 5727 of file prj.c:</div>
-<div class="line"><a name="l02901"></a><span class="lineno"> 2901</span>&#160;  Invalid parameters for Bonne&#39;s projection.</div>
-<div class="line"><a name="l02902"></a><span class="lineno"> 2902</span>&#160;@endverbatim</div>
-<div class="line"><a name="l02903"></a><span class="lineno"> 2903</span>&#160;</div>
-<div class="line"><a name="l02904"></a><span class="lineno"> 2904</span>&#160;Each of the @ref structs &quot;structs&quot; in @ref overview &quot;WCSLIB&quot; includes a</div>
-<div class="line"><a name="l02905"></a><span class="lineno"> 2905</span>&#160;pointer, called @a err, to a <a class="code" href="structwcserr.html">wcserr</a> struct.  When an error occurs, a struct is</div>
-<div class="line"><a name="l02906"></a><span class="lineno"> 2906</span>&#160;allocated and error information stored in it.  The <a class="code" href="structwcserr.html">wcserr</a> pointers and the</div>
-<div class="line"><a name="l02907"></a><span class="lineno"> 2907</span>&#160;@ref memory &quot;memory&quot; allocated for them are managed by the routines that</div>
-<div class="line"><a name="l02908"></a><span class="lineno"> 2908</span>&#160;manage the various structs such as <a class="code" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45">wcsini</a>() and <a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>().</div>
-<div class="line"><a name="l02909"></a><span class="lineno"> 2909</span>&#160;</div>
-<div class="line"><a name="l02910"></a><span class="lineno"> 2910</span>&#160;<a class="code" href="structwcserr.html">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(), as in the</div>
-<div class="line"><a name="l02911"></a><span class="lineno"> 2911</span>&#160;example above.  If enabled, when an error occurs it is the user&#39;s</div>
-<div class="line"><a name="l02912"></a><span class="lineno"> 2912</span>&#160;responsibility to free the memory allocated for the error message using</div>
-<div class="line"><a name="l02913"></a><span class="lineno"> 2913</span>&#160;<a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>(), <a class="code" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a>(), <a class="code" href="prj_8h.html#a50db1538981df162709b81be0b2961ab">prjfree</a>(), etc.  Failure to do so before the struct goes</div>
-<div class="line"><a name="l02914"></a><span class="lineno"> 2914</span>&#160;out of scope will result in memory leaks (if execution continues beyond the</div>
-<div class="line"><a name="l02915"></a><span class="lineno"> 2915</span>&#160;error).</div>
-<div class="line"><a name="l02916"></a><span class="lineno"> 2916</span>&#160;*/</div>
-<div class="line"><a name="l02917"></a><span class="lineno"> 2917</span>&#160;</div>
-<div class="line"><a name="l02918"></a><span class="lineno"> 2918</span>&#160;</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">* overview of the library.</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">* Summary of wcslib.h</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">* -------------------</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">* This header file is provided purely for convenience.  Use it to include all</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">* of the separate WCSLIB headers.</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">*===========================================================================*/</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="preprocessor">#ifndef WCSLIB_WCSLIB</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="preprocessor">#define WCSLIB_WCSLIB</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="cel_8h.html">cel.h</a>&quot;</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="dis_8h.html">dis.h</a>&quot;</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="fitshdr_8h.html">fitshdr.h</a>&quot;</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="lin_8h.html">lin.h</a>&quot;</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="log_8h.html">log.h</a>&quot;</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="prj_8h.html">prj.h</a>&quot;</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spc_8h.html">spc.h</a>&quot;</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="sph_8h.html">sph.h</a>&quot;</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spx_8h.html">spx.h</a>&quot;</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="tab_8h.html">tab.h</a>&quot;</span></div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcs_8h.html">wcs.h</a>&quot;</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcserr_8h.html">wcserr.h</a>&quot;</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsfix_8h.html">wcsfix.h</a>&quot;</span></div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcshdr_8h.html">wcshdr.h</a>&quot;</span></div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsmath_8h.html">wcsmath.h</a>&quot;</span></div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsprintf_8h.html">wcsprintf.h</a>&quot;</span></div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcstrig_8h.html">wcstrig.h</a>&quot;</span></div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsunits_8h.html">wcsunits.h</a>&quot;</span></div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="wcsutil_8h.html">wcsutil.h</a>&quot;</span></div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_WCSLIB */</span><span class="preprocessor"></span></div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;</div>
+<div class="line"><a name="l03141"></a><span class="lineno"> 3141</span>&#160;  <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(1);</div>
+<div class="line"><a name="l03142"></a><span class="lineno"> 3142</span>&#160;  <a class="code" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6">wcsprintf_set</a>(stderr);</div>
+<div class="line"><a name="l03143"></a><span class="lineno"> 3143</span>&#160;</div>
+<div class="line"><a name="l03144"></a><span class="lineno"> 3144</span>&#160;  ...</div>
+<div class="line"><a name="l03145"></a><span class="lineno"> 3145</span>&#160;</div>
+<div class="line"><a name="l03146"></a><span class="lineno"> 3146</span>&#160;  <span class="keywordflow">if</span> (<a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(&amp;wcs) {</div>
+<div class="line"><a name="l03147"></a><span class="lineno"> 3147</span>&#160;    <a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>(&amp;wcs);</div>
+<div class="line"><a name="l03148"></a><span class="lineno"> 3148</span>&#160;    <span class="keywordflow">return</span> wcs.err-&gt;status;</div>
+<div class="line"><a name="l03149"></a><span class="lineno"> 3149</span>&#160;  }</div>
+<div class="line"><a name="l03150"></a><span class="lineno"> 3150</span>&#160;<span class="keyword">@end</span>verbatim</div>
+<div class="line"><a name="l03151"></a><span class="lineno"> 3151</span>&#160;In <span class="keyword">this</span> example, <span class="keywordflow">if</span> an error was generated in one of the <a class="code" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f">prjset</a>() functions,</div>
+<div class="line"><a name="l03152"></a><span class="lineno"> 3152</span>&#160;<a class="code" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367">wcsperr</a>() would print an error traceback starting with <a class="code" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a>(), then</div>
+<div class="line"><a name="l03153"></a><span class="lineno"> 3153</span>&#160;<a class="code" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6">celset</a>(), and finally the particular projection-setting function that</div>
+<div class="line"><a name="l03154"></a><span class="lineno"> 3154</span>&#160;generated the error.  For each of them it would print the status return value,</div>
+<div class="line"><a name="l03155"></a><span class="lineno"> 3155</span>&#160;function name, source file, line number, and an error message which may be</div>
+<div class="line"><a name="l03156"></a><span class="lineno"> 3156</span>&#160;more specific and informative than the general error messages reported in the</div>
+<div class="line"><a name="l03157"></a><span class="lineno"> 3157</span>&#160;first example.  For example, in response to a deliberately generated error,</div>
+<div class="line"><a name="l03158"></a><span class="lineno"> 3158</span>&#160;the @c twcs test program, which tests <a class="code" href="structwcserr.html">wcserr</a> among other things, produces a</div>
+<div class="line"><a name="l03159"></a><span class="lineno"> 3159</span>&#160;traceback similar to this:</div>
+<div class="line"><a name="l03160"></a><span class="lineno"> 3160</span>&#160;@verbatim</div>
+<div class="line"><a name="l03161"></a><span class="lineno"> 3161</span>&#160;ERROR 5 in wcsset() at line 1564 of file wcs.c:</div>
+<div class="line"><a name="l03162"></a><span class="lineno"> 3162</span>&#160;  Invalid parameter value.</div>
+<div class="line"><a name="l03163"></a><span class="lineno"> 3163</span>&#160;ERROR 2 in celset() at line 196 of file cel.c:</div>
+<div class="line"><a name="l03164"></a><span class="lineno"> 3164</span>&#160;  Invalid projection parameters.</div>
+<div class="line"><a name="l03165"></a><span class="lineno"> 3165</span>&#160;ERROR 2 in <a class="code" href="prj_8h.html#aaec02a8e47d68e126983e9bb07a0c0aa">bonset</a>() at line 5727 of file prj.c:</div>
+<div class="line"><a name="l03166"></a><span class="lineno"> 3166</span>&#160;  Invalid parameters for Bonne&#39;s projection.</div>
+<div class="line"><a name="l03167"></a><span class="lineno"> 3167</span>&#160;@endverbatim</div>
+<div class="line"><a name="l03168"></a><span class="lineno"> 3168</span>&#160;</div>
+<div class="line"><a name="l03169"></a><span class="lineno"> 3169</span>&#160;Each of the @ref structs &quot;structs&quot; in @ref overview &quot;WCSLIB&quot; includes a</div>
+<div class="line"><a name="l03170"></a><span class="lineno"> 3170</span>&#160;pointer, called @a err, to a <a class="code" href="structwcserr.html">wcserr</a> struct.  When an error occurs, a struct is</div>
+<div class="line"><a name="l03171"></a><span class="lineno"> 3171</span>&#160;allocated and error information stored in it.  The <a class="code" href="structwcserr.html">wcserr</a> pointers and the</div>
+<div class="line"><a name="l03172"></a><span class="lineno"> 3172</span>&#160;@ref memory &quot;memory&quot; allocated for them are managed by the routines that</div>
+<div class="line"><a name="l03173"></a><span class="lineno"> 3173</span>&#160;manage the various structs such as <a class="code" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45">wcsini</a>() and <a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>().</div>
+<div class="line"><a name="l03174"></a><span class="lineno"> 3174</span>&#160;</div>
+<div class="line"><a name="l03175"></a><span class="lineno"> 3175</span>&#160;<a class="code" href="structwcserr.html">wcserr</a> messaging is an opt-in system enabled via <a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(), as in the</div>
+<div class="line"><a name="l03176"></a><span class="lineno"> 3176</span>&#160;example above.  If enabled, when an error occurs it is the user&#39;s</div>
+<div class="line"><a name="l03177"></a><span class="lineno"> 3177</span>&#160;responsibility to free the memory allocated for the error message using</div>
+<div class="line"><a name="l03178"></a><span class="lineno"> 3178</span>&#160;<a class="code" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a>(), <a class="code" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a>(), <a class="code" href="prj_8h.html#a50db1538981df162709b81be0b2961ab">prjfree</a>(), etc.  Failure to do so before the struct goes</div>
+<div class="line"><a name="l03179"></a><span class="lineno"> 3179</span>&#160;out of scope will result in memory leaks (if execution continues beyond the</div>
+<div class="line"><a name="l03180"></a><span class="lineno"> 3180</span>&#160;error).</div>
+<div class="line"><a name="l03181"></a><span class="lineno"> 3181</span>&#160;*/</div>
+<div class="line"><a name="l03182"></a><span class="lineno"> 3182</span>&#160;</div>
+<div class="line"><a name="l03183"></a><span class="lineno"> 3183</span>&#160;</div>
 <div class="ttc" id="wcs_8h_html_a4ab38bc642c4656f62c43acf84a849f1"><div class="ttname"><a href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a></div><div class="ttdeci">int wcsfree(struct wcsprm *wcs)</div><div class="ttdoc">Destructor for the wcsprm struct. </div></div>
 <div class="ttc" id="dis_8h_html"><div class="ttname"><a href="dis_8h.html">dis.h</a></div></div>
 <div class="ttc" id="wcshdr_8h_html"><div class="ttname"><a href="wcshdr_8h.html">wcshdr.h</a></div></div>
@@ -159,7 +160,7 @@
 <div class="ttc" id="cel_8h_html"><div class="ttname"><a href="cel_8h.html">cel.h</a></div></div>
 <div class="ttc" id="prj_8h_html"><div class="ttname"><a href="prj_8h.html">prj.h</a></div></div>
 <div class="ttc" id="wcserr_8h_html_a1691b8bd184d40ca6fda255be078fa53"><div class="ttname"><a href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a></div><div class="ttdeci">int wcserr_enable(int enable)</div><div class="ttdoc">Enable/disable error messaging. </div></div>
-<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:221</div></div>
+<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:225</div></div>
 <div class="ttc" id="wcsunits_8h_html"><div class="ttname"><a href="wcsunits_8h.html">wcsunits.h</a></div></div>
 <div class="ttc" id="wcsmath_8h_html"><div class="ttname"><a href="wcsmath_8h.html">wcsmath.h</a></div></div>
 <div class="ttc" id="spc_8h_html"><div class="ttname"><a href="spc_8h.html">spc.h</a></div></div>
@@ -186,7 +187,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

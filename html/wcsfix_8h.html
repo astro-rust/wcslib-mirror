@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -147,7 +147,16 @@ Variables</h2></td></tr>
 <tr class="separator:a256ce6281894f65dd15396cc0994e875"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Routines in this suite identify and translate various forms of non-standard construct that are known to occur in FITS WCS headers. These range from the translation of non-standard values for standard WCS keywords, to the repair of malformed coordinate representations.</p>
+<div class="textblock"><p>Routines in this suite identify and translate various forms of construct known to occur in FITS headers that violate the FITS World Coordinate System (WCS) standard described in </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of world coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</div>
+<div class="line"></div>
+<div class="line"><span class="stringliteral">&quot;Representations of celestial coordinates in FITS&quot;</span>,</div>
+<div class="line">Calabretta, M.R., &amp; Greisen, E.W. 2002, A&amp;A, 395, 1077 (WCS Paper II)</div>
+<div class="line"></div>
+<div class="line"><span class="stringliteral">&quot;Representations of spectral coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., Calabretta, M.R., Valdes, F.G., &amp; Allen, S.L.</div>
+<div class="line">2006, A&amp;A, 446, 747 (WCS Paper III)</div>
+</div><!-- fragment --><p>Repairs effected by these routines range from the translation of non-standard values for standard WCS keywords, to the repair of malformed coordinate representations.</p>
 <p><b>Non-standard keyvalues:</b> <br />
  AIPS-convention celestial projection types, <code><b>NCP</b></code> and <code><b>GLS</b></code>, and spectral types, <code><b>'FREQ-LSR'</b></code>, <code><b>'FELO-HEL'</b></code>, etc., set in <code><b>CTYPE</b>ia</code> are translated on-the-fly by <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> but without modifying the relevant ctype[], pv[] or specsys members of the wcsprm struct. That is, only the information extracted from ctype[] is translated when <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> fills in <a class="el" href="structwcsprm.html#ac8391dd770637dbb841067996b7777ba">wcsprm::cel</a> (celprm struct) or <a class="el" href="structwcsprm.html#ae83952aec7c1ac76c090bc89bf4eeea7">wcsprm::spc</a> (spcprm struct).</p>
 <p>On the other hand, these routines do change the values of <a class="el" href="structwcsprm.html#ae1f462606974e1324cd38f143eda691e">wcsprm::ctype</a>[], <a class="el" href="structwcsprm.html#a04fbd6ed1b338e225f2291523e64be2c">wcsprm::pv</a>[], <a class="el" href="structwcsprm.html#ac089e5d0e3191255ceaea7f8591b27ea">wcsprm::specsys</a> and other wcsprm struct members as appropriate to produce the same result as if the FITS header itself had been translated.</p>
@@ -669,7 +678,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

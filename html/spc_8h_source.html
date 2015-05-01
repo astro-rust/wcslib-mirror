@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -75,33 +75,33 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: spc.h,v 5.4 2015/04/21 14:41:05 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: spc.h,v 5.4.1.2 2015/04/23 11:03:11 mcalabre Exp mcalabre $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.4 - C routines that implement the spectral coordinate systems</span></div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* recognized by the FITS World Coordinate System (WCS) standard.  Refer to</span></div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*   &quot;Representations of world coordinates in FITS&quot;,</span></div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">*   Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (Paper I)</span></div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">*   &quot;Representations of spectral coordinates in FITS&quot;,</span></div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">*   Greisen, E.W., Calabretta, M.R., Valdes, F.G., &amp; Allen, S.L.</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">*   2006, A&amp;A, 446, 747 (Paper III)</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.4 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">* overview of the library.</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;<span class="comment">* Summary of the spc routines</span></div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;<span class="comment">* ---------------------------</span></div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;<span class="comment">* Routines in this suite implement the part of the FITS World Coordinate</span></div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;<span class="comment">* System (WCS) standard that deals with spectral coordinates, as described in</span></div>
 <div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">* Refer to the README file provided with WCSLIB for an overview of the</span></div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">* library.</span></div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">* Summary of the spc routines</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">* ---------------------------</span></div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">* These routines implement the part of the FITS WCS standard that deals with</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">* spectral coordinates.  They define methods to be used for computing spectral</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">* world coordinates from intermediate world coordinates (a linear</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">* transformation of image pixel coordinates), and vice versa.  They are based</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">* on the spcprm struct which contains all information needed for the</span></div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">* computations.  The struct contains some members that must be set by the</span></div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">* user, and others that are maintained by these routines, somewhat like a</span></div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">* C++ class but with no encapsulation.</span></div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;<span class="comment">=   &quot;Representations of world coordinates in FITS&quot;,</span></div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;<span class="comment">=   Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;<span class="comment">=</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;<span class="comment">=   &quot;Representations of spectral coordinates in FITS&quot;,</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="comment">=   Greisen, E.W., Calabretta, M.R., Valdes, F.G., &amp; Allen, S.L.</span></div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;<span class="comment">=   2006, A&amp;A, 446, 747 (WCS Paper III)</span></div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;<span class="comment">* These routines define methods to be used for computing spectral world</span></div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;<span class="comment">* coordinates from intermediate world coordinates (a linear transformation</span></div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="comment">* of image pixel coordinates), and vice versa.  They are based on the spcprm</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="comment">* struct which contains all information needed for the computations.  The</span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;<span class="comment">* struct contains some members that must be set by the user, and others that</span></div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="comment">* are maintained by these routines, somewhat like a C++ class but with no</span></div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;<span class="comment">* encapsulation.</span></div>
 <div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="comment">* Routine spcini() is provided to initialize the spcprm struct with default</span></div>
 <div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="comment">* values, spcfree() reclaims any memory that may have been allocated to store</span></div>
@@ -940,10 +940,10 @@
 <div class="ttc" id="structspcprm_html_a2c5c2d97e6c5f617272834b1516c84de"><div class="ttname"><a href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">spcprm::crval</a></div><div class="ttdeci">double crval</div><div class="ttdef"><b>Definition:</b> spc.h:783</div></div>
 <div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">SPCERR_SUCCESS</a></div><div class="ttdef"><b>Definition:</b> spc.h:764</div></div>
 <div class="ttc" id="spc_8h_html_ae6e89217a5eca87a2101ae195da74347"><div class="ttname"><a href="spc_8h.html#ae6e89217a5eca87a2101ae195da74347">spcs2x</a></div><div class="ttdeci">int spcs2x(struct spcprm *spc, int nspec, int sspec, int sx, const double spec[], double x[], int stat[])</div><div class="ttdoc">Transform spectral coordinates. </div></div>
-<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:221</div></div>
+<div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:225</div></div>
 <div class="ttc" id="spc_8h_html_a2e04fc3ccd8aceebb4bfef56c5399a7d"><div class="ttname"><a href="spc_8h.html#a2e04fc3ccd8aceebb4bfef56c5399a7d">spcfree</a></div><div class="ttdeci">int spcfree(struct spcprm *spc)</div><div class="ttdoc">Destructor for the spcprm struct. </div></div>
 <div class="ttc" id="structspcprm_html_a8ef0c963f1b0ee957f3403da7559a81c"><div class="ttname"><a href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">spcprm::w</a></div><div class="ttdeci">double w[6]</div><div class="ttdef"><b>Definition:</b> spc.h:798</div></div>
-<div class="ttc" id="spx_8h_html_a777e5c4790da397aefcada61445a1bb3"><div class="ttname"><a href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a></div><div class="ttdeci">#define SPX_ARGS</div><div class="ttdoc">For use in declaring spectral conversion function prototypes. </div><div class="ttdef"><b>Definition:</b> spx.h:487</div></div>
+<div class="ttc" id="spx_8h_html_a777e5c4790da397aefcada61445a1bb3"><div class="ttname"><a href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a></div><div class="ttdeci">#define SPX_ARGS</div><div class="ttdoc">For use in declaring spectral conversion function prototypes. </div><div class="ttdef"><b>Definition:</b> spx.h:488</div></div>
 <div class="ttc" id="spc_8h_html_a006b5cc50a4559c348b544b3288d29c2"><div class="ttname"><a href="spc_8h.html#a006b5cc50a4559c348b544b3288d29c2">spcspxe</a></div><div class="ttdeci">int spcspxe(const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct wcserr **err)</div><div class="ttdoc">Spectral keyword analysis. </div></div>
 <div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">SPCERR_BAD_SPEC_PARAMS</a></div><div class="ttdef"><b>Definition:</b> spc.h:766</div></div>
 <div class="ttc" id="structspcprm_html"><div class="ttname"><a href="structspcprm.html">spcprm</a></div><div class="ttdoc">Spectral transformation parameters. </div><div class="ttdef"><b>Definition:</b> spc.h:773</div></div>
@@ -980,7 +980,7 @@
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:20 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

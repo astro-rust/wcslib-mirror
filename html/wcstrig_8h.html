@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -112,8 +112,8 @@ Functions</h2></td></tr>
 <li>
 <a class="el" href="wcstrig_8h.html#aee847369fa66666bfe1e72e7872499b6" title="Sine and cosine of an angle in degrees. ">sincosd()</a> </li>
 </ul>
-<p>These &quot;trigd&quot; routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. WCSLIB provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/>.</p>
-<p>However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_16.png"/> (compile with -DWCSTRIG_MACRO). These are typically 20% faster but may lead to problems near the poles. </p>
+<p>These &quot;trigd&quot; routines are expected to handle angles that are a multiple of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/> returning an exact result. Some C implementations provide these as part of a system library and in such cases it may (or may not!) be preferable to use them. WCSLIB provides wrappers on the standard trig functions based on radian measure, adding tests for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/>.</p>
+<p>However, <a class="el" href="wcstrig_8h.html">wcstrig.h</a> also provides the choice of using preprocessor macro implementations of the trigd functions that don't test for multiples of <img class="formulaInl" alt="$90^\circ$" src="form_18.png"/> (compile with -DWCSTRIG_MACRO). These are typically 20% faster but may lead to problems near the poles. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a class="anchor" id="add1b8466211aa6885bed0619f32b35c7"></a>
 <div class="memitem">
@@ -125,7 +125,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Domain tolerance for the asin() and acos() functions to allow for floating point rounding errors.</p>
-<p>If <img class="formulaInl" alt="$v$" src="form_71.png"/> lies in the range <img class="formulaInl" alt="$1 < |v| < 1 + WCSTRIG\_TOL$" src="form_72.png"/> then it will be treated as <img class="formulaInl" alt="$|v| == 1$" src="form_73.png"/>. </p>
+<p>If <img class="formulaInl" alt="$v$" src="form_73.png"/> lies in the range <img class="formulaInl" alt="$1 < |v| < 1 + WCSTRIG\_TOL$" src="form_74.png"/> then it will be treated as <img class="formulaInl" alt="$|v| == 1$" src="form_75.png"/>. </p>
 
 </div>
 </div>
@@ -339,11 +339,11 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>atan2d</b>() returns the polar angle, <img class="formulaInl" alt="$\beta$" src="form_68.png"/>, in degrees, of polar coordinates <img class="formulaInl" alt="$(\rho,\beta)$" src="form_69.png"/> corresponding to Cartesian coordinates <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/>. It is equivalent to the <img class="formulaInl" alt="$\arg(x,y)$" src="form_70.png"/> function of WCS Paper II, though with transposed arguments.</p>
+<p><b>atan2d</b>() returns the polar angle, <img class="formulaInl" alt="$\beta$" src="form_70.png"/>, in degrees, of polar coordinates <img class="formulaInl" alt="$(\rho,\beta)$" src="form_71.png"/> corresponding to Cartesian coordinates <img class="formulaInl" alt="$(x,y)$" src="form_0.png"/>. It is equivalent to the <img class="formulaInl" alt="$\arg(x,y)$" src="form_72.png"/> function of WCS Paper II, though with transposed arguments.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">y</td><td>Cartesian <img class="formulaInl" alt="$y$" src="form_31.png"/>-coordinate. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>Cartesian <img class="formulaInl" alt="$x$" src="form_30.png"/>-coordinate.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">y</td><td>Cartesian <img class="formulaInl" alt="$y$" src="form_33.png"/>-coordinate. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">x</td><td>Cartesian <img class="formulaInl" alt="$x$" src="form_32.png"/>-coordinate.</td></tr>
   </table>
   </dd>
 </dl>
@@ -354,7 +354,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

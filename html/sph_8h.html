@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -72,7 +72,12 @@ Functions</h2></td></tr>
 <tr class="separator:a8ee2e117701f434f0bffbbe52f05d118"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>The WCS spherical coordinate transformations are implemented via separate functions, <a class="el" href="sph_8h.html#abcdbd119e57482315882d849f2b04e91" title="Rotation in the pixel-to-world direction. ">sphx2s()</a> and <a class="el" href="sph_8h.html#a5c0783d56189d48d9f52af05b64a4df6" title="Rotation in the world-to-pixel direction. ">sphs2x()</a>, for the transformation in each direction.</p>
+<div class="textblock"><p>Routines in this suite implement the spherical coordinate transformations defined by the FITS World Coordinate System (WCS) standard </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of world coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</div>
+<div class="line"></div>
+<div class="line"><span class="stringliteral">&quot;Representations of celestial coordinates in FITS&quot;</span>,</div>
+<div class="line">Calabretta, M.R., &amp; Greisen, E.W. 2002, A&amp;A, 395, 1077 (WCS Paper II)</div>
+</div><!-- fragment --><p>The transformations are implemented via separate functions, <a class="el" href="sph_8h.html#abcdbd119e57482315882d849f2b04e91" title="Rotation in the pixel-to-world direction. ">sphx2s()</a> and <a class="el" href="sph_8h.html#a5c0783d56189d48d9f52af05b64a4df6" title="Rotation in the world-to-pixel direction. ">sphs2x()</a>, for the spherical rotation in each direction.</p>
 <p>A utility function, <a class="el" href="sph_8h.html#aec6222fe1e4d807c9b59980b8e548eb0" title="Compute angular distance and position angle. ">sphdpa()</a>, computes the angular distances and position angles from a given point on the sky to a number of other points. <a class="el" href="sph_8h.html#a8ee2e117701f434f0bffbbe52f05d118" title="Compute field points offset from a given point. ">sphpad()</a> does the complementary operation - computes the coordinates of points offset by the given angular distances and position angles from a given point on the sky. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
 <a class="anchor" id="abcdbd119e57482315882d849f2b04e91"></a>
@@ -147,8 +152,8 @@ Functions</h2></td></tr>
 <li>0: Celestial longitude of the native pole [deg].</li>
 <li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li>
 <li>2: Native longitude of the celestial pole [deg].</li>
-<li>3: <img class="formulaInl" alt="$cos$" src="form_46.png"/>(eul[1])</li>
-<li>4: <img class="formulaInl" alt="$sin$" src="form_47.png"/>(eul[1]) </li>
+<li>3: <img class="formulaInl" alt="$cos$" src="form_48.png"/>(eul[1])</li>
+<li>4: <img class="formulaInl" alt="$sin$" src="form_49.png"/>(eul[1]) </li>
 </ul>
 </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">nphi,ntheta</td><td>Vector lengths. </td></tr>
@@ -237,8 +242,8 @@ Functions</h2></td></tr>
 <li>0: Celestial longitude of the native pole [deg].</li>
 <li>1: Celestial colatitude of the native pole, or native colatitude of the celestial pole [deg].</li>
 <li>2: Native longitude of the celestial pole [deg].</li>
-<li>3: <img class="formulaInl" alt="$cos$" src="form_46.png"/>(eul[1])</li>
-<li>4: <img class="formulaInl" alt="$sin$" src="form_47.png"/>(eul[1]) </li>
+<li>3: <img class="formulaInl" alt="$cos$" src="form_48.png"/>(eul[1])</li>
+<li>4: <img class="formulaInl" alt="$sin$" src="form_49.png"/>(eul[1]) </li>
 </ul>
 </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">nlng,nlat</td><td>Vector lengths. </td></tr>
@@ -327,11 +332,11 @@ Functions</h2></td></tr>
  <b>sphdpa</b>() uses <a class="el" href="sph_8h.html#a5c0783d56189d48d9f52af05b64a4df6" title="Rotation in the world-to-pixel direction. ">sphs2x()</a> to rotate coordinates so that the reference point is at the north pole of the new system with the north pole of the old system at zero longitude in the new. The Euler angles required by <a class="el" href="sph_8h.html#a5c0783d56189d48d9f52af05b64a4df6" title="Rotation in the world-to-pixel direction. ">sphs2x()</a> for this rotation are </p><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;eul[0] = lng0;</div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;eul[1] = 90.0 - lat0;</div>
 <div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;eul[2] =  0.0;</div>
-</div><!-- fragment --><p>The angular distance and generalized position angle are readily obtained from the longitude and latitude of the field point in the new system. This applies even if the reference point is at one of the poles, in which case the &quot;position angle&quot; returned is as would be computed for a reference point at <img class="formulaInl" alt="$(\alpha_0,+90^\circ-\epsilon)$" src="form_48.png"/> or <img class="formulaInl" alt="$(\alpha_0,-90^\circ+\epsilon)$" src="form_49.png"/>, in the limit as <img class="formulaInl" alt="$\epsilon$" src="form_43.png"/> goes to zero.</p>
+</div><!-- fragment --><p>The angular distance and generalized position angle are readily obtained from the longitude and latitude of the field point in the new system. This applies even if the reference point is at one of the poles, in which case the &quot;position angle&quot; returned is as would be computed for a reference point at <img class="formulaInl" alt="$(\alpha_0,+90^\circ-\epsilon)$" src="form_50.png"/> or <img class="formulaInl" alt="$(\alpha_0,-90^\circ+\epsilon)$" src="form_51.png"/>, in the limit as <img class="formulaInl" alt="$\epsilon$" src="form_45.png"/> goes to zero.</p>
 <p>It is evident that the coordinate system in which the two points are expressed is irrelevant to the determination of the angular separation between the points. However, this is not true of the generalized position angle.</p>
 <p>The generalized position angle is here defined as the angle of intersection of the great circle containing the reference and field points with that containing the reference point and the pole. It has its normal meaning when the the reference and field points are specified in equatorial coordinates (right ascension and declination).</p>
-<p>Interchanging the reference and field points changes the position angle in a non-intuitive way (because the sum of the angles of a spherical triangle normally exceeds <img class="formulaInl" alt="$180^\circ$" src="form_50.png"/>).</p>
-<p>The position angle is undefined if the reference and field points are coincident or antipodal. This may be detected by checking for a distance of <img class="formulaInl" alt="$0^\circ$" src="form_51.png"/> or <img class="formulaInl" alt="$180^\circ$" src="form_50.png"/> (within rounding tolerance). <b>sphdpa</b>() will return an arbitrary position angle in such circumstances. </p>
+<p>Interchanging the reference and field points changes the position angle in a non-intuitive way (because the sum of the angles of a spherical triangle normally exceeds <img class="formulaInl" alt="$180^\circ$" src="form_52.png"/>).</p>
+<p>The position angle is undefined if the reference and field points are coincident or antipodal. This may be detected by checking for a distance of <img class="formulaInl" alt="$0^\circ$" src="form_53.png"/> or <img class="formulaInl" alt="$180^\circ$" src="form_52.png"/> (within rounding tolerance). <b>sphdpa</b>() will return an arbitrary position angle in such circumstances. </p>
 
 </div>
 </div>
@@ -404,7 +409,7 @@ Functions</h2></td></tr>
 </ul>
 </dd></dl>
 <p><b>Notes:</b> <br />
- <b>sphpad</b>() is implemented analogously to <a class="el" href="sph_8h.html#aec6222fe1e4d807c9b59980b8e548eb0" title="Compute angular distance and position angle. ">sphdpa()</a> although using <a class="el" href="sph_8h.html#abcdbd119e57482315882d849f2b04e91" title="Rotation in the pixel-to-world direction. ">sphx2s()</a> for the inverse transformation. In particular, when the reference point is at one of the poles, &quot;position angle&quot; is interpreted as though the reference point was at <img class="formulaInl" alt="$(\alpha_0,+90^\circ-\epsilon)$" src="form_48.png"/> or <img class="formulaInl" alt="$(\alpha_0,-90^\circ+\epsilon)$" src="form_49.png"/>, in the limit as <img class="formulaInl" alt="$\epsilon$" src="form_43.png"/> goes to zero.</p>
+ <b>sphpad</b>() is implemented analogously to <a class="el" href="sph_8h.html#aec6222fe1e4d807c9b59980b8e548eb0" title="Compute angular distance and position angle. ">sphdpa()</a> although using <a class="el" href="sph_8h.html#abcdbd119e57482315882d849f2b04e91" title="Rotation in the pixel-to-world direction. ">sphx2s()</a> for the inverse transformation. In particular, when the reference point is at one of the poles, &quot;position angle&quot; is interpreted as though the reference point was at <img class="formulaInl" alt="$(\alpha_0,+90^\circ-\epsilon)$" src="form_50.png"/> or <img class="formulaInl" alt="$(\alpha_0,-90^\circ+\epsilon)$" src="form_51.png"/>, in the limit as <img class="formulaInl" alt="$\epsilon$" src="form_45.png"/> goes to zero.</p>
 <p>Applying <b>sphpad</b>() with the distances and position angles computed by <a class="el" href="sph_8h.html#aec6222fe1e4d807c9b59980b8e548eb0" title="Compute angular distance and position angle. ">sphdpa()</a> should return the original field points. </p>
 
 </div>
@@ -412,7 +417,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tofits.c,v 5.4 2015/04/21 14:41:06 mcalabre Exp $
+  $Id: tofits.c,v 5.4.1.1 2015/04/21 14:44:29 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tofits turns a list of FITS header keyrecords, one per line, into a proper

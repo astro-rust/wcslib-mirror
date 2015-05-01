@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.4 2015/04/21 14:41:05 mcalabre Exp $
+  $Id: dis.c,v 5.4.1.2 2015/05/01 08:24:44 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
@@ -1868,225 +1868,6 @@ int dispoly(
   return 0;
 }
 
-
-/*----------------------------------------------------------------------------
-* The "Template Polynomial Distortion" (TPD) is a superset of the TPV and SIP
-* polynomial distortions that also supports 1D usage.  Like TPV and SIP, the
-* form of the polynomial is fixed (the "template") and only the coefficients
-* for the required terms are set non-zero.  TPD generalizes TPV in going to
-* 9th degree, and SIP by accomodating TPV's linear and radial terms.
-*
-* In typical applications, TPD is considerably faster than the generalized
-* Polynomial distortion, though nowhere near as powerful.  As TPD has a finite
-* and not too large number of possible terms (60), the coefficients for each
-* can be stored in a fixed location in the dparm[] array.  A large part of the
-* speedup then arises from evaluating the polynomial using Horner's scheme.
-*
-* Separate implementations for polynomials of each degree, and conditionals
-* for 1D polynomials and 2D polynomials with and without the radial variable,
-* ensure that unused terms mostly do not impose a significant computational
-* overhead.
-*
-* The TPD terms are as follows:
-*
-*   0: 1     4: xx      12: xxxx      24: xxxxxx      40: xxxxxxxx
-*            5: xy      13: xxxy      25: xxxxxy      41: xxxxxxxy
-*   1: x     6: yy      14: xxyy      26: xxxxyy      42: xxxxxxyy
-*   2: y                15: xyyy      27: xxxyyy      43: xxxxxyyy
-*   3: r     7: xxx     16: yyyy      28: xxyyyy      44: xxxxyyyy
-*            8: xxy                   29: xyyyyy      45: xxxyyyyy
-*            9: xyy     17: xxxxx     30: yyyyyy      46: xxyyyyyy
-*           10: yyy     18: xxxxy                     47: xyyyyyyy
-*           11: rrr     19: xxxyy     31: xxxxxxx     48: yyyyyyyy
-*                       20: xxyyy     32: xxxxxxy
-*                       21: xyyyy     33: xxxxxyy     49: xxxxxxxxx
-*                       22: yyyyy     34: xxxxyyy     50: xxxxxxxxy
-*                       23: rrrrr     35: xxxyyyy     51: xxxxxxxyy
-*                                     36: xxyyyyy     52: xxxxxxyyy
-*                                     37: xyyyyyy     53: xxxxxyyyy
-*                                     38: yyyyyyy     54: xxxxyyyyy
-*                                     39: rrrrrrr     55: xxxyyyyyy
-*                                                     56: xxyyyyyyy
-*                                                     57: xyyyyyyyy
-*                                                     58: yyyyyyyyy
-*                                                     59: rrrrrrrrr
-*
-* where r = sqrt(xx + yy).  Note that even powers of r are excluded since they
-* can be accomodated by powers of (xx + yy).
-*
-* TPV utilizes all terms up to 39.  The m in its PVi_ma keywords translates
-* directly to the TPD coefficient number.
-*
-* SIP utilizes all terms except for 0, 1, 2, 3, 11, 23, 39, and 59.
-* Its A_p_q, etc. keywords must be translated using a map (see sipset()).
-*---------------------------------------------------------------------------*/
-
-int tpdset(int j, struct disprm *dis)
-
-{
-  static const char *function = "tpdset";
-
-  char   *fp, id[16];
-  int    doradial, idp, k, m, ncoeff[2], ndparm, niparm;
-  struct dpkey *keyp;
-  struct wcserr **err;
-  int (*(distpd[2]))(DISP2X_ARGS);
-
-  if (dis == 0x0) return DISERR_NULL_POINTER;
-  err = &(dis->err);
-
-  sprintf(id, "TPD on axis %d", j+1);
-
-
-  /* TPD distortion. */
-  if (dis->Nhat[j] < 1 || 2 < dis->Nhat[j]) {
-    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-      "Axis map for %s must contain 1 or 2 entries, not %d", id,
-      dis->Nhat[j]);
-  }
-
-  /* Find the number of parameters. */
-  ncoeff[0] = 0;
-  ncoeff[1] = 0;
-  doradial  = 0;
-  keyp = dis->dp;
-  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
-    if (keyp->j-1 != j) continue;
-
-    fp = strpbrk(keyp->field, ".") + 1;
-
-    if (strncmp(fp, "TPD.", 4) == 0) {
-      fp += 4;
-      if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
-
-      } else if (strncmp(fp, "REV.", 4) == 0) {
-        /* TPD may provide a polynomial approximation for the inverse. */
-        m = 1;
-
-      } else {
-        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-          "Unrecognized field name for %s: %s", id, keyp->field);
-      }
-
-      sscanf(fp+4, "%d", &k);
-      if (0 <= k && k <= 59) {
-        if (ncoeff[m] < k+1) ncoeff[m] = k+1;
-
-        /* Any radial terms? */
-        if (k == 3 || k == 11 || k == 23 || k == 39 || k == 59) {
-          doradial = 1;
-        }
-
-      } else {
-        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-          "Invalid parameter number (%d) for %s: %s", k, id, keyp->field);
-      }
-
-    } else if (strcmp(fp, "NAXES")  &&
-              strncmp(fp, "AXIS.",   5) &&
-              strncmp(fp, "OFFSET.", 7) &&
-              strncmp(fp, "SCALE.",  6)) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Unrecognized field name for %s: %s", id, keyp->field);
-    }
-  }
-
-  distpd[0] = 0x0;
-  distpd[1] = 0x0;
-  for (m = 0; m < 2; m++) {
-    if (ncoeff[m] <= 4) {
-      /* First degree. */
-      ncoeff[m] = 4;
-      distpd[m] = tpd1;
-    } else if (ncoeff[m] <= 7) {
-      /* Second degree. */
-      ncoeff[m] = 7;
-      distpd[m] = tpd2;
-    } else if (ncoeff[m] <= 12) {
-      /* Third degree. */
-      ncoeff[m] = 12;
-      distpd[m] = tpd3;
-    } else if (ncoeff[m] <= 17) {
-      /* Fourth degree. */
-      ncoeff[m] = 17;
-      distpd[m] = tpd4;
-    } else if (ncoeff[m] <= 24) {
-      /* Fifth degree. */
-      ncoeff[m] = 24;
-      distpd[m] = tpd5;
-    } else if (ncoeff[m] <= 31) {
-      /* Sixth degree. */
-      ncoeff[m] = 31;
-      distpd[m] = tpd6;
-    } else if (ncoeff[m] <= 40) {
-      /* Seventh degree. */
-      ncoeff[m] = 40;
-      distpd[m] = tpd7;
-    } else if (ncoeff[m] <= 49) {
-      /* Eighth degree. */
-      ncoeff[m] = 49;
-      distpd[m] = tpd8;
-    } else if (ncoeff[m] <= 60) {
-      /* Ninth degree. */
-      ncoeff[m] = 60;
-      distpd[m] = tpd9;
-    } else {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid number of parameters (%d) for %s", ncoeff[m], id);
-    }
-  }
-
-  /* disx2p() only uses the inverse TPD, if present, to provide a better */
-  /* zeroth approximation. */
-  dis->disp2x[j] = distpd[0];
-  dis->disx2p[j] = distpd[1];
-
-
-  /* Record indexing parameters. */
-  niparm = 5;
-  if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-  }
-
-  /* The first three are required by disprt(). */
-  ndparm = ncoeff[0] + ncoeff[1];
-  dis->iparm[j][0] = TPD;
-  dis->iparm[j][1] = niparm;
-  dis->iparm[j][2] = ndparm;
-  dis->iparm[j][3] = ncoeff[0];
-
-  /* Flag for presence of radial terms. */
-  dis->iparm[j][4] = doradial;
-
-
-  /* Allocate memory for the polynomial coefficients and fill it. */
-  if ((dis->dparm[j] = calloc(ndparm, sizeof(double))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-  }
-
-  keyp = dis->dp;
-  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
-    if (keyp->j-1 != j) continue;
-
-    fp = strpbrk(keyp->field, ".") + 1;
-
-    if (strncmp(fp, "TPD.", 4) == 0) {
-      fp += 4;
-      if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
-      } else {
-        m = ncoeff[0];
-      }
-
-      sscanf(fp+4, "%d", &k);
-      dis->dparm[j][m+k] = wcsutil_dpkey_double(keyp);
-    }
-  }
-
-  return 0;
-}
-
 /*--------------------------------------------------------------------------*/
 
 int tpvset(int j, struct disprm *dis)
@@ -2394,6 +2175,174 @@ int sipset(int j, struct disprm *dis)
     dis->dparm[j][ncoeff[0]+m] += 1.0;
   }
 
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int tpdset(int j, struct disprm *dis)
+
+{
+  static const char *function = "tpdset";
+
+  char   *fp, id[16];
+  int    doradial, idp, k, m, ncoeff[2], ndparm, niparm;
+  struct dpkey *keyp;
+  struct wcserr **err;
+  int (*(distpd[2]))(DISP2X_ARGS);
+
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+  err = &(dis->err);
+
+  sprintf(id, "TPD on axis %d", j+1);
+
+
+  /* TPD distortion. */
+  if (dis->Nhat[j] < 1 || 2 < dis->Nhat[j]) {
+    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+      "Axis map for %s must contain 1 or 2 entries, not %d", id,
+      dis->Nhat[j]);
+  }
+
+  /* Find the number of parameters. */
+  ncoeff[0] = 0;
+  ncoeff[1] = 0;
+  doradial  = 0;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
+
+    fp = strpbrk(keyp->field, ".") + 1;
+
+    if (strncmp(fp, "TPD.", 4) == 0) {
+      fp += 4;
+      if (strncmp(fp, "FWD.", 4) == 0) {
+        m = 0;
+
+      } else if (strncmp(fp, "REV.", 4) == 0) {
+        /* TPD may provide a polynomial approximation for the inverse. */
+        m = 1;
+
+      } else {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Unrecognized field name for %s: %s", id, keyp->field);
+      }
+
+      sscanf(fp+4, "%d", &k);
+      if (0 <= k && k <= 59) {
+        if (ncoeff[m] < k+1) ncoeff[m] = k+1;
+
+        /* Any radial terms? */
+        if (k == 3 || k == 11 || k == 23 || k == 39 || k == 59) {
+          doradial = 1;
+        }
+
+      } else {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid parameter number (%d) for %s: %s", k, id, keyp->field);
+      }
+
+    } else if (strcmp(fp, "NAXES")  &&
+              strncmp(fp, "AXIS.",   5) &&
+              strncmp(fp, "OFFSET.", 7) &&
+              strncmp(fp, "SCALE.",  6)) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Unrecognized field name for %s: %s", id, keyp->field);
+    }
+  }
+
+  distpd[0] = 0x0;
+  distpd[1] = 0x0;
+  for (m = 0; m < 2; m++) {
+    if (ncoeff[m] <= 4) {
+      /* First degree. */
+      ncoeff[m] = 4;
+      distpd[m] = tpd1;
+    } else if (ncoeff[m] <= 7) {
+      /* Second degree. */
+      ncoeff[m] = 7;
+      distpd[m] = tpd2;
+    } else if (ncoeff[m] <= 12) {
+      /* Third degree. */
+      ncoeff[m] = 12;
+      distpd[m] = tpd3;
+    } else if (ncoeff[m] <= 17) {
+      /* Fourth degree. */
+      ncoeff[m] = 17;
+      distpd[m] = tpd4;
+    } else if (ncoeff[m] <= 24) {
+      /* Fifth degree. */
+      ncoeff[m] = 24;
+      distpd[m] = tpd5;
+    } else if (ncoeff[m] <= 31) {
+      /* Sixth degree. */
+      ncoeff[m] = 31;
+      distpd[m] = tpd6;
+    } else if (ncoeff[m] <= 40) {
+      /* Seventh degree. */
+      ncoeff[m] = 40;
+      distpd[m] = tpd7;
+    } else if (ncoeff[m] <= 49) {
+      /* Eighth degree. */
+      ncoeff[m] = 49;
+      distpd[m] = tpd8;
+    } else if (ncoeff[m] <= 60) {
+      /* Ninth degree. */
+      ncoeff[m] = 60;
+      distpd[m] = tpd9;
+    } else {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid number of parameters (%d) for %s", ncoeff[m], id);
+    }
+  }
+
+  /* disx2p() only uses the inverse TPD, if present, to provide a better */
+  /* zeroth approximation. */
+  dis->disp2x[j] = distpd[0];
+  dis->disx2p[j] = distpd[1];
+
+
+  /* Record indexing parameters. */
+  niparm = 5;
+  if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  /* The first three are required by disprt(). */
+  ndparm = ncoeff[0] + ncoeff[1];
+  dis->iparm[j][0] = TPD;
+  dis->iparm[j][1] = niparm;
+  dis->iparm[j][2] = ndparm;
+  dis->iparm[j][3] = ncoeff[0];
+
+  /* Flag for presence of radial terms. */
+  dis->iparm[j][4] = doradial;
+
+
+  /* Allocate memory for the polynomial coefficients and fill it. */
+  if ((dis->dparm[j] = calloc(ndparm, sizeof(double))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
+
+    fp = strpbrk(keyp->field, ".") + 1;
+
+    if (strncmp(fp, "TPD.", 4) == 0) {
+      fp += 4;
+      if (strncmp(fp, "FWD.", 4) == 0) {
+        m = 0;
+      } else {
+        m = ncoeff[0];
+      }
+
+      sscanf(fp+4, "%d", &k);
+      dis->dparm[j][m+k] = wcsutil_dpkey_double(keyp);
+    }
+  }
 
   return 0;
 }

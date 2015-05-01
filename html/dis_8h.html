@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -63,7 +63,7 @@
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Data Structures</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdpkey.html">dpkey</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store for DPja and DQia keyvalues.  <a href="structdpkey.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store for <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> keyvalues.  <a href="structdpkey.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structdisprm.html">disprm</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Distortion parameters.  <a href="structdisprm.html#details">More...</a><br /></td></tr>
@@ -97,7 +97,7 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:aa5486b870327544f7423ad2751fb4120"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120">disndp</a> (int n)</td></tr>
-<tr class="memdesc:aa5486b870327544f7423ad2751fb4120"><td class="mdescLeft">&#160;</td><td class="mdescRight">Memory allocation for DPja and DQia.  <a href="#aa5486b870327544f7423ad2751fb4120">More...</a><br /></td></tr>
+<tr class="memdesc:aa5486b870327544f7423ad2751fb4120"><td class="mdescLeft">&#160;</td><td class="mdescRight">Memory allocation for <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code>.  <a href="#aa5486b870327544f7423ad2751fb4120">More...</a><br /></td></tr>
 <tr class="separator:aa5486b870327544f7423ad2751fb4120"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa046ed4b0f59ea7ea7ddffda45225b45"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa046ed4b0f59ea7ea7ddffda45225b45">dpfill</a> (struct <a class="el" href="structdpkey.html">dpkey</a> *dp, const char *keyword, const char *field, int j, int type, int ival, double fval)</td></tr>
 <tr class="memdesc:aa046ed4b0f59ea7ea7ddffda45225b45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill the contents of a dpkey struct.  <a href="#aa046ed4b0f59ea7ea7ddffda45225b45">More...</a><br /></td></tr>
@@ -126,37 +126,51 @@ Functions</h2></td></tr>
 <tr class="memitem:a91fa2d34c30be042516a0246d393b116"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116">diswarp</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis, const double pixblc[], const double pixtrc[], const double pixsamp[], int *nsamp, double maxdis[], double *maxtot, double avgdis[], double *avgtot, double rmsdis[], double *rmstot)</td></tr>
 <tr class="memdesc:a91fa2d34c30be042516a0246d393b116"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute measures of distortion.  <a href="#a91fa2d34c30be042516a0246d393b116">More...</a><br /></td></tr>
 <tr class="separator:a91fa2d34c30be042516a0246d393b116"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6ced29afed16cae90a18af67d4bc043b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a6ced29afed16cae90a18af67d4bc043b">polyset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
-<tr class="separator:a6ced29afed16cae90a18af67d4bc043b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1662c5bee2ac351413b7db4af7b32c4f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a1662c5bee2ac351413b7db4af7b32c4f">pol2tpd</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
-<tr class="separator:a1662c5bee2ac351413b7db4af7b32c4f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa017c658558c0dfe6e1c05bd540f8303"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa017c658558c0dfe6e1c05bd540f8303">dispoly</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:aa017c658558c0dfe6e1c05bd540f8303"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a20e8b174484a63868bffe38e14482c4a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a20e8b174484a63868bffe38e14482c4a">tpdset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
-<tr class="separator:a20e8b174484a63868bffe38e14482c4a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6495c5d269398813393050bc29086ad"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa6495c5d269398813393050bc29086ad">polyset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
+<tr class="memdesc:aa6495c5d269398813393050bc29086ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#aa6495c5d269398813393050bc29086ad">More...</a><br /></td></tr>
+<tr class="separator:aa6495c5d269398813393050bc29086ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a06eb16fdcd1b0efb7fb2951931d9f9f9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a06eb16fdcd1b0efb7fb2951931d9f9f9">pol2tpd</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
+<tr class="memdesc:a06eb16fdcd1b0efb7fb2951931d9f9f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a06eb16fdcd1b0efb7fb2951931d9f9f9">More...</a><br /></td></tr>
+<tr class="separator:a06eb16fdcd1b0efb7fb2951931d9f9f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f4d525923e1dd2118d90f4835924112"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a1f4d525923e1dd2118d90f4835924112">dispoly</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a1f4d525923e1dd2118d90f4835924112"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a1f4d525923e1dd2118d90f4835924112">More...</a><br /></td></tr>
+<tr class="separator:a1f4d525923e1dd2118d90f4835924112"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a402a8a2a75907d0849cee87a0d72b5f5">tpvset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:a402a8a2a75907d0849cee87a0d72b5f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a402a8a2a75907d0849cee87a0d72b5f5">More...</a><br /></td></tr>
 <tr class="separator:a402a8a2a75907d0849cee87a0d72b5f5"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a33f9c0af261ad3fe84868da837016479"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a33f9c0af261ad3fe84868da837016479">sipset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
-<tr class="separator:a33f9c0af261ad3fe84868da837016479"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae2a59e0203e54f0a62072cf47675f412"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ae2a59e0203e54f0a62072cf47675f412">tpd1</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:ae2a59e0203e54f0a62072cf47675f412"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5846b2188f2948aa7a8d98e278899764"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a5846b2188f2948aa7a8d98e278899764">tpd2</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:a5846b2188f2948aa7a8d98e278899764"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8833752669f12d062213a07b56e8faba"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a8833752669f12d062213a07b56e8faba">tpd3</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:a8833752669f12d062213a07b56e8faba"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab03e18af6ec28edf5c226cc5dd672b1f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ab03e18af6ec28edf5c226cc5dd672b1f">tpd4</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:ab03e18af6ec28edf5c226cc5dd672b1f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7f8661a8d9bb51a7d79f52bd4f2c5a53"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a7f8661a8d9bb51a7d79f52bd4f2c5a53">tpd5</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:a7f8661a8d9bb51a7d79f52bd4f2c5a53"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab82d177e5acc0626c4eeb7ea62038692"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ab82d177e5acc0626c4eeb7ea62038692">tpd6</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:ab82d177e5acc0626c4eeb7ea62038692"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3f9896d6938749a75a523aac121ec04e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a3f9896d6938749a75a523aac121ec04e">tpd7</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:a3f9896d6938749a75a523aac121ec04e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1f07dd43dee6a7a4e3dda7b2302532fb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a1f07dd43dee6a7a4e3dda7b2302532fb">tpd8</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:a1f07dd43dee6a7a4e3dda7b2302532fb"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aaf0fa4015e57fa98d89e00ae08c4cdb3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aaf0fa4015e57fa98d89e00ae08c4cdb3">tpd9</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
-<tr class="separator:aaf0fa4015e57fa98d89e00ae08c4cdb3"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa25593ef6183d8f04b556125ae261b94"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa25593ef6183d8f04b556125ae261b94">sipset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
+<tr class="memdesc:aa25593ef6183d8f04b556125ae261b94"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#aa25593ef6183d8f04b556125ae261b94">More...</a><br /></td></tr>
+<tr class="separator:aa25593ef6183d8f04b556125ae261b94"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa40d38226aae12229fce57b4b37935c7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aa40d38226aae12229fce57b4b37935c7">tpdset</a> (int j, struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
+<tr class="memdesc:aa40d38226aae12229fce57b4b37935c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#aa40d38226aae12229fce57b4b37935c7">More...</a><br /></td></tr>
+<tr class="separator:aa40d38226aae12229fce57b4b37935c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5767a9122a438539dc7045a66b4e7ee9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a5767a9122a438539dc7045a66b4e7ee9">tpd1</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a5767a9122a438539dc7045a66b4e7ee9"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a5767a9122a438539dc7045a66b4e7ee9">More...</a><br /></td></tr>
+<tr class="separator:a5767a9122a438539dc7045a66b4e7ee9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a41d3751d46c5e5ed4bdf2d30944015da"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a41d3751d46c5e5ed4bdf2d30944015da">tpd2</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a41d3751d46c5e5ed4bdf2d30944015da"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a41d3751d46c5e5ed4bdf2d30944015da">More...</a><br /></td></tr>
+<tr class="separator:a41d3751d46c5e5ed4bdf2d30944015da"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a731d763a9facb06801f99ec96855755a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a731d763a9facb06801f99ec96855755a">tpd3</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a731d763a9facb06801f99ec96855755a"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a731d763a9facb06801f99ec96855755a">More...</a><br /></td></tr>
+<tr class="separator:a731d763a9facb06801f99ec96855755a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3dd22bfdc5581eda5b1b591bcd116c7c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a3dd22bfdc5581eda5b1b591bcd116c7c">tpd4</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a3dd22bfdc5581eda5b1b591bcd116c7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a3dd22bfdc5581eda5b1b591bcd116c7c">More...</a><br /></td></tr>
+<tr class="separator:a3dd22bfdc5581eda5b1b591bcd116c7c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad349831bee1d052b72e62e674aea22c1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#ad349831bee1d052b72e62e674aea22c1">tpd5</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:ad349831bee1d052b72e62e674aea22c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#ad349831bee1d052b72e62e674aea22c1">More...</a><br /></td></tr>
+<tr class="separator:ad349831bee1d052b72e62e674aea22c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af67600cfde46140fe6911b6152c4ce0a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#af67600cfde46140fe6911b6152c4ce0a">tpd6</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:af67600cfde46140fe6911b6152c4ce0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#af67600cfde46140fe6911b6152c4ce0a">More...</a><br /></td></tr>
+<tr class="separator:af67600cfde46140fe6911b6152c4ce0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a50b9aaf63b6da2115c5671e93494931e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a50b9aaf63b6da2115c5671e93494931e">tpd7</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a50b9aaf63b6da2115c5671e93494931e"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a50b9aaf63b6da2115c5671e93494931e">More...</a><br /></td></tr>
+<tr class="separator:a50b9aaf63b6da2115c5671e93494931e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afe16a9a1aee83339aa81b2fd8a4fdf42"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#afe16a9a1aee83339aa81b2fd8a4fdf42">tpd8</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:afe16a9a1aee83339aa81b2fd8a4fdf42"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#afe16a9a1aee83339aa81b2fd8a4fdf42">More...</a><br /></td></tr>
+<tr class="separator:afe16a9a1aee83339aa81b2fd8a4fdf42"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a82a4739fb16ebb11939f91aecc4df50d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a82a4739fb16ebb11939f91aecc4df50d">tpd9</a> (<a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>)</td></tr>
+<tr class="memdesc:a82a4739fb16ebb11939f91aecc4df50d"><td class="mdescLeft">&#160;</td><td class="mdescRight">(Internal use only.)  <a href="#a82a4739fb16ebb11939f91aecc4df50d">More...</a><br /></td></tr>
+<tr class="separator:a82a4739fb16ebb11939f91aecc4df50d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="var-members"></a>
 Variables</h2></td></tr>
@@ -165,13 +179,68 @@ Variables</h2></td></tr>
 <tr class="separator:a6f125a402553f5dab46435299f0742a3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
+<div class="textblock"><p>Routines in this suite implement extensions to the FITS World Coordinate System (WCS) standard proposed by </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of distortions in FITS world coordinate systems&quot;</span>,</div>
+<div class="line">Calabretta, M.R. et al. (WCS Paper IV, draft dated 2004/04/22),</div>
+<div class="line">available from http:<span class="comment">//www.atnf.csiro.au/people/Mark.Calabretta</span></div>
+</div><!-- fragment --><p>In brief, a distortion function may occupy one of two positions in the WCS algorithm chain. Prior distortions precede the linear transformation matrix, whether it be <code><b>PC</b>i<b>_</b>ja</code> or <code><b>CD</b>i<b>_</b>ja</code>, and sequent distortions follow it. Paper IV defines FITS keywords used to specify parameters for predefined distortion functions. The following are used for prior distortions: </p><div class="fragment"><div class="line">CPDISja   ...(string-valued, identifies the distortion <span class="keyword">function</span>)</div>
+<div class="line">DPja      ...(record-valued, parameters)</div>
+<div class="line">CPERRja   ...(floating-valued, maximum value)</div>
+</div><!-- fragment --><p>Their counterparts for sequent distortions are <code><b>CQDIS</b>ia</code>, <code><b>DQ</b>ia</code>, and <code><b>CQERR</b>ia</code>. An additional floating-valued keyword, <code><b>DVERR</b>a</code>, records the maximum value of the combined distortions.</p>
+<p><code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> are &quot;record-valued&quot;. Syntactically, the keyvalues are standard FITS strings, but they are to be interpreted in a special way. The general form is </p><div class="fragment"><div class="line">DPja = <span class="stringliteral">&#39;&lt;field-specifier&gt;: &lt;float&gt;&#39;</span></div>
+</div><!-- fragment --><p>where the field-specifier consists of a sequence of fields separated by periods, and the ': ' between the field-specifier and the floating-point value is part of the record syntax. For example: </p><div class="fragment"><div class="line">DP1 = <span class="stringliteral">&#39;AXIS.1: 1&#39;</span></div>
+</div><!-- fragment --><p>Certain field-specifiers are defined for all distortion functions, while others are defined only for particular distortions. Refer to Paper IV for further details. <a class="el" href="wcshdr_8h.html#ac75623ee805ab7d43b0bba684c719a60" title="FITS WCS parser routine for image headers. ">wcspih()</a> parses all distortion keywords and loads them into a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct for analysis by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> which knows (or possibly does not know) how to interpret them. Of the Paper IV distortion functions, only the general Polynomial distortion is currently implemented here.</p>
+<p><b>The <code><b>TPV</b></code> &quot;projection&quot;:</b> <br />
+The distortion function component of the <code><b>TPV</b></code> celestial &quot;projection&quot; is also supported. The <code><b>TPV</b></code> projection, originally proposed in a draft of WCS Paper II, consists of a <code><b>TAN</b></code> projection with sequent polynomial distortion, the coefficients of which are encoded in <code><b>PV</b>i<b>_</b>ma</code> keyrecords. Full details may be found at the registry of FITS conventions: </p><div class="fragment"><div class="line">http:<span class="comment">//fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html</span></div>
+</div><!-- fragment --><p>Internally, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> changes <code><b>TPV</b></code> to a <code><b>TAN</b></code> projection, translates the <code><b>PV</b>i<b>_</b>ma</code> keywords to <code><b>DQ</b>ia</code> and loads them into a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct. These <code><b>DQ</b>ia</code> keyrecords have the form </p><div class="fragment"><div class="line">DQia = <span class="stringliteral">&#39;TPV.m: &lt;value&gt;&#39;</span></div>
+</div><!-- fragment --><p>where i, a, m, and the value for each <code><b>DQ</b>ia</code> match each <code><b>PV</b>i<b>_</b>ma</code>. Consequently, WCSLIB would handle a FITS header containing these keywords, along with CQDISja = '<code><b>TPV</b></code>' and a few other required keywords.</p>
+<p><b>Simple Imaging Polynomial (<code><b>SIP</b></code>):</b> <br />
+These routines also support the Simple Imaging Polynomial (<code><b>SIP</b></code>), which arose as an application of an early draft of Paper IV. It is described in detail in </p><div class="fragment"><div class="line">http:<span class="comment">//fits.gsfc.nasa.gov/registry/sip.html</span></div>
+</div><!-- fragment --><p><code><b>SIP</b></code>, which is defined only as a prior distortion for 2D celestial images, has the interesting feature that it records an approximation to the inverse polynomial distortion function. This is used by <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> to provide an initial estimate for its more precise iterative inversion. The special-purpose keywords used by <code><b>SIP</b></code> are parsed and translated by <a class="el" href="wcshdr_8h.html#ac75623ee805ab7d43b0bba684c719a60" title="FITS WCS parser routine for image headers. ">wcspih()</a> as follows: </p><div class="fragment"><div class="line"> A_p_q = &lt;value&gt;   -&gt;   DP1 = <span class="stringliteral">&#39;SIP.FWD.p_q: &lt;value&gt;&#39;</span></div>
+<div class="line">AP_p_q = &lt;value&gt;   -&gt;   DP1 = <span class="stringliteral">&#39;SIP.REV.p_q: &lt;value&gt;&#39;</span></div>
+<div class="line"> B_p_q = &lt;value&gt;   -&gt;   DP2 = <span class="stringliteral">&#39;SIP.FWD.p_q: &lt;value&gt;&#39;</span></div>
+<div class="line">BP_p_q = &lt;value&gt;   -&gt;   DP2 = <span class="stringliteral">&#39;SIP.REV.p_q: &lt;value&gt;&#39;</span></div>
+<div class="line">A_DMAX = &lt;value&gt;   -&gt;   DPERR1 = &lt;value&gt;</div>
+<div class="line">B_DMAX = &lt;value&gt;   -&gt;   DPERR2 = &lt;value&gt;</div>
+</div><!-- fragment --><p><code><b>SIP</b></code>'s <code><b>A_ORDER</b></code> and <code><b>B_ORDER</b></code> keywords are not used. WCSLIB would recognise a FITS header containing the above keywords, along with <code><b>CPDIS</b>ja</code> = '<code><b>SIP</b></code>' and a few other required keywords.</p>
+<p><b>Template Polynomial Distortion (<code><b>TPD</b></code>):</b> <br />
+The &quot;Template Polynomial Distortion&quot; (<code><b>TPD</b></code>) is a superset of the <code><b>TPV</b></code> and <code><b>SIP</b></code> polynomial distortions that also supports 1D usage and inversions. Like <code><b>TPV</b></code> and <code><b>SIP</b></code>, the form of the polynomial is fixed (the &quot;template&quot;) and only the coefficients for the required terms are set non-zero. <code><b>TPD</b></code> generalizes <code><b>TPV</b></code> in going to 9th degree, and <code><b>SIP</b></code> by accomodating <code><b>TPV</b></code>'s linear and radial terms. Within WCSLIB, both <code><b>TPV</b></code> and <code><b>SIP</b></code> are implemented as special cases of <code><b>TPD</b></code>. Indeed, <code><b>TPD</b></code> was developed precisely for that purpose. Moreover, the general Polynomial distortion is translated and implemented internally as <code><b>TPD</b></code> whenever possible.</p>
+<p>However, WCSLIB also recognizes '<code><b>TPD</b></code>' as a distortion function in its own right (i.e. a recognized value of <code><b>CPDIS</b>ja</code> or <code><b>CQDIS</b>ia</code>), for use as both prior and sequent distortions. Its <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> keyrecords have the form </p><div class="fragment"><div class="line">DPja = <span class="stringliteral">&#39;TPD.FWD.m: &lt;value&gt;&#39;</span></div>
+<div class="line">DPja = <span class="stringliteral">&#39;TPD.REV.m: &lt;value&gt;&#39;</span></div>
+</div><!-- fragment --><p>for the forward and reverse distortion functions.</p>
+<p>In typical applications, <code><b>TPD</b></code> is considerably faster than the general Polynomial distortion, though nowhere near as powerful. As <code><b>TPD</b></code> has a finite and not too large number of possible terms (60), the coefficients for each can be stored (by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>) in a fixed location in the <a class="el" href="structdisprm.html#a9775ace81c64bf04c0fbe5b750bc2a79">disprm::dparm</a>[] array. A large part of the speedup then arises from evaluating the polynomial using Horner's scheme.</p>
+<p>Separate implementations for polynomials of each degree, and conditionals for 1D polynomials and 2D polynomials with and without the radial variable, ensure that unused terms mostly do not impose a significant computational overhead.</p>
+<p>The <code><b>TPD</b></code> terms are as follows </p><div class="fragment"><div class="line">0: 1     4: xx      12: xxxx      24: xxxxxx      40: xxxxxxxx</div>
+<div class="line">         5: xy      13: xxxy      25: xxxxxy      41: xxxxxxxy</div>
+<div class="line">1: x     6: yy      14: xxyy      26: xxxxyy      42: xxxxxxyy</div>
+<div class="line">2: y                15: xyyy      27: xxxyyy      43: xxxxxyyy</div>
+<div class="line">3: r     7: xxx     16: yyyy      28: xxyyyy      44: xxxxyyyy</div>
+<div class="line">         8: xxy                   29: xyyyyy      45: xxxyyyyy</div>
+<div class="line">         9: xyy     17: xxxxx     30: yyyyyy      46: xxyyyyyy</div>
+<div class="line">        10: yyy     18: xxxxy                     47: xyyyyyyy</div>
+<div class="line">        11: rrr     19: xxxyy     31: xxxxxxx     48: yyyyyyyy</div>
+<div class="line">                    20: xxyyy     32: xxxxxxy</div>
+<div class="line">                    21: xyyyy     33: xxxxxyy     49: xxxxxxxxx</div>
+<div class="line">                    22: yyyyy     34: xxxxyyy     50: xxxxxxxxy</div>
+<div class="line">                    23: rrrrr     35: xxxyyyy     51: xxxxxxxyy</div>
+<div class="line">                                  36: xxyyyyy     52: xxxxxxyyy</div>
+<div class="line">                                  37: xyyyyyy     53: xxxxxyyyy</div>
+<div class="line">                                  38: yyyyyyy     54: xxxxyyyyy</div>
+<div class="line">                                  39: rrrrrrr     55: xxxyyyyyy</div>
+<div class="line">                                                  56: xxyyyyyyy</div>
+<div class="line">                                                  57: xyyyyyyyy</div>
+<div class="line">                                                  58: yyyyyyyyy</div>
+<div class="line">                                                  59: rrrrrrrrr</div>
+</div><!-- fragment --><p>where r = <img class="formulaInl" alt="$\sqrt(x^2 + y^2)$" src="form_12.png"/>. Note that even powers of r are excluded since they can be accomodated by powers of <img class="formulaInl" alt="$(x^2 + y^2)$" src="form_13.png"/>.</p>
+<p><code><b>TPV</b></code> uses all terms up to 39. The m in its <code><b>PV</b>i<b>_</b>ma</code> keywords translates directly to the <code><b>TPD</b></code> coefficient number.</p>
+<p><code><b>SIP</b></code> uses all terms except for 0, 3, 11, 23, 39, and 59, with terms 1 and 2 only used for the inverse. Its <code><b>A_</b>p<b>_</b>q</code>, etc. keywords must be translated using a map.</p>
+<p><b>Summary of the dis routines:</b> <br />
+These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
 <p><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a>, <a class="el" href="dis_8h.html#aa046ed4b0f59ea7ea7ddffda45225b45" title="Fill the contents of a dpkey struct. ">dpfill()</a>, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct. ">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct. ">disprt()</a>, prints its contents.</p>
 <p>A setup routine, <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, computes intermediate values in the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a>, though <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> need not be called explicitly - refer to the explanation of <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a>.</p>
-<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#aa017c658558c0dfe6e1c05bd540f8303">dispoly()</a> and <a class="el" href="dis_8h.html#a3f9896d6938749a75a523aac121ec04e">tpd7()</a>, to do the computation.</p>
+<p><a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> and <a class="el" href="dis_8h.html#ac589d5e85afe3d775cba4c06734ce653" title="Apply de-distortion function. ">disx2p()</a> implement the WCS distortion functions, <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a> using separate functions, such as <a class="el" href="dis_8h.html#a1f4d525923e1dd2118d90f4835924112" title="(Internal use only.) ">dispoly()</a> and <a class="el" href="dis_8h.html#a50b9aaf63b6da2115c5671e93494931e" title="(Internal use only.) ">tpd7()</a>, to do the computation.</p>
 <p>An auxiliary routine, <a class="el" href="dis_8h.html#a91fa2d34c30be042516a0246d393b116" title="Compute measures of distortion. ">diswarp()</a>, computes various measures of the distortion over a specified range of coordinates.</p>
 <p><b><b>PLEASE NOTE:</b></b> <br />
- <a class="el" href="wcs_8h.html#a78d5d27f74218723acde6d3aa232c4a5" title="Compare two wcsprm structs for equality. ">wcscompare()</a>, or <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a>. </p>
+Distortions are not currently handled by <a class="el" href="wcshdr_8h.html#adc053d80a9c4da454a52eed34e123633" title="FITS WCS parser routine for binary table and image headers. ">wcsbth()</a>, <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct. ">wcssub()</a>, <a class="el" href="wcs_8h.html#a78d5d27f74218723acde6d3aa232c4a5" title="Compare two wcsprm structs for equality. ">wcscompare()</a>, or <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a>. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a class="anchor" id="a23068602f42552a4257462b2875d8c51"></a>
 <div class="memitem">
@@ -266,7 +335,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>disndp</b>() changes the value of NDPMAX (default 256). This global variable controls the number of dpkey structs, for holding DPja or DQia keyvalues, that <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> should allocate space for.</p>
+<p><b>disndp</b>() changes the value of NDPMAX (default 256). This global variable controls the number of dpkey structs, for holding <code><b>DP</b>ja</code> or <code><b>DQ</b>ia</code> keyvalues, that <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a> should allocate space for.</p>
 <p><b>PLEASE NOTE:</b> This function is not thread-safe.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -333,13 +402,13 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 <p><b>dpfill</b>() is a utility routine to aid in filling the contents of the dpkey struct. No checks are done on the validity of the inputs.</p>
 <p>WCS Paper IV specifies the syntax of a record-valued keyword as </p><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;keyword = &#39;&lt;field-specifier&gt;: &lt;float&gt;&#39;</div>
-</div><!-- fragment --><p>However, some DPja and DQia record values, such as those of DPja.NAXES and DPja.AXIS.j, are intrinsically integer-valued. While FITS header parsers are not expected to know in advance which of DPja and DQia are integral and which are floating point, if the record's value parses as an integer (i.e. without decimal point or exponent), then preferably enter it into the dpkey struct as an integer. Either way, it doesn't matter as <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> accepts either data type for all record values.</p>
+</div><!-- fragment --><p>However, some <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> record values, such as those of <code><b>DP</b>ja</code>.NAXES and <code><b>DP</b>ja</code>.AXIS.j, are intrinsically integer-valued. While FITS header parsers are not expected to know in advance which of <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> are integral and which are floating point, if the record's value parses as an integer (i.e. without decimal point or exponent), then preferably enter it into the dpkey struct as an integer. Either way, it doesn't matter as <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct. ">disset()</a> accepts either data type for all record values.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Store for DPja and DQia keyvalues.</td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">dp</td><td>Store for <code><b>DP</b>ja</code> and <code><b>DQ</b>ia</code> keyvalues.</td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">keyword</td><td></td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">field</td><td>These arguments are concatenated with an intervening &quot;.&quot; to construct the full record field name, i.e. including the keyword name, DPja or DQia (but excluding the colon delimiter which is NOT part of the name). Either may be given as a NULL pointer. Set both NULL to omit setting this component of the struct. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">j</td><td>Axis number (1-relative), i.e. the j in DPja or i in DQia. Can be given as 0, in which case the axis number will be obtained from the keyword component of the field name which must either have been given or preset. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">field</td><td>These arguments are concatenated with an intervening &quot;.&quot; to construct the full record field name, i.e. including the keyword name, <code><b>DP</b>ja</code> or <code><b>DQ</b>ia</code> (but excluding the colon delimiter which is NOT part of the name). Either may be given as a NULL pointer. Set both NULL to omit setting this component of the struct. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">j</td><td>Axis number (1-relative), i.e. the j in <code><b>DP</b>ja</code> or i in <code><b>DQ</b>ia</code>. Can be given as 0, in which case the axis number will be obtained from the keyword component of the field name which must either have been given or preset. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">type</td><td>Data type of the record's value<ul>
 <li>0: Integer,</li>
 <li>1: Floating point. </li>
@@ -386,7 +455,7 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>disini</b>() allocates memory for arrays in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct and sets all members of the struct to default values. Memory is allocated for up to NDPMAX DPja or DQia keywords per WCS representation. This may be changed via <a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a> before <b>disini</b>() is called.</p>
+<p><b>disini</b>() allocates memory for arrays in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct and sets all members of the struct to default values. Memory is allocated for up to NDPMAX <code><b>DP</b>ja</code> or <code><b>DQ</b>ia</code> keywords per WCS representation. This may be changed via <a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a> before <b>disini</b>() is called.</p>
 <p><b>PLEASE NOTE:</b> every <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct must be initialized by <b>disini</b>(), possibly repeatedly. On the first invokation, and only the first invokation, <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a> must be set to -1 to initialize memory management, regardless of whether <b>disini</b>() will actually be used to allocate memory.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -607,6 +676,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <p><b>disx2p</b>() applies the inverse of the distortion functions. By definition, the de-distortion is in the world-to-pixel direction.</p>
 <p>Depending on the point in the algorithm chain at which it is invoked, <b>disx2p</b>() may transform corrected pixel coordinates to pixel coordinates, or corrected intermediate pixel coordinates to intermediate pixel coordinates, or corrected image coordinates to image coordinates.</p>
 <p><b>disx2p</b>() iteratively solves for the inverse using <a class="el" href="dis_8h.html#a135726e4c4c5bc00e2eba865ab202201" title="Apply distortion function. ">disp2x()</a>. It assumes that the distortion is small and the functions are well-behaved, being continuous and with continuous derivatives. Also that, to first order in the neighbourhood of the solution, discrd[j] ~= a + b*rawcrd[j], i.e. independent of rawcrd[i], where i != j. This is effectively equivalent to assuming that the distortion functions are separable to first order. Furthermore, a is assumed to be small, and b close to unity.</p>
+<p>If <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a>::<b>disx2p</b>() is defined, then <b>disx2p</b>() uses it to provide an initial estimate for its more precise iterative inversion.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">dis</td><td>Distortion function parameters.</td></tr>
@@ -742,12 +812,12 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
-<a class="anchor" id="a6ced29afed16cae90a18af67d4bc043b"></a>
+<a class="anchor" id="aa6495c5d269398813393050bc29086ad"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int polyset </td>
+          <td class="memname">polyset </td>
           <td>(</td>
           <td class="paramtype">int&#160;</td>
           <td class="paramname"><em>j</em>, </td>
@@ -765,15 +835,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the general Polynomial distortion. </p>
 
 </div>
 </div>
-<a class="anchor" id="a1662c5bee2ac351413b7db4af7b32c4f"></a>
+<a class="anchor" id="a06eb16fdcd1b0efb7fb2951931d9f9f9"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int pol2tpd </td>
+          <td class="memname">pol2tpd </td>
           <td>(</td>
           <td class="paramtype">int&#160;</td>
           <td class="paramname"><em>j</em>, </td>
@@ -791,15 +862,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the general Polynomial distortion. </p>
 
 </div>
 </div>
-<a class="anchor" id="aa017c658558c0dfe6e1c05bd540f8303"></a>
+<a class="anchor" id="a1f4d525923e1dd2118d90f4835924112"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int dispoly </td>
+          <td class="memname">dispoly </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -807,32 +879,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
-
-</div>
-</div>
-<a class="anchor" id="a20e8b174484a63868bffe38e14482c4a"></a>
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int tpdset </td>
-          <td>(</td>
-          <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>j</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
-          <td class="paramname"><em>dis</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
+<p>For internal use only in the implementation of the general Polynomial distortion. </p>
 
 </div>
 </div>
@@ -863,12 +910,12 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 
 </div>
 </div>
-<a class="anchor" id="a33f9c0af261ad3fe84868da837016479"></a>
+<a class="anchor" id="aa25593ef6183d8f04b556125ae261b94"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int sipset </td>
+          <td class="memname">sipset </td>
           <td>(</td>
           <td class="paramtype">int&#160;</td>
           <td class="paramname"><em>j</em>, </td>
@@ -886,15 +933,43 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Simple Imaging Polynomial distortion (SIP). </p>
 
 </div>
 </div>
-<a class="anchor" id="ae2a59e0203e54f0a62072cf47675f412"></a>
+<a class="anchor" id="aa40d38226aae12229fce57b4b37935c7"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd1 </td>
+          <td class="memname">tpdset </td>
+          <td>(</td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>j</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
+          <td class="paramname"><em>dis</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
+
+</div>
+</div>
+<a class="anchor" id="a5767a9122a438539dc7045a66b4e7ee9"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">tpd1 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -902,15 +977,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="a5846b2188f2948aa7a8d98e278899764"></a>
+<a class="anchor" id="a41d3751d46c5e5ed4bdf2d30944015da"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd2 </td>
+          <td class="memname">tpd2 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -918,15 +994,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="a8833752669f12d062213a07b56e8faba"></a>
+<a class="anchor" id="a731d763a9facb06801f99ec96855755a"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd3 </td>
+          <td class="memname">tpd3 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -934,15 +1011,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="ab03e18af6ec28edf5c226cc5dd672b1f"></a>
+<a class="anchor" id="a3dd22bfdc5581eda5b1b591bcd116c7c"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd4 </td>
+          <td class="memname">tpd4 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -950,15 +1028,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="a7f8661a8d9bb51a7d79f52bd4f2c5a53"></a>
+<a class="anchor" id="ad349831bee1d052b72e62e674aea22c1"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd5 </td>
+          <td class="memname">tpd5 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -966,15 +1045,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="ab82d177e5acc0626c4eeb7ea62038692"></a>
+<a class="anchor" id="af67600cfde46140fe6911b6152c4ce0a"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd6 </td>
+          <td class="memname">tpd6 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -982,15 +1062,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="a3f9896d6938749a75a523aac121ec04e"></a>
+<a class="anchor" id="a50b9aaf63b6da2115c5671e93494931e"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd7 </td>
+          <td class="memname">tpd7 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -998,15 +1079,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="a1f07dd43dee6a7a4e3dda7b2302532fb"></a>
+<a class="anchor" id="afe16a9a1aee83339aa81b2fd8a4fdf42"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd8 </td>
+          <td class="memname">tpd8 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -1014,15 +1096,16 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
-<a class="anchor" id="aaf0fa4015e57fa98d89e00ae08c4cdb3"></a>
+<a class="anchor" id="a82a4739fb16ebb11939f91aecc4df50d"></a>
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">int tpd9 </td>
+          <td class="memname">tpd9 </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>&#160;</td>
           <td class="paramname"></td><td>)</td>
@@ -1030,6 +1113,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
         </tr>
       </table>
 </div><div class="memdoc">
+<p>For internal use only in the implementation of the Template Polynomial Distortion (TPD). </p>
 
 </div>
 </div>
@@ -1050,7 +1134,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

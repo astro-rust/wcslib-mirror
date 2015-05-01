@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -178,7 +178,13 @@ Variables</h2></td></tr>
 <tr class="separator:a286f473d94247fbd7c2485e515fee67f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p><a class="el" href="spx_8h.html#a192c7ea1edb2fc79d391a51bec7442e0" title="Spectral cross conversions (scalar). ">specx()</a> is a scalar routine that, given one spectral variable (e.g. frequency), computes all the others (e.g. wavelength, velocity, etc.) plus the required derivatives of each with respect to the others. The results are returned in the spxprm struct.</p>
+<div class="textblock"><p>Routines in this suite implement the spectral coordinate systems recognized by the FITS World Coordinate System (WCS) standard, as described in </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of world coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</div>
+<div class="line"></div>
+<div class="line"><span class="stringliteral">&quot;Representations of spectral coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., Calabretta, M.R., Valdes, F.G., &amp; Allen, S.L.</div>
+<div class="line">2006, A&amp;A, 446, 747 (WCS Paper III)</div>
+</div><!-- fragment --><p><a class="el" href="spx_8h.html#a192c7ea1edb2fc79d391a51bec7442e0" title="Spectral cross conversions (scalar). ">specx()</a> is a scalar routine that, given one spectral variable (e.g. frequency), computes all the others (e.g. wavelength, velocity, etc.) plus the required derivatives of each with respect to the others. The results are returned in the spxprm struct.</p>
 <p>The remaining routines are all vector conversions from one spectral variable to another. The API of these functions only differ in whether the rest frequency or wavelength need be supplied.</p>
 <p><b>Non-linear:</b> <br />
  </p><ul>
@@ -256,9 +262,9 @@ Variables</h2></td></tr>
 <p class="endli"></p>
 </li>
 <li>
-<a class="el" href="spx_8h.html#a8aba8fe47efe098740991771e97fe756" title="Convert relativistic velocity to relativistic beta (vector). ">velobeta()</a> relativistic velocity -&gt; beta ( <img class="formulaInl" alt="$\beta = v/c$" src="form_52.png"/>) </li>
+<a class="el" href="spx_8h.html#a8aba8fe47efe098740991771e97fe756" title="Convert relativistic velocity to relativistic beta (vector). ">velobeta()</a> relativistic velocity -&gt; beta ( <img class="formulaInl" alt="$\beta = v/c$" src="form_54.png"/>) </li>
 <li>
-<a class="el" href="spx_8h.html#a09b951b08ac818b9da44389a3ddf614a" title="Convert relativistic beta to relativistic velocity (vector). ">betavelo()</a> beta ( <img class="formulaInl" alt="$\beta = v/c$" src="form_52.png"/>) -&gt; relativistic velocity </li>
+<a class="el" href="spx_8h.html#a09b951b08ac818b9da44389a3ddf614a" title="Convert relativistic beta to relativistic velocity (vector). ">betavelo()</a> beta ( <img class="formulaInl" alt="$\beta = v/c$" src="form_54.png"/>) -&gt; relativistic velocity </li>
 </ul>
 <p>These are the workhorse routines, to be used for fast transformations. Conversions may be done &quot;in place&quot; by calling the routine with the output vector set to the input.</p>
 <p><b>Argument checking:</b> <br />
@@ -926,7 +932,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:23 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>

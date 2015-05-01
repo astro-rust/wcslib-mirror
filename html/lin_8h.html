@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.3.1</span>
+   &#160;<span id="projectnumber">5.4.1</span>
    </div>
   </td>
  </tr>
@@ -151,7 +151,9 @@ Variables</h2></td></tr>
 <tr class="separator:a7bdf034bd750df1e518db9feeebf7a79"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>These routines apply the linear transformation defined by the FITS WCS standard. They are based on the <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
+<div class="textblock"><p>Routines in this suite apply the linear transformation defined by the FITS World Coordinate System (WCS) standard, as described in </p><div class="fragment"><div class="line"><span class="stringliteral">&quot;Representations of world coordinates in FITS&quot;</span>,</div>
+<div class="line">Greisen, E.W., &amp; Calabretta, M.R. 2002, A&amp;A, 395, 1061 (WCS Paper I)</div>
+</div><!-- fragment --><p>These routines are based on the <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
 <p>Four routines, <a class="el" href="lin_8h.html#a7ddea28768d99f01c6be1c71a4d8fe58" title="Default constructor for the linprm struct. ">linini()</a>, <a class="el" href="lin_8h.html#ad68df60cc9fa6f86e2c6e6943dc74cdb" title="Assign a distortion to a linprm struct. ">lindis()</a>, <a class="el" href="lin_8h.html#ab8fc0ef6b34eb3327b13a00de78232b1" title="Copy routine for the linprm struct. ">lincpy()</a>, and <a class="el" href="lin_8h.html#aef9ead7c6ea6ab08f3ba3fc6a1c30303" title="Destructor for the linprm struct. ">linfree()</a> are provided to manage the <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct, and another, <a class="el" href="lin_8h.html#a946005b038f5c584691630b5d39369e3" title="Print routine for the linprm struct. ">linprt()</a>, prints its contents.</p>
 <p><a class="el" href="lin_8h.html#a7bdde709fac889f1c386e9c8993d74f7" title="Print error messages from a linprm struct. ">linperr()</a> prints the error message(s) (if any) stored in a <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct, and the disprm structs that it may contain.</p>
 <p>A setup routine, <a class="el" href="lin_8h.html#a5c01c0991c8d0c4437581a7c1453b09a" title="Setup routine for the linprm struct. ">linset()</a>, computes intermediate values in the <a class="el" href="structlinprm.html" title="Linear transformation parameters. ">linprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="lin_8h.html#a5c01c0991c8d0c4437581a7c1453b09a" title="Setup routine for the linprm struct. ">linset()</a> but need not be called explicitly - refer to the explanation of <a class="el" href="structlinprm.html#a5bb0b2b2ce1f160a8a70f6437a893eea">linprm::flag</a>.</p>
@@ -837,8 +839,8 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <p><b>matinv</b>() performs matrix inversion using LU-triangular factorization with scaled partial pivoting.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">n</td><td>Order of the matrix ( <img class="formulaInl" alt="$n \times n$" src="form_12.png"/>).</td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">mat</td><td>Matrix to be inverted, stored as mat[ <img class="formulaInl" alt="$i n + j$" src="form_13.png"/>] where <img class="formulaInl" alt="$i$" src="form_14.png"/> and <img class="formulaInl" alt="$j$" src="form_15.png"/> are the row and column indices respectively.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">n</td><td>Order of the matrix ( <img class="formulaInl" alt="$n \times n$" src="form_14.png"/>).</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">mat</td><td>Matrix to be inverted, stored as mat[ <img class="formulaInl" alt="$i n + j$" src="form_15.png"/>] where <img class="formulaInl" alt="$i$" src="form_16.png"/> and <img class="formulaInl" alt="$j$" src="form_17.png"/> are the row and column indices respectively.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">inv</td><td>Inverse of mat with the same storage convention.</td></tr>
   </table>
   </dd>
@@ -869,7 +871,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Apr 22 2015 00:41:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri May 1 2015 18:27:21 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.9.1
 </small></address>
