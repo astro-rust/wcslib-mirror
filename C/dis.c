@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.4.1.2 2015/05/01 08:24:44 mcalabre Exp $
+  $Id: dis.c,v 5.4.1.3 2015/05/02 15:56:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2171,7 +2171,7 @@ int sipset(int j, struct disprm *dis)
   /* Note also that SIP has no axis mapping, i.e. jhat = j always.         */
   m = j + 1;
   dis->dparm[j][m] += 1.0;
-  if (degree[1]) {
+  if (degree[1] > 0) {
     dis->dparm[j][ncoeff[0]+m] += 1.0;
   }
 
