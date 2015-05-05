@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.4 - an implementation of the FITS WCS standard.
+  WCSLIB 5.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.4.1.1 2015/04/21 14:44:32 mcalabre Exp mcalabre $
+  $Id: wcsware.c,v 5.5 2015/05/05 13:16:34 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -50,7 +50,8 @@ char usage[] =
 "               is used.  (Implies -i.)\n"
 "  -f           Apply wcsfix() to the header.\n"
 "  -h<hdu>      Move to HDU number (1-relative) which is expected to\n"
-"               contain an image array.  (Useful for input from stdin.)\n"
+"               contain an image array.  Overrides cfitsio extended\n"
+"               filename syntax.  Also useful for input from stdin.\n"
 "  -i           Allow image header WCS keywords in binary table headers.\n"
 "  -l           Validate (lint) the WCS keyrecords in the specified FITS\n"
 "               header for conformance to the WCS standard.  (Implies -s.)\n"
@@ -95,17 +96,17 @@ int main(int argc, char **argv)
   fitsfile *fptr;
 
   /* Initialise control variables. */
-  allimg = 0;
+  allimg =  0;
   ctrl   = -3;
-  dobth  = 0;
-  dofix  = 0;
-  dolint = 0;
-  dopix  = 0;
-  doprt  = 0;
-  dowrld = 0;
-  hdunum = 1;
+  dobth  =  0;
+  dofix  =  0;
+  dolint =  0;
+  dopix  =  0;
+  doprt  =  0;
+  dowrld =  0;
+  hdunum =  0;
   relax  = WCSHDR_all;
-  strict = 0;
+  strict =  0;
 
   /* Parse options. */
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
@@ -131,6 +132,7 @@ int main(int argc, char **argv)
     case 'h':
       /* Move to HDU number. */
       hdunum = atoi(argv[i]+2);
+      if (hdunum < 0) hdunum = 0;
       break;
 
     case 'i':
@@ -207,19 +209,17 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  /* Check accessibility of the input file. */
-  if (strcmp(infile, "-") && access(infile, R_OK) == -1) {
-    wcsfprintf(stderr, "wcsware: Cannot access %s.\n", infile);
-    return 1;
-  }
-
   if (!(dolint || doprt || dopix || dowrld)) doprt = 1;
 
 
   /* Open the FITS file and move to the required HDU. */
   status = 0;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
-  if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+  if (hdunum) {
+    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+  } else {
+    if (fits_get_hdu_type(fptr, &hdutype, &status)) goto fitserr;
+  }
 
   /* Read in the FITS header, excluding COMMENT and HISTORY keyrecords. */
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
@@ -245,7 +245,7 @@ int main(int argc, char **argv)
       return 1;
     }
   } else {
-    wcsfprintf(stderr, "wcslint: Invalid FITS extension type.\n");
+    wcsfprintf(stderr, "wcsware: Invalid FITS extension type.\n");
     return 1;
   }
 
