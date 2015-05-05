@@ -1,9 +1,20 @@
+WCSLIB version 5.5 (2015/05/05)
+-------------------------------
+
+* C library
+
+  - Bug fixes in wcspih.l for headers with multiple distortions, and for
+    distortion parameter look-alike keywords.
+
+  - Bug fix in sipset() uncovered by valgrind.
+
+
 WCSLIB version 5.4.1 (2015/05/01)
 ---------------------------------
 
 * C library
 
-  - Added a fairly lengthy section to the dis.h prologue describing
+  - Added a fairly lengthy section to the prologue of dis.h describing
     the Paper IV keywords and the distortion functions currently
     implemented.
 
@@ -44,7 +55,7 @@ WCSLIB version 5.3.1 (2015/04/21)
 
 * C library
 
-  - Bug fix in test program tdis1.c.
+  - Bug fix in test program tdis1.c reported by Martin Kuemmel.
 
 
 WCSLIB version 5.3 (2015/04/21)
@@ -2380,4 +2391,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.4.1.2 2015/05/01 08:23:47 mcalabre Exp $
+$Id: CHANGES,v 5.5 2015/05/05 13:16:33 mcalabre Exp $

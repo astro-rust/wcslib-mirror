@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 5.4 - an implementation of the FITS WCS standard.
+# WCSLIB 5.5 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: fitshdr.keyrec,v 5.4.1.1 2015/04/21 14:44:29 mcalabre Exp $
+# $Id: fitshdr.keyrec,v 5.5 2015/05/05 13:16:32 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tfitshdr.

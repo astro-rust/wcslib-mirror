@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.4 - an implementation of the FITS WCS standard.
+  WCSLIB 5.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: getwcstab.c,v 5.4.1.1 2015/04/21 14:44:28 mcalabre Exp $
+  $Id: getwcstab.c,v 5.5 2015/05/05 13:16:31 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdlib.h>
