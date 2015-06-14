@@ -1,3 +1,22 @@
+WCSLIB version 5.6 (2015/06/14)
+-------------------------------
+
+* C library
+
+  - Bug fixes in wcspih() and sipset() to account for the fact that the
+    independent variables of the SIP polynomial are pixel coordinate
+    offsets from CRPIXja, not pixel coordinates per se.  Diagnosed by
+    Michael Droettboom.
+
+    Validated SIP and TPV handling by comparing the output of
+    'wcsware -x' with that of wcstools 'xy2sky -d -n6' using astropy's
+    SIP test headers, and separate SIP and TPV headers originating from
+    the Palomar Transient Factory provided by David Shupe.
+
+    Changed SIP.keyrec so that CRPIX1 and CRPIX2 differ in value,
+    thereby making tests sensitive to any confusion between the two.
+
+
 WCSLIB version 5.5 (2015/05/05)
 -------------------------------
 
@@ -2391,4 +2410,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.5 2015/05/05 13:16:33 mcalabre Exp $
+$Id: CHANGES,v 5.6 2015/06/14 07:11:26 mcalabre Exp $

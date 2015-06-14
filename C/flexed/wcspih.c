@@ -28,7 +28,7 @@
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
 #define YY_FLEX_MINOR_VERSION 5
-#define YY_FLEX_SUBMINOR_VERSION 35
+#define YY_FLEX_SUBMINOR_VERSION 39
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
 #endif
@@ -181,7 +181,12 @@ typedef unsigned int flex_uint32_t;
 typedef struct yy_buffer_state *YY_BUFFER_STATE;
 #endif
 
-extern int wcspihleng;
+#ifndef YY_TYPEDEF_YY_SIZE_T
+#define YY_TYPEDEF_YY_SIZE_T
+typedef size_t yy_size_t;
+#endif
+
+extern yy_size_t wcspihleng;
 
 extern FILE *wcspihin, *wcspihout;
 
@@ -190,6 +195,7 @@ extern FILE *wcspihin, *wcspihout;
 #define EOB_ACT_LAST_MATCH 2
 
 #define YY_LESS_LINENO(n)
+#define YY_LINENO_REWIND_TO(ptr)
     
 /* Return all but the first "n" matched characters back to the input stream. */
 #define yyless(n) \
@@ -206,11 +212,6 @@ extern FILE *wcspihin, *wcspihout;
 	while ( 0 )
 
 #define unput(c) yyunput( c, (yytext_ptr)  )
-
-#ifndef YY_TYPEDEF_YY_SIZE_T
-#define YY_TYPEDEF_YY_SIZE_T
-typedef size_t yy_size_t;
-#endif
 
 #ifndef YY_STRUCT_YY_BUFFER_STATE
 #define YY_STRUCT_YY_BUFFER_STATE
@@ -229,7 +230,7 @@ struct yy_buffer_state
 	/* Number of characters read into yy_ch_buf, not including EOB
 	 * characters.
 	 */
-	int yy_n_chars;
+	yy_size_t yy_n_chars;
 
 	/* Whether we "own" the buffer - i.e., we know we created it,
 	 * and can realloc() it to grow it, and should free() it to
@@ -299,8 +300,8 @@ static YY_BUFFER_STATE * yy_buffer_stack = 0; /**< Stack as an array. */
 
 /* yy_hold_char holds the character lost when wcspihtext is formed. */
 static char yy_hold_char;
-static int yy_n_chars;		/* number of characters read into yy_ch_buf */
-int wcspihleng;
+static yy_size_t yy_n_chars;		/* number of characters read into yy_ch_buf */
+yy_size_t wcspihleng;
 
 /* Points to current character in buffer. */
 static char *yy_c_buf_p = (char *) 0;
@@ -328,7 +329,7 @@ static void wcspih_init_buffer (YY_BUFFER_STATE b,FILE *file  );
 
 YY_BUFFER_STATE wcspih_scan_buffer (char *base,yy_size_t size  );
 YY_BUFFER_STATE wcspih_scan_string (yyconst char *yy_str  );
-YY_BUFFER_STATE wcspih_scan_bytes (yyconst char *bytes,int len  );
+YY_BUFFER_STATE wcspih_scan_bytes (yyconst char *bytes,yy_size_t len  );
 
 void *wcspihalloc (yy_size_t  );
 void *wcspihrealloc (void *,yy_size_t  );
@@ -360,7 +361,7 @@ void wcspihfree (void *  );
 
 /* Begin user sect3 */
 
-#define wcspihwrap(n) 1
+#define wcspihwrap() 1
 #define YY_SKIP_YYWRAP
 
 typedef char YY_CHAR;
@@ -375,6 +376,7 @@ int wcspihlineno = 1;
 
 extern char *wcspihtext;
 #define yytext_ptr wcspihtext
+
 static yyconst flex_int16_t yy_nxt[][128] =
     {
     {
@@ -15284,7 +15286,7 @@ char *wcspihtext;
 #line 1 "wcspih.l"
 /*============================================================================
 
-  WCSLIB 5.5 - an implementation of the FITS WCS standard.
+  WCSLIB 5.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -15306,7 +15308,7 @@ char *wcspihtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.c,v 5.5 2015/05/05 13:16:32 mcalabre Exp $
+  $Id: wcspih.c,v 5.6 2015/06/14 07:11:24 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -15401,7 +15403,7 @@ char *wcspihtext;
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
-int wcspih_final(int alts[], int ndp[], int ndq[], int *nwcs,
+int wcspih_final(int alts[], int ndp[], int ndq[], int dosip, int *nwcs,
         struct wcsprm **wcs);
 int wcspih_inits(int naxis, int alts[], int dpq[], int npv[], int nps[],
         int ndp[], int ndq[], int dosip, int *nwcs, struct wcsprm **wcs);
@@ -15415,7 +15417,7 @@ int wcspih_vsource(double *wptr, double vsource);
 jmp_buf wcspih_abort_jmp_env;
 #define exit(status) longjmp(wcspih_abort_jmp_env, status)
 
-#line 15419 "wcspih.c"
+#line 15421 "wcspih.c"
 
 #define INITIAL 0
 #define CROTAi 1
@@ -15477,7 +15479,7 @@ FILE *wcspihget_out (void );
 
 void wcspihset_out  (FILE * out_str  );
 
-int wcspihget_leng (void );
+yy_size_t wcspihget_leng (void );
 
 char *wcspihget_text (void );
 
@@ -15612,6 +15614,33 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
     
+	if ( !(yy_init) )
+		{
+		(yy_init) = 1;
+
+#ifdef YY_USER_INIT
+		YY_USER_INIT;
+#endif
+
+		if ( ! (yy_start) )
+			(yy_start) = 1;	/* first start state */
+
+		if ( ! wcspihin )
+			wcspihin = stdin;
+
+		if ( ! wcspihout )
+			wcspihout = stdout;
+
+		if ( ! YY_CURRENT_BUFFER ) {
+			wcspihensure_buffer_stack ();
+			YY_CURRENT_BUFFER_LVALUE =
+				wcspih_create_buffer(wcspihin,YY_BUF_SIZE );
+		}
+
+		wcspih_load_buffer_state( );
+		}
+
+	{
 #line 166 "wcspih.l"
 
 	/* Keyword indices, as used in the WCS papers, e.g. PCi_ja, PVi_ma. */
@@ -15691,33 +15720,7 @@ YY_DECL
 	BEGIN(INITIAL);
 
 
-#line 15695 "wcspih.c"
-
-	if ( !(yy_init) )
-		{
-		(yy_init) = 1;
-
-#ifdef YY_USER_INIT
-		YY_USER_INIT;
-#endif
-
-		if ( ! (yy_start) )
-			(yy_start) = 1;	/* first start state */
-
-		if ( ! wcspihin )
-			wcspihin = stdin;
-
-		if ( ! wcspihout )
-			wcspihout = stdout;
-
-		if ( ! YY_CURRENT_BUFFER ) {
-			wcspihensure_buffer_stack ();
-			YY_CURRENT_BUFFER_LVALUE =
-				wcspih_create_buffer(wcspihin,YY_BUF_SIZE );
-		}
-
-		wcspih_load_buffer_state( );
-		}
+#line 15724 "wcspih.c"
 
 	while ( 1 )		/* loops until end-of-file is reached */
 		{
@@ -17660,7 +17663,7 @@ case YY_STATE_EOF(FLUSH):
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    return wcspih_final(alts, ndp, ndq, nwcs, wcs);
+	    return wcspih_final(alts, ndp, ndq, dosip, nwcs, wcs);
 	  }
 	}
 	YY_BREAK
@@ -17669,7 +17672,7 @@ YY_RULE_SETUP
 #line 1659 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 17673 "wcspih.c"
+#line 17676 "wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -17798,6 +17801,7 @@ ECHO;
 			"fatal flex scanner internal error--no action found" );
 	} /* end of action switch */
 		} /* end of scanning one token */
+	} /* end of user's declarations */
 } /* end of wcspihlex */
 
 /* yy_get_next_buffer - try to read in a new buffer
@@ -17853,21 +17857,21 @@ static int yy_get_next_buffer (void)
 
 	else
 		{
-			int num_to_read =
+			yy_size_t num_to_read =
 			YY_CURRENT_BUFFER_LVALUE->yy_buf_size - number_to_move - 1;
 
 		while ( num_to_read <= 0 )
 			{ /* Not enough room in the buffer - grow it. */
 
 			/* just a shorter name for the current buffer */
-			YY_BUFFER_STATE b = YY_CURRENT_BUFFER;
+			YY_BUFFER_STATE b = YY_CURRENT_BUFFER_LVALUE;
 
 			int yy_c_buf_p_offset =
 				(int) ((yy_c_buf_p) - b->yy_ch_buf);
 
 			if ( b->yy_is_our_buffer )
 				{
-				int new_size = b->yy_buf_size * 2;
+				yy_size_t new_size = b->yy_buf_size * 2;
 
 				if ( new_size <= 0 )
 					b->yy_buf_size += b->yy_buf_size / 8;
@@ -17898,7 +17902,7 @@ static int yy_get_next_buffer (void)
 
 		/* Read in more data. */
 		YY_INPUT( (&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move]),
-			(yy_n_chars), (size_t) num_to_read );
+			(yy_n_chars), num_to_read );
 
 		YY_CURRENT_BUFFER_LVALUE->yy_n_chars = (yy_n_chars);
 		}
@@ -17989,7 +17993,7 @@ static int yy_get_next_buffer (void)
 			}
 		}
 
-	return yy_is_jam ? 0 : yy_current_state;
+		return yy_is_jam ? 0 : yy_current_state;
 }
 
     static void yyunput (int c, register char * yy_bp )
@@ -18004,7 +18008,7 @@ static int yy_get_next_buffer (void)
 	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
 		{ /* need to shift things up to make room */
 		/* +2 for EOB chars. */
-		register int number_to_move = (yy_n_chars) + 2;
+		register yy_size_t number_to_move = (yy_n_chars) + 2;
 		register char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
 					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
 		register char *source =
@@ -18053,7 +18057,7 @@ static int yy_get_next_buffer (void)
 
 		else
 			{ /* need more input */
-			int offset = (yy_c_buf_p) - (yytext_ptr);
+			yy_size_t offset = (yy_c_buf_p) - (yytext_ptr);
 			++(yy_c_buf_p);
 
 			switch ( yy_get_next_buffer(  ) )
@@ -18327,7 +18331,7 @@ void wcspihpop_buffer_state (void)
  */
 static void wcspihensure_buffer_stack (void)
 {
-	int num_to_alloc;
+	yy_size_t num_to_alloc;
     
 	if (!(yy_buffer_stack)) {
 
@@ -18424,12 +18428,12 @@ YY_BUFFER_STATE wcspih_scan_string (yyconst char * yystr )
  * 
  * @return the newly allocated buffer state object.
  */
-YY_BUFFER_STATE wcspih_scan_bytes  (yyconst char * yybytes, int  _yybytes_len )
+YY_BUFFER_STATE wcspih_scan_bytes  (yyconst char * yybytes, yy_size_t  _yybytes_len )
 {
 	YY_BUFFER_STATE b;
 	char *buf;
 	yy_size_t n;
-	int i;
+	yy_size_t i;
     
 	/* Get memory for full buffer, including space for trailing EOB's. */
 	n = _yybytes_len + 2;
@@ -18511,7 +18515,7 @@ FILE *wcspihget_out  (void)
 /** Get the length of the current token.
  * 
  */
-int wcspihget_leng  (void)
+yy_size_t wcspihget_leng  (void)
 {
         return wcspihleng;
 }
@@ -18659,7 +18663,7 @@ void wcspihfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 1659 "wcspih.l"
+#line 1658 "wcspih.l"
 
 
 
@@ -18674,7 +18678,7 @@ void wcspih_naxes(
   int i,
   int j,
   char a,
-  int distype, 
+  int distype,
   int alts[],
   int dpq[],
   int *npptr)
@@ -18766,8 +18770,9 @@ int wcspih_inits(
 
     ndis = 0;
     if (dosip) {
-      /* DPja.NAXES to be added for SIP (see below). */
-      ndp[0] += 2;
+      /* DPja.NAXES and DPja.OFFSET.j to be added for SIP (see below and
+         wcspih_final()). */
+      ndp[0] += 6;
     }
 
     /* Initialize each wcsprm struct. */
@@ -18841,9 +18846,9 @@ int wcspih_inits(
       strcpy((*wcs)->lin.dispre->dtype[1], "SIP");
 
       /* SIP doesn't have alternates, nor axis mapping. */
-      (*wcs)->lin.dispre->ndp = 2;
+      (*wcs)->lin.dispre->ndp = 6;
       dpfill((*wcs)->lin.dispre->dp,   "DP1", "NAXES",  0, 0, 2, 0.0);
-      dpfill((*wcs)->lin.dispre->dp+1, "DP2", "NAXES",  0, 0, 2, 0.0);
+      dpfill((*wcs)->lin.dispre->dp+3, "DP2", "NAXES",  0, 0, 2, 0.0);
     }
   }
 
@@ -18895,6 +18900,7 @@ int wcspih_final(
   int alts[],
   int ndp[],
   int ndq[],
+  int dosip,
   int *nwcs,
   struct wcsprm **wcs)
 
@@ -18913,6 +18919,18 @@ int wcspih_final(
          ensure the latter gets DVERRa. */
       (*wcs+ialt)->lin.disseq->totdis = (*wcs+ialt)->lin.dispre->totdis;
     }
+  }
+
+  /* SIP doesn't have alternates, nor axis mapping. */
+  if (dosip) {
+    dpfill((*wcs)->lin.dispre->dp+1, "DP1", "OFFSET.1",  0, 1, 0,
+           (*wcs)->crpix[0]);
+    dpfill((*wcs)->lin.dispre->dp+2, "DP1", "OFFSET.2",  0, 1, 0,
+           (*wcs)->crpix[1]);
+    dpfill((*wcs)->lin.dispre->dp+4, "DP2", "OFFSET.1",  0, 1, 0,
+           (*wcs)->crpix[0]);
+    dpfill((*wcs)->lin.dispre->dp+5, "DP2", "OFFSET.2",  0, 1, 0,
+           (*wcs)->crpix[1]);
   }
 
   return 0;

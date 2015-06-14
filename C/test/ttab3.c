@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.5 - an implementation of the FITS WCS standard.
+  WCSLIB 5.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab3.c,v 5.5 2015/05/05 13:16:32 mcalabre Exp $
+  $Id: ttab3.c,v 5.6 2015/06/14 07:11:25 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -56,7 +56,7 @@ int main()
   char text[80];
   int ci, i, ilat, ilng, j, k, m, stat[K2][K1], status;
   float xr[361], yr[361];
-  double *dp, world[361][2], x[K1], xy[361][2], y[K2];
+  double world[361][2], x[K1], xy[361][2], y[K2];
   struct tabprm tab;
   struct prjprm prj;
 
