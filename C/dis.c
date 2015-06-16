@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: dis.c,v 5.6.1.2 2015/06/16 08:08:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -67,8 +67,8 @@ int dpfill(
   const char *field,
   int j,
   int type,
-  int ival,
-  double fval)
+  int i,
+  double f)
 
 {
   char *cp;
@@ -93,9 +93,9 @@ int dpfill(
   }
 
   if ((dp->type = type)) {
-    dp->value.f = fval;
+    dp->value.f = f;
   } else {
-    dp->value.i = ival;
+    dp->value.i = i;
   }
 
   return 0;
@@ -352,7 +352,7 @@ int disprt(const struct disprm *dis)
 
 {
   char hext[32];
-  int i, j, k, naxis;
+  int i, j, jhat, k, naxis;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
 
@@ -400,12 +400,12 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("      axmap: ", dis->axmap, "\n");
   for (j = 0; j < naxis; j++) {
     wcsprintf(" axmap[%d][]:", j);
-    for (i = 0; i < naxis; i++) {
-      wcsprintf("%6d", dis->axmap[j][i]);
+    for (jhat = 0; jhat < naxis; jhat++) {
+      wcsprintf("%6d", dis->axmap[j][jhat]);
     }
     wcsprintf("\n            ");
-    for (i = naxis; i < 2*naxis; i++) {
-      wcsprintf("%6d", dis->axmap[j][i]);
+    for (jhat = naxis; jhat < 2*naxis; jhat++) {
+      wcsprintf("%6d", dis->axmap[j][jhat]);
     }
     wcsprintf("\n");
   }
@@ -420,8 +420,8 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("     offset: ", dis->offset, "\n");
   for (j = 0; j < naxis; j++) {
     wcsprintf("offset[%d][]:", j);
-    for (i = 0; i < naxis; i++) {
-      wcsprintf("  %#- 11.5g", dis->offset[j][i]);
+    for (jhat = 0; jhat < naxis; jhat++) {
+      wcsprintf("  %#- 11.5g", dis->offset[j][jhat]);
     }
     wcsprintf("\n");
   }
@@ -429,34 +429,44 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("      scale: ", dis->scale, "\n");
   for (j = 0; j < naxis; j++) {
     wcsprintf(" scale[%d][]:", j);
-    for (i = 0; i < naxis; i++) {
-      wcsprintf("  %#- 11.5g", dis->scale[j][i]);
+    for (jhat = 0; jhat < naxis; jhat++) {
+      wcsprintf("  %#- 11.5g", dis->scale[j][jhat]);
     }
     wcsprintf("\n");
   }
 
   WCSPRINTF_PTR("      iparm: ", dis->iparm, "\n");
   for (j = 0; j < naxis; j++) {
-    wcsprintf(" iparm[%d][]:", j);
-    for (k = 0; k < dis->iparm[j][1]; k++) {
-      if (k && k%5 == 0) {
-        wcsprintf("\n            ");
+    wcsprintf(" iparm[%d]  : ", j);
+    WCSPRINTF_PTR("", dis->iparm[j], "\n");
+
+    if (dis->iparm[j]) {
+      wcsprintf(" iparm[%d][]:", j);
+      for (k = 0; k < dis->iparm[j][1]; k++) {
+        if (k && k%5 == 0) {
+          wcsprintf("\n            ");
+        }
+        wcsprintf("  %11d", dis->iparm[j][k]);
       }
-      wcsprintf("  %11d", dis->iparm[j][k]);
+      wcsprintf("\n");
     }
-    wcsprintf("\n");
   }
 
   WCSPRINTF_PTR("      dparm: ", dis->dparm, "\n");
   for (j = 0; j < naxis; j++) {
-    wcsprintf(" dparm[%d][]:", j);
-    for (k = 0; k < dis->iparm[j][2]; k++) {
-      if (k && k%5 == 0) {
-        wcsprintf("\n            ");
+    wcsprintf(" dparm[%d]  : ", j);
+    WCSPRINTF_PTR("", dis->dparm[j], "\n");
+
+    if (dis->dparm[j]) {
+      wcsprintf(" dparm[%d][]:", j);
+      for (k = 0; k < dis->iparm[j][2]; k++) {
+        if (k && k%5 == 0) {
+          wcsprintf("\n            ");
+        }
+        wcsprintf("  %#- 11.5g", dis->dparm[j][k]);
       }
-      wcsprintf("  %#- 11.5g", dis->dparm[j][k]);
+      wcsprintf("\n");
     }
-    wcsprintf("\n");
   }
 
   wcsprintf("    i_naxis: %d\n", dis->i_naxis);
@@ -553,6 +563,7 @@ int disset(struct disprm *dis)
   }
 
   if (dis->ndp) {
+    /* Is it prior or sequent? */
     if (dis->dp[0].field[1] == 'P') {
       dpq = "DPja";
     } else if (dis->dp[0].field[1] == 'Q') {
@@ -565,7 +576,7 @@ int disset(struct disprm *dis)
   } else {
     if (ndis) {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "No DPja or DQia keywords, NAXES at least is required for each"
+        "No DPja or DQia keywords, NAXES at least is required for each "
         "distortion");
     }
   }
@@ -676,15 +687,15 @@ int disset(struct disprm *dis)
   }
 
   /* Start with a clean slate. */
-  for (j = 0; j < 2*naxis*naxis; j++) {
-    dis->axmap[0][j] = -1;
+  for (jhat = 0; jhat < 2*naxis*naxis; jhat++) {
+    dis->axmap[0][jhat] = -1;
   }
 
   memset(dis->Nhat,      0, naxis*sizeof(int));
   memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
 
-  for (j = 0; j < naxis*naxis; j++) {
-    dis->scale[0][j] = 1.0;
+  for (jhat = 0; jhat < naxis*naxis; jhat++) {
+    dis->scale[0][jhat] = 1.0;
   }
 
   /* polyset() etc. must look after iparm[][] and dparm[][]. */
@@ -701,7 +712,7 @@ int disset(struct disprm *dis)
   keyp = dis->dp;
   for (idp = 0; idp < dis->ndp; idp++, keyp++) {
     /* Check that they're all one kind or the other. */
-    if (dis->dp[0].field[1] != dpq[1]) {
+    if (keyp->field[1] != dpq[1]) {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
         "disprm::dp appears to contain a mix of DPja and DQia keys");
     }
@@ -732,7 +743,7 @@ int disset(struct disprm *dis)
 
     } else if (strncmp(fp, "AXIS.", 5) == 0) {
       sscanf(fp+5, "%d", &jhat);
-      if (jhat < 0 || naxis < jhat) {
+      if (jhat < 1 || naxis < jhat) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
           "Invalid axis in axis map for %s distortion in %s: %d",
           dis->dtype[j], keyp->field, jhat);
@@ -2019,7 +2030,7 @@ int sipset(int j, struct disprm *dis)
                                 {49, -1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
   char   *fp, id[16];
-  int    deg, degree[2], idp, m, ncoeff[2], ndparm, niparm, p, q;
+  int    deg, degree[2], idp, jhat, m, naxis, ncoeff[2], ndparm, niparm, p, q;
   struct dpkey *keyp;
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
@@ -2169,13 +2180,14 @@ int sipset(int j, struct disprm *dis)
   /* Account for the fact that the SIP distortion provides an additive    */
   /* correction to the offset of the pixel coordinate from CRPIX, whereas */
   /* we expect the distortion function to provide the actual value of the */
-  /* distorted pixel coordinate.  Note also that SIP has no axis mapping, */
-  /* i.e. jhat = j always.                                                */
-  m = j + 1;
-  dis->dparm[j][0]  = dis->offset[j][j];
+  /* distorted pixel coordinate.                                          */
+  naxis = dis->naxis;
+  jhat  = dis->axmap[j][naxis+j];
+  m = jhat + 1;
+  dis->dparm[j][0]  = dis->offset[j][jhat];
   dis->dparm[j][m] += 1.0;
   if (degree[1] > 0) {
-    dis->dparm[j][ncoeff[0]]    = dis->offset[j][j];
+    dis->dparm[j][ncoeff[0]]    = dis->offset[j][jhat];
     dis->dparm[j][ncoeff[0]+m] += 1.0;
   }
 
