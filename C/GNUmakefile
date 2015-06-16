@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+# $Id: GNUmakefile,v 5.6.1.2 2015/06/16 07:46:49 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -63,8 +63,8 @@ vpath %.in ..
 # For building and exercising the test suite
 # ------------------------------------------
 # Test programs that don't require CFITSIO or PGPLOT...
-TEST_N := tlin tdis1 tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub tpih1 \
-          tbth1 tfitshdr tunits twcsfix twcscompare
+TEST_N := tlin tdis1 tdis2 tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub \
+          tpih1 tbth1 tfitshdr tunits twcsfix twcscompare
 
 # ...and unofficial test programs.
 TEST_n := tspcaips tspcspxe tspctrne twcs_locale
@@ -289,7 +289,7 @@ cleaner : clean
 	-  $(RM) $(TEST_P) tpih2 twcstab twcshdr twcslint
 	-  $(RM) tofits
 	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
-	-  $(RM) TPV3.fits TPV5.fits TPV7.fits SIP.fits
+	-  $(RM) TPV3.fits TPV5.fits TPV7.fits SIP.fits SIPTPV.fits
 	-  $(RM) t*_cfitsio test_results
 
 cleanest distclean realclean : cleaner
@@ -415,6 +415,8 @@ tfitshdr tfitshdr_cfitsio : fitshdr.h wcsconfig.h wcsconfig_tests.h
 tlin    : lin.h
 tdis1   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
           wcsprintf.h
+tdis2   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
+          wcsprintf.h
 tlog    : log.h
 tpih1 tpih1_cfitsio : cel.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
                       wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h wcsprintf.h
@@ -449,6 +451,7 @@ twcstab : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
           wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
 
 run_tdis1 : TPV3.fits TPV5.fits TPV7.fits
+run_tdis2 : SIP.fits
 run_tbth1 run_tbth1_cfitsio : bth.fits
 run_tfitshdr run_tfitshdr_cfitsio : fitshdr.fits
 run_tpih1 run_tpih1_cfitsio : pih.fits
