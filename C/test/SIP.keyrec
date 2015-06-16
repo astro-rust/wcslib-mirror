@@ -1,8 +1,34 @@
 #-----------------------------------------------------------------------------
+# WCSLIB 5.6 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2015, Mark Calabretta
 #
-# FITS header keyrecords used for testing the handling of the "SIP" (Simple
-# Imaging Polynomial) distortion by WCSLIB.  This header was adapted from the
-# sample provided at http://fits.gsfc.nasa.gov/registry/sip/sipsample.txt
+# This file is part of WCSLIB.
+#
+# WCSLIB is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free
+# Software Foundation, either version 3 of the License, or (at your option)
+# any later version.
+#
+# WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+# WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+# more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with WCSLIB.  If not, see http://www.gnu.org/licenses.
+#
+# Direct correspondence concerning WCSLIB to mark@calabretta.id.au
+#
+# Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: SIP.keyrec,v 5.6.1.2 2015/06/16 07:39:28 mcalabre Exp $
+#-----------------------------------------------------------------------------
+#
+# FITS header keyrecords based on the "SIP" (Simple Imaging Polynomial)
+# distortion used by tdis2 primarily for testing wcssub().
+#
+# This header was adapted from the sample provided at
+# http://fits.gsfc.nasa.gov/registry/sip/sipsample.txt
 #
 # Use 'tofits' (supplied) to convert this file to proper FITS format via
 #
@@ -13,20 +39,30 @@
 #-----------------------------------------------------------------------------
 SIMPLE  =                    T / Conforms to FITS standard
 BITPIX  =                  -32 / IEEE single precision floating point
-NAXIS   =                    2 / 2D image
+NAXIS   =                    4 / 4D image
 NAXIS1  =                  256 / Length of axis 1
 NAXIS2  =                  256 / Length of axis 2
+NAXIS3  =                 2048 / Length of axis 3
+NAXIS4  =                  128 / Length of axis 4
 
 CRPIX1  =                124.0 / Pixel coordinate of reference point
 CRPIX2  =                132.0 / Pixel coordinate of reference point
+CRPIX3  =               1024.5 / Pixel coordinate of reference point
+CRPIX4  =                  1.0 / Pixel coordinate of reference point
 CD1_1   =  0.00024975688027236 / CD matrix element
 CD1_2   =  0.00023017780974366 / CD matrix element
 CD2_1   =  0.00023042851926542 / CD matrix element
 CD2_2   = -0.00024996577057659 / CD matrix element
+CD3_3   =              1.0E-10 / CD matrix element
+CD4_4   =                  1.0 / CD matrix element
 CTYPE1  = 'RA---TAN-SIP'       / TAN (gnomonic) projection + SIP distortions
 CTYPE2  = 'DEC--TAN-SIP'       / TAN (gnomonic) projection + SIP distortions
+CTYPE3  = 'AWAV'               / Wavelength in air
+CTYPE4  = 'TIME'               / Time
 CRVAL1  =     202.482322805429 / [deg] Right ascension at the reference point
 CRVAL2  =      47.175118930010 / [deg] Declination at the reference point
+CRVAL3  =          5006.84E-10 / [m] [OIII]5007 Wavelength
+CRVAL4  =                  0.0 / [s] Elapsed time
 
 A_ORDER =                    3 / polynomial order, axis 1, pixel-to-sky
 A_0_2   =           2.9656E-06 / distortion coefficient
