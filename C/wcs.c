@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.6.1.3 2015/06/16 13:34:46 mcalabre Exp $
+  $Id: wcs.c,v 5.6.1.4 2015/06/16 14:16:20 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2012,6 +2012,11 @@ int wcsset(struct wcsprm *wcs)
 
       wcs->npv = n;
       strcpy(wcsprj->code, "TAN");
+
+      /* As the PVi_ma have now been erased, ctype must be reset to prevent
+         this translation from re-occurring if wcsset() is called again. */
+      strcpy(wcs->ctype[wcs->lng]+5, "TAN");
+      strcpy(wcs->ctype[wcs->lat]+5, "TAN");
     }
 
     /* PVi_ma keyvalues. */
