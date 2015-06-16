@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: dis.h,v 5.6.1.2 2015/06/16 07:48:35 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.6 - C routines that implement the FITS World Coordinate System
@@ -209,8 +209,8 @@
 * over a specified range of coordinates.
 *
 * PLEASE NOTE:
-* Distortions are not currently handled by wcsbth(), wcssub(), wcscompare(),
-* or wcshdo().
+* Distortions are not currently handled by wcsbth(), wcscompare(), or
+* wcshdo().
 *
 *
 * disndp() - Memory allocation for DPja and DQia
@@ -270,9 +270,9 @@
 *                         0: Integer,
 *                         1: Floating point.
 *
-*   ival      int       For type == 0, the integer value of the record.
+*   i         int       For type == 0, the integer value of the record.
 *
-*   fval      double    For type == 1, the floating point value of the record.
+*   f         double    For type == 1, the floating point value of the record.
 *
 * Function return value:
 *             int       Status return value:
@@ -667,17 +667,18 @@
 *     pointers to the first elements of the axis mapping arrays for each axis.
 *
 *     An axis mapping associates the independent variables of a distortion
-*     function with the 1-relative image axis number.  For example, consider
-*     an image with a spectrum on the first axis, followed by RA, Dec, and
-*     time axes.  For a distortion in (RA,Dec) and no distortion on the
-*     spectral or time axes, the axis mapping arrays, axmap[j][], would be
+*     function with the 0-relative image axis number.  For example, consider
+*     an image with a spectrum on the first axis (axis 0), followed by RA
+*     (axis 1), Dec (axis2), and time (axis 3) axes.  For a distortion in
+*     (RA,Dec) and no distortion on the spectral or time axes, the axis
+*     mapping arrays, axmap[j][], would be
 *
-=       j=0: [0, 0, 0, 0]   ...no  distortion on spectral axis,
-=         1: [2, 3, 0, 0]   ...RA  distortion depends on RA and Dec,
-=         2: [3, 2, 0, 0]   ...Dec distortion depends on Dec and RA,
-=         3: [0, 0, 0, 0]   ...no  distortion on time axis,
+=       j=0: [-1, -1, -1, -1]   ...no  distortion on spectral axis,
+=         1: [ 1,  2, -1, -1]   ...RA  distortion depends on RA and Dec,
+=         2: [ 2,  1, -1, -1]   ...Dec distortion depends on Dec and RA,
+=         3: [-1, -1, -1, -1]   ...no  distortion on time axis,
 *
-*     where zero indicates that there is no corresponding independent
+*     where -1 indicates that there is no corresponding independent
 *     variable.
 *
 *   int *Nhat
@@ -768,8 +769,8 @@
 *
 *   union value
 *     (Given) A union comprised of
-*       - dpkey::ival,
-*       - dpkey::fval,
+*       - dpkey::i,
+*       - dpkey::f,
 *
 *     the record's value.
 *
@@ -878,7 +879,7 @@ struct disprm {
 int disndp(int n);
 
 int dpfill(struct dpkey *dp, const char *keyword, const char *field, int j,
-           int type, int ival, double fval);
+           int type, int i, double f);
 
 int disini(int alloc, int naxis, struct disprm *dis);
 
