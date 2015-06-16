@@ -1,4 +1,5 @@
 /*============================================================================
+
   WCSLIB 5.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
@@ -21,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tbth1.c,v 5.6.1.1 2015/06/14 07:14:46 mcalabre Exp $
+  $Id: tbth1.c,v 5.6.1.2 2015/06/16 07:42:57 mcalabre Exp $
 *=============================================================================
 *
 * tbth1 tests wcsbth(), the WCS FITS parser for binary table headers, and
