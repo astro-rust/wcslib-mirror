@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.6.1.2 2015/06/16 08:20:39 mcalabre Exp $
+  $Id: wcs.c,v 5.6.1.3 2015/06/16 13:34:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1163,7 +1163,6 @@ int wcssub(
       }
 
       disdst->ndp = ndp;
-      disdst->ndpmax = ndpmax;
     }
   }
 
