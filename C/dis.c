@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.6.1.3 2015/06/16 13:34:01 mcalabre Exp $
+  $Id: dis.c,v 5.6.1.4 2015/06/18 08:09:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -531,6 +531,20 @@ int disprt(const struct disprm *dis)
 
 /*--------------------------------------------------------------------------*/
 
+int disperr(const struct disprm *dis, const char *prefix)
+
+{
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+
+  if (dis->err) {
+    wcserr_prt(dis->err, prefix);
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
 int disset(struct disprm *dis)
 
 {
@@ -890,7 +904,7 @@ int disp2x(
 {
   static const char *function = "disp2x";
 
-  int axisj, j, jhat, naxis, Nhat, status;
+  int    axisj, j, jhat, naxis, Nhat, status;
   double dtmp, *offset, *scale, *tmpcrd;
   struct wcserr **err;
 
@@ -909,10 +923,10 @@ int disp2x(
   /* Invoke the distortion functions for each axis. */
   tmpcrd = dis->tmpmem;
   for (j = 0; j < naxis; j++) {
-    offset = dis->offset[j];
-    scale  = dis->scale[j];
-
     if (dis->disp2x[j]) {
+      offset = dis->offset[j];
+      scale  = dis->scale[j];
+
       Nhat = dis->Nhat[j];
       for (jhat = 0; jhat < Nhat; jhat++) {
         axisj = dis->axmap[j][jhat];
@@ -935,6 +949,22 @@ int disp2x(
 }
 
 /*--------------------------------------------------------------------------*/
+/* This function is intended for debugging purposes only.                   */
+/* No documentation or prototype is provided in dis.h.                      */
+
+int disitermax(int itermax)
+
+{
+  static int ITERMAX = 30;
+
+  if (itermax >= 0) {
+    ITERMAX = itermax;
+  }
+
+  return ITERMAX;
+}
+
+/*--------------------------------------------------------------------------*/
 
 int disx2p(
   struct disprm *dis,
@@ -944,11 +974,11 @@ int disx2p(
 {
   static const char *function = "disx2p";
 
-  const int ITERMAX = 30;
   const double TOL = 1.0e-13;
 
-  int convergence, iter, j, jhat, naxis, Nhat, status;
-  double dd, *dcrd0, *dcrd1, *delta, residual, *rcrd1, rtmp;
+  int    axisj, convergence, iter, itermax, j, jhat, naxis, Nhat, status;
+  double dd, *dcrd0, *dcrd1, *delta, *offset, residual, *rcrd1, rtmp, *scale,
+         *tmpcrd;
   struct wcserr **err;
 
 
@@ -976,21 +1006,33 @@ int disx2p(
   /* If available, use disprm::disx2p to improve the zeroth approximation. */
   for (j = 0; j < naxis; j++) {
     if (dis->disx2p[j]) {
+      offset = dis->offset[j];
+      scale  = dis->scale[j];
+      tmpcrd = dis->tmpmem;
+
       Nhat = dis->Nhat[j];
+      for (jhat = 0; jhat < Nhat; jhat++) {
+        axisj = dis->axmap[j][jhat];
+        tmpcrd[jhat] = (discrd[axisj] - offset[jhat])*scale[jhat];
+      }
+
       if ((status = (dis->disx2p[j])(1, dis->iparm[j], dis->dparm[j], Nhat,
-                                     discrd, &rtmp))) {
+                                     tmpcrd, &rtmp))) {
         return wcserr_set(DIS_ERRMSG(DISERR_DEDISTORT));
       }
 
-      /* Using the inverse axis map. */
-      jhat = dis->axmap[j][naxis+j];
-      rawcrd[j] = dis->offset[j][jhat] + rtmp/dis->scale[j][jhat];
+      rawcrd[j] = rtmp;
     }
+  }
+
+  /* Quick return debugging hook, assumes inverse functions were defined. */
+  if ((itermax = disitermax(-1)) == 0) {
+    return 0;
   }
 
 
   /* Iteratively invert the (well-behaved!) distortion function. */
-  for (iter = 0; iter < ITERMAX; iter++) {
+  for (iter = 0; iter < itermax; iter++) {
     if ((status = disp2x(dis, rawcrd, dcrd0))) {
       return wcserr_set(DIS_ERRMSG(status));
     }
@@ -1035,10 +1077,10 @@ int disx2p(
       }
     }
 
-    if (iter < ITERMAX/2) {
+    if (iter < itermax/2) {
       /* With the assumption of small distortions (as above), the gradient */
       /* of discrd[j] should be dominated by the partial derivative with   */
-      /* respect  to rawcrd[j], and we can neglect partials with respect   */
+      /* respect to rawcrd[j], and we can neglect partials with respect    */
       /* to rawcrd[i], where i != j.  Thus only one test point is needed,  */
       /* not one for each axis.                                            */
       for (j = 0; j < naxis; j++) {
