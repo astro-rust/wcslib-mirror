@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.6.1.2 2015/06/16 07:48:35 mcalabre Exp $
+  $Id: dis.h,v 5.6.1.3 2015/06/18 08:05:20 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.6 - C routines that implement the FITS World Coordinate System
@@ -196,6 +196,8 @@
 *
 * disndp(), dpfill(), disini(), discpy(), and disfree() are provided to manage
 * the disprm struct, and another, disprt(), prints its contents.
+*
+* disperr() prints the error message(s) (if any) stored in a disprm struct.
 *
 * A setup routine, disset(), computes intermediate values in the disprm struct
 * from parameters in it that were supplied by the user.  The struct always
@@ -382,6 +384,25 @@
 * Given:
 *   dis       const struct disprm*
 *                       Distortion function parameters.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null disprm pointer passed.
+*
+*
+* disperr() - Print error messages from a disprm struct
+* -----------------------------------------------------
+* disperr() prints the error message(s) (if any) stored in a disprm struct.
+* If there are no errors then nothing is printed.  It uses wcserr_prt(), q.v.
+*
+* Given:
+*   dis       const struct disprm*
+*                       Distortion function parameters.
+*
+*   prefix    const char *
+*                       If non-NULL, each output line will be prefixed with
+*                       this string.
 *
 * Function return value:
 *             int       Status return value:
@@ -888,6 +909,8 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst);
 int disfree(struct disprm *dis);
 
 int disprt(const struct disprm *dis);
+
+int disperr(const struct disprm *dis, const char *prefix);
 
 int disset(struct disprm *dis);
 
