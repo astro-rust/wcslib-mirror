@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: spc.c,v 5.6.1.2 2015/06/18 08:13:03 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -214,6 +214,20 @@ int spcprt(const struct spcprm *spc)
     wcsutil_fptr2str((int (*)(void))spc->spxS2P, hext));
   wcsprintf("     spxP2X: %s\n",
     wcsutil_fptr2str((int (*)(void))spc->spxP2X, hext));
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spcperr(const struct spcprm *spc, const char *prefix)
+
+{
+  if (spc == 0x0) return SPCERR_NULL_POINTER;
+
+  if (spc->err) {
+    wcserr_prt(spc->err, prefix);
+  }
 
   return 0;
 }
