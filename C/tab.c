@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: tab.c,v 5.6.1.2 2015/06/18 08:13:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -696,6 +696,20 @@ int tabprt(const struct tabprm *tab)
   WCSPRINTF_PTR("    m_coord: ", tab->m_coord, "");
   if (tab->m_coord == tab->coord) wcsprintf("  (= coord)");
   wcsprintf("\n");
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int tabperr(const struct tabprm *tab, const char *prefix)
+
+{
+  if (tab == 0x0) return TABERR_NULL_POINTER;
+
+  if (tab->err) {
+    wcserr_prt(tab->err, prefix);
+  }
 
   return 0;
 }
