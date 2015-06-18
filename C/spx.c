@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx.c,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: spx.c,v 5.6.1.2 2015/06/18 08:14:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -314,6 +314,20 @@ struct spxprm *spx;
 
     spx->dawavvelo = 0.0;
     spx->dveloawav = 0.0;
+  }
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int spxperr(const struct spxprm *spx, const char *prefix)
+
+{
+  if (spx == 0x0) return SPXERR_NULL_POINTER;
+
+  if (spx->err) {
+    wcserr_prt(spx->err, prefix);
   }
 
   return 0;
