@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.6.1.2 2015/06/20 07:30:14 mcalabre Exp $
+  $Id: wcsware.c,v 5.6.1.3 2015/06/20 08:11:20 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -57,6 +57,8 @@ char usage[] =
 "  -i           Allow image header WCS keywords in binary table headers.\n"
 "  -l           Validate (lint) the WCS keyrecords in the specified FITS\n"
 "               header for conformance to the WCS standard.  (Implies -s.)\n"
+"  -o           Use wcshdo() to translate the wcsprm struct into a FITS\n"
+"               header and print it.\n"
 "  -p           Print the struct(s) using wcsprt() (default operation).\n"
 "  -P           Same as -p but don't print a default struct.\n"
 "  -r           Require strict adherence to the FITS WCS standard, though\n"
@@ -89,10 +91,10 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char *alt = 0x0, *header, *infile, wcsname[72];
-  int  allimg, alts[27], c, ctrl, dobth, dofix, dolint, doprt, dopix, dowrld,
-       hdunum, hdutype, i, ialt, j, keysel, nelem, nkeyrec, nreject, nwcs,
-       relax, *stat = 0x0, status, strict;
+  char *alt = 0x0, *header, *hptr, *infile, wcsname[72];
+  int  allimg, alts[27], c, ctrl, dobth, dofix, dohdr, dolint, doprt, dopix,
+       dowrld, hdunum, hdutype, i, ialt, j, k, keysel, nelem, nkeyrec,
+       nreject, nwcs, relax, *stat = 0x0, status, strict;
   double *imgcrd = 0x0, phi, *pixcrd = 0x0, theta, *world = 0x0;
   struct wcsprm *wcs, *wcsi = 0x0;
   fitsfile *fptr;
@@ -102,6 +104,7 @@ int main(int argc, char **argv)
   ctrl   = -3;
   dobth  =  0;
   dofix  =  0;
+  dohdr  =  0;
   dolint =  0;
   dopix  =  0;
   doprt  =  0;
@@ -148,6 +151,11 @@ int main(int argc, char **argv)
       relax  = WCSHDR_strict;
       ctrl   = 3;
       dolint = 1;
+      break;
+
+    case 'o':
+      /* Print header using wcshdo(). */
+      dohdr = 1;
       break;
 
     case 'p':
@@ -211,7 +219,7 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  if (!(dolint || doprt || dopix || dowrld)) doprt = 1;
+  if (!(dolint || dohdr || doprt || dopix || dowrld)) doprt = 1;
 
 
   /* Open the FITS file and move to the required HDU. */
@@ -349,6 +357,7 @@ int main(int argc, char **argv)
     } else if (i) {
       wcsprintf("\nType <CR> for next: ");
       fgetc(stdin);
+      wcsprintf("\n");
     }
 
     if ((status = wcsset(wcs+i))) {
@@ -359,12 +368,28 @@ int main(int argc, char **argv)
     /* Get WCSNAME out of the wcsprm struct. */
     strcpy(wcsname, (wcs+i)->wcsname);
 
+    /* Print the struct as a FITS header. */
+    if (dohdr) {
+      if (wcshdo(WCSHDO_all, wcs+i, &nkeyrec, &header)) {
+        wcsperr(wcs+i, "");
+        continue;
+      }
+
+      hptr = header;
+      for (k = 0; k < nkeyrec; k++, hptr += 80) {
+        wcsprintf("%.80s\n", hptr);
+      }
+
+      free(header);
+    }
+
     /* Print the struct. */
     if (doprt) {
       if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
         if (strlen(wcsname)) {
-          wcsprintf("\n%s\n", wcsname);
+          wcsprintf("%s\n", wcsname);
         }
+        wcsprintf("\n");
 
         wcsprt(wcs+i);
       }
