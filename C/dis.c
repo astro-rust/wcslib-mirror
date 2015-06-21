@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.6.1.4 2015/06/18 08:09:06 mcalabre Exp $
+  $Id: dis.c,v 5.6.1.5 2015/06/21 05:59:37 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -852,7 +852,7 @@ int disset(struct disprm *dis)
 
     /* Invoke the specific setup functions for each distortion. */
     if (strcmp(dis->dtype[j], "TPD") == 0) {
-      /* Template Polynomial Distortion". */
+      /* Template Polynomial Distortion. */
       if ((status = tpdset(j, dis))) {
         /* (Preserve the error message set by tpdset().) */
         return status;
@@ -1958,7 +1958,7 @@ int tpvset(int j, struct disprm *dis)
       if (0 <= k && k <= 39) {
         if (ndparm < k+1) ndparm = k+1;
 
-	/* Any radial terms? */
+        /* Any radial terms? */
         if (k == 3 || k == 11 || k == 23 || k == 39 || k == 59) {
           doradial = 1;
         }
@@ -2071,7 +2071,8 @@ int sipset(int j, struct disprm *dis)
                                 {49, -1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
   char   *fp, id[16];
-  int    deg, degree[2], idp, jhat, m, naxis, ncoeff[2], ndparm, niparm, p, q;
+  int    deg, degree[2], idis, idp, jhat, naxis, ncoeff[2], ndparm, niparm,
+         p, q;
   struct dpkey *keyp;
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
@@ -2100,11 +2101,11 @@ int sipset(int j, struct disprm *dis)
     if (strncmp(fp, "SIP.", 4) == 0) {
       fp += 4;
       if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
+        idis = 0;
 
       } else if (strncmp(fp, "REV.", 4) == 0) {
         /* SIP uses a polynomial approximation for the inverse. */
-        m = 1;
+        idis = 1;
 
       } else {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -2119,7 +2120,7 @@ int sipset(int j, struct disprm *dis)
         "Invalid powers (%d, %d) for %s: %s", p, q, id, keyp->field);
       }
 
-      if (degree[m] < deg) degree[m] = deg;
+      if (degree[idis] < deg) degree[idis] = deg;
 
     } else if (strcmp(fp, "NAXES")  &&
               strncmp(fp, "AXIS.",   5) &&
@@ -2135,35 +2136,35 @@ int sipset(int j, struct disprm *dis)
   /* TPD is going to do the dirty work. */
   distpd[0] = 0x0;
   distpd[1] = 0x0;
-  for (m = 0; m < 2; m++) {
-    ncoeff[m] = 0;
-    if (degree[m] == 1) {
-      ncoeff[m] = 4;
-      distpd[m] = tpd1;
-    } else if (degree[m] == 2) {
-      ncoeff[m] = 7;
-      distpd[m] = tpd2;
-    } else if (degree[m] == 3) {
-      ncoeff[m] = 12;
-      distpd[m] = tpd3;
-    } else if (degree[m] == 4) {
-      ncoeff[m] = 17;
-      distpd[m] = tpd4;
-    } else if (degree[m] == 5) {
-      ncoeff[m] = 24;
-      distpd[m] = tpd5;
-    } else if (degree[m] == 6) {
-      ncoeff[m] = 31;
-      distpd[m] = tpd6;
-    } else if (degree[m] == 7) {
-      ncoeff[m] = 40;
-      distpd[m] = tpd7;
-    } else if (degree[m] == 8) {
-      ncoeff[m] = 49;
-      distpd[m] = tpd8;
-    } else if (degree[m] == 9) {
-      ncoeff[m] = 60;
-      distpd[m] = tpd9;
+  for (idis = 0; idis < 2; idis++) {
+    ncoeff[idis] = 0;
+    if (degree[idis] == 1) {
+      ncoeff[idis] = 4;
+      distpd[idis] = tpd1;
+    } else if (degree[idis] == 2) {
+      ncoeff[idis] = 7;
+      distpd[idis] = tpd2;
+    } else if (degree[idis] == 3) {
+      ncoeff[idis] = 12;
+      distpd[idis] = tpd3;
+    } else if (degree[idis] == 4) {
+      ncoeff[idis] = 17;
+      distpd[idis] = tpd4;
+    } else if (degree[idis] == 5) {
+      ncoeff[idis] = 24;
+      distpd[idis] = tpd5;
+    } else if (degree[idis] == 6) {
+      ncoeff[idis] = 31;
+      distpd[idis] = tpd6;
+    } else if (degree[idis] == 7) {
+      ncoeff[idis] = 40;
+      distpd[idis] = tpd7;
+    } else if (degree[idis] == 8) {
+      ncoeff[idis] = 49;
+      distpd[idis] = tpd8;
+    } else if (degree[idis] == 9) {
+      ncoeff[idis] = 60;
+      distpd[idis] = tpd9;
     }
   }
 
@@ -2204,17 +2205,17 @@ int sipset(int j, struct disprm *dis)
     if (strncmp(fp, "SIP.", 4) == 0) {
       fp += 4;
       if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
+        idis = 0;
       } else {
-        m = ncoeff[0];
+        idis = ncoeff[0];
       }
 
       sscanf(fp+4, "%d_%d", &p, &q);
 
       /* Map to TPD coefficient number. */
-      m += map[p][q];
+      idis += map[p][q];
 
-      dis->dparm[j][m] = wcsutil_dpkey_double(keyp);
+      dis->dparm[j][idis] = wcsutil_dpkey_double(keyp);
     }
   }
 
@@ -2224,12 +2225,12 @@ int sipset(int j, struct disprm *dis)
   /* distorted pixel coordinate.                                          */
   naxis = dis->naxis;
   jhat  = dis->axmap[j][naxis+j];
-  m = jhat + 1;
+  idis  = jhat + 1;
   dis->dparm[j][0]  = dis->offset[j][jhat];
-  dis->dparm[j][m] += 1.0;
+  dis->dparm[j][idis] += 1.0;
   if (degree[1] > 0) {
-    dis->dparm[j][ncoeff[0]]    = dis->offset[j][jhat];
-    dis->dparm[j][ncoeff[0]+m] += 1.0;
+    dis->dparm[j][ncoeff[0]] = dis->offset[j][jhat];
+    dis->dparm[j][ncoeff[0]+idis] += 1.0;
   }
 
 
@@ -2244,7 +2245,7 @@ int tpdset(int j, struct disprm *dis)
   static const char *function = "tpdset";
 
   char   *fp, id[16];
-  int    doradial, idp, k, m, ncoeff[2], ndparm, niparm;
+  int    doradial, idis, idp, k, ncoeff[2], ndparm, niparm;
   struct dpkey *keyp;
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
@@ -2275,11 +2276,11 @@ int tpdset(int j, struct disprm *dis)
     if (strncmp(fp, "TPD.", 4) == 0) {
       fp += 4;
       if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
+        idis = 0;
 
       } else if (strncmp(fp, "REV.", 4) == 0) {
         /* TPD may provide a polynomial approximation for the inverse. */
-        m = 1;
+        idis = 1;
 
       } else {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -2288,7 +2289,7 @@ int tpdset(int j, struct disprm *dis)
 
       sscanf(fp+4, "%d", &k);
       if (0 <= k && k <= 59) {
-        if (ncoeff[m] < k+1) ncoeff[m] = k+1;
+        if (ncoeff[idis] < k+1) ncoeff[idis] = k+1;
 
         /* Any radial terms? */
         if (k == 3 || k == 11 || k == 23 || k == 39 || k == 59) {
@@ -2311,46 +2312,51 @@ int tpdset(int j, struct disprm *dis)
 
   distpd[0] = 0x0;
   distpd[1] = 0x0;
-  for (m = 0; m < 2; m++) {
-    if (ncoeff[m] <= 4) {
+  for (idis = 0; idis < 2; idis++) {
+    if (ncoeff[idis] <= 4) {
+      if (idis) {
+        /* No inverse polynomial. */
+        break;
+      }
+
       /* First degree. */
-      ncoeff[m] = 4;
-      distpd[m] = tpd1;
-    } else if (ncoeff[m] <= 7) {
+      ncoeff[idis] = 4;
+      distpd[idis] = tpd1;
+    } else if (ncoeff[idis] <= 7) {
       /* Second degree. */
-      ncoeff[m] = 7;
-      distpd[m] = tpd2;
-    } else if (ncoeff[m] <= 12) {
+      ncoeff[idis] = 7;
+      distpd[idis] = tpd2;
+    } else if (ncoeff[idis] <= 12) {
       /* Third degree. */
-      ncoeff[m] = 12;
-      distpd[m] = tpd3;
-    } else if (ncoeff[m] <= 17) {
+      ncoeff[idis] = 12;
+      distpd[idis] = tpd3;
+    } else if (ncoeff[idis] <= 17) {
       /* Fourth degree. */
-      ncoeff[m] = 17;
-      distpd[m] = tpd4;
-    } else if (ncoeff[m] <= 24) {
+      ncoeff[idis] = 17;
+      distpd[idis] = tpd4;
+    } else if (ncoeff[idis] <= 24) {
       /* Fifth degree. */
-      ncoeff[m] = 24;
-      distpd[m] = tpd5;
-    } else if (ncoeff[m] <= 31) {
+      ncoeff[idis] = 24;
+      distpd[idis] = tpd5;
+    } else if (ncoeff[idis] <= 31) {
       /* Sixth degree. */
-      ncoeff[m] = 31;
-      distpd[m] = tpd6;
-    } else if (ncoeff[m] <= 40) {
+      ncoeff[idis] = 31;
+      distpd[idis] = tpd6;
+    } else if (ncoeff[idis] <= 40) {
       /* Seventh degree. */
-      ncoeff[m] = 40;
-      distpd[m] = tpd7;
-    } else if (ncoeff[m] <= 49) {
+      ncoeff[idis] = 40;
+      distpd[idis] = tpd7;
+    } else if (ncoeff[idis] <= 49) {
       /* Eighth degree. */
-      ncoeff[m] = 49;
-      distpd[m] = tpd8;
-    } else if (ncoeff[m] <= 60) {
+      ncoeff[idis] = 49;
+      distpd[idis] = tpd8;
+    } else if (ncoeff[idis] <= 60) {
       /* Ninth degree. */
-      ncoeff[m] = 60;
-      distpd[m] = tpd9;
+      ncoeff[idis] = 60;
+      distpd[idis] = tpd9;
     } else {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid number of parameters (%d) for %s", ncoeff[m], id);
+        "Invalid number of parameters (%d) for %s", ncoeff[idis], id);
     }
   }
 
@@ -2391,13 +2397,13 @@ int tpdset(int j, struct disprm *dis)
     if (strncmp(fp, "TPD.", 4) == 0) {
       fp += 4;
       if (strncmp(fp, "FWD.", 4) == 0) {
-        m = 0;
+        idis = 0;
       } else {
-        m = ncoeff[0];
+        idis = ncoeff[0];
       }
 
       sscanf(fp+4, "%d", &k);
-      dis->dparm[j][m+k] = wcsutil_dpkey_double(keyp);
+      dis->dparm[j][idis+k] = wcsutil_dpkey_double(keyp);
     }
   }
 
