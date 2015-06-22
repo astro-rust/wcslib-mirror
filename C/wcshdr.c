@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.6.1.2 2015/06/19 09:25:58 mcalabre Exp $
+  $Id: wcshdr.c,v 5.6.1.3 2015/06/22 12:38:39 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -62,6 +62,8 @@ const int wcshdr_taberr[] = {
 /* Convenience macro for invoking wcserr_set(). */
 #define WCSHDR_ERRMSG(status) WCSERR_SET(status), wcshdr_errmsg[status]
 
+static void wcshdo_format(int, int, const double [], char *);
+static void wcshdo_tpdterm(int, int, char *);
 static void wcshdo_util(int, const char [], const char [], int, const char [],
   int, int, int, char, int, int [], char [], const char [], int *, char **,
   int *);
@@ -488,11 +490,13 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   const int nTPD[] = {1, 4, 7, 12, 17, 24, 31, 40, 49, 60};
 
-  char alt, comment[72], *ctypei, format[8], *fp, keyvalue[72], keyword[16],
-       *kp, obsg[8] = "OBSG?", obsgeo[8] = "OBSGEO-?", ptype, xtype,
-       tpdterm[16], xyz[] = "XYZ";
-  int  bintab, col0, *colax, colnum, degree, i, idis, idp, j, k, m, naxis,
-       ncoeff, pixlist, precision, primage, sip2tpd, status = 0;
+  char alt, comment[72], ctemp[32], *ctypei, format[8], *fp, keyvalue[72],
+       keyword[16], *kp, obsg[8] = "OBSG?", obsgeo[8] = "OBSGEO-?", pq, ptype,
+       xtype, term[16], xyz[] = "XYZ";
+  int  bintab, col0, *colax, colnum, degree, dosip, dotpv, i, idis, idp,
+       *iparm, j, jhat, k, m, naxis, ncoeff, p, pixlist, precision, primage,
+       q, status = 0;
+  double *dparm;
   struct disprm *dis;
   struct dpkey  *keyp;
   struct wcserr **err;
@@ -585,6 +589,71 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       nkeyrec, header, &status);
   }
 
+  /* May need to alter ctype for particular distortions so do basic checks. */
+  dosip = 0;
+  dotpv = 0;
+  if ((dis = wcs->lin.dispre)) {
+    for (i = 0; i < naxis; i++) {
+      if (strcmp(dis->dtype[i], "SIP") == 0) {
+        /* Simple Imaging Polynomial (SIP). */
+        dosip = 1;
+
+        if (alt ||
+            dis->axmap[0][0]  != 0 ||
+            dis->axmap[0][1]  != 1 ||
+            dis->axmap[1][0]  != 0 ||
+            dis->axmap[1][1]  != 1 ||
+            dis->offset[0][0] != wcs->crpix[0] ||
+            dis->offset[0][1] != wcs->crpix[1] ||
+            dis->offset[1][0] != wcs->crpix[0] ||
+            dis->offset[1][1] != wcs->crpix[1] ||
+            dis->scale[0][0]  != 1.0 ||
+            dis->scale[0][1]  != 1.0 ||
+            dis->scale[1][0]  != 1.0 ||
+            dis->scale[1][1]  != 1.0) {
+          /* Must have been read as a 'SIP' distortion, CPDISja = 'SIP'. */
+          /* Can't be written as native SIP so write it as TPD.          */
+          dosip = 2;
+        } else if (strncmp(wcs->ctype[0], "RA---TAN", 8) ||
+                   strncmp(wcs->ctype[1], "DEC--TAN", 8)) {
+          /* Must have been permuted by wcssub(). */
+          /* Native SIP doesn't have axis mapping so write it as TPD. */
+          dosip = 2;
+        }
+
+        break;
+      }
+    }
+  }
+
+  if ((dis = wcs->lin.disseq)) {
+    for (i = 0; i < naxis; i++) {
+      if (strcmp(dis->dtype[i], "TPV") == 0) {
+        /* TPV "projection". */
+        dotpv = 1;
+
+        if (dis->axmap[wcs->lng][0] != wcs->lng ||
+            dis->axmap[wcs->lng][1] != wcs->lat ||
+            dis->axmap[wcs->lat][0] != wcs->lat ||
+            dis->axmap[wcs->lat][1] != wcs->lng ||
+            dis->offset[wcs->lng][wcs->lng] != 0.0 ||
+            dis->offset[wcs->lng][wcs->lat] != 0.0 ||
+            dis->offset[wcs->lat][wcs->lng] != 0.0 ||
+            dis->offset[wcs->lat][wcs->lat] != 0.0 ||
+            dis->scale[wcs->lng][wcs->lng]  != 1.0 ||
+            dis->scale[wcs->lng][wcs->lat]  != 1.0 ||
+            dis->scale[wcs->lat][wcs->lng]  != 1.0 ||
+            dis->scale[wcs->lat][wcs->lat]  != 1.0) {
+          /* Must have been read as a 'TPV' distortion, CPDISja = 'TPV'. */
+          /* Can't be written as native TPV so write it as TPD.          */
+          dotpv = 2;
+        }
+
+        break;
+      }
+    }
+  }
+
   /* Coordinate type. */
   for (i = 0; i < naxis; i++) {
     if (wcs->ctype[i][0] == '\0') continue;
@@ -594,26 +663,20 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
     ctypei = keyvalue + 1;
     if (i == wcs->lng || i == wcs->lat) {
-      /* May need to alter ctype for particular distortions. */
-      if ((dis = wcs->lin.dispre) && strcmp(dis->dtype[i], "SIP") == 0) {
-        /* Simple Imaging Polynomial (SIP); was it permuted by wcssub()? */
-        if (strcmp(wcs->ctype[0], "RA---TAN-SIP") ||
-            strcmp(wcs->ctype[1], "DEC--TAN-SIP")) {
-          /* Yes.  Native SIP doesn't have axis mapping so use TPD. */
-          ctypei[8] = '\0';
-        }
-
-      } else if ((dis = wcs->lin.disseq) &&
-                  strcmp(dis->dtype[i], "TPV") == 0) {
-        /* TPV "projection"; reinstate projection code edited by wcsset(). */
-        strncpy(ctypei+5, "TPV", 3);
+      /* Alter ctype for particular distortions. */
+      if (dosip == 1) {
+        /* It could have come in as CPDISja = 'SIP'. */
+        strcpy(ctypei+8, "-SIP'");
+      } else if (dotpv == 1) {
+        /* Reinstate projection code edited by wcsset(). */
+        strcpy(ctypei+4, "-TPV");
       }
 
-      if (strncmp(ctypei+4, "-TPV", 4) == 0) {
-        strcpy(comment, "TAN (gnomonic) projection + distortions");
-
-      } else if (strncmp(ctypei+8, "-SIP", 4) == 0) {
+      if (strncmp(ctypei+8, "-SIP", 4) == 0) {
         strcpy(comment, "TAN (gnomonic) projection + SIP distortions");
+
+      } else if (strncmp(ctypei+4, "-TPV", 4) == 0) {
+        strcpy(comment, "TAN (gnomonic) projection + distortions");
 
       } else {
         if (strncmp(ctypei, "RA--", 4) == 0) {
@@ -966,111 +1029,114 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   /* As far as possible, write distortion functions in the form of the */
   /* convention recorded in disprm::dtype.                             */
-  sip2tpd = 0;
-  if ((dis = wcs->lin.dispre) && strcmp(dis->dtype[0], "SIP") == 0) {
-    /* Simple Imaging Polynomial (SIP); was it permuted by wcssub()? */
-    if (strcmp(wcs->ctype[0], "RA---TAN-SIP") ||
-        strcmp(wcs->ctype[1], "DEC--TAN-SIP")) {
-      /* Yes.  Native SIP doesn't have axis mapping so use TPD. */
-      sip2tpd = 1;
+  if (dosip == 1) {
+    /* Simple Imaging Polynomial (SIP) is handled by translating its dpkey */
+    /* records.  Determine a suitable numerical precision for the          */
+    /* polynomial coefficients to avoid trailing zeroes common to all of   */
+    /* them.                                                               */
+    dis = wcs->lin.dispre;
+    keyp = dis->dp;
+    kp = keyvalue + 3;
+    for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+      fp = strpbrk(keyp->field, ".") + 1;
+      if (strncmp(fp, "SIP.", 4) != 0) continue;
+      wcsutil_double2str(keyvalue, "%20.13E", keyp->value.f);
+      while (*kp != '0' && *kp != 'E') kp++;
+    }
 
-    } else {
-      /* SIP is handled by translating its dpkey records.             */
-      /* Determine a suitable numerical precision for the polynomial  */
-      /* coefficients to avoid trailing zeroes common to all of them. */
+    precision = kp - keyvalue - 3;
+    if (precision < 1)  precision = 1;
+    if (13 < precision) precision = 13;
+    sprintf(format, "%%20.%dE", precision);
+
+    /* Ensure the coefficients are written in a human-readable sequence. */
+    for (j = 1; j <= 2; j++) {
+      /* Distortion function polynomial coefficients. */
+      wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
+        nkeyrec, header, &status);
+
+      if (j == 1) {
+        strcpy(keyword, "A_");
+      } else {
+        strcpy(keyword, "B_");
+      }
+
+      ncoeff = dis->iparm[j-1][3];
+      for (degree = 0; degree <= 9; degree++) {
+        if (ncoeff <= nTPD[degree]) break;
+      }
+
+      strcpy(keyword+2, "ORDER");
+      sprintf(keyvalue, "%20d", degree);
+      sprintf(comment, "SIP polynomial degree, axis %d, pixel-to-sky", j);
+      wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, ' ', 0, 0,
+        keyvalue, comment, nkeyrec, header, &status);
+
       keyp = dis->dp;
-      kp = keyvalue + 3;
       for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+        if (keyp->j != j) continue;
         fp = strpbrk(keyp->field, ".") + 1;
-        if (strncmp(fp, "SIP.", 4) != 0) continue;
-        wcsutil_double2str(keyvalue, "%20.13E", keyp->value.f);
-        while (*kp != '0' && *kp != 'E') kp++;
+
+        if (strncmp(fp, "SIP.FWD.", 8) != 0) continue;
+        fp += 8;
+        strcpy(keyword+2, fp);
+        sscanf(fp, "%d_%d", &p, &q);
+        strncpy(term, "xxxxxxxxx", p);
+        strncpy(term+p, "yyyyyyyyy", q);
+        term[p+q] = '\0';
+
+        wcsutil_double2str(keyvalue, format, keyp->value.f);
+        sprintf(comment, "SIP distortion coefficient: %s", term);
+        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, ' ', 0, 0,
+          keyvalue, comment, nkeyrec, header, &status);
       }
 
-      precision = kp - keyvalue - 3;
-      if (precision < 1)  precision = 1;
-      if (13 < precision) precision = 13;
-      sprintf(format, "%%20.%dE", precision);
+      strcpy(keyword+2, "MAX");
+      wcsutil_double2str(keyvalue, "%20.3f", dis->maxdis[j-1]);
+      wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, ' ', 0, 0,
+        keyvalue, "Maximum value of distortion function", nkeyrec,
+        header, &status);
 
-      /* Ensure the coefficients are written in a human-readable sequence. */
-      for (j = 1; j <= 2; j++) {
-        /* Distortion function polynomial coefficients. */
-        wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
-          nkeyrec, header, &status);
+      /* Inverse distortion function polynomial coefficients. */
+      if (dis->disx2p == 0x0) continue;
 
-        if (j == 1) {
-          strcpy(keyword, "A_");
-        } else {
-          strcpy(keyword, "B_");
-        }
+      wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
+        nkeyrec, header, &status);
 
-        ncoeff = dis->iparm[j-1][3];
-        for (degree = 0; degree <= 9; degree++) {
-          if (ncoeff <= nTPD[degree]) break;
-        }
-
-        strcpy(keyword+2, "ORDER");
-        sprintf(keyvalue, "%20d", degree);
-        sprintf(comment, "SIP polynomial degree, axis %d, pixel-to-sky", j);
-        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
-          keyvalue, comment, nkeyrec, header, &status);
-
-        keyp = dis->dp;
-        for (idp = 0; idp < dis->ndp; idp++, keyp++) {
-          if (keyp->j != j) continue;
-          fp = strpbrk(keyp->field, ".") + 1;
-
-          if (strncmp(fp, "SIP.FWD.", 8) != 0) continue;
-          strcpy(keyword+2, fp+8);
-
-          wcsutil_double2str(keyvalue, format, keyp->value.f);
-          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
-            keyvalue, "SIP distortion polynomial coefficient", nkeyrec,
-            header, &status);
-        }
-
-        strcpy(keyword+2, "MAX");
-        wcsutil_double2str(keyvalue, "%20.3f", dis->maxdis[j-1]);
-        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
-          keyvalue, "Maximum value of distortion function", nkeyrec,
-          header, &status);
+      if (j == 1) {
+        strcpy(keyword, "AP_");
+      } else {
+        strcpy(keyword, "BP_");
       }
 
-      for (j = 1; j <= 2; j++) {
-        /* Inverse distortion function polynomial coefficients. */
-        wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
-          nkeyrec, header, &status);
+      ncoeff = dis->iparm[j-1][2] - dis->iparm[j-1][3];
+      for (degree = 0; degree <= 9; degree++) {
+        if (ncoeff <= nTPD[degree]) break;
+      }
 
-        if (j == 1) {
-          strcpy(keyword, "AP_");
-        } else {
-          strcpy(keyword, "BP_");
-        }
+      strcpy(keyword+3, "ORDER");
+      sprintf(keyvalue, "%20d", degree);
+      sprintf(comment, "SIP polynomial degree, axis %d, sky-to-pixel", j);
+      wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, ' ', 0, 0,
+        keyvalue, comment, nkeyrec, header, &status);
 
-        ncoeff = dis->iparm[j-1][2] - dis->iparm[j-1][3];
-        for (degree = 0; degree <= 9; degree++) {
-          if (ncoeff <= nTPD[degree]) break;
-        }
+      keyp = dis->dp;
+      for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+        if (keyp->j != j) continue;
+        fp = strpbrk(keyp->field, ".") + 1;
 
-        strcpy(keyword+3, "ORDER");
-        sprintf(keyvalue, "%20d", degree);
-        sprintf(comment, "SIP polynomial degree, axis %d, sky-to-pixel", j);
-        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+        if (strncmp(fp, "SIP.REV.", 8) != 0) continue;
+        fp += 8;
+        strcpy(keyword+3, fp);
+        sscanf(fp, "%d_%d", &p, &q);
+        strncpy(term, "xxxxxxxxx", p);
+        strncpy(term+p, "yyyyyyyyy", q);
+        term[p+q] = '\0';
+
+        wcsutil_double2str(keyvalue, format, keyp->value.f);
+        sprintf(comment, "SIP inverse coefficient: %s", term);
+        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, ' ', 0, 0,
           keyvalue, comment, nkeyrec, header, &status);
-
-        keyp = dis->dp;
-        for (idp = 0; idp < dis->ndp; idp++, keyp++) {
-          if (keyp->j != j) continue;
-          fp = strpbrk(keyp->field, ".") + 1;
-
-          if (strncmp(fp, "SIP.REV.", 8) != 0) continue;
-          strcpy(keyword+3, fp+8);
-
-          wcsutil_double2str(keyvalue, format, keyp->value.f);
-          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
-            keyvalue, "SIP inverse polynomial coefficient",
-            nkeyrec, header, &status);
-        }
       }
     }
   }
@@ -1084,9 +1150,10 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       if (dis->disp2x[j] == 0x0) continue;
 
       /* Identify the distortion type. */
-      if (strcmp(dis->dtype[j], "TPV") == 0) {
+      if (strcmp(dis->dtype[j], "TPV") == 0 && dotpv == 1) {
         /* TPV "projection" is handled by translating its dpkey records, */
-        /* which were originally translated from PVi_ma by wcsset().     */
+        /* which were originally translated from PVi_ma by wcsset(), or  */
+        /* possibly input directly as a CQDISia = 'TPV' distortion type. */
         /* Determine a suitable numerical precision for the polynomial   */
         /* coefficients to avoid trailing zeroes common to all of them.  */
         keyp = dis->dp;
@@ -1120,50 +1187,156 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
           /* Identify the term of the TPV polynomial for human readers. */
           sscanf(fp+4, "%d", &m);
-          for (degree = 0; degree <= 9; degree++) {
-            if (m < nTPD[degree]) break;
-          }
-
-          if (degree == 0) {
-            strcpy(tpdterm, "1");
-
-          } else {
-            k = degree - (m - nTPD[degree-1]);
-
-            if (k < 0) {
-              strncpy(tpdterm, "rrrrrrrrr", degree);
-            } else if (j == wcs->lng) {
-              strncpy(tpdterm, "xxxxxxxxx", k);
-              strncpy(tpdterm+k, "yyyyyyyyy", degree-k);
-            } else {
-              strncpy(tpdterm, "yyyyyyyyy", k);
-              strncpy(tpdterm+k, "xxxxxxxxx", degree-k);
-            }
-
-            tpdterm[degree] = '\0';
-          }
-
-          sprintf(comment, "TPV distortion coefficient: %s", tpdterm);
+          wcshdo_tpdterm(m, j == wcs->lng, term);
+          sprintf(comment, "TPV coefficient: %s", term);
 
           wcsutil_double2str(keyvalue, format, keyp->value.f);
           wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
             keyvalue, comment, nkeyrec, header, &status);
         }
 
-      } else if (sip2tpd || strcmp(dis->dtype[j], "TPD") == 0) {
-        /* Template Polynomial Distortion. */
-        /* >>> TBD <<< */
+      } else if (strcmp(dis->dtype[j], "TPD") == 0 ||
+                 dosip == 2 || dotpv == 2) {
+        /* Template Polynomial Distortion.  As it may have been translated */
+        /* from SIP, TPV, or perhaps Polynomial, the dpkey records may not */
+        /* relate to TPD.  Output is therefore handled via dparm.          */
+        wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
+          nkeyrec, header, &status);
+
+        pq = idis ? 'Q' : 'P';
+
+        /* CPDISja/CQDISia */
+        sprintf(keyword, "C%cDIS%d", pq, j+1);
+        strcpy(keyvalue, "'TPD'");
+        if (idis == 0) {
+          strcpy(comment, "P = prior, Template Polynomial Distortion");
+        } else {
+          strcpy(comment, "Q = sequent, Template Polynomial Distortion");
+        }
+        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+          keyvalue, comment, nkeyrec, header, &status);
+
+        /* NAXES.  Usually 2, but it's possible to have only 1. */
+        sprintf(keyword,  "D%c%d", pq, j+1);
+        sprintf(keyvalue, "'NAXES:  %d'", dis->Nhat[j]);
+        if (dis->Nhat[j] == 1) {
+          strcpy(comment,  "One independent variable");
+        } else if (dis->Nhat[j] == 2) {
+          strcpy(comment,  "Two independent variables");
+        }
+        wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+          keyvalue, comment, nkeyrec, header, &status);
+
+        /* AXIS.jhat */
+        for (jhat = 0; jhat < dis->Nhat[j]; jhat++) {
+          sprintf(keyvalue, "'AXIS.%d: %d'", jhat+1, dis->axmap[j][jhat]+1);
+          if (jhat == 0) {
+            strcpy(comment, "1st");
+          } else if (jhat == 1) {
+            strcpy(comment, "2nd");
+          }
+
+          if (dis->axmap[j][jhat] == 0) {
+            strcat(comment, " independent variable: axis 1 (= x)");
+          } else {
+            strcat(comment, " independent variable: axis 2 (= y)");
+          }
+
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        /* OFFSET.jhat */
+        wcshdo_format('f', dis->Nhat[j], dis->offset[j], format);
+        for (jhat = 0; jhat < dis->Nhat[j]; jhat++) {
+          if (dis->offset[j][jhat] == 0.0) continue;
+
+          wcsutil_double2str(ctemp, format, dis->offset[j][jhat]);
+          sprintf(keyvalue, "'OFFSET.%d: %s'", jhat+1, ctemp);
+          sprintf(comment, "Variable %d renormalization offset", jhat+1);
+
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        /* SCALE.jhat */
+        wcshdo_format('f', dis->Nhat[j], dis->scale[j], format);
+        for (jhat = 0; jhat < dis->Nhat[j]; jhat++) {
+          if (dis->scale[j][jhat] == 1.0) continue;
+
+          wcsutil_double2str(ctemp, format, dis->scale[j][jhat]);
+          sprintf(keyvalue, "'SCALE.%d: %s'", jhat+1, ctemp);
+          sprintf(comment, "Variable %d renormalization scale", jhat+1);
+
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        /* TPD.FWD.m */
+        iparm = dis->iparm[j];
+        dparm = dis->dparm[j];
+        wcshdo_format('E', iparm[2], dparm, format);
+        for (idp = 0; idp < iparm[3]; idp++) {
+          if (dparm[idp] == 0.0) continue;
+
+          wcsutil_double2str(ctemp, format, dparm[idp]);
+          m = idp;
+          sprintf(keyvalue, "'TPD.FWD.%d:%s %s'", m, (m<10)?" ":"", ctemp);
+/* >>> This may not be valid in all cases. <<< */
+          wcshdo_tpdterm(m, dis->axmap[j][0] == 0, term);
+          sprintf(comment, "TPD coefficient: %s", term);
+
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        /* CPERRja/CQERRia */
+        if (dis->maxdis[j] != 0.0) {
+          sprintf(keyword,  "C%cERR%d", pq, j+1);
+          sprintf(keyvalue, "%20.2f", dis->maxdis[j]);
+          sprintf(comment, "%sMaximum absolute value of distortion",
+            idis?"":"[pix] ");
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        /* Inverse distortion function polynomial coefficients. */
+        if (dis->disx2p[j] == 0x0) continue;
+
+        wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
+          nkeyrec, header, &status);
+
+        /* TPD.REV.m */
+        sprintf(keyword,  "D%c%d", pq, j+1);
+        for (idp = iparm[3]; idp < iparm[2]; idp++) {
+          if (dparm[idp] == 0.0) continue;
+
+          wcsutil_double2str(ctemp, format, dparm[idp]);
+          m = idp - iparm[3];
+          sprintf(keyvalue, "'TPD.REV.%d:%s %s'", m, (m<10)?" ":"", ctemp);
+/* >>> This may not be valid in all cases. <<< */
+          wcshdo_tpdterm(m, dis->axmap[j][0] == 0, term);
+          sprintf(comment, "TPD coefficient: %s", term);
+
+          wcshdo_util(relax, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
 
       } else if (strcmp(dis->dtype[j], "Polynomial")  == 0 ||
                  strcmp(dis->dtype[j], "Polynomial*") == 0) {
         /* General polynomial distortion. */
         /* >>> TBD <<< */
       }
-
-      if (dis->disx2p[j] == 0x0) continue;
-      /* >>> TBD <<< */
-
     }
+
+    /* DVERRa */
+    if (dis->totdis != 0.0) {
+      sprintf(keyvalue, "%20.2f", dis->totdis);
+      sprintf(comment, "Maximum combined distortion");
+      wcshdo_util(relax, "DVERR", "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+        keyvalue, comment, nkeyrec, header, &status);
+    }
+
   }
 
 
@@ -1174,6 +1347,91 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 }
 
 /*--------------------------------------------------------------------------*/
+/* Determine a suitable floating point format for a set of parameters.      */
+
+void wcshdo_format(
+  int fmt,
+  int nval,
+  const double value[],
+  char *format)
+
+{
+  char *cp, cvalue[24];
+  int  i, j, nblank, precision;
+
+  if (fmt == 'f') {
+    nblank = 8;
+    cp = cvalue + 10;
+    for (i = 0; i < nval; i++) {
+      wcsutil_double2str(cvalue, "%20.10f", value[i]);
+
+      for (j = 0; j <= nblank; j++) {
+        if (cvalue[j] != ' ') {
+          if (j < nblank) nblank = j;
+          break;
+        }
+      }
+
+      while (*cp && *cp != '0') cp++;
+    }
+
+    precision = cp - (cvalue + 10);
+    if (precision < 1)  precision = 1;
+    sprintf(format, "%%%d.%df", (10-nblank)+precision, precision);
+
+  } else {
+    cp = cvalue + 3;
+    for (i = 0; i < nval; i++) {
+      wcsutil_double2str(cvalue, "%20.13E", value[i]);
+      while (*cp != '0' && *cp != 'E') cp++;
+    }
+
+    precision = cp - cvalue - 3;
+    if (precision < 1)  precision = 1;
+    if (13 < precision) precision = 13;
+    sprintf(format, "%%20.%dE", precision);
+  }
+}
+
+/*--------------------------------------------------------------------------*/
+/* Construct a string that identifies the term of a TPD or TPV polynomial.  */
+
+void wcshdo_tpdterm(
+  int m,
+  int direct,
+  char *term)
+
+{
+  const int nTPD[] = {1, 4, 7, 12, 17, 24, 31, 40, 49, 60};
+
+  int degree, k;
+
+  for (degree = 0; degree <= 9; degree++) {
+    if (m < nTPD[degree]) break;
+  }
+
+  if (degree == 0) {
+    strcpy(term, "1");
+
+  } else {
+    k = degree - (m - nTPD[degree-1]);
+
+    if (k < 0) {
+      strncpy(term, "rrrrrrrrr", degree);
+    } else if (direct) {
+      strncpy(term, "xxxxxxxxx", k);
+      strncpy(term+k, "yyyyyyyyy", degree-k);
+    } else {
+      strncpy(term, "yyyyyyyyy", k);
+      strncpy(term+k, "xxxxxxxxx", degree-k);
+    }
+
+    term[degree] = '\0';
+  }
+}
+
+/*--------------------------------------------------------------------------*/
+/* Construct a keyrecord from the components given.                         */
 
 void wcshdo_util(
   int relax,
@@ -1335,6 +1593,12 @@ void wcshdo_util(
   }
 
   hptr = *header + (80 * ((*nkeyrec)++));
-  sprintf(hptr, "%-8.8s= %-20s / %-*.*s", keyword, keyvalue, nc, nc,
-    keycomment);
+  if (*keyword == '\0') {
+    sprintf(hptr, "%80.80s", " ");
+  } else if (strcmp(keyword, "COMMENT") == 0) {
+    sprintf(hptr, "%-8.8s %-71.71s", keyword, keycomment);
+  } else {
+    sprintf(hptr, "%-8.8s= %-20s / %-*.*s", keyword, keyvalue, nc, nc,
+      keycomment);
+  }
 }
