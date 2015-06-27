@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tsph.c,v 5.6.1.1 2015/06/14 07:14:46 mcalabre Exp $
+  $Id: tsph.c,v 5.6.1.2 2015/06/27 06:24:11 mcalabre Exp $
 *=============================================================================
 *
 * tsph tests the spherical coordinate transformation routines for closure.
@@ -40,7 +40,7 @@
 int main()
 
 {
-  int   j, lat, lng, nFail = 0;
+  int   j, k, lat, lng, nFail = 0;
   double coslat, dlat, dlatmx, dlng, dlngmx, lng1[361], lng2[361], eul[5],
          lat1, lat2[361], phi[361], theta[361], zeta;
   const double tol = 1.0e-12;
@@ -50,48 +50,88 @@ int main()
   "Testing closure of WCSLIB coordinate transformation routines (tsph.c)\n"
   "---------------------------------------------------------------------\n");
 
-  /* Set reference angles. */
-  eul[0] =  90.0;
-  eul[1] =  30.0;
-  eul[2] = -90.0;
-  printf("\n%s\n%s%10.4f%10.4f%10.4f\n",
-    "Celestial longitude and latitude of the native pole, and native",
-    "longitude of the celestial pole (degrees):", eul[0], eul[1], eul[2]);
-
-  eul[3] = cosd(eul[1]);
-  eul[4] = sind(eul[1]);
-
   printf ("Reporting tolerance:%8.1e degrees of arc.\n", tol);
 
   dlngmx = 0.0;
   dlatmx = 0.0;
 
-  for (lat = 90; lat >= -90; lat--) {
-    lat1 = (double)lat;
-    coslat = cosd(lat1);
+  for (k = 0; k < 3; k++) {
+    /* Set reference angles. */
+    eul[0] =  90.0;
+    eul[2] = -90.0;
 
-    for (j = 0, lng = -180; lng <= 180; lng++, j++) {
-      lng1[j] = (double)lng;
+    if (k < 2) {
+      /* Special-case transformations. */
+      eul[1] = (k==0) ? 0.0 : 180.0;
+    } else {
+      eul[1] =  30.0;
     }
 
-    sphs2x(eul, 361, 1, 1, 1, lng1, &lat1, phi, theta);
-    sphx2s(eul, 361, 0, 1, 1, phi, theta, lng2, lat2);
+    printf("\n%s\n%s%10.4f%10.4f%10.4f\n",
+      "Celestial longitude and latitude of the native pole, and native",
+      "longitude of the celestial pole (degrees):", eul[0], eul[1], eul[2]);
 
-    for (j = 0; j <= 360; j++) {
-      dlng = fabs(lng2[j] - lng1[j]);
-      if (dlng > 180.0) dlng = fabs(dlng-360.0);
-      dlng *= coslat;
-      dlat = fabs(lat2[j]-lat1);
+    eul[3] = cosd(eul[1]);
+    eul[4] = sind(eul[1]);
 
-      if (dlng > dlngmx) dlngmx = dlng;
-      if (dlat > dlatmx) dlatmx = dlat;
+    for (lat = 90; lat >= -90; lat--) {
+      lat1 = (double)lat;
+      coslat = cosd(lat1);
 
-      if (dlng > tol || dlat > tol) {
-        nFail++;
-        printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n", lng1[j], lat1);
-        printf("           phi =%20.15f theta =%20.15f\n", phi[j], theta[j]);
-        printf("          lng2 =%20.15f  lat2 =%20.15f\n", lng2[j], lat2[j]);
-       }
+      for (j = 0, lng = -180; lng <= 180; lng++, j++) {
+        lng1[j] = (double)lng;
+      }
+
+      sphs2x(eul, 361, 1, 1, 1, lng1, &lat1, phi, theta);
+      sphx2s(eul, 361, 0, 1, 1, phi, theta, lng2, lat2);
+
+      /* Exact results are expected for special-case transformations. */
+      if (k == 0) {
+        /* Identity transformation. */
+        for (j = 0; j <= 360; j++) {
+          if (phi[j] != lng1[j] || theta[j] != lat1) {
+            nFail++;
+            printf("   Error: lng1 =%20.15f  lat1 =%20.15f\n",
+                   lng1[j], lat1);
+            printf("           phi =%20.15f theta =%20.15f\n",
+                   phi[j], theta[j]);
+          }
+        }
+
+      } else if (k == 1) {
+        /* Antipodal transformation. */
+        for (j = 0; j <= 360; j++) {
+          if (phi[j] != -lng1[j] || theta[j] != -lat1) {
+            nFail++;
+            printf("   Error: lng1 =%20.15f  lat1 =%20.15f\n",
+                   lng1[j], lat1);
+            printf("           phi =%20.15f theta =%20.15f\n",
+                   phi[j], theta[j]);
+          }
+        }
+      }
+
+      /* Do another round trip, just for good measure. */
+      sphs2x(eul, 361, 0, 1, 1, lng2, lat2, phi, theta);
+      sphx2s(eul, 361, 0, 1, 1, phi, theta, lng2, lat2);
+
+      /* Check closure. */
+      for (j = 0; j <= 360; j++) {
+        dlng = fabs(lng2[j] - lng1[j]);
+        if (dlng > 180.0) dlng = fabs(dlng-360.0);
+        dlng *= coslat;
+        dlat = fabs(lat2[j] - lat1);
+
+        if (dlng > dlngmx) dlngmx = dlng;
+        if (dlat > dlatmx) dlatmx = dlat;
+
+        if (dlng > tol || dlat > tol) {
+          nFail++;
+          printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n", lng1[j], lat1);
+          printf("           phi =%20.15f theta =%20.15f\n", phi[j], theta[j]);
+          printf("          lng2 =%20.15f  lat2 =%20.15f\n", lng2[j], lat2[j]);
+         }
+      }
     }
   }
 
