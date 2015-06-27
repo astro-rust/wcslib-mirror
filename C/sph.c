@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sph.c,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: sph.c,v 5.6.1.2 2015/06/27 06:21:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -64,9 +64,10 @@ int sphx2s(
   }
 
 
-  /* Check for a simple change in origin of longitude. */
+  /* Check for special-case rotations. */
   if (eul[4] == 0.0) {
     if (eul[1] == 0.0) {
+      /* Simple change in origin of longitude. */
       dlng = fmod(eul[0] + 180.0 - eul[2], 360.0);
 
       jphi   = 0;
@@ -98,6 +99,7 @@ int sphx2s(
       }
 
     } else {
+      /* Pole-flip with change in origin of longitude. */
       dlng = fmod(eul[0] + eul[2], 360.0);
 
       jphi   = 0;
@@ -247,9 +249,10 @@ int sphs2x(
   }
 
 
-  /* Check for a simple change in origin of longitude. */
+  /* Check for special-case rotations. */
   if (eul[4] == 0.0) {
     if (eul[1] == 0.0) {
+      /* Simple change in origin of longitude. */
       dphi = fmod(eul[2] - 180.0 - eul[0], 360.0);
 
       jlng   = 0;
@@ -275,6 +278,7 @@ int sphs2x(
       }
 
     } else {
+      /* Pole-flip with change in origin of longitude. */
       dphi = fmod(eul[2] + eul[0], 360.0);
 
       jlng   = 0;
