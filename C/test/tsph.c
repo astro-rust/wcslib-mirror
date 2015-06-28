@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tsph.c,v 5.6.1.2 2015/06/27 06:24:11 mcalabre Exp $
+  $Id: tsph.c,v 5.6.1.3 2015/06/28 07:42:46 mcalabre Exp $
 *=============================================================================
 *
 * tsph tests the spherical coordinate transformation routines for closure.
@@ -41,8 +41,9 @@ int main()
 
 {
   int   j, k, lat, lng, nFail = 0;
-  double coslat, dlat, dlatmx, dlng, dlngmx, lng1[361], lng2[361], eul[5],
-         lat1, lat2[361], phi[361], theta[361], zeta;
+  double cel1[181][2], cel2[181][2], coslat, dlat, dlatmx, dlng, dlngmx,
+         eul[5], lng1[361], lng2[361], lat1, lat2[361], ntv[181][2], phi[361],
+         theta[361], zeta;
   const double tol = 1.0e-12;
 
 
@@ -74,6 +75,7 @@ int main()
     eul[3] = cosd(eul[1]);
     eul[4] = sind(eul[1]);
 
+    /* Test points at constant latitude. */
     for (lat = 90; lat >= -90; lat--) {
       lat1 = (double)lat;
       coslat = cosd(lat1);
@@ -133,6 +135,66 @@ int main()
          }
       }
     }
+
+    /* Test vector strides using points in spirals from south to north. */
+    for (lng = 0; lng <= 360; lng++) {
+      for (j = 0, lat = -90; lat <= 90; j++, lat++) {
+        cel1[j][0] = (double)((lng+j)%360 - 180);
+        cel1[j][1] = (double)lat;
+      }
+
+      sphs2x(eul, 181, 0, 2, 2, &(cel1[0][0]), &(cel1[0][1]),
+             &(ntv[0][0]), &(ntv[0][1]));
+      sphx2s(eul, 181, 0, 2, 2, &(ntv[0][0]), &(ntv[0][1]),
+             &(cel2[0][0]), &(cel2[0][1]));
+
+      /* Exact results are expected for special-case transformations. */
+      if (k == 0) {
+        /* Identity transformation. */
+        for (j = 0; j <= 180; j++) {
+          if (ntv[j][0] != cel1[j][0] || ntv[j][1] != cel1[j][1]) {
+            nFail++;
+            printf("   Error: lng1 =%20.15f  lat1 =%20.15f\n",
+                   cel1[j][0], cel1[j][1]);
+            printf("           phi =%20.15f theta =%20.15f\n",
+                   ntv[j][0], ntv[j][1]);
+          }
+        }
+
+      } else if (k == 1) {
+        /* Antipodal transformation. */
+        for (j = 0; j <= 180; j++) {
+          if (ntv[j][0] != -cel1[j][0] || ntv[j][1] != -cel1[j][1]) {
+            nFail++;
+            printf("   Error: lng1 =%20.15f  lat1 =%20.15f\n",
+                   cel1[j][0], cel1[j][1]);
+            printf("           phi =%20.15f theta =%20.15f\n",
+                   ntv[j][0], ntv[j][1]);
+          }
+        }
+      }
+
+      /* Check closure. */
+      for (j = 0; j <= 180; j++) {
+        dlng = fabs(cel2[j][0] - cel1[j][0]);
+        if (dlng > 180.0) dlng = fabs(dlng - 360.0);
+        dlng *= cosd(cel1[j][1]);
+        dlat = fabs(cel2[j][1] - cel1[j][1]);
+
+        if (dlng > dlngmx) dlngmx = dlng;
+        if (dlat > dlatmx) dlatmx = dlat;
+
+        if (dlng > tol || dlat > tol) {
+          nFail++;
+          printf("Unclosed: lng1 =%20.15f  lat1 =%20.15f\n",
+            cel1[j][0], cel1[j][1]);
+          printf("           phi =%20.15f theta =%20.15f\n",
+            ntv[j][0], ntv[j][1]);
+          printf("          lng2 =%20.15f  lat2 =%20.15f\n",
+            cel2[j][0], cel2[j][1]);
+         }
+      }
+    }
   }
 
 
@@ -148,9 +210,9 @@ int main()
       sphx2s(eul, 1, 1, 1, 1, phi, theta, lng2, lat2);
 
       dlng = fabs(lng2[0] - lng1[0]);
-      if (dlng > 180.0) dlng = fabs(dlng-360.0);
+      if (dlng > 180.0) dlng = fabs(dlng - 360.0);
       dlng *= coslat;
-      dlat = fabs(lat2[0]-lat1);
+      dlat = fabs(lat2[0] - lat1);
 
       if (dlng > dlngmx) dlngmx = dlng;
       if (dlat > dlatmx) dlatmx = dlat;
