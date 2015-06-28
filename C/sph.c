@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sph.c,v 5.6.1.2 2015/06/27 06:21:47 mcalabre Exp $
+  $Id: sph.c,v 5.6.1.3 2015/06/28 07:40:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -75,7 +75,7 @@ int sphx2s(
       lngp   = lng;
       latp   = lat;
       for (itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-        phip = phi + jphi%nphi;
+        phip = phi + (jphi%nphi)*spt;
         for (iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {
           *lngp = *phip + dlng;
           *latp = *thetap;
@@ -93,8 +93,8 @@ int sphx2s(
             *lngp += 360.0;
           }
 
-          lngp   += sll;
-          latp   += sll;
+          lngp += sll;
+          latp += sll;
         }
       }
 
@@ -107,7 +107,7 @@ int sphx2s(
       lngp   = lng;
       latp   = lat;
       for (itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-        phip = phi + jphi%nphi;
+        phip = phi + (jphi%nphi)*spt;
         for (iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {
           *lngp = dlng - *phip;
           *latp = -(*thetap);
@@ -125,8 +125,8 @@ int sphx2s(
             *lngp += 360.0;
           }
 
-          lngp   += sll;
-          latp   += sll;
+          lngp += sll;
+          latp += sll;
         }
       }
     }
@@ -260,7 +260,7 @@ int sphs2x(
       phip   = phi;
       thetap = theta;
       for (ilat = 0; ilat < nlat; ilat++, latp += sll) {
-        lngp = lng + jlng%nlng;
+        lngp = lng + (jlng%nlng)*sll;
         for (ilng = 0; ilng < mlng; ilng++, lngp += sll, jlng++) {
           *phip = fmod(*lngp + dphi, 360.0);
           *thetap = *latp;
@@ -286,7 +286,7 @@ int sphs2x(
       phip   = phi;
       thetap = theta;
       for (ilat = 0; ilat < nlat; ilat++, latp += sll) {
-        lngp = lng + jlng%nlng;
+        lngp = lng + (jlng%nlng)*sll;
         for (ilng = 0; ilng < mlng; ilng++, lngp += sll, jlng++) {
           *phip = fmod(dphi - *lngp, 360.0);
           *thetap = -(*latp);
