@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.6.1.3 2015/06/18 08:05:20 mcalabre Exp $
+  $Id: dis.h,v 5.6.1.4 2015/06/28 15:03:27 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.6 - C routines that implement the FITS World Coordinate System
@@ -210,9 +210,7 @@
 * An auxiliary routine, diswarp(), computes various measures of the distortion
 * over a specified range of coordinates.
 *
-* PLEASE NOTE:
-* Distortions are not currently handled by wcsbth(), wcscompare(), or
-* wcshdo().
+* PLEASE NOTE: Distortions are not yet handled by wcsbth(), or wcscompare().
 *
 *
 * disndp() - Memory allocation for DPja and DQia
