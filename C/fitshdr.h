@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.h,v 5.6.1.1 2015/06/14 07:14:44 mcalabre Exp $
+  $Id: fitshdr.h,v 5.6.1.2 2015/06/28 14:47:54 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.6 - C routines that implement the FITS World Coordinate System
@@ -134,7 +134,7 @@
 *
 *      f: Sect. 5.2.3 offers no comment on the size of an integer keyvalue
 *         except indirectly in limiting it to 70 digits.  The parser will
-*         translates an integer keyvalue to a 32-bit signed integer if it
+*         translate an integer keyvalue to a 32-bit signed integer if it
 *         lies in the range -2147483648 to +2147483647, otherwise it
 *         interprets it as a 64-bit signed integer if possible, or else a
 *         "very long" integer (see fitskey::type).
