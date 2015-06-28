@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.6.1.2 2015/06/16 07:46:49 mcalabre Exp $
+# $Id: GNUmakefile,v 5.6.1.3 2015/06/28 14:46:48 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -67,7 +67,7 @@ TEST_N := tlin tdis1 tdis2 tlog tprj1 tsph tsphdpa tspx ttab1 twcs twcssub \
           tpih1 tbth1 tfitshdr tunits twcsfix twcscompare
 
 # ...and unofficial test programs.
-TEST_n := tspcaips tspcspxe tspctrne twcs_locale
+TEST_n := tdisiter tspcaips tspcspxe tspctrne twcs_locale
 
 # Test programs that require CFITSIO (they don't need PGPLOT).
 TEST_C := twcstab twcshdr twcslint
@@ -416,6 +416,8 @@ tlin    : lin.h
 tdis1   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
           wcsprintf.h
 tdis2   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
+          wcsprintf.h
+tdisiter: cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
           wcsprintf.h
 tlog    : log.h
 tpih1 tpih1_cfitsio : cel.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
