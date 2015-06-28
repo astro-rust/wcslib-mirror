@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.6.1.5 2015/06/21 05:59:37 mcalabre Exp $
+  $Id: dis.c,v 5.6.1.6 2015/06/28 14:44:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1359,7 +1359,7 @@ int polyset(int j, struct disprm *dis)
 #define I_NDPARM  2	/* No. of parameters in dparm[], excl. work space.  */
 #define I_NIDX    3	/* No. of indexes in iparm[].                       */
 #define I_LENDP   4	/* Full (allocated) length of dparm[].              */
-#define I_K       5	/* No. of independent variables.                    */
+#define I_K       5	/* No. of auxiliary variables.                      */
 #define I_M       6	/* No. of terms in the polynomial.                  */
 #define I_NKPARM  7	/* No. of parameters used to define each auxiliary. */
 #define I_NTPARM  8	/* No. of parameters used to define each term.      */
