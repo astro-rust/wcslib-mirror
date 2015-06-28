@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.6.1.3 2015/06/20 08:11:20 mcalabre Exp $
+  $Id: wcsware.c,v 5.6.1.4 2015/06/28 15:09:15 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -349,7 +349,6 @@ int main(int argc, char **argv)
   /* Initialize and possibly print the structs. */
   wcserr_enable(1);
   wcsprintf_set(stdout);
-  wcsprintf("\n");
 
   for (i = 0; i < nwcs; i++) {
     if (wcsi) {
@@ -376,6 +375,7 @@ int main(int argc, char **argv)
       }
 
       hptr = header;
+      wcsprintf("\n");
       for (k = 0; k < nkeyrec; k++, hptr += 80) {
         wcsprintf("%.80s\n", hptr);
       }
@@ -387,10 +387,10 @@ int main(int argc, char **argv)
     if (doprt) {
       if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
         if (strlen(wcsname)) {
-          wcsprintf("%s\n", wcsname);
+          wcsprintf("\n%s\n", wcsname);
         }
-        wcsprintf("\n");
 
+        wcsprintf("\n");
         wcsprt(wcs+i);
       }
     }
