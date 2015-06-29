@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.6 - an implementation of the FITS WCS standard.
+  WCSLIB 5.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.6 2015/06/14 07:11:27 mcalabre Exp $
+  $Id: wcsware.c,v 5.7 2015/06/29 02:44:19 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -44,8 +44,10 @@ char usage[] =
 "a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
 "\n"
 "Options:\n"
-"  -a<alt>      Specify an alternate coordinate representation to be used\n"
-"               (ignored if there is only one).\n"
+"  -a<alt>      Specify an alternate coordinate representation (ignored if\n"
+"               there is only one).  Can also be specified as a 0-relative\n"
+"               index in the range 0 to 26, where alternates are sequenced\n"
+"               alphabetically following the primary representation.\n"
 "  -b           Use wcsbth() for primary image headers, normally wcspih()\n"
 "               is used.  (Implies -i.)\n"
 "  -f           Apply wcsfix() to the header.\n"
@@ -55,6 +57,8 @@ char usage[] =
 "  -i           Allow image header WCS keywords in binary table headers.\n"
 "  -l           Validate (lint) the WCS keyrecords in the specified FITS\n"
 "               header for conformance to the WCS standard.  (Implies -s.)\n"
+"  -o           Use wcshdo() to translate the wcsprm struct into a FITS\n"
+"               header and print it.\n"
 "  -p           Print the struct(s) using wcsprt() (default operation).\n"
 "  -P           Same as -p but don't print a default struct.\n"
 "  -r           Require strict adherence to the FITS WCS standard, though\n"
@@ -87,12 +91,12 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char alt = '\0', *header, *infile, wcsname[72];
-  int  allimg, alts[27], c, ctrl, dobth, dofix, dolint, doprt, dopix, dowrld,
-       hdunum, hdutype, i, j, keysel, nelem, nkeyrec, nreject, nwcs, relax,
-       *stat = 0x0, status, strict;
+  char *alt = 0x0, *header, *hptr, *infile, wcsname[72];
+  int  allimg, alts[27], c, ctrl, dobth, dofix, dohdr, dolint, doprt, dopix,
+       dowrld, hdunum, hdutype, i, ialt, j, k, keysel, nelem, nkeyrec,
+       nreject, nwcs, relax, *stat = 0x0, status, strict;
   double *imgcrd = 0x0, phi, *pixcrd = 0x0, theta, *world = 0x0;
-  struct wcsprm *wcs;
+  struct wcsprm *wcs, *wcsi = 0x0;
   fitsfile *fptr;
 
   /* Initialise control variables. */
@@ -100,6 +104,7 @@ int main(int argc, char **argv)
   ctrl   = -3;
   dobth  =  0;
   dofix  =  0;
+  dohdr  =  0;
   dolint =  0;
   dopix  =  0;
   doprt  =  0;
@@ -115,7 +120,7 @@ int main(int argc, char **argv)
     switch (argv[i][1]) {
     case 'a':
       /* Select an alternate WCS. */
-      alt = toupper(argv[i][2]);
+      alt = argv[i]+2;
       break;
 
     case 'b':
@@ -146,6 +151,11 @@ int main(int argc, char **argv)
       relax  = WCSHDR_strict;
       ctrl   = 3;
       dolint = 1;
+      break;
+
+    case 'o':
+      /* Print header using wcshdo(). */
+      dohdr = 1;
       break;
 
     case 'p':
@@ -209,7 +219,7 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  if (!(dolint || doprt || dopix || dowrld)) doprt = 1;
+  if (!(dolint || dohdr || doprt || dopix || dowrld)) doprt = 1;
 
 
   /* Open the FITS file and move to the required HDU. */
@@ -293,38 +303,60 @@ int main(int argc, char **argv)
 
   /* Sort out alternates. */
   if (alt) {
-    wcsidx(nwcs, &wcs, alts);
+    i = 0;
 
-    if (alt == ' ') {
-      if (alts[0] == -1) {
-        wcsfprintf(stderr, "WARNING, no primary coordinate representation.\n");
-        alt = '\0';
+    if ('0' <= *alt && *alt <= '9') {
+      if ((i = atoi(alt)) > nwcs-1) {
+        wcsfprintf(stderr, "WARNING, no alternate coordinate "
+          "representation \"%s\".\n", alt);
+        return 1;
       }
-
-    } else if (alt < 'A' || alt > 'Z') {
-      wcsfprintf(stderr, "WARNING, alternate specifier \"%c\" is invalid.\n",
-        alt);
-      alt = '\0';
 
     } else {
-      if (alts[alt - 'A' + 1] == -1) {
-        wcsfprintf(stderr, "WARNING, no alternate coordinate representation "
-                        "\"%c\".\n", alt);
-        alt = '\0';
+      wcsidx(nwcs, &wcs, alts);
+
+      ialt = toupper(*alt);
+      if (strlen(alt) > 1) {
+        wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
+          "invalid.\n", alt);
+        return 1;
+
+      } else if (*alt == ' ') {
+        if (alts[0] == -1) {
+          wcsfprintf(stderr, "WARNING, no primary coordinate "
+            "representation.\n");
+          return 1;
+        }
+
+      } else if (ialt < 'A' || ialt > 'Z') {
+        wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
+          "invalid.\n", alt);
+        return 1;
+
+      } else {
+        if ((i = alts[ialt - 'A' + 1]) == -1) {
+          wcsfprintf(stderr, "WARNING, no alternate coordinate "
+            "representation \"%s\".\n", alt);
+          return 1;
+        }
       }
     }
+
+    wcsi = wcs + i;
   }
 
 
   /* Initialize and possibly print the structs. */
   wcserr_enable(1);
   wcsprintf_set(stdout);
+
   for (i = 0; i < nwcs; i++) {
-    if (alt) {
-      if ((wcs+i)->alt[0] != alt) continue;
+    if (wcsi) {
+      if ((wcs+i) != wcsi) continue;
     } else if (i) {
       wcsprintf("\nType <CR> for next: ");
       fgetc(stdin);
+      wcsprintf("\n");
     }
 
     if ((status = wcsset(wcs+i))) {
@@ -335,6 +367,22 @@ int main(int argc, char **argv)
     /* Get WCSNAME out of the wcsprm struct. */
     strcpy(wcsname, (wcs+i)->wcsname);
 
+    /* Print the struct as a FITS header. */
+    if (dohdr) {
+      if (wcshdo(WCSHDO_all, wcs+i, &nkeyrec, &header)) {
+        wcsperr(wcs+i, "");
+        continue;
+      }
+
+      hptr = header;
+      wcsprintf("\n");
+      for (k = 0; k < nkeyrec; k++, hptr += 80) {
+        wcsprintf("%.80s\n", hptr);
+      }
+
+      free(header);
+    }
+
     /* Print the struct. */
     if (doprt) {
       if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
@@ -342,6 +390,7 @@ int main(int argc, char **argv)
           wcsprintf("\n%s\n", wcsname);
         }
 
+        wcsprintf("\n");
         wcsprt(wcs+i);
       }
     }

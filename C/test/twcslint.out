@@ -491,6 +491,7 @@ END
 The rejected keyrecords do not conform strictly to the FITS WCS standard.
 
 wcslint test header
+
        flag: 137
       naxis: 4
       crpix: 0x<address>

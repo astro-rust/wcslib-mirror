@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.6 - an implementation of the FITS WCS standard.
+  WCSLIB 5.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.6 2015/06/14 07:11:25 mcalabre Exp $
+  $Id: tdis1.c,v 5.7 2015/06/29 02:44:17 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
         }
 
         sscanf(keyrec+5, "%d = %d", &j, &n);
-        if (j <= 4) naxis[j-1] = n;
+        naxis[j-1] = n;
         continue;
       }
 
@@ -192,10 +192,10 @@ int main(int argc, char *argv[])
   rmsdis = avgtot + 1;
   rmstot = rmsdis + 2;
 
-  pixblc[0]  =  0.25 * naxis[0];
-  pixblc[1]  =  0.25 * naxis[1];
-  pixtrc[0]  =  0.75 * naxis[0];
-  pixtrc[1]  =  0.75 * naxis[1];
+  pixblc[0]  = 0.25 * naxis[0];
+  pixblc[1]  = 0.25 * naxis[1];
+  pixtrc[0]  = 0.75 * naxis[0];
+  pixtrc[1]  = 0.75 * naxis[1];
   pixsamp[0] = (pixtrc[0] - pixblc[0])/512.0;
   pixsamp[1] = (pixtrc[1] - pixblc[1])/512.0;
   if (pixsamp[0] < 1.0) pixsamp[0] = 1.0;
