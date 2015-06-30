@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.h,v 5.7.1.1 2015/06/29 02:47:24 mcalabre Exp $
+  $Id: fitshdr.h,v 5.7.1.2 2015/06/30 05:59:27 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.7 - C routines that implement the FITS World Coordinate System
@@ -74,7 +74,7 @@
 *                       keyids[] provides a convienient way of indexing them.
 *                       The fitskeyid struct contains three members;
 *                       fitskeyid::name must be set by the user while
-*                       fitskeyid::count and fitskeyid::name are returned by
+*                       fitskeyid::count and fitskeyid::idx are returned by
 *                       fitshdr().  All matched keywords will have their
 *                       fitskey::keyno member negated.
 *
