@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.7.1.1 2015/06/29 02:47:24 mcalabre Exp $
+  $Id: wcshdr.c,v 5.7.1.2 2015/06/30 06:04:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -669,7 +669,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
         strcpy(ctypei+8, "-SIP'");
       } else if (dotpv == 1) {
         /* Reinstate projection code edited by wcsset(). */
-        strcpy(ctypei+4, "-TPV");
+        strcpy(ctypei+4, "-TPV'");
       }
 
       if (strncmp(ctypei+8, "-SIP", 4) == 0) {
