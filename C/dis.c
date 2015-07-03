@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.7.1.2 2015/07/03 05:42:33 mcalabre Exp $
+  $Id: dis.c,v 5.7.1.3 2015/07/03 13:26:54 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -37,8 +37,8 @@
 
 const int DISSET = 137;
 
-const int POLYNOMIAL = 0;
 const int TPD        = 1;
+const int POLYNOMIAL = 2;
 
 /* Maximum number of DPja or DQia keywords. */
 int NDPMAX = 256;
@@ -1943,13 +1943,15 @@ int tpvset(int j, struct disprm *dis)
   struct dpkey *keyp;
   struct wcserr **err;
 
+
+  /* Initialize. */
   if (dis == 0x0) return DISERR_NULL_POINTER;
   err = &(dis->err);
 
+  /* TPV "projection". */
   sprintf(id, "TPV on axis %d", j+1);
 
 
-  /* TPV "projection". */
   if (dis->Nhat[j] != 2) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "Axis map for %s must contain 2 entries, not %d", id, dis->Nhat[j]);
@@ -2091,13 +2093,15 @@ int sipset(int j, struct disprm *dis)
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
 
+
+  /* Initialize. */
   if (dis == 0x0) return DISERR_NULL_POINTER;
   err = &(dis->err);
 
+  /* Simple Imaging Polynomial. */
   sprintf(id, "SIP on axis %d", j+1);
 
 
-  /* Simple Imaging Polynomial. */
   if (dis->Nhat[j] != 2) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "Axis map for %s must contain 2 entries, not %d", id, dis->Nhat[j]);
@@ -2261,7 +2265,190 @@ int dssset(int j, struct disprm *dis)
 {
   static const char *function = "dssset";
 
-  /* >>> */
+  char   *fp, id[16];
+  int    degree, idp, m, ncoeff, ndparm, niparm;
+  double A1, A2, A3, B1, B2, B3, coeff, *dparm, S, X0, Y0;
+  struct dpkey *keyp;
+  struct wcserr **err;
+
+
+  /* Initialize. */
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+  err = &(dis->err);
+
+  /* Digitized Sky Survey. */
+  sprintf(id, "DSS on axis %d", j+1);
+
+
+  if (dis->Nhat[j] != 2) {
+    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+      "Axis map for %s must contain 2 entries, not %d", id, dis->Nhat[j]);
+  }
+
+  /* Safe to assume the polynomial is degree is 5 (or less). */
+  ncoeff = 24;
+  dis->disp2x[j] = tpd5;
+
+
+ /* Record indexing parameters. */
+  niparm = 6;
+  if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  /* The first three are required by disprt(). */
+  ndparm = 6 + ncoeff;
+  dis->iparm[j][0] = TPD;
+  dis->iparm[j][1] = niparm;
+  dis->iparm[j][2] = ndparm;
+  dis->iparm[j][3] = ncoeff;
+
+  /* DSS always needs auxiliary variables. */
+  dis->iparm[j][4] = 1;
+
+  /* DSS never needs the radial terms. */
+  dis->iparm[j][5] = 0;
+
+
+  /* Allocate memory for the polynomial coefficients and fill it. */
+  if ((dis->dparm[j] = calloc(ndparm, sizeof(double))) == 0x0) {
+    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+  }
+
+  /* This translation follows WCS Paper IV, Sect. 5.2 using the same */
+  /* variable names.  Find A1, A2, A3, B1, B2, and B3.               */
+  A1 = A2 = A3 = 0.0;
+  B1 = B2 = B3 = 0.0;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    fp = strpbrk(keyp->field, ".") + 1;
+    if (strncmp(fp, "AMD.", 4) == 0) {
+      fp += 4;
+      sscanf(fp, "%d", &m);
+
+      if (m == 1) {
+        if (keyp->j == 1) {
+          A1 = wcsutil_dpkey_double(keyp);
+        } else {
+          B1 = wcsutil_dpkey_double(keyp);
+        }
+      } else if (m == 2) {
+        if (keyp->j == 1) {
+          A2 = wcsutil_dpkey_double(keyp);
+        } else {
+          B2 = wcsutil_dpkey_double(keyp);
+        }
+      } else if (m == 3) {
+        if (keyp->j == 1) {
+          A3 = wcsutil_dpkey_double(keyp);
+        } else {
+          B3 = wcsutil_dpkey_double(keyp);
+        }
+      }
+    }
+  }
+
+  X0 = (A2*B3 - A3*B1) / (A1*B1 - A2*B2);
+  Y0 = (A3*B2 - A1*B3) / (A1*B1 - A2*B2);
+
+  S = sqrt(fabs(A1*B1 - A2*B2));
+  if (S == 0.0) {
+    return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+      "Coefficient scale for %s is zero.", id);
+  }
+
+  /* Coefficients for the auxiliary variables. */
+  dparm = dis->dparm[j];
+  if (j == 0) {
+    dparm[0] =  X0;
+    dparm[1] = -B1/S;
+    dparm[2] = -A2/S;
+    dparm[3] =  Y0;
+    dparm[4] =  B2/S;
+    dparm[5] =  A1/S;
+
+    /* Change the sign of S for scaling the A coefficients. */
+    S *= -1.0;
+
+  } else {
+    dparm[0] =  Y0;
+    dparm[1] =  B2/S;
+    dparm[2] =  A1/S;
+    dparm[3] =  X0;
+    dparm[4] = -B1/S;
+    dparm[5] = -A2/S;
+  }
+
+  /* Translate DSS coefficients to TPD. */
+  dparm += 6;
+  degree = 3;
+  keyp = dis->dp;
+  for (idp = 0; idp < dis->ndp; idp++, keyp++) {
+    if (keyp->j-1 != j) continue;
+
+    fp = strpbrk(keyp->field, ".") + 1;
+
+    if (strncmp(fp, "AMD.", 4) == 0) {
+      /* Skip zero coefficients. */
+      if ((coeff = wcsutil_dpkey_double(keyp)) == 0.0) continue;
+
+      fp += 4;
+      sscanf(fp, "%d", &m);
+
+      /* Apply the coefficient scale factor. */
+      coeff /= S;
+
+      if (m == 1) {
+        dparm[1]  = coeff;
+      } else if (m == 2) {
+        dparm[2]  = coeff;
+      } else if (m == 3) {
+        dparm[0]  = coeff;
+      } else if (m == 4) {
+        dparm[4] += coeff;
+      } else if (m == 5) {
+        dparm[5]  = coeff;
+      } else if (m == 6) {
+        dparm[6] += coeff;
+      } else if (m == 7) {
+        dparm[4] += coeff;
+        dparm[6] += coeff;
+      } else if (m == 8) {
+        dparm[7] += coeff;
+      } else if (m == 9) {
+        dparm[8]  = coeff;
+      } else if (m == 10) {
+        dparm[9] += coeff;
+      } else if (m == 11) {
+        dparm[10] = coeff;
+      } else if (m == 12) {
+        dparm[7] += coeff;
+        dparm[9] += coeff;
+      } else if (m == 13) {
+        dparm[17] = coeff;
+        dparm[19] = coeff * 2.0;
+        dparm[21] = coeff;
+	degree = 5;
+      } else if (coeff != 0.0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid parameter for %s: %s", m, id, keyp->field);
+      }
+
+    } else if (strcmp(fp, "NAXES")  &&
+              strncmp(fp, "AXIS.",   5) &&
+              strncmp(fp, "OFFSET.", 7) &&
+              strncmp(fp, "SCALE.",  6)) {
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Unrecognized field name for %s: %s", id, keyp->field);
+    }
+  }
+
+  /* The DSS polynomial doesn't have 4th degree terms, and the 5th degree
+     coefficient is often zero. */
+  if (degree == 3) {
+    dis->iparm[j][3] = 12;
+    dis->disp2x[j] = tpd3;
+  }
 
   return 0;
 }
@@ -2274,7 +2461,7 @@ int tpdset(int j, struct disprm *dis)
   static const char *function = "tpdset";
 
   char   *fp, id[16];
-  int    doradial, idis, idp, k, ncoeff[2], ndparm, niparm;
+  int    doaux, doradial, idis, idp, k, m, ncoeff[2], ndparm, niparm;
   struct dpkey *keyp;
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
@@ -2295,6 +2482,7 @@ int tpdset(int j, struct disprm *dis)
   /* Find the number of parameters. */
   ncoeff[0] = 0;
   ncoeff[1] = 0;
+  doaux     = 0;
   doradial  = 0;
   keyp = dis->dp;
   for (idp = 0; idp < dis->ndp; idp++, keyp++) {
@@ -2329,6 +2517,10 @@ int tpdset(int j, struct disprm *dis)
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
           "Invalid parameter number (%d) for %s: %s", k, id, keyp->field);
       }
+
+    } else if (strncmp(fp, "AUX.", 4) == 0) {
+      /* Flag usage of auxiliary variables. */
+      doaux = 1;
 
     } else if (strcmp(fp, "NAXES")  &&
               strncmp(fp, "AXIS.",   5) &&
@@ -2402,14 +2594,14 @@ int tpdset(int j, struct disprm *dis)
   }
 
   /* The first three are required by disprt(). */
-  ndparm = ncoeff[0] + ncoeff[1];
+  ndparm = (doaux?6:0) + ncoeff[0] + ncoeff[1];
   dis->iparm[j][0] = TPD;
   dis->iparm[j][1] = niparm;
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff[0];
 
   /* Flag for presence of auxiliary variables. */
-  dis->iparm[j][4] = 0;
+  dis->iparm[j][4] = doaux;
 
   /* Flag for presence of radial terms. */
   dis->iparm[j][5] = doradial;
@@ -2420,18 +2612,53 @@ int tpdset(int j, struct disprm *dis)
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
+  /* Set default auxiliary coefficients. */
+  if (doaux) {
+    dis->dparm[j][1] = 1.0;
+    dis->dparm[j][5] = 1.0;
+  }
+
   keyp = dis->dp;
   for (idp = 0; idp < dis->ndp; idp++, keyp++) {
     if (keyp->j-1 != j) continue;
 
     fp = strpbrk(keyp->field, ".") + 1;
 
-    if (strncmp(fp, "TPD.", 4) == 0) {
+    if (strncmp(fp, "AUX.", 4) == 0) {
+      /* Auxiliary variables. */
       fp += 4;
-      if (strncmp(fp, "FWD.", 4) == 0) {
-        idis = 0;
-      } else {
-        idis = ncoeff[0];
+      sscanf(fp, "%d", &k);
+      if (k < 1 || 2 < k) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Bad auxiliary variable (%d) for %s: %s", k, id, keyp->field);
+      }
+
+      if ((fp = strpbrk(fp, ".")) == 0x0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid field name for %s: %s", id, keyp->field);
+      }
+      fp++;
+
+      if (strncmp(fp, "COEFF.", 6) != 0) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Unrecognized field name for %s: %s", id, keyp->field);
+      }
+
+      fp += 6;
+      sscanf(fp, "%d", &m);
+      if (m < 0 || 2 < m) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Invalid coefficient number (%d) for %s: %s", m, id, keyp->field);
+      }
+
+      idis = 3*(k-1) + m;
+      dis->dparm[j][idis] = wcsutil_dpkey_double(keyp);
+
+    } else if (strncmp(fp, "TPD.", 4) == 0) {
+      fp += 4;
+      idis = (doaux?6:0);
+      if (strncmp(fp, "REV.", 4) == 0) {
+        idis += ncoeff[0];
       }
 
       sscanf(fp+4, "%d", &k);
