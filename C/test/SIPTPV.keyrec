@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: SIPTPV.keyrec,v 5.7.1.1 2015/06/29 02:47:25 mcalabre Exp $
+# $Id: SIPTPV.keyrec,v 5.7.1.2 2015/07/03 13:32:43 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the handling of the "SIP" (Simple
@@ -52,6 +52,7 @@ COMMENT  SIP does not support alternate representations nor axis mapping.
 COMMENT  In the keycomments, x and y refer to axes 1 and 2 respectively.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAME = 'SIPTPV-0: native SIP representation'
 CRPIX1  =             -3925.16 / Pixel coordinate of reference point
 CRPIX2  =              4360.23 / Pixel coordinate of reference point
 CD1_1   =  0.00028610265860158 / [deg] CD matrix element
@@ -145,6 +146,7 @@ COMMENT  In the keycomments, x and y refer to axes 1 and 2, which are the RA
 COMMENT  and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEA= 'SIPTPV-1: SIP translated to a ''SIP'' distortion'
 CRPIX1A =             -3925.16 / Pixel coordinate of reference point
 CRPIX2A =              4360.23 / Pixel coordinate of reference point
 CD1_1A  =  0.00028610265860158 / [deg] CD matrix element
@@ -262,6 +264,7 @@ COMMENT  In the keycomments, x and y refer to axes 1 and 2, which are the RA
 COMMENT  and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEB= 'SIPTPV-2: SIP translated to a ''TPD'' distortion'
 CRPIX1B =             -3925.16 / Pixel coordinate of reference point
 CRPIX2B =              4360.23 / Pixel coordinate of reference point
 CD1_1B  =  0.00028610265860158 / [deg] CD matrix element
@@ -357,6 +360,7 @@ COMMENT  In the keycomments, x and y refer to axes 1 and 2, which are the RA
 COMMENT  and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEC= 'SIPTPV-3: SIP translated to a ''Polynomial'' distortion'
 CRPIX1C =             -3925.16 / Pixel coordinate of reference point
 CRPIX2C =              4360.23 / Pixel coordinate of reference point
 CD1_1C  =  0.00028610265860158 / [deg] CD matrix element
@@ -461,6 +465,7 @@ COMMENT  celestial axes.  In the keycomments, x and y for TPV refer to the RA
 COMMENT  and DEC axes respectively, which are axes 1 and 2 here.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEP= 'SIPTPV-4: native TPD representation'
 CRPIX1P =             -3925.16 / Pixel coordinate of reference point
 CRPIX2P =              4360.23 / Pixel coordinate of reference point
 CD1_1P  =  0.00028610265860158 / [deg] CD matrix element
@@ -518,6 +523,7 @@ COMMENT    DQ2Q.AXIS.1 = 2,
 COMMENT    DQ2Q.AXIS.2 = 1.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEQ= 'SIPTPV-5: TPV translated to a ''TPV'' distortion'
 CRPIX1Q =             -3925.16 / Pixel coordinate of reference point
 CRPIX2Q =              4360.23 / Pixel coordinate of reference point
 CD1_1Q  =  0.00028610265860158 / [deg] CD matrix element
@@ -580,6 +586,7 @@ COMMENT  This transformation is done internally by WCSLIB (by tpvset()) in
 COMMENT  implementing TPV as TPD.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEQ= 'SIPTPV-6: TPV translated to a ''TPD'' distortion'
 CRPIX1R =             -3925.16 / Pixel coordinate of reference point
 CRPIX2R =              4360.23 / Pixel coordinate of reference point
 CD1_1R  =  0.00028610265860158 / [deg] CD matrix element
@@ -640,6 +647,7 @@ COMMENT  In the keycomments, as before, x and y refer to axes 1 and 2, which
 COMMENT  are the RA and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMES= 'SIPTPV-7: TPV translated to a ''TPD'' distortion without axis map'
 CRPIX1S =             -3925.16 / Pixel coordinate of reference point
 CRPIX2S =              4360.23 / Pixel coordinate of reference point
 CD1_1S  =  0.00028610265860158 / [deg] CD matrix element
@@ -697,6 +705,7 @@ COMMENT  In the keycomments, x and y refer to axes 1 and 2, which are the RA
 COMMENT  and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMET= 'SIPTPV-8: TPV translated to a ''Polynomial'' distortion'
 CRPIX1T =             -3925.16 / Pixel coordinate of reference point
 CRPIX2T =              4360.23 / Pixel coordinate of reference point
 CD1_1T  =  0.00028610265860158 / [deg] CD matrix element
@@ -799,6 +808,7 @@ COMMENT  In the keycomments, x and y refer to axes 1 and 2, which are the RA
 COMMENT  and DEC axes.
 COMMENT  -----------------------------------------------------------------------
 
+WCSNAMEU= 'SIPTPV-9: TPV translated to ''Polynomial'' without axis mapping'
 CRPIX1U =             -3925.16 / Pixel coordinate of reference point
 CRPIX2U =              4360.23 / Pixel coordinate of reference point
 CD1_1U  =  0.00028610265860158 / [deg] CD matrix element
