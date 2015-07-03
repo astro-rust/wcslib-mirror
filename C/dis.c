@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.7.1.1 2015/06/29 02:47:24 mcalabre Exp $
+  $Id: dis.c,v 5.7.1.2 2015/07/03 05:42:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -872,6 +872,13 @@ int disset(struct disprm *dis)
         return status;
       }
 
+    } else if (strcmp(dis->dtype[j], "DSS") == 0) {
+      /* Digitized Sky Survey (DSS). */
+      if ((status = dssset(j, dis))) {
+        /* (Preserve the error message set by dssset().) */
+        return status;
+      }
+
     } else if (strcmp(dis->dtype[j], "Polynomial")  == 0 ||
                strcmp(dis->dtype[j], "Polynomial*") == 0) {
       /* General polynomial distortion. */
@@ -1703,6 +1710,7 @@ int pol2tpd(int j, struct disprm *dis)
 
 
   /* OK, it ticks all the boxes.  Now translate it. */
+  ndparm = 0;
   if (degree == 1) {
     ndparm = 4;
     dis->disp2x[j] = tpd1;
@@ -1736,7 +1744,7 @@ int pol2tpd(int j, struct disprm *dis)
   dis->disx2p[j] = 0x0;
 
   /* Record indexing parameters. */
-  niparm = 5;
+  niparm = 6;
   if ((tpd_iparm = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
@@ -1747,8 +1755,11 @@ int pol2tpd(int j, struct disprm *dis)
   tpd_iparm[2] = ndparm;
   tpd_iparm[3] = ndparm;
 
+  /* No auxiliary variables yet. */
+  tpd_iparm[4] = 0;
+
   /* Flag for presence of radial terms. */
-  tpd_iparm[4] = K;
+  tpd_iparm[5] = K;
 
 
   /* Allocate memory for the polynomial coefficients and fill it. */
@@ -2016,7 +2027,7 @@ int tpvset(int j, struct disprm *dis)
   dis->disx2p[j] = 0x0;
 
   /* Record indexing parameters. */
-  niparm = 5;
+  niparm = 6;
   if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
@@ -2027,8 +2038,11 @@ int tpvset(int j, struct disprm *dis)
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ndparm;
 
+  /* TPV never needs auxiliary variables. */
+  dis->iparm[j][4] = 0;
+
   /* Flag for presence of radial terms. */
-  dis->iparm[j][4] = doradial;
+  dis->iparm[j][5] = doradial;
 
 
   /* Allocate memory for the polynomial coefficients and fill it. */
@@ -2175,7 +2189,7 @@ int sipset(int j, struct disprm *dis)
 
 
   /* Record indexing parameters. */
-  niparm = 5;
+  niparm = 6;
   if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
@@ -2187,8 +2201,11 @@ int sipset(int j, struct disprm *dis)
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff[0];
 
-  /* SIP never needs the radial terms. */
+  /* SIP never needs auxiliary variables. */
   dis->iparm[j][4] = 0;
+
+  /* SIP never needs the radial terms. */
+  dis->iparm[j][5] = 0;
 
 
   /* Allocate memory for the polynomial coefficients and fill it. */
@@ -2233,6 +2250,18 @@ int sipset(int j, struct disprm *dis)
     dis->dparm[j][ncoeff[0]+idis] += 1.0;
   }
 
+
+  return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int dssset(int j, struct disprm *dis)
+
+{
+  static const char *function = "dssset";
+
+  /* >>> */
 
   return 0;
 }
@@ -2367,7 +2396,7 @@ int tpdset(int j, struct disprm *dis)
 
 
   /* Record indexing parameters. */
-  niparm = 5;
+  niparm = 6;
   if ((dis->iparm[j] = calloc(niparm, sizeof(int))) == 0x0) {
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
@@ -2379,8 +2408,11 @@ int tpdset(int j, struct disprm *dis)
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff[0];
 
+  /* Flag for presence of auxiliary variables. */
+  dis->iparm[j][4] = 0;
+
   /* Flag for presence of radial terms. */
-  dis->iparm[j][4] = doradial;
+  dis->iparm[j][5] = doradial;
 
 
   /* Allocate memory for the polynomial coefficients and fill it. */
@@ -2427,20 +2459,28 @@ int tpd1(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* First degree. */
   *discrd = p[0] + u*p[1];
 
   if (Nhat == 1) return 0;
 
-  v = rawcrd[1];
-
   *discrd += v*p[2];
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2467,22 +2507,30 @@ int tpd2(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Second degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4]));
 
   if (Nhat == 1) return 0;
 
-  v = rawcrd[1];
-
   *discrd +=
       v*(p[2]  + v*(p[6]))
     + u*(p[5])*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2509,23 +2557,31 @@ int tpd3(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Third degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7])));
 
   if (Nhat == 1) return 0;
 
-  v = rawcrd[1];
-
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10])))
     + u*(p[5]  + v*(p[9])
     + u*(p[8]))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2552,16 +2608,23 @@ int tpd4(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Fourth degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12]))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16]))))
@@ -2569,7 +2632,8 @@ int tpd4(
     + u*(p[8]  + v*(p[14])
     + u*(p[13])))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2596,16 +2660,23 @@ int tpd5(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Fifth degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12] + u*(p[17])))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16] + v*(p[22])))))
@@ -2614,7 +2685,8 @@ int tpd5(
     + u*(p[13] + v*(p[19])
     + u*(p[18]))))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2641,16 +2713,23 @@ int tpd6(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Sixth degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12] + u*(p[17] + u*(p[24]))))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16] + v*(p[22] + v*(p[30]))))))
@@ -2660,7 +2739,8 @@ int tpd6(
     + u*(p[18] + v*(p[26])
     + u*(p[25])))))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2687,16 +2767,23 @@ int tpd7(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Seventh degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12] + u*(p[17] + u*(p[24] + u*(p[31])))))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16] + v*(p[22] + v*(p[30] + v*(p[38])))))))
@@ -2707,7 +2794,8 @@ int tpd7(
     + u*(p[25] + v*(p[33])
     + u*(p[32]))))))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2734,16 +2822,23 @@ int tpd8(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Eighth degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12] + u*(p[17] + u*(p[24] + u*(p[31] + u*(p[40]))))))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16] + v*(p[22] + v*(p[30] + v*(p[38] + v*(p[48]))))))))
@@ -2755,7 +2850,8 @@ int tpd8(
     + u*(p[32] + v*(p[42])
     + u*(p[41])))))))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
@@ -2782,16 +2878,23 @@ int tpd9(
     return 1;
   }
 
-  if (inverse) p += i[3];
-
   u = rawcrd[0];
+  v = rawcrd[1];
+
+  /* Auxiliary variables? */
+  if (i[4]) {
+    r = p[0] + p[1]*u + p[2]*v;
+    v = p[3] + p[4]*u + p[5]*v;
+    u = r;
+    p += 6;
+  }
+
+  if (inverse) p += i[3];
 
   /* Ninth degree. */
   *discrd = p[0] + u*(p[1] + u*(p[4] + u*(p[7] + u*(p[12] + u*(p[17] + u*(p[24] + u*(p[31] + u*(p[40] + u*(p[49])))))))));
 
   if (Nhat == 1) return 0;
-
-  v = rawcrd[1];
 
   *discrd +=
       v*(p[2]  + v*(p[6]  + v*(p[10] + v*(p[16] + v*(p[22] + v*(p[30] + v*(p[38] + v*(p[48] + v*(p[58])))))))))
@@ -2804,7 +2907,8 @@ int tpd9(
     + u*(p[41] + v*(p[51])
     + u*(p[50]))))))))*v;
 
-  if (i[4]) {
+  /* Radial terms? */
+  if (i[5]) {
     s = u*u + v*v;
     r = sqrt(s);
 
