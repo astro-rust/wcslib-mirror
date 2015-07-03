@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.7.1.1 2015/06/29 02:47:24 mcalabre Exp $
+  $Id: wcspih.l,v 5.7.1.2 2015/07/03 13:23:22 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -99,7 +99,7 @@ FIELD	[a-zA-Z_][a-zA-Z_0-9.]*
 INLINE " "*(\/.*)?
 
 /* Exclusive start states. */
-%x CROTAi PROJPn SIP2 SIP3
+%x CROTAi PROJPn SIP2 SIP3 DSSAMDXY PLTDECSN
 %x CCCCCia CCia CCi_ja CCi_ma CCCCCCCa CCCCCCCC
 %x VALUE
 %x INTEGER_VAL FLOAT_VAL STRING_VAL
@@ -127,6 +127,12 @@ INLINE " "*(\/.*)?
 #define STRING  2
 #define RECORD  3
 
+#define PRIOR   1
+#define SEQUENT 2
+
+#define SIP     1
+#define DSS     2
+
 #define YY_DECL int wcspih(char *header, int nkeyrec, int relax, int ctrl, \
                            int *nreject, int *nwcs, struct wcsprm **wcs)
 
@@ -147,10 +153,10 @@ INLINE " "*(\/.*)?
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
-int wcspih_final(int alts[], int ndp[], int ndq[], int dosip, int *nwcs,
-        struct wcsprm **wcs);
+int wcspih_final(int alts[], int ndp[], int ndq[], int distran,
+        double dsstmp[], int *nwcs, struct wcsprm **wcs);
 int wcspih_inits(int naxis, int alts[], int dpq[], int npv[], int nps[],
-        int ndp[], int ndq[], int dosip, int *nwcs, struct wcsprm **wcs);
+        int ndp[], int ndq[], int distran, int *nwcs, struct wcsprm **wcs);
 void wcspih_naxes(int naxis, int i, int j, char a, int distype, int alts[],
         int dpq[], int *npptr);
 
@@ -170,11 +176,11 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	char *cptr, *errmsg, errtxt[80], *hptr, *keep, *keyname, *keyrec,
 	     keyword[16], strtmp[80];
-	int  altlin, alts[27], distype, dosip, dpq[27], gotone, ialt, inttmp,
-	     ipass, ipx, ix, jx, naxis, ndp[27], ndq[27], nother, *npptr,
-	     nps[27], npass, npv[27], nvalid, rectype, sip, status, valtype,
-	     voff;
-	double dbltmp;
+	int  altlin, alts[27], distran, distype, dpq[27], dssflag, gotone,
+	     ialt, inttmp, ipass, ipx, ix, jx, naxis, ndp[27], ndq[27],
+	     nother, *npptr, nps[27], npass, npv[27], nvalid, rectype,
+	     sipflag, status, valtype, voff;
+	double dbltmp, dsstmp[20];
 	void *vptr, *wptr;
 	struct disprm *disp, distem;
 	struct wcsprm *wcsp, wcstem;
@@ -222,8 +228,9 @@ jmp_buf wcspih_abort_jmp_env;
 	altlin  = 0;
 	npptr   = 0x0;
 	special = 0x0;
-	sip     = 0;
-	dosip   = 0;
+	distran = 0;
+	sipflag = 0;
+	dssflag = 0;
 	
 	/* The data structures produced. */
 	*nwcs = 0;
@@ -675,7 +682,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^CPDIS	{
 	  valtype = STRING;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.dtype);
 	
 	  keyname = "CPDISja";
@@ -684,7 +691,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^CQDIS	{
 	  valtype = STRING;
-	  distype = 2;
+	  distype = SEQUENT;
 	  vptr    = &(distem.dtype);
 	
 	  keyname = "CQDISia";
@@ -693,7 +700,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^DP	{
 	  valtype = RECORD;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.dp);
 	  npptr   = ndp;
 	
@@ -703,7 +710,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^DQ	{
 	  valtype = RECORD;
-	  distype = 2;
+	  distype = SEQUENT;
 	  vptr    = &(distem.dp);
 	  npptr   = ndq;
 	
@@ -713,7 +720,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^CPERR	{
 	  valtype = FLOAT;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.maxdis);
 	
 	  keyname = "CPERRja";
@@ -722,7 +729,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^CQERR	{
 	  valtype = FLOAT;
-	  distype = 2;
+	  distype = SEQUENT;
 	  vptr    = &(distem.maxdis);
 	
 	  keyname = "CQERRia";
@@ -731,7 +738,7 @@ jmp_buf wcspih_abort_jmp_env;
 
 ^DVERR	{
 	  valtype = FLOAT;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.totdis);
 	
 	  keyname = "DVERRa";
@@ -741,7 +748,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^A_ORDER" " {
 	  /* SIP: axis 1 polynomial degree (not stored). */
 	  valtype = INTEGER;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = 0x0;
 	
 	  i = 1;
@@ -754,7 +761,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^B_ORDER" " {
 	  /* SIP: axis 2 polynomial degree (not stored). */
 	  valtype = INTEGER;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = 0x0;
 	
 	  i = 2;
@@ -767,7 +774,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^AP_ORDER {
 	  /* SIP: axis 1 inverse polynomial degree (not stored). */
 	  valtype = INTEGER;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = 0x0;
 	
 	  i = 1;
@@ -780,7 +787,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^BP_ORDER {
 	  /* SIP: axis 2 inverse polynomial degree (not stored). */
 	  valtype = INTEGER;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = 0x0;
 	
 	  i = 2;
@@ -793,7 +800,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^A_DMAX"  " {
 	  /* SIP: axis 1 maximum distortion. */
 	  valtype = FLOAT;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.maxdis);
 	
 	  i = 1;
@@ -806,7 +813,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^B_DMAX"  " {
 	  /* SIP: axis 2 maximum distortion. */
 	  valtype = FLOAT;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.maxdis);
 	
 	  i = 2;
@@ -819,7 +826,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^A_	{
 	  /* SIP: axis 1 polynomial coefficient. */
 	  i = 1;
-	  sip = 2;
+	  sipflag = 2;
 	
 	  keyname = "A_p_q";
 	  BEGIN(SIP2);
@@ -828,7 +835,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^B_	{
 	  /* SIP: axis 2 polynomial coefficient. */
 	  i = 2;
-	  sip = 2;
+	  sipflag = 2;
 	
 	  keyname = "B_p_q";
 	  BEGIN(SIP2);
@@ -837,7 +844,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^AP_	{
 	  /* SIP: axis 1 inverse polynomial coefficient. */
 	  i = 1;
-	  sip = 3;
+	  sipflag = 3;
 	
 	  keyname = "AP_p_q";
 	  BEGIN(SIP3);
@@ -846,10 +853,184 @@ jmp_buf wcspih_abort_jmp_env;
 ^BP_	{
 	  /* SIP: axis 2 inverse polynomial coefficient. */
 	  i = 2;
-	  sip = 3;
+	  sipflag = 3;
 	
 	  keyname = "BP_p_q";
 	  BEGIN(SIP3);
+	}
+
+^CNPIX1"  " {
+	  /* DSS: LLH corner pixel coordinate 1. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "CNPIX1";
+	  BEGIN(VALUE);
+	}
+
+^CNPIX2"  " {
+	  /* DSS: LLH corner pixel coordinate 2. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+1;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "CNPIX1";
+	  BEGIN(VALUE);
+	}
+
+^PPO3"    " {
+	  /* DSS: plate centre x-coordinate in micron. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+2;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PPO3";
+	  BEGIN(VALUE);
+	}
+
+^PPO6"    " {
+	  /* DSS: plate centre y-coordinate in micron. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+3;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PPO6";
+	  BEGIN(VALUE);
+	}
+
+^XPIXELSZ {
+	  /* DSS: pixel x-dimension in micron. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+4;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "XPIXELSZ";
+	  BEGIN(VALUE);
+	}
+
+^YPIXELSZ {
+	  /* DSS: pixel y-dimension in micron. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+5;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "YPIXELSZ";
+	  BEGIN(VALUE);
+	}
+
+^PLTRAH"  " {
+	  /* DSS: plate centre, right ascension - hours. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+6;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTRAH";
+	  BEGIN(VALUE);
+	}
+
+^PLTRAM"  " {
+	  /* DSS: plate centre, right ascension - minutes. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+7;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTRAM";
+	  BEGIN(VALUE);
+	}
+
+^PLTRAS"  " {
+	  /* DSS: plate centre, right ascension - seconds. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+8;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTRAS";
+	  BEGIN(VALUE);
+	}
+
+^PLTDECSN {
+	  /* DSS: plate centre, declination - sign. */
+	  valtype = STRING;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+9;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTDECSN";
+	  BEGIN(PLTDECSN);
+	}
+
+^PLTDECD" " {
+	  /* DSS: plate centre, declination - degrees. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+10;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTDECD";
+	  BEGIN(VALUE);
+	}
+
+^PLTDECM" " {
+	  /* DSS: plate centre, declination - arcmin. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+11;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTDECM";
+	  BEGIN(VALUE);
+	}
+
+^PLTDECS" " {
+	  /* DSS: plate centre, declination - arcsec. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+12;
+	  dssflag = 1;
+	  distran = DSS;
+	
+	  keyname = "PLTDECS";
+	  BEGIN(VALUE);
+	}
+
+^AMDX	{
+	  /* DSS: axis 1 polynomial coefficient. */
+	  i = 1;
+	  dssflag = 2;
+	
+	  keyname = "AMDXm";
+	  BEGIN(DSSAMDXY);
+	}
+
+^AMDY	{
+	  /* DSS: axis 2 polynomial coefficient. */
+	  i = 2;
+	  dssflag = 2;
+	
+	  keyname = "AMDYm";
+	  BEGIN(DSSAMDXY);
 	}
 
 ^END" "{77} {
@@ -1201,12 +1382,12 @@ jmp_buf wcspih_abort_jmp_env;
 <SIP3>{Z1}_{Z1}"  " {
 	  /* SIP keywords. */
 	  valtype = FLOAT;
-	  distype = 1;
+	  distype = PRIOR;
 	  vptr    = &(distem.dp);
 	  npptr   = ndp;
 	
 	  a = ' ';
-	  dosip = 1;
+	  distran = SIP;
 	
 	  sscanf(yytext, "%d_%d", &p, &q);
 	  BEGIN(VALUE);
@@ -1214,6 +1395,40 @@ jmp_buf wcspih_abort_jmp_env;
 
 <SIP2>. |
 <SIP3>. {
+	  BEGIN(DISCARD);
+	}
+
+<DSSAMDXY>{I1}"   " |
+<DSSAMDXY>{I2}"  " {
+	  /* DSS keywords. */
+	  valtype = FLOAT;
+	  distype = SEQUENT;
+	  vptr    = &(distem.dp);
+	  npptr   = ndq;
+	
+	  a = ' ';
+	  distran = DSS;
+	
+	  sscanf(yytext, "%d", &m);
+	  BEGIN(VALUE);
+	}
+
+<DSSAMDXY>. {
+	  BEGIN(DISCARD);
+	}
+
+<PLTDECSN>=" "+{STRING} {
+	  /* Special handling for this iconic DSS keyword. */
+	  if (1 < ipass) {
+	    /* Look for a minus sign. */
+	    sscanf(yytext, "= '%s", strtmp);
+	    dbltmp = strcmp(strtmp, "-") ? 1.0 : -1.0;
+	  }
+	
+	  BEGIN(COMMENT);
+	}
+
+<PLTDECSN>. {
 	  BEGIN(DISCARD);
 	}
 
@@ -1399,92 +1614,121 @@ jmp_buf wcspih_abort_jmp_env;
 	      gotone = 1;
 	
 	      if (vptr) {
-	        wcsp = *wcs + ialt;
-	        if (distype == 0) {
-	          voff = (char *)vptr - (char *)(&wcstem);
-	          wptr = (void *)((char *)wcsp + voff);
-	
-	        } else {
-	          voff = (char *)vptr - (char *)(&distem);
-	          if (distype & 1) {
-	            /* Prior distortion. */
-	            disp = wcsp->lin.dispre;
-	          } else {
-	            /* Sequent distortion. */
-	            disp = wcsp->lin.disseq;
-	          }
-	          wptr = (void *)((char *)disp + voff);
-	        }
-	
-	        if (sip) {
+	        if (sipflag) {
 	          /* Translate a SIP keyword into DPja. */
+	          disp = wcsp->lin.dispre;
 	          ipx = (disp->ndp)++;
 	
 	          /* SIP doesn't have alternates. */
 	          sprintf(keyword, "DP%d", i);
-	          sprintf(strtmp, "SIP.%s.%d_%d", (sip==2)?"FWD":"REV", p, q);
+	          sprintf(strtmp, "SIP.%s.%d_%d", (sipflag==2)?"FWD":"REV",
+	                  p, q);
 	          if (valtype == INTEGER) {
 	            dpfill(disp->dp+ipx, keyword, strtmp, i, 0, inttmp, 0.0);
 	          } else {
 	            dpfill(disp->dp+ipx, keyword, strtmp, i, 1, 0, dbltmp);
 	          }
 	
-	        } else if (valtype == INTEGER) {
-	          *((int *)wptr) = inttmp;
+	        } else if (dssflag) {
+	          /* All DSS keywords require special handling. */
+	          if (dssflag == 1) {
+	            /* Temporary parameter for DSS used by wcspih_final(). */
+	            *((double *)vptr) = dbltmp;
 	
-	        } else if (valtype == FLOAT) {
-	          /* Apply keyword parameterization. */
-	          if (npptr == npv) {
-	            ipx = (wcsp->npv)++;
-	            wcsp->pv[ipx].i = i;
-	            wcsp->pv[ipx].m = m;
-	            wptr = &(wcsp->pv[ipx].value);
-	
-	          } else if (j) {
-	            wptr = *((double **)wptr) + (i - 1)*(wcsp->naxis)
-	                                      + (j - 1);
-	
-	          } else if (i) {
-	            wptr = *((double **)wptr) + (i - 1);
-	          }
-	
-	          if (special) {
-	            special(wptr, dbltmp);
 	          } else {
-	            *((double *)wptr) = dbltmp;
+	            /* Translate a DSS keyword into DQja. */
+	            if (m <= 13 || dbltmp != 0.0) {
+	              disp = wcsp->lin.disseq;
+	              ipx = (disp->ndp)++;
+	
+	              /* DSS doesn't have alternates. */
+	              sprintf(keyword, "DQ%d", i);
+	              sprintf(strtmp, "AMD.%d", m);
+	              dpfill(disp->dp+ipx, keyword, strtmp, i, 1, 0, dbltmp);
+	
+	              /* Also required by wcspih_final(). */
+	              if (m <= 3) {
+	                dsstmp[12+(i-1)*3+m] = dbltmp;
+	              }
+	            }
 	          }
 	
-	          /* Flag the presence of PCi_ja, or CDi_ja and/or CROTAia. */
-	          if (altlin) {
-	            wcsp->altlin |= altlin;
-	            altlin = 0;
+	        } else {
+	          /* An ordinary keyword. */
+	          wcsp = *wcs + ialt;
+	          if (distype == 0) {
+	            voff = (char *)vptr - (char *)(&wcstem);
+	            wptr = (void *)((char *)wcsp + voff);
+	
+	          } else {
+	            voff = (char *)vptr - (char *)(&distem);
+	            if (distype == PRIOR) {
+	              /* Prior distortion. */
+	              disp = wcsp->lin.dispre;
+	            } else {
+	              /* Sequent distortion. */
+	              disp = wcsp->lin.disseq;
+	            }
+	            wptr = (void *)((char *)disp + voff);
 	          }
 	
-	        } else if (valtype == STRING) {
-	          /* Apply keyword parameterization. */
-	          if (npptr == nps) {
-	            ipx = (wcsp->nps)++;
-	            wcsp->ps[ipx].i = i;
-	            wcsp->ps[ipx].m = m;
-	            wptr = wcsp->ps[ipx].value;
+	          if (valtype == INTEGER) {
+	            *((int *)wptr) = inttmp;
 	
-	          } else if (j) {
-	            wptr = *((char (**)[72])wptr) +
-	                    (i - 1)*(wcsp->naxis) + (j - 1);
+	          } else if (valtype == FLOAT) {
+	            /* Apply keyword parameterization. */
+	            if (npptr == npv) {
+	              ipx = (wcsp->npv)++;
+	              wcsp->pv[ipx].i = i;
+	              wcsp->pv[ipx].m = m;
+	              wptr = &(wcsp->pv[ipx].value);
 	
-	          } else if (i) {
-	            wptr = *((char (**)[72])wptr) + (i - 1);
+	            } else if (j) {
+	              wptr = *((double **)wptr) + (i - 1)*(wcsp->naxis)
+	                                        + (j - 1);
+	
+	            } else if (i) {
+	              wptr = *((double **)wptr) + (i - 1);
+	            }
+	
+	            if (special) {
+	              special(wptr, dbltmp);
+	            } else {
+	              *((double *)wptr) = dbltmp;
+	            }
+	
+	            /* Flag presence of PCi_ja, or CDi_ja and/or CROTAia. */
+	            if (altlin) {
+	              wcsp->altlin |= altlin;
+	              altlin = 0;
+	            }
+	
+	          } else if (valtype == STRING) {
+	            /* Apply keyword parameterization. */
+	            if (npptr == nps) {
+	              ipx = (wcsp->nps)++;
+	              wcsp->ps[ipx].i = i;
+	              wcsp->ps[ipx].m = m;
+	              wptr = wcsp->ps[ipx].value;
+	
+	            } else if (j) {
+	              wptr = *((char (**)[72])wptr) +
+	                      (i - 1)*(wcsp->naxis) + (j - 1);
+	
+	            } else if (i) {
+	              wptr = *((char (**)[72])wptr) + (i - 1);
+	            }
+	
+	            cptr = (char *)wptr;
+	            strcpy(cptr, strtmp);
+	
+	          } else if (valtype == RECORD) {
+	            ipx = (disp->ndp)++;
+	
+	            sprintf(keyword, "%.2s%d%c", keyname, i, a);
+	            dpfill(disp->dp+ipx, keyword, strtmp, i, rectype, inttmp,
+	                   dbltmp);
 	          }
-	
-	          cptr = (char *)wptr;
-	          strcpy(cptr, strtmp);
-	
-	        } else if (valtype == RECORD) {
-	          ipx = (disp->ndp)++;
-	
-	          sprintf(keyword, "%.2s%d%c", keyname, i, a);
-	          dpfill(disp->dp+ipx, keyword, strtmp, i, rectype, inttmp,
-	                 dbltmp);
 	        }
 	      }
 	
@@ -1494,9 +1738,13 @@ jmp_buf wcspih_abort_jmp_env;
 	    if (gotone) {
 	      nvalid++;
 	      if (ctrl == 4) {
-	        wcsfprintf(stderr,
-	          "%.80s\n  Accepted (%d) as a valid WCS keyrecord.\n",
-	          keyrec, nvalid);
+	        if (distran == 0) {
+	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
+	            "valid WCS keyrecord.\n", keyrec, nvalid);
+	        } else {
+	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
+	            "recognised WCS convention.\n", keyrec, nvalid);
+	        }
 	      }
 	
 	      BEGIN(FLUSH);
@@ -1586,7 +1834,8 @@ jmp_buf wcspih_abort_jmp_env;
 	  altlin  = 0;
 	  npptr   = 0x0;
 	  special = 0x0;
-	  sip     = 0;
+	  sipflag = 0;
+	  dssflag = 0;
 	
 	  BEGIN(INITIAL);
 	}
@@ -1595,7 +1844,7 @@ jmp_buf wcspih_abort_jmp_env;
 	  /* End-of-input. */
 	  if (ipass == 1) {
 	    if ((status = wcspih_inits(naxis, alts, dpq, npv, nps, ndp, ndq,
-	                               dosip, nwcs, wcs)) ||
+	                               distran, nwcs, wcs)) ||
 	        (*nwcs == 0 && ctrl == 0)) {
 	      yylex_destroy();
 	      return status;
@@ -1630,7 +1879,8 @@ jmp_buf wcspih_abort_jmp_env;
 	    altlin  = 0;
 	    npptr   = 0x0;
 	    special = 0x0;
-	    sip     = 0;
+	    sipflag = 0;
+	    dssflag = 0;
 	
 	    yyrestart(yyin);
 	
@@ -1652,7 +1902,7 @@ jmp_buf wcspih_abort_jmp_env;
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    return wcspih_final(alts, ndp, ndq, dosip, nwcs, wcs);
+	    return wcspih_final(alts, ndp, ndq, distran, dsstmp, nwcs, wcs);
 	  }
 	}
 
@@ -1726,7 +1976,7 @@ int wcspih_inits(
   int nps[],
   int ndp[],
   int ndq[],
-  int dosip,
+  int distran,
   int *nwcs,
   struct wcsprm **wcs)
 
@@ -1760,10 +2010,14 @@ int wcspih_inits(
     ndpmax = disndp(-1);
 
     ndis = 0;
-    if (dosip) {
+    if (distran == SIP) {
       /* DPja.NAXES and DPja.OFFSET.j to be added for SIP (see below and
          wcspih_final()). */
       ndp[0] += 6;
+
+    } else if (distran == DSS) {
+      /* DPja.NAXES to be added for DSS (see below and wcspih_final()). */
+      ndq[0] += 2;
     }
 
     /* Initialize each wcsprm struct. */
@@ -1831,15 +2085,26 @@ int wcspih_inits(
     if (ndis) disndp(ndpmax);
 
 
-    /* SIP distortion? */
-    if (dosip) {
+    /* Translated distortion?  Neither SIP nor DSS have alternates, so the */
+    /* presence of keywords for either (not both together), as flagged by  */
+    /* distran, necessarily refers to the primary representation.          */
+    if (distran == SIP) {
       strcpy((*wcs)->lin.dispre->dtype[0], "SIP");
       strcpy((*wcs)->lin.dispre->dtype[1], "SIP");
 
-      /* SIP doesn't have alternates, nor axis mapping. */
+      /* SIP doesn't have axis mapping. */
       (*wcs)->lin.dispre->ndp = 6;
       dpfill((*wcs)->lin.dispre->dp,   "DP1", "NAXES",  0, 0, 2, 0.0);
       dpfill((*wcs)->lin.dispre->dp+3, "DP2", "NAXES",  0, 0, 2, 0.0);
+
+    } else if (distran == DSS) {
+      strcpy((*wcs)->lin.disseq->dtype[0], "DSS");
+      strcpy((*wcs)->lin.disseq->dtype[1], "DSS");
+
+      /* The Paper IV translation of DSS doesn't require an axis mapping. */
+      (*wcs)->lin.disseq->ndp = 2;
+      dpfill((*wcs)->lin.disseq->dp,   "DQ1", "NAXES",  0, 0, 2, 0.0);
+      dpfill((*wcs)->lin.disseq->dp+1, "DQ2", "NAXES",  0, 0, 2, 0.0);
     }
   }
 
@@ -1891,12 +2156,15 @@ int wcspih_final(
   int alts[],
   int ndp[],
   int ndq[],
-  int dosip,
+  int distran,
+  double dsstmp[],
   int *nwcs,
   struct wcsprm **wcs)
 
 {
   int ialt, status;
+  double A1, A2, A3, B1, B2, B3, CNPIX1, CNPIX2, *crval, Rx, Ry, S, X0, Y0,
+         Xc, Yc;
 
   for (ialt = 0; ialt < *nwcs; ialt++) {
     /* Interpret -TAB header keywords. */
@@ -1912,8 +2180,9 @@ int wcspih_final(
     }
   }
 
-  /* SIP doesn't have alternates, nor axis mapping. */
-  if (dosip) {
+  /* Translated distortion functions. */
+  if (distran == SIP) {
+    /* SIP doesn't have alternates, nor axis mapping. */
     dpfill((*wcs)->lin.dispre->dp+1, "DP1", "OFFSET.1",  0, 1, 0,
            (*wcs)->crpix[0]);
     dpfill((*wcs)->lin.dispre->dp+2, "DP1", "OFFSET.2",  0, 1, 0,
@@ -1922,6 +2191,54 @@ int wcspih_final(
            (*wcs)->crpix[0]);
     dpfill((*wcs)->lin.dispre->dp+5, "DP2", "OFFSET.2",  0, 1, 0,
            (*wcs)->crpix[1]);
+
+  } else if (distran == DSS) {
+    /* DSS doesn't have alternates, nor axis mapping.  This translation */
+    /* follows Paper IV, Sect. 5.2 using the same variable names.       */
+    CNPIX1 = dsstmp[0];
+    CNPIX2 = dsstmp[1];
+
+    Xc = dsstmp[2]/1000.0;
+    Yc = dsstmp[3]/1000.0;
+    Rx = dsstmp[4]/1000.0;
+    Ry = dsstmp[5]/1000.0;
+
+    A1 = dsstmp[13];
+    A2 = dsstmp[14];
+    A3 = dsstmp[15];
+    B1 = dsstmp[16];
+    B2 = dsstmp[17];
+    B3 = dsstmp[18];
+    S  = sqrt(fabs(A1*B1 - A2*B2));
+
+    X0 = (A2*B3 - A3*B1) / (A1*B1 - A2*B2);
+    Y0 = (A3*B2 - A1*B3) / (A1*B1 - A2*B2);
+
+    (*wcs)->crpix[0] = (Xc - X0)/Rx - (CNPIX1 - 0.5);
+    (*wcs)->crpix[1] = (Yc + Y0)/Ry - (CNPIX2 - 0.5);
+
+    (*wcs)->pc[0] =  A1*Rx/S;
+    (*wcs)->pc[1] = -A2*Ry/S;
+    (*wcs)->pc[2] = -B2*Rx/S;
+    (*wcs)->pc[3] =  B1*Ry/S;
+    (*wcs)->altlin = 1;
+
+    (*wcs)->cdelt[0] = -S/3600.0;
+    (*wcs)->cdelt[1] =  S/3600.0;
+
+    crval = (*wcs)->crval;
+    crval[0] = (dsstmp[6]  + (dsstmp[7]  + dsstmp[8] /60.0)/60.0)*15.0;
+    crval[1] =  dsstmp[10] + (dsstmp[11] + dsstmp[12]/60.0)/60.0;
+    if (dsstmp[9] == -1.0) crval[1] *= -1.0;
+
+    strcpy((*wcs)->ctype[0], "RA---TAN");
+    strcpy((*wcs)->ctype[1], "DEC--TAN");
+
+    /* Erase the approximate WCS provided in modern DSS headers. */
+    (*wcs)->cd[0] = 0.0;
+    (*wcs)->cd[1] = 0.0;
+    (*wcs)->cd[2] = 0.0;
+    (*wcs)->cd[3] = 0.0;
   }
 
   return 0;
