@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.7.1.2 2015/07/03 13:23:22 mcalabre Exp $
+  $Id: wcspih.l,v 5.7.1.3 2015/07/05 08:06:59 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -1015,10 +1015,22 @@ jmp_buf wcspih_abort_jmp_env;
 	  BEGIN(VALUE);
 	}
 
+^PLATEID" " {
+	  /* DSS: plate identification. */
+	  valtype = STRING;
+	  distype = SEQUENT;
+	  vptr    = dsstmp+13;
+	  dssflag = 2;
+	  distran = DSS;
+	
+	  keyname = "PLATEID";
+	  BEGIN(VALUE);
+	}
+
 ^AMDX	{
 	  /* DSS: axis 1 polynomial coefficient. */
 	  i = 1;
-	  dssflag = 2;
+	  dssflag = 3;
 	
 	  keyname = "AMDXm";
 	  BEGIN(DSSAMDXY);
@@ -1027,7 +1039,7 @@ jmp_buf wcspih_abort_jmp_env;
 ^AMDY	{
 	  /* DSS: axis 2 polynomial coefficient. */
 	  i = 2;
-	  dssflag = 2;
+	  dssflag = 3;
 	
 	  keyname = "AMDYm";
 	  BEGIN(DSSAMDXY);
@@ -1635,8 +1647,12 @@ jmp_buf wcspih_abort_jmp_env;
 	            /* Temporary parameter for DSS used by wcspih_final(). */
 	            *((double *)vptr) = dbltmp;
 	
+	          } else if (dssflag == 2) {
+	            /* Temporary parameter for DSS used by wcspih_final(). */
+	            strcpy((char *)vptr, strtmp);
+	
 	          } else {
-	            /* Translate a DSS keyword into DQja. */
+	            /* Translate a DSS keyword into DQia. */
 	            if (m <= 13 || dbltmp != 0.0) {
 	              disp = wcsp->lin.disseq;
 	              ipx = (disp->ndp)++;
@@ -1648,7 +1664,7 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	              /* Also required by wcspih_final(). */
 	              if (m <= 3) {
-	                dsstmp[12+(i-1)*3+m] = dbltmp;
+	                dsstmp[13+(i-1)*3+m] = dbltmp;
 	              }
 	            }
 	          }
@@ -2203,12 +2219,12 @@ int wcspih_final(
     Rx = dsstmp[4]/1000.0;
     Ry = dsstmp[5]/1000.0;
 
-    A1 = dsstmp[13];
-    A2 = dsstmp[14];
-    A3 = dsstmp[15];
-    B1 = dsstmp[16];
-    B2 = dsstmp[17];
-    B3 = dsstmp[18];
+    A1 = dsstmp[14];
+    A2 = dsstmp[15];
+    A3 = dsstmp[16];
+    B1 = dsstmp[17];
+    B2 = dsstmp[18];
+    B3 = dsstmp[19];
     S  = sqrt(fabs(A1*B1 - A2*B2));
 
     X0 = (A2*B3 - A3*B1) / (A1*B1 - A2*B2);
@@ -2233,6 +2249,8 @@ int wcspih_final(
 
     strcpy((*wcs)->ctype[0], "RA---TAN");
     strcpy((*wcs)->ctype[1], "DEC--TAN");
+
+    sprintf((*wcs)->wcsname, "DSS PLATEID %.4s", (char *)(dsstmp+13));
 
     /* Erase the approximate WCS provided in modern DSS headers. */
     (*wcs)->cd[0] = 0.0;
