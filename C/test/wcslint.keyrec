@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: wcslint.keyrec,v 5.7.1.1 2015/06/29 02:47:25 mcalabre Exp $
+# $Id: wcslint.keyrec,v 5.7.1.2 2015/07/05 15:42:14 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # List of FITS header keyrecords, mostly invalid, for testing 'wcslint' and
@@ -34,7 +34,7 @@
 # Lines in this file beginning with '#' are ignored by 'tofits'.
 #
 #-----------------------------------------------------------------------------
-SIMPLE  =                    F / Standards-conformant FITS format?  NO!
+SIMPLE  =                    F / Conforms to FITS standard?  NO!
 BITPIX  =                  -32 / IEEE single precision floating point
 NAXIS   =                    0 / No image data
 
