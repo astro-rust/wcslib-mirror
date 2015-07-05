@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.7.1.2 2015/06/30 06:04:29 mcalabre Exp $
+  $Id: wcshdr.c,v 5.7.1.3 2015/07/05 08:19:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -39,6 +39,8 @@
 #include "wcs.h"
 
 extern const int WCSSET;
+
+extern const int DIS_DOTPD;
 
 /* Map status return value to message. */
 const char *wcshdr_errmsg[] = {
@@ -492,7 +494,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   char alt, comment[72], ctemp[32], *ctypei, format[8], *fp, keyvalue[72],
        keyword[16], *kp, obsg[8] = "OBSG?", obsgeo[8] = "OBSGEO-?", pq, ptype,
-       xtype, term[16], xyz[] = "XYZ";
+       xtype, term[16], tpdsrc[24], xyz[] = "XYZ";
   int  *axmap, bintab, col0, *colax, colnum, degree, direct, dosip, dotpd,
        dotpv, i, idis, idp, *iparm, j, jhat, k, m, naxis, ncoeff, Nhat, p,
        pixlist, precision, primage, q, status = 0;
@@ -589,36 +591,51 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       nkeyrec, header, &status);
   }
 
-  /* May need to alter ctype for particular distortions so do basic checks. */
+  /* May need to alter ctype for particular distortions so do basic checks */
+  /* now.  Note that SIP, TPV, DSS, TNX, and ZPX are restricted to exactly */
+  /* two axes and cannot coexist with other distortion types.              */
   dosip = 0;
   dotpv = 0;
+  dotpd = 0;
+
   if ((dis = wcs->lin.dispre)) {
     for (i = 0; i < naxis; i++) {
       if (strcmp(dis->dtype[i], "SIP") == 0) {
-        /* Simple Imaging Polynomial (SIP). */
-        dosip = 1;
+        /* Simple Imaging Polynomial (SIP).  Write it in its native form  */
+        /* if possible, unless specifically requested to write it as TPD. */
+        dotpd = (dis->iparm[i][0] & DIS_DOTPD);
 
-        if (alt ||
-            dis->axmap[0][0]  != 0 ||
-            dis->axmap[0][1]  != 1 ||
-            dis->axmap[1][0]  != 0 ||
-            dis->axmap[1][1]  != 1 ||
-            dis->offset[0][0] != wcs->crpix[0] ||
-            dis->offset[0][1] != wcs->crpix[1] ||
-            dis->offset[1][0] != wcs->crpix[0] ||
-            dis->offset[1][1] != wcs->crpix[1] ||
-            dis->scale[0][0]  != 1.0 ||
-            dis->scale[0][1]  != 1.0 ||
-            dis->scale[1][0]  != 1.0 ||
-            dis->scale[1][1]  != 1.0) {
-          /* Must have been read as a 'SIP' distortion, CPDISja = 'SIP'. */
-          /* Can't be written as native SIP so write it as TPD.          */
-          dosip = 2;
-        } else if (strncmp(wcs->ctype[0], "RA---TAN", 8) ||
-                   strncmp(wcs->ctype[1], "DEC--TAN", 8)) {
-          /* Must have been permuted by wcssub(). */
-          /* Native SIP doesn't have axis mapping so write it as TPD. */
-          dosip = 2;
+        if (!dotpd) {;
+          if (alt ||
+              dis->Nhat[0]      != 2 ||
+              dis->Nhat[1]      != 2 ||
+              dis->axmap[0][0]  != 0 ||
+              dis->axmap[0][1]  != 1 ||
+              dis->axmap[1][0]  != 0 ||
+              dis->axmap[1][1]  != 1 ||
+              dis->offset[0][0] != wcs->crpix[0] ||
+              dis->offset[0][1] != wcs->crpix[1] ||
+              dis->offset[1][0] != wcs->crpix[0] ||
+              dis->offset[1][1] != wcs->crpix[1] ||
+              dis->scale[0][0]  != 1.0 ||
+              dis->scale[0][1]  != 1.0 ||
+              dis->scale[1][0]  != 1.0 ||
+              dis->scale[1][1]  != 1.0) {
+            /* Must have been read as a 'SIP' distortion, CPDISja = 'SIP'. */
+            /* Cannot be written as native SIP so write it as TPD.         */
+            dotpd = DIS_DOTPD;
+          } else if (strncmp(wcs->ctype[0], "RA---TAN", 8) ||
+                     strncmp(wcs->ctype[1], "DEC--TAN", 8)) {
+            /* Must have been permuted by wcssub(). */
+            /* Native SIP doesn't have axis mapping so write it as TPD. */
+            dotpd = DIS_DOTPD;
+          }
+
+          if (dotpd) {
+            strcpy(tpdsrc, "SIP coordinates");
+          } else {
+            dosip = 1;
+          }
         }
 
         break;
@@ -629,24 +646,48 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
   if ((dis = wcs->lin.disseq)) {
     for (i = 0; i < naxis; i++) {
       if (strcmp(dis->dtype[i], "TPV") == 0) {
-        /* TPV "projection". */
-        dotpv = 1;
+        /* TPV "projection".  Write it in its native form if possible, */
+        /* unless specifically requested to write it as TPD.           */
+        dotpd = (dis->iparm[i][0] & DIS_DOTPD);
 
-        if (dis->axmap[wcs->lng][0] != wcs->lng ||
-            dis->axmap[wcs->lng][1] != wcs->lat ||
-            dis->axmap[wcs->lat][0] != wcs->lat ||
-            dis->axmap[wcs->lat][1] != wcs->lng ||
-            dis->offset[wcs->lng][wcs->lng] != 0.0 ||
-            dis->offset[wcs->lng][wcs->lat] != 0.0 ||
-            dis->offset[wcs->lat][wcs->lng] != 0.0 ||
-            dis->offset[wcs->lat][wcs->lat] != 0.0 ||
-            dis->scale[wcs->lng][wcs->lng]  != 1.0 ||
-            dis->scale[wcs->lng][wcs->lat]  != 1.0 ||
-            dis->scale[wcs->lat][wcs->lng]  != 1.0 ||
-            dis->scale[wcs->lat][wcs->lat]  != 1.0) {
-          /* Must have been read as a 'TPV' distortion, CPDISja = 'TPV'. */
-          /* Can't be written as native TPV so write it as TPD.          */
-          dotpv = 2;
+        if (!dotpd) {;
+          if (dis->axmap[wcs->lng][0] != wcs->lng ||
+              dis->axmap[wcs->lng][1] != wcs->lat ||
+              dis->axmap[wcs->lat][0] != wcs->lat ||
+              dis->axmap[wcs->lat][1] != wcs->lng ||
+              dis->offset[wcs->lng][wcs->lng] != 0.0 ||
+              dis->offset[wcs->lng][wcs->lat] != 0.0 ||
+              dis->offset[wcs->lat][wcs->lng] != 0.0 ||
+              dis->offset[wcs->lat][wcs->lat] != 0.0 ||
+              dis->scale[wcs->lng][wcs->lng]  != 1.0 ||
+              dis->scale[wcs->lng][wcs->lat]  != 1.0 ||
+              dis->scale[wcs->lat][wcs->lng]  != 1.0 ||
+              dis->scale[wcs->lat][wcs->lat]  != 1.0) {
+            /* Must have been read as a 'TPV' distortion, CPDISja = 'TPV'. */
+            /* Cannot be written as native TPV so write it as TPD.         */
+            dotpd = DIS_DOTPD;
+          }
+
+          if (dotpd) {
+            strcpy(tpdsrc, "TPV \"projection\"");
+          } else {
+            dotpv = 1;
+          }
+        }
+
+        break;
+
+      } else if (strcmp(dis->dtype[i], "DSS") == 0 ||
+                 strcmp(dis->dtype[i], "TNX") == 0 ||
+                 strcmp(dis->dtype[i], "ZPX") == 0) {
+        /* These are always written as TPD. */
+        dotpd = DIS_DOTPD;
+        strcpy(tpdsrc, dis->dtype[i]);
+
+        if (strcmp(dis->dtype[i], "DSS") == 0) {
+          strcpy(tpdsrc, wcs->wcsname);
+        } else {
+          strcat(tpdsrc, " \"projection\"");
         }
 
         break;
@@ -664,10 +705,10 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
     ctypei = keyvalue + 1;
     if (i == wcs->lng || i == wcs->lat) {
       /* Alter ctype for particular distortions. */
-      if (dosip == 1) {
+      if (dosip) {
         /* It could have come in as CPDISja = 'SIP'. */
         strcpy(ctypei+8, "-SIP'");
-      } else if (dotpv == 1) {
+      } else if (dotpv) {
         /* Reinstate projection code edited by wcsset(). */
         strcpy(ctypei+4, "-TPV'");
       }
@@ -1027,9 +1068,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
   }
 
 
-  /* As far as possible, write distortion functions in the form of the */
-  /* convention recorded in disprm::dtype.                             */
-  if (dosip == 1) {
+  /* Write distortion function parameters. */
+  if (dosip) {
     /* Simple Imaging Polynomial (SIP) is handled by translating its dpkey */
     /* records.  Determine a suitable numerical precision for the          */
     /* polynomial coefficients to avoid trailing zeroes common to all of   */
@@ -1143,7 +1183,6 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
     }
   }
 
-
   for (idis = 0; idis < 2; idis++) {
     if (idis == 0 && (dis = wcs->lin.dispre) == 0x0) continue;
     if (idis == 1 && (dis = wcs->lin.disseq) == 0x0) continue;
@@ -1152,7 +1191,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       if (dis->disp2x[j] == 0x0) continue;
 
       /* Identify the distortion type. */
-      if (strcmp(dis->dtype[j], "TPV") == 0 && dotpv == 1) {
+      if (dotpv) {
         /* TPV "projection" is handled by translating its dpkey records, */
         /* which were originally translated from PVi_ma by wcsset(), or  */
         /* possibly input directly as a CQDISia = 'TPV' distortion type. */
@@ -1190,15 +1229,21 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
             keyvalue, comment, nkeyrec, header, &status);
         }
 
-      } else if (strcmp(dis->dtype[j], "TPD") == 0 ||
-                 dosip == 2 || dotpv == 2 ||
+      } else if (strcmp(dis->dtype[j], "TPD") == 0 || dotpd ||
                  strcmp(dis->dtype[j], "Polynomial")  == 0 ||
                  strcmp(dis->dtype[j], "Polynomial*") == 0) {
         /* One of the Paper IV type polynomial distortions. */
         wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, ' ', 0, 0, "", "",
           nkeyrec, header, &status);
 
-        dotpd = strncmp(dis->dtype[j], "Polynomial", 10);
+        if (strcmp(dis->dtype[j], "TPD") == 0) {
+          /* Pure TPD. */
+          dotpd = 1;
+        } else if (strncmp(dis->dtype[j], "Polynomial", 10) == 0) {
+          /* Polynomial distortion.  Write it as TPD by request? */
+          dotpd = (dis->iparm[i][0] & DIS_DOTPD);
+          strcpy(tpdsrc, "Polynomial distortion");
+        }
 
         pq = idis ? 'Q' : 'P';
         Nhat = dis->Nhat[j];
@@ -1305,9 +1350,10 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
         }
 
         if (dotpd) {
-          /* Template Polynomial Distortion.  As it may have been translated */
-          /* from SIP, TPV, or perhaps Polynomial, the dpkey records may not */
-          /* relate to TPD.  Output is therefore handled via dparm.          */
+          /* Template Polynomial Distortion (TPD).  As it may have been */
+          /* translated from SIP, TPV, DSS, TNX, ZPX, or perhaps        */
+          /* Polynomial, the dpkey records may not relate to TPD.       */
+          /* Output is therefore handled via dparm.                     */
           /* TPD.FWD.m */
           iparm = dis->iparm[j];
           dparm = dis->dparm[j];
@@ -1495,8 +1541,24 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
       wcshdo_util(relax, "DVERR", "", 0, 0x0, 0, 0, 0, alt, 0, 0,
         keyvalue, comment, nkeyrec, header, &status);
     }
-
   }
+
+
+  /* Add identification. */
+  wcshdo_util(relax, "", "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+    keyvalue, comment, nkeyrec, header, &status);
+
+  if (dotpd == DIS_DOTPD) {
+    /* TPD by translation. */
+    sprintf(comment, "Translated from %s to TPD by WCSLIB %s", tpdsrc,
+      wcslib_version(0x0));
+  } else {
+    sprintf(comment, "WCS header keyrecords produced by WCSLIB %s",
+      wcslib_version(0x0));
+  }
+
+  wcshdo_util(relax, "COMMENT", "", 0, 0x0, 0, 0, 0, alt, 0, 0,
+    keyvalue, comment, nkeyrec, header, &status);
 
 
   if (status == WCSHDRERR_MEMORY) {
