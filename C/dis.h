@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.7.1.2 2015/07/03 13:20:56 mcalabre Exp $
+  $Id: dis.h,v 5.7.1.3 2015/07/05 08:08:07 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.7 - C routines that implement the FITS World Coordinate System
@@ -146,7 +146,7 @@
 * Like TPV, SIP, and DSS, the form of the polynomial is fixed (the "template")
 * and only the coefficients for the required terms are set non-zero.  TPD
 * generalizes TPV in going to 9th degree, and SIP by accomodating TPV's linear
-* and radial terms.  Within WCSLIB, TPV, SIP, and DSS are implemented as
+* and radial terms.  Within WCSLIB, TPV, SIP, and DSS are all implemented as
 * special cases of TPD.  Indeed, TPD was developed precisely for that purpose.
 * Moreover, the general Polynomial distortion is translated and implemented
 * internally as TPD whenever possible.
@@ -241,6 +241,10 @@
 * the disprm struct, and another, disprt(), prints its contents.
 *
 * disperr() prints the error message(s) (if any) stored in a disprm struct.
+*
+* wcshdo() normally writes SIP and TPV headers in their native form if at all
+* possible.  However, dishdo() may be used to set a flag that tells it to
+* write the header in the form of the TPD translation used internally.
 *
 * A setup routine, disset(), computes intermediate values in the disprm struct
 * from parameters in it that were supplied by the user.  The struct always
@@ -449,6 +453,23 @@
 *             int       Status return value:
 *                         0: Success.
 *                         1: Null disprm pointer passed.
+*
+*
+* dishdo() - write FITS headers using TPD
+* ---------------------------------------
+* dishdo() sets a flag that tells wcshdo() to write FITS headers in the form
+* of the TPD translation used internally.  Normally SIP and TPV would be
+* written in their native form if at all possible.
+*
+* Given and returned:
+*   dis       struct disprm*
+*                       Distortion function parameters.
+*
+* Function return value:
+*             int       Status return value:
+*                         0: Success.
+*                         1: Null disprm pointer passed.
+*                         3: No TPD translation.
 *
 *
 * disset() - Setup routine for the disprm struct
@@ -952,6 +973,8 @@ int disfree(struct disprm *dis);
 int disprt(const struct disprm *dis);
 
 int disperr(const struct disprm *dis, const char *prefix);
+
+int dishdo(struct disprm *dis);
 
 int disset(struct disprm *dis);
 
