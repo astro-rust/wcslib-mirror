@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: TPV5.keyrec,v 5.7.1.1 2015/06/29 02:47:25 mcalabre Exp $
+# $Id: TPV5.keyrec,v 5.7.1.2 2015/07/05 15:39:50 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the handling of the "TPV" projection
@@ -34,18 +34,18 @@
 # Lines in this file beginning with '#' are ignored by tofits.
 #
 #-----------------------------------------------------------------------------
-SIMPLE  =                    T / Conform to FITS standard
+SIMPLE  =                    T / Conforms to FITS standard
 BITPIX  =                  -32 / IEEE single precision floating point
-NAXIS   =                    2 / 2-D image
-NAXIS1  =                 4096 / Length of axis 1
-NAXIS2  =                 4096 / Length of axis 2
+NAXIS   =                    2 / 2 image axes
+NAXIS1  =                 4096 / Length of image axis 1
+NAXIS2  =                 4096 / Length of image axis 2
 
 CRPIX1  =        1761.47416875 / Pixel coordinate of reference point
 CRPIX2  =        2118.72183151 / Pixel coordinate of reference point
-CD1_1   =    -0.00283896009841 / Linear transformation matrix element
-CD1_2   =     -0.0095653881236 / Linear transformation matrix element
-CD2_1   =     0.00955414472775 / Linear transformation matrix element
-CD2_2   =    -0.00281415304361 / Linear transformation matrix element
+CD1_1   =    -0.00283896009841 / [deg] CD matrix element
+CD1_2   =     -0.0095653881236 / [deg] CD matrix element
+CD2_1   =     0.00955414472775 / [deg] CD matrix element
+CD2_2   =    -0.00281415304361 / [deg] CD matrix element
 CUNIT1  = 'deg'                / Degree units are required
 CUNIT2  = 'deg'                / Degree units are required
 CTYPE1  = 'RA---TPV'           / TAN (gnomonic) projection + distortions
