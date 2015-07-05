@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.7.1.3 2015/07/03 13:26:54 mcalabre Exp $
+  $Id: dis.c,v 5.7.1.4 2015/07/05 08:18:09 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -37,8 +37,9 @@
 
 const int DISSET = 137;
 
-const int TPD        = 1;
-const int POLYNOMIAL = 2;
+const int DIS_TPD        =    1;
+const int DIS_POLYNOMIAL =    2;
+const int DIS_DOTPD      = 1024;
 
 /* Maximum number of DPja or DQia keywords. */
 int NDPMAX = 256;
@@ -48,7 +49,7 @@ const char *dis_errmsg[] = {
   "Success",
   "Null disprm pointer passed",
   "Memory allocation failed",
-  "Failed to initialize distortion functions",
+  "Invalid parameter value",
   "Distort error",
   "De-distort error"};
 
@@ -541,6 +542,39 @@ int disperr(const struct disprm *dis, const char *prefix)
   }
 
   return 0;
+}
+
+/*--------------------------------------------------------------------------*/
+
+int dishdo(struct disprm *dis)
+
+{
+  static const char *function = "dishdo";
+
+  int j, status;
+  struct wcserr **err;
+
+  if (dis == 0x0) return DISERR_NULL_POINTER;
+  err = &(dis->err);
+
+  status = 0;
+  for (j = 0; j < dis->naxis; j++) {
+    if (dis->iparm[j][0]) {
+      if (dis->iparm[j][0] == DIS_TPD) {
+        /* Implemented as TPD... */
+        if (strcmp(dis->dtype[j], "TPD") != 0) {
+          /* ... but isn't TPD. */
+          dis->iparm[j][0] |= DIS_DOTPD;
+        }
+      } else {
+        /* Must be a Polynomial that can't be implemented as TPD. */
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Translation of %s to TPD is not possible", dis->dtype[j]);
+      }
+    }
+  }
+
+  return status;
 }
 
 /*--------------------------------------------------------------------------*/
@@ -1402,7 +1436,7 @@ int polyset(int j, struct disprm *dis)
 
 
   /* Record the indexing parameters.  The first two are used by disprt(). */
-  iparm[I_DTYPE]  = POLYNOMIAL;
+  iparm[I_DTYPE]  = DIS_POLYNOMIAL;
   iparm[I_NIPARM] = niparm;
   iparm[I_NDPARM] = ndparm;
   iparm[I_NIDX]   = NIDX;
@@ -1750,7 +1784,7 @@ int pol2tpd(int j, struct disprm *dis)
   }
 
   /* The first three are required by disprt(). */
-  tpd_iparm[0] = TPD;
+  tpd_iparm[0] = DIS_TPD;
   tpd_iparm[1] = niparm;
   tpd_iparm[2] = ndparm;
   tpd_iparm[3] = ndparm;
@@ -2035,7 +2069,7 @@ int tpvset(int j, struct disprm *dis)
   }
 
   /* The first three are required by disprt(). */
-  dis->iparm[j][0] = TPD;
+  dis->iparm[j][0] = DIS_TPD;
   dis->iparm[j][1] = niparm;
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ndparm;
@@ -2200,7 +2234,7 @@ int sipset(int j, struct disprm *dis)
 
   /* The first three are required by disprt(). */
   ndparm = ncoeff[0] + ncoeff[1];
-  dis->iparm[j][0] = TPD;
+  dis->iparm[j][0] = DIS_TPD;
   dis->iparm[j][1] = niparm;
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff[0];
@@ -2298,7 +2332,7 @@ int dssset(int j, struct disprm *dis)
 
   /* The first three are required by disprt(). */
   ndparm = 6 + ncoeff;
-  dis->iparm[j][0] = TPD;
+  dis->iparm[j][0] = DIS_TPD;
   dis->iparm[j][1] = niparm;
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff;
@@ -2595,7 +2629,7 @@ int tpdset(int j, struct disprm *dis)
 
   /* The first three are required by disprt(). */
   ndparm = (doaux?6:0) + ncoeff[0] + ncoeff[1];
-  dis->iparm[j][0] = TPD;
+  dis->iparm[j][0] = DIS_TPD;
   dis->iparm[j][1] = niparm;
   dis->iparm[j][2] = ndparm;
   dis->iparm[j][3] = ncoeff[0];
