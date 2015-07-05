@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis_data.f,v 5.7.1.1 2015/06/29 02:47:26 mcalabre Exp $
+* $Id: dis_data.f,v 5.7.1.2 2015/07/05 08:05:02 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA DIS_BLOCK_DATA
@@ -35,7 +35,7 @@
      :  'Success',
      :  'Null disprm pointer passed',
      :  'Memory allocation failed',
-     :  'Failed to initialize distortion functions',
+     :  'Invalid parameter value',
      :  'Distort error',
      :  'De-distort error'/
 
