@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.7.1.4 2015/07/08 07:19:57 mcalabre Exp $
+  $Id: wcshdr.c,v 5.7.1.5 2015/07/08 10:16:51 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1329,7 +1329,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
             axmap[jhat]+1);
           if (dotpd) {
             /* axid is "xyxuvu". */
-            cp = axid; 
+            cp = axid;
             if (!direct) cp++;
             if (doaux) cp += 3;
             sprintf(comment+strlen(comment), " (= %c)", cp[jhat]);
@@ -1379,7 +1379,7 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
           /* Output is therefore handled via dparm.                     */
           wcshdo_format('E', iparm[I_NDPARM], dparm, format);
 
-          /* TPD.AUX.jhat.COEFF.m */
+          /* AUX.jhat.COEFF.m */
           if (doaux) {
             for (idp = 0; idp < 6; idp++) {
               if (dparm[idp] == 0.0) {
@@ -1391,10 +1391,10 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
               }
 
               if (idp < 3) {
-                sprintf(keyvalue, "'TPD.AUX.1.COEFF.%d: %s'", idp%3, ctemp);
+                sprintf(keyvalue, "'AUX.1.COEFF.%d: %s'", idp%3, ctemp);
                 sprintf(comment, "TPD: x = c0 + c1*u + c2*v");
               } else {
-                sprintf(keyvalue, "'TPD.AUX.2.COEFF.%d: %s'", idp%3, ctemp);
+                sprintf(keyvalue, "'AUX.2.COEFF.%d: %s'", idp%3, ctemp);
                 sprintf(comment, "TPD: y = d0 + d1*u + d2*v");
               }
 
