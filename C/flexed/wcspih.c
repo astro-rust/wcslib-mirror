@@ -16885,7 +16885,7 @@ char *wcspihtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.c,v 5.8 2015/07/08 11:04:00 mcalabre Exp $
+  $Id: wcspih.c,v 5.8.1.1 2015/07/08 11:07:20 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
