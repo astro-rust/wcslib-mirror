@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.7.1.2 2015/07/03 13:31:15 mcalabre Exp $
+# $Id: GNUmakefile,v 5.7.1.3 2015/07/08 07:07:28 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -289,7 +289,8 @@ cleaner : clean
 	-  $(RM) $(TEST_P) tdis3 tpih2 twcshdr twcslint twcstab
 	-  $(RM) tofits
 	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
-	-  $(RM) DSS.fits TPV3.fits TPV5.fits TPV7.fits SIP.fits SIPTPV.fits
+	-  $(RM) SIP.fits SIPTPV.fits TPV3.fits TPV5.fits TPV7.fits
+	-  $(RM) DSS.fits TNX.fits ZPX.fits
 	-  $(RM) t*_cfitsio test_results
 
 cleanest distclean realclean : cleaner
@@ -459,7 +460,7 @@ twcstab : cel.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h spx.h \
 
 run_tdis1 : TPV3.fits TPV5.fits TPV7.fits
 run_tdis2 : SIP.fits
-run_tdis3 : DSS.fits SIPTPV.fits
+run_tdis3 : DSS.fits SIPTPV.fits TNX.fits ZPX.fits
 run_tbth1 run_tbth1_cfitsio : bth.fits
 run_tfitshdr run_tfitshdr_cfitsio : fitshdr.fits
 run_tpih1 run_tpih1_cfitsio : pih.fits
