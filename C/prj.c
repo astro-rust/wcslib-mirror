@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 5.7.1.1 2015/06/29 02:47:24 mcalabre Exp $
+  $Id: prj.c,v 5.7.1.2 2015/07/08 07:12:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -225,7 +225,7 @@ const struct prjprm *prj;
     if (prj->pvrange/100) {
       wcsprintf(" (0)");
     } else {
-      wcsprintf("  %#- 11.5g", prj->pv[0]);
+      wcsprintf(" %#- 11.5g", prj->pv[0]);
       n--;
     }
 
