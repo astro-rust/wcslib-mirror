@@ -17,10 +17,20 @@ s|DQia|<TT><B>DQ</B>ia</TT>|g
 s|DVERRa|<TT><B>DVERR</B>a</TT>|g
 s|PVi_\([0-4]\)a|<TT><B>PV</B>i<B>_\1</B>a</TT>|g
 
+s|\.NAXES|<TT><B>&</B></TT>|g
+s|\.AXIS\.|<TT><B>&</B></TT>|g
+
+s|AMD[XY]|<TT><B>&</B></TT>|g
+
+s|DSS|<TT><B>&</B></TT>|g
 s|TAN|<TT><B>&</B></TT>|g
+s|TNX|<TT><B>&</B></TT>|g
 s|TPD|<TT><B>&</B></TT>|g
 s|TPV|<TT><B>&</B></TT>|g
 s|SIP|<TT><B>&</B></TT>|g
+s|WAT|<TT><B>&</B></TT>|g
+s|ZPN|<TT><B>&</B></TT>|g
+s|ZPX|<TT><B>&</B></TT>|g
 
 s|sqrt(xx + yy)|@f$\\sqrt(x^2 + y^2)@f$|g
 s|(xx + yy)|@f$(x^2 + y^2)@f$|g
