@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.7.1.3 2015/07/05 08:06:59 mcalabre Exp $
+  $Id: wcspih.l,v 5.7.1.4 2015/07/08 07:17:12 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -99,10 +99,9 @@ FIELD	[a-zA-Z_][a-zA-Z_0-9.]*
 INLINE " "*(\/.*)?
 
 /* Exclusive start states. */
+%x CCia CCi_ja CCCCCia CCi_ma CCCCCCCa CCCCCCCC
 %x CROTAi PROJPn SIP2 SIP3 DSSAMDXY PLTDECSN
-%x CCCCCia CCia CCi_ja CCi_ma CCCCCCCa CCCCCCCC
-%x VALUE
-%x INTEGER_VAL FLOAT_VAL STRING_VAL
+%x VALUE INTEGER_VAL FLOAT_VAL STRING_VAL
 %x RECORD_VAL RECFIELD RECCOLON RECVALUE RECEND
 %x COMMENT
 %x DISCARD ERROR FLUSH
@@ -132,6 +131,7 @@ INLINE " "*(\/.*)?
 
 #define SIP     1
 #define DSS     2
+#define WAT     3
 
 #define YY_DECL int wcspih(char *header, int nkeyrec, int relax, int ctrl, \
                            int *nreject, int *nwcs, struct wcsprm **wcs)
@@ -154,7 +154,7 @@ char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
 int wcspih_final(int alts[], int ndp[], int ndq[], int distran,
-        double dsstmp[], int *nwcs, struct wcsprm **wcs);
+        double dsstmp[], char *wat[], int *nwcs, struct wcsprm **wcs);
 int wcspih_inits(int naxis, int alts[], int dpq[], int npv[], int nps[],
         int ndp[], int ndq[], int distran, int *nwcs, struct wcsprm **wcs);
 void wcspih_naxes(int naxis, int i, int j, char a, int distype, int alts[],
@@ -175,11 +175,11 @@ jmp_buf wcspih_abort_jmp_env;
 	int  i, j, m, p, q;
 	
 	char *cptr, *errmsg, errtxt[80], *hptr, *keep, *keyname, *keyrec,
-	     keyword[16], strtmp[80];
+	     keyword[16], strtmp[80], *wat[2], *watstr;
 	int  altlin, alts[27], distran, distype, dpq[27], dssflag, gotone,
 	     ialt, inttmp, ipass, ipx, ix, jx, naxis, ndp[27], ndq[27],
 	     nother, *npptr, nps[27], npass, npv[27], nvalid, rectype,
-	     sipflag, status, valtype, voff;
+	     sipflag, status, valtype, voff, watflag, watn;
 	double dbltmp, dsstmp[20];
 	void *vptr, *wptr;
 	struct disprm *disp, distem;
@@ -231,6 +231,8 @@ jmp_buf wcspih_abort_jmp_env;
 	distran = 0;
 	sipflag = 0;
 	dssflag = 0;
+	watflag = 0;
+	watn    = 0;
 	
 	/* The data structures produced. */
 	*nwcs = 0;
@@ -1045,6 +1047,23 @@ jmp_buf wcspih_abort_jmp_env;
 	  BEGIN(DSSAMDXY);
 	}
 
+^WAT[12]_{Z3} {
+	  /* TNX or ZPX: string-encoded data array. */
+	  sscanf(yytext, "WAT%d_%d", &i, &m);
+	  if (watn < m) watn = m;
+	  watflag = 1;
+	
+	  valtype = STRING;
+	  distype = SEQUENT;
+	  vptr = wat[i-1] + 68*(m-1);
+	
+	  a = ' ';
+	  distran = WAT;
+	
+	  keyname = "WATi_m";
+	  BEGIN(VALUE);
+	}
+
 ^END" "{77} {
 	  if (wcspih_nkeyrec) {
 	    wcspih_nkeyrec = 0;
@@ -1223,35 +1242,6 @@ jmp_buf wcspih_abort_jmp_env;
 	  BEGIN(DISCARD);
 	}
 
-<CROTAi>{Z1}{ALT}" " |
-<CROTAi>{Z2}{ALT} |
-<CROTAi>{Z3} {
-	  a = ' ';
-	  sscanf(yytext, "%d%c", &i, &a);
-	
-	  if (relax & WCSHDR_strict) {
-	    errmsg = "the CROTAn keyword is deprecated, use PCi_ja";
-	    BEGIN(ERROR);
-	
-	  } else if (a == ' ' || relax & WCSHDR_CROTAia) {
-	    yyless(0);
-	    BEGIN(CCCCCia);
-	
-	  } else if (relax & WCSHDR_reject) {
-	    errmsg = "CROTAn keyword may not have an alternate version code";
-	    BEGIN(ERROR);
-	
-	  } else {
-	    /* Pretend we don't recognize it. */
-	    BEGIN(DISCARD);
-	  }
-	}
-
-<CROTAi>. {
-	  yyless(0);
-	  BEGIN(CCCCCia);
-	}
-
 <CCCCCCCa>{ALT} |
 <CCCCCCCC>. {
 	  if (YY_START == CCCCCCCa) {
@@ -1357,6 +1347,35 @@ jmp_buf wcspih_abort_jmp_env;
 
 <CCi_ma>. {
 	  BEGIN(DISCARD);
+	}
+
+<CROTAi>{Z1}{ALT}" " |
+<CROTAi>{Z2}{ALT} |
+<CROTAi>{Z3} {
+	  a = ' ';
+	  sscanf(yytext, "%d%c", &i, &a);
+	
+	  if (relax & WCSHDR_strict) {
+	    errmsg = "the CROTAn keyword is deprecated, use PCi_ja";
+	    BEGIN(ERROR);
+	
+	  } else if (a == ' ' || relax & WCSHDR_CROTAia) {
+	    yyless(0);
+	    BEGIN(CCCCCia);
+	
+	  } else if (relax & WCSHDR_reject) {
+	    errmsg = "CROTAn keyword may not have an alternate version code";
+	    BEGIN(ERROR);
+	
+	  } else {
+	    /* Pretend we don't recognize it. */
+	    BEGIN(DISCARD);
+	  }
+	}
+
+<CROTAi>. {
+	  yyless(0);
+	  BEGIN(CCCCCia);
 	}
 
 <PROJPn>{Z1}"  " {
@@ -1659,7 +1678,7 @@ jmp_buf wcspih_abort_jmp_env;
 	
 	              /* DSS doesn't have alternates. */
 	              sprintf(keyword, "DQ%d", i);
-	              sprintf(strtmp, "AMD.%d", m);
+	              sprintf(strtmp, "DSS.AMD.%d", m);
 	              dpfill(disp->dp+ipx, keyword, strtmp, i, 1, 0, dbltmp);
 	
 	              /* Also required by wcspih_final(). */
@@ -1668,6 +1687,10 @@ jmp_buf wcspih_abort_jmp_env;
 	              }
 	            }
 	          }
+	
+	        } else if (watflag) {
+	          /* String array for TNX and ZPX used by wcspih_final(). */
+	          strcpy((char *)vptr, strtmp);
 	
 	        } else {
 	          /* An ordinary keyword. */
@@ -1852,6 +1875,7 @@ jmp_buf wcspih_abort_jmp_env;
 	  special = 0x0;
 	  sipflag = 0;
 	  dssflag = 0;
+	  watflag = 0;
 	
 	  BEGIN(INITIAL);
 	}
@@ -1876,6 +1900,10 @@ jmp_buf wcspih_abort_jmp_env;
 	          *nwcs);
 	      }
 	    }
+	
+	    watstr = calloc(2*(watn*68 + 1), sizeof(char));
+	    wat[0] = watstr;
+	    wat[1] = watstr + watn*68 + 1;
 	  }
 	
 	  if (ipass++ < npass) {
@@ -1897,6 +1925,7 @@ jmp_buf wcspih_abort_jmp_env;
 	    special = 0x0;
 	    sipflag = 0;
 	    dssflag = 0;
+	    watflag = 0;
 	
 	    yyrestart(yyin);
 	
@@ -1918,7 +1947,8 @@ jmp_buf wcspih_abort_jmp_env;
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    return wcspih_final(alts, ndp, ndq, distran, dsstmp, nwcs, wcs);
+	    return wcspih_final(alts, ndp, ndq, distran, dsstmp, wat, nwcs,
+	                        wcs);
 	  }
 	}
 
@@ -2017,7 +2047,7 @@ int wcspih_inits(
   if (*nwcs) {
     /* Allocate memory for the required number of wcsprm structs. */
     if ((*wcs = calloc(*nwcs, sizeof(struct wcsprm))) == 0x0) {
-      return 2;
+      return WCSHDRERR_MEMORY;
     }
 
     /* Record the current values of NPVMAX, NPSMAX, and NDPMAX. */
@@ -2062,7 +2092,7 @@ int wcspih_inits(
         /* Any distortions present? */
         if (dpq[ialt] & 1) {
           if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
-            return 2;
+            return WCSHDRERR_MEMORY;
           }
 
           /* Attach it to linprm.  Also inits it. */
@@ -2074,7 +2104,7 @@ int wcspih_inits(
 
         if (dpq[ialt] & 2) {
           if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
-            return 2;
+            return WCSHDRERR_MEMORY;
           }
 
           /* Attach it to linprm.  Also inits it. */
@@ -2174,13 +2204,17 @@ int wcspih_final(
   int ndq[],
   int distran,
   double dsstmp[],
-  int *nwcs,
+  char *wat[],
+  int  *nwcs,
   struct wcsprm **wcs)
 
 {
-  int ialt, status;
-  double A1, A2, A3, B1, B2, B3, CNPIX1, CNPIX2, *crval, Rx, Ry, S, X0, Y0,
-         Xc, Yc;
+  char   field[8], *wp, wpoly[12], wtype[8];
+  int    i, ialt, idp, ipv, m, npv, n, nterms, omax, omin, status, wctrl[4];
+  double A1, A2, A3, B1, B2, B3, CNPIX1, CNPIX2, *crval, Rx, Ry, S, wval,
+         X0, Y0, Xc, Yc;
+  struct disprm *disp;
+  struct wcsprm *wcsp;
 
   for (ialt = 0; ialt < *nwcs; ialt++) {
     /* Interpret -TAB header keywords. */
@@ -2196,17 +2230,15 @@ int wcspih_final(
     }
   }
 
-  /* Translated distortion functions. */
+  /* Translated distortion functions; apply only to the primary WCS. */
+  wcsp = *wcs;
   if (distran == SIP) {
     /* SIP doesn't have alternates, nor axis mapping. */
-    dpfill((*wcs)->lin.dispre->dp+1, "DP1", "OFFSET.1",  0, 1, 0,
-           (*wcs)->crpix[0]);
-    dpfill((*wcs)->lin.dispre->dp+2, "DP1", "OFFSET.2",  0, 1, 0,
-           (*wcs)->crpix[1]);
-    dpfill((*wcs)->lin.dispre->dp+4, "DP2", "OFFSET.1",  0, 1, 0,
-           (*wcs)->crpix[0]);
-    dpfill((*wcs)->lin.dispre->dp+5, "DP2", "OFFSET.2",  0, 1, 0,
-           (*wcs)->crpix[1]);
+    disp = wcsp->lin.dispre;
+    dpfill(disp->dp+1, "DP1", "OFFSET.1",  0, 1, 0, wcsp->crpix[0]);
+    dpfill(disp->dp+2, "DP1", "OFFSET.2",  0, 1, 0, wcsp->crpix[1]);
+    dpfill(disp->dp+4, "DP2", "OFFSET.1",  0, 1, 0, wcsp->crpix[0]);
+    dpfill(disp->dp+5, "DP2", "OFFSET.2",  0, 1, 0, wcsp->crpix[1]);
 
   } else if (distran == DSS) {
     /* DSS doesn't have alternates, nor axis mapping.  This translation */
@@ -2230,33 +2262,204 @@ int wcspih_final(
     X0 = (A2*B3 - A3*B1) / (A1*B1 - A2*B2);
     Y0 = (A3*B2 - A1*B3) / (A1*B1 - A2*B2);
 
-    (*wcs)->crpix[0] = (Xc - X0)/Rx - (CNPIX1 - 0.5);
-    (*wcs)->crpix[1] = (Yc + Y0)/Ry - (CNPIX2 - 0.5);
+    wcsp->crpix[0] = (Xc - X0)/Rx - (CNPIX1 - 0.5);
+    wcsp->crpix[1] = (Yc + Y0)/Ry - (CNPIX2 - 0.5);
 
-    (*wcs)->pc[0] =  A1*Rx/S;
-    (*wcs)->pc[1] = -A2*Ry/S;
-    (*wcs)->pc[2] = -B2*Rx/S;
-    (*wcs)->pc[3] =  B1*Ry/S;
-    (*wcs)->altlin = 1;
+    wcsp->pc[0] =  A1*Rx/S;
+    wcsp->pc[1] = -A2*Ry/S;
+    wcsp->pc[2] = -B2*Rx/S;
+    wcsp->pc[3] =  B1*Ry/S;
+    wcsp->altlin = 1;
 
-    (*wcs)->cdelt[0] = -S/3600.0;
-    (*wcs)->cdelt[1] =  S/3600.0;
+    wcsp->cdelt[0] = -S/3600.0;
+    wcsp->cdelt[1] =  S/3600.0;
 
-    crval = (*wcs)->crval;
+    crval = wcsp->crval;
     crval[0] = (dsstmp[6]  + (dsstmp[7]  + dsstmp[8] /60.0)/60.0)*15.0;
     crval[1] =  dsstmp[10] + (dsstmp[11] + dsstmp[12]/60.0)/60.0;
     if (dsstmp[9] == -1.0) crval[1] *= -1.0;
 
-    strcpy((*wcs)->ctype[0], "RA---TAN");
-    strcpy((*wcs)->ctype[1], "DEC--TAN");
+    strcpy(wcsp->ctype[0], "RA---TAN");
+    strcpy(wcsp->ctype[1], "DEC--TAN");
 
-    sprintf((*wcs)->wcsname, "DSS PLATEID %.4s", (char *)(dsstmp+13));
+    sprintf(wcsp->wcsname, "DSS PLATEID %.4s", (char *)(dsstmp+13));
 
     /* Erase the approximate WCS provided in modern DSS headers. */
-    (*wcs)->cd[0] = 0.0;
-    (*wcs)->cd[1] = 0.0;
-    (*wcs)->cd[2] = 0.0;
-    (*wcs)->cd[3] = 0.0;
+    wcsp->cd[0] = 0.0;
+    wcsp->cd[1] = 0.0;
+    wcsp->cd[2] = 0.0;
+    wcsp->cd[3] = 0.0;
+
+  } else if (distran == WAT) {
+    /* TNX and ZPX don't have alternates, nor axis mapping. */
+    disp = wcsp->lin.disseq;
+
+    /* Decipher the core dump stored in the WATi_m strings. */
+    nterms = 0;
+    for (i = 0; i < 2; i++) {
+      sscanf(wat[i], "wtype=%s", wtype);
+
+      if (strcmp(wtype, "tnx") == 0) {
+        strcpy(disp->dtype[i], "WAT-TNX");
+      } else if (strcmp(wtype, "zpx") == 0) {
+        strcpy(disp->dtype[i], "WAT-ZPX");
+      } else {
+        return WCSHDRERR_PARSER;
+      }
+
+      /* The PROJPn parameters are duplicated on each ZPX axis. */
+      if (i == 1 && strcmp(wtype, "zpx") == 0) {
+        /* Take those on the second (latitude) axis ignoring the other. */
+        /* First we have to count them and allocate space in wcsprm.    */
+        wp  = wat[i];
+        for (npv = 0; npv < 30; npv++) {
+          if ((wp = strstr(wp, "projp")) == 0x0) break;
+          wp += 5;
+        }
+
+        /* Allocate space. */
+        if (npv) {
+          wcsp->npvmax += npv;
+          wcsp->pv = realloc(wcsp->pv, wcsp->npvmax*sizeof(struct pvcard));
+          if (wcsp->pv == 0x0) {
+            return WCSHDRERR_MEMORY;
+          }
+
+          wcsp->m_pv = wcsp->pv;
+        }
+
+        /* Copy the values. */
+        wp = wat[i];
+        for (ipv = wcsp->npv; ipv < wcsp->npvmax; ipv++) {
+          if ((wp = strstr(wp, "projp")) == 0x0) break;
+
+          sscanf(wp, "projp%d=%lf", &m, &wval);
+          wcsp->pv[ipv].i = 2;
+          wcsp->pv[ipv].m = m;
+          wcsp->pv[ipv].value = wval;
+
+          wp += 5;
+        }
+
+        wcsp->npv += npv;
+      }
+
+      /* Read the control parameters. */
+      if ((wp = strchr(wat[i], '"')) == 0x0) {
+        return WCSHDRERR_PARSER;
+      }
+      wp++;
+
+      for (m = 0; m < 4; m++) {
+        sscanf(wp, "%d", wctrl+m);
+        if ((wp = strchr(wp, ' ')) == 0x0) {
+          return WCSHDRERR_PARSER;
+        }
+        wp++;
+      }
+
+      /* How many coefficients are we expecting? */
+      omin = (wctrl[1] < wctrl[2]) ? wctrl[1] : wctrl[2];
+      omax = (wctrl[1] < wctrl[2]) ? wctrl[2] : wctrl[1];
+      if (wctrl[3] == 0) {
+        /* No cross terms. */
+        nterms += omin + omax;
+
+      } else if (wctrl[3] == 1) {
+        /* Full cross terms. */
+        nterms += omin*omax;
+
+      } else if (wctrl[3] == 2) {
+        /* Half cross terms. */
+        nterms += omin*omax - omin*(omin-1)/2;
+      }
+    }
+
+    /* Allocate memory for dpkeys. */
+    ndq[0] += 2*(1 + 1 + 4) + nterms;
+
+    disp->ndpmax += ndq[0];
+    disp->dp = realloc(disp->dp, disp->ndpmax*sizeof(struct dpkey));
+    if (disp->dp == 0x0) {
+      return WCSHDRERR_MEMORY;
+    }
+
+    disp->m_dp = disp->dp;
+
+
+    /* Populate dpkeys. */
+    idp = disp->ndp;
+    for (i = 0; i < 2; i++) {
+      dpfill(disp->dp+(idp++), "DQ", "NAXES", i+1, 0, 2, 0.0);
+
+      /* Read the control parameters. */
+      if ((wp = strchr(wat[i], '"')) == 0x0) {
+        return WCSHDRERR_PARSER;
+      }
+      wp++;
+
+      for (m = 0; m < 4; m++) {
+        sscanf(wp, "%d", wctrl+m);
+        if ((wp = strchr(wp, ' ')) == 0x0) {
+          return WCSHDRERR_PARSER;
+        }
+        wp++;
+      }
+
+      /* Polynomial type. */
+      dpfill(disp->dp+(idp++), "DQ", "WAT.POLY", i+1, 0, wctrl[0], 0.0);
+      if (wctrl[0] == 1) {
+        /* Chebyshev polynomial. */
+        strcpy(wpoly, "CHBY");
+      } else if (wctrl[0] == 2) {
+        /* Legendre polynomial. */
+        strcpy(wpoly, "LEGR");
+      } else if (wctrl[0] == 3) {
+        /* Polynomial is the sum of monomials. */
+        strcpy(wpoly, "MONO");
+      } else {
+        /* Unknown code. */
+        strcpy(wpoly, "UNKN");
+      }
+
+      /* Read the scaling parameters. */
+      for (m = 0; m < 4; m++) {
+        sscanf(wp, "%lf", &wval);
+        sprintf(field, "WAT.%c%s", (m<2)?'X':'Y', (m%2)?"MAX":"MIN");
+        dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
+
+        if ((wp = strchr(wp, ' ')) == 0x0) {
+          return WCSHDRERR_PARSER;
+        }
+        wp++;
+      }
+
+      /* Read the coefficients. */
+      for (n = 0; n < wctrl[2]; n++) {
+        for (m = 0; m < wctrl[1]; m++) {
+          if (wctrl[3] == 0) {
+            if (m && n) continue;
+          } else if (wctrl[3] == 2) {
+            if (m+n > omax-1) continue;
+          }
+
+          sscanf(wp, "%lf", &wval);
+          if (wval == 0.0) continue;
+
+          sprintf(field, "WAT.%s.%d_%d", wpoly, m, n);
+          dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
+
+          if ((wp = strchr(wp, ' ')) == 0x0) {
+            return WCSHDRERR_PARSER;
+          }
+          wp++;
+        }
+      }
+    }
+
+    disp->ndp = idp;
+
+    free(wat[0]);
   }
 
   return 0;
