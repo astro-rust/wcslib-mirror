@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.7.1.3 2015/07/05 08:08:07 mcalabre Exp $
+  $Id: dis.h,v 5.7.1.4 2015/07/08 07:14:01 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.7 - C routines that implement the FITS World Coordinate System
@@ -72,8 +72,8 @@
 * not know) how to interpret them.  Of the Paper IV distortion functions, only
 * the general Polynomial distortion is currently implemented here.
 *
-* The TPV "projection":
-* ---------------------
+* TPV: The TPV "projection"
+* -------------------------
 * The distortion function component of the TPV celestial "projection" is also
 * supported.  The TPV projection, originally proposed in a draft of WCS Paper
 * II, consists of a TAN projection with sequent polynomial distortion, the
@@ -92,8 +92,8 @@
 * WCSLIB would handle a FITS header containing these keywords, along with
 * CQDISia = 'TPV' and the required DQia.NAXES and DQia.AXIS.ihat keywords.
 *
-* Simple Imaging Polynomial (SIP):
-* --------------------------------
+* SIP: Simple Imaging Polynomial
+* ------------------------------
 * These routines also support the Simple Imaging Polynomial (SIP), whose
 * design was influenced by early drafts of WCS Paper IV.  It is described in
 * detail in
@@ -118,8 +118,8 @@
 * FITS header containing the above keywords, along with CPDISja = 'SIP' and
 * the required DPja.NAXES keywords.
 *
-* Digitized Sky Survey (DSS):
-* ---------------------------
+* DSS: Digitized Sky Survey
+* -------------------------
 * The Digitized Sky Survey resulted from the production of the Guide Star
 * Catalogue for the Hubble Space Telescope.  Plate solutions based on a
 * polynomial distortion function were encoded in FITS using non-standard
@@ -139,17 +139,50 @@
 * WCSLIB would recognise a FITS header containing the above keywords, along
 * with CQDISia = 'DSS' and the required DQia.NAXES keywords.
 *
-* Template Polynomial Distortion (TPD):
-* -------------------------------------
+* WAT: The TNX and ZPX "projections"
+* ----------------------------------
+* The TNX and ZPX "projections" add a polynomial distortion function to the
+* standard TAN and ZPN projections respectively.  Unusually, the polynomial
+* may be expressed as the sum of Chebyshev or Legendre polynomials, or as a
+* simple sum of monomials, as described in
+*
+=   http://fits.gsfc.nasa.gov/registry/tnx/tnx-doc.html
+=   http://fits.gsfc.nasa.gov/registry/zpxwcs/zpx.html
+*
+* The polynomial coefficients are encoded in special-purpose WATi_n keywords
+* as a set of continued strings, thus providing the name for this distortion
+* type.  WATi_n are parsed and translated by wcspih() into the following set:
+*
+=    DQi = 'WAT.POLY: <value>'
+=    DQi = 'WAT.XMIN: <value>'
+=    DQi = 'WAT.XMAX: <value>'
+=    DQi = 'WAT.YMIN: <value>'
+=    DQi = 'WAT.YMAX: <value>'
+=    DQi = 'WAT.CHBY.m_n: <value>'  or
+=    DQi = 'WAT.LEGR.m_n: <value>'  or
+=    DQi = 'WAT.MONO.m_n: <value>'
+*
+* along with CQDISia = 'WAT' and the required DPja.NAXES keywords.  For ZPX,
+* the ZPN projection parameters are also encoded in WATi_n, and wcspih()
+* translates these to standard PVi_ma.
+*
+* TPD: Template Polynomial Distortion
+* -----------------------------------
 * The "Template Polynomial Distortion" (TPD) is a superset of the TPV, SIP,
-* and DSS polynomial distortions that also supports 1D usage and inversions.
-* Like TPV, SIP, and DSS, the form of the polynomial is fixed (the "template")
-* and only the coefficients for the required terms are set non-zero.  TPD
-* generalizes TPV in going to 9th degree, and SIP by accomodating TPV's linear
-* and radial terms.  Within WCSLIB, TPV, SIP, and DSS are all implemented as
-* special cases of TPD.  Indeed, TPD was developed precisely for that purpose.
-* Moreover, the general Polynomial distortion is translated and implemented
-* internally as TPD whenever possible.
+* DSS, and WAT (TNX & ZPX) polynomial distortions that also supports 1D usage
+* and inversions.  Like TPV, SIP, and DSS, the form of the polynomial is fixed
+* (the "template") and only the coefficients for the required terms are set
+* non-zero.  TPD generalizes TPV in going to 9th degree, SIP by accomodating
+* TPV's linear and radial terms, and DSS in both respects.  While in theory
+* the degree of the WAT polynomial distortion in unconstrained, in practice it
+* is limited to values that can be handled by TPD.
+*
+* Within WCSLIB, TPV, SIP, DSS, and WAT are all implemented as special cases
+* of TPD.  Indeed, TPD was developed precisely for that purpose.  WAT
+* distortions expressed as the sum of Chebyshev or Legendre polynomials are
+* expanded for TPD as a simple sum of monomials.  Moreover, the general
+* Polynomial distortion is translated and implemented internally as TPD
+* whenever possible.
 *
 * However, WCSLIB also recognizes 'TPD' as a distortion function in its own
 * right (i.e. a recognized value of CPDISja or CQDISia), for use as both prior
@@ -227,6 +260,11 @@
 * or very close to zero, at the reference pixel itself.  The mapping between
 * DSS's AMDXm (or AMDYm) keyvalues and TPD coefficients, while still simple,
 * is not quite as straightforward as for TPV and SIP.
+*
+* WAT uses all but the radial terms: 3, 11, 23, 39, and 59.  While the mapping
+* between WAT's monomial coefficients and TPD is fairly simple, for its
+* expression in terms of a sum of Chebyshev or Legendre polynomials it is much
+* less so. 
 *
 * Summary of the dis routines:
 * ----------------------------
@@ -312,6 +350,9 @@
 *                       number will be obtained from the keyword component of
 *                       the field name which must either have been given or
 *                       preset.
+*
+*                       If j is non-zero, and keyword was given, then the
+*                       value of j will be used to fill in the axis number.
 *
 *   type      int       Data type of the record's value
 *                         0: Integer,
@@ -987,27 +1028,6 @@ int diswarp(struct disprm *dis, const double pixblc[], const double pixtrc[],
             double maxdis[], double *maxtot,
             double avgdis[], double *avgtot,
             double rmsdis[], double *rmstot);
-
-
-/* Specialist distortion functions (internal use only). */
-int polyset(int j, struct disprm *dis);
-int pol2tpd(int j, struct disprm *dis);
-int dispoly(DISP2X_ARGS);
-
-int tpvset(int j, struct disprm *dis);
-int sipset(int j, struct disprm *dis);
-int dssset(int j, struct disprm *dis);
-
-int tpdset(int j, struct disprm *dis);
-int tpd1(DISP2X_ARGS);
-int tpd2(DISP2X_ARGS);
-int tpd3(DISP2X_ARGS);
-int tpd4(DISP2X_ARGS);
-int tpd5(DISP2X_ARGS);
-int tpd6(DISP2X_ARGS);
-int tpd7(DISP2X_ARGS);
-int tpd8(DISP2X_ARGS);
-int tpd9(DISP2X_ARGS);
 
 #ifdef __cplusplus
 }
