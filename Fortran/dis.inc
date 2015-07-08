@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 5.7 - an implementation of the FITS WCS standard.
+* WCSLIB 5.8 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2015, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.7 2015/06/29 02:44:17 mcalabre Exp $
+* $Id: dis.inc,v 5.8 2015/07/08 11:04:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -30,14 +30,14 @@
      :          DISPUT, DISPTC, DISPTD,  DISPTI,
      :          DISGET, DISGTC, DISGTD,  DISGTI,
      :          DISNDP, DPFILL,
-     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X, DISX2P,  DISWARP
 
       INTEGER   DISALLOC,
      :          DISPUT, DISPTC, DISPTD, DISPTI,
      :          DISGET, DISGTC, DISGTD, DISGTI,
      :          DISNDP, DPFILL,
-     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR,
+     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X, DISX2P, DISWARP
 
 *     Length of the DISPRM and DPKEY data structures (INTEGER arrays)
@@ -79,12 +79,12 @@
 
 *     Error codes and messages.
       INTEGER   DISERR_SUCCESS, DISERR_NULL_POINTER, DISERR_MEMORY,
-     :          DISERR_DISTORT_INIT, DISERR_DISTORT, DISERR_DEDISTORT
+     :          DISERR_BAD_PARAM, DISERR_DISTORT, DISERR_DEDISTORT
 
       PARAMETER (DISERR_SUCCESS      = 0)
       PARAMETER (DISERR_NULL_POINTER = 1)
       PARAMETER (DISERR_MEMORY       = 2)
-      PARAMETER (DISERR_DISTORT_INIT = 3)
+      PARAMETER (DISERR_BAD_PARAM    = 3)
       PARAMETER (DISERR_DISTORT      = 4)
       PARAMETER (DISERR_DEDISTORT    = 5)
 

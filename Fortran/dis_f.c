@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.7 - an implementation of the FITS WCS standard.
+  WCSLIB 5.8 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.7 2015/06/29 02:44:17 mcalabre Exp $
+  $Id: dis_f.c,v 5.8 2015/07/08 11:04:01 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -63,6 +63,7 @@
 #define disfree_  F77_FUNC(disfree,  DISFREE)
 #define disprt_   F77_FUNC(disprt,   DISPRT)
 #define disperr_  F77_FUNC(disperr,  DISPERR)
+#define dishdo_   F77_FUNC(dishdo,   DISHDO)
 #define disset_   F77_FUNC(disset,   DISSET)
 #define disp2x_   F77_FUNC(disp2x,   DISP2X)
 #define disx2p_   F77_FUNC(disx2p,   DISX2P)
@@ -457,6 +458,22 @@ int disperr_(const int *deref, int *dis, const char prefix[72])
   fflush(NULL);
 
   return wcserr_prt(disp->err, prefix_);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int dishdo_(const int *deref, int *dis)
+
+{
+  struct disprm *disp;
+
+  if (*deref == 0) {
+    disp = (struct disprm *)dis;
+  } else {
+    disp = *(struct disprm **)dis;
+  }
+
+  return dishdo(disp);
 }
 
 /*--------------------------------------------------------------------------*/

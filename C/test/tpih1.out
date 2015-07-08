@@ -34,7 +34,7 @@ ZSOURCEX=               0.0456 / Redshift of the source
 
 
 Non-WCS header keyrecords ignored by wcspih():
-SIMPLE  =                    F / Standards-conformant FITS format?  NO!         
+SIMPLE  =                    F / Conforms to FITS standard?  NO!                
 BITPIX  =                  -32 / IEEE single precision floating point           
 NAXIS   =                    0 / No image data                                  
 ALTRPIX =                  0.0 / Alternate reference pixel (not handled)        
@@ -609,7 +609,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
        flag: 107
        code: "ZPN"
          r0: 57.295780
-         pv:   0.0000    
+         pv:  0.0000    
               1.0000       0.0000       0.33333      0.0000       0.13333   
               0.0000       0.053968     0.0000       0.021869     0.0000    
               0.0088632    0.0000       0.0035921    0.0000       0.0014558 

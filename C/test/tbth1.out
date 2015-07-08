@@ -34,13 +34,13 @@ ZSOURCEX=               0.0025 / Redshift of the source
 
 
 Non-WCS header keyrecords ignored by wcsbth():
-XTENSION= 'BINTABLE'           / binary table extension                         
+XTENSION= 'BINTABLE'           / Binary table extension                         
 BITPIX  =                    8 / 8-bit bytes                                    
 NAXIS   =                    2 / 2-dimensional binary table                     
-NAXIS1  =                 3330 / width of table in bytes                        
-NAXIS2  =                   68 / number of rows in table                        
-PCOUNT  =                    0 / size of special data area                      
-GCOUNT  =                    1 / one data group (required keyword)              
+NAXIS1  =                 3330 / Width of table in bytes                        
+NAXIS2  =                   68 / Number of rows in table                        
+PCOUNT  =                    0 / Size of special data area                      
+GCOUNT  =                    1 / One data group (required keyword)              
 ALTRPIX =                  0.0 / Alternate reference pixel (not handled)        
 ALTRVAL =                  0.0 / Alternate reference value (not handled)        
 END                                                                             
@@ -1017,7 +1017,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
        flag: 107
        code: "ZPN"
          r0: 57.295780
-         pv:   0.0000    
+         pv:  0.0000    
               1.0000       0.0000       0.33333      0.0000       0.13333   
               0.0000       0.053968     0.0000       0.021869     0.0000    
               0.0088632    0.0000       0.0035921    0.0000       0.0014558 

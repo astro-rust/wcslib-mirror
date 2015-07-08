@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 5.7 - an implementation of the FITS WCS standard.
+# WCSLIB 5.8 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: SIP.keyrec,v 5.7 2015/06/29 02:44:17 mcalabre Exp $
+# $Id: SIP.keyrec,v 5.8 2015/07/08 11:04:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords based on the "SIP" (Simple Imaging Polynomial)
@@ -39,22 +39,22 @@
 #-----------------------------------------------------------------------------
 SIMPLE  =                    T / Conforms to FITS standard
 BITPIX  =                  -32 / IEEE single precision floating point
-NAXIS   =                    4 / 4D image
-NAXIS1  =                  256 / Length of axis 1
-NAXIS2  =                  256 / Length of axis 2
-NAXIS3  =                 2048 / Length of axis 3
-NAXIS4  =                  128 / Length of axis 4
+NAXIS   =                    4 / 4 image axes
+NAXIS1  =                  256 / Length of image axis 1
+NAXIS2  =                  256 / Length of image axis 2
+NAXIS3  =                 2048 / Length of image axis 3
+NAXIS4  =                  128 / Length of image axis 4
 
 CRPIX1  =                124.0 / Pixel coordinate of reference point
 CRPIX2  =                132.0 / Pixel coordinate of reference point
 CRPIX3  =               1024.5 / Pixel coordinate of reference point
 CRPIX4  =                  1.0 / Pixel coordinate of reference point
-CD1_1   =  0.00024975688027236 / CD matrix element
-CD1_2   =  0.00023017780974366 / CD matrix element
-CD2_1   =  0.00023042851926542 / CD matrix element
-CD2_2   = -0.00024996577057659 / CD matrix element
-CD3_3   =              1.0E-10 / CD matrix element
-CD4_4   =                  1.0 / CD matrix element
+CD1_1   =  0.00024975688027236 / [deg] CD matrix element
+CD1_2   =  0.00023017780974366 / [deg] CD matrix element
+CD2_1   =  0.00023042851926542 / [deg] CD matrix element
+CD2_2   = -0.00024996577057659 / [deg] CD matrix element
+CD3_3   =              1.0E-10 / [m]   CD matrix element
+CD4_4   =                  1.0 / [s]   CD matrix element
 CTYPE1  = 'RA---TAN-SIP'       / TAN (gnomonic) projection + SIP distortions
 CTYPE2  = 'DEC--TAN-SIP'       / TAN (gnomonic) projection + SIP distortions
 CTYPE3  = 'AWAV'               / Wavelength in air

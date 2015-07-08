@@ -1,7 +1,7 @@
 Testing WCSLIB syntax checker for FITS WCS keyrecords (twcslint)
 ----------------------------------------------------------------
 Found one coordinate representation.
-SIMPLE  =                    F / Standards-conformant FITS format?  NO!         
+SIMPLE  =                    F / Conforms to FITS standard?  NO!                
   Not a recognized WCS keyword.
 BITPIX  =                  -32 / IEEE single precision floating point           
   Not a recognized WCS keyword.

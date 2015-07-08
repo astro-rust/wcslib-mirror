@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 5.7 - an implementation of the FITS WCS standard.
+# WCSLIB 5.8 - an implementation of the FITS WCS standard.
 # Copyright (C) 1995-2015, Mark Calabretta
 #
 # This file is part of WCSLIB.
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: pih.keyrec,v 5.7 2015/06/29 02:44:17 mcalabre Exp $
+# $Id: pih.keyrec,v 5.8 2015/07/08 11:04:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tpih1 and tpih2.  See also
@@ -35,7 +35,7 @@
 # Lines in this file beginning with '#' are ignored by tofits.
 #
 #-----------------------------------------------------------------------------
-SIMPLE  =                    F / Standards-conformant FITS format?  NO!
+SIMPLE  =                    F / Conforms to FITS standard?  NO!
 BITPIX  =                  -32 / IEEE single precision floating point
 NAXIS   =                    0 / No image data
 
@@ -110,14 +110,14 @@ CDELT1  =                -0.10 / x-scale
 CDELT2  =                 0.10 / y-scale
 CROTA2  =                 15.0 / Bulk image rotation
 CTYPE1  = 'RA---TAN'           / Right ascension in a gnomonic projection
-CRVAL1  =                150.0 / Right ascension at the reference point
+CRVAL1  =                150.0 / [deg] Right ascension at the reference point
 CTYPE2  = 'DEC--TAN'           / Declination in a gnomonic projection
-CRVAL2  =                -30.0 / Declination at the reference point
+CRVAL2  =                -30.0 / [deg] Declination at the reference point
 EPOCH   =               2000.0 / Equinox of equatorial coordinates
 
 CDELT3  =               62.5e3 / Frequency scale
 CTYPE3  = 'FREQ    '           / Frequency axis
-CRVAL3  =             1.3945e9 / Reference frequency
+CRVAL3  =             1.3945e9 / [Hz] Reference frequency
 VELREF  =                  258 / Barycentric radio velocity
 ALTRPIX =                  0.0 / Alternate reference pixel (not handled)
 ALTRVAL =                  0.0 / Alternate reference value (not handled)
@@ -227,10 +227,10 @@ WCSNAMEI= 'IRAF representation: ZPN projection' / Name of this coordinate system
 CRPIX1I =                513.0 / Pixel coordinate of reference point
 CRPIX2I =                513.0 / Pixel coordinate of reference point
 CRPIX3I =               1025.0 / Pixel coordinate of reference point
-CD1_1I  =         -0.086602540 / Linear transformation matrix element
-CD1_2I  =         -0.050000000 / Linear transformation matrix element
-CD2_1I  =         -0.050000000 / Linear transformation matrix element
-CD2_2I  =          0.086602540 / Linear transformation matrix element
+CD1_1I  =         -0.086602540 / [deg] CD matrix element
+CD1_2I  =         -0.050000000 / [deg] CD matrix element
+CD2_1I  =         -0.050000000 / [deg] CD matrix element
+CD2_2I  =          0.086602540 / [deg] CD matrix element
 CD3_3I  =      -4.565153674e-5 / Redshift scale
 
 CDELT1I =                -0.10 / [deg] x-scale (informational)
