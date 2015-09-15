@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.9.1.2 2015/08/23 08:27:12 mcalabre Exp $
+  $Id: wcspih.l,v 5.9.1.3 2015/09/15 09:26:25 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -2309,7 +2309,9 @@ int wcspih_final(
       } else if (strcmp(wtype, "zpx") == 0) {
         strcpy(disp->dtype[i], "WAT-ZPX");
       } else {
-        return WCSHDRERR_PARSER;
+        /* Could contain "tan" or something else to be ignored. */
+        lindis(2, &(wcsp->lin), 0x0);
+        return 0;
       }
 
       /* The PROJPn parameters are duplicated on each ZPX axis. */
