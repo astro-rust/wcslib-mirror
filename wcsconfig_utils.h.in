@@ -1,12 +1,12 @@
 /*============================================================================
 *
 * wcsconfig_utils.h is generated from wcsconfig_utils.h.in by 'configure'.
-* It contains C preprocessor macro definitions for compiling the WCSLIB 5.11
+* It contains C preprocessor macro definitions for compiling the WCSLIB 5.12
 * utilities.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig_utils.h.in,v 5.11.1.1 2015/10/18 09:16:30 mcalabre Exp $
+* $Id: wcsconfig_utils.h.in,v 5.12 2015/11/15 02:13:02 mcalabre Exp $
 *===========================================================================*/
 
 #include <wcsconfig.h>
