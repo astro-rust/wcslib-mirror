@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 5.12 2015/11/15 02:13:03 mcalabre Exp $
+  $Id: wcsgrid.c,v 5.12.1.1 2015/11/15 02:16:18 mcalabre Exp $
 *=============================================================================
 *
 * wcsgrid extracts the WCS keywords for an image from the specified FITS file

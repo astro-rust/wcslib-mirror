@@ -20704,7 +20704,7 @@ char *wcsbthtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.c,v 5.12 2015/11/15 02:13:01 mcalabre Exp $
+  $Id: wcsbth.c,v 5.12.1.1 2015/11/15 02:16:15 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
