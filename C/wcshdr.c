@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.11 - an implementation of the FITS WCS standard.
+  WCSLIB 5.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2015, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.11 2015/10/18 09:13:05 mcalabre Exp $
+  $Id: wcshdr.c,v 5.12 2015/11/15 02:13:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -798,8 +798,8 @@ int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header)
   }
 
   /* Coordinate value at reference point. */
-  wcshdo_format('G', naxis, wcs->crval, format);
   for (i = 0; i < naxis; i++) {
+    wcshdo_format('G', 1, wcs->crval+i, format);
     wcsutil_double2str(keyvalue, format, wcs->crval[i]);
     comment[0] = '\0';
     if (wcs->cunit[i][0]) sprintf(comment, "[%s] ", wcs->cunit[i]);
