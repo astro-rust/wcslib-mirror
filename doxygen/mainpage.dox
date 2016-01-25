@@ -21,7 +21,7 @@
 
 @verbatim
   WCSLIB 5.12 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2015, Mark Calabretta
+  Copyright (C) 1995-2016, Mark Calabretta
 
   WCSLIB is free software: you can redistribute it and/or modify it under the
   terms of the GNU Lesser General Public License as published by the Free
@@ -40,7 +40,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 5.12.1.1 2015/11/15 02:16:18 mcalabre Exp $
+  $Id: mainpage.dox,v 5.12.1.2 2016/01/25 05:22:14 mcalabre Exp $
 @endverbatim
 */
 
