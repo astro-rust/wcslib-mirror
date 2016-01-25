@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.12.1.2 2016/01/25 05:17:04 mcalabre Exp $
+  $Id: wcspih.l,v 5.12.1.3 2016/01/25 05:25:25 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -1018,12 +1018,12 @@ jmp_buf wcspih_abort_jmp_env;
 	}
 
 ^PLATEID" " {
-	  /* DSS: plate identification. */
+	  /* DSS: plate identification (insufficient to trigger DSS). */
 	  valtype = STRING;
 	  distype = SEQUENT;
 	  vptr    = dsstmp+13;
 	  dssflag = 2;
-	  distran = DSS;
+	  distran = 0;
 	
 	  keyname = "PLATEID";
 	  BEGIN(VALUE);
@@ -1782,12 +1782,12 @@ jmp_buf wcspih_abort_jmp_env;
 	    if (gotone) {
 	      nvalid++;
 	      if (ctrl == 4) {
-	        if (distran == 0) {
-	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
-	            "valid WCS keyrecord.\n", keyrec, nvalid);
-	        } else {
+	        if (distran || dssflag) {
 	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
 	            "recognised WCS convention.\n", keyrec, nvalid);
+	        } else {
+	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
+	            "valid WCS keyrecord.\n", keyrec, nvalid);
 	        }
 	      }
 	
