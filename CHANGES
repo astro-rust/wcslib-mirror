@@ -1,3 +1,18 @@
+WCSLIB version 5.13 (2016/01/26)
+--------------------------------
+
+* C library
+
+  - In wcshdo(), provide floating-point format control via the 'ctrl'
+    argument (formerly 'relax').
+
+  - In wcspih(), PLATEID by itself is no longer sufficient to trigger a
+    DSS translation (reported by James Allen).
+
+  - In unitfix(), ensure that the message buffer cannot be overrun, e.g.
+    by blank-padded unit strings (reported by Vishal Kasliwal).
+
+
 WCSLIB version 5.12 (2015/11/15)
 --------------------------------
 
@@ -2522,4 +2537,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.12.1.1 2015/11/15 02:16:18 mcalabre Exp $
+$Id: CHANGES,v 5.13 2016/01/26 08:51:16 mcalabre Exp $

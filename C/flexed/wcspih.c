@@ -16863,8 +16863,8 @@ char *wcspihtext;
 #line 1 "wcspih.l"
 /*============================================================================
 
-  WCSLIB 5.12 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2015, Mark Calabretta
+  WCSLIB 5.13 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2016, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -16885,7 +16885,7 @@ char *wcspihtext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.c,v 5.12.1.1 2015/11/15 02:16:15 mcalabre Exp $
+  $Id: wcspih.c,v 5.13 2016/01/26 08:51:14 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -18338,12 +18338,12 @@ case 72:
 YY_RULE_SETUP
 #line 1020 "wcspih.l"
 {
-	  /* DSS: plate identification. */
+	  /* DSS: plate identification (insufficient to trigger DSS). */
 	  valtype = STRING;
 	  distype = SEQUENT;
 	  vptr    = dsstmp+13;
 	  dssflag = 2;
-	  distran = DSS;
+	  distran = 0;
 	
 	  keyname = "PLATEID";
 	  BEGIN(VALUE);
@@ -19372,12 +19372,12 @@ YY_RULE_SETUP
 	    if (gotone) {
 	      nvalid++;
 	      if (ctrl == 4) {
-	        if (distran == 0) {
-	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
-	            "valid WCS keyrecord.\n", keyrec, nvalid);
-	        } else {
+	        if (distran || dssflag) {
 	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
 	            "recognised WCS convention.\n", keyrec, nvalid);
+	        } else {
+	          wcsfprintf(stderr, "%.80s\n  Accepted (%d) as a "
+	            "valid WCS keyrecord.\n", keyrec, nvalid);
 	        }
 	      }
 	
