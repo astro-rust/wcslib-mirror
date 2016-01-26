@@ -11,7 +11,7 @@ LONPOLEX=                180.0 / [deg] Native longitude of the celestial pole
   Rejected (2), syntactically valid WCS keyrecord has no effect.
 LATPOLEX=               -999.0 / [deg] Native latitude of the celestial pole    
   Rejected (3), syntactically valid WCS keyrecord has no effect.
-RESTFRQX=          1667.3590e6 / [Hz] OH maser line rest frequency              
+RESTFRQX=          1667.3590E6 / [Hz] OH maser line rest frequency              
   Rejected (4), syntactically valid WCS keyrecord has no effect.
 RESTWAVX=           0.17980079 / [m] OH maser line rest wavelength              
   Rejected (5), syntactically valid WCS keyrecord has no effect.

@@ -6,10 +6,10 @@ wcsfix status returns: (-1, 0, 0, 0, 0, -1)
 INFORMATIVE message from datfix() at line 429 of file wcsfix.c:
 Changed '1957/02/15 01:10:00' to '1957-02-15T01:10:00'.
 
-INFORMATIVE message from unitfix() at line 465 of file wcsfix.c:
+INFORMATIVE message from unitfix() at line 471 of file wcsfix.c:
 Changed units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'.
 
-INFORMATIVE message from spcfix() at line 512 of file wcsfix.c:
+INFORMATIVE message from spcfix() at line 518 of file wcsfix.c:
 Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
 
        flag: 137

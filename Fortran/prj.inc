@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 5.12 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2015, Mark Calabretta
+* WCSLIB 5.13 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2016, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: prj.inc,v 5.12 2015/11/15 02:13:02 mcalabre Exp $
+* $Id: prj.inc,v 5.13 2016/01/26 08:51:15 mcalabre Exp $
 *=======================================================================
 
 *     Functions.

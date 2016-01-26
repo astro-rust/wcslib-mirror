@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.12</span>
+   &#160;<span id="projectnumber">5.13</span>
    </div>
   </td>
  </tr>
@@ -129,33 +129,47 @@ Macros</h2></td></tr>
 <tr class="memitem:a7bf13ab87b23ecdbbb4b4847d4944070"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a7bf13ab87b23ecdbbb4b4847d4944070">WCSHDR_PIXLIST</a>&#160;&#160;&#160;0x00400000</td></tr>
 <tr class="memdesc:a7bf13ab87b23ecdbbb4b4847d4944070"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#adc053d80a9c4da454a52eed34e123633" title="FITS WCS parser routine for binary table and image headers. ">wcsbth()</a> - restrict to pixel list keywords only.  <a href="#a7bf13ab87b23ecdbbb4b4847d4944070">More...</a><br /></td></tr>
 <tr class="separator:a7bf13ab87b23ecdbbb4b4847d4944070"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a54634ed49425e8842874e9e2b77899df"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a54634ed49425e8842874e9e2b77899df">WCSHDO_none</a>&#160;&#160;&#160;0x00</td></tr>
+<tr class="memitem:a54634ed49425e8842874e9e2b77899df"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a54634ed49425e8842874e9e2b77899df">WCSHDO_none</a>&#160;&#160;&#160;0x00000</td></tr>
 <tr class="memdesc:a54634ed49425e8842874e9e2b77899df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - don't write any extensions.  <a href="#a54634ed49425e8842874e9e2b77899df">More...</a><br /></td></tr>
 <tr class="separator:a54634ed49425e8842874e9e2b77899df"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a5592649ee4c25e118559c6d283c51930"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a5592649ee4c25e118559c6d283c51930">WCSHDO_all</a>&#160;&#160;&#160;0xFF</td></tr>
+<tr class="memitem:a5592649ee4c25e118559c6d283c51930"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a5592649ee4c25e118559c6d283c51930">WCSHDO_all</a>&#160;&#160;&#160;0x000FF</td></tr>
 <tr class="memdesc:a5592649ee4c25e118559c6d283c51930"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write all extensions.  <a href="#a5592649ee4c25e118559c6d283c51930">More...</a><br /></td></tr>
 <tr class="separator:a5592649ee4c25e118559c6d283c51930"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a446914676e0b3f55ac6a080015a52b43"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a446914676e0b3f55ac6a080015a52b43">WCSHDO_safe</a>&#160;&#160;&#160;0x0F</td></tr>
+<tr class="memitem:a446914676e0b3f55ac6a080015a52b43"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a446914676e0b3f55ac6a080015a52b43">WCSHDO_safe</a>&#160;&#160;&#160;0x0000F</td></tr>
 <tr class="memdesc:a446914676e0b3f55ac6a080015a52b43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write safe extensions only.  <a href="#a446914676e0b3f55ac6a080015a52b43">More...</a><br /></td></tr>
 <tr class="separator:a446914676e0b3f55ac6a080015a52b43"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6779d48001260a0011b3dcffdcb64cb6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a6779d48001260a0011b3dcffdcb64cb6">WCSHDO_DOBSn</a>&#160;&#160;&#160;0x01</td></tr>
+<tr class="memitem:a6779d48001260a0011b3dcffdcb64cb6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a6779d48001260a0011b3dcffdcb64cb6">WCSHDO_DOBSn</a>&#160;&#160;&#160;0x00001</td></tr>
 <tr class="memdesc:a6779d48001260a0011b3dcffdcb64cb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code><b>DOBS</b>n</code>.  <a href="#a6779d48001260a0011b3dcffdcb64cb6">More...</a><br /></td></tr>
 <tr class="separator:a6779d48001260a0011b3dcffdcb64cb6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a96b787f84207faa42599e50e6e078d21"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a96b787f84207faa42599e50e6e078d21">WCSHDO_TPCn_ka</a>&#160;&#160;&#160;0x02</td></tr>
+<tr class="memitem:a96b787f84207faa42599e50e6e078d21"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a96b787f84207faa42599e50e6e078d21">WCSHDO_TPCn_ka</a>&#160;&#160;&#160;0x00002</td></tr>
 <tr class="memdesc:a96b787f84207faa42599e50e6e078d21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code><b>TPC</b>n<b>_</b>ka</code>.  <a href="#a96b787f84207faa42599e50e6e078d21">More...</a><br /></td></tr>
 <tr class="separator:a96b787f84207faa42599e50e6e078d21"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a222a5bd7659f3e1ea1a9ed21f54c50ef"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a222a5bd7659f3e1ea1a9ed21f54c50ef">WCSHDO_PVn_ma</a>&#160;&#160;&#160;0x04</td></tr>
+<tr class="memitem:a222a5bd7659f3e1ea1a9ed21f54c50ef"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a222a5bd7659f3e1ea1a9ed21f54c50ef">WCSHDO_PVn_ma</a>&#160;&#160;&#160;0x00004</td></tr>
 <tr class="memdesc:a222a5bd7659f3e1ea1a9ed21f54c50ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code>i<b>PV</b>n<b>_</b>ma</code>, <code><b>TPV</b>n<b>_</b>ma</code>, <code>i<b>PS</b>n<b>_</b>ma</code>, <code><b>TPS</b>n<b>_</b>ma</code>.  <a href="#a222a5bd7659f3e1ea1a9ed21f54c50ef">More...</a><br /></td></tr>
 <tr class="separator:a222a5bd7659f3e1ea1a9ed21f54c50ef"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aace96fb8c1499616dd1333af3e8340b0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#aace96fb8c1499616dd1333af3e8340b0">WCSHDO_CRPXna</a>&#160;&#160;&#160;0x08</td></tr>
+<tr class="memitem:aace96fb8c1499616dd1333af3e8340b0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#aace96fb8c1499616dd1333af3e8340b0">WCSHDO_CRPXna</a>&#160;&#160;&#160;0x00008</td></tr>
 <tr class="memdesc:aace96fb8c1499616dd1333af3e8340b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code>j<b>CRPX</b>na</code>, <code><b>TCRPX</b>na</code>, <code>i<b>CDLT</b>na</code>, <code><b>TCDLT</b>na</code>, <code>i<b>CUNI</b>na</code>, <code><b>TCUNI</b>na</code>, <code>i<b>CTYP</b>na</code>, <code><b>TCTYP</b>na</code>, <code>i<b>CRVL</b>na</code>, <code><b>TCRVL</b>na</code>.  <a href="#aace96fb8c1499616dd1333af3e8340b0">More...</a><br /></td></tr>
 <tr class="separator:aace96fb8c1499616dd1333af3e8340b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a95325b53ebd8d7d0a371a65b27b3d04a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a95325b53ebd8d7d0a371a65b27b3d04a">WCSHDO_CNAMna</a>&#160;&#160;&#160;0x10</td></tr>
+<tr class="memitem:a95325b53ebd8d7d0a371a65b27b3d04a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a95325b53ebd8d7d0a371a65b27b3d04a">WCSHDO_CNAMna</a>&#160;&#160;&#160;0x00010</td></tr>
 <tr class="memdesc:a95325b53ebd8d7d0a371a65b27b3d04a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code>i<b>CNAM</b>na</code>, <code><b>TCNAM</b>na</code>, <code>i<b>CRDE</b>na</code>, <code><b>TCRDE</b>na</code>, <code>i<b>CSYE</b>na</code>, <code><b>TCSYE</b>na</code>.  <a href="#a95325b53ebd8d7d0a371a65b27b3d04a">More...</a><br /></td></tr>
 <tr class="separator:a95325b53ebd8d7d0a371a65b27b3d04a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9a70ad2a355a9736711d8017535bf72b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a9a70ad2a355a9736711d8017535bf72b">WCSHDO_WCSNna</a>&#160;&#160;&#160;0x20</td></tr>
+<tr class="memitem:a9a70ad2a355a9736711d8017535bf72b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a9a70ad2a355a9736711d8017535bf72b">WCSHDO_WCSNna</a>&#160;&#160;&#160;0x00020</td></tr>
 <tr class="memdesc:a9a70ad2a355a9736711d8017535bf72b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit mask for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code><b>WCSN</b>na</code> instead of <code><b>TWCS</b>na</code>  <a href="#a9a70ad2a355a9736711d8017535bf72b">More...</a><br /></td></tr>
 <tr class="separator:a9a70ad2a355a9736711d8017535bf72b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abcaa3317d8d1ff2639ab1cbb07eec9b8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#abcaa3317d8d1ff2639ab1cbb07eec9b8">WCSHDO_P12</a>&#160;&#160;&#160;0x01000</td></tr>
+<tr class="separator:abcaa3317d8d1ff2639ab1cbb07eec9b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cf047d726c61673c20ee0324fef9969"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a8cf047d726c61673c20ee0324fef9969">WCSHDO_P13</a>&#160;&#160;&#160;0x02000</td></tr>
+<tr class="separator:a8cf047d726c61673c20ee0324fef9969"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa94c6c4567c9d40b052d6530bd8d54c2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#aa94c6c4567c9d40b052d6530bd8d54c2">WCSHDO_P14</a>&#160;&#160;&#160;0x04000</td></tr>
+<tr class="separator:aa94c6c4567c9d40b052d6530bd8d54c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac395c70f762793f4e9f1aaec6ade3cec"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#ac395c70f762793f4e9f1aaec6ade3cec">WCSHDO_P15</a>&#160;&#160;&#160;0x08000</td></tr>
+<tr class="separator:ac395c70f762793f4e9f1aaec6ade3cec"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a01513b3c36299fe68ff09e123c1d5bdc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#a01513b3c36299fe68ff09e123c1d5bdc">WCSHDO_P16</a>&#160;&#160;&#160;0x10000</td></tr>
+<tr class="separator:a01513b3c36299fe68ff09e123c1d5bdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:add38788ba2d158972bd85a1c659d2d31"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#add38788ba2d158972bd85a1c659d2d31">WCSHDO_P17</a>&#160;&#160;&#160;0x20000</td></tr>
+<tr class="separator:add38788ba2d158972bd85a1c659d2d31"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac44fe1ac8893e23217863efa82ff789a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcshdr_8h.html#ac44fe1ac8893e23217863efa82ff789a">WCSHDO_EFMT</a>&#160;&#160;&#160;0x40000</td></tr>
+<tr class="separator:ac44fe1ac8893e23217863efa82ff789a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -580,7 +594,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_none&#160;&#160;&#160;0x00</td>
+          <td class="memname">#define WCSHDO_none&#160;&#160;&#160;0x00000</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -594,7 +608,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_all&#160;&#160;&#160;0xFF</td>
+          <td class="memname">#define WCSHDO_all&#160;&#160;&#160;0x000FF</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -608,7 +622,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_safe&#160;&#160;&#160;0x0F</td>
+          <td class="memname">#define WCSHDO_safe&#160;&#160;&#160;0x0000F</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -622,7 +636,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_DOBSn&#160;&#160;&#160;0x01</td>
+          <td class="memname">#define WCSHDO_DOBSn&#160;&#160;&#160;0x00001</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -636,7 +650,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_TPCn_ka&#160;&#160;&#160;0x02</td>
+          <td class="memname">#define WCSHDO_TPCn_ka&#160;&#160;&#160;0x00002</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -650,7 +664,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_PVn_ma&#160;&#160;&#160;0x04</td>
+          <td class="memname">#define WCSHDO_PVn_ma&#160;&#160;&#160;0x00004</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -664,7 +678,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_CRPXna&#160;&#160;&#160;0x08</td>
+          <td class="memname">#define WCSHDO_CRPXna&#160;&#160;&#160;0x00008</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -678,7 +692,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_CNAMna&#160;&#160;&#160;0x10</td>
+          <td class="memname">#define WCSHDO_CNAMna&#160;&#160;&#160;0x00010</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -692,12 +706,96 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define WCSHDO_WCSNna&#160;&#160;&#160;0x20</td>
+          <td class="memname">#define WCSHDO_WCSNna&#160;&#160;&#160;0x00020</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <p>Bit mask for the <em>relax</em> argument of <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a> - write <code><b>WCSN</b>na</code> instead of <code><b>TWCS</b>na</code>.</p>
 <p>Refer to the notes for <a class="el" href="wcshdr_8h.html#a0b8372e555a2e2bcc63a11f3dc7a1bf6" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a>. </p>
+
+</div>
+</div>
+<a class="anchor" id="abcaa3317d8d1ff2639ab1cbb07eec9b8"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P12&#160;&#160;&#160;0x01000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a8cf047d726c61673c20ee0324fef9969"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P13&#160;&#160;&#160;0x02000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="aa94c6c4567c9d40b052d6530bd8d54c2"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P14&#160;&#160;&#160;0x04000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="ac395c70f762793f4e9f1aaec6ade3cec"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P15&#160;&#160;&#160;0x08000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="a01513b3c36299fe68ff09e123c1d5bdc"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P16&#160;&#160;&#160;0x10000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="add38788ba2d158972bd85a1c659d2d31"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_P17&#160;&#160;&#160;0x20000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a class="anchor" id="ac44fe1ac8893e23217863efa82ff789a"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCSHDO_EFMT&#160;&#160;&#160;0x40000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1519,11 +1617,25 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 <p>Keywords can be translated between the image array, binary table, and pixel lists forms by manipulating the colnum or colax[] members of the <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> struct.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">relax</td><td>Degree of permissiveness:<ul>
-<li>0: Recognize only FITS keywords defined by the published WCS standard.</li>
-<li>-1: Admit all informal extensions of the WCS standard.</li>
+    <tr><td class="paramdir">[in]</td><td class="paramname">ctrl</td><td>Vector of flag bits that controls the degree of permissiveness in departing from the published WCS standard, and also controls the formatting of floating-point keyvalues. Set it to zero to get the default behaviour. <br />
+ Flag bits for the degree of permissiveness:<ul>
+<li><a class="el" href="wcshdr_8h.html#a54634ed49425e8842874e9e2b77899df" title="Bit mask for wcshdo() - don&#39;t write any extensions. ">WCSHDO_none</a>: Recognize only FITS keywords defined by the published WCS standard.</li>
+<li><a class="el" href="wcshdr_8h.html#a5592649ee4c25e118559c6d283c51930" title="Bit mask for wcshdo() - write all extensions. ">WCSHDO_all</a>: Admit all recognized informal extensions of the WCS standard.</li>
 </ul>
-Fine-grained control of the degree of permissiveness is also possible as explained in the notes below.</td></tr>
+Fine-grained control of the degree of permissiveness is also possible as explained in the notes below. <br />
+ As for controlling floating-point formatting, by default <b>wcshdo</b>() uses &quot;%20.12G&quot; for non-parameterized keywords such as <code><b>LONPOLE</b>a</code>, and attempts to make the header more human-readable by using the same &quot;f&quot; format for all values of each of the following parameterized keywords: <code><b>CRPIX</b>ja</code>, <code><b>PC</b>i<b>_</b>ja</code>, and <code><b>CDELT</b>ia</code> (n.b. excluding <code><b>CRVAL</b>ia</code>). Each has the same field width and precision so that the decimal points line up. The precision, allowing for up to 15 significant digits, is chosen so that there are no excess trailing zeroes. A similar formatting scheme applies by default for distortion function parameters. <br />
+ However, where the values of, for example, <code><b>CDELT</b>ia</code> differ by many orders of magnitude, the default formatting scheme may cause unacceptable loss of precision for the lower-valued keyvalues. Thus the default behaviour may be overridden:<ul>
+<li><a class="el" href="wcshdr_8h.html#abcaa3317d8d1ff2639ab1cbb07eec9b8">WCSHDO_P12</a>: Use &quot;%20.12G&quot; format for all floating- point keyvalues (12 significant digits).</li>
+<li><a class="el" href="wcshdr_8h.html#a8cf047d726c61673c20ee0324fef9969">WCSHDO_P13</a>: Use &quot;%21.13G&quot; format for all floating- point keyvalues (13 significant digits).</li>
+<li><a class="el" href="wcshdr_8h.html#aa94c6c4567c9d40b052d6530bd8d54c2">WCSHDO_P14</a>: Use &quot;%22.14G&quot; format for all floating- point keyvalues (14 significant digits).</li>
+<li><a class="el" href="wcshdr_8h.html#ac395c70f762793f4e9f1aaec6ade3cec">WCSHDO_P15</a>: Use &quot;%23.15G&quot; format for all floating- point keyvalues (15 significant digits).</li>
+<li><a class="el" href="wcshdr_8h.html#a01513b3c36299fe68ff09e123c1d5bdc">WCSHDO_P16</a>: Use &quot;%24.16G&quot; format for all floating- point keyvalues (16 significant digits).</li>
+<li><a class="el" href="wcshdr_8h.html#add38788ba2d158972bd85a1c659d2d31">WCSHDO_P17</a>: Use &quot;%25.17G&quot; format for all floating- point keyvalues (17 significant digits).</li>
+</ul>
+If more than one of the above flags are set, the highest number of significant digits prevails. In addition, there is an anciliary flag:<ul>
+<li><a class="el" href="wcshdr_8h.html#ac44fe1ac8893e23217863efa82ff789a">WCSHDO_EFMT</a>: Use &quot;E&quot; format instead of the default &quot;G&quot; format above.</li>
+</ul>
+Note that excess trailing zeroes are stripped off the fractional part with &quot;G&quot; (which never occurs with &quot;E&quot;). Note also that the higher-precision options eat into the keycomment area. In this regard, <a class="el" href="wcshdr_8h.html#aa94c6c4567c9d40b052d6530bd8d54c2">WCSHDO_P14</a> causes minimal disruption with &quot;G&quot; format, while <a class="el" href="wcshdr_8h.html#a8cf047d726c61673c20ee0324fef9969">WCSHDO_P13</a> is appropriate with &quot;E&quot;.</td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Pointer to a <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> struct containing coordinate transformation parameters. Will be initialized if necessary.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">nkeyrec</td><td>Number of FITS header keyrecords returned in the &quot;header&quot; array. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">header</td><td>Pointer to an array of char holding the header. Storage for the array is allocated by <b>wcshdo</b>() in blocks of 2880 bytes (32 x 80-character keyrecords) and must be free'd by the user to avoid memory leaks. <br />
@@ -1652,7 +1764,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Nov 15 2015 13:13:20 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Jan 26 2016 19:51:37 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.10
 </small></address>
