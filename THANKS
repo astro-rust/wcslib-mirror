@@ -2,6 +2,7 @@ I would like to acknowledge the following people who have contributed
 to WCSLIB and/or PGSBOX in some way since 1995 - via bug reports,
 patches, suggestions for improvements, positive feedback, etc.
 
+James Allen (U. Sydney)
 James M. Anderson (MPIfR)
 Robbie Auld (Cardiff U.)
 Klaus Banse (ESO)
@@ -35,6 +36,7 @@ Bryan Irby (GSFC/NASA)
 Justin Jonas (Rhodes U.)
 Yves Jung (ESO)
 David Kaplan (KITP/UCSB)
+Vishal Kasliwal (U. Pennsylvania, LSST)
 Daniel S. Katz (JPL/NASA)
 Neil Killeen (ATNF/CSIRO)
 David King (NRAO)
@@ -88,4 +90,4 @@ Daren Scot Wilson (NRAO)
 Tony Wong (ATNF/CSIRO)
 
 
-$Id: THANKS,v 5.12.1.1 2015/11/15 02:16:18 mcalabre Exp $
+$Id: THANKS,v 5.12.1.2 2016/01/26 08:27:11 mcalabre Exp $
