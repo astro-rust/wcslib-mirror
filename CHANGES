@@ -1,3 +1,19 @@
+WCSLIB version 5.14 (2016/02/07)
+--------------------------------
+
+* C library
+
+  - In wcsulex.l and wcsutrn.l, applied a workaround for a memory leak
+    introduced by a change (bug) in flex in Aug/2012.  Reported, and
+    fix supplied by Thomas Robitaille and Erik Bray.
+
+* Installation
+
+  - In MacOSX, create symlink libwcs.dylib pointing to the dynamic
+    library so that WCSLIB is linked dynamically by default.  Requested
+    by Paul Price.
+
+
 WCSLIB version 5.13 (2016/01/26)
 --------------------------------
 
@@ -2107,7 +2123,7 @@ WCSLIB version 2.9 (2002/04/03)
   - Fixed a bug with alias translation in wcsset().
 
   - Added a conditional compilation directive to lin.c for Apple's
-    MacOS X.
+    MacOSX.
 
 * Fortran library
 
@@ -2537,4 +2553,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.13.1.1 2016/01/26 08:54:35 mcalabre Exp $
+$Id: CHANGES,v 5.14 2016/02/07 10:49:33 mcalabre Exp $

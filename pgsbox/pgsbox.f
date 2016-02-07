@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 5.13 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 5.14 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2016, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 5.13.1.1 2016/01/26 08:54:36 mcalabre Exp $
+* $Id: pgsbox.f,v 5.14 2016/02/07 10:49:33 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
