@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 5.13.1.2 2016/02/07 08:35:55 mcalabre Exp $
+  $Id: wcsulex.l,v 5.13.1.3 2016/02/07 10:35:39 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -131,7 +131,11 @@ jmp_buf wcsulex_abort_jmp_env;
 	factor = 1.0;
 	*scale = 1.0;
 	
-	yy_delete_buffer(YY_CURRENT_BUFFER);
+	/* Avert a flex-induced memory leak. */
+	if (YY_CURRENT_BUFFER->yy_input_file == stdin) {
+	  yy_delete_buffer(YY_CURRENT_BUFFER);
+	}
+	
 	yy_scan_string(unitstr);
 	
 	/* Return here via longjmp() invoked by yy_fatal_error(). */
