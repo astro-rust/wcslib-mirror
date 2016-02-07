@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutrn.l,v 5.13.1.1 2016/01/26 08:54:32 mcalabre Exp $
+  $Id: wcsutrn.l,v 5.13.1.2 2016/02/07 08:35:55 mcalabre Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -81,6 +81,7 @@ jmp_buf wcsutrn_abort_jmp_env;
 	*orig = '\0';
 	*subs = '\0';
 	
+	yy_delete_buffer(YY_CURRENT_BUFFER);
 	inbuff = yy_scan_string(unitstr);
 	*unitstr = '\0';
 	
