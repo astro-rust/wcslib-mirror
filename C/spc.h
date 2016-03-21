@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 5.14.1.1 2016/02/07 10:52:44 mcalabre Exp $
+  $Id: spc.h,v 5.14.1.2 2016/03/21 06:09:11 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.14 - C routines that implement the FITS World Coordinate System
@@ -647,6 +647,9 @@
 =                         velref = 1
 *
 *                       returns ctype = 'VOPT' with specsys set to 'LSRK'.
+*
+*                       If omitted from the header, the default value of
+*                       VELREF is 0.
 *
 * Returned:
 *   ctype     char[9]   Translated CTYPEia keyvalue, or a copy of ctypeA if no
