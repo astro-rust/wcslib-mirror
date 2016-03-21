@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 5.14.1.1 2016/02/07 10:52:44 mcalabre Exp $
+  $Id: wcsfix.c,v 5.14.1.2 2016/03/21 06:10:32 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -484,7 +484,7 @@ int spcfix(struct wcsprm *wcs)
   static const char *function = "spcfix";
 
   char ctype[9], specsys[9];
-  int  i, status;
+  int  i, status, velref;
   struct wcserr **err;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
@@ -512,11 +512,13 @@ int spcfix(struct wcsprm *wcs)
         if (status == 0) {
           /* ...and specsys was also. */
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
-            "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s'",
-            i+1, wcs->ctype[i], ctype, wcs->specsys);
+            "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s' "
+            "(VELREF=%d)", i+1, wcs->ctype[i], ctype, wcs->specsys,
+            wcs->velref);
         } else {
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
-            "Changed CTYPE%d from '%s' to '%s'", i+1, wcs->ctype[i], ctype);
+            "Changed CTYPE%d from '%s' to '%s' (VELREF=%d)", i+1,
+            wcs->ctype[i], ctype, velref);
           status = 0;
         }
 
