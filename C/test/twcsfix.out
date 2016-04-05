@@ -9,8 +9,8 @@ Changed '1957/02/15 01:10:00' to '1957-02-15T01:10:00'.
 INFORMATIVE message from unitfix() at line 471 of file wcsfix.c:
 Changed units: 'ARCSEC' -> 'arcsec', 'ARCSEC' -> 'arcsec', 'KM/SEC' -> 'km/s'.
 
-INFORMATIVE message from spcfix() at line 518 of file wcsfix.c:
-Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W'.
+INFORMATIVE message from spcfix() at line 519 of file wcsfix.c:
+Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=0).
 
        flag: 137
       naxis: 3

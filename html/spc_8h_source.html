@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.14</span>
+   &#160;<span id="projectnumber">5.15</span>
    </div>
   </td>
  </tr>
@@ -53,7 +53,7 @@
 <div class="contents">
 <a href="spc_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*============================================================================</span></div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment"></span></div>
-<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.14 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  WCSLIB 5.15 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment">  Copyright (C) 1995-2016, Mark Calabretta</span></div>
 <div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00006"></a><span class="lineno">    6</span>&#160;<span class="comment">  This file is part of WCSLIB.</span></div>
@@ -75,10 +75,10 @@
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment"></span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: spc.h,v 5.14 2016/02/07 10:49:31 mcalabre Exp $</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">  $Id: spc.h,v 5.15 2016/04/05 12:55:10 mcalabre Exp $</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.14 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">* WCSLIB 5.15 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="comment">* overview of the library.</span></div>
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;<span class="comment">*</span></div>
@@ -701,310 +701,313 @@
 <div class="line"><a name="l00648"></a><span class="lineno">  648</span>&#160;<span class="comment">*</span></div>
 <div class="line"><a name="l00649"></a><span class="lineno">  649</span>&#160;<span class="comment">*                       returns ctype = &#39;VOPT&#39; with specsys set to &#39;LSRK&#39;.</span></div>
 <div class="line"><a name="l00650"></a><span class="lineno">  650</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00651"></a><span class="lineno">  651</span>&#160;<span class="comment">* Returned:</span></div>
-<div class="line"><a name="l00652"></a><span class="lineno">  652</span>&#160;<span class="comment">*   ctype     char[9]   Translated CTYPEia keyvalue, or a copy of ctypeA if no</span></div>
-<div class="line"><a name="l00653"></a><span class="lineno">  653</span>&#160;<span class="comment">*                       translation was performed (in which case any trailing</span></div>
-<div class="line"><a name="l00654"></a><span class="lineno">  654</span>&#160;<span class="comment">*                       blanks in ctypeA will be replaced with nulls).</span></div>
-<div class="line"><a name="l00655"></a><span class="lineno">  655</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00656"></a><span class="lineno">  656</span>&#160;<span class="comment">*   specsys   char[9]   Doppler reference frame indicated by VELREF or else</span></div>
-<div class="line"><a name="l00657"></a><span class="lineno">  657</span>&#160;<span class="comment">*                       by CTYPEia with value corresponding to the SPECSYS</span></div>
-<div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160;<span class="comment">*                       keyvalue in the FITS WCS standard.  May be returned</span></div>
-<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;<span class="comment">*                       blank if neither specifies a Doppler frame, e.g.</span></div>
-<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160;<span class="comment">*                       ctypeA = &#39;FELO&#39; and velref%256 == 0.</span></div>
-<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160;<span class="comment">* Function return value:</span></div>
-<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;<span class="comment">*             int       Status return value:</span></div>
-<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;<span class="comment">*                        -1: No translation required (not an error).</span></div>
-<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;<span class="comment">*                         0: Success.</span></div>
-<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;<span class="comment">*                         2: Invalid value of VELREF.</span></div>
-<div class="line"><a name="l00667"></a><span class="lineno">  667</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00668"></a><span class="lineno">  668</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00669"></a><span class="lineno">  669</span>&#160;<span class="comment">* spcprm struct - Spectral transformation parameters</span></div>
-<div class="line"><a name="l00670"></a><span class="lineno">  670</span>&#160;<span class="comment">* --------------------------------------------------</span></div>
-<div class="line"><a name="l00671"></a><span class="lineno">  671</span>&#160;<span class="comment">* The spcprm struct contains information required to transform spectral</span></div>
-<div class="line"><a name="l00672"></a><span class="lineno">  672</span>&#160;<span class="comment">* coordinates.  It consists of certain members that must be set by the user</span></div>
-<div class="line"><a name="l00673"></a><span class="lineno">  673</span>&#160;<span class="comment">* (&quot;given&quot;) and others that are set by the WCSLIB routines (&quot;returned&quot;).  Some</span></div>
-<div class="line"><a name="l00674"></a><span class="lineno">  674</span>&#160;<span class="comment">* of the latter are supplied for informational purposes while others are for</span></div>
-<div class="line"><a name="l00675"></a><span class="lineno">  675</span>&#160;<span class="comment">* internal use only.</span></div>
-<div class="line"><a name="l00676"></a><span class="lineno">  676</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00677"></a><span class="lineno">  677</span>&#160;<span class="comment">*   int flag</span></div>
-<div class="line"><a name="l00678"></a><span class="lineno">  678</span>&#160;<span class="comment">*     (Given and returned) This flag must be set to zero whenever any of the</span></div>
-<div class="line"><a name="l00679"></a><span class="lineno">  679</span>&#160;<span class="comment">*     following spcprm structure members are set or changed:</span></div>
-<div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;<span class="comment">*       - spcprm::type,</span></div>
-<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;<span class="comment">*       - spcprm::code,</span></div>
-<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;<span class="comment">*       - spcprm::crval,</span></div>
-<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160;<span class="comment">*       - spcprm::restfrq,</span></div>
-<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;<span class="comment">*       - spcprm::restwav,</span></div>
-<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;<span class="comment">*       - spcprm::pv[].</span></div>
-<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;<span class="comment">*     This signals the initialization routine, spcset(), to recompute the</span></div>
-<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;<span class="comment">*     returned members of the spcprm struct.  spcset() will reset flag to</span></div>
-<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;<span class="comment">*     indicate that this has been done.</span></div>
-<div class="line"><a name="l00691"></a><span class="lineno">  691</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00692"></a><span class="lineno">  692</span>&#160;<span class="comment">*   char type[8]</span></div>
-<div class="line"><a name="l00693"></a><span class="lineno">  693</span>&#160;<span class="comment">*     (Given) Four-letter spectral variable type, e.g &quot;ZOPT&quot; for</span></div>
-<div class="line"><a name="l00694"></a><span class="lineno">  694</span>&#160;<span class="comment">*     CTYPEia = &#39;ZOPT-F2W&#39;.  (Declared as char[8] for alignment reasons.)</span></div>
-<div class="line"><a name="l00695"></a><span class="lineno">  695</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00696"></a><span class="lineno">  696</span>&#160;<span class="comment">*   char code[4]</span></div>
-<div class="line"><a name="l00697"></a><span class="lineno">  697</span>&#160;<span class="comment">*     (Given) Three-letter spectral algorithm code, e.g &quot;F2W&quot; for</span></div>
-<div class="line"><a name="l00698"></a><span class="lineno">  698</span>&#160;<span class="comment">*     CTYPEia = &#39;ZOPT-F2W&#39;.</span></div>
-<div class="line"><a name="l00699"></a><span class="lineno">  699</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00700"></a><span class="lineno">  700</span>&#160;<span class="comment">*   double crval</span></div>
-<div class="line"><a name="l00701"></a><span class="lineno">  701</span>&#160;<span class="comment">*     (Given) Reference value (CRVALia), SI units.</span></div>
+<div class="line"><a name="l00651"></a><span class="lineno">  651</span>&#160;<span class="comment">*                       If omitted from the header, the default value of</span></div>
+<div class="line"><a name="l00652"></a><span class="lineno">  652</span>&#160;<span class="comment">*                       VELREF is 0.</span></div>
+<div class="line"><a name="l00653"></a><span class="lineno">  653</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00654"></a><span class="lineno">  654</span>&#160;<span class="comment">* Returned:</span></div>
+<div class="line"><a name="l00655"></a><span class="lineno">  655</span>&#160;<span class="comment">*   ctype     char[9]   Translated CTYPEia keyvalue, or a copy of ctypeA if no</span></div>
+<div class="line"><a name="l00656"></a><span class="lineno">  656</span>&#160;<span class="comment">*                       translation was performed (in which case any trailing</span></div>
+<div class="line"><a name="l00657"></a><span class="lineno">  657</span>&#160;<span class="comment">*                       blanks in ctypeA will be replaced with nulls).</span></div>
+<div class="line"><a name="l00658"></a><span class="lineno">  658</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00659"></a><span class="lineno">  659</span>&#160;<span class="comment">*   specsys   char[9]   Doppler reference frame indicated by VELREF or else</span></div>
+<div class="line"><a name="l00660"></a><span class="lineno">  660</span>&#160;<span class="comment">*                       by CTYPEia with value corresponding to the SPECSYS</span></div>
+<div class="line"><a name="l00661"></a><span class="lineno">  661</span>&#160;<span class="comment">*                       keyvalue in the FITS WCS standard.  May be returned</span></div>
+<div class="line"><a name="l00662"></a><span class="lineno">  662</span>&#160;<span class="comment">*                       blank if neither specifies a Doppler frame, e.g.</span></div>
+<div class="line"><a name="l00663"></a><span class="lineno">  663</span>&#160;<span class="comment">*                       ctypeA = &#39;FELO&#39; and velref%256 == 0.</span></div>
+<div class="line"><a name="l00664"></a><span class="lineno">  664</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00665"></a><span class="lineno">  665</span>&#160;<span class="comment">* Function return value:</span></div>
+<div class="line"><a name="l00666"></a><span class="lineno">  666</span>&#160;<span class="comment">*             int       Status return value:</span></div>
+<div class="line"><a name="l00667"></a><span class="lineno">  667</span>&#160;<span class="comment">*                        -1: No translation required (not an error).</span></div>
+<div class="line"><a name="l00668"></a><span class="lineno">  668</span>&#160;<span class="comment">*                         0: Success.</span></div>
+<div class="line"><a name="l00669"></a><span class="lineno">  669</span>&#160;<span class="comment">*                         2: Invalid value of VELREF.</span></div>
+<div class="line"><a name="l00670"></a><span class="lineno">  670</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00671"></a><span class="lineno">  671</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00672"></a><span class="lineno">  672</span>&#160;<span class="comment">* spcprm struct - Spectral transformation parameters</span></div>
+<div class="line"><a name="l00673"></a><span class="lineno">  673</span>&#160;<span class="comment">* --------------------------------------------------</span></div>
+<div class="line"><a name="l00674"></a><span class="lineno">  674</span>&#160;<span class="comment">* The spcprm struct contains information required to transform spectral</span></div>
+<div class="line"><a name="l00675"></a><span class="lineno">  675</span>&#160;<span class="comment">* coordinates.  It consists of certain members that must be set by the user</span></div>
+<div class="line"><a name="l00676"></a><span class="lineno">  676</span>&#160;<span class="comment">* (&quot;given&quot;) and others that are set by the WCSLIB routines (&quot;returned&quot;).  Some</span></div>
+<div class="line"><a name="l00677"></a><span class="lineno">  677</span>&#160;<span class="comment">* of the latter are supplied for informational purposes while others are for</span></div>
+<div class="line"><a name="l00678"></a><span class="lineno">  678</span>&#160;<span class="comment">* internal use only.</span></div>
+<div class="line"><a name="l00679"></a><span class="lineno">  679</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00680"></a><span class="lineno">  680</span>&#160;<span class="comment">*   int flag</span></div>
+<div class="line"><a name="l00681"></a><span class="lineno">  681</span>&#160;<span class="comment">*     (Given and returned) This flag must be set to zero whenever any of the</span></div>
+<div class="line"><a name="l00682"></a><span class="lineno">  682</span>&#160;<span class="comment">*     following spcprm structure members are set or changed:</span></div>
+<div class="line"><a name="l00683"></a><span class="lineno">  683</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00684"></a><span class="lineno">  684</span>&#160;<span class="comment">*       - spcprm::type,</span></div>
+<div class="line"><a name="l00685"></a><span class="lineno">  685</span>&#160;<span class="comment">*       - spcprm::code,</span></div>
+<div class="line"><a name="l00686"></a><span class="lineno">  686</span>&#160;<span class="comment">*       - spcprm::crval,</span></div>
+<div class="line"><a name="l00687"></a><span class="lineno">  687</span>&#160;<span class="comment">*       - spcprm::restfrq,</span></div>
+<div class="line"><a name="l00688"></a><span class="lineno">  688</span>&#160;<span class="comment">*       - spcprm::restwav,</span></div>
+<div class="line"><a name="l00689"></a><span class="lineno">  689</span>&#160;<span class="comment">*       - spcprm::pv[].</span></div>
+<div class="line"><a name="l00690"></a><span class="lineno">  690</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00691"></a><span class="lineno">  691</span>&#160;<span class="comment">*     This signals the initialization routine, spcset(), to recompute the</span></div>
+<div class="line"><a name="l00692"></a><span class="lineno">  692</span>&#160;<span class="comment">*     returned members of the spcprm struct.  spcset() will reset flag to</span></div>
+<div class="line"><a name="l00693"></a><span class="lineno">  693</span>&#160;<span class="comment">*     indicate that this has been done.</span></div>
+<div class="line"><a name="l00694"></a><span class="lineno">  694</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00695"></a><span class="lineno">  695</span>&#160;<span class="comment">*   char type[8]</span></div>
+<div class="line"><a name="l00696"></a><span class="lineno">  696</span>&#160;<span class="comment">*     (Given) Four-letter spectral variable type, e.g &quot;ZOPT&quot; for</span></div>
+<div class="line"><a name="l00697"></a><span class="lineno">  697</span>&#160;<span class="comment">*     CTYPEia = &#39;ZOPT-F2W&#39;.  (Declared as char[8] for alignment reasons.)</span></div>
+<div class="line"><a name="l00698"></a><span class="lineno">  698</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00699"></a><span class="lineno">  699</span>&#160;<span class="comment">*   char code[4]</span></div>
+<div class="line"><a name="l00700"></a><span class="lineno">  700</span>&#160;<span class="comment">*     (Given) Three-letter spectral algorithm code, e.g &quot;F2W&quot; for</span></div>
+<div class="line"><a name="l00701"></a><span class="lineno">  701</span>&#160;<span class="comment">*     CTYPEia = &#39;ZOPT-F2W&#39;.</span></div>
 <div class="line"><a name="l00702"></a><span class="lineno">  702</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00703"></a><span class="lineno">  703</span>&#160;<span class="comment">*   double restfrq</span></div>
-<div class="line"><a name="l00704"></a><span class="lineno">  704</span>&#160;<span class="comment">*     (Given) The rest frequency [Hz], and ...</span></div>
+<div class="line"><a name="l00703"></a><span class="lineno">  703</span>&#160;<span class="comment">*   double crval</span></div>
+<div class="line"><a name="l00704"></a><span class="lineno">  704</span>&#160;<span class="comment">*     (Given) Reference value (CRVALia), SI units.</span></div>
 <div class="line"><a name="l00705"></a><span class="lineno">  705</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00706"></a><span class="lineno">  706</span>&#160;<span class="comment">*   double restwav</span></div>
-<div class="line"><a name="l00707"></a><span class="lineno">  707</span>&#160;<span class="comment">*     (Given) ... the rest wavelength in vacuo [m], only one of which need be</span></div>
-<div class="line"><a name="l00708"></a><span class="lineno">  708</span>&#160;<span class="comment">*     given, the other should be set to zero.  Neither are required if the</span></div>
-<div class="line"><a name="l00709"></a><span class="lineno">  709</span>&#160;<span class="comment">*     X and S spectral variables are both wave-characteristic, or both</span></div>
-<div class="line"><a name="l00710"></a><span class="lineno">  710</span>&#160;<span class="comment">*     velocity-characteristic, types.</span></div>
-<div class="line"><a name="l00711"></a><span class="lineno">  711</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00712"></a><span class="lineno">  712</span>&#160;<span class="comment">*   double pv[7]</span></div>
-<div class="line"><a name="l00713"></a><span class="lineno">  713</span>&#160;<span class="comment">*     (Given) Grism parameters for &#39;GRI&#39; and &#39;GRA&#39; algorithm codes:</span></div>
-<div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160;<span class="comment">*       - 0: G, grating ruling density.</span></div>
-<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;<span class="comment">*       - 1: m, interference order.</span></div>
-<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160;<span class="comment">*       - 2: alpha, angle of incidence [deg].</span></div>
-<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;<span class="comment">*       - 3: n_r, refractive index at the reference wavelength, lambda_r.</span></div>
-<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160;<span class="comment">*       - 4: n&#39;_r, dn/dlambda at the reference wavelength, lambda_r (/m).</span></div>
-<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;<span class="comment">*       - 5: epsilon, grating tilt angle [deg].</span></div>
-<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160;<span class="comment">*       - 6: theta, detector tilt angle [deg].</span></div>
-<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160;<span class="comment">* The remaining members of the spcprm struct are maintained by spcset() and</span></div>
-<div class="line"><a name="l00723"></a><span class="lineno">  723</span>&#160;<span class="comment">* must not be modified elsewhere:</span></div>
+<div class="line"><a name="l00706"></a><span class="lineno">  706</span>&#160;<span class="comment">*   double restfrq</span></div>
+<div class="line"><a name="l00707"></a><span class="lineno">  707</span>&#160;<span class="comment">*     (Given) The rest frequency [Hz], and ...</span></div>
+<div class="line"><a name="l00708"></a><span class="lineno">  708</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00709"></a><span class="lineno">  709</span>&#160;<span class="comment">*   double restwav</span></div>
+<div class="line"><a name="l00710"></a><span class="lineno">  710</span>&#160;<span class="comment">*     (Given) ... the rest wavelength in vacuo [m], only one of which need be</span></div>
+<div class="line"><a name="l00711"></a><span class="lineno">  711</span>&#160;<span class="comment">*     given, the other should be set to zero.  Neither are required if the</span></div>
+<div class="line"><a name="l00712"></a><span class="lineno">  712</span>&#160;<span class="comment">*     X and S spectral variables are both wave-characteristic, or both</span></div>
+<div class="line"><a name="l00713"></a><span class="lineno">  713</span>&#160;<span class="comment">*     velocity-characteristic, types.</span></div>
+<div class="line"><a name="l00714"></a><span class="lineno">  714</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00715"></a><span class="lineno">  715</span>&#160;<span class="comment">*   double pv[7]</span></div>
+<div class="line"><a name="l00716"></a><span class="lineno">  716</span>&#160;<span class="comment">*     (Given) Grism parameters for &#39;GRI&#39; and &#39;GRA&#39; algorithm codes:</span></div>
+<div class="line"><a name="l00717"></a><span class="lineno">  717</span>&#160;<span class="comment">*       - 0: G, grating ruling density.</span></div>
+<div class="line"><a name="l00718"></a><span class="lineno">  718</span>&#160;<span class="comment">*       - 1: m, interference order.</span></div>
+<div class="line"><a name="l00719"></a><span class="lineno">  719</span>&#160;<span class="comment">*       - 2: alpha, angle of incidence [deg].</span></div>
+<div class="line"><a name="l00720"></a><span class="lineno">  720</span>&#160;<span class="comment">*       - 3: n_r, refractive index at the reference wavelength, lambda_r.</span></div>
+<div class="line"><a name="l00721"></a><span class="lineno">  721</span>&#160;<span class="comment">*       - 4: n&#39;_r, dn/dlambda at the reference wavelength, lambda_r (/m).</span></div>
+<div class="line"><a name="l00722"></a><span class="lineno">  722</span>&#160;<span class="comment">*       - 5: epsilon, grating tilt angle [deg].</span></div>
+<div class="line"><a name="l00723"></a><span class="lineno">  723</span>&#160;<span class="comment">*       - 6: theta, detector tilt angle [deg].</span></div>
 <div class="line"><a name="l00724"></a><span class="lineno">  724</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00725"></a><span class="lineno">  725</span>&#160;<span class="comment">*   double w[6]</span></div>
-<div class="line"><a name="l00726"></a><span class="lineno">  726</span>&#160;<span class="comment">*     (Returned) Intermediate values:</span></div>
-<div class="line"><a name="l00727"></a><span class="lineno">  727</span>&#160;<span class="comment">*       - 0: Rest frequency or wavelength (SI).</span></div>
-<div class="line"><a name="l00728"></a><span class="lineno">  728</span>&#160;<span class="comment">*       - 1: The value of the X-type spectral variable at the reference point</span></div>
-<div class="line"><a name="l00729"></a><span class="lineno">  729</span>&#160;<span class="comment">*           (SI units).</span></div>
-<div class="line"><a name="l00730"></a><span class="lineno">  730</span>&#160;<span class="comment">*       - 2: dX/dS at the reference point (SI units).</span></div>
-<div class="line"><a name="l00731"></a><span class="lineno">  731</span>&#160;<span class="comment">*      The remainder are grism intermediates.</span></div>
-<div class="line"><a name="l00732"></a><span class="lineno">  732</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00733"></a><span class="lineno">  733</span>&#160;<span class="comment">*   int isGrism</span></div>
-<div class="line"><a name="l00734"></a><span class="lineno">  734</span>&#160;<span class="comment">*     (Returned) Grism coordinates?</span></div>
-<div class="line"><a name="l00735"></a><span class="lineno">  735</span>&#160;<span class="comment">*       - 0: no,</span></div>
-<div class="line"><a name="l00736"></a><span class="lineno">  736</span>&#160;<span class="comment">*       - 1: in vacuum,</span></div>
-<div class="line"><a name="l00737"></a><span class="lineno">  737</span>&#160;<span class="comment">*       - 2: in air.</span></div>
-<div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;<span class="comment">*   int padding1</span></div>
-<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160;<span class="comment">*     (An unused variable inserted for alignment purposes only.)</span></div>
+<div class="line"><a name="l00725"></a><span class="lineno">  725</span>&#160;<span class="comment">* The remaining members of the spcprm struct are maintained by spcset() and</span></div>
+<div class="line"><a name="l00726"></a><span class="lineno">  726</span>&#160;<span class="comment">* must not be modified elsewhere:</span></div>
+<div class="line"><a name="l00727"></a><span class="lineno">  727</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00728"></a><span class="lineno">  728</span>&#160;<span class="comment">*   double w[6]</span></div>
+<div class="line"><a name="l00729"></a><span class="lineno">  729</span>&#160;<span class="comment">*     (Returned) Intermediate values:</span></div>
+<div class="line"><a name="l00730"></a><span class="lineno">  730</span>&#160;<span class="comment">*       - 0: Rest frequency or wavelength (SI).</span></div>
+<div class="line"><a name="l00731"></a><span class="lineno">  731</span>&#160;<span class="comment">*       - 1: The value of the X-type spectral variable at the reference point</span></div>
+<div class="line"><a name="l00732"></a><span class="lineno">  732</span>&#160;<span class="comment">*           (SI units).</span></div>
+<div class="line"><a name="l00733"></a><span class="lineno">  733</span>&#160;<span class="comment">*       - 2: dX/dS at the reference point (SI units).</span></div>
+<div class="line"><a name="l00734"></a><span class="lineno">  734</span>&#160;<span class="comment">*      The remainder are grism intermediates.</span></div>
+<div class="line"><a name="l00735"></a><span class="lineno">  735</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00736"></a><span class="lineno">  736</span>&#160;<span class="comment">*   int isGrism</span></div>
+<div class="line"><a name="l00737"></a><span class="lineno">  737</span>&#160;<span class="comment">*     (Returned) Grism coordinates?</span></div>
+<div class="line"><a name="l00738"></a><span class="lineno">  738</span>&#160;<span class="comment">*       - 0: no,</span></div>
+<div class="line"><a name="l00739"></a><span class="lineno">  739</span>&#160;<span class="comment">*       - 1: in vacuum,</span></div>
+<div class="line"><a name="l00740"></a><span class="lineno">  740</span>&#160;<span class="comment">*       - 2: in air.</span></div>
 <div class="line"><a name="l00741"></a><span class="lineno">  741</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;<span class="comment">*   struct wcserr *err</span></div>
-<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160;<span class="comment">*     (Returned) If enabled, when an error status is returned, this struct</span></div>
-<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;<span class="comment">*     contains detailed information about the error, see wcserr_enable().</span></div>
-<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160;<span class="comment">*   void *padding2</span></div>
-<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;<span class="comment">*     (An unused variable inserted for alignment purposes only.)</span></div>
-<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;<span class="comment">*   int (*spxX2P)(SPX_ARGS)</span></div>
-<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;<span class="comment">*     (Returned) The first and ...</span></div>
-<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160;<span class="comment">*   int (*spxP2S)(SPX_ARGS)</span></div>
-<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160;<span class="comment">*     (Returned) ... the second of the pointers to the transformation</span></div>
-<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160;<span class="comment">*     functions in the two-step algorithm chain X -&gt; P -&gt; S in the</span></div>
-<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;<span class="comment">*     pixel-to-spectral direction where the non-linear transformation is from</span></div>
-<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;<span class="comment">*     X to P.  The argument list, SPX_ARGS, is defined in spx.h.</span></div>
-<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160;<span class="comment">*   int (*spxS2P)(SPX_ARGS)</span></div>
-<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160;<span class="comment">*     (Returned) The first and ...</span></div>
-<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;<span class="comment">*   int (*spxP2X)(SPX_ARGS)</span></div>
-<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160;<span class="comment">*     (Returned) ... the second of the pointers to the transformation</span></div>
-<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;<span class="comment">*     functions in the two-step algorithm chain S -&gt; P -&gt; X in the</span></div>
-<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160;<span class="comment">*     spectral-to-pixel direction where the non-linear transformation is from</span></div>
-<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;<span class="comment">*     P to X.  The argument list, SPX_ARGS, is defined in spx.h.</span></div>
-<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;<span class="comment">* Global variable: const char *spc_errmsg[] - Status return messages</span></div>
-<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;<span class="comment">* ------------------------------------------------------------------</span></div>
-<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160;<span class="comment">* Error messages to match the status value returned from each function.</span></div>
-<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;<span class="comment">*===========================================================================*/</span></div>
-<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;</div>
-<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;<span class="preprocessor">#ifndef WCSLIB_SPC</span></div>
-<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160;<span class="preprocessor">#define WCSLIB_SPC</span></div>
+<div class="line"><a name="l00742"></a><span class="lineno">  742</span>&#160;<span class="comment">*   int padding1</span></div>
+<div class="line"><a name="l00743"></a><span class="lineno">  743</span>&#160;<span class="comment">*     (An unused variable inserted for alignment purposes only.)</span></div>
+<div class="line"><a name="l00744"></a><span class="lineno">  744</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00745"></a><span class="lineno">  745</span>&#160;<span class="comment">*   struct wcserr *err</span></div>
+<div class="line"><a name="l00746"></a><span class="lineno">  746</span>&#160;<span class="comment">*     (Returned) If enabled, when an error status is returned, this struct</span></div>
+<div class="line"><a name="l00747"></a><span class="lineno">  747</span>&#160;<span class="comment">*     contains detailed information about the error, see wcserr_enable().</span></div>
+<div class="line"><a name="l00748"></a><span class="lineno">  748</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00749"></a><span class="lineno">  749</span>&#160;<span class="comment">*   void *padding2</span></div>
+<div class="line"><a name="l00750"></a><span class="lineno">  750</span>&#160;<span class="comment">*     (An unused variable inserted for alignment purposes only.)</span></div>
+<div class="line"><a name="l00751"></a><span class="lineno">  751</span>&#160;<span class="comment">*   int (*spxX2P)(SPX_ARGS)</span></div>
+<div class="line"><a name="l00752"></a><span class="lineno">  752</span>&#160;<span class="comment">*     (Returned) The first and ...</span></div>
+<div class="line"><a name="l00753"></a><span class="lineno">  753</span>&#160;<span class="comment">*   int (*spxP2S)(SPX_ARGS)</span></div>
+<div class="line"><a name="l00754"></a><span class="lineno">  754</span>&#160;<span class="comment">*     (Returned) ... the second of the pointers to the transformation</span></div>
+<div class="line"><a name="l00755"></a><span class="lineno">  755</span>&#160;<span class="comment">*     functions in the two-step algorithm chain X -&gt; P -&gt; S in the</span></div>
+<div class="line"><a name="l00756"></a><span class="lineno">  756</span>&#160;<span class="comment">*     pixel-to-spectral direction where the non-linear transformation is from</span></div>
+<div class="line"><a name="l00757"></a><span class="lineno">  757</span>&#160;<span class="comment">*     X to P.  The argument list, SPX_ARGS, is defined in spx.h.</span></div>
+<div class="line"><a name="l00758"></a><span class="lineno">  758</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00759"></a><span class="lineno">  759</span>&#160;<span class="comment">*   int (*spxS2P)(SPX_ARGS)</span></div>
+<div class="line"><a name="l00760"></a><span class="lineno">  760</span>&#160;<span class="comment">*     (Returned) The first and ...</span></div>
+<div class="line"><a name="l00761"></a><span class="lineno">  761</span>&#160;<span class="comment">*   int (*spxP2X)(SPX_ARGS)</span></div>
+<div class="line"><a name="l00762"></a><span class="lineno">  762</span>&#160;<span class="comment">*     (Returned) ... the second of the pointers to the transformation</span></div>
+<div class="line"><a name="l00763"></a><span class="lineno">  763</span>&#160;<span class="comment">*     functions in the two-step algorithm chain S -&gt; P -&gt; X in the</span></div>
+<div class="line"><a name="l00764"></a><span class="lineno">  764</span>&#160;<span class="comment">*     spectral-to-pixel direction where the non-linear transformation is from</span></div>
+<div class="line"><a name="l00765"></a><span class="lineno">  765</span>&#160;<span class="comment">*     P to X.  The argument list, SPX_ARGS, is defined in spx.h.</span></div>
+<div class="line"><a name="l00766"></a><span class="lineno">  766</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00767"></a><span class="lineno">  767</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00768"></a><span class="lineno">  768</span>&#160;<span class="comment">* Global variable: const char *spc_errmsg[] - Status return messages</span></div>
+<div class="line"><a name="l00769"></a><span class="lineno">  769</span>&#160;<span class="comment">* ------------------------------------------------------------------</span></div>
+<div class="line"><a name="l00770"></a><span class="lineno">  770</span>&#160;<span class="comment">* Error messages to match the status value returned from each function.</span></div>
+<div class="line"><a name="l00771"></a><span class="lineno">  771</span>&#160;<span class="comment">*</span></div>
+<div class="line"><a name="l00772"></a><span class="lineno">  772</span>&#160;<span class="comment">*===========================================================================*/</span></div>
 <div class="line"><a name="l00773"></a><span class="lineno">  773</span>&#160;</div>
-<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spx_8h.html">spx.h</a>&quot;</span></div>
-<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;</div>
-<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160;<span class="keyword">extern</span> <span class="stringliteral">&quot;C&quot;</span> {</div>
-<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160;</div>
-<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;</div>
-<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;<span class="keyword">extern</span> <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="spc_8h.html#a96978fec523018fd6898301a3452c166">spc_errmsg</a>[];</div>
+<div class="line"><a name="l00774"></a><span class="lineno">  774</span>&#160;<span class="preprocessor">#ifndef WCSLIB_SPC</span></div>
+<div class="line"><a name="l00775"></a><span class="lineno">  775</span>&#160;<span class="preprocessor">#define WCSLIB_SPC</span></div>
+<div class="line"><a name="l00776"></a><span class="lineno">  776</span>&#160;</div>
+<div class="line"><a name="l00777"></a><span class="lineno">  777</span>&#160;<span class="preprocessor">#include &quot;<a class="code" href="spx_8h.html">spx.h</a>&quot;</span></div>
+<div class="line"><a name="l00778"></a><span class="lineno">  778</span>&#160;</div>
+<div class="line"><a name="l00779"></a><span class="lineno">  779</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a name="l00780"></a><span class="lineno">  780</span>&#160;<span class="keyword">extern</span> <span class="stringliteral">&quot;C&quot;</span> {</div>
+<div class="line"><a name="l00781"></a><span class="lineno">  781</span>&#160;<span class="preprocessor">#endif</span></div>
 <div class="line"><a name="l00782"></a><span class="lineno">  782</span>&#160;</div>
-<div class="line"><a name="l00783"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">  783</a></span>&#160;<span class="keyword">enum</span> <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">spc_errmsg_enum</a> {</div>
-<div class="line"><a name="l00784"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">  784</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">SPCERR_NO_CHANGE</a>       = -1,  <span class="comment">/* No change. */</span></div>
-<div class="line"><a name="l00785"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">  785</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">SPCERR_SUCCESS</a>         =  0,  <span class="comment">/* Success. */</span></div>
-<div class="line"><a name="l00786"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">  786</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">SPCERR_NULL_POINTER</a>    =  1,  <span class="comment">/* Null spcprm pointer passed. */</span></div>
-<div class="line"><a name="l00787"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">  787</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">SPCERR_BAD_SPEC_PARAMS</a> =  2,  <span class="comment">/* Invalid spectral parameters. */</span></div>
-<div class="line"><a name="l00788"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">  788</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">SPCERR_BAD_X</a>           =  3,  <span class="comment">/* One or more of x coordinates were</span></div>
-<div class="line"><a name="l00789"></a><span class="lineno">  789</span>&#160;<span class="comment">                                   invalid. */</span></div>
-<div class="line"><a name="l00790"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">  790</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">SPCERR_BAD_SPEC</a>        =  4   <span class="comment">/* One or more of the spec coordinates were</span></div>
-<div class="line"><a name="l00791"></a><span class="lineno">  791</span>&#160;<span class="comment">                                   invalid. */</span></div>
-<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;};</div>
-<div class="line"><a name="l00793"></a><span class="lineno">  793</span>&#160;</div>
-<div class="line"><a name="l00794"></a><span class="lineno"><a class="line" href="structspcprm.html">  794</a></span>&#160;<span class="keyword">struct </span><a class="code" href="structspcprm.html">spcprm</a> {</div>
-<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160;  <span class="comment">/* Initialization flag (see the prologue above).                          */</span></div>
-<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
-<div class="line"><a name="l00797"></a><span class="lineno"><a class="line" href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">  797</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">flag</a>;                  <span class="comment">/* Set to zero to force initialization.     */</span></div>
-<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;</div>
-<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;  <span class="comment">/* Parameters to be provided (see the prologue above).                    */</span></div>
-<div class="line"><a name="l00800"></a><span class="lineno">  800</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
-<div class="line"><a name="l00801"></a><span class="lineno"><a class="line" href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">  801</a></span>&#160;  <span class="keywordtype">char</span>   <a class="code" href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">type</a>[8];               <span class="comment">/* Four-letter spectral variable type.      */</span></div>
-<div class="line"><a name="l00802"></a><span class="lineno"><a class="line" href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">  802</a></span>&#160;  <span class="keywordtype">char</span>   <a class="code" href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">code</a>[4];               <span class="comment">/* Three-letter spectral algorithm code.    */</span></div>
-<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;</div>
-<div class="line"><a name="l00804"></a><span class="lineno"><a class="line" href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">  804</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">crval</a>;                 <span class="comment">/* Reference value (CRVALia), SI units.     */</span></div>
-<div class="line"><a name="l00805"></a><span class="lineno"><a class="line" href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">  805</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">restfrq</a>;               <span class="comment">/* Rest frequency, Hz.                      */</span></div>
-<div class="line"><a name="l00806"></a><span class="lineno"><a class="line" href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">  806</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">restwav</a>;               <span class="comment">/* Rest wavelength, m.                      */</span></div>
-<div class="line"><a name="l00807"></a><span class="lineno">  807</span>&#160;</div>
-<div class="line"><a name="l00808"></a><span class="lineno"><a class="line" href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">  808</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">pv</a>[7];                 <span class="comment">/* Grism parameters:                        */</span></div>
-<div class="line"><a name="l00809"></a><span class="lineno">  809</span>&#160;                                <span class="comment">/*   0: G, grating ruling density.          */</span></div>
-<div class="line"><a name="l00810"></a><span class="lineno">  810</span>&#160;                                <span class="comment">/*   1: m, interference order.              */</span></div>
-<div class="line"><a name="l00811"></a><span class="lineno">  811</span>&#160;                                <span class="comment">/*   2: alpha, angle of incidence.          */</span></div>
-<div class="line"><a name="l00812"></a><span class="lineno">  812</span>&#160;                                <span class="comment">/*   3: n_r, refractive index at lambda_r.  */</span></div>
-<div class="line"><a name="l00813"></a><span class="lineno">  813</span>&#160;                                <span class="comment">/*   4: n&#39;_r, dn/dlambda at lambda_r.       */</span></div>
-<div class="line"><a name="l00814"></a><span class="lineno">  814</span>&#160;                                <span class="comment">/*   5: epsilon, grating tilt angle.        */</span></div>
-<div class="line"><a name="l00815"></a><span class="lineno">  815</span>&#160;                                <span class="comment">/*   6: theta, detector tilt angle.         */</span></div>
-<div class="line"><a name="l00816"></a><span class="lineno">  816</span>&#160;</div>
-<div class="line"><a name="l00817"></a><span class="lineno">  817</span>&#160;  <span class="comment">/* Information derived from the parameters supplied.                      */</span></div>
-<div class="line"><a name="l00818"></a><span class="lineno">  818</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
-<div class="line"><a name="l00819"></a><span class="lineno"><a class="line" href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">  819</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">w</a>[6];                  <span class="comment">/* Intermediate values.                     */</span></div>
-<div class="line"><a name="l00820"></a><span class="lineno">  820</span>&#160;                                <span class="comment">/*   0: Rest frequency or wavelength (SI).  */</span></div>
-<div class="line"><a name="l00821"></a><span class="lineno">  821</span>&#160;                                <span class="comment">/*   1: CRVALX (SI units).                  */</span></div>
-<div class="line"><a name="l00822"></a><span class="lineno">  822</span>&#160;                                <span class="comment">/*   2: CDELTX/CDELTia = dX/dS (SI units).  */</span></div>
-<div class="line"><a name="l00823"></a><span class="lineno">  823</span>&#160;                                <span class="comment">/* The remainder are grism intermediates.   */</span></div>
-<div class="line"><a name="l00824"></a><span class="lineno">  824</span>&#160;</div>
-<div class="line"><a name="l00825"></a><span class="lineno"><a class="line" href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">  825</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">isGrism</a>;               <span class="comment">/* Grism coordinates?  1: vacuum, 2: air.   */</span></div>
-<div class="line"><a name="l00826"></a><span class="lineno"><a class="line" href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">  826</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">padding1</a>;              <span class="comment">/* (Dummy inserted for alignment purposes.) */</span></div>
+<div class="line"><a name="l00783"></a><span class="lineno">  783</span>&#160;</div>
+<div class="line"><a name="l00784"></a><span class="lineno">  784</span>&#160;<span class="keyword">extern</span> <span class="keyword">const</span> <span class="keywordtype">char</span> *<a class="code" href="spc_8h.html#a96978fec523018fd6898301a3452c166">spc_errmsg</a>[];</div>
+<div class="line"><a name="l00785"></a><span class="lineno">  785</span>&#160;</div>
+<div class="line"><a name="l00786"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">  786</a></span>&#160;<span class="keyword">enum</span> <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">spc_errmsg_enum</a> {</div>
+<div class="line"><a name="l00787"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">  787</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">SPCERR_NO_CHANGE</a>       = -1,  <span class="comment">/* No change. */</span></div>
+<div class="line"><a name="l00788"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">  788</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">SPCERR_SUCCESS</a>         =  0,  <span class="comment">/* Success. */</span></div>
+<div class="line"><a name="l00789"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">  789</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">SPCERR_NULL_POINTER</a>    =  1,  <span class="comment">/* Null spcprm pointer passed. */</span></div>
+<div class="line"><a name="l00790"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">  790</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">SPCERR_BAD_SPEC_PARAMS</a> =  2,  <span class="comment">/* Invalid spectral parameters. */</span></div>
+<div class="line"><a name="l00791"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">  791</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">SPCERR_BAD_X</a>           =  3,  <span class="comment">/* One or more of x coordinates were</span></div>
+<div class="line"><a name="l00792"></a><span class="lineno">  792</span>&#160;<span class="comment">                                   invalid. */</span></div>
+<div class="line"><a name="l00793"></a><span class="lineno"><a class="line" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">  793</a></span>&#160;  <a class="code" href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">SPCERR_BAD_SPEC</a>        =  4   <span class="comment">/* One or more of the spec coordinates were</span></div>
+<div class="line"><a name="l00794"></a><span class="lineno">  794</span>&#160;<span class="comment">                                   invalid. */</span></div>
+<div class="line"><a name="l00795"></a><span class="lineno">  795</span>&#160;};</div>
+<div class="line"><a name="l00796"></a><span class="lineno">  796</span>&#160;</div>
+<div class="line"><a name="l00797"></a><span class="lineno"><a class="line" href="structspcprm.html">  797</a></span>&#160;<span class="keyword">struct </span><a class="code" href="structspcprm.html">spcprm</a> {</div>
+<div class="line"><a name="l00798"></a><span class="lineno">  798</span>&#160;  <span class="comment">/* Initialization flag (see the prologue above).                          */</span></div>
+<div class="line"><a name="l00799"></a><span class="lineno">  799</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
+<div class="line"><a name="l00800"></a><span class="lineno"><a class="line" href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">  800</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">flag</a>;                  <span class="comment">/* Set to zero to force initialization.     */</span></div>
+<div class="line"><a name="l00801"></a><span class="lineno">  801</span>&#160;</div>
+<div class="line"><a name="l00802"></a><span class="lineno">  802</span>&#160;  <span class="comment">/* Parameters to be provided (see the prologue above).                    */</span></div>
+<div class="line"><a name="l00803"></a><span class="lineno">  803</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
+<div class="line"><a name="l00804"></a><span class="lineno"><a class="line" href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">  804</a></span>&#160;  <span class="keywordtype">char</span>   <a class="code" href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">type</a>[8];               <span class="comment">/* Four-letter spectral variable type.      */</span></div>
+<div class="line"><a name="l00805"></a><span class="lineno"><a class="line" href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">  805</a></span>&#160;  <span class="keywordtype">char</span>   <a class="code" href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">code</a>[4];               <span class="comment">/* Three-letter spectral algorithm code.    */</span></div>
+<div class="line"><a name="l00806"></a><span class="lineno">  806</span>&#160;</div>
+<div class="line"><a name="l00807"></a><span class="lineno"><a class="line" href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">  807</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">crval</a>;                 <span class="comment">/* Reference value (CRVALia), SI units.     */</span></div>
+<div class="line"><a name="l00808"></a><span class="lineno"><a class="line" href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">  808</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">restfrq</a>;               <span class="comment">/* Rest frequency, Hz.                      */</span></div>
+<div class="line"><a name="l00809"></a><span class="lineno"><a class="line" href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">  809</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">restwav</a>;               <span class="comment">/* Rest wavelength, m.                      */</span></div>
+<div class="line"><a name="l00810"></a><span class="lineno">  810</span>&#160;</div>
+<div class="line"><a name="l00811"></a><span class="lineno"><a class="line" href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">  811</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">pv</a>[7];                 <span class="comment">/* Grism parameters:                        */</span></div>
+<div class="line"><a name="l00812"></a><span class="lineno">  812</span>&#160;                                <span class="comment">/*   0: G, grating ruling density.          */</span></div>
+<div class="line"><a name="l00813"></a><span class="lineno">  813</span>&#160;                                <span class="comment">/*   1: m, interference order.              */</span></div>
+<div class="line"><a name="l00814"></a><span class="lineno">  814</span>&#160;                                <span class="comment">/*   2: alpha, angle of incidence.          */</span></div>
+<div class="line"><a name="l00815"></a><span class="lineno">  815</span>&#160;                                <span class="comment">/*   3: n_r, refractive index at lambda_r.  */</span></div>
+<div class="line"><a name="l00816"></a><span class="lineno">  816</span>&#160;                                <span class="comment">/*   4: n&#39;_r, dn/dlambda at lambda_r.       */</span></div>
+<div class="line"><a name="l00817"></a><span class="lineno">  817</span>&#160;                                <span class="comment">/*   5: epsilon, grating tilt angle.        */</span></div>
+<div class="line"><a name="l00818"></a><span class="lineno">  818</span>&#160;                                <span class="comment">/*   6: theta, detector tilt angle.         */</span></div>
+<div class="line"><a name="l00819"></a><span class="lineno">  819</span>&#160;</div>
+<div class="line"><a name="l00820"></a><span class="lineno">  820</span>&#160;  <span class="comment">/* Information derived from the parameters supplied.                      */</span></div>
+<div class="line"><a name="l00821"></a><span class="lineno">  821</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
+<div class="line"><a name="l00822"></a><span class="lineno"><a class="line" href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">  822</a></span>&#160;  <span class="keywordtype">double</span> <a class="code" href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">w</a>[6];                  <span class="comment">/* Intermediate values.                     */</span></div>
+<div class="line"><a name="l00823"></a><span class="lineno">  823</span>&#160;                                <span class="comment">/*   0: Rest frequency or wavelength (SI).  */</span></div>
+<div class="line"><a name="l00824"></a><span class="lineno">  824</span>&#160;                                <span class="comment">/*   1: CRVALX (SI units).                  */</span></div>
+<div class="line"><a name="l00825"></a><span class="lineno">  825</span>&#160;                                <span class="comment">/*   2: CDELTX/CDELTia = dX/dS (SI units).  */</span></div>
+<div class="line"><a name="l00826"></a><span class="lineno">  826</span>&#160;                                <span class="comment">/* The remainder are grism intermediates.   */</span></div>
 <div class="line"><a name="l00827"></a><span class="lineno">  827</span>&#160;</div>
-<div class="line"><a name="l00828"></a><span class="lineno">  828</span>&#160;  <span class="comment">/* Error handling                                                         */</span></div>
-<div class="line"><a name="l00829"></a><span class="lineno">  829</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
-<div class="line"><a name="l00830"></a><span class="lineno"><a class="line" href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">  830</a></span>&#160;  <span class="keyword">struct </span><a class="code" href="structwcserr.html">wcserr</a> *<a class="code" href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">err</a>;</div>
-<div class="line"><a name="l00831"></a><span class="lineno">  831</span>&#160;</div>
-<div class="line"><a name="l00832"></a><span class="lineno">  832</span>&#160;  <span class="comment">/* Private                                                                */</span></div>
-<div class="line"><a name="l00833"></a><span class="lineno">  833</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
-<div class="line"><a name="l00834"></a><span class="lineno"><a class="line" href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">  834</a></span>&#160;  <span class="keywordtype">void</span>   *<a class="code" href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">padding2</a>;             <span class="comment">/* (Dummy inserted for alignment purposes.) */</span></div>
-<div class="line"><a name="l00835"></a><span class="lineno"><a class="line" href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">  835</a></span>&#160;  int (*<a class="code" href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">spxX2P</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* Pointers to the transformation functions */</span></div>
-<div class="line"><a name="l00836"></a><span class="lineno"><a class="line" href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">  836</a></span>&#160;  int (*<a class="code" href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">spxP2S</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* in the two-step algorithm chain in the   */</span></div>
-<div class="line"><a name="l00837"></a><span class="lineno">  837</span>&#160;                                <span class="comment">/* pixel-to-spectral direction.             */</span></div>
-<div class="line"><a name="l00838"></a><span class="lineno">  838</span>&#160;</div>
-<div class="line"><a name="l00839"></a><span class="lineno"><a class="line" href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">  839</a></span>&#160;  int (*<a class="code" href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">spxS2P</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* Pointers to the transformation functions */</span></div>
-<div class="line"><a name="l00840"></a><span class="lineno"><a class="line" href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">  840</a></span>&#160;  int (*<a class="code" href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">spxP2X</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* in the two-step algorithm chain in the   */</span></div>
-<div class="line"><a name="l00841"></a><span class="lineno">  841</span>&#160;                                <span class="comment">/* spectral-to-pixel direction.             */</span></div>
-<div class="line"><a name="l00842"></a><span class="lineno">  842</span>&#160;};</div>
-<div class="line"><a name="l00843"></a><span class="lineno">  843</span>&#160;</div>
-<div class="line"><a name="l00844"></a><span class="lineno">  844</span>&#160;<span class="comment">/* Size of the spcprm struct in int units, used by the Fortran wrappers. */</span></div>
-<div class="line"><a name="l00845"></a><span class="lineno"><a class="line" href="spc_8h.html#a4e195ae6c61da3608692a3c7f2395599">  845</a></span>&#160;<span class="preprocessor">#define SPCLEN (sizeof(struct spcprm)/sizeof(int))</span></div>
+<div class="line"><a name="l00828"></a><span class="lineno"><a class="line" href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">  828</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">isGrism</a>;               <span class="comment">/* Grism coordinates?  1: vacuum, 2: air.   */</span></div>
+<div class="line"><a name="l00829"></a><span class="lineno"><a class="line" href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">  829</a></span>&#160;  <span class="keywordtype">int</span>    <a class="code" href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">padding1</a>;              <span class="comment">/* (Dummy inserted for alignment purposes.) */</span></div>
+<div class="line"><a name="l00830"></a><span class="lineno">  830</span>&#160;</div>
+<div class="line"><a name="l00831"></a><span class="lineno">  831</span>&#160;  <span class="comment">/* Error handling                                                         */</span></div>
+<div class="line"><a name="l00832"></a><span class="lineno">  832</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
+<div class="line"><a name="l00833"></a><span class="lineno"><a class="line" href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">  833</a></span>&#160;  <span class="keyword">struct </span><a class="code" href="structwcserr.html">wcserr</a> *<a class="code" href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">err</a>;</div>
+<div class="line"><a name="l00834"></a><span class="lineno">  834</span>&#160;</div>
+<div class="line"><a name="l00835"></a><span class="lineno">  835</span>&#160;  <span class="comment">/* Private                                                                */</span></div>
+<div class="line"><a name="l00836"></a><span class="lineno">  836</span>&#160;  <span class="comment">/*------------------------------------------------------------------------*/</span></div>
+<div class="line"><a name="l00837"></a><span class="lineno"><a class="line" href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">  837</a></span>&#160;  <span class="keywordtype">void</span>   *<a class="code" href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">padding2</a>;             <span class="comment">/* (Dummy inserted for alignment purposes.) */</span></div>
+<div class="line"><a name="l00838"></a><span class="lineno"><a class="line" href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">  838</a></span>&#160;  int (*<a class="code" href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">spxX2P</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* Pointers to the transformation functions */</span></div>
+<div class="line"><a name="l00839"></a><span class="lineno"><a class="line" href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">  839</a></span>&#160;  int (*<a class="code" href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">spxP2S</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* in the two-step algorithm chain in the   */</span></div>
+<div class="line"><a name="l00840"></a><span class="lineno">  840</span>&#160;                                <span class="comment">/* pixel-to-spectral direction.             */</span></div>
+<div class="line"><a name="l00841"></a><span class="lineno">  841</span>&#160;</div>
+<div class="line"><a name="l00842"></a><span class="lineno"><a class="line" href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">  842</a></span>&#160;  int (*<a class="code" href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">spxS2P</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* Pointers to the transformation functions */</span></div>
+<div class="line"><a name="l00843"></a><span class="lineno"><a class="line" href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">  843</a></span>&#160;  int (*<a class="code" href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">spxP2X</a>)(<a class="code" href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a>);      <span class="comment">/* in the two-step algorithm chain in the   */</span></div>
+<div class="line"><a name="l00844"></a><span class="lineno">  844</span>&#160;                                <span class="comment">/* spectral-to-pixel direction.             */</span></div>
+<div class="line"><a name="l00845"></a><span class="lineno">  845</span>&#160;};</div>
 <div class="line"><a name="l00846"></a><span class="lineno">  846</span>&#160;</div>
-<div class="line"><a name="l00847"></a><span class="lineno">  847</span>&#160;</div>
-<div class="line"><a name="l00848"></a><span class="lineno">  848</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a30c95d776068ef3cc959a50af9995fa9">spcini</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
+<div class="line"><a name="l00847"></a><span class="lineno">  847</span>&#160;<span class="comment">/* Size of the spcprm struct in int units, used by the Fortran wrappers. */</span></div>
+<div class="line"><a name="l00848"></a><span class="lineno"><a class="line" href="spc_8h.html#a4e195ae6c61da3608692a3c7f2395599">  848</a></span>&#160;<span class="preprocessor">#define SPCLEN (sizeof(struct spcprm)/sizeof(int))</span></div>
 <div class="line"><a name="l00849"></a><span class="lineno">  849</span>&#160;</div>
-<div class="line"><a name="l00850"></a><span class="lineno">  850</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a2e04fc3ccd8aceebb4bfef56c5399a7d">spcfree</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
-<div class="line"><a name="l00851"></a><span class="lineno">  851</span>&#160;</div>
-<div class="line"><a name="l00852"></a><span class="lineno">  852</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a7304d0d00bcf9d2bad1f56ba6d8322ea">spcprt</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
-<div class="line"><a name="l00853"></a><span class="lineno">  853</span>&#160;</div>
-<div class="line"><a name="l00854"></a><span class="lineno">  854</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a42619bea16461baadc61524f39873f23">spcperr</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keyword">const</span> <span class="keywordtype">char</span> *prefix);</div>
-<div class="line"><a name="l00855"></a><span class="lineno">  855</span>&#160;</div>
-<div class="line"><a name="l00856"></a><span class="lineno">  856</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#af2ee6399a65f2467841be79e4bbb41c3">spcset</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
-<div class="line"><a name="l00857"></a><span class="lineno">  857</span>&#160;</div>
-<div class="line"><a name="l00858"></a><span class="lineno">  858</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ae7fe86ae85a1a3bd19c2d78c3dba58f6">spcx2s</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> sx, <span class="keywordtype">int</span> sspec,</div>
-<div class="line"><a name="l00859"></a><span class="lineno">  859</span>&#160;           <span class="keyword">const</span> <span class="keywordtype">double</span> x[], <span class="keywordtype">double</span> spec[], <span class="keywordtype">int</span> stat[]);</div>
+<div class="line"><a name="l00850"></a><span class="lineno">  850</span>&#160;</div>
+<div class="line"><a name="l00851"></a><span class="lineno">  851</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a30c95d776068ef3cc959a50af9995fa9">spcini</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
+<div class="line"><a name="l00852"></a><span class="lineno">  852</span>&#160;</div>
+<div class="line"><a name="l00853"></a><span class="lineno">  853</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a2e04fc3ccd8aceebb4bfef56c5399a7d">spcfree</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
+<div class="line"><a name="l00854"></a><span class="lineno">  854</span>&#160;</div>
+<div class="line"><a name="l00855"></a><span class="lineno">  855</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a7304d0d00bcf9d2bad1f56ba6d8322ea">spcprt</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
+<div class="line"><a name="l00856"></a><span class="lineno">  856</span>&#160;</div>
+<div class="line"><a name="l00857"></a><span class="lineno">  857</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a42619bea16461baadc61524f39873f23">spcperr</a>(<span class="keyword">const</span> <span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keyword">const</span> <span class="keywordtype">char</span> *prefix);</div>
+<div class="line"><a name="l00858"></a><span class="lineno">  858</span>&#160;</div>
+<div class="line"><a name="l00859"></a><span class="lineno">  859</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#af2ee6399a65f2467841be79e4bbb41c3">spcset</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc);</div>
 <div class="line"><a name="l00860"></a><span class="lineno">  860</span>&#160;</div>
-<div class="line"><a name="l00861"></a><span class="lineno">  861</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ae6e89217a5eca87a2101ae195da74347">spcs2x</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keywordtype">int</span> nspec, <span class="keywordtype">int</span> sspec, <span class="keywordtype">int</span> sx,</div>
-<div class="line"><a name="l00862"></a><span class="lineno">  862</span>&#160;           <span class="keyword">const</span> <span class="keywordtype">double</span> spec[], <span class="keywordtype">double</span> x[], <span class="keywordtype">int</span> stat[]);</div>
+<div class="line"><a name="l00861"></a><span class="lineno">  861</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ae7fe86ae85a1a3bd19c2d78c3dba58f6">spcx2s</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> sx, <span class="keywordtype">int</span> sspec,</div>
+<div class="line"><a name="l00862"></a><span class="lineno">  862</span>&#160;           <span class="keyword">const</span> <span class="keywordtype">double</span> x[], <span class="keywordtype">double</span> spec[], <span class="keywordtype">int</span> stat[]);</div>
 <div class="line"><a name="l00863"></a><span class="lineno">  863</span>&#160;</div>
-<div class="line"><a name="l00864"></a><span class="lineno">  864</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aebcf04410f900ba05cb9bf1dcf3f28e8">spctype</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> stype[], <span class="keywordtype">char</span> scode[], <span class="keywordtype">char</span> sname[],</div>
-<div class="line"><a name="l00865"></a><span class="lineno">  865</span>&#160;            <span class="keywordtype">char</span> units[], <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
-<div class="line"><a name="l00866"></a><span class="lineno">  866</span>&#160;            <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
-<div class="line"><a name="l00867"></a><span class="lineno">  867</span>&#160;</div>
-<div class="line"><a name="l00868"></a><span class="lineno">  868</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a006b5cc50a4559c348b544b3288d29c2">spcspxe</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalS, <span class="keywordtype">double</span> restfrq,</div>
-<div class="line"><a name="l00869"></a><span class="lineno">  869</span>&#160;            <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
-<div class="line"><a name="l00870"></a><span class="lineno">  870</span>&#160;            <span class="keywordtype">double</span> *crvalX, <span class="keywordtype">double</span> *dXdS, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
-<div class="line"><a name="l00871"></a><span class="lineno">  871</span>&#160;</div>
-<div class="line"><a name="l00872"></a><span class="lineno">  872</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#afeb4b475bc9b32a7e1047595a3ab67a1">spcxpse</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalX, <span class="keywordtype">double</span> restfrq,</div>
-<div class="line"><a name="l00873"></a><span class="lineno">  873</span>&#160;            <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
-<div class="line"><a name="l00874"></a><span class="lineno">  874</span>&#160;            <span class="keywordtype">double</span> *crvalS, <span class="keywordtype">double</span> *dSdX, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
-<div class="line"><a name="l00875"></a><span class="lineno">  875</span>&#160;</div>
-<div class="line"><a name="l00876"></a><span class="lineno">  876</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a5a48828b6fef06053957a51406d31bae">spctrne</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS1[9], <span class="keywordtype">double</span> crvalS1, <span class="keywordtype">double</span> cdeltS1,</div>
-<div class="line"><a name="l00877"></a><span class="lineno">  877</span>&#160;            <span class="keywordtype">double</span> restfrq, <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> ctypeS2[9], <span class="keywordtype">double</span> *crvalS2,</div>
-<div class="line"><a name="l00878"></a><span class="lineno">  878</span>&#160;            <span class="keywordtype">double</span> *cdeltS2, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
-<div class="line"><a name="l00879"></a><span class="lineno">  879</span>&#160;</div>
-<div class="line"><a name="l00880"></a><span class="lineno">  880</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ac9dc37c9fdf2db04e23e26b7a51c8e6a">spcaips</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeA[9], <span class="keywordtype">int</span> velref, <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> specsys[9]);</div>
-<div class="line"><a name="l00881"></a><span class="lineno">  881</span>&#160;</div>
+<div class="line"><a name="l00864"></a><span class="lineno">  864</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ae6e89217a5eca87a2101ae195da74347">spcs2x</a>(<span class="keyword">struct</span> <a class="code" href="structspcprm.html">spcprm</a> *spc, <span class="keywordtype">int</span> nspec, <span class="keywordtype">int</span> sspec, <span class="keywordtype">int</span> sx,</div>
+<div class="line"><a name="l00865"></a><span class="lineno">  865</span>&#160;           <span class="keyword">const</span> <span class="keywordtype">double</span> spec[], <span class="keywordtype">double</span> x[], <span class="keywordtype">int</span> stat[]);</div>
+<div class="line"><a name="l00866"></a><span class="lineno">  866</span>&#160;</div>
+<div class="line"><a name="l00867"></a><span class="lineno">  867</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aebcf04410f900ba05cb9bf1dcf3f28e8">spctype</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> stype[], <span class="keywordtype">char</span> scode[], <span class="keywordtype">char</span> sname[],</div>
+<div class="line"><a name="l00868"></a><span class="lineno">  868</span>&#160;            <span class="keywordtype">char</span> units[], <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
+<div class="line"><a name="l00869"></a><span class="lineno">  869</span>&#160;            <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
+<div class="line"><a name="l00870"></a><span class="lineno">  870</span>&#160;</div>
+<div class="line"><a name="l00871"></a><span class="lineno">  871</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a006b5cc50a4559c348b544b3288d29c2">spcspxe</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalS, <span class="keywordtype">double</span> restfrq,</div>
+<div class="line"><a name="l00872"></a><span class="lineno">  872</span>&#160;            <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
+<div class="line"><a name="l00873"></a><span class="lineno">  873</span>&#160;            <span class="keywordtype">double</span> *crvalX, <span class="keywordtype">double</span> *dXdS, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
+<div class="line"><a name="l00874"></a><span class="lineno">  874</span>&#160;</div>
+<div class="line"><a name="l00875"></a><span class="lineno">  875</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#afeb4b475bc9b32a7e1047595a3ab67a1">spcxpse</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalX, <span class="keywordtype">double</span> restfrq,</div>
+<div class="line"><a name="l00876"></a><span class="lineno">  876</span>&#160;            <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
+<div class="line"><a name="l00877"></a><span class="lineno">  877</span>&#160;            <span class="keywordtype">double</span> *crvalS, <span class="keywordtype">double</span> *dSdX, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
+<div class="line"><a name="l00878"></a><span class="lineno">  878</span>&#160;</div>
+<div class="line"><a name="l00879"></a><span class="lineno">  879</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a5a48828b6fef06053957a51406d31bae">spctrne</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS1[9], <span class="keywordtype">double</span> crvalS1, <span class="keywordtype">double</span> cdeltS1,</div>
+<div class="line"><a name="l00880"></a><span class="lineno">  880</span>&#160;            <span class="keywordtype">double</span> restfrq, <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> ctypeS2[9], <span class="keywordtype">double</span> *crvalS2,</div>
+<div class="line"><a name="l00881"></a><span class="lineno">  881</span>&#160;            <span class="keywordtype">double</span> *cdeltS2, <span class="keyword">struct</span> <a class="code" href="structwcserr.html">wcserr</a> **err);</div>
 <div class="line"><a name="l00882"></a><span class="lineno">  882</span>&#160;</div>
-<div class="line"><a name="l00883"></a><span class="lineno">  883</span>&#160;<span class="comment">/* Deprecated. */</span></div>
-<div class="line"><a name="l00884"></a><span class="lineno"><a class="line" href="spc_8h.html#a4d66edc63bfc8a39adc6bac9e88c8e81">  884</a></span>&#160;<span class="preprocessor">#define spcini_errmsg spc_errmsg</span></div>
-<div class="line"><a name="l00885"></a><span class="lineno"><a class="line" href="spc_8h.html#ac39694faccdd56850677999d714cd14a">  885</a></span>&#160;<span class="preprocessor">#define spcprt_errmsg spc_errmsg</span></div>
-<div class="line"><a name="l00886"></a><span class="lineno"><a class="line" href="spc_8h.html#a49807752ce4e223d4095cf6ad13bac0a">  886</a></span>&#160;<span class="preprocessor">#define spcset_errmsg spc_errmsg</span></div>
-<div class="line"><a name="l00887"></a><span class="lineno"><a class="line" href="spc_8h.html#aab517aed3ee9f8d5a5ca1f990d310b61">  887</a></span>&#160;<span class="preprocessor">#define spcx2s_errmsg spc_errmsg</span></div>
-<div class="line"><a name="l00888"></a><span class="lineno"><a class="line" href="spc_8h.html#af0e4274b242fd41625b6ad4f4376b8da">  888</a></span>&#160;<span class="preprocessor">#define spcs2x_errmsg spc_errmsg</span></div>
-<div class="line"><a name="l00889"></a><span class="lineno">  889</span>&#160;</div>
-<div class="line"><a name="l00890"></a><span class="lineno">  890</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aafe9e11caad5ac050e5479041c250a32">spctyp</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> stype[], <span class="keywordtype">char</span> scode[], <span class="keywordtype">char</span> sname[],</div>
-<div class="line"><a name="l00891"></a><span class="lineno">  891</span>&#160;           <span class="keywordtype">char</span> units[], <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq);</div>
-<div class="line"><a name="l00892"></a><span class="lineno">  892</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a6bbde2603e62b96e09576e77ed3446c7">spcspx</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalS, <span class="keywordtype">double</span> restfrq,</div>
-<div class="line"><a name="l00893"></a><span class="lineno">  893</span>&#160;           <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
-<div class="line"><a name="l00894"></a><span class="lineno">  894</span>&#160;           <span class="keywordtype">double</span> *crvalX, <span class="keywordtype">double</span> *dXdS);</div>
-<div class="line"><a name="l00895"></a><span class="lineno">  895</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aa1a03a96e0417b3f5481eb3730386658">spcxps</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalX, <span class="keywordtype">double</span> restfrq,</div>
+<div class="line"><a name="l00883"></a><span class="lineno">  883</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#ac9dc37c9fdf2db04e23e26b7a51c8e6a">spcaips</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeA[9], <span class="keywordtype">int</span> velref, <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> specsys[9]);</div>
+<div class="line"><a name="l00884"></a><span class="lineno">  884</span>&#160;</div>
+<div class="line"><a name="l00885"></a><span class="lineno">  885</span>&#160;</div>
+<div class="line"><a name="l00886"></a><span class="lineno">  886</span>&#160;<span class="comment">/* Deprecated. */</span></div>
+<div class="line"><a name="l00887"></a><span class="lineno"><a class="line" href="spc_8h.html#a4d66edc63bfc8a39adc6bac9e88c8e81">  887</a></span>&#160;<span class="preprocessor">#define spcini_errmsg spc_errmsg</span></div>
+<div class="line"><a name="l00888"></a><span class="lineno"><a class="line" href="spc_8h.html#ac39694faccdd56850677999d714cd14a">  888</a></span>&#160;<span class="preprocessor">#define spcprt_errmsg spc_errmsg</span></div>
+<div class="line"><a name="l00889"></a><span class="lineno"><a class="line" href="spc_8h.html#a49807752ce4e223d4095cf6ad13bac0a">  889</a></span>&#160;<span class="preprocessor">#define spcset_errmsg spc_errmsg</span></div>
+<div class="line"><a name="l00890"></a><span class="lineno"><a class="line" href="spc_8h.html#aab517aed3ee9f8d5a5ca1f990d310b61">  890</a></span>&#160;<span class="preprocessor">#define spcx2s_errmsg spc_errmsg</span></div>
+<div class="line"><a name="l00891"></a><span class="lineno"><a class="line" href="spc_8h.html#af0e4274b242fd41625b6ad4f4376b8da">  891</a></span>&#160;<span class="preprocessor">#define spcs2x_errmsg spc_errmsg</span></div>
+<div class="line"><a name="l00892"></a><span class="lineno">  892</span>&#160;</div>
+<div class="line"><a name="l00893"></a><span class="lineno">  893</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aafe9e11caad5ac050e5479041c250a32">spctyp</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctype[9], <span class="keywordtype">char</span> stype[], <span class="keywordtype">char</span> scode[], <span class="keywordtype">char</span> sname[],</div>
+<div class="line"><a name="l00894"></a><span class="lineno">  894</span>&#160;           <span class="keywordtype">char</span> units[], <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq);</div>
+<div class="line"><a name="l00895"></a><span class="lineno">  895</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a6bbde2603e62b96e09576e77ed3446c7">spcspx</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalS, <span class="keywordtype">double</span> restfrq,</div>
 <div class="line"><a name="l00896"></a><span class="lineno">  896</span>&#160;           <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
-<div class="line"><a name="l00897"></a><span class="lineno">  897</span>&#160;           <span class="keywordtype">double</span> *crvalS, <span class="keywordtype">double</span> *dSdX);</div>
-<div class="line"><a name="l00898"></a><span class="lineno">  898</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a467e30a1edcf29d6a096f29f8710395b">spctrn</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS1[9], <span class="keywordtype">double</span> crvalS1, <span class="keywordtype">double</span> cdeltS1,</div>
-<div class="line"><a name="l00899"></a><span class="lineno">  899</span>&#160;           <span class="keywordtype">double</span> restfrq, <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> ctypeS2[9], <span class="keywordtype">double</span> *crvalS2,</div>
-<div class="line"><a name="l00900"></a><span class="lineno">  900</span>&#160;           <span class="keywordtype">double</span> *cdeltS2);</div>
-<div class="line"><a name="l00901"></a><span class="lineno">  901</span>&#160;</div>
-<div class="line"><a name="l00902"></a><span class="lineno">  902</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a name="l00903"></a><span class="lineno">  903</span>&#160;}</div>
-<div class="line"><a name="l00904"></a><span class="lineno">  904</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00905"></a><span class="lineno">  905</span>&#160;</div>
-<div class="line"><a name="l00906"></a><span class="lineno">  906</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_SPC */</span><span class="preprocessor"></span></div>
+<div class="line"><a name="l00897"></a><span class="lineno">  897</span>&#160;           <span class="keywordtype">double</span> *crvalX, <span class="keywordtype">double</span> *dXdS);</div>
+<div class="line"><a name="l00898"></a><span class="lineno">  898</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#aa1a03a96e0417b3f5481eb3730386658">spcxps</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS[9], <span class="keywordtype">double</span> crvalX, <span class="keywordtype">double</span> restfrq,</div>
+<div class="line"><a name="l00899"></a><span class="lineno">  899</span>&#160;           <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> *ptype, <span class="keywordtype">char</span> *xtype, <span class="keywordtype">int</span> *restreq,</div>
+<div class="line"><a name="l00900"></a><span class="lineno">  900</span>&#160;           <span class="keywordtype">double</span> *crvalS, <span class="keywordtype">double</span> *dSdX);</div>
+<div class="line"><a name="l00901"></a><span class="lineno">  901</span>&#160;<span class="keywordtype">int</span> <a class="code" href="spc_8h.html#a467e30a1edcf29d6a096f29f8710395b">spctrn</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> ctypeS1[9], <span class="keywordtype">double</span> crvalS1, <span class="keywordtype">double</span> cdeltS1,</div>
+<div class="line"><a name="l00902"></a><span class="lineno">  902</span>&#160;           <span class="keywordtype">double</span> restfrq, <span class="keywordtype">double</span> restwav, <span class="keywordtype">char</span> ctypeS2[9], <span class="keywordtype">double</span> *crvalS2,</div>
+<div class="line"><a name="l00903"></a><span class="lineno">  903</span>&#160;           <span class="keywordtype">double</span> *cdeltS2);</div>
+<div class="line"><a name="l00904"></a><span class="lineno">  904</span>&#160;</div>
+<div class="line"><a name="l00905"></a><span class="lineno">  905</span>&#160;<span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a name="l00906"></a><span class="lineno">  906</span>&#160;}</div>
+<div class="line"><a name="l00907"></a><span class="lineno">  907</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00908"></a><span class="lineno">  908</span>&#160;</div>
+<div class="line"><a name="l00909"></a><span class="lineno">  909</span>&#160;<span class="preprocessor">#endif </span><span class="comment">/* WCSLIB_SPC */</span><span class="preprocessor"></span></div>
 <div class="ttc" id="spc_8h_html_a7304d0d00bcf9d2bad1f56ba6d8322ea"><div class="ttname"><a href="spc_8h.html#a7304d0d00bcf9d2bad1f56ba6d8322ea">spcprt</a></div><div class="ttdeci">int spcprt(const struct spcprm *spc)</div><div class="ttdoc">Print routine for the spcprm struct. </div></div>
 <div class="ttc" id="spc_8h_html_afeb4b475bc9b32a7e1047595a3ab67a1"><div class="ttname"><a href="spc_8h.html#afeb4b475bc9b32a7e1047595a3ab67a1">spcxpse</a></div><div class="ttdeci">int spcxpse(const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX, struct wcserr **err)</div><div class="ttdoc">Spectral keyword synthesis. </div></div>
-<div class="ttc" id="structspcprm_html_aec5d37c00d382a84a090d4f52d9a4346"><div class="ttname"><a href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">spcprm::isGrism</a></div><div class="ttdeci">int isGrism</div><div class="ttdef"><b>Definition:</b> spc.h:825</div></div>
-<div class="ttc" id="structspcprm_html_a2c5c2d97e6c5f617272834b1516c84de"><div class="ttname"><a href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">spcprm::crval</a></div><div class="ttdeci">double crval</div><div class="ttdef"><b>Definition:</b> spc.h:804</div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">SPCERR_SUCCESS</a></div><div class="ttdef"><b>Definition:</b> spc.h:785</div></div>
+<div class="ttc" id="structspcprm_html_aec5d37c00d382a84a090d4f52d9a4346"><div class="ttname"><a href="structspcprm.html#aec5d37c00d382a84a090d4f52d9a4346">spcprm::isGrism</a></div><div class="ttdeci">int isGrism</div><div class="ttdef"><b>Definition:</b> spc.h:828</div></div>
+<div class="ttc" id="structspcprm_html_a2c5c2d97e6c5f617272834b1516c84de"><div class="ttname"><a href="structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de">spcprm::crval</a></div><div class="ttdeci">double crval</div><div class="ttdef"><b>Definition:</b> spc.h:807</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0b84f38d1e903eacda3122ce55bff741">SPCERR_SUCCESS</a></div><div class="ttdef"><b>Definition:</b> spc.h:788</div></div>
 <div class="ttc" id="spc_8h_html_ae6e89217a5eca87a2101ae195da74347"><div class="ttname"><a href="spc_8h.html#ae6e89217a5eca87a2101ae195da74347">spcs2x</a></div><div class="ttdeci">int spcs2x(struct spcprm *spc, int nspec, int sspec, int sx, const double spec[], double x[], int stat[])</div><div class="ttdoc">Transform spectral coordinates. </div></div>
 <div class="ttc" id="structwcserr_html"><div class="ttname"><a href="structwcserr.html">wcserr</a></div><div class="ttdoc">Error message handling. </div><div class="ttdef"><b>Definition:</b> wcserr.h:225</div></div>
 <div class="ttc" id="spc_8h_html_a2e04fc3ccd8aceebb4bfef56c5399a7d"><div class="ttname"><a href="spc_8h.html#a2e04fc3ccd8aceebb4bfef56c5399a7d">spcfree</a></div><div class="ttdeci">int spcfree(struct spcprm *spc)</div><div class="ttdoc">Destructor for the spcprm struct. </div></div>
-<div class="ttc" id="structspcprm_html_a8ef0c963f1b0ee957f3403da7559a81c"><div class="ttname"><a href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">spcprm::w</a></div><div class="ttdeci">double w[6]</div><div class="ttdef"><b>Definition:</b> spc.h:819</div></div>
+<div class="ttc" id="structspcprm_html_a8ef0c963f1b0ee957f3403da7559a81c"><div class="ttname"><a href="structspcprm.html#a8ef0c963f1b0ee957f3403da7559a81c">spcprm::w</a></div><div class="ttdeci">double w[6]</div><div class="ttdef"><b>Definition:</b> spc.h:822</div></div>
 <div class="ttc" id="spx_8h_html_a777e5c4790da397aefcada61445a1bb3"><div class="ttname"><a href="spx_8h.html#a777e5c4790da397aefcada61445a1bb3">SPX_ARGS</a></div><div class="ttdeci">#define SPX_ARGS</div><div class="ttdoc">For use in declaring spectral conversion function prototypes. </div><div class="ttdef"><b>Definition:</b> spx.h:510</div></div>
 <div class="ttc" id="spc_8h_html_a006b5cc50a4559c348b544b3288d29c2"><div class="ttname"><a href="spc_8h.html#a006b5cc50a4559c348b544b3288d29c2">spcspxe</a></div><div class="ttdeci">int spcspxe(const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS, struct wcserr **err)</div><div class="ttdoc">Spectral keyword analysis. </div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">SPCERR_BAD_SPEC_PARAMS</a></div><div class="ttdef"><b>Definition:</b> spc.h:787</div></div>
-<div class="ttc" id="structspcprm_html"><div class="ttname"><a href="structspcprm.html">spcprm</a></div><div class="ttdoc">Spectral transformation parameters. </div><div class="ttdef"><b>Definition:</b> spc.h:794</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba0653e60411a641a326492c65d257daa8">SPCERR_BAD_SPEC_PARAMS</a></div><div class="ttdef"><b>Definition:</b> spc.h:790</div></div>
+<div class="ttc" id="structspcprm_html"><div class="ttname"><a href="structspcprm.html">spcprm</a></div><div class="ttdoc">Spectral transformation parameters. </div><div class="ttdef"><b>Definition:</b> spc.h:797</div></div>
 <div class="ttc" id="spc_8h_html_a6bbde2603e62b96e09576e77ed3446c7"><div class="ttname"><a href="spc_8h.html#a6bbde2603e62b96e09576e77ed3446c7">spcspx</a></div><div class="ttdeci">int spcspx(const char ctypeS[9], double crvalS, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalX, double *dXdS)</div></div>
-<div class="ttc" id="structspcprm_html_a74433ae0e7e1ec426777bafb402b50c4"><div class="ttname"><a href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">spcprm::restfrq</a></div><div class="ttdeci">double restfrq</div><div class="ttdef"><b>Definition:</b> spc.h:805</div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3b"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">spc_errmsg_enum</a></div><div class="ttdeci">spc_errmsg_enum</div><div class="ttdef"><b>Definition:</b> spc.h:783</div></div>
+<div class="ttc" id="structspcprm_html_a74433ae0e7e1ec426777bafb402b50c4"><div class="ttname"><a href="structspcprm.html#a74433ae0e7e1ec426777bafb402b50c4">spcprm::restfrq</a></div><div class="ttdeci">double restfrq</div><div class="ttdef"><b>Definition:</b> spc.h:808</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3b"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3b">spc_errmsg_enum</a></div><div class="ttdeci">spc_errmsg_enum</div><div class="ttdef"><b>Definition:</b> spc.h:786</div></div>
 <div class="ttc" id="spc_8h_html_aebcf04410f900ba05cb9bf1dcf3f28e8"><div class="ttname"><a href="spc_8h.html#aebcf04410f900ba05cb9bf1dcf3f28e8">spctype</a></div><div class="ttdeci">int spctype(const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq, struct wcserr **err)</div><div class="ttdoc">Spectral CTYPEia keyword analysis. </div></div>
 <div class="ttc" id="spc_8h_html_aa1a03a96e0417b3f5481eb3730386658"><div class="ttname"><a href="spc_8h.html#aa1a03a96e0417b3f5481eb3730386658">spcxps</a></div><div class="ttdeci">int spcxps(const char ctypeS[9], double crvalX, double restfrq, double restwav, char *ptype, char *xtype, int *restreq, double *crvalS, double *dSdX)</div></div>
-<div class="ttc" id="structspcprm_html_a20db4194170d78054908acf94b41d9d9"><div class="ttname"><a href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">spcprm::spxX2P</a></div><div class="ttdeci">int(* spxX2P)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:835</div></div>
-<div class="ttc" id="structspcprm_html_a5f9a48a52144f8ced93baaffc107a3a6"><div class="ttname"><a href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">spcprm::code</a></div><div class="ttdeci">char code[4]</div><div class="ttdef"><b>Definition:</b> spc.h:802</div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">SPCERR_BAD_SPEC</a></div><div class="ttdef"><b>Definition:</b> spc.h:790</div></div>
-<div class="ttc" id="structspcprm_html_a387d74de3215763d7e22c222b19a2c44"><div class="ttname"><a href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">spcprm::type</a></div><div class="ttdeci">char type[8]</div><div class="ttdef"><b>Definition:</b> spc.h:801</div></div>
+<div class="ttc" id="structspcprm_html_a20db4194170d78054908acf94b41d9d9"><div class="ttname"><a href="structspcprm.html#a20db4194170d78054908acf94b41d9d9">spcprm::spxX2P</a></div><div class="ttdeci">int(* spxX2P)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:838</div></div>
+<div class="ttc" id="structspcprm_html_a5f9a48a52144f8ced93baaffc107a3a6"><div class="ttname"><a href="structspcprm.html#a5f9a48a52144f8ced93baaffc107a3a6">spcprm::code</a></div><div class="ttdeci">char code[4]</div><div class="ttdef"><b>Definition:</b> spc.h:805</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7e218c5bd52bd6a45d8ad66573653007">SPCERR_BAD_SPEC</a></div><div class="ttdef"><b>Definition:</b> spc.h:793</div></div>
+<div class="ttc" id="structspcprm_html_a387d74de3215763d7e22c222b19a2c44"><div class="ttname"><a href="structspcprm.html#a387d74de3215763d7e22c222b19a2c44">spcprm::type</a></div><div class="ttdeci">char type[8]</div><div class="ttdef"><b>Definition:</b> spc.h:804</div></div>
 <div class="ttc" id="spc_8h_html_a30c95d776068ef3cc959a50af9995fa9"><div class="ttname"><a href="spc_8h.html#a30c95d776068ef3cc959a50af9995fa9">spcini</a></div><div class="ttdeci">int spcini(struct spcprm *spc)</div><div class="ttdoc">Default constructor for the spcprm struct. </div></div>
 <div class="ttc" id="spc_8h_html_ac9dc37c9fdf2db04e23e26b7a51c8e6a"><div class="ttname"><a href="spc_8h.html#ac9dc37c9fdf2db04e23e26b7a51c8e6a">spcaips</a></div><div class="ttdeci">int spcaips(const char ctypeA[9], int velref, char ctype[9], char specsys[9])</div><div class="ttdoc">Translate AIPS-convention spectral keywords. </div></div>
-<div class="ttc" id="structspcprm_html_a4dbc8c7064ae790483017b6c81e7ded2"><div class="ttname"><a href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">spcprm::restwav</a></div><div class="ttdeci">double restwav</div><div class="ttdef"><b>Definition:</b> spc.h:806</div></div>
-<div class="ttc" id="structspcprm_html_aa38c41f28ffff233bc7ffa0f3947b075"><div class="ttname"><a href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">spcprm::padding2</a></div><div class="ttdeci">void * padding2</div><div class="ttdef"><b>Definition:</b> spc.h:834</div></div>
+<div class="ttc" id="structspcprm_html_a4dbc8c7064ae790483017b6c81e7ded2"><div class="ttname"><a href="structspcprm.html#a4dbc8c7064ae790483017b6c81e7ded2">spcprm::restwav</a></div><div class="ttdeci">double restwav</div><div class="ttdef"><b>Definition:</b> spc.h:809</div></div>
+<div class="ttc" id="structspcprm_html_aa38c41f28ffff233bc7ffa0f3947b075"><div class="ttname"><a href="structspcprm.html#aa38c41f28ffff233bc7ffa0f3947b075">spcprm::padding2</a></div><div class="ttdeci">void * padding2</div><div class="ttdef"><b>Definition:</b> spc.h:837</div></div>
 <div class="ttc" id="spc_8h_html_a5a48828b6fef06053957a51406d31bae"><div class="ttname"><a href="spc_8h.html#a5a48828b6fef06053957a51406d31bae">spctrne</a></div><div class="ttdeci">int spctrne(const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2, struct wcserr **err)</div><div class="ttdoc">Spectral keyword translation. </div></div>
 <div class="ttc" id="spc_8h_html_aafe9e11caad5ac050e5479041c250a32"><div class="ttname"><a href="spc_8h.html#aafe9e11caad5ac050e5479041c250a32">spctyp</a></div><div class="ttdeci">int spctyp(const char ctype[9], char stype[], char scode[], char sname[], char units[], char *ptype, char *xtype, int *restreq)</div></div>
 <div class="ttc" id="spc_8h_html_a96978fec523018fd6898301a3452c166"><div class="ttname"><a href="spc_8h.html#a96978fec523018fd6898301a3452c166">spc_errmsg</a></div><div class="ttdeci">const char * spc_errmsg[]</div><div class="ttdoc">Status return messages. </div></div>
 <div class="ttc" id="spc_8h_html_ae7fe86ae85a1a3bd19c2d78c3dba58f6"><div class="ttname"><a href="spc_8h.html#ae7fe86ae85a1a3bd19c2d78c3dba58f6">spcx2s</a></div><div class="ttdeci">int spcx2s(struct spcprm *spc, int nx, int sx, int sspec, const double x[], double spec[], int stat[])</div><div class="ttdoc">Transform to spectral coordinates. </div></div>
-<div class="ttc" id="structspcprm_html_afeeb5f4056f271fd37291a712a7b6791"><div class="ttname"><a href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">spcprm::flag</a></div><div class="ttdeci">int flag</div><div class="ttdef"><b>Definition:</b> spc.h:797</div></div>
-<div class="ttc" id="structspcprm_html_a6727d3a30592e54c7361e0434a795832"><div class="ttname"><a href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">spcprm::spxP2X</a></div><div class="ttdeci">int(* spxP2X)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:840</div></div>
-<div class="ttc" id="structspcprm_html_ae11db8d7ff8b605eed87298a32fd094d"><div class="ttname"><a href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">spcprm::pv</a></div><div class="ttdeci">double pv[7]</div><div class="ttdef"><b>Definition:</b> spc.h:808</div></div>
+<div class="ttc" id="structspcprm_html_afeeb5f4056f271fd37291a712a7b6791"><div class="ttname"><a href="structspcprm.html#afeeb5f4056f271fd37291a712a7b6791">spcprm::flag</a></div><div class="ttdeci">int flag</div><div class="ttdef"><b>Definition:</b> spc.h:800</div></div>
+<div class="ttc" id="structspcprm_html_a6727d3a30592e54c7361e0434a795832"><div class="ttname"><a href="structspcprm.html#a6727d3a30592e54c7361e0434a795832">spcprm::spxP2X</a></div><div class="ttdeci">int(* spxP2X)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:843</div></div>
+<div class="ttc" id="structspcprm_html_ae11db8d7ff8b605eed87298a32fd094d"><div class="ttname"><a href="structspcprm.html#ae11db8d7ff8b605eed87298a32fd094d">spcprm::pv</a></div><div class="ttdeci">double pv[7]</div><div class="ttdef"><b>Definition:</b> spc.h:811</div></div>
 <div class="ttc" id="spc_8h_html_a467e30a1edcf29d6a096f29f8710395b"><div class="ttname"><a href="spc_8h.html#a467e30a1edcf29d6a096f29f8710395b">spctrn</a></div><div class="ttdeci">int spctrn(const char ctypeS1[9], double crvalS1, double cdeltS1, double restfrq, double restwav, char ctypeS2[9], double *crvalS2, double *cdeltS2)</div></div>
-<div class="ttc" id="structspcprm_html_a844792d006c308f465ce8ca593a37df3"><div class="ttname"><a href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">spcprm::padding1</a></div><div class="ttdeci">int padding1</div><div class="ttdef"><b>Definition:</b> spc.h:826</div></div>
+<div class="ttc" id="structspcprm_html_a844792d006c308f465ce8ca593a37df3"><div class="ttname"><a href="structspcprm.html#a844792d006c308f465ce8ca593a37df3">spcprm::padding1</a></div><div class="ttdeci">int padding1</div><div class="ttdef"><b>Definition:</b> spc.h:829</div></div>
 <div class="ttc" id="spc_8h_html_a42619bea16461baadc61524f39873f23"><div class="ttname"><a href="spc_8h.html#a42619bea16461baadc61524f39873f23">spcperr</a></div><div class="ttdeci">int spcperr(const struct spcprm *spc, const char *prefix)</div><div class="ttdoc">Print error messages from a spcprm struct. </div></div>
-<div class="ttc" id="structspcprm_html_a6d4124d4db8f7addcbfee99a8634522e"><div class="ttname"><a href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">spcprm::err</a></div><div class="ttdeci">struct wcserr * err</div><div class="ttdef"><b>Definition:</b> spc.h:830</div></div>
-<div class="ttc" id="structspcprm_html_add01b70b4a074a7bdccff378ab61a948"><div class="ttname"><a href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">spcprm::spxP2S</a></div><div class="ttdeci">int(* spxP2S)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:836</div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">SPCERR_NO_CHANGE</a></div><div class="ttdef"><b>Definition:</b> spc.h:784</div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">SPCERR_NULL_POINTER</a></div><div class="ttdef"><b>Definition:</b> spc.h:786</div></div>
+<div class="ttc" id="structspcprm_html_a6d4124d4db8f7addcbfee99a8634522e"><div class="ttname"><a href="structspcprm.html#a6d4124d4db8f7addcbfee99a8634522e">spcprm::err</a></div><div class="ttdeci">struct wcserr * err</div><div class="ttdef"><b>Definition:</b> spc.h:833</div></div>
+<div class="ttc" id="structspcprm_html_add01b70b4a074a7bdccff378ab61a948"><div class="ttname"><a href="structspcprm.html#add01b70b4a074a7bdccff378ab61a948">spcprm::spxP2S</a></div><div class="ttdeci">int(* spxP2S)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:839</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3bae000828492cbedc0502f757d8b892606">SPCERR_NO_CHANGE</a></div><div class="ttdef"><b>Definition:</b> spc.h:787</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba7c5e0d09fac9f441e39f3cf28801961f">SPCERR_NULL_POINTER</a></div><div class="ttdef"><b>Definition:</b> spc.h:789</div></div>
 <div class="ttc" id="spc_8h_html_af2ee6399a65f2467841be79e4bbb41c3"><div class="ttname"><a href="spc_8h.html#af2ee6399a65f2467841be79e4bbb41c3">spcset</a></div><div class="ttdeci">int spcset(struct spcprm *spc)</div><div class="ttdoc">Setup routine for the spcprm struct. </div></div>
-<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">SPCERR_BAD_X</a></div><div class="ttdef"><b>Definition:</b> spc.h:788</div></div>
-<div class="ttc" id="structspcprm_html_afb6a33994ad13f402efb68d20a97eee1"><div class="ttname"><a href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">spcprm::spxS2P</a></div><div class="ttdeci">int(* spxS2P)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:839</div></div>
+<div class="ttc" id="spc_8h_html_a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615"><div class="ttname"><a href="spc_8h.html#a51ba1ce5380fd2e7693c37554d18fc3ba3ba9183c7c3dace15eef0606980fd615">SPCERR_BAD_X</a></div><div class="ttdef"><b>Definition:</b> spc.h:791</div></div>
+<div class="ttc" id="structspcprm_html_afb6a33994ad13f402efb68d20a97eee1"><div class="ttname"><a href="structspcprm.html#afb6a33994ad13f402efb68d20a97eee1">spcprm::spxS2P</a></div><div class="ttdeci">int(* spxS2P)(SPX_ARGS)</div><div class="ttdef"><b>Definition:</b> spc.h:842</div></div>
 <div class="ttc" id="spx_8h_html"><div class="ttname"><a href="spx_8h.html">spx.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Feb 7 2016 21:49:50 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 5 2016 22:55:30 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.10
 </small></address>

@@ -6862,7 +6862,7 @@ char *wcsulextext;
 #line 1 "wcsulex.l"
 /*============================================================================
 
-  WCSLIB 5.14 - an implementation of the FITS WCS standard.
+  WCSLIB 5.15 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2016, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -6884,7 +6884,7 @@ char *wcsulextext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.c,v 5.14 2016/02/07 10:49:31 mcalabre Exp $
+  $Id: wcsulex.c,v 5.15 2016/04/05 12:55:11 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -7164,7 +7164,7 @@ YY_DECL
 	*scale = 1.0;
 	
 	/* Avert a flex-induced memory leak. */
-	if (YY_CURRENT_BUFFER->yy_input_file == stdin) {
+	if (YY_CURRENT_BUFFER && YY_CURRENT_BUFFER->yy_input_file == stdin) {
 	  wcsulex_delete_buffer(YY_CURRENT_BUFFER);
 	}
 	

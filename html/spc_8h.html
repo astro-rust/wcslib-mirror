@@ -18,7 +18,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.14</span>
+   &#160;<span id="projectnumber">5.15</span>
    </div>
   </td>
  </tr>
@@ -1059,7 +1059,8 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
  <code><b>VELREF</b></code> takes precedence over <code><b>CTYPE</b>ia</code> in defining the Doppler frame, e.g. <div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;ctypeA = &#39;VELO-HEL&#39;</div>
 <div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;velref = 1</div>
 </div><!-- fragment --> <br />
- returns ctype = '<code><b>VOPT</b></code>' with specsys set to 'LSRK'.</td></tr>
+ returns ctype = '<code><b>VOPT</b></code>' with specsys set to 'LSRK'. <br />
+ If omitted from the header, the default value of <code><b>VELREF</b></code> is 0.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">ctype</td><td>Translated <code><b>CTYPE</b>ia</code> keyvalue, or a copy of ctypeA if no translation was performed (in which case any trailing blanks in ctypeA will be replaced with nulls). </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">specsys</td><td>Doppler reference frame indicated by <code><b>VELREF</b></code> or else by <code><b>CTYPE</b>ia</code> with value corresponding to the SPECSYS keyvalue in the FITS WCS standard. May be returned blank if neither specifies a Doppler frame, e.g. ctypeA = '<code><b>FELO</b></code>' and velref%256 == 0.</td></tr>
   </table>
@@ -1351,7 +1352,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Feb 7 2016 21:49:51 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Tue Apr 5 2016 22:55:31 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.10
 </small></address>
