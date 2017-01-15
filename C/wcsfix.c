@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 5.15.1.1 2016/04/05 12:58:35 mcalabre Exp $
+  $Id: wcsfix.c,v 5.15.1.2 2017/01/15 02:14:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -484,7 +484,7 @@ int spcfix(struct wcsprm *wcs)
   static const char *function = "spcfix";
 
   char ctype[9], specsys[9];
-  int  i, status, velref;
+  int  i, status;
   struct wcserr **err;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
@@ -518,7 +518,7 @@ int spcfix(struct wcsprm *wcs)
         } else {
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
             "Changed CTYPE%d from '%s' to '%s' (VELREF=%d)", i+1,
-            wcs->ctype[i], ctype, velref);
+            wcs->ctype[i], ctype, wcs->velref);
           status = 0;
         }
 
