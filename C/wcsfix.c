@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 5.15 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2016, Mark Calabretta
+  WCSLIB 5.16 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2017, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 5.15 2016/04/05 12:55:10 mcalabre Exp $
+  $Id: wcsfix.c,v 5.16 2017/01/15 04:25:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -484,7 +484,7 @@ int spcfix(struct wcsprm *wcs)
   static const char *function = "spcfix";
 
   char ctype[9], specsys[9];
-  int  i, status, velref;
+  int  i, status;
   struct wcserr **err;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
@@ -518,7 +518,7 @@ int spcfix(struct wcsprm *wcs)
         } else {
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
             "Changed CTYPE%d from '%s' to '%s' (VELREF=%d)", i+1,
-            wcs->ctype[i], ctype, velref);
+            wcs->ctype[i], ctype, wcs->velref);
           status = 0;
         }
 
