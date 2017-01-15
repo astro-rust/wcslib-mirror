@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.15.1.1 2016/04/05 12:58:35 mcalabre Exp $
+  $Id: dis.h,v 5.15.1.2 2017/01/15 02:13:41 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.15 - C routines that implement the FITS World Coordinate System
@@ -264,7 +264,7 @@
 * WAT uses all but the radial terms: 3, 11, 23, 39, and 59.  While the mapping
 * between WAT's monomial coefficients and TPD is fairly simple, for its
 * expression in terms of a sum of Chebyshev or Legendre polynomials it is much
-* less so. 
+* less so.
 *
 * Summary of the dis routines
 * ---------------------------
