@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspcspxe.c,v 5.16 2017/01/15 04:25:02 mcalabre Exp $
+  $Id: tspcspxe.c,v 5.16.1.1 2017/01/15 04:29:01 mcalabre Exp $
 *=============================================================================
 *
 * tspcspxe tests function spcspxe() by deliberately generating an error.

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 5.16 2017/01/15 04:25:01 mcalabre Exp $
+  $Id: fitshdr.l,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner

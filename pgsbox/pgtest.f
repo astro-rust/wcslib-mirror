@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgtest.f,v 5.16 2017/01/15 04:25:03 mcalabre Exp $
+* $Id: pgtest.f,v 5.16.1.1 2017/01/15 04:29:04 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================

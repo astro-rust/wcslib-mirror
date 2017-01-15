@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.h,v 5.16 2017/01/15 04:25:01 mcalabre Exp $
+  $Id: wcserr.h,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.16 - C routines that implement the FITS World Coordinate System
