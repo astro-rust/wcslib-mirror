@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.15 - an implementation of the FITS WCS standard.
+  WCSLIB 5.16 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2017, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspcspxe.c,v 5.15.1.2 2017/01/15 04:14:22 mcalabre Exp $
+  $Id: tspcspxe.c,v 5.16 2017/01/15 04:25:02 mcalabre Exp $
 *=============================================================================
 *
 * tspcspxe tests function spcspxe() by deliberately generating an error.
