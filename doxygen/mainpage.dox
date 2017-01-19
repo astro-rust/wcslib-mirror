@@ -40,7 +40,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 5.16.1.1 2017/01/15 04:29:03 mcalabre Exp $
+  $Id: mainpage.dox,v 5.16.1.2 2017/01/19 03:59:53 mcalabre Exp $
 @endverbatim
 */
 
@@ -76,9 +76,16 @@ The FITS WCS standard is described in
 - "Mapping on the HEALPix Grid" (HPX),
    Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, 381, 865
 
+- "Representing the 'Butterfly' Projection in FITS: Projection Code XPH"
+   (XPH), Calabretta, M.R., & Lowe, S.R. 2013, PASA, 30, e050
+
+- "Representations of time coordinates in FITS: Time and relative dimension in
+   space", Rots, A.H., Bunclark, P.S., Calabretta, M.R., Allen, S.L.,
+   Manchester R.N., & Thompson, W.T. 2015, A&A, 574, A36
+
 Reprints of all published papers may be obtained from NASA's Astrophysics
 Data System (ADS), http://adsabs.harvard.edu/.  Reprints of Papers I, II
-(+HPX) and III are available from
+(including HPX & XPH), and III are available from
 http://www.atnf.csiro.au/people/Mark.Calabretta.  This site also includes
 errata and supplementary material for Papers I, II and III.
 
@@ -97,16 +104,15 @@ Several implementations of the FITS WCS standards are available:
     http://www.atnf.csiro.au/people/Mark.Calabretta/WCS/<I></I>.  The
     remainder of this manual describes its use.
 
-  - @b wcstools, developed by Doug Mink, may be obtained from
+  - @b wcstools, developed by Jessica Mink, may be obtained from
     http://tdc-www.harvard.edu/software/wcstools/<I></I>.
 
   - @b AST, developed by David Berry within the U.K. Starlink project,
     http://www.starlink.ac.uk/ast/ and now supported by JAC, Hawaii
-    http://starlink.jach.hawaii.edu/starlink/<I></I>.
-    @n@n
-    A useful utility for experimenting with FITS WCS descriptions (similar to
-    @a wcsgrid) is also provided; go to the above site and then look at the
-    section entitled "FITS-WCS Plotting Demo".
+    http://starlink.jach.hawaii.edu/starlink/<I></I>.  A useful utility for
+    experimenting with FITS WCS descriptions (similar to @a wcsgrid) is also
+    provided; go to the above site and then look at the section entitled
+    "FITS-WCS Plotting Demo".
 
   - @b SolarSoft, http://sohowww.nascom.nasa.gov/solarsoft/<I></I>, primarily
     an IDL-based system for analysis of Solar physics data, contains a module
@@ -1064,7 +1070,7 @@ as can be seen by running
   ldd <application>
 @endverbatim
 
-Later, when WCSLIB 5.16 is installed, the library symbolic links will become
+Later, when WCSLIB  5.5 is installed, the library symbolic links will become
 
 @verbatim
   libwcs.so     -> libwcs.so.5
