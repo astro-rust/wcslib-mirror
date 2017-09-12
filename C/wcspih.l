@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.16.1.2 2017/09/12 12:42:37 mcalabre Exp $
+  $Id: wcspih.l,v 5.16.1.3 2017/09/12 14:20:01 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -153,8 +153,8 @@ INLINE " "*(\/.*)?
 char *wcspih_hdr;
 int  wcspih_nkeyrec;
 
-int wcspih_final(int alts[], int ndp[], int ndq[], int distran,
-        double dsstmp[], char *wat[], int *nwcs, struct wcsprm **wcs);
+int wcspih_final(int ndp[], int ndq[], int distran, double dsstmp[],
+        char *wat[], int *nwcs, struct wcsprm **wcs);
 int wcspih_inits(int naxis, int alts[], int dpq[], int npv[], int nps[],
         int ndp[], int ndq[], int distran, int *nwcs, struct wcsprm **wcs);
 void wcspih_naxes(int naxis, int i, int j, char a, int distype, int alts[],
@@ -1952,8 +1952,7 @@ jmp_buf wcspih_abort_jmp_env;
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    status = wcspih_final(alts, ndp, ndq, distran, dsstmp, wat, nwcs,
-	                        wcs);
+	    status = wcspih_final(ndp, ndq, distran, dsstmp, wat, nwcs, wcs);
 	    free(watstr);
 	    return status;
 	  }
@@ -2206,7 +2205,6 @@ int wcspih_vsource(double *zsource, double vsource)
 *---------------------------------------------------------------------------*/
 
 int wcspih_final(
-  int alts[],
   int ndp[],
   int ndq[],
   int distran,
