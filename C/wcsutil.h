@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: wcsutil.h,v 5.16.1.2 2017/09/12 14:14:58 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.16 - C routines that implement the FITS World Coordinate System
@@ -313,10 +313,6 @@
 * Given:
 *   buf       char *    The string containing the value
 *
-*   format    char *    The formatting directive, such as "%lf".  This
-*                       may be any of the forms accepted by sscanf(), but
-*                       should only include a single formatting directive.
-*
 * Returned:
 *   value     double *  The double value parsed from the string.
 *
@@ -373,7 +369,7 @@ void wcsutil_setAll(int nvec, int nelem, double *first);
 void wcsutil_setAli(int nvec, int nelem, int *first);
 void wcsutil_setBit(int nelem, const int *sel, int bits, int *array);
 char *wcsutil_fptr2str(int (*func)(void), char hext[19]);
-int  wcsutil_str2double(const char *buf, const char *format, double *value);
+int  wcsutil_str2double(const char *buf, double *value);
 void wcsutil_double2str(char *buf, const char *format, double value);
 int    wcsutil_dpkey_int(const struct dpkey *dp);
 double wcsutil_dpkey_double(const struct dpkey *dp);
