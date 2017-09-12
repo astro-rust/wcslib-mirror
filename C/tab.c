@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 5.16.1.2 2017/09/12 13:07:57 mcalabre Exp $
+  $Id: tab.c,v 5.16.1.3 2017/09/12 14:21:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1432,8 +1432,8 @@ int tabedge(struct tabprm* tab)
 int tabrow(struct tabprm* tab, const double *wp)
 
 {
-  int iv, M, m, nv, offset;
-  unsigned int eq, gt, lt;
+  int M, m, offset;
+  unsigned int eq, gt, iv, lt, nv;
   const double tol = 1e-10;
   double *cp, w;
 
@@ -1529,8 +1529,8 @@ int tabvox(
   unsigned int *vox)
 
 {
-  int i, iv, jv, M, m, nv;
-  unsigned int eq, et, gt, lt, vox2[16];
+  int i, M, m;
+  unsigned int eq, et, gt, iv, jv, lt, nv, vox2[16];
   const double tol = 1e-10;
   double coord[16], *cp, dv, w, wgt;
 
