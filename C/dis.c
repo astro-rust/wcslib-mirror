@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: dis.c,v 5.16.1.2 2017/09/12 13:03:32 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2998,7 +2998,7 @@ int cheleg(int kind, int m, int n, double coeffm[], double coeffn[])
 /*--------------------------------------------------------------------------*/
 
 int dispoly(
-  int inverse,
+  int dummy,
   const int iparm[],
   const double dparm[],
   int Nhat,
