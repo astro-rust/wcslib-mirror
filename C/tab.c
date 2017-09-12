@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: tab.c,v 5.16.1.2 2017/09/12 13:07:57 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -411,7 +411,7 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
 
 /*--------------------------------------------------------------------------*/
 
-int tabcmp(int cmp,
+int tabcmp(int dummy,
            double tol,
            const struct tabprm *tab1,
            const struct tabprm *tab2,
