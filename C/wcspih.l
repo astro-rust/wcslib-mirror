@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: wcspih.l,v 5.16.1.2 2017/09/12 12:42:37 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -1952,8 +1952,10 @@ jmp_buf wcspih_abort_jmp_env;
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    return wcspih_final(alts, ndp, ndq, distran, dsstmp, wat, nwcs,
+	    status = wcspih_final(alts, ndp, ndq, distran, dsstmp, wat, nwcs,
 	                        wcs);
+	    free(watstr);
+	    return status;
 	  }
 	}
 
@@ -2465,8 +2467,6 @@ int wcspih_final(
     }
 
     disp->ndp = idp;
-
-    free(wat[0]);
   }
 
   return 0;
