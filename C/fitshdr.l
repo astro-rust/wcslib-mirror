@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: fitshdr.l,v 5.16.1.2 2017/09/12 13:30:44 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -261,7 +261,7 @@ const char *fitshdr_errmsg[] = {
 
 <VALUE>{INT64} {
 	  /* 64-bit signed integer keyvalue (up to 18 digits). */
-	  if (wcsutil_str2double(yytext, "%lf", &dtmp)) {
+	  if (wcsutil_str2double(yytext, &dtmp)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	
@@ -344,7 +344,7 @@ const char *fitshdr_errmsg[] = {
 <VALUE>{FLOAT} {
 	  /* Float keyvalue. */
 	  kptr->type = 5;
-	  if (wcsutil_str2double(yytext, "%lf", &(kptr->keyvalue.f))) {
+	  if (wcsutil_str2double(yytext, &(kptr->keyvalue.f))) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	  }
@@ -373,7 +373,7 @@ const char *fitshdr_errmsg[] = {
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, "%lf", kptr->keyvalue.c)) {
+	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	  }
@@ -383,7 +383,7 @@ const char *fitshdr_errmsg[] = {
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, "%lf", kptr->keyvalue.c+1)) {
+	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c+1)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
 	  }

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: wcsulex.l,v 5.16.1.2 2017/09/12 13:30:44 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -870,7 +870,7 @@ sqrt" "*"(" {
 
 <EXPON>" "*"("" "*{FLOAT}" "*")" {
 	  sscanf(yytext, " (%s)", ctmp);
-	  wcsutil_str2double(ctmp, "%lf", &dexp);
+	  wcsutil_str2double(ctmp, &dexp);
 	  expon *= dexp;
 	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
