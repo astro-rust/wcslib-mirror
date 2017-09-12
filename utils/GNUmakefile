@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.16.1.1 2017/01/15 04:29:04 mcalabre Exp $
+# $Id: GNUmakefile,v 5.16.1.2 2017/09/12 04:13:54 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -108,11 +108,11 @@ $(WCSLIB) :
 
 install : build
 	-  if [ ! -d "$(BINDIR)" ] ; then \
-	     $(INSTALL) -d -m 2775 $(BINDIR) ; \
+	     $(INSTALL) -d -m 775 $(BINDIR) ; \
 	   fi
 	   $(INSTALL) -m 755 $(UTILS) $(BINDIR)
 	-  if [ ! -d "$(MANDIR)" ] ; then \
-	     $(INSTALL) -d -m 2775 $(MANDIR)/man1 ; \
+	     $(INSTALL) -d -m 775 $(MANDIR)/man1 ; \
 	   fi
 	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
 
