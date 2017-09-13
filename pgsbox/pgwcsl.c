@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.c,v 5.16.1.1 2017/01/15 04:29:04 mcalabre Exp $
+  $Id: pgwcsl.c,v 5.16.1.2 2017/09/13 00:30:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -204,7 +204,7 @@ int *ierr;
 
   } else if (*opcode == 0) {
     /* Initialize. */
-    if (*nli < WCSLEN) {
+    if (*nli < (int)WCSLEN) {
       *ierr = 1;
       return;
     }
