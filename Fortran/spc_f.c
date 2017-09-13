@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: spc_f.c,v 5.16.1.2 2017/09/13 00:26:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -143,7 +143,8 @@ int spcpti_(int *spc, const int *what, const int *value, const int *m)
 int spcget_(const int *spc, const int *what, void *value)
 
 {
-  int  k, m;
+  unsigned int l;
+  int  m;
   char *cvalp;
   int  *ivalp;
   double *dvalp;
@@ -192,11 +193,11 @@ int spcget_(const int *spc, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (spcp->err) {
       ispcp = (int *)(spcp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(ispcp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }

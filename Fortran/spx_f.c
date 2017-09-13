@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: spx_f.c,v 5.16.1.2 2017/09/13 00:26:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -42,7 +42,7 @@
 int spxget_(const int *spx, const int *what, void *value)
 
 {
-  int  k;
+  unsigned int l;
   int  *ivalp;
   const int *ispxp;
   const struct spxprm *spxp;
@@ -56,11 +56,11 @@ int spxget_(const int *spx, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (spxp->err) {
       ispxp = (int *)(spxp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(ispxp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }

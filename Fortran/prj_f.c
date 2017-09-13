@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: prj_f.c,v 5.16.1.2 2017/09/13 00:26:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -142,7 +142,8 @@ int prjpti_(int *prj, const int *what, const int *value, const int *m)
 int prjget_(const int *prj, const int *what, void *value)
 
 {
-  int  k, m;
+  unsigned int l;
+  int  m;
   char *cvalp;
   int  *ivalp;
   double *dvalp;
@@ -213,11 +214,11 @@ int prjget_(const int *prj, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (prjp->err) {
       iprjp = (int *)(prjp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(iprjp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }

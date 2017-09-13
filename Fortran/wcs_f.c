@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: wcs_f.c,v 5.16.1.2 2017/09/13 00:26:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -338,6 +338,7 @@ int wcspti_(int *wcs, const int *what, const int *value, const int *i,
 int wcsget_(const int *wcs, const int *what, void *value)
 
 {
+  unsigned int l;
   int i, j, k, naxis;
   char   *cvalp;
   int    *ivalp;
@@ -585,21 +586,21 @@ int wcsget_(const int *wcs, const int *what, void *value)
   case WCS_LIN:
     /* Copy the contents of the linprm struct. */
     iwcsp = (int *)(&(wcsp->lin));
-    for (k = 0; k < LINLEN; k++) {
+    for (l = 0; l < LINLEN; l++) {
       *(ivalp++) = *(iwcsp++);
     }
     break;
   case WCS_CEL:
     /* Copy the contents of the celprm struct. */
     iwcsp = (int *)(&(wcsp->cel));
-    for (k = 0; k < CELLEN; k++) {
+    for (l = 0; l < CELLEN; l++) {
       *(ivalp++) = *(iwcsp++);
     }
     break;
   case WCS_SPC:
     /* Copy the contents of the spcprm struct. */
     iwcsp = (int *)(&(wcsp->spc));
-    for (k = 0; k < SPCLEN; k++) {
+    for (l = 0; l < SPCLEN; l++) {
       *(ivalp++) = *(iwcsp++);
     }
     break;
@@ -607,11 +608,11 @@ int wcsget_(const int *wcs, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (wcsp->err) {
       iwcsp = (int *)(wcsp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(iwcsp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }

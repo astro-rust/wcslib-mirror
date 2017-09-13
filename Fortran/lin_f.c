@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: lin_f.c,v 5.16.1.2 2017/09/13 00:26:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -147,7 +147,8 @@ int linpti_(int *lin, const int *what, const int *value,
 int linget_(const int *lin, const int *what, void *value)
 
 {
-  int i, j, k, naxis;
+  unsigned int l;
+  int i, j, naxis;
   int *ivalp;
   double *dvalp;
   struct disprm **disvalp;
@@ -234,11 +235,11 @@ int linget_(const int *lin, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (linp->err) {
       ilinp = (int *)(linp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(ilinp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }
