@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.16.1.1 2017/01/15 04:29:02 mcalabre Exp $
+  $Id: dis_f.c,v 5.16.1.2 2017/09/13 00:26:48 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -112,7 +112,7 @@ int disput_(
   const int *what,
   const void *value,
   const int *j,
-  const int *k)
+  const int *dummy)
 
 {
   int j0;
@@ -195,6 +195,7 @@ int dispti_(const int *deref, int *dis, const int *what, const int *value,
 int disget_(const int *deref, const int *dis, const int *what, void *value)
 
 {
+  unsigned int l;
   int j, k, naxis;
   char   *cvalp;
   int    *ivalp;
@@ -296,11 +297,11 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (disp->err) {
       idisp = (int *)(disp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(idisp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }
