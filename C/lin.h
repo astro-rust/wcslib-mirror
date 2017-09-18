@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: lin.h,v 5.16.1.2 2017/09/18 08:20:39 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.16 - C routines that implement the FITS World Coordinate System
@@ -488,7 +488,7 @@
 =       {
 =         struct disprm *dispre;
 =
-=         dispre = malloc(sizeof(struct disprm);
+=         dispre = malloc(sizeof(struct disprm));
 =         dispre->flag = -1;
 =         lindis(1, lin, dispre);
 =           :
