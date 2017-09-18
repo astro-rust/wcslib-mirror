@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 5.16.1.2 2017/09/12 14:14:58 mcalabre Exp $
+  $Id: wcsutil.h,v 5.16.1.3 2017/09/18 06:03:26 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.16 - C routines that implement the FITS World Coordinate System
@@ -326,7 +326,7 @@
 *
 * Given and returned:
 *   dp        const struct dpkey *
-*                       Parsed contents of a DPja or DQia keyrecords.
+*                       Parsed contents of a DPja or DQia keyrecord.
 *
 * Function return value:
 *             int       The record's value as int.
@@ -341,7 +341,7 @@
 *
 * Given and returned:
 *   dp        const struct dpkey *
-*                       Parsed contents of a DPja or DQia keyrecords.
+*                       Parsed contents of a DPja or DQia keyrecord.
 *
 * Function return value:
 *             double    The record's value as double.
