@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.17 2017/09/18 08:44:24 mcalabre Exp $
+  $Id: tdis1.c,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from

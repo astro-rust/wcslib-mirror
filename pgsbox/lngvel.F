@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lngvel.F,v 5.17 2017/09/18 08:44:25 mcalabre Exp $
+* $Id: lngvel.F,v 5.17.1.1 2017/09/18 08:46:01 mcalabre Exp $
 *=======================================================================
 *
 * LNGVEL defines a longitude/velocity coordinate system for PGSBOX.

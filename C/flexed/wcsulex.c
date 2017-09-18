@@ -6884,7 +6884,7 @@ char *wcsulextext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.c,v 5.17 2017/09/18 08:44:24 mcalabre Exp $
+  $Id: wcsulex.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a

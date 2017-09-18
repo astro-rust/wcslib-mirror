@@ -4006,7 +4006,7 @@ char *wcsutrntext;
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutrn.c,v 5.17 2017/09/18 08:44:24 mcalabre Exp $
+  $Id: wcsutrn.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
