@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.16.1.1 2017/01/15 04:28:59 mcalabre Exp $
+  $Id: wcs.c,v 5.16.1.2 2017/09/18 08:21:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -813,6 +813,7 @@ int wcssub(
       for (j = 0; j < naxis; j++) {
         if (map[j] == 0) continue;
 
+        /* Axis numbers in axmap[] are 0-relative. */
         for (jhat = 0; jhat < 10; jhat++) {
           axmap[jhat] = -1;
         }
@@ -836,7 +837,7 @@ int wcssub(
           }
         }
 
-        if (Nhat < 0 || (Nhat == 0 && 1 < ndp) || naxis < Nhat) {
+        if (Nhat < 0 || (Nhat == 0 && 1 < ndp) || naxis < Nhat || 10 < Nhat) {
           status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
             "NAXES was not set (or bad) for %s distortion on axis %d",
             dissrc->dtype[j], j+1);
@@ -913,7 +914,7 @@ int wcssub(
     }
   }
 
-  /* Reset WCSNPV, WCSNPS, and DISNDP. */
+  /* Reset NPVMAX, NPSMAX, and NDPMAX. */
   wcsnpv(npv);
   wcsnps(nps);
   disndp(ndp);
