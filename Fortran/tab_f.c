@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.16 - an implementation of the FITS WCS standard.
+  WCSLIB 5.17 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2017, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 5.16 2017/01/15 04:25:02 mcalabre Exp $
+  $Id: tab_f.c,v 5.17 2017/09/18 08:44:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -139,6 +139,7 @@ int tabpti_(int *tab, const int *what, const int *value, const int *m,
 int tabget_(const int *tab, const int *what, void *value)
 
 {
+  unsigned int l;
   int i, k, m, n;
   int    *ivalp;
   double *dvalp;
@@ -222,11 +223,11 @@ int tabget_(const int *tab, const int *what, void *value)
     /* Copy the contents of the wcserr struct. */
     if (tabp->err) {
       itabp = (int *)(tabp->err);
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(itabp++);
       }
     } else {
-      for (k = 0; k < ERRLEN; k++) {
+      for (l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }
