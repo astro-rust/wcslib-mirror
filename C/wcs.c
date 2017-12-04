@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+  $Id: wcs.c,v 5.17.1.2 2017/12/04 04:42:57 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -139,11 +139,14 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
 {
   static const char *function = "wcsini";
 
-  int i, j, k, status;
+  int i, j, k, npvmax, npsmax, status;
   double *cd;
   struct wcserr **err;
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  npvmax = wcsnpv(-1);
+  npsmax = wcsnps(-1);
 
   /* Initialize error message handling. */
   err = &(wcs->err);
@@ -202,8 +205,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
      wcs->crval == 0x0 ||
      wcs->cunit == 0x0 ||
      wcs->ctype == 0x0 ||
-     (NPVMAX && wcs->pv == 0x0) ||
-     (NPSMAX && wcs->ps == 0x0) ||
+     (npvmax && wcs->pv == 0x0) ||
+     (npsmax && wcs->ps == 0x0) ||
      wcs->cd    == 0x0 ||
      wcs->crota == 0x0 ||
      wcs->colax == 0x0 ||
@@ -214,8 +217,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
     /* Was sufficient allocated previously? */
     if (wcs->m_flag == WCSSET &&
        (wcs->m_naxis < naxis  ||
-        wcs->npvmax  < NPVMAX ||
-        wcs->npsmax  < NPSMAX)) {
+        wcs->npvmax  < npvmax ||
+        wcs->npsmax  < npsmax)) {
       /* No, free it. */
       wcsfree(wcs);
     }
@@ -327,8 +330,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->pv = wcs->m_pv;
 
       } else {
-        if (NPVMAX) {
-          if ((wcs->pv = calloc(NPVMAX, sizeof(struct pvcard))) == 0x0) {
+        if (npvmax) {
+          if ((wcs->pv = calloc(npvmax, sizeof(struct pvcard))) == 0x0) {
             wcsfree(wcs);
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
@@ -336,7 +339,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
           wcs->pv = 0x0;
         }
 
-        wcs->npvmax  = NPVMAX;
+        wcs->npvmax  = npvmax;
 
         wcs->m_flag  = WCSSET;
         wcs->m_naxis = naxis;
@@ -350,8 +353,8 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
         wcs->ps = wcs->m_ps;
 
       } else {
-        if (NPSMAX) {
-          if ((wcs->ps = calloc(NPSMAX, sizeof(struct pscard))) == 0x0) {
+        if (npsmax) {
+          if ((wcs->ps = calloc(npsmax, sizeof(struct pscard))) == 0x0) {
             wcsfree(wcs);
             return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
           }
@@ -359,7 +362,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
           wcs->ps = 0x0;
         }
 
-        wcs->npsmax  = NPSMAX;
+        wcs->npsmax  = npsmax;
 
         wcs->m_flag  = WCSSET;
         wcs->m_naxis = naxis;
