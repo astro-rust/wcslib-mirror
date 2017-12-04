@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+  $Id: dis.c,v 5.17.1.2 2017/12/04 04:42:32 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -151,9 +151,12 @@ int disini(int alloc, int naxis, struct disprm *dis)
 {
   static const char *function = "disini";
 
+  int ndpmax;
   struct wcserr **err;
 
   if (dis == 0x0) return DISERR_NULL_POINTER;
+
+  ndpmax = disndp(-1);
 
   /* Initialize error message handling. */
   err = &(dis->err);
@@ -197,13 +200,13 @@ int disini(int alloc, int naxis, struct disprm *dis)
   /* Allocate memory for arrays if required. */
   if (alloc ||
       dis->dtype  == 0x0 ||
-      (NDPMAX && dis->dp == 0x0) ||
+      (ndpmax && dis->dp == 0x0) ||
       dis->maxdis == 0x0) {
 
     /* Was sufficient allocated previously? */
     if (dis->m_flag == DISSET &&
        (dis->m_naxis < naxis  ||
-        dis->ndpmax  < NDPMAX)) {
+        dis->ndpmax  < ndpmax)) {
       /* No, free it. */
       disfree(dis);
     }
@@ -231,8 +234,8 @@ int disini(int alloc, int naxis, struct disprm *dis)
         dis->dp = dis->m_dp;
 
       } else {
-        if (NDPMAX) {
-          if ((dis->dp = calloc(NDPMAX, sizeof(struct dpkey))) == 0x0) {
+        if (ndpmax) {
+          if ((dis->dp = calloc(ndpmax, sizeof(struct dpkey))) == 0x0) {
             disfree(dis);
             return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
           }
@@ -240,7 +243,7 @@ int disini(int alloc, int naxis, struct disprm *dis)
           dis->dp = 0x0;
         }
 
-        dis->ndpmax  = NDPMAX;
+        dis->ndpmax  = ndpmax;
 
         dis->m_flag  = DISSET;
         dis->m_naxis = naxis;
@@ -273,7 +276,7 @@ int disini(int alloc, int naxis, struct disprm *dis)
 
   memset(dis->dtype,  0, naxis*sizeof(char [72]));
   dis->ndp = 0;
-  memset(dis->dp,     0, NDPMAX*sizeof(struct dpkey));
+  memset(dis->dp,     0, ndpmax*sizeof(struct dpkey));
   memset(dis->maxdis, 0, naxis*sizeof(double));
   dis->totdis = 0.0;
 
@@ -301,14 +304,14 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
       "naxis must be positive (got %d)", naxis);
   }
 
-  ndp = NDPMAX;
-  NDPMAX = dissrc->ndpmax;
+  ndp = disndp(-1);
+  disndp(dissrc->ndpmax);
 
   if ((status = disini(alloc, naxis, disdst))) {
     return status;
   }
 
-  NDPMAX = ndp;
+  disndp(ndp);
 
   memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [72]));
 
