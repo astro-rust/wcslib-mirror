@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+  $Id: wcsunits.c,v 5.17.1.2 2017/12/05 07:40:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -94,11 +94,10 @@ int wcsunits(
   double *power)
 
 {
-  return wcsunitse(
-    have, want, scale, offset, power, 0x0);
+  return wcsunitse(have, want, scale, offset, power, 0x0);
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+/*--------------------------------------------------------------------------*/
 
 int wcsunitse(
   const char have[],
