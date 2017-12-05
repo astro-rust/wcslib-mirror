@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 5.17.1.1 2017/09/18 08:46:01 mcalabre Exp $
+  $Id: HPXcvt.c,v 5.17.1.2 2017/12/05 00:37:06 mcalabre Exp $
 *=============================================================================
 *
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
@@ -81,6 +81,7 @@ struct healpix {
                         /*   2: south.                                */
   char  quad;		/* Recentre longitude on quadrant (modulo 4). */
   int   nside;		/* Dimension of a base-resolution pixel.      */
+  int   padding;	/* (Dummy inserted for alignment purposes.)   */
   long  npix;		/* Total number of pixels in the data array.  */
   float *data;		/* Pointer to memory allocated to hold data.  */
 };
