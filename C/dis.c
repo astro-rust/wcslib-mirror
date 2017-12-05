@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.17.1.3 2017/12/05 07:23:56 mcalabre Exp $
+  $Id: dis.c,v 5.17.1.4 2017/12/05 21:13:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -338,7 +338,7 @@ int disfree(struct disprm *dis)
   if (dis == 0x0) return DISERR_NULL_POINTER;
 
   if (dis->flag != -1) {
-    /* Optionally allocated by disini() for given parameters. */
+    /* Optionally allocated by disinit() for given parameters. */
     if (dis->m_flag == DISSET) {
       if (dis->dtype  == dis->m_dtype)  dis->dtype  = 0x0;
       if (dis->dp     == dis->m_dp)     dis->dp     = 0x0;
