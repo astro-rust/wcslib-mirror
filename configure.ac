@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+# $Id: configure.ac,v 5.17.1.2 2017/12/05 00:43:37 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [5.17], [mark@calabretta.id.au], [wcslib-5.17])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 5.17.1.1 $])
+AC_REVISION([$Revision: 5.17.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -227,6 +227,7 @@ AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
 # Library and installation utilities.
 #------------------------------------
 # Static library generation.
+AC_SUBST([ARFLAGS])
 AC_PROG_RANLIB
 
 # Shared library generation.
