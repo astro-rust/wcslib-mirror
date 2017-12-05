@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 5.17.1.2 2017/12/05 01:38:46 mcalabre Exp $
+  $Id: wcsbth.l,v 5.17.1.3 2017/12/05 07:46:39 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -2766,10 +2766,6 @@ int wcsbth_init1(
       return 2;
     }
 
-    /* Record the current values of NPVMAX and NPSMAX. */
-    npvmax = wcsnpv(-1);
-    npsmax = wcsnps(-1);
-
     /* Initialize each wcsprm struct. */
     wcsp = *wcs;
     *nwcs = 0;
@@ -2779,9 +2775,10 @@ int wcsbth_init1(
           /* Image-header representations that are not for inheritance
              (icol == 0) or binary table image array representations. */
           wcsp->flag = -1;
-          wcsnpv(alts->npv[icol][ialt]);
-          wcsnps(alts->nps[icol][ialt]);
-          if ((status = wcsini(1, (int)(alts->arridx[icol][ialt]), wcsp))) {
+          npvmax = alts->npv[icol][ialt];
+          npsmax = alts->nps[icol][ialt];
+          if ((status = wcsinit(1, (int)(alts->arridx[icol][ialt]), wcsp,
+                                npvmax, npsmax, -1))) {
             wcsvfree(nwcs, wcs);
             break;
           }
@@ -2811,9 +2808,10 @@ int wcsbth_init1(
       if (alts->pixidx[ialt]) {
         /* Pixel lists representations. */
         wcsp->flag = -1;
-        wcsnpv(alts->pixnpv[ialt]);
-        wcsnps(alts->pixnps[ialt]);
-        if ((status = wcsini(1, (int)(alts->pixidx[ialt]), wcsp))) {
+        npvmax = alts->pixnpv[ialt];
+        npsmax = alts->pixnps[ialt];
+        if ((status = wcsinit(1, (int)(alts->pixidx[ialt]), wcsp, npvmax,
+                              npsmax, -1))) {
           wcsvfree(nwcs, wcs);
           break;
         }
@@ -2841,10 +2839,6 @@ int wcsbth_init1(
         alts->pixidx[ialt] = -1;
       }
     }
-
-    /* Restore the original values of NPVMAX and NPSMAX. */
-    wcsnpv(npvmax);
-    wcsnps(npsmax);
   }
 
   return status;
