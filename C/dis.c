@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.17.1.2 2017/12/04 04:42:32 mcalabre Exp $
+  $Id: dis.c,v 5.17.1.3 2017/12/05 07:23:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -149,14 +149,23 @@ int dpfill(
 int disini(int alloc, int naxis, struct disprm *dis)
 
 {
-  static const char *function = "disini";
+  return disinit(alloc, naxis, dis, -1);
+}
 
-  int ndpmax;
+/*--------------------------------------------------------------------------*/
+
+int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
+
+{
+  static const char *function = "disinit";
+
   struct wcserr **err;
 
+  /* Check inputs. */
   if (dis == 0x0) return DISERR_NULL_POINTER;
 
-  ndpmax = disndp(-1);
+  if (ndpmax < 0) ndpmax = disndp(-1);
+
 
   /* Initialize error message handling. */
   err = &(dis->err);
@@ -304,14 +313,9 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
       "naxis must be positive (got %d)", naxis);
   }
 
-  ndp = disndp(-1);
-  disndp(dissrc->ndpmax);
-
-  if ((status = disini(alloc, naxis, disdst))) {
+  if ((status = disinit(alloc, naxis, disdst, dissrc->ndpmax))) {
     return status;
   }
-
-  disndp(ndp);
 
   memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [72]));
 
