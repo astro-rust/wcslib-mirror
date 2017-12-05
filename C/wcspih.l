@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.17.1.2 2017/12/05 01:38:46 mcalabre Exp $
+  $Id: wcspih.l,v 5.17.1.3 2017/12/05 07:48:29 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -2085,11 +2085,6 @@ int wcspih_inits(
       return WCSHDRERR_MEMORY;
     }
 
-    /* Record the current values of NPVMAX, NPSMAX, and NDPMAX. */
-    npvmax = wcsnpv(-1);
-    npsmax = wcsnps(-1);
-    ndpmax = disndp(-1);
-
     ndis = 0;
     if (distran == SIP) {
       /* DPja.NAXES and DPja.OFFSET.j to be added for SIP (see below and
@@ -2107,9 +2102,9 @@ int wcspih_inits(
     for (ialt = 0; ialt < 27; ialt++) {
       if (alts[ialt]) {
         wcsp->flag = -1;
-        wcsnpv(npv[ialt]);
-        wcsnps(nps[ialt]);
-        if ((status = wcsini(1, alts[ialt], wcsp))) {
+        npvmax = npv[ialt];
+        npsmax = nps[ialt];
+        if ((status = wcsinit(1, alts[ialt], wcsp, npvmax, npsmax, -1))) {
           wcsvfree(nwcs, wcs);
           break;
         }
@@ -2132,9 +2127,9 @@ int wcspih_inits(
 
           /* Attach it to linprm.  Also inits it. */
           ndis++;
-          disndp(ndp[ialt]);
+          ndpmax = ndp[ialt];
           dis->flag = -1;
-          lindis(1, &(wcsp->lin), dis);
+          lindist(1, &(wcsp->lin), dis, ndpmax);
         }
 
         if (dpq[ialt] & 2) {
@@ -2144,9 +2139,9 @@ int wcspih_inits(
 
           /* Attach it to linprm.  Also inits it. */
           ndis++;
-          disndp(ndq[ialt]);
+          ndpmax = ndq[ialt];
           dis->flag = -1;
-          lindis(2, &(wcsp->lin), dis);
+          lindist(2, &(wcsp->lin), dis, ndpmax);
         }
 
         /* On the second pass alts[] indexes the array of wcsprm structs. */
@@ -2159,11 +2154,6 @@ int wcspih_inits(
         alts[ialt] = -1;
       }
     }
-
-    /* Restore the original values of NPVMAX, NPSMAX, and NDPMAX. */
-    wcsnpv(npvmax);
-    wcsnps(npsmax);
-    if (ndis) disndp(ndpmax);
 
 
     /* Translated distortion?  Neither SIP nor DSS have alternates, so the */
