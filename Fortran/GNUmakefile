@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+# $Id: GNUmakefile,v 5.17.1.2 2017/12/05 07:17:38 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -106,25 +106,25 @@ PGPLOTLIB := $(PGPLOTLIB)
 $(WCSLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r $(WCSLIB) $%
+	   $(AR) r$(ARFLAGS) $(WCSLIB) $%
 	-@ $(RM) $%
 
 $(WCSLIB)(%.o) : %.f
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
-	   $(AR) r $(WCSLIB) $%
+	   $(AR) r$(ARFLAGS) $(WCSLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r $(PICLIB) $%
+	   $(AR) r$(ARFLAGS) $(PICLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.f
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r $(PICLIB) $%
+	   $(AR) r$(ARFLAGS) $(PICLIB) $%
 	-@ $(RM) $%
 
 %.i : %.c
