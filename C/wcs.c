@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.17.1.2 2017/12/04 04:42:57 mcalabre Exp $
+  $Id: wcs.c,v 5.17.1.3 2017/12/05 07:43:16 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -137,16 +137,32 @@ int wcsnps(int npsmax) { if (npsmax >= 0) NPSMAX = npsmax; return NPSMAX; }
 int wcsini(int alloc, int naxis, struct wcsprm *wcs)
 
 {
-  static const char *function = "wcsini";
+  return wcsinit(alloc, naxis, wcs, -1, -1, -1);
+}
 
-  int i, j, k, npvmax, npsmax, status;
+/*--------------------------------------------------------------------------*/
+
+int wcsinit(
+  int alloc,
+  int naxis,
+  struct wcsprm *wcs,
+  int npvmax,
+  int npsmax,
+  int ndpmax)
+
+{
+  static const char *function = "wcsinit";
+
+  int i, j, k, status;
   double *cd;
   struct wcserr **err;
 
+  /* Check inputs. */
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  npvmax = wcsnpv(-1);
-  npsmax = wcsnps(-1);
+  if (npvmax < 0) npvmax = wcsnpv(-1);
+  if (npsmax < 0) npsmax = wcsnps(-1);
+
 
   /* Initialize error message handling. */
   err = &(wcs->err);
@@ -482,7 +498,7 @@ int wcsini(int alloc, int naxis, struct wcsprm *wcs)
   wcs->lin.crpix  = wcs->crpix;
   wcs->lin.pc     = wcs->pc;
   wcs->lin.cdelt  = wcs->cdelt;
-  if ((status = linini(0, naxis, &(wcs->lin)))) {
+  if ((status = lininit(0, naxis, &(wcs->lin), ndpmax))) {
     return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
 
@@ -876,8 +892,6 @@ int wcssub(
       npvmax++;
     }
   }
-  npv = wcsnpv(-1);
-  wcsnpv(npvmax);
 
   /* Number of PSi_ma records in the subimage. */
   npsmax = 0;
@@ -887,15 +901,9 @@ int wcssub(
       npsmax++;
     }
   }
-  nps = wcsnps(-1);
-  wcsnps(npsmax);
-
-  /* Number of distortion parameters, if any. */
-  ndp = disndp(-1);
-  disndp(ndpmax);
 
   /* Initialize the destination. */
-  status = wcsini(alloc, *nsub, wcsdst);
+  status = wcsinit(alloc, *nsub, wcsdst, npvmax, npsmax, ndpmax);
 
   for (m = 0; m < 2; m++) {
     if (m == 0) {
@@ -913,14 +921,9 @@ int wcssub(
 
       /* Also inits disdst. */
       disdst->flag = -1;
-      lindis(m+1, &(wcsdst->lin), disdst);
+      lindist(m+1, &(wcsdst->lin), disdst, ndpmax);
     }
   }
-
-  /* Reset NPVMAX, NPSMAX, and NDPMAX. */
-  wcsnpv(npv);
-  wcsnps(nps);
-  disndp(ndp);
 
   if (status) {
     goto cleanup;
@@ -1951,22 +1954,19 @@ int wcsset(struct wcsprm *wcs)
         return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
       }
 
-      ndpmax = disndp(-1);
-      disndp(6+wcs->npv);
+      ndpmax = 6 + wcs->npv;
 
       /* Attach it to linprm.  Also inits it. */
       dis->flag = -1;
       if (strncmp(wcsprj->code, "TPU", 3) == 0) {
         /* Prior distortion. */
-        lindis(1, wcslin, dis);
+        lindist(1, wcslin, dis, ndpmax);
         strcpy(dpq, "DP");
       } else {
         /* Sequent distortion. */
-        lindis(2, wcslin, dis);
+        lindist(2, wcslin, dis, ndpmax);
         strcpy(dpq, "DQ");
       }
-
-      disndp(ndpmax);
 
       /* Yes, the distortion type is "TPV" even for TPU. */
       strcpy(dis->dtype[wcs->lng], "TPV");
