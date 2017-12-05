@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+  $Id: lin.c,v 5.17.1.2 2017/12/05 01:41:54 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -239,14 +239,20 @@ int lindis(int sequence, struct linprm *lin, struct disprm *dis)
   err = &(lin->err);
 
   if (sequence == 1) {
-    if (lin->m_dispre) free(lin->m_dispre);
+    if (lin->m_dispre) {
+      disfree(lin->m_dispre);
+      free(lin->m_dispre);
+    }
 
     lin->dispre   = dis;
     lin->m_flag   = LINSET;
     lin->m_dispre = dis;
 
   } else if (sequence == 2) {
-    if (lin->m_disseq) free(lin->m_disseq);
+    if (lin->m_disseq) {
+      disfree(lin->m_disseq);
+      free(lin->m_disseq);
+    }
 
     lin->disseq   = dis;
     lin->m_flag   = LINSET;
@@ -343,11 +349,20 @@ int lincpy(int alloc, const struct linprm *linsrc, struct linprm *lindst)
   }
 
 cleanup:
-  if (status && (lindst->m_dispre || lindst->m_disseq)) {
-    if (lindst->dispre) free(lindst->dispre);
-    if (lindst->disseq) free(lindst->disseq);
-    lindst->dispre = 0x0;
-    lindst->disseq = 0x0;
+  if (status) {
+    if (lindst->m_dispre) {
+      disfree(lindst->m_dispre);
+      free(lindst->m_dispre);
+      lindst->m_dispre = 0x0;
+      lindst->dispre = 0x0;
+    }
+
+    if (lindst->m_disseq) {
+      disfree(lindst->m_disseq);
+      free(lindst->m_disseq);
+      lindst->m_disseq = 0x0;
+      lindst->disseq = 0x0;
+    }
   }
 
   return status;
@@ -1131,6 +1146,7 @@ int linwarp(
 
 
 cleanup:
+  linfree(&affine);
   free(pix0);
 
   return status;
