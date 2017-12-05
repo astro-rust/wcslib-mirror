@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+# $Id: GNUmakefile,v 5.17.1.2 2017/12/05 01:28:46 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -124,13 +124,13 @@ endif
 $(WCSLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r $(WCSLIB) $%
+	   $(AR) r$(ARFLAGS) $(WCSLIB) $%
 	-@ $(RM) $%
 
 $(PICLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r $(PICLIB) $%
+	   $(AR) r$(ARFLAGS) $(PICLIB) $%
 	-@ $(RM) $%
 
 %.i : %.c
@@ -149,6 +149,8 @@ $(PICLIB)(%.o) : %.c
 	   sort -u
 
 # Use 'make FLAVOUR=Linux run_%' to have VALGRIND defined (from flavours).
+# Use 'make FLAVOUR=Linux check < /dev/null |& tee check_valgrind.log' to run
+# valgrind on the lot.
 run_% : %
 	-@ echo ''
 	-@ $(TIMER)
