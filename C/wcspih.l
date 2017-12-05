@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.17.1.1 2017/09/18 08:45:59 mcalabre Exp $
+  $Id: wcspih.l,v 5.17.1.2 2017/12/05 01:38:46 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -71,6 +71,7 @@
 %option noyywrap
 %option outfile="wcspih.c"
 %option prefix="wcspih"
+%option reentrant
 
 /* Indices for parameterized keywords. */
 Z1	[0-9]
@@ -133,8 +134,39 @@ INLINE " "*(\/.*)?
 #define DSS     2
 #define WAT     3
 
-#define YY_DECL int wcspih(char *header, int nkeyrec, int relax, int ctrl, \
-                           int *nreject, int *nwcs, struct wcsprm **wcs)
+static int wcspih_scanner(char *header, int nkeyrec, int relax, int ctrl,
+                          int *nreject, int *nwcs, struct wcsprm **wcs,
+                          yyscan_t yyscanner);
+
+/*--------------------------------------------------------------------------*/
+
+int wcspih(
+  char *header,
+  int nkeyrec,
+  int relax,
+  int ctrl,
+  int *nreject,
+  int *nwcs,
+  struct wcsprm **wcs)
+
+{
+  int status;
+  yyscan_t yyscanner;
+  int yylex_init(yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
+
+  yylex_init(&yyscanner);
+  status = wcspih_scanner(header, nkeyrec, relax, ctrl, nreject, nwcs, wcs,
+                          yyscanner);
+  yylex_destroy(yyscanner);
+
+  return status;
+}
+
+/*--------------------------------------------------------------------------*/
+
+#define YY_DECL int wcspih_scanner(char *header, int nkeyrec, int relax, \
+ int ctrl, int *nreject, int *nwcs, struct wcsprm **wcs, yyscan_t yyscanner)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
@@ -185,7 +217,6 @@ jmp_buf wcspih_abort_jmp_env;
 	struct disprm *disp, distem;
 	struct wcsprm *wcsp, wcstem;
 	int (*special)(double *, double);
-	int yylex_destroy(void);
 	
 	naxis = 0;
 	for (ialt = 0; ialt < 27; ialt++) {
@@ -1891,7 +1922,6 @@ jmp_buf wcspih_abort_jmp_env;
 	    if ((status = wcspih_inits(naxis, alts, dpq, npv, nps, ndp, ndq,
 	                               distran, nwcs, wcs)) ||
 	        (*nwcs == 0 && ctrl == 0)) {
-	      yylex_destroy();
 	      return status;
 	    }
 	
@@ -1932,10 +1962,9 @@ jmp_buf wcspih_abort_jmp_env;
 	    dssflag = 0;
 	    watflag = 0;
 	
-	    yyrestart(yyin);
+	    yyrestart(yyin, yyscanner);
 	
 	  } else {
-	    yylex_destroy();
 	
 	    if (ctrl < 0) {
 	      *hptr = '\0';
