@@ -22,23 +22,25 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+* $Id: dis.inc,v 5.17.1.2 2017/12/05 07:18:56 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  DISALLOC,
-     :          DISPUT, DISPTC, DISPTD,  DISPTI,
-     :          DISGET, DISGTC, DISGTD,  DISGTI,
+     :          DISPUT, DISPTC,  DISPTD,  DISPTI,
+     :          DISGET, DISGTC,  DISGTD,  DISGTI,
      :          DISNDP, DPFILL,
-     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR, DISHDO,
-     :          DISSET, DISP2X, DISX2P,  DISWARP
+     :          DISINI, DISINIT, DISCPY,  DISFREE,
+     :          DISPRT, DISPERR, DISHDO,
+     :          DISSET, DISP2X,  DISX2P,  DISWARP
 
       INTEGER   DISALLOC,
-     :          DISPUT, DISPTC, DISPTD, DISPTI,
-     :          DISGET, DISGTC, DISGTD, DISGTI,
+     :          DISPUT, DISPTC,  DISPTD, DISPTI,
+     :          DISGET, DISGTC,  DISGTD, DISGTI,
      :          DISNDP, DPFILL,
-     :          DISINI, DISCPY, DISFREE, DISPRT, DISPERR, DISHDO,
-     :          DISSET, DISP2X, DISX2P, DISWARP
+     :          DISINI, DISINIT, DISCPY, DISFREE,
+     :          DISPRT, DISPERR, DISHDO,
+     :          DISSET, DISP2X,  DISX2P, DISWARP
 
 *     Length of the DISPRM and DPKEY data structures (INTEGER arrays)
 *     on 64-bit machines.  DISLEN only needs to be 28 on 32-bit
