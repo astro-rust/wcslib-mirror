@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.17.1.3 2017/12/05 07:39:40 mcalabre Exp $
+  $Id: lin.c,v 5.17.1.4 2017/12/05 21:13:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -310,7 +310,7 @@ int lincpy(int alloc, const struct linprm *linsrc, struct linprm *lindst)
       "naxis must be positive (got %d)", naxis);
   }
 
-  if ((status = linini(alloc, naxis, lindst))) {
+  if ((status = lininit(alloc, naxis, lindst, 0))) {
     return status;
   }
 
@@ -1021,8 +1021,8 @@ int linwarp(
   /* Make a reference copy of lin without distortions. */
   affine.flag = -1;
   if ((status = (lincpy(1, lin, &affine) ||
-                 lindis(1, &affine, 0x0) ||
-                 lindis(2, &affine, 0x0) ||
+                 lindist(1, &affine, 0x0, 0) ||
+                 lindist(2, &affine, 0x0, 0) ||
                  linset(&affine)))) {
     return wcserr_set(LIN_ERRMSG(status));
   }
