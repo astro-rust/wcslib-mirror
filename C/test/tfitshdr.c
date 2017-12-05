@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tfitshdr.c,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+  $Id: tfitshdr.c,v 5.17.1.2 2017/12/05 00:30:02 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -134,6 +134,7 @@ int main()
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
     return 1;
   }
+  wcsvfree(&nwcs, &wcs);
 
   /* Number remaining. */
   nkeyrec = strlen(header) / 80;
