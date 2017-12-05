@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.17.1.1 2017/09/18 08:46:01 mcalabre Exp $
+  $Id: wcsware.c,v 5.17.1.2 2017/12/05 00:39:49 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -514,7 +514,12 @@ int main(int argc, char **argv)
     }
   }
 
-  status = wcsvfree(&nwcs, &wcs);
+  /* Defeat spurious reporting of memory leaks. */
+  wcsvfree(&nwcs, &wcs);
+  free(world);
+  free(imgcrd);
+  free(pixcrd);
+  free(stat);
 
   return 0;
 
