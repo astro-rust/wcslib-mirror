@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+  $Id: wcs_f.c,v 5.17.1.2 2017/12/05 07:20:52 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -46,6 +46,7 @@
 #define wcsnpv_  F77_FUNC(wcsnpv,  WCSNPV)
 #define wcsnps_  F77_FUNC(wcsnps,  WCSNPS)
 #define wcsini_  F77_FUNC(wcsini,  WCSINI)
+#define wcsinit_ F77_FUNC(wcsinit, WCSINIT)
 #define wcssub_  F77_FUNC(wcssub,  WCSSUB)
 #define wcscompare_  F77_FUNC(wcscompare,  WCSCOMPARE)
 #define wcsfree_ F77_FUNC(wcsfree, WCSFREE)
@@ -650,6 +651,19 @@ int wcsini_(const int *naxis, int *wcs)
 
 {
   return wcsini(1, *naxis, (struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int wcsinit_(
+  const int *naxis,
+  int *wcs,
+  int *npvmax,
+  int *npsmax,
+  int *ndpmax)
+
+{
+  return wcsinit(1, *naxis, (struct wcsprm *)wcs, *npvmax, *npsmax, *ndpmax);
 }
 
 /*--------------------------------------------------------------------------*/
