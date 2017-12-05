@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab3.c,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+  $Id: ttab3.c,v 5.17.1.2 2017/12/05 00:32:09 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -194,6 +194,9 @@ int main()
   }
 
   cpgend();
+
+  /* Defeat spurious reporting of memory leaks. */
+  tabfree(&tab);
 
   return 0;
 }
