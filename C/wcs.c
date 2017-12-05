@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.17.1.3 2017/12/05 07:43:16 mcalabre Exp $
+  $Id: wcs.c,v 5.17.1.4 2017/12/05 21:15:54 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -777,7 +777,8 @@ int wcssub(
   }
 
   if ((*nsub = msub) == 0) {
-    status = wcsini(alloc, 0, wcsdst);
+    /* Zero out this struct. */
+    status = wcsinit(alloc, 0, wcsdst, 0, 0, 0);
     goto cleanup;
   }
 
@@ -1023,7 +1024,7 @@ int wcssub(
         *dstp = *(srcp+k);
       } else if (i == j && wcssrc->altlin & 2) {
         /* A new axis is being created where CDi_ja was present in the input
-           header, so override the default value of 0 set by wcsini(). */
+           header, so override the default value of 0 set by wcsinit(). */
         *dstp = 1.0;
       }
     }
@@ -1389,7 +1390,7 @@ int wcsfree(struct wcsprm *wcs)
     wcs->lin.flag = -1;
 
   } else {
-    /* Optionally allocated by wcsini() for given parameters. */
+    /* Optionally allocated by wcsinit() for given parameters. */
     if (wcs->m_flag == WCSSET) {
       if (wcs->crpix == wcs->m_crpix) wcs->crpix = 0x0;
       if (wcs->pc    == wcs->m_pc)    wcs->pc    = 0x0;
