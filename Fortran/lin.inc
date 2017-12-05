@@ -22,16 +22,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lin.inc,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+* $Id: lin.inc,v 5.17.1.2 2017/12/05 07:19:51 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  LINPUT, LINPTD, LINPTI, LINGET, LINGTD, LINGTI,
-     :          LININI, LINDIS, LINCPY, LINFREE, LINPRT, LINPERR,
-     :          LINSET, LINP2X, LINX2P, LINWARP
+      EXTERNAL  LINPUT, LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
+     :          LININI, LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
+     :          LINPRT, LINPERR,
+     :          LINSET, LINP2X,  LINX2P, LINWARP
 
       INTEGER   LINPUT, LINPTD, LINPTI, LINGET, LINGTD, LINGTI,
-     :          LININI, LINDIS, LINCPY, LINFREE, LINPRT, LINPERR,
+     :          LININI, LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
+     :          LINPRT, LINPERR,
      :          LINSET, LINP2X, LINX2P, LINWARP
 
 *     Length of the LINPRM data structure (INTEGER array) on 64-bit
