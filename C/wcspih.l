@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.17.1.3 2017/12/05 07:48:29 mcalabre Exp $
+  $Id: wcspih.l,v 5.17.1.4 2017/12/05 21:22:25 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -2318,7 +2318,7 @@ int wcspih_final(
     /* TNX and ZPX don't have alternates, nor axis mapping. */
     disp = wcsp->lin.disseq;
 
-    /* Decipher the core dump stored in the WATi_m strings. */
+    /* Disassemble the core dump stored in the WATi_m strings. */
     nterms = 0;
     for (i = 0; i < 2; i++) {
       sscanf(wat[i], "wtype=%s", wtype);
@@ -2329,7 +2329,7 @@ int wcspih_final(
         strcpy(disp->dtype[i], "WAT-ZPX");
       } else {
         /* Could contain "tan" or something else to be ignored. */
-        lindis(2, &(wcsp->lin), 0x0);
+        lindist(2, &(wcsp->lin), 0x0, 0);
         return 0;
       }
 
