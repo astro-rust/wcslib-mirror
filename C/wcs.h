@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 5.17.1.2 2017/12/05 07:42:06 mcalabre Exp $
+  $Id: wcs.h,v 5.17.1.3 2017/12/05 23:33:23 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.17 - C routines that implement the FITS World Coordinate System
@@ -121,15 +121,16 @@
 *
 * wcsnpv() - Memory allocation for PVi_ma
 * ---------------------------------------
-* wcsnpv() changes the value of NPVMAX (default 64).  This global variable
-* controls the number of pvcard structs, for holding PVi_ma keyvalues, that
-* wcsini() should allocate space for.  It is also used by wcsinit() as the
-* default value of npvmax.
+* wcsnpv() sets or gets the value of NPVMAX (default 64).  This global
+* variable controls the number of pvcard structs, for holding PVi_ma
+* keyvalues, that wcsini() should allocate space for.  It is also used by
+* wcsinit() as the default value of npvmax.
 *
 * PLEASE NOTE: This function is not thread-safe.
 *
 * Given:
-*   n         int       Value of NPVMAX; ignored if < 0.
+*   n         int       Value of NPVMAX; ignored if < 0.  Use a value less
+*                       than zero to get the current value.
 *
 * Function return value:
 *             int       Current value of NPVMAX.
@@ -137,7 +138,7 @@
 *
 * wcsnps() - Memory allocation for PSi_ma
 * ---------------------------------------
-* wcsnps() changes the values of NPSMAX (default 8).  This global variable
+* wcsnps() sets or gets the value of NPSMAX (default 8).  This global variable
 * controls the number of pscard structs, for holding PSi_ma keyvalues, that
 * wcsini() should allocate space for.  It is also used by wcsinit() as the
 * default value of npsmax.
@@ -145,7 +146,8 @@
 * PLEASE NOTE: This function is not thread-safe.
 *
 * Given:
-*   n         int       Value of NPSMAX; ignored if < 0.
+*   n         int       Value of NPSMAX; ignored if < 0.  Use a value less
+*                       than zero to get the current value.
 *
 * Function return value:
 *             int       Current value of NPSMAX.
