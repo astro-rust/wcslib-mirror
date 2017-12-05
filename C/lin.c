@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.17.1.2 2017/12/05 01:41:54 mcalabre Exp $
+  $Id: lin.c,v 5.17.1.3 2017/12/05 07:39:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -65,7 +65,15 @@ const int lin_diserr[] = {
 int linini(int alloc, int naxis, struct linprm *lin)
 
 {
-  static const char *function = "linini";
+  return lininit(alloc, naxis, lin, -1);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
+
+{
+  static const char *function = "lininit";
 
   int i, j;
   double *pc;
@@ -170,11 +178,11 @@ int linini(int alloc, int naxis, struct linprm *lin)
 
   /* Reinitialize disprm structs if we are managing them. */
   if (lin->m_dispre) {
-    disini(1, naxis, lin->dispre);
+    disinit(1, naxis, lin->dispre, ndpmax);
   }
 
   if (lin->m_disseq) {
-    disini(1, naxis, lin->disseq);
+    disinit(1, naxis, lin->disseq, ndpmax);
   }
 
 
@@ -230,7 +238,15 @@ int linini(int alloc, int naxis, struct linprm *lin)
 int lindis(int sequence, struct linprm *lin, struct disprm *dis)
 
 {
-  static const char *function = "lindis";
+  return lindist(sequence, lin, dis, -1);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int lindist(int sequence, struct linprm *lin, struct disprm *dis, int ndpmax)
+
+{
+  static const char *function = "lindist";
 
   int status;
   struct wcserr **err;
@@ -264,7 +280,7 @@ int lindis(int sequence, struct linprm *lin, struct disprm *dis)
   }
 
   if (dis) {
-    if ((status = disini(1, lin->naxis, dis))) {
+    if ((status = disinit(1, lin->naxis, dis, ndpmax))) {
       return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
     }
   }
@@ -376,7 +392,7 @@ int linfree(struct linprm *lin)
   if (lin == 0x0) return LINERR_NULL_POINTER;
 
   if (lin->flag != -1) {
-    /* Optionally allocated by linini() for given parameters. */
+    /* Optionally allocated by lininit() for given parameters. */
     if (lin->m_flag == LINSET) {
       if (lin->crpix  == lin->m_crpix)  lin->crpix  = 0x0;
       if (lin->pc     == lin->m_pc)     lin->pc     = 0x0;
