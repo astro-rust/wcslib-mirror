@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 5.17.1.2 2017/12/05 07:23:56 mcalabre Exp $
+  $Id: dis.h,v 5.17.1.3 2017/12/05 23:32:31 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.17 - C routines that implement the FITS World Coordinate System
@@ -301,15 +301,16 @@
 *
 * disndp() - Memory allocation for DPja and DQia
 * ----------------------------------------------
-* disndp() changes the value of NDPMAX (default 256).  This global variable
-* controls the maximum number of dpkey structs, for holding DPja or DQia
-* keyvalues, that disini() should allocate space for.  It is also used by
+* disndp() sets or gets the value of NDPMAX (default 256).  This global
+* variable controls the maximum number of dpkey structs, for holding DPja or
+* DQia keyvalues, that disini() should allocate space for.  It is also used by
 * disinit() as the default value of ndpmax.
 *
 * PLEASE NOTE: This function is not thread-safe.
 *
 * Given:
-*   n         int       Value of NDPMAX; ignored if < 0.
+*   n         int       Value of NDPMAX; ignored if < 0.  Use a value less
+*                       than zero to get the current value.
 *
 * Function return value:
 *             int       Current value of NDPMAX.
