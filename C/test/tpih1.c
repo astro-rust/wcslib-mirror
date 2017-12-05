@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tpih1.c,v 5.17.1.1 2017/09/18 08:46:00 mcalabre Exp $
+  $Id: tpih1.c,v 5.17.1.2 2017/12/05 00:27:53 mcalabre Exp $
 *=============================================================================
 *
 * tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
@@ -197,7 +197,9 @@ int main()
   }
   printf("%s", wcsprintf_buf());
 
-  status = wcsvfree(&nwcs, &wcs);
+  /* Defeat spurious reporting of memory leaks. */
+  wcsprintf_set(stdout);
+  wcsvfree(&nwcs, &wcs);
 
   return 0;
 }
