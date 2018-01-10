@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 5.17 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2017, Mark Calabretta
+  WCSLIB 5.18 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.17 2017/09/18 08:44:24 mcalabre Exp $
+  $Id: dis_f.c,v 5.18 2018/01/10 08:32:14 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -59,6 +59,7 @@
 #define disndp_   F77_FUNC(disndp,   DISNDP)
 #define dpfill_   F77_FUNC(dpfill,   DPFILL)
 #define disini_   F77_FUNC(disini,   DISINI)
+#define disinit_  F77_FUNC(disinit,  DISINIT)
 #define discpy_   F77_FUNC(discpy,   DISCPY)
 #define disfree_  F77_FUNC(disfree,  DISFREE)
 #define disprt_   F77_FUNC(disprt,   DISPRT)
@@ -373,6 +374,22 @@ int disini_(const int *deref, const int *naxis, int *dis)
   }
 
   return disini(1, *naxis, disp);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int disinit_(const int *deref, const int *naxis, int *dis, int *ndpmax)
+
+{
+  struct disprm *disp;
+
+  if (*deref == 0) {
+    disp = (struct disprm *)dis;
+  } else {
+    disp = *(struct disprm **)dis;
+  }
+
+  return disinit(1, *naxis, disp, *ndpmax);
 }
 
 /*--------------------------------------------------------------------------*/
