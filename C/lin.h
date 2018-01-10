@@ -1,7 +1,7 @@
 /*============================================================================
 
   WCSLIB 5.17 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2017, Mark Calabretta
+  Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 5.17.1.2 2017/12/05 07:25:10 mcalabre Exp $
+  $Id: lin.h,v 5.17.1.3 2018/01/10 08:25:34 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.17 - C routines that implement the FITS World Coordinate System
