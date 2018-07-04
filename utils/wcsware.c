@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcsware.c,v 5.18.1.2 2018/07/04 09:26:25 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -278,29 +278,6 @@ int main(int argc, char **argv)
   }
 
 
-  /* Read -TAB arrays from the binary table extension (if necessary). */
-  if (fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb, &status)) {
-    goto fitserr;
-  }
-
-  fits_close_file(fptr, &status);
-
-
-  /* Translate non-standard WCS keyvalues? */
-  if (dofix) {
-    stat = malloc(NWCSFIX * sizeof(int));
-    if ((status = wcsfix(7, 0, wcs, stat))) {
-      for (i = 0; i < NWCSFIX; i++) {
-        if (stat[i] > 0) {
-           wcsfprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
-                      wcsfix_errmsg[stat[i]]);
-        }
-      }
-
-      return 1;
-    }
-  }
-
   /* Sort out alternates. */
   if (alt) {
     i = 0;
@@ -359,13 +336,34 @@ int main(int argc, char **argv)
       wcsprintf("\n");
     }
 
+    /* Read -TAB arrays from the binary table extension (if necessary). */
+    if (fits_read_wcstab(fptr, wcs[i].nwtb, (wtbarr *)wcs[i].wtb,
+                         &status)) {
+      goto fitserr;
+    }
+
+    /* Translate non-standard WCS keyvalues? */
+    if (dofix) {
+      stat = malloc(NWCSFIX * sizeof(int));
+      if ((status = wcsfix(7, 0, wcs+i, stat))) {
+        for (j = 0; j < NWCSFIX; j++) {
+          if (stat[j] > 0) {
+             wcsfprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
+                        wcsfix_errmsg[stat[j]]);
+          }
+        }
+
+        return 1;
+      }
+    }
+
     if ((status = wcsset(wcs+i))) {
       wcsperr(wcs+i, "");
       continue;
     }
 
     /* Get WCSNAME out of the wcsprm struct. */
-    strcpy(wcsname, (wcs+i)->wcsname);
+    strcpy(wcsname, wcs[i].wcsname);
 
     /* Print the struct as a FITS header. */
     if (dohdr) {
@@ -401,7 +399,7 @@ int main(int argc, char **argv)
         wcsprintf("\n%s\n", wcsname);
       }
 
-      nelem = (wcs+i)->naxis;
+      nelem = wcs[i].naxis;
       world  = realloc(world,  nelem * sizeof(double));
       imgcrd = realloc(imgcrd, nelem * sizeof(double));
       pixcrd = realloc(pixcrd, nelem * sizeof(double));
@@ -437,7 +435,7 @@ int main(int argc, char **argv)
           } else {
             wcsprintf("\nImage: ");
             for (j = 0; j < nelem; j++) {
-              if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
+              if (j == wcs[i].lng || j == wcs[i].lat) {
                 /* Print angles in fixed format. */
                 wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
               } else {
@@ -447,7 +445,7 @@ int main(int argc, char **argv)
 
             wcsprintf("\nWorld: ");
             for (j = 0; j < nelem; j++) {
-              if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
+              if (j == wcs[i].lng || j == wcs[i].lat) {
                 /* Print angles in fixed format. */
                 wcsprintf("%s%14.6f", j?", ":"", world[j]);
               } else {
@@ -480,7 +478,7 @@ int main(int argc, char **argv)
 
           wcsprintf("World: ");
           for (j = 0; j < nelem; j++) {
-            if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
+            if (j == wcs[i].lng || j == wcs[i].lat) {
               /* Print angles in fixed format. */
               wcsprintf("%s%14.6f", j?", ":"", world[j]);
             } else {
@@ -495,7 +493,7 @@ int main(int argc, char **argv)
           } else {
             wcsprintf("\nImage: ");
             for (j = 0; j < nelem; j++) {
-              if (j == (wcs+i)->lng || j == (wcs+i)->lat) {
+              if (j == wcs[i].lng || j == wcs[i].lat) {
                 /* Print angles in fixed format. */
                 wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
               } else {
@@ -513,6 +511,8 @@ int main(int argc, char **argv)
       }
     }
   }
+
+  fits_close_file(fptr, &status);
 
   /* Defeat spurious reporting of memory leaks. */
   wcsvfree(&nwcs, &wcs);
