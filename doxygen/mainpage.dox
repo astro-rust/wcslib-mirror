@@ -40,7 +40,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: mainpage.dox,v 5.18.1.2 2018/07/23 14:52:25 mcalabre Exp $
 @endverbatim
 */
 
@@ -144,6 +144,12 @@ and Javascript by
   -  <B>wcsjs</B>, https://github.com/astrojs/wcsjs, a port created by Amit
      Kapadia using Emscripten, an LLVM to Javascript compiler.  wcsjs provides
      a code base for running @ref overview "WCSLIB" on web browsers.
+
+Julia wrappers (https://en.wikipedia.org/wiki/Julia_(programming_language))
+are provided by
+
+  - <B>WCS.jl</B>, https://github.com/JuliaAstro/WCS.jl, a component of Julia
+    Astro, https://github.com/JuliaAstro.
 
 Recommended WCS-aware FITS image viewers:
 
