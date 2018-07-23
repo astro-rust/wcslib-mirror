@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcsunits.h,v 5.18.1.2 2018/07/23 13:05:10 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.18 - C routines that implement the FITS World Coordinate System
@@ -176,7 +176,7 @@
 =     beam       BEAM
 =     byte       Byte
 =     d          day, days, (D), DAY, DAYS
-=     deg        degree, degrees, DEG, DEGREE, DEGREES
+=     deg        degree, degrees, Deg, Degree, Degrees, DEG, DEGREE, DEGREES
 =     GHz        GHZ
 =     h          hr, (H), HR
 =     Hz         hz, HZ
