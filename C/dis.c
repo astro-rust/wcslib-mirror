@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: dis.c,v 5.18.1.2 2018/07/24 13:56:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -300,7 +300,7 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
 {
   static const char *function = "discpy";
 
-  int naxis, ndp, status;
+  int naxis, status;
   struct wcserr **err;
 
   if (dissrc == 0x0) return DISERR_NULL_POINTER;
@@ -1736,7 +1736,7 @@ int tpdset(int j, struct disprm *dis)
 {
   static const char *function = "tpdset";
 
-  char   *fp, id[16];
+  char   *fp, id[32];
   int    doaux, docorr, doradial, idis, idp, k, m, ncoeff[2], ndparm, niparm;
   struct dpkey *keyp;
   struct wcserr **err;
@@ -2170,7 +2170,7 @@ int tpvset(int j, struct disprm *dis)
 {
   static const char *function = "tpvset";
 
-  char   *fp, id[16];
+  char   *fp, id[32];
   int    doradial, idp, k, ndparm, niparm;
   struct dpkey *keyp;
   struct wcserr **err;
@@ -2322,7 +2322,7 @@ int sipset(int j, struct disprm *dis)
                                 {40, 50, -1, -1, -1, -1, -1, -1, -1, -1},
                                 {49, -1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
-  char   *fp, id[16];
+  char   *fp, id[32];
   int    deg, degree[2], idis, idp, jhat, naxis, ncoeff[2], ndparm, niparm,
          p, q;
   struct dpkey *keyp;
@@ -2506,7 +2506,7 @@ int dssset(int j, struct disprm *dis)
 {
   static const char *function = "dssset";
 
-  char   *fp, id[16];
+  char   *fp, id[32];
   int    degree, idp, m, ncoeff, ndparm, niparm;
   double A1, A2, A3, B1, B2, B3, coeff, *dparm, S, X0, Y0;
   struct dpkey *keyp;
@@ -2724,7 +2724,7 @@ int watset(int j, struct disprm *dis)
                                 {40, 50, -1, -1, -1, -1, -1, -1, -1, -1},
                                 {49, -1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
-  char   *fp, id[20];
+  char   *fp, id[32];
   int    deg, degree, doaux, idis, idp, im, in, *iparm, kind, m, n, ncoeff,
          ndparm, niparm;
   double coeff, coeffm[10], coeffn[10], *dparm, dx, dy, x0, xmax, xmin,
