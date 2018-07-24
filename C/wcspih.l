@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcspih.l,v 5.18.1.2 2018/07/24 14:03:44 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -2233,7 +2233,7 @@ int wcspih_final(
   struct wcsprm **wcs)
 
 {
-  char   field[16], *wp, wpoly[12], wtype[8];
+  char   field[32], *wp, wpoly[12], wtype[8];
   int    i, ialt, idp, ipv, m, npv, n, nterms, omax, omin, status, wctrl[4];
   double A1, A2, A3, B1, B2, B3, CNPIX1, CNPIX2, *crval, Rx, Ry, S, wval,
          X0, Y0, Xc, Yc;
