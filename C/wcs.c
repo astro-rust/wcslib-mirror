@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcs.c,v 5.18.1.2 2018/07/24 13:58:12 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -613,7 +613,7 @@ int wcssub(
   static const char *function = "wcssub";
 
   const char *pq = "PQ";
-  char *c, ctypei[16], ctmp[8], *fp;
+  char *c, ctypei[16], ctmp[16], *fp;
   int  axis, axmap[10], cubeface, dealloc, dummy, i, idp, itab, *itmp = 0x0,
        j, jhat, k, latitude, longitude, m, *map, msub, naxis, ndp, ndpmax,
        Nhat, npv, npvmax, nps, npsmax, ntmp, other, spectral, status, stokes;
@@ -1906,7 +1906,7 @@ int wcsset(struct wcsprm *wcs)
 {
   static const char *function = "wcsset";
 
-  char   dpq[8], scode[4], stype[5];
+  char   dpq[16], scode[4], stype[5];
   int    i, j, k, m, n, naxis, ndpmax, status;
   double lambda, rho;
   double *cd, *pc;
@@ -2282,7 +2282,7 @@ int wcs_types(struct wcsprm *wcs)
   const char aliases [6][4] = {"NCP", "GLS", "TPU", "TPV", "TNX", "ZPX"};
 
   const char *alt = "";
-  char ctypei[16], pcode[4], requir[9], scode[4], specsys[9];
+  char ctypei[16], pcode[4], requir[16], scode[4], specsys[9];
   int i, j, m, naxis, *ndx = 0x0, type;
   struct wcserr **err;
 
