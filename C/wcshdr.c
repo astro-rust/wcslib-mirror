@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcshdr.c,v 5.18.1.2 2018/07/24 14:00:52 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -504,7 +504,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   const int  nTPD[] = {1, 4, 7, 12, 17, 24, 31, 40, 49, 60};
 
   char alt, comment[72], ctemp[32], *ctypei, format[16], fmt01[8],
-       keyvalue[72], keyword[16], *kp, *kp0, obsg[8] = "OBSG?",
+       keyvalue[96], keyword[16], *kp, *kp0, obsg[8] = "OBSG?",
        obsgeo[8] = "OBSGEO-?", pq, ptype, xtype, term[16], tpdsrc[24],
        xyz[] = "XYZ";
   int  *axmap, bintab, col0, *colax, colnum, degree, direct, doaux, dofmt,
@@ -1779,7 +1779,7 @@ void wcshdo_util(
   int  *status)
 
 {
-  char ch0, ch1, *hptr, keyword[16], *kptr;
+  char ch0, ch1, *hptr, keyword[32], *kptr;
   int  nbyte, nc = 47, nv;
 
   if (*status) return;
