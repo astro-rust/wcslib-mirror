@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.18.1.4 2018/07/25 01:09:39 mcalabre Exp $
+  $Id: dis.c,v 5.18.1.5 2018/07/25 06:18:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -675,6 +675,10 @@ int disset(struct disprm *dis)
         "No DPja or DQia keywords, NAXES at least is required for each "
         "distortion");
     }
+
+    /* A Clayton's distortion.  Avert compiler warnings about possible use of
+       uninitialized variables. */
+    dpq = 0x0;
   }
 
 
