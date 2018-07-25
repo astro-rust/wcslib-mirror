@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: tdis1.c,v 5.18.1.2 2018/07/25 10:23:38 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -337,6 +337,8 @@ int main(int argc, char *argv[])
       disfn = lin->dispre->dtype[0];
     } else if (lin->disseq) {
       disfn = lin->disseq->dtype[0];
+    } else {
+      disfn = 0x0;
     }
 
     wcsprintf("\n");
