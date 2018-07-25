@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tsphdpa.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: tsphdpa.c,v 5.18.1.2 2018/07/25 14:21:00 mcalabre Exp $
 *=============================================================================
 *
 * tsphdpa tests sphdpa().
@@ -35,14 +35,38 @@
 int main()
 
 {
+  char c;
   double dist, lat, lat0, lng, lng0, pa;
 
-  printf("\nEnter reference (lng,lat): ");
-  scanf("%lf%*[ ,	]%lf", &lng0, &lat0);
+  while (1) {
+    printf("\nEnter reference (lng,lat): ");
+    if (scanf("%lf%*[ ,	]%lf", &lng0, &lat0) != 2) {
+      printf("Input error, please try again.\n");
+      continue;
+    }
+
+    break;
+  }
+
+  while (fgetc(stdin) != '\n');
 
   while (1) {
-    printf("\nEnter   field   (lng,lat): ");
-    scanf("%lf%*[ ,	]%lf", &lng, &lat);
+    printf("\nEnter field (lng,lat): ");
+
+    c = fgetc(stdin);
+    if (c == EOF || c == '\n') {
+      if (c == EOF) printf("\n");
+      break;
+    }
+    ungetc(c, stdin);
+
+    if (scanf("%lf%*[ ,	]%lf", &lng, &lat) != 2) {;
+      printf("Input error, please try again.\n");
+      while (fgetc(stdin) != '\n');
+      continue;
+    }
+
+    while (fgetc(stdin) != '\n');
 
     sphdpa(1, lng0, lat0, &lng, &lat, &dist, &pa);
 
