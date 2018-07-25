@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 5.18.1.2 2018/07/04 09:26:25 mcalabre Exp $
+  $Id: wcsware.c,v 5.18.1.3 2018/07/25 08:54:39 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
@@ -94,7 +94,7 @@ int main(int argc, char **argv)
   char *alt = 0x0, *header, *hptr, *infile, wcsname[72];
   int  allimg, alts[27], c, ctrl, dobth, dofix, dohdr, dolint, doprt, dopix,
        dowrld, hdunum, hdutype, i, ialt, j, k, keysel, nelem, nkeyrec,
-       nreject, nwcs, relax, *stat = 0x0, status, strict;
+       nreject, nwcs, ok, relax, *stat = 0x0, status, strict;
   double *imgcrd = 0x0, phi, *pixcrd = 0x0, theta, *world = 0x0;
   struct wcsprm *wcs, *wcsi = 0x0;
   fitsfile *fptr;
@@ -417,11 +417,21 @@ int main(int argc, char **argv)
           }
           ungetc(c, stdin);
 
-          scanf("%lf", pixcrd);
-          for (j = 1; j < nelem; j++) {
-            scanf("%*[ ,]%lf", pixcrd+j);
+          if ((ok = (scanf("%lf", pixcrd) == 1))) {
+            for (j = 1; j < nelem; j++) {
+              if (scanf("%*[ ,]%lf", pixcrd+j) != 1) {
+                ok = 0;
+                break;
+              }
+            }
           }
+
           while (fgetc(stdin) != '\n');
+
+          if (!ok) {
+            wcsprintf("Input error, please try again.\n");
+            continue;
+          }
 
           wcsprintf("Pixel: ");
           for (j = 0; j < nelem; j++) {
@@ -470,11 +480,21 @@ int main(int argc, char **argv)
           }
           ungetc(c, stdin);
 
-          scanf("%lf", world);
-          for (j = 1; j < nelem; j++) {
-            scanf("%*[ ,]%lf", world+j);
+          if ((ok = (scanf("%lf", world) == 1))) {
+            for (j = 1; j < nelem; j++) {
+              if (scanf("%*[ ,]%lf", world+j) != 1) {
+                ok = 0;
+                break;
+              }
+            }
           }
+
           while (fgetc(stdin) != '\n');
+
+          if (!ok) {
+            wcsprintf("Input error, please try again.\n");
+            continue;
+          }
 
           wcsprintf("World: ");
           for (j = 0; j < nelem; j++) {
