@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: pgwcsl.c,v 5.18.1.2 2018/07/25 09:49:57 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -53,6 +53,12 @@ int *ierr;
   static double wrld[9];
   struct wcsprm *wcsp;
   struct celprm *wcscel;
+
+  /* Avert nuisance compiler warnings about unused parameters. */
+  (void)nlc;
+  (void)nld;
+  (void)nlcprm;
+  (void)nldprm;
 
   *ierr = 0;
 
