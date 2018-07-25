@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: lin.c,v 5.18.1.2 2018/07/25 06:21:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -1029,6 +1029,7 @@ int linwarp(
 
   /* Work out increments on each axis. */
   pixinc = lin->tmpcrd;
+  ncoord = 0;
   for (j = 0; j < naxis; j++) {
     pixspan = pixtrc[j] - (pixblc ? pixblc[j] : 1.0);
 
