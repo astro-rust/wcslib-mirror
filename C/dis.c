@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.18.1.3 2018/07/25 00:19:49 mcalabre Exp $
+  $Id: dis.c,v 5.18.1.4 2018/07/25 01:09:39 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3017,6 +3017,9 @@ int dispoly(
   int    ip, ivar, jhat, k, m;
   const double *cptr, *dpolp, *pptr;
   double *aux, auxp0, *dvarpow, *dpowp, term, var;
+
+  /* Avert nuisance compiler warnings about unused parameters. */
+  (void)dummy;
 
   /* Check for zeroes. */
   for (jhat = 0; jhat < Nhat; jhat++) {
