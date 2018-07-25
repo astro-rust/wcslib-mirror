@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: tab.c,v 5.18.1.2 2018/07/25 01:10:31 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -419,6 +419,9 @@ int tabcmp(int dummy,
 
 {
   int m, M, N;
+
+  /* Avert nuisance compiler warnings about unused parameters. */
+  (void)dummy;
 
   if (tab1  == 0x0) return TABERR_NULL_POINTER;
   if (tab2  == 0x0) return TABERR_NULL_POINTER;
