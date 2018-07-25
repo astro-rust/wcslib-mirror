@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: wcsutil.c,v 5.18.1.2 2018/07/25 00:22:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -223,7 +223,7 @@ void wcsutil_setBit(int nelem, const int *sel, int bits, int *array)
 
 /*--------------------------------------------------------------------------*/
 
-char *wcsutil_fptr2str(int (*func)(void), char hext[19])
+char *wcsutil_fptr2str(void (*func)(void), char hext[19])
 
 {
   unsigned char *p = (unsigned char *)(&func);

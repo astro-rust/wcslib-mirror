@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 5.18.1.2 2018/07/24 13:56:53 mcalabre Exp $
+  $Id: dis.c,v 5.18.1.3 2018/07/25 00:19:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -531,7 +531,7 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("     disp2x: ", dis->disp2x, "\n");
   for (j = 0; j < naxis; j++) {
     wcsprintf("  disp2x[%d]: %s", j,
-      wcsutil_fptr2str((int (*)(void))dis->disp2x[j], hext));
+      wcsutil_fptr2str((void (*)(void))dis->disp2x[j], hext));
     if (dis->disp2x[j] == dispoly) {
       wcsprintf("  (= dispoly)\n");
     } else if (dis->disp2x[j] == tpd1) {
@@ -559,7 +559,7 @@ int disprt(const struct disprm *dis)
   WCSPRINTF_PTR("     disx2p: ", dis->disx2p, "\n");
   for (j = 0; j < naxis; j++) {
     wcsprintf("  disx2p[%d]: %s\n", j,
-      wcsutil_fptr2str((int (*)(void))dis->disx2p[j], hext));
+      wcsutil_fptr2str((void (*)(void))dis->disx2p[j], hext));
   }
   WCSPRINTF_PTR("     tmpmem: ", dis->tmpmem, "\n");
 

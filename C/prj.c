@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: prj.c,v 5.18.1.2 2018/07/25 00:22:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -286,9 +286,9 @@ const struct prjprm *prj;
   wcsprintf("          m: %d\n", prj->m);
   wcsprintf("          n: %d\n", prj->n);
   wcsprintf("     prjx2s: %s\n",
-    wcsutil_fptr2str((int (*)(void))prj->prjx2s, hext));
+    wcsutil_fptr2str((void (*)(void))prj->prjx2s, hext));
   wcsprintf("     prjs2x: %s\n",
-    wcsutil_fptr2str((int (*)(void))prj->prjs2x, hext));
+    wcsutil_fptr2str((void (*)(void))prj->prjs2x, hext));
 
   return 0;
 }
