@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.18.1.1 2018/01/10 08:33:04 mcalabre Exp $
+  $Id: dis_f.c,v 5.18.1.2 2018/07/25 01:07:56 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -121,6 +121,9 @@ int disput_(
   const int  *ivalp;
   const double *dvalp;
   struct disprm *disp;
+
+  /* Avert nuisance compiler warnings about unused parameters. */
+  (void)dummy;
 
   /* Cast pointers. */
   if (*deref == 0) {
