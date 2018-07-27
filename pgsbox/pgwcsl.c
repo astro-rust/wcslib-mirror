@@ -1,6 +1,6 @@
 /*============================================================================
 
-  PGSBOX 5.18 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 5.19 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2018, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.c,v 5.18 2018/01/10 08:32:14 mcalabre Exp $
+  $Id: pgwcsl.c,v 5.19 2018/07/26 15:37:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -53,6 +53,12 @@ int *ierr;
   static double wrld[9];
   struct wcsprm *wcsp;
   struct celprm *wcscel;
+
+  /* Avert nuisance compiler warnings about unused parameters. */
+  (void)nlc;
+  (void)nld;
+  (void)nlcprm;
+  (void)nldprm;
 
   *ierr = 0;
 
