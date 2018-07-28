@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgsbox.h,v 5.19 2018/07/26 15:37:05 mcalabre Exp $
+  $Id: cpgsbox.h,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to the

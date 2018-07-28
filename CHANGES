@@ -1,3 +1,13 @@
+WCSLIB version 5.19.1 (2018/07/28)
+----------------------------------
+
+* Installation
+
+  - Updated ./config/config.{guess,sub} to the latest versions from the
+    GIT repository, timestamped 2018-07-18 and 2018-07-25, respectively.
+    The previous pair were dated 2012-02-10 and 2012-04-18.
+
+
 WCSLIB version 5.19 (2018/07/27)
 --------------------------------
 
@@ -11,7 +21,7 @@ WCSLIB version 5.19 (2018/07/27)
     increased the size of various sprintf() output buffers to avert
     -Wformat-overflow warnings from gcc 8.1.0 (with -DFORTIFY_SOURCE=2).
     Reported by Simon Conseil.
-    
+
     Also fixed other warnings in these routines from gcc 8.1.0
     relating to -Wcast-function-type, -Wmaybe-uninitialized, and
     -Wunused-parameter.
@@ -41,7 +51,7 @@ WCSLIB version 5.19 (2018/07/27)
 
     Made it more robust in handling user input of coordinates for the
     -x and -w options.
-    
+
   - Fixed compiler warnings from gcc 8.1.0 in HPXcvt
     (-Wmaybe-uninitialized), and wcsgrid (-Wformat-overflow).
 
@@ -2704,4 +2714,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.19 2018/07/26 15:37:05 mcalabre Exp $
+$Id: CHANGES,v 5.19.1.2 2018/07/28 12:54:15 mcalabre Exp mcalabre $
