@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.19.1.1 2018/07/26 15:41:40 mcalabre Exp $
+# $Id: GNUmakefile,v 5.19.1.2 2018/10/03 13:23:30 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -256,13 +256,25 @@ install : build
 	-  if [ ! -d "$(LIBDIR)" ] ; then \
 	     $(INSTALL) -d -m 775 $(LIBDIR) ; \
 	   fi
-	   $(INSTALL) -m 644 $(WCSLIB) $(LIBDIR)
+	   if [ "$(ARFLAGS)" = U ] ; then \
+	     $(RM) -r tmp ; \
+	     mkdir tmp && \
+	       cd tmp && \
+	       trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
+	       $(AR) x ../$(WCSLIB) && \
+	       $(AR) rD $(WCSLIB) *.o && \
+	       $(INSTALL) -m 644 $(WCSLIB) $(LIBDIR) ; \
+	       cd .. ; \
+	       $(RM) -r tmp ; \
+	   else \
+	     $(INSTALL) -m 644 $(WCSLIB) $(LIBDIR) ; \
+	   fi
 	   $(RANLIB) $(LIBDIR)/$(WCSLIB)
 	-  if [ -h "$(LIBDIR)/libwcs.a" ] ; then \
 	     $(RM) $(LIBDIR)/libwcs.a ; \
 	   fi
-	-  $(LN_S) $(WCSLIB) $(LIBDIR)/libwcs.a
-	-  if [ "$(SHRLIB)" != "" ] ; then \
+	   $(LN_S) $(WCSLIB) $(LIBDIR)/libwcs.a
+	   if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 755 $(SHRLIB) $(LIBDIR) ; \
 	     if [ -h "$(LIBDIR)/$(SONAME)" ] ; then \
 	       $(RM) $(LIBDIR)/$(SONAME) ; \
@@ -279,7 +291,7 @@ install : build
 	     $(INSTALL) -d -m 775 $(INCDIR) ; \
 	   fi
 	   $(INSTALL) -m 444 *.h $(INCDIR)
-	   $(RM) $(INCLINK)
+	-  $(RM) $(INCLINK)
 	   $(LN_S) $(notdir $(INCDIR)) $(INCLINK)
 
 clean :

@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp $
+# $Id: GNUmakefile,v 5.19.1.2 2018/10/03 13:24:33 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -124,11 +124,23 @@ $(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
 
 install : build
 	   $(MAKE) -C ../Fortran install
-	   $(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR)
+	   if [ "$(ARFLAGS)" = U ] ; then \
+	     $(RM) -r tmp ; \
+	     mkdir tmp && \
+	       cd tmp && \
+	       trap 'cd .. ; $(RM) -r tmp' 0 1 2 3 15 ; \
+	       $(AR) x ../$(PGSBOXLIB) && \
+	       $(AR) rD $(PGSBOXLIB) *.o && \
+	       $(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR) ; \
+	       cd .. ; \
+	       $(RM) -r tmp ; \
+	   else \
+	     $(INSTALL) -m 644 $(PGSBOXLIB) $(LIBDIR) ; \
+	   fi
 	   $(RANLIB) $(LIBDIR)/$(PGSBOXLIB)
-	   $(RM) $(LIBDIR)/libpgsbox.a
+	-  $(RM) $(LIBDIR)/libpgsbox.a
 	   $(LN_S) $(PGSBOXLIB) $(LIBDIR)/libpgsbox.a
-	-  if [ "$(SHRLIB)" != "" ] ; then \
+	   if [ "$(SHRLIB)" != "" ] ; then \
 	     $(INSTALL) -m 755 $(SHRLIB) $(LIBDIR) ; \
 	     if [ -h "$(LIBDIR)/$(SONAME)" ] ; then \
 	       $(RM) $(LIBDIR)/$(SONAME) ; \
