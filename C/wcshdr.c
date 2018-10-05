@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 5.19.1.1 2018/07/26 15:41:40 mcalabre Exp $
+  $Id: wcshdr.c,v 5.19.1.2 2018/10/05 04:44:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1128,7 +1128,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       for (idp = 0; idp < dis->ndp; idp++, keyp++) {
         cp = strchr(keyp->field, '.') + 1;
         if (strncmp(cp, "SIP.", 4) != 0) continue;
-        wcsutil_double2str(keyvalue, "%20.13E", wcsutil_dpkey_double(keyp));
+        wcsutil_double2str(keyvalue, "%20.13E", dpkeyd(keyp));
 
         kp = keyvalue + 15;
         while (kp0 < kp && *kp == '0') kp--;
@@ -1167,7 +1167,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       keyp = dis->dp;
       for (idp = 0; idp < dis->ndp; idp++, keyp++) {
         if (keyp->j != j+1) continue;
-        if ((keyval = wcsutil_dpkey_double(keyp)) == 0.0) continue;
+        if ((keyval = dpkeyd(keyp)) == 0.0) continue;
 
         cp = strchr(keyp->field, '.') + 1;
         if (strncmp(cp, "SIP.FWD.", 8) != 0) continue;
@@ -1218,7 +1218,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       keyp = dis->dp;
       for (idp = 0; idp < dis->ndp; idp++, keyp++) {
         if (keyp->j != j+1) continue;
-        if ((keyval = wcsutil_dpkey_double(keyp)) == 0.0) continue;
+        if ((keyval = dpkeyd(keyp)) == 0.0) continue;
 
         cp = strchr(keyp->field, '.') + 1;
         if (strncmp(cp, "SIP.REV.", 8) != 0) continue;
@@ -1267,7 +1267,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         keyp = dis->dp;
         for (idp = 0; idp < dis->ndp; idp++, keyp++) {
           if (keyp->j != j+1) continue;
-          if ((keyval = wcsutil_dpkey_double(keyp)) == 0.0) continue;
+          if ((keyval = dpkeyd(keyp)) == 0.0) continue;
 
           cp = strchr(keyp->field, '.') + 1;
           if (strncmp(cp, "TPV.", 4) != 0) continue;
@@ -1512,7 +1512,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             cp = strchr(keyp->field, '.') + 1;
             if (strncmp(cp, "NAUX", 4) != 0) continue;
 
-            sprintf(keyvalue, "'%s: %d'", cp, wcsutil_dpkey_int(keyp));
+            sprintf(keyvalue, "'%s: %d'", cp, dpkeyi(keyp));
             wcshdo_util(ctrl, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
               keyvalue, "Number of auxiliary variables", nkeyrec, header,
               &status);
@@ -1521,7 +1521,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             for (idp = 0; idp < dis->ndp; idp++, keyp++) {
               if (keyp->j != j+1) continue;
 
-              keyval = wcsutil_dpkey_double(keyp);
+              keyval = dpkeyd(keyp);
 
               cp = strchr(keyp->field, '.') + 1;
               if (strncmp(cp, "AUX.", 4) != 0) continue;
@@ -1571,7 +1571,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             cp = strchr(keyp->field, '.') + 1;
             if (strncmp(cp, "NTERMS", 6) != 0) continue;
 
-            sprintf(keyvalue, "'%s: %d'", cp, wcsutil_dpkey_int(keyp));
+            sprintf(keyvalue, "'%s: %d'", cp, dpkeyi(keyp));
             wcshdo_util(ctrl, keyword, "", 0, 0x0, 0, 0, 0, alt, 0, 0,
               keyvalue, "Number of terms in the polynomial", nkeyrec, header,
               &status);
@@ -1581,7 +1581,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           for (idp = 0; idp < dis->ndp; idp++, keyp++) {
             if (keyp->j != j+1) continue;
 
-            if ((keyval = wcsutil_dpkey_double(keyp)) == 0.0) continue;
+            if ((keyval = dpkeyd(keyp)) == 0.0) continue;
 
             cp = strchr(keyp->field, '.') + 1;
             if (strncmp(cp, "TERM.", 5) != 0) continue;

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 5.19.1.1 2018/07/26 15:41:40 mcalabre Exp $
+  $Id: wcs.c,v 5.19.1.2 2018/10/05 04:44:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -850,10 +850,10 @@ int wcssub(
           ndp++;
 
           if (strncmp(fp, "NAXES", 6) == 0) {
-            Nhat = wcsutil_dpkey_int(dpsrc);
+            Nhat = dpkeyi(dpsrc);
           } else if (strncmp(fp, "AXIS.", 5) == 0) {
             sscanf(fp+5, "%d", &jhat);
-            axmap[jhat-1] = wcsutil_dpkey_int(dpsrc) - 1;
+            axmap[jhat-1] = dpkeyi(dpsrc) - 1;
           }
         }
 
@@ -1120,10 +1120,10 @@ int wcssub(
           fp++;
 
           if (strncmp(fp, "NAXES", 6) == 0) {
-            Nhat = wcsutil_dpkey_int(dpsrc);
+            Nhat = dpkeyi(dpsrc);
           } else if (strncmp(fp, "AXIS.", 5) == 0) {
             sscanf(fp+5, "%d", &jhat);
-            axmap[jhat-1] = wcsutil_dpkey_int(dpsrc) - 1;
+            axmap[jhat-1] = dpkeyi(dpsrc) - 1;
           }
         }
 
