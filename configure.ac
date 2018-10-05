@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 5.19.1.2 2018/07/28 12:54:15 mcalabre Exp mcalabre $
+# $Id: configure.ac,v 5.20 2018/10/05 05:32:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB], [5.19.1], [mark@calabretta.id.au], [wcslib-5.19.1])
+AC_INIT([WCSLIB], [5.20], [mark@calabretta.id.au], [wcslib-5.20])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 5.19.1.2 $])
+AC_REVISION([$Revision: 5.20 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -227,6 +227,9 @@ AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
 # Library and installation utilities.
 #------------------------------------
 # Static library generation.
+# Ensure "non-deterministic" archives are produced during the build process.
+ar rU conftest.a > /dev/null 2>&1 && ARFLAGS="U"
+rm -f conftest.a
 AC_SUBST([ARFLAGS])
 AC_PROG_RANLIB
 

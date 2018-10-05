@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.19 - an implementation of the FITS WCS standard.
+  WCSLIB 5.20 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 5.19.1.1 2018/07/26 15:41:40 mcalabre Exp mcalabre $
+  $Id: wcsutil.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -33,7 +33,6 @@
 
 #include "wcsutil.h"
 #include "wcsmath.h"
-#include "dis.h"
 
 /*--------------------------------------------------------------------------*/
 
@@ -357,28 +356,4 @@ int wcsutil_str2double(const char *buf, double *value)
 {
   char ctmp[72];
   return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value) < 1;
-}
-
-/*--------------------------------------------------------------------------*/
-
-int wcsutil_dpkey_int(const struct dpkey *dp)
-
-{
-  if (dp->type != 0) {
-    return (int)dp->value.f;
-  }
-
-  return dp->value.i;
-}
-
-/*--------------------------------------------------------------------------*/
-
-double wcsutil_dpkey_double(const struct dpkey *dp)
-
-{
-  if (dp->type == 0) {
-    return (double)dp->value.i;
-  }
-
-  return dp->value.f;
 }

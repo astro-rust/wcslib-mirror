@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.19 - an implementation of the FITS WCS standard.
+  WCSLIB 5.20 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp mcalabre $
+  $Id: dis_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -58,6 +58,8 @@
 
 #define disndp_   F77_FUNC(disndp,   DISNDP)
 #define dpfill_   F77_FUNC(dpfill,   DPFILL)
+#define dpkeyi_   F77_FUNC(dpkeyi,   DPKEYI)
+#define dpkeyd_   F77_FUNC(dpkeyd,   DPKEYD)
 #define disini_   F77_FUNC(disini,   DISINI)
 #define disinit_  F77_FUNC(disinit,  DISINIT)
 #define discpy_   F77_FUNC(discpy,   DISCPY)
@@ -361,6 +363,24 @@ int dpfill_(
 
   return dpfill((struct dpkey *)dp, keyword_, field_, *j, *type, *ival,
                  *fval);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int dpkeyi_(
+  const int *dp)
+
+{
+  return dpkeyi((struct dpkey *)dp);
+}
+
+/*--------------------------------------------------------------------------*/
+
+double dpkeyd_(
+  const int *dp)
+
+{
+  return dpkeyd((struct dpkey *)dp);
 }
 
 /*--------------------------------------------------------------------------*/

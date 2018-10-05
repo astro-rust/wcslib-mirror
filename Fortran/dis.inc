@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 5.19 - an implementation of the FITS WCS standard.
+* WCSLIB 5.20 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2018, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,14 +22,14 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp mcalabre $
+* $Id: dis.inc,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  DISALLOC,
      :          DISPUT, DISPTC,  DISPTD,  DISPTI,
      :          DISGET, DISGTC,  DISGTD,  DISGTI,
-     :          DISNDP, DPFILL,
+     :          DISNDP, DPFILL,  DPKEYI,  DPKEYD,
      :          DISINI, DISINIT, DISCPY,  DISFREE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P,  DISWARP
@@ -37,7 +37,7 @@
       INTEGER   DISALLOC,
      :          DISPUT, DISPTC,  DISPTD, DISPTI,
      :          DISGET, DISGTC,  DISGTD, DISGTI,
-     :          DISNDP, DPFILL,
+     :          DISNDP, DPFILL,  DPKEYI, DPKEYD,
      :          DISINI, DISINIT, DISCPY, DISFREE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P, DISWARP

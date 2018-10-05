@@ -12,7 +12,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp mcalabre $
+# $Id: flavours,v 5.20 2018/10/05 05:32:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 # The list of FLAVOURs can be set on the command line.
@@ -54,7 +54,6 @@ ifeq "$(FLAVOUR)" "Linux"
   export CFLAGS   := -g -O0 -Wall -Wextra -Wpadded -Wno-long-long
   export F77      := gfortran
   export FFLAGS   := -g -O0 -fimplicit-none -Wall -I.
-  export ARFLAGS  := U
   export LDFLAGS  :=
          VALGRIND := valgrind -v --leak-check=full --show-leak-kinds=all
          VALGRIND += --track-origins=yes
@@ -67,7 +66,6 @@ ifeq "$(FLAVOUR)" "Linux8"
   export CFLAGS   := -g -O2 -Wall -Wextra -Wpadded -Wno-long-long
   export F77      := gfortran-8.1.0
   export FFLAGS   := -g -O2 -fimplicit-none -Wall -I.
-  export ARFLAGS  := U
   export LDFLAGS  :=
   export LD_RUN_PATH := /usr/local/lib64
          VALGRIND := valgrind -v --leak-check=full --show-leak-kinds=all
@@ -80,7 +78,6 @@ ifeq "$(FLAVOUR)" "Linuxp"
   export CPPFLAGS := $(FEATURES)
   export CFLAGS   := -pg -g -O -Wall -Wextra -Wpadded -Wno-long-long
   export FFLAGS   := -pg -a -g -O -fimplicit-none -Wall -I.
-  export ARFLAGS  := U
   export LDFLAGS  := -pg -g $(filter -L%, $(LDFLAGS))
   override EXTRA_CLEAN := gmon.out bb.out
 endif

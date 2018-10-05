@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.19 - an implementation of the FITS WCS standard.
+  WCSLIB 5.20 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp mcalabre $
+  $Id: doxextr.l,v 5.20 2018/10/05 05:32:42 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -806,7 +806,7 @@ void printe(const char *text, const char *name)
 
 {
   char *cp;
-  int  len;
+  int  i, len;
 
   if ((len = strlen(name))) {
     while ((cp = strstr(text, name))) {
@@ -814,15 +814,18 @@ void printe(const char *text, const char *name)
           ('a' <= *(cp-1) && *(cp-1) <= 'z') ||
           ('A' <= *(cp-1) && *(cp-1) <= 'Z'))) {
         /* Not a match. */
-        printf("%.*s", cp-text+len, text);
+        i = cp - text + len;
+        printf("%.*s", i, text);
 
       } else {
         if (*(cp+len) == ':' && *(cp+len+1) == ':') {
           // Allow references to struct members.
-          printf("%.*s", cp-text+len, text);
+          i = cp - text + len;
+          printf("%.*s", i, text);
         } else {
           // Disallow a reference and use bold font.
-          printf("%.*s@b %%%s", cp-text, text, name);
+          i = cp - text;
+          printf("%.*s@b %%%s", i, text, name);
         }
       }
       text = cp + len;
