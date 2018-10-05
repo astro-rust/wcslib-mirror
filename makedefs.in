@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: makedefs.in,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp $
+# $Id: makedefs.in,v 5.19.1.2 2018/10/05 05:06:56 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -174,9 +174,13 @@ SHELL := /bin/sh
 VPATH := ..
 
 # Common targets.
-.PHONY : all build printenv show
+.PHONY : all build FORCE printenv show
 
-all : show build
+all : show
+	-@ echo ''
+	 @ $(MAKE) build
+
+FORCE :
 
 # Print the environment as seen by makefile rules.
 printenv :
