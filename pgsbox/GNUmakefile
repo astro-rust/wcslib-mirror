@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.19.1.2 2018/10/03 13:24:33 mcalabre Exp $
+# $Id: GNUmakefile,v 5.19.1.3 2018/10/05 04:34:36 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -42,7 +42,8 @@ MODULES   := pgsbox.o \
              pgwcsl.o \
              pgcrfn.o
 
-WCSLIB   := ../C/$(WCSLIB)
+WCSLIB  := ../C/$(WCSLIB)
+LIBLOCK := lib.lock
 
 # For building the sharable library.
 PICLIB := libpgsbox-PIC.a
@@ -64,36 +65,47 @@ vpath %.inc ../Fortran
 $(PGSBOXLIB)(%.o) : %.f
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PGSBOXLIB) $%
-	-@ $(RM) $%
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
 $(PGSBOXLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PGSBOXLIB) $%
-	-@ $(RM) $%
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
-$(PICLIB)(%.o) : %.f
+$(PICLIB)(%.o) : $(PGSBOXLIB)(%.o)
 	-@ echo ''
-	   $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PICLIB) $%
-	-@ $(RM) $%
-
-$(PICLIB)(%.o) : %.c
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PICLIB) $%
-	-@ $(RM) $%
+	 @ if [ -f $(%:.o=.f) ] ; then \
+	     echo $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f) ; \
+	     $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f) ; \
+	   else \
+	     echo $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c) ; \
+	     $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c) ; \
+	   fi
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
 %.i : %.c
 	-@ echo ''
 	-@ $(RM) $@
 	   $(CPP) $(CPPFLAGS) $(CFLAGS) $< > $@
 
+# Print out include file dependencies.
 %.d : %.c
 	-@ echo ''
 	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sed -e 's|.*/||' | \
 	   sort -u
 
 # Static and static pattern rules
@@ -104,11 +116,23 @@ $(PICLIB)(%.o) : %.c
 
 build : lib
 
-lib : $(PGSBOXLIB) $(SHRLIB)
-
-$(PGSBOXLIB) : $(MODULES:%=$(PGSBOXLIB)(%))
+lib :
 	-@ echo ''
-	   $(RANLIB) $@
+	-@ echo 'Building PGSBOX library...'
+	 @ $(MAKE) --no-print-directory -Otarget $(PGSBOXLIB)
+
+$(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
+	-@ echo ''
+	 @ set *.o ; \
+	     if [ "$$1" != "*.o" ] ; then \
+	       echo $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(AR) r$(ARFLAGS) $@ *.o ; \
+	       echo $(RANLIB) $@ ; \
+	       $(RANLIB) $@ ; \
+	       $(RM) *.o ; \
+	     fi
+	-@ $(RM) $<
+	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -120,7 +144,19 @@ $(SHRLIB) : $(PICLIB)
 	     $(SHRLD) -o $@ *.o ../$(WCSSHR) $(LDFLAGS) $(PGPLOTLIB) $(FLIBS) && \
 	     mv $@ ..
 
-$(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
+$(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o))
+	-@ echo ''
+	 @ set *.o ; \
+	     if [ "$$1" != "*.o" ] ; then \
+	       echo $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(RM) *.o ; \
+	     fi
+	-@ $(RM) $<
+
+$(LIBLOCK) : FORCE
+	 @ $(RM) *.o
+	 @ touch $@
 
 install : build
 	   $(MAKE) -C ../Fortran install
@@ -156,7 +192,8 @@ install : build
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 
 clean :
-	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) *.o $(LIBLOCK) *.i a.out core *.dSYM
+	-  $(RM) -r $(EXTRA_CLEAN)
 
 cleaner : clean
 	-  $(RM) pgtest cpgtest
@@ -229,9 +266,9 @@ show ::
 #-------------
 
 $(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
-$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h tab.h wcs.h \
+$(PGSBOXLIB)(pgwcsl.o)  : cel.h dis.h lin.h prj.h spc.h sph.h spx.h wcs.h \
                           wcsconfig_f77.h
 
 pgtest.o  : wcs.inc
-cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h tab.h wcs.h wcsfix.h \
-            wcsconfig_f77.h
+cpgtest.o : cel.h cpgsbox.h dis.h lin.h prj.h spc.h spx.h wcs.h \
+            wcsconfig_f77.h wcserr.h wcsfix.h

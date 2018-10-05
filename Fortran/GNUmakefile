@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp $
+# $Id: GNUmakefile,v 5.19.1.2 2018/10/05 04:29:14 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -49,7 +49,8 @@ ifdef GETWCSTAB
   FGETWCSTAB := ../C/getwcstab.o
 endif
 
-WCSLIB := ../C/$(WCSLIB)
+WCSLIB  := ../C/$(WCSLIB)
+LIBLOCK := ../C/lib.lock
 
 # Build the sharable library?
 ifneq "$(SHRLIB)" ""
@@ -106,36 +107,50 @@ PGPLOTLIB := $(PGPLOTLIB)
 $(WCSLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(WCSLIB) $%
-	-@ $(RM) $%
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
 $(WCSLIB)(%.o) : %.f
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(WCSLIB) $%
-	-@ $(RM) $%
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
-$(PICLIB)(%.o) : %.c
+$(PICLIB)(%_f.o) : $(WCSLIB)(%_f.o)
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PICLIB) $%
-	-@ $(RM) $%
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c)
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
-$(PICLIB)(%.o) : %.f
+$(PICLIB)(%_data.o) : $(WCSLIB)(%_data.o)
 	-@ echo ''
-	   $(FC) $(FFLAGS) $(SHRFLAGS) -c $<
-	   $(AR) r$(ARFLAGS) $(PICLIB) $%
-	-@ $(RM) $%
+	   $(FC) $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f)
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
 
 %.i : %.c
 	-@ echo ''
 	-@ $(RM) $@
 	   $(CPP) $(CPPFLAGS) $(CFLAGS) $< > $@
 
+# Print out include file dependencies.
 %.d : %.c
 	-@ echo ''
 	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sed -e 's|.*/||' | \
 	   sort -u
 
 %.o : %.f
@@ -228,15 +243,24 @@ run_% : %
 
 build : lib
 
-lib : $(WCSLIB) $(SHRLIB)
-
-$(WCSLIB) ::
+lib :
+	 @ $(MAKE) -C ../C lib
 	-@ echo ''
-	   $(MAKE) -C ../C lib
+	-@ echo 'Building WCSLIB Fortran wrappers...'
+	 @ $(MAKE) --no-print-directory -Otarget $(WCSLIB)
 
-$(WCSLIB) :: $(MODULES:%=$(WCSLIB)(%))
+$(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	-@ echo ''
-	   $(RANLIB) $(WCSLIB)
+	 @ set *.o ; \
+	     if [ "$$1" != "*.o" ] ; then \
+	       echo $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(AR) r$(ARFLAGS) $@ *.o ; \
+	       echo $(RANLIB) $@ ; \
+	       $(RANLIB) $@ ; \
+	       $(RM) *.o ; \
+	     fi
+	-@ $(RM) $<
+	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -248,14 +272,27 @@ $(SHRLIB) : $(PICLIB)
 	     $(SHRLD) -o $(@F) *.o $(LDFLAGS) $(LIBS) && \
 	     mv $(@F) ../../C
 
-$(PICLIB) : $(MODULES:%.o=$(PICLIB)(%.o)) ;
+$(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o)) ;
+	-@ echo ''
+	 @ set *.o ; \
+	     if [ "$$1" != "*.o" ] ; then \
+	       echo $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(AR) r$(ARFLAGS) $@ *.o ; \
+	       $(RM) *.o ; \
+	     fi
+	-@ $(RM) $<
+
+$(LIBLOCK) : FORCE
+	 @ $(RM) *.o
+	 @ touch $@
 
 install : build
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 *.inc $(INCDIR)
 
 clean :
-	-  $(RM) -r *.o *.i a.out t*.out core fort.* *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) *.o $(LIBLOCK) *.i a.out t*.out core fort.* *.dSYM
+	-  $(RM) -r $(EXTRA_CLEAN)
 
 cleaner : clean
 	-  $(RM) .gdb_history
@@ -323,29 +360,30 @@ show ::
 # Dependencies (use the %.d pattern rule to list them)
 #-----------------------------------------------------
 
-$(WCSLIB)(cel_f.o)      : cel.h prj.h wcserr.h wcsconfig_f77.h
-$(WCSLIB)(fitshdr_f.o)  : fitshdr.h wcsconfig.h wcsconfig_f77.h wcsutil.h
+$(WCSLIB)(cel_f.o)      : cel.h prj.h wcsconfig_f77.h wcserr.h wcsutil.h
+$(WCSLIB)(dis_f.o)      : dis.h wcsconfig_f77.h wcserr.h wcsutil.h
+$(WCSLIB)(fitshdr_f.o)  : fitshdr.h wcsconfig.h wcsconfig_f77.h wcsutil.h 
 $(WCSLIB)(getwcstab_f.o): getwcstab.h wcsconfig_f77.h
-$(WCSLIB)(lin_f.o)      : lin.h wcsconfig_f77.h wcserr.h
+$(WCSLIB)(lin_f.o)      : dis.h lin.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(log_f.o)      : log.h wcsconfig_f77.h
-$(WCSLIB)(prj_f.o)      : prj.h wcsconfig_f77.h wcserr.h
+$(WCSLIB)(prj_f.o)      : prj.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(spc_f.o)      : spc.h spx.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(sph_f.o)      : sph.h wcsconfig_f77.h
 $(WCSLIB)(spx_f.o)      : spx.h wcsconfig_f77.h wcserr.h
-$(WCSLIB)(tab_f.o)      : tab.h wcsconfig_f77.h wcserr.h
-$(WCSLIB)(wcs_f.o)      : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h \
+$(WCSLIB)(tab_f.o)      : tab.h wcsconfig_f77.h wcserr.h wcsutil.h
+$(WCSLIB)(wcs_f.o)      : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
                           wcsconfig_f77.h wcserr.h wcsutil.h
-$(WCSLIB)(wcsfix_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h \
+$(WCSLIB)(wcsfix_f.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
                           wcsconfig_f77.h wcserr.h wcsfix.h
-$(WCSLIB)(wcshdr_f.o)   : cel.h lin.h prj.h spc.h spx.h tab.h wcs.h \
-                          wcsconfig_f77.h wcserr.h wcshdr.h
+$(WCSLIB)(wcshdr_f.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
+                          wcsconfig_f77.h wcshdr.h
 $(WCSLIB)(wcsunits_f.o) : wcsconfig_f77.h wcserr.h wcsunits.h wcsutil.h
 
 tcel1   : cel.inc prj.inc
+tdis1   : lin.inc wcs.inc wcserr.inc wcshdr.inc
+tdis2   : dis.inc lin.inc wcs.inc wcserr.inc wcshdr.inc
 tfitshdr: fitshdr.inc wcshdr.inc
 tlin    : lin.inc
-tdis1   : wcserr.inc wcshdr.inc lin.inc
-tdis2   : wcserr.inc wcshdr.inc lin.inc dis.inc
 tlog    : log.inc
 tpih1   : wcs.inc wcsfix.inc wcshdr.inc
 tpih2   : wcs.inc wcshdr.inc
@@ -360,7 +398,7 @@ tunits  : wcsunits.inc
 twcs    : cel.inc prj.inc wcs.inc wcserr.inc wcsmath.inc
 twcsfix : wcs.inc wcsfix.inc wcsunits.inc
 twcsmix : cel.inc lin.inc prj.inc wcs.inc
-twcssub : wcs.inc
+twcssub : wcs.inc wcserr.inc
 twcstab : getwcstab.inc wcs.inc wcsfix.inc wcshdr.inc
 
 run_tdis1 run_tdis2 : TPV7.fits
