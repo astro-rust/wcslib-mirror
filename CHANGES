@@ -1,3 +1,36 @@
+WCSLIB version 5.20 (2018/10/05)
+--------------------------------
+
+* C library
+
+  - Added utility functions dpkeyi() and dpkeyd() to dis.c, and removed
+    the corresponding functions from wcsutil.c.
+
+* Installation
+
+  - Reworked the makefiles to allow parallel library builds, as required
+    by some software distributions.  Reported by Dustin Lang with
+    suggested patch, and Zaak Beekman.  (Parallel execution of the test
+    suite is not supported.)
+
+  - The introduction of "deterministic" archiving (ar(1)) broke
+    dependency analysis in the WCSLIB makefiles on the many systems
+    where it is now enabled by default (i.e. binutils configured with
+    --enable-deterministic-archives).
+    
+    Modified configure to force non-deterministic archiving during the
+    library builds, thus repairing the dependency analysis.  However,
+    the static object libraries are now reconstructed using
+    deterministic archiving in the process of installing them.
+
+  - Fixed problems with the dependency analysis, solely affecting code
+    development.
+
+* Fortran wrappers
+
+  - New wrappers for dpkeyi() and dpkeyd().
+
+
 WCSLIB version 5.19.1 (2018/07/28)
 ----------------------------------
 
@@ -2714,4 +2747,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 5.19.1.2 2018/07/28 12:54:15 mcalabre Exp $
+$Id: CHANGES,v 5.20 2018/10/05 05:32:42 mcalabre Exp $

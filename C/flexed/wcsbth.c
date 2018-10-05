@@ -8,10 +8,220 @@
 
 #define FLEX_SCANNER
 #define YY_FLEX_MAJOR_VERSION 2
-#define YY_FLEX_MINOR_VERSION 5
-#define YY_FLEX_SUBMINOR_VERSION 39
+#define YY_FLEX_MINOR_VERSION 6
+#define YY_FLEX_SUBMINOR_VERSION 4
 #if YY_FLEX_SUBMINOR_VERSION > 0
 #define FLEX_BETA
+#endif
+
+#ifdef yy_create_buffer
+#define wcsbth_create_buffer_ALREADY_DEFINED
+#else
+#define yy_create_buffer wcsbth_create_buffer
+#endif
+
+#ifdef yy_delete_buffer
+#define wcsbth_delete_buffer_ALREADY_DEFINED
+#else
+#define yy_delete_buffer wcsbth_delete_buffer
+#endif
+
+#ifdef yy_scan_buffer
+#define wcsbth_scan_buffer_ALREADY_DEFINED
+#else
+#define yy_scan_buffer wcsbth_scan_buffer
+#endif
+
+#ifdef yy_scan_string
+#define wcsbth_scan_string_ALREADY_DEFINED
+#else
+#define yy_scan_string wcsbth_scan_string
+#endif
+
+#ifdef yy_scan_bytes
+#define wcsbth_scan_bytes_ALREADY_DEFINED
+#else
+#define yy_scan_bytes wcsbth_scan_bytes
+#endif
+
+#ifdef yy_init_buffer
+#define wcsbth_init_buffer_ALREADY_DEFINED
+#else
+#define yy_init_buffer wcsbth_init_buffer
+#endif
+
+#ifdef yy_flush_buffer
+#define wcsbth_flush_buffer_ALREADY_DEFINED
+#else
+#define yy_flush_buffer wcsbth_flush_buffer
+#endif
+
+#ifdef yy_load_buffer_state
+#define wcsbth_load_buffer_state_ALREADY_DEFINED
+#else
+#define yy_load_buffer_state wcsbth_load_buffer_state
+#endif
+
+#ifdef yy_switch_to_buffer
+#define wcsbth_switch_to_buffer_ALREADY_DEFINED
+#else
+#define yy_switch_to_buffer wcsbth_switch_to_buffer
+#endif
+
+#ifdef yypush_buffer_state
+#define wcsbthpush_buffer_state_ALREADY_DEFINED
+#else
+#define yypush_buffer_state wcsbthpush_buffer_state
+#endif
+
+#ifdef yypop_buffer_state
+#define wcsbthpop_buffer_state_ALREADY_DEFINED
+#else
+#define yypop_buffer_state wcsbthpop_buffer_state
+#endif
+
+#ifdef yyensure_buffer_stack
+#define wcsbthensure_buffer_stack_ALREADY_DEFINED
+#else
+#define yyensure_buffer_stack wcsbthensure_buffer_stack
+#endif
+
+#ifdef yylex
+#define wcsbthlex_ALREADY_DEFINED
+#else
+#define yylex wcsbthlex
+#endif
+
+#ifdef yyrestart
+#define wcsbthrestart_ALREADY_DEFINED
+#else
+#define yyrestart wcsbthrestart
+#endif
+
+#ifdef yylex_init
+#define wcsbthlex_init_ALREADY_DEFINED
+#else
+#define yylex_init wcsbthlex_init
+#endif
+
+#ifdef yylex_init_extra
+#define wcsbthlex_init_extra_ALREADY_DEFINED
+#else
+#define yylex_init_extra wcsbthlex_init_extra
+#endif
+
+#ifdef yylex_destroy
+#define wcsbthlex_destroy_ALREADY_DEFINED
+#else
+#define yylex_destroy wcsbthlex_destroy
+#endif
+
+#ifdef yyget_debug
+#define wcsbthget_debug_ALREADY_DEFINED
+#else
+#define yyget_debug wcsbthget_debug
+#endif
+
+#ifdef yyset_debug
+#define wcsbthset_debug_ALREADY_DEFINED
+#else
+#define yyset_debug wcsbthset_debug
+#endif
+
+#ifdef yyget_extra
+#define wcsbthget_extra_ALREADY_DEFINED
+#else
+#define yyget_extra wcsbthget_extra
+#endif
+
+#ifdef yyset_extra
+#define wcsbthset_extra_ALREADY_DEFINED
+#else
+#define yyset_extra wcsbthset_extra
+#endif
+
+#ifdef yyget_in
+#define wcsbthget_in_ALREADY_DEFINED
+#else
+#define yyget_in wcsbthget_in
+#endif
+
+#ifdef yyset_in
+#define wcsbthset_in_ALREADY_DEFINED
+#else
+#define yyset_in wcsbthset_in
+#endif
+
+#ifdef yyget_out
+#define wcsbthget_out_ALREADY_DEFINED
+#else
+#define yyget_out wcsbthget_out
+#endif
+
+#ifdef yyset_out
+#define wcsbthset_out_ALREADY_DEFINED
+#else
+#define yyset_out wcsbthset_out
+#endif
+
+#ifdef yyget_leng
+#define wcsbthget_leng_ALREADY_DEFINED
+#else
+#define yyget_leng wcsbthget_leng
+#endif
+
+#ifdef yyget_text
+#define wcsbthget_text_ALREADY_DEFINED
+#else
+#define yyget_text wcsbthget_text
+#endif
+
+#ifdef yyget_lineno
+#define wcsbthget_lineno_ALREADY_DEFINED
+#else
+#define yyget_lineno wcsbthget_lineno
+#endif
+
+#ifdef yyset_lineno
+#define wcsbthset_lineno_ALREADY_DEFINED
+#else
+#define yyset_lineno wcsbthset_lineno
+#endif
+
+#ifdef yyget_column
+#define wcsbthget_column_ALREADY_DEFINED
+#else
+#define yyget_column wcsbthget_column
+#endif
+
+#ifdef yyset_column
+#define wcsbthset_column_ALREADY_DEFINED
+#else
+#define yyset_column wcsbthset_column
+#endif
+
+#ifdef yywrap
+#define wcsbthwrap_ALREADY_DEFINED
+#else
+#define yywrap wcsbthwrap
+#endif
+
+#ifdef yyalloc
+#define wcsbthalloc_ALREADY_DEFINED
+#else
+#define yyalloc wcsbthalloc
+#endif
+
+#ifdef yyrealloc
+#define wcsbthrealloc_ALREADY_DEFINED
+#else
+#define yyrealloc wcsbthrealloc
+#endif
+
+#ifdef yyfree
+#define wcsbthfree_ALREADY_DEFINED
+#else
+#define yyfree wcsbthfree
 #endif
 
 /* First, we deal with  platform-specific or compiler-specific issues. */
@@ -84,40 +294,32 @@ typedef unsigned int flex_uint32_t;
 #define UINT32_MAX             (4294967295U)
 #endif
 
+#ifndef SIZE_MAX
+#define SIZE_MAX               (~(size_t)0)
+#endif
+
 #endif /* ! C99 */
 
 #endif /* ! FLEXINT_H */
 
-#ifdef __cplusplus
+/* begin standard C++ headers. */
 
-/* The "const" storage-class-modifier is valid. */
-#define YY_USE_CONST
-
-#else	/* ! __cplusplus */
-
-/* C99 requires __STDC__ to be defined as 1. */
-#if defined (__STDC__)
-
-#define YY_USE_CONST
-
-#endif	/* defined (__STDC__) */
-#endif	/* ! __cplusplus */
-
-#ifdef YY_USE_CONST
+/* TODO: this is always defined, so inline it */
 #define yyconst const
+
+#if defined(__GNUC__) && __GNUC__ >= 3
+#define yynoreturn __attribute__((__noreturn__))
 #else
-#define yyconst
+#define yynoreturn
 #endif
 
 /* Returned upon end-of-file. */
 #define YY_NULL 0
 
-/* Promotes a possibly negative, possibly signed char to an unsigned
- * integer for use as an array index.  If the signed char is negative,
- * we want to instead treat it as an 8-bit unsigned char, hence the
- * double cast.
+/* Promotes a possibly negative, possibly signed char to an
+ *   integer in range [0..255] for use as an array index.
  */
-#define YY_SC_TO_UI(c) ((unsigned int) (unsigned char) c)
+#define YY_SC_TO_UI(c) ((YY_CHAR) (c))
 
 /* An opaque pointer. */
 #ifndef YY_TYPEDEF_YY_SCANNER_T
@@ -141,20 +343,16 @@ typedef void* yyscan_t;
  * definition of BEGIN.
  */
 #define BEGIN yyg->yy_start = 1 + 2 *
-
 /* Translate the current start state into a value that can be later handed
  * to BEGIN to return to the state.  The YYSTATE alias is for lex
  * compatibility.
  */
 #define YY_START ((yyg->yy_start - 1) / 2)
 #define YYSTATE YY_START
-
 /* Action number for EOF rule of a given start state. */
 #define YY_STATE_EOF(state) (YY_END_OF_BUFFER + state + 1)
-
 /* Special action meaning "start processing a new file". */
-#define YY_NEW_FILE wcsbthrestart(yyin ,yyscanner )
-
+#define YY_NEW_FILE yyrestart( yyin , yyscanner )
 #define YY_END_OF_BUFFER_CHAR 0
 
 /* Size of default input buffer. */
@@ -187,7 +385,7 @@ typedef size_t yy_size_t;
 #define EOB_ACT_CONTINUE_SCAN 0
 #define EOB_ACT_END_OF_FILE 1
 #define EOB_ACT_LAST_MATCH 2
-
+    
 #define YY_LESS_LINENO(n)
 #define YY_LINENO_REWIND_TO(ptr)
     
@@ -204,7 +402,6 @@ typedef size_t yy_size_t;
 		YY_DO_BEFORE_ACTION; /* set up yytext again */ \
 		} \
 	while ( 0 )
-
 #define unput(c) yyunput( c, yyg->yytext_ptr , yyscanner )
 
 #ifndef YY_STRUCT_YY_BUFFER_STATE
@@ -219,12 +416,12 @@ struct yy_buffer_state
 	/* Size of input buffer in bytes, not including room for EOB
 	 * characters.
 	 */
-	yy_size_t yy_buf_size;
+	int yy_buf_size;
 
 	/* Number of characters read into yy_ch_buf, not including EOB
 	 * characters.
 	 */
-	yy_size_t yy_n_chars;
+	int yy_n_chars;
 
 	/* Whether we "own" the buffer - i.e., we know we created it,
 	 * and can realloc() it to grow it, and should free() it to
@@ -247,7 +444,7 @@ struct yy_buffer_state
 
     int yy_bs_lineno; /**< The line count. */
     int yy_bs_column; /**< The column count. */
-    
+
 	/* Whether to try to fill the input buffer when we reach the
 	 * end of it.
 	 */
@@ -264,7 +461,7 @@ struct yy_buffer_state
 	 * possible backing-up.
 	 *
 	 * When we actually see the EOF, we change the status to "new"
-	 * (via wcsbthrestart()), so that the user can continue scanning by
+	 * (via yyrestart()), so that the user can continue scanning by
 	 * just pointing yyin at a new input file.
 	 */
 #define YY_BUFFER_EOF_PENDING 2
@@ -281,70 +478,64 @@ struct yy_buffer_state
 #define YY_CURRENT_BUFFER ( yyg->yy_buffer_stack \
                           ? yyg->yy_buffer_stack[yyg->yy_buffer_stack_top] \
                           : NULL)
-
 /* Same as previous macro, but useful when we know that the buffer stack is not
  * NULL or when we need an lvalue. For internal use only.
  */
 #define YY_CURRENT_BUFFER_LVALUE yyg->yy_buffer_stack[yyg->yy_buffer_stack_top]
 
-void wcsbthrestart (FILE *input_file ,yyscan_t yyscanner );
-void wcsbth_switch_to_buffer (YY_BUFFER_STATE new_buffer ,yyscan_t yyscanner );
-YY_BUFFER_STATE wcsbth_create_buffer (FILE *file,int size ,yyscan_t yyscanner );
-void wcsbth_delete_buffer (YY_BUFFER_STATE b ,yyscan_t yyscanner );
-void wcsbth_flush_buffer (YY_BUFFER_STATE b ,yyscan_t yyscanner );
-void wcsbthpush_buffer_state (YY_BUFFER_STATE new_buffer ,yyscan_t yyscanner );
-void wcsbthpop_buffer_state (yyscan_t yyscanner );
+void yyrestart ( FILE *input_file , yyscan_t yyscanner );
+void yy_switch_to_buffer ( YY_BUFFER_STATE new_buffer , yyscan_t yyscanner );
+YY_BUFFER_STATE yy_create_buffer ( FILE *file, int size , yyscan_t yyscanner );
+void yy_delete_buffer ( YY_BUFFER_STATE b , yyscan_t yyscanner );
+void yy_flush_buffer ( YY_BUFFER_STATE b , yyscan_t yyscanner );
+void yypush_buffer_state ( YY_BUFFER_STATE new_buffer , yyscan_t yyscanner );
+void yypop_buffer_state ( yyscan_t yyscanner );
 
-static void wcsbthensure_buffer_stack (yyscan_t yyscanner );
-static void wcsbth_load_buffer_state (yyscan_t yyscanner );
-static void wcsbth_init_buffer (YY_BUFFER_STATE b,FILE *file ,yyscan_t yyscanner );
+static void yyensure_buffer_stack ( yyscan_t yyscanner );
+static void yy_load_buffer_state ( yyscan_t yyscanner );
+static void yy_init_buffer ( YY_BUFFER_STATE b, FILE *file , yyscan_t yyscanner );
+#define YY_FLUSH_BUFFER yy_flush_buffer( YY_CURRENT_BUFFER , yyscanner)
 
-#define YY_FLUSH_BUFFER wcsbth_flush_buffer(YY_CURRENT_BUFFER ,yyscanner)
+YY_BUFFER_STATE yy_scan_buffer ( char *base, yy_size_t size , yyscan_t yyscanner );
+YY_BUFFER_STATE yy_scan_string ( const char *yy_str , yyscan_t yyscanner );
+YY_BUFFER_STATE yy_scan_bytes ( const char *bytes, int len , yyscan_t yyscanner );
 
-YY_BUFFER_STATE wcsbth_scan_buffer (char *base,yy_size_t size ,yyscan_t yyscanner );
-YY_BUFFER_STATE wcsbth_scan_string (yyconst char *yy_str ,yyscan_t yyscanner );
-YY_BUFFER_STATE wcsbth_scan_bytes (yyconst char *bytes,yy_size_t len ,yyscan_t yyscanner );
+void *yyalloc ( yy_size_t , yyscan_t yyscanner );
+void *yyrealloc ( void *, yy_size_t , yyscan_t yyscanner );
+void yyfree ( void * , yyscan_t yyscanner );
 
-void *wcsbthalloc (yy_size_t ,yyscan_t yyscanner );
-void *wcsbthrealloc (void *,yy_size_t ,yyscan_t yyscanner );
-void wcsbthfree (void * ,yyscan_t yyscanner );
-
-#define yy_new_buffer wcsbth_create_buffer
-
+#define yy_new_buffer yy_create_buffer
 #define yy_set_interactive(is_interactive) \
 	{ \
 	if ( ! YY_CURRENT_BUFFER ){ \
-        wcsbthensure_buffer_stack (yyscanner); \
+        yyensure_buffer_stack (yyscanner); \
 		YY_CURRENT_BUFFER_LVALUE =    \
-            wcsbth_create_buffer(yyin,YY_BUF_SIZE ,yyscanner); \
+            yy_create_buffer( yyin, YY_BUF_SIZE , yyscanner); \
 	} \
 	YY_CURRENT_BUFFER_LVALUE->yy_is_interactive = is_interactive; \
 	}
-
 #define yy_set_bol(at_bol) \
 	{ \
 	if ( ! YY_CURRENT_BUFFER ){\
-        wcsbthensure_buffer_stack (yyscanner); \
+        yyensure_buffer_stack (yyscanner); \
 		YY_CURRENT_BUFFER_LVALUE =    \
-            wcsbth_create_buffer(yyin,YY_BUF_SIZE ,yyscanner); \
+            yy_create_buffer( yyin, YY_BUF_SIZE , yyscanner); \
 	} \
 	YY_CURRENT_BUFFER_LVALUE->yy_at_bol = at_bol; \
 	}
-
 #define YY_AT_BOL() (YY_CURRENT_BUFFER_LVALUE->yy_at_bol)
 
 /* Begin user sect3 */
 
-#define wcsbthwrap(yyscanner) 1
+#define wcsbthwrap(yyscanner) (/*CONSTCOND*/1)
 #define YY_SKIP_YYWRAP
-
-typedef char YY_CHAR;
+typedef flex_uint8_t YY_CHAR;
 
 typedef int yy_state_type;
 
 #define yytext_ptr yytext_r
 
-static yyconst flex_int16_t yy_nxt[][128] =
+static const flex_int16_t yy_nxt[][128] =
     {
     {
         0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
@@ -20346,21 +20537,20 @@ static yyconst flex_int16_t yy_nxt[][128] =
 
     } ;
 
-static yy_state_type yy_get_previous_state (yyscan_t yyscanner );
-static yy_state_type yy_try_NUL_trans (yy_state_type current_state  ,yyscan_t yyscanner);
-static int yy_get_next_buffer (yyscan_t yyscanner );
-static void yy_fatal_error (yyconst char msg[] ,yyscan_t yyscanner );
+static yy_state_type yy_get_previous_state ( yyscan_t yyscanner );
+static yy_state_type yy_try_NUL_trans ( yy_state_type current_state  , yyscan_t yyscanner);
+static int yy_get_next_buffer ( yyscan_t yyscanner );
+static void yynoreturn yy_fatal_error ( const char* msg , yyscan_t yyscanner );
 
 /* Done after the current pattern has been matched and before the
  * corresponding action - sets up yytext.
  */
 #define YY_DO_BEFORE_ACTION \
 	yyg->yytext_ptr = yy_bp; \
-	yyleng = (size_t) (yy_cp - yy_bp); \
+	yyleng = (int) (yy_cp - yy_bp); \
 	yyg->yy_hold_char = *yy_cp; \
 	*yy_cp = '\0'; \
 	yyg->yy_c_buf_p = yy_cp;
-
 #define YY_NUM_RULES 361
 #define YY_END_OF_BUFFER 362
 /* This struct is not used in this scanner,
@@ -20370,7 +20560,7 @@ struct yy_trans_info
 	flex_int32_t yy_verify;
 	flex_int32_t yy_nxt;
 	};
-static yyconst flex_int16_t yy_accept[1156] =
+static const flex_int16_t yy_accept[1156] =
     {   0,
         0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
         0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
@@ -20501,7 +20691,7 @@ static yyconst flex_int16_t yy_accept[1156] =
         0,    0,    0,    0,  125
     } ;
 
-static yyconst yy_state_type yy_NUL_trans[1156] =
+static const yy_state_type yy_NUL_trans[1156] =
     {   0,
        68,   69,   84,   84,   87,   87,   89,   89,   91,   91,
        93,   93,   95,   95,   68,   68,   99,   99,  101,  101,
@@ -20642,7 +20832,7 @@ static yyconst yy_state_type yy_NUL_trans[1156] =
 #line 1 "wcsbth.l"
 /*============================================================================
 
-  WCSLIB 5.19 - an implementation of the FITS WCS standard.
+  WCSLIB 5.20 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20664,7 +20854,7 @@ static yyconst yy_state_type yy_NUL_trans[1156] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.c,v 5.19.1.1 2018/07/26 15:41:41 mcalabre Exp $
+  $Id: wcsbth.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -20776,13 +20966,13 @@ int wcsbth(
 {
   int status;
   yyscan_t yyscanner;
-  int wcsbthlex_init(yyscan_t *yyscanner);
-  int wcsbthlex_destroy(yyscan_t yyscanner);
+  int yylex_init(yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
 
-  wcsbthlex_init(&yyscanner);
+  yylex_init(&yyscanner);
   status = wcsbth_scanner(header, nkeyrec, relax, ctrl, keysel, colsel,
                           nreject, nwcs, wcs, yyscanner);
-  wcsbthlex_destroy(yyscanner);
+  yylex_destroy(yyscanner);
 
   return status;
 }
@@ -20849,7 +21039,8 @@ int wcsbth_vsource(double *wptr, double vsource);
 
 int wcsbth_final(struct wcsbth_alts *alts, int *nwcs, struct wcsprm **wcs);
 
-#line 20853 "wcsbth.c"
+#line 21043 "wcsbth.c"
+#line 21044 "wcsbth.c"
 
 #define INITIAL 0
 #define CCCCCia 1
@@ -20910,8 +21101,8 @@ struct yyguts_t
     size_t yy_buffer_stack_max; /**< capacity of stack. */
     YY_BUFFER_STATE * yy_buffer_stack; /**< Stack as an array. */
     char yy_hold_char;
-    yy_size_t yy_n_chars;
-    yy_size_t yyleng_r;
+    int yy_n_chars;
+    int yyleng_r;
     char *yy_c_buf_p;
     int yy_init;
     int yy_start;
@@ -20931,44 +21122,44 @@ struct yyguts_t
 
     }; /* end struct yyguts_t */
 
-static int yy_init_globals (yyscan_t yyscanner );
+static int yy_init_globals ( yyscan_t yyscanner );
 
-int wcsbthlex_init (yyscan_t* scanner);
+int yylex_init (yyscan_t* scanner);
 
-int wcsbthlex_init_extra (YY_EXTRA_TYPE user_defined,yyscan_t* scanner);
+int yylex_init_extra ( YY_EXTRA_TYPE user_defined, yyscan_t* scanner);
 
 /* Accessor methods to globals.
    These are made visible to non-reentrant scanners for convenience. */
 
-int wcsbthlex_destroy (yyscan_t yyscanner );
+int yylex_destroy ( yyscan_t yyscanner );
 
-int wcsbthget_debug (yyscan_t yyscanner );
+int yyget_debug ( yyscan_t yyscanner );
 
-void wcsbthset_debug (int debug_flag ,yyscan_t yyscanner );
+void yyset_debug ( int debug_flag , yyscan_t yyscanner );
 
-YY_EXTRA_TYPE wcsbthget_extra (yyscan_t yyscanner );
+YY_EXTRA_TYPE yyget_extra ( yyscan_t yyscanner );
 
-void wcsbthset_extra (YY_EXTRA_TYPE user_defined ,yyscan_t yyscanner );
+void yyset_extra ( YY_EXTRA_TYPE user_defined , yyscan_t yyscanner );
 
-FILE *wcsbthget_in (yyscan_t yyscanner );
+FILE *yyget_in ( yyscan_t yyscanner );
 
-void wcsbthset_in  (FILE * in_str ,yyscan_t yyscanner );
+void yyset_in  ( FILE * _in_str , yyscan_t yyscanner );
 
-FILE *wcsbthget_out (yyscan_t yyscanner );
+FILE *yyget_out ( yyscan_t yyscanner );
 
-void wcsbthset_out  (FILE * out_str ,yyscan_t yyscanner );
+void yyset_out  ( FILE * _out_str , yyscan_t yyscanner );
 
-yy_size_t wcsbthget_leng (yyscan_t yyscanner );
+			int yyget_leng ( yyscan_t yyscanner );
 
-char *wcsbthget_text (yyscan_t yyscanner );
+char *yyget_text ( yyscan_t yyscanner );
 
-int wcsbthget_lineno (yyscan_t yyscanner );
+int yyget_lineno ( yyscan_t yyscanner );
 
-void wcsbthset_lineno (int line_number ,yyscan_t yyscanner );
+void yyset_lineno ( int _line_number , yyscan_t yyscanner );
 
-int wcsbthget_column  (yyscan_t yyscanner );
+int yyget_column  ( yyscan_t yyscanner );
 
-void wcsbthset_column (int column_no ,yyscan_t yyscanner );
+void yyset_column ( int _column_no , yyscan_t yyscanner );
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -20976,28 +21167,31 @@ void wcsbthset_column (int column_no ,yyscan_t yyscanner );
 
 #ifndef YY_SKIP_YYWRAP
 #ifdef __cplusplus
-extern "C" int wcsbthwrap (yyscan_t yyscanner );
+extern "C" int yywrap ( yyscan_t yyscanner );
 #else
-extern int wcsbthwrap (yyscan_t yyscanner );
+extern int yywrap ( yyscan_t yyscanner );
 #endif
 #endif
 
-    static void yyunput (int c,char *buf_ptr  ,yyscan_t yyscanner);
+#ifndef YY_NO_UNPUT
     
+    static void yyunput ( int c, char *buf_ptr  , yyscan_t yyscanner);
+    
+#endif
+
 #ifndef yytext_ptr
-static void yy_flex_strncpy (char *,yyconst char *,int ,yyscan_t yyscanner);
+static void yy_flex_strncpy ( char *, const char *, int , yyscan_t yyscanner);
 #endif
 
 #ifdef YY_NEED_STRLEN
-static int yy_flex_strlen (yyconst char * ,yyscan_t yyscanner);
+static int yy_flex_strlen ( const char * , yyscan_t yyscanner);
 #endif
 
 #ifndef YY_NO_INPUT
-
 #ifdef __cplusplus
-static int yyinput (yyscan_t yyscanner );
+static int yyinput ( yyscan_t yyscanner );
 #else
-static int input (yyscan_t yyscanner );
+static int input ( yyscan_t yyscanner );
 #endif
 
 #endif
@@ -21017,7 +21211,7 @@ static int input (yyscan_t yyscanner );
 /* This used to be an fputs(), but since the string might contain NUL's,
  * we now use fwrite().
  */
-#define ECHO do { if (fwrite( yytext, yyleng, 1, yyout )) {} } while (0)
+#define ECHO do { if (fwrite( yytext, (size_t) yyleng, 1, yyout )) {} } while (0)
 #endif
 
 /* Gets input and stuffs it into "buf".  number of characters read, or YY_NULL,
@@ -21026,7 +21220,7 @@ static int input (yyscan_t yyscanner );
 #ifndef YY_INPUT
 #define YY_INPUT(buf,result,max_size) \
 	errno=0; \
-	while ( (result = read( fileno(yyin), (char *) buf, (yy_size_t) max_size )) < 0 ) \
+	while ( (result = (int) read( fileno(yyin), buf, (yy_size_t) max_size )) < 0 ) \
 	{ \
 		if( errno != EINTR) \
 		{ \
@@ -21066,9 +21260,9 @@ static int input (yyscan_t yyscanner );
 #ifndef YY_DECL
 #define YY_DECL_IS_OURS 1
 
-extern int wcsbthlex (yyscan_t yyscanner);
+extern int yylex (yyscan_t yyscanner);
 
-#define YY_DECL int wcsbthlex (yyscan_t yyscanner)
+#define YY_DECL int yylex (yyscan_t yyscanner)
 #endif /* !YY_DECL */
 
 /* Code executed at the beginning of each rule, after yytext and yyleng
@@ -21080,7 +21274,7 @@ extern int wcsbthlex (yyscan_t yyscanner);
 
 /* Code executed at the end of each rule. */
 #ifndef YY_BREAK
-#define YY_BREAK break;
+#define YY_BREAK /*LINTED*/break;
 #endif
 
 #define YY_RULE_SETUP \
@@ -21093,9 +21287,9 @@ extern int wcsbthlex (yyscan_t yyscanner);
  */
 YY_DECL
 {
-	register yy_state_type yy_current_state;
-	register char *yy_cp, *yy_bp;
-	register int yy_act;
+	yy_state_type yy_current_state;
+	char *yy_cp, *yy_bp;
+	int yy_act;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
 	if ( !yyg->yy_init )
@@ -21116,17 +21310,18 @@ YY_DECL
 			yyout = stdout;
 
 		if ( ! YY_CURRENT_BUFFER ) {
-			wcsbthensure_buffer_stack (yyscanner);
+			yyensure_buffer_stack (yyscanner);
 			YY_CURRENT_BUFFER_LVALUE =
-				wcsbth_create_buffer(yyin,YY_BUF_SIZE ,yyscanner);
+				yy_create_buffer( yyin, YY_BUF_SIZE , yyscanner);
 		}
 
-		wcsbth_load_buffer_state(yyscanner );
+		yy_load_buffer_state( yyscanner );
 		}
 
 	{
 #line 239 "wcsbth.l"
 
+#line 241 "wcsbth.l"
 	/* Keyword indices, as used in the WCS papers, e.g. iVn_ma, TPn_ka. */
 	char a;
 	int  i, j, k, m, n;
@@ -21229,9 +21424,9 @@ YY_DECL
 	BEGIN(INITIAL);
 
 
-#line 21233 "wcsbth.c"
+#line 21428 "wcsbth.c"
 
-	while ( 1 )		/* loops until end-of-file is reached */
+	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
 		yy_cp = yyg->yy_c_buf_p;
 
@@ -21277,7 +21472,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 342 "wcsbth.l"
+#line 343 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    if (alts.ncol == 0) {
@@ -21295,7 +21490,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 357 "wcsbth.l"
+#line 358 "wcsbth.l"
 {
 	  if (!(keysel & IMGAXIS)) {
 	    /* Ignore this key type. */
@@ -21330,12 +21525,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 3:
-#line 391 "wcsbth.l"
-case 4:
 #line 392 "wcsbth.l"
+case 4:
+#line 393 "wcsbth.l"
 case 5:
 YY_RULE_SETUP
-#line 392 "wcsbth.l"
+#line 393 "wcsbth.l"
 {
 	  keyname = "WCAXna";
 	
@@ -21363,14 +21558,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 /* rule 6 can match eol */
-#line 418 "wcsbth.l"
+#line 419 "wcsbth.l"
 case 7:
 /* rule 7 can match eol */
-#line 419 "wcsbth.l"
+#line 420 "wcsbth.l"
 case 8:
 /* rule 8 can match eol */
 YY_RULE_SETUP
-#line 419 "wcsbth.l"
+#line 420 "wcsbth.l"
 {
 	  /* Cross-reference supplier. */
 	  keyname = "WCSTna";
@@ -21380,14 +21575,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 9:
 /* rule 9 can match eol */
-#line 427 "wcsbth.l"
+#line 428 "wcsbth.l"
 case 10:
 /* rule 10 can match eol */
-#line 428 "wcsbth.l"
+#line 429 "wcsbth.l"
 case 11:
 /* rule 11 can match eol */
 YY_RULE_SETUP
-#line 428 "wcsbth.l"
+#line 429 "wcsbth.l"
 {
 	  /* Cross-reference consumer. */
 	  keyname = "WCSXna";
@@ -21397,7 +21592,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 435 "wcsbth.l"
+#line 436 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -21407,10 +21602,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 13:
-#line 444 "wcsbth.l"
+#line 445 "wcsbth.l"
 case 14:
 YY_RULE_SETUP
-#line 444 "wcsbth.l"
+#line 445 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -21427,10 +21622,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 15:
-#line 460 "wcsbth.l"
+#line 461 "wcsbth.l"
 case 16:
 YY_RULE_SETUP
-#line 460 "wcsbth.l"
+#line 461 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -21446,7 +21641,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 473 "wcsbth.l"
+#line 474 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -21458,7 +21653,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 482 "wcsbth.l"
+#line 483 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -21471,10 +21666,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 19:
-#line 494 "wcsbth.l"
+#line 495 "wcsbth.l"
 case 20:
 YY_RULE_SETUP
-#line 494 "wcsbth.l"
+#line 495 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -21491,7 +21686,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 508 "wcsbth.l"
+#line 509 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -21503,7 +21698,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 517 "wcsbth.l"
+#line 518 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -21516,10 +21711,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 23:
-#line 529 "wcsbth.l"
+#line 530 "wcsbth.l"
 case 24:
 YY_RULE_SETUP
-#line 529 "wcsbth.l"
+#line 530 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -21536,7 +21731,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 543 "wcsbth.l"
+#line 544 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -21546,10 +21741,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 26:
-#line 552 "wcsbth.l"
+#line 553 "wcsbth.l"
 case 27:
 YY_RULE_SETUP
-#line 552 "wcsbth.l"
+#line 553 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -21566,10 +21761,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 28:
-#line 568 "wcsbth.l"
+#line 569 "wcsbth.l"
 case 29:
 YY_RULE_SETUP
-#line 568 "wcsbth.l"
+#line 569 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -21585,7 +21780,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 581 "wcsbth.l"
+#line 582 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -21597,7 +21792,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 590 "wcsbth.l"
+#line 591 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -21611,7 +21806,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 601 "wcsbth.l"
+#line 602 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -21623,7 +21818,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 610 "wcsbth.l"
+#line 611 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -21633,10 +21828,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 34:
-#line 619 "wcsbth.l"
+#line 620 "wcsbth.l"
 case 35:
 YY_RULE_SETUP
-#line 619 "wcsbth.l"
+#line 620 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -21653,10 +21848,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 36:
-#line 635 "wcsbth.l"
+#line 636 "wcsbth.l"
 case 37:
 YY_RULE_SETUP
-#line 635 "wcsbth.l"
+#line 636 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -21672,7 +21867,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 648 "wcsbth.l"
+#line 649 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -21682,10 +21877,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 39:
-#line 657 "wcsbth.l"
+#line 658 "wcsbth.l"
 case 40:
 YY_RULE_SETUP
-#line 657 "wcsbth.l"
+#line 658 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -21702,10 +21897,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 41:
-#line 673 "wcsbth.l"
+#line 674 "wcsbth.l"
 case 42:
 YY_RULE_SETUP
-#line 673 "wcsbth.l"
+#line 674 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -21721,7 +21916,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 686 "wcsbth.l"
+#line 687 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -21731,10 +21926,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 44:
-#line 695 "wcsbth.l"
+#line 696 "wcsbth.l"
 case 45:
 YY_RULE_SETUP
-#line 695 "wcsbth.l"
+#line 696 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -21751,10 +21946,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 46:
-#line 711 "wcsbth.l"
+#line 712 "wcsbth.l"
 case 47:
 YY_RULE_SETUP
-#line 711 "wcsbth.l"
+#line 712 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -21769,10 +21964,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 48:
-#line 725 "wcsbth.l"
+#line 726 "wcsbth.l"
 case 49:
 YY_RULE_SETUP
-#line 725 "wcsbth.l"
+#line 726 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.lonpole);
@@ -21787,10 +21982,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 50:
-#line 739 "wcsbth.l"
+#line 740 "wcsbth.l"
 case 51:
 YY_RULE_SETUP
-#line 739 "wcsbth.l"
+#line 740 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.latpole);
@@ -21805,12 +22000,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 52:
-#line 753 "wcsbth.l"
-case 53:
 #line 754 "wcsbth.l"
+case 53:
+#line 755 "wcsbth.l"
 case 54:
 YY_RULE_SETUP
-#line 754 "wcsbth.l"
+#line 755 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.restfrq);
@@ -21838,10 +22033,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 55:
-#line 781 "wcsbth.l"
+#line 782 "wcsbth.l"
 case 56:
 YY_RULE_SETUP
-#line 781 "wcsbth.l"
+#line 782 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.restwav);
@@ -21857,7 +22052,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 794 "wcsbth.l"
+#line 795 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -21868,10 +22063,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 58:
-#line 804 "wcsbth.l"
+#line 805 "wcsbth.l"
 case 59:
 YY_RULE_SETUP
-#line 804 "wcsbth.l"
+#line 805 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -21889,10 +22084,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 60:
-#line 821 "wcsbth.l"
+#line 822 "wcsbth.l"
 case 61:
 YY_RULE_SETUP
-#line 821 "wcsbth.l"
+#line 822 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -21909,7 +22104,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 62:
 YY_RULE_SETUP
-#line 835 "wcsbth.l"
+#line 836 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -21921,7 +22116,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 63:
 YY_RULE_SETUP
-#line 844 "wcsbth.l"
+#line 845 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -21932,10 +22127,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 64:
-#line 854 "wcsbth.l"
+#line 855 "wcsbth.l"
 case 65:
 YY_RULE_SETUP
-#line 854 "wcsbth.l"
+#line 855 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -21953,10 +22148,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 66:
-#line 871 "wcsbth.l"
+#line 872 "wcsbth.l"
 case 67:
 YY_RULE_SETUP
-#line 871 "wcsbth.l"
+#line 872 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -21973,7 +22168,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 68:
 YY_RULE_SETUP
-#line 885 "wcsbth.l"
+#line 886 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -21983,10 +22178,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 69:
-#line 894 "wcsbth.l"
+#line 895 "wcsbth.l"
 case 70:
 YY_RULE_SETUP
-#line 894 "wcsbth.l"
+#line 895 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -22004,10 +22199,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 71:
-#line 911 "wcsbth.l"
+#line 912 "wcsbth.l"
 case 72:
 YY_RULE_SETUP
-#line 911 "wcsbth.l"
+#line 912 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -22024,7 +22219,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 73:
 YY_RULE_SETUP
-#line 925 "wcsbth.l"
+#line 926 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -22034,10 +22229,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 74:
-#line 934 "wcsbth.l"
+#line 935 "wcsbth.l"
 case 75:
 YY_RULE_SETUP
-#line 934 "wcsbth.l"
+#line 935 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -22055,10 +22250,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 76:
-#line 951 "wcsbth.l"
+#line 952 "wcsbth.l"
 case 77:
 YY_RULE_SETUP
-#line 951 "wcsbth.l"
+#line 952 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -22075,7 +22270,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 78:
 YY_RULE_SETUP
-#line 965 "wcsbth.l"
+#line 966 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -22085,10 +22280,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 79:
-#line 974 "wcsbth.l"
+#line 975 "wcsbth.l"
 case 80:
 YY_RULE_SETUP
-#line 974 "wcsbth.l"
+#line 975 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -22106,10 +22301,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 81:
-#line 991 "wcsbth.l"
+#line 992 "wcsbth.l"
 case 82:
 YY_RULE_SETUP
-#line 991 "wcsbth.l"
+#line 992 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -22125,10 +22320,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 83:
-#line 1006 "wcsbth.l"
+#line 1007 "wcsbth.l"
 case 84:
 YY_RULE_SETUP
-#line 1006 "wcsbth.l"
+#line 1007 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateavg;
@@ -22145,7 +22340,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 85:
 YY_RULE_SETUP
-#line 1020 "wcsbth.l"
+#line 1021 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateobs;
@@ -22157,12 +22352,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 86:
-#line 1031 "wcsbth.l"
-case 87:
 #line 1032 "wcsbth.l"
+case 87:
+#line 1033 "wcsbth.l"
 case 88:
 YY_RULE_SETUP
-#line 1032 "wcsbth.l"
+#line 1033 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateobs;
@@ -22184,7 +22379,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 89:
 YY_RULE_SETUP
-#line 1051 "wcsbth.l"
+#line 1052 "wcsbth.l"
 {
 	  sscanf(yytext, "EPOCH%c", &a);
 	
@@ -22212,10 +22407,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 90:
-#line 1078 "wcsbth.l"
+#line 1079 "wcsbth.l"
 case 91:
 YY_RULE_SETUP
-#line 1078 "wcsbth.l"
+#line 1079 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.equinox);
@@ -22230,10 +22425,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 92:
-#line 1092 "wcsbth.l"
+#line 1093 "wcsbth.l"
 case 93:
 YY_RULE_SETUP
-#line 1092 "wcsbth.l"
+#line 1093 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdavg);
@@ -22249,10 +22444,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 94:
-#line 1107 "wcsbth.l"
+#line 1108 "wcsbth.l"
 case 95:
 YY_RULE_SETUP
-#line 1107 "wcsbth.l"
+#line 1108 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdobs);
@@ -22268,10 +22463,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 96:
-#line 1122 "wcsbth.l"
+#line 1123 "wcsbth.l"
 case 97:
 YY_RULE_SETUP
-#line 1122 "wcsbth.l"
+#line 1123 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo;
@@ -22287,10 +22482,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 98:
-#line 1137 "wcsbth.l"
+#line 1138 "wcsbth.l"
 case 99:
 YY_RULE_SETUP
-#line 1137 "wcsbth.l"
+#line 1138 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 1;
@@ -22306,10 +22501,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 100:
-#line 1152 "wcsbth.l"
+#line 1153 "wcsbth.l"
 case 101:
 YY_RULE_SETUP
-#line 1152 "wcsbth.l"
+#line 1153 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 2;
@@ -22325,10 +22520,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 102:
-#line 1167 "wcsbth.l"
+#line 1168 "wcsbth.l"
 case 103:
 YY_RULE_SETUP
-#line 1167 "wcsbth.l"
+#line 1168 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.radesys;
@@ -22344,7 +22539,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 104:
 YY_RULE_SETUP
-#line 1180 "wcsbth.l"
+#line 1181 "wcsbth.l"
 {
 	  if (relax & WCSHDR_RADECSYS) {
 	    valtype = STRING;
@@ -22365,10 +22560,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 105:
-#line 1200 "wcsbth.l"
+#line 1201 "wcsbth.l"
 case 106:
 YY_RULE_SETUP
-#line 1200 "wcsbth.l"
+#line 1201 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.specsys;
@@ -22383,10 +22578,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 107:
-#line 1214 "wcsbth.l"
+#line 1215 "wcsbth.l"
 case 108:
 YY_RULE_SETUP
-#line 1214 "wcsbth.l"
+#line 1215 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.ssysobs;
@@ -22401,10 +22596,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 109:
-#line 1228 "wcsbth.l"
+#line 1229 "wcsbth.l"
 case 110:
 YY_RULE_SETUP
-#line 1228 "wcsbth.l"
+#line 1229 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.ssyssrc;
@@ -22419,10 +22614,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 111:
-#line 1242 "wcsbth.l"
+#line 1243 "wcsbth.l"
 case 112:
 YY_RULE_SETUP
-#line 1242 "wcsbth.l"
+#line 1243 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.velangl);
@@ -22437,10 +22632,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 113:
-#line 1256 "wcsbth.l"
+#line 1257 "wcsbth.l"
 case 114:
 YY_RULE_SETUP
-#line 1256 "wcsbth.l"
+#line 1257 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.velosys);
@@ -22456,7 +22651,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 115:
 YY_RULE_SETUP
-#line 1269 "wcsbth.l"
+#line 1270 "wcsbth.l"
 {
 	  sscanf(yytext, "VELREF%c", &a);
 	
@@ -22484,7 +22679,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 116:
 YY_RULE_SETUP
-#line 1294 "wcsbth.l"
+#line 1295 "wcsbth.l"
 {
 	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
@@ -22506,12 +22701,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 117:
-#line 1315 "wcsbth.l"
-case 118:
 #line 1316 "wcsbth.l"
+case 118:
+#line 1317 "wcsbth.l"
 case 119:
 YY_RULE_SETUP
-#line 1316 "wcsbth.l"
+#line 1317 "wcsbth.l"
 {
 	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
@@ -22533,12 +22728,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 120:
-#line 1337 "wcsbth.l"
-case 121:
 #line 1338 "wcsbth.l"
+case 121:
+#line 1339 "wcsbth.l"
 case 122:
 YY_RULE_SETUP
-#line 1338 "wcsbth.l"
+#line 1339 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.wcsname;
@@ -22558,10 +22753,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 123:
-#line 1357 "wcsbth.l"
+#line 1358 "wcsbth.l"
 case 124:
 YY_RULE_SETUP
-#line 1357 "wcsbth.l"
+#line 1358 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.zsource);
@@ -22577,7 +22772,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 125:
 YY_RULE_SETUP
-#line 1370 "wcsbth.l"
+#line 1371 "wcsbth.l"
 {
 	  if (wcsbth_nkeyrec) {
 	    wcsbth_nkeyrec = 0;
@@ -22590,16 +22785,16 @@ YY_RULE_SETUP
 	YY_BREAK
 case 126:
 YY_RULE_SETUP
-#line 1380 "wcsbth.l"
+#line 1381 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 127:
-#line 1385 "wcsbth.l"
+#line 1386 "wcsbth.l"
 case 128:
 YY_RULE_SETUP
-#line 1385 "wcsbth.l"
+#line 1386 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    sscanf(yytext, "%d%c", &i, &a);
@@ -22619,10 +22814,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 129:
-#line 1404 "wcsbth.l"
+#line 1405 "wcsbth.l"
 case 130:
 YY_RULE_SETUP
-#line 1404 "wcsbth.l"
+#line 1405 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (relax & WCSHDR_reject) {
@@ -22649,12 +22844,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 131:
-#line 1430 "wcsbth.l"
-case 132:
 #line 1431 "wcsbth.l"
+case 132:
+#line 1432 "wcsbth.l"
 case 133:
 YY_RULE_SETUP
-#line 1431 "wcsbth.l"
+#line 1432 "wcsbth.l"
 {
 	  /* Anything that has fallen through to this point must contain */
 	  /* an invalid axis number. */
@@ -22676,7 +22871,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 134:
 YY_RULE_SETUP
-#line 1450 "wcsbth.l"
+#line 1451 "wcsbth.l"
 {
 	  if (relax & WCSHDR_reject) {
 	    /* Looks too much like a FITS WCS keyword not to flag it. */
@@ -22692,18 +22887,18 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 135:
-#line 1465 "wcsbth.l"
-case 136:
 #line 1466 "wcsbth.l"
-case 137:
+case 136:
 #line 1467 "wcsbth.l"
-case 138:
+case 137:
 #line 1468 "wcsbth.l"
-case 139:
+case 138:
 #line 1469 "wcsbth.l"
+case 139:
+#line 1470 "wcsbth.l"
 case 140:
 YY_RULE_SETUP
-#line 1469 "wcsbth.l"
+#line 1470 "wcsbth.l"
 {
 	  if (vptr) {
 	    WCSBTH_PUTBACK;
@@ -22720,14 +22915,14 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 141:
-#line 1485 "wcsbth.l"
-case 142:
 #line 1486 "wcsbth.l"
-case 143:
+case 142:
 #line 1487 "wcsbth.l"
+case 143:
+#line 1488 "wcsbth.l"
 case 144:
 YY_RULE_SETUP
-#line 1487 "wcsbth.l"
+#line 1488 "wcsbth.l"
 {
 	  if (vptr && (relax & WCSHDR_LONGKEY)) {
 	    WCSBTH_PUTBACK;
@@ -22750,27 +22945,27 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 145:
-#line 1509 "wcsbth.l"
+#line 1510 "wcsbth.l"
 case 146:
 YY_RULE_SETUP
-#line 1509 "wcsbth.l"
+#line 1510 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 147:
-#line 1514 "wcsbth.l"
-case 148:
 #line 1515 "wcsbth.l"
-case 149:
+case 148:
 #line 1516 "wcsbth.l"
-case 150:
+case 149:
 #line 1517 "wcsbth.l"
-case 151:
+case 150:
 #line 1518 "wcsbth.l"
+case 151:
+#line 1519 "wcsbth.l"
 case 152:
 YY_RULE_SETUP
-#line 1518 "wcsbth.l"
+#line 1519 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  if (YY_START == TCCCna) i = wcsbth_colax(*wcs, &alts, n, a);
@@ -22779,23 +22974,23 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 153:
-#line 1526 "wcsbth.l"
+#line 1527 "wcsbth.l"
 case 154:
 YY_RULE_SETUP
-#line 1526 "wcsbth.l"
+#line 1527 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 155:
-#line 1531 "wcsbth.l"
-case 156:
 #line 1532 "wcsbth.l"
-case 157:
+case 156:
 #line 1533 "wcsbth.l"
+case 157:
+#line 1534 "wcsbth.l"
 case 158:
 YY_RULE_SETUP
-#line 1533 "wcsbth.l"
+#line 1534 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    sscanf(yytext, "%d_%d%c", &i, &j, &a);
@@ -22815,48 +23010,48 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 159:
-#line 1552 "wcsbth.l"
-case 160:
 #line 1553 "wcsbth.l"
-case 161:
+case 160:
 #line 1554 "wcsbth.l"
-case 162:
+case 161:
 #line 1555 "wcsbth.l"
-case 163:
+case 162:
 #line 1556 "wcsbth.l"
-case 164:
+case 163:
 #line 1557 "wcsbth.l"
-case 165:
+case 164:
 #line 1558 "wcsbth.l"
-case 166:
+case 165:
 #line 1559 "wcsbth.l"
-case 167:
+case 166:
 #line 1560 "wcsbth.l"
-case 168:
+case 167:
 #line 1561 "wcsbth.l"
-case 169:
+case 168:
 #line 1562 "wcsbth.l"
-case 170:
+case 169:
 #line 1563 "wcsbth.l"
-case 171:
+case 170:
 #line 1564 "wcsbth.l"
-case 172:
+case 171:
 #line 1565 "wcsbth.l"
-case 173:
+case 172:
 #line 1566 "wcsbth.l"
-case 174:
+case 173:
 #line 1567 "wcsbth.l"
-case 175:
+case 174:
 #line 1568 "wcsbth.l"
-case 176:
+case 175:
 #line 1569 "wcsbth.l"
-case 177:
+case 176:
 #line 1570 "wcsbth.l"
-case 178:
+case 177:
 #line 1571 "wcsbth.l"
+case 178:
+#line 1572 "wcsbth.l"
 case 179:
 YY_RULE_SETUP
-#line 1571 "wcsbth.l"
+#line 1572 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (((altlin == 1) && (relax & WCSHDR_PC0i_0ja)) ||
@@ -22888,26 +23083,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 180:
-#line 1602 "wcsbth.l"
-case 181:
 #line 1603 "wcsbth.l"
-case 182:
+case 181:
 #line 1604 "wcsbth.l"
-case 183:
+case 182:
 #line 1605 "wcsbth.l"
-case 184:
+case 183:
 #line 1606 "wcsbth.l"
-case 185:
+case 184:
 #line 1607 "wcsbth.l"
-case 186:
+case 185:
 #line 1608 "wcsbth.l"
-case 187:
+case 186:
 #line 1609 "wcsbth.l"
-case 188:
+case 187:
 #line 1610 "wcsbth.l"
+case 188:
+#line 1611 "wcsbth.l"
 case 189:
 YY_RULE_SETUP
-#line 1610 "wcsbth.l"
+#line 1611 "wcsbth.l"
 {
 	  /* Anything that has fallen through to this point must contain */
 	  /* an invalid axis number. */
@@ -22928,26 +23123,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 190:
-#line 1630 "wcsbth.l"
-case 191:
 #line 1631 "wcsbth.l"
-case 192:
+case 191:
 #line 1632 "wcsbth.l"
-case 193:
+case 192:
 #line 1633 "wcsbth.l"
-case 194:
+case 193:
 #line 1634 "wcsbth.l"
-case 195:
+case 194:
 #line 1635 "wcsbth.l"
-case 196:
+case 195:
 #line 1636 "wcsbth.l"
-case 197:
+case 196:
 #line 1637 "wcsbth.l"
-case 198:
+case 197:
 #line 1638 "wcsbth.l"
+case 198:
+#line 1639 "wcsbth.l"
 case 199:
 YY_RULE_SETUP
-#line 1638 "wcsbth.l"
+#line 1639 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    errmsg = errtxt;
@@ -22969,7 +23164,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 200:
 YY_RULE_SETUP
-#line 1657 "wcsbth.l"
+#line 1658 "wcsbth.l"
 {
 	  /* This covers the defunct forms CD00i00j and PC00i00j. */
 	  if (relax & WCSHDR_ALLIMG) {
@@ -23006,18 +23201,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 201:
 YY_RULE_SETUP
-#line 1691 "wcsbth.l"
+#line 1692 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 202:
-#line 1696 "wcsbth.l"
-case 203:
 #line 1697 "wcsbth.l"
+case 203:
+#line 1698 "wcsbth.l"
 case 204:
 YY_RULE_SETUP
-#line 1697 "wcsbth.l"
+#line 1698 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  keytype = BIMGARR;
@@ -23025,18 +23220,18 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 205:
-#line 1704 "wcsbth.l"
-case 206:
 #line 1705 "wcsbth.l"
-case 207:
+case 206:
 #line 1706 "wcsbth.l"
-case 208:
+case 207:
 #line 1707 "wcsbth.l"
-case 209:
+case 208:
 #line 1708 "wcsbth.l"
+case 209:
+#line 1709 "wcsbth.l"
 case 210:
 YY_RULE_SETUP
-#line 1708 "wcsbth.l"
+#line 1709 "wcsbth.l"
 {
 	  if (relax & WCSHDR_LONGKEY) {
 	    WCSBTH_PUTBACK;
@@ -23055,24 +23250,24 @@ YY_RULE_SETUP
 	YY_BREAK
 case 211:
 YY_RULE_SETUP
-#line 1724 "wcsbth.l"
+#line 1725 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 212:
-#line 1729 "wcsbth.l"
-case 213:
 #line 1730 "wcsbth.l"
-case 214:
+case 213:
 #line 1731 "wcsbth.l"
-case 215:
+case 214:
 #line 1732 "wcsbth.l"
-case 216:
+case 215:
 #line 1733 "wcsbth.l"
+case 216:
+#line 1734 "wcsbth.l"
 case 217:
 YY_RULE_SETUP
-#line 1733 "wcsbth.l"
+#line 1734 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d%c", &n, &k, &a);
 	  i = wcsbth_colax(*wcs, &alts, n, a);
@@ -23082,14 +23277,14 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 218:
-#line 1742 "wcsbth.l"
-case 219:
 #line 1743 "wcsbth.l"
-case 220:
+case 219:
 #line 1744 "wcsbth.l"
+case 220:
+#line 1745 "wcsbth.l"
 case 221:
 YY_RULE_SETUP
-#line 1744 "wcsbth.l"
+#line 1745 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d", &n, &k);
 	  a = ' ';
@@ -23101,18 +23296,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 222:
 YY_RULE_SETUP
-#line 1753 "wcsbth.l"
+#line 1754 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 223:
-#line 1758 "wcsbth.l"
-case 224:
 #line 1759 "wcsbth.l"
+case 224:
+#line 1760 "wcsbth.l"
 case 225:
 YY_RULE_SETUP
-#line 1759 "wcsbth.l"
+#line 1760 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    a = ' ';
@@ -23149,7 +23344,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 226:
 YY_RULE_SETUP
-#line 1793 "wcsbth.l"
+#line 1794 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    yyless(0);
@@ -23161,32 +23356,32 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 227:
-#line 1804 "wcsbth.l"
-case 228:
 #line 1805 "wcsbth.l"
-case 229:
+case 228:
 #line 1806 "wcsbth.l"
-case 230:
+case 229:
 #line 1807 "wcsbth.l"
-case 231:
+case 230:
 #line 1808 "wcsbth.l"
+case 231:
+#line 1809 "wcsbth.l"
 case 232:
 YY_RULE_SETUP
-#line 1808 "wcsbth.l"
+#line 1809 "wcsbth.l"
 {
 	  WCSBTH_PUTBACK;
 	  BEGIN((YY_START == iCROTn) ? iCCCna : TCCCna);
 	}
 	YY_BREAK
 case 233:
-#line 1814 "wcsbth.l"
-case 234:
 #line 1815 "wcsbth.l"
-case 235:
+case 234:
 #line 1816 "wcsbth.l"
+case 235:
+#line 1817 "wcsbth.l"
 case 236:
 YY_RULE_SETUP
-#line 1816 "wcsbth.l"
+#line 1817 "wcsbth.l"
 {
 	  if (relax & WCSHDR_CROTAia) {
 	    WCSBTH_PUTBACK;
@@ -23205,19 +23400,19 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 237:
-#line 1834 "wcsbth.l"
+#line 1835 "wcsbth.l"
 case 238:
 YY_RULE_SETUP
-#line 1834 "wcsbth.l"
+#line 1835 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 239:
-#line 1839 "wcsbth.l"
+#line 1840 "wcsbth.l"
 case 240:
 YY_RULE_SETUP
-#line 1839 "wcsbth.l"
+#line 1840 "wcsbth.l"
 {
 	  /* Image-header keyword. */
 	  if (relax & (WCSHDR_AUXIMG | WCSHDR_ALLIMG)) {
@@ -23244,7 +23439,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 241:
 YY_RULE_SETUP
-#line 1863 "wcsbth.l"
+#line 1864 "wcsbth.l"
 {
 	  if (relax & WCSHDR_reject) {
 	    /* Looks too much like a FITS WCS keyword not to flag it. */
@@ -23260,16 +23455,16 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 242:
-#line 1878 "wcsbth.l"
-case 243:
 #line 1879 "wcsbth.l"
-case 244:
+case 243:
 #line 1880 "wcsbth.l"
-case 245:
+case 244:
 #line 1881 "wcsbth.l"
+case 245:
+#line 1882 "wcsbth.l"
 case 246:
 YY_RULE_SETUP
-#line 1881 "wcsbth.l"
+#line 1882 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  keytype = BINTAB;
@@ -23278,7 +23473,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 247:
 YY_RULE_SETUP
-#line 1887 "wcsbth.l"
+#line 1888 "wcsbth.l"
 {
 	  sscanf(yytext, "%d", &n);
 	  a = ' ';
@@ -23287,29 +23482,29 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 248:
-#line 1895 "wcsbth.l"
+#line 1896 "wcsbth.l"
 case 249:
 YY_RULE_SETUP
-#line 1895 "wcsbth.l"
+#line 1896 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 250:
-#line 1900 "wcsbth.l"
-case 251:
 #line 1901 "wcsbth.l"
-case 252:
+case 251:
 #line 1902 "wcsbth.l"
-case 253:
+case 252:
 #line 1903 "wcsbth.l"
-case 254:
+case 253:
 #line 1904 "wcsbth.l"
-case 255:
+case 254:
 #line 1905 "wcsbth.l"
+case 255:
+#line 1906 "wcsbth.l"
 case 256:
 YY_RULE_SETUP
-#line 1905 "wcsbth.l"
+#line 1906 "wcsbth.l"
 {
 	  sscanf(yytext, "%d", &n);
 	  a = 0;
@@ -23318,23 +23513,23 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 257:
-#line 1913 "wcsbth.l"
+#line 1914 "wcsbth.l"
 case 258:
 YY_RULE_SETUP
-#line 1913 "wcsbth.l"
+#line 1914 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 259:
-#line 1918 "wcsbth.l"
-case 260:
 #line 1919 "wcsbth.l"
-case 261:
+case 260:
 #line 1920 "wcsbth.l"
+case 261:
+#line 1921 "wcsbth.l"
 case 262:
 YY_RULE_SETUP
-#line 1920 "wcsbth.l"
+#line 1921 "wcsbth.l"
 {
 	  /* Image-header keyword. */
 	  if (relax & WCSHDR_ALLIMG) {
@@ -23355,48 +23550,48 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 263:
-#line 1940 "wcsbth.l"
-case 264:
 #line 1941 "wcsbth.l"
-case 265:
+case 264:
 #line 1942 "wcsbth.l"
-case 266:
+case 265:
 #line 1943 "wcsbth.l"
-case 267:
+case 266:
 #line 1944 "wcsbth.l"
-case 268:
+case 267:
 #line 1945 "wcsbth.l"
-case 269:
+case 268:
 #line 1946 "wcsbth.l"
-case 270:
+case 269:
 #line 1947 "wcsbth.l"
-case 271:
+case 270:
 #line 1948 "wcsbth.l"
-case 272:
+case 271:
 #line 1949 "wcsbth.l"
-case 273:
+case 272:
 #line 1950 "wcsbth.l"
-case 274:
+case 273:
 #line 1951 "wcsbth.l"
-case 275:
+case 274:
 #line 1952 "wcsbth.l"
-case 276:
+case 275:
 #line 1953 "wcsbth.l"
-case 277:
+case 276:
 #line 1954 "wcsbth.l"
-case 278:
+case 277:
 #line 1955 "wcsbth.l"
-case 279:
+case 278:
 #line 1956 "wcsbth.l"
-case 280:
+case 279:
 #line 1957 "wcsbth.l"
-case 281:
+case 280:
 #line 1958 "wcsbth.l"
-case 282:
+case 281:
 #line 1959 "wcsbth.l"
+case 282:
+#line 1960 "wcsbth.l"
 case 283:
 YY_RULE_SETUP
-#line 1959 "wcsbth.l"
+#line 1960 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (((valtype == FLOAT)  && (relax & WCSHDR_PV0i_0ma)) ||
@@ -23428,26 +23623,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 284:
-#line 1990 "wcsbth.l"
-case 285:
 #line 1991 "wcsbth.l"
-case 286:
+case 285:
 #line 1992 "wcsbth.l"
-case 287:
+case 286:
 #line 1993 "wcsbth.l"
-case 288:
+case 287:
 #line 1994 "wcsbth.l"
-case 289:
+case 288:
 #line 1995 "wcsbth.l"
-case 290:
+case 289:
 #line 1996 "wcsbth.l"
-case 291:
+case 290:
 #line 1997 "wcsbth.l"
-case 292:
+case 291:
 #line 1998 "wcsbth.l"
+case 292:
+#line 1999 "wcsbth.l"
 case 293:
 YY_RULE_SETUP
-#line 1998 "wcsbth.l"
+#line 1999 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    /* Anything that has fallen through to this point must contain */
@@ -23468,26 +23663,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 294:
-#line 2018 "wcsbth.l"
-case 295:
 #line 2019 "wcsbth.l"
-case 296:
+case 295:
 #line 2020 "wcsbth.l"
-case 297:
+case 296:
 #line 2021 "wcsbth.l"
-case 298:
+case 297:
 #line 2022 "wcsbth.l"
-case 299:
+case 298:
 #line 2023 "wcsbth.l"
-case 300:
+case 299:
 #line 2024 "wcsbth.l"
-case 301:
+case 300:
 #line 2025 "wcsbth.l"
-case 302:
+case 301:
 #line 2026 "wcsbth.l"
+case 302:
+#line 2027 "wcsbth.l"
 case 303:
 YY_RULE_SETUP
-#line 2026 "wcsbth.l"
+#line 2027 "wcsbth.l"
 {
 	  errmsg = errtxt;
 	  sprintf(errmsg, "%s keyword must use an underscore, not a dash",
@@ -23497,36 +23692,36 @@ YY_RULE_SETUP
 	YY_BREAK
 case 304:
 YY_RULE_SETUP
-#line 2033 "wcsbth.l"
+#line 2034 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 305:
-#line 2038 "wcsbth.l"
-case 306:
 #line 2039 "wcsbth.l"
-case 307:
+case 306:
 #line 2040 "wcsbth.l"
-case 308:
+case 307:
 #line 2041 "wcsbth.l"
-case 309:
+case 308:
 #line 2042 "wcsbth.l"
-case 310:
+case 309:
 #line 2043 "wcsbth.l"
-case 311:
+case 310:
 #line 2044 "wcsbth.l"
-case 312:
+case 311:
 #line 2045 "wcsbth.l"
-case 313:
+case 312:
 #line 2046 "wcsbth.l"
-case 314:
+case 313:
 #line 2047 "wcsbth.l"
-case 315:
+case 314:
 #line 2048 "wcsbth.l"
+case 315:
+#line 2049 "wcsbth.l"
 case 316:
 YY_RULE_SETUP
-#line 2048 "wcsbth.l"
+#line 2049 "wcsbth.l"
 {
 	  if (relax & WCSHDR_LONGKEY) {
 	    WCSBTH_PUTBACK;
@@ -23544,39 +23739,39 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 317:
-#line 2065 "wcsbth.l"
+#line 2066 "wcsbth.l"
 case 318:
 YY_RULE_SETUP
-#line 2065 "wcsbth.l"
+#line 2066 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 319:
-#line 2070 "wcsbth.l"
-case 320:
 #line 2071 "wcsbth.l"
-case 321:
+case 320:
 #line 2072 "wcsbth.l"
-case 322:
+case 321:
 #line 2073 "wcsbth.l"
-case 323:
+case 322:
 #line 2074 "wcsbth.l"
-case 324:
+case 323:
 #line 2075 "wcsbth.l"
-case 325:
+case 324:
 #line 2076 "wcsbth.l"
-case 326:
+case 325:
 #line 2077 "wcsbth.l"
-case 327:
+case 326:
 #line 2078 "wcsbth.l"
-case 328:
+case 327:
 #line 2079 "wcsbth.l"
-case 329:
+case 328:
 #line 2080 "wcsbth.l"
+case 329:
+#line 2081 "wcsbth.l"
 case 330:
 YY_RULE_SETUP
-#line 2080 "wcsbth.l"
+#line 2081 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d%c", &n, &m, &a);
 	  if (YY_START == TCn_ma) i = wcsbth_colax(*wcs, &alts, n, a);
@@ -23585,22 +23780,22 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 331:
-#line 2088 "wcsbth.l"
-case 332:
 #line 2089 "wcsbth.l"
-case 333:
+case 332:
 #line 2090 "wcsbth.l"
-case 334:
+case 333:
 #line 2091 "wcsbth.l"
-case 335:
+case 334:
 #line 2092 "wcsbth.l"
-case 336:
+case 335:
 #line 2093 "wcsbth.l"
-case 337:
+case 336:
 #line 2094 "wcsbth.l"
+case 337:
+#line 2095 "wcsbth.l"
 case 338:
 YY_RULE_SETUP
-#line 2094 "wcsbth.l"
+#line 2095 "wcsbth.l"
 {
 	  /* Invalid combinations will be flagged by <VALUE>. */
 	  sscanf(yytext, "%d_%d", &n, &m);
@@ -23611,17 +23806,17 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 339:
-#line 2104 "wcsbth.l"
+#line 2105 "wcsbth.l"
 case 340:
 YY_RULE_SETUP
-#line 2104 "wcsbth.l"
+#line 2105 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 341:
 YY_RULE_SETUP
-#line 2108 "wcsbth.l"
+#line 2109 "wcsbth.l"
 {
 	  if (relax & WCSHDR_PROJPn) {
 	    sscanf(yytext, "%d", &m);
@@ -23641,10 +23836,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 342:
-#line 2127 "wcsbth.l"
+#line 2128 "wcsbth.l"
 case 343:
 YY_RULE_SETUP
-#line 2127 "wcsbth.l"
+#line 2128 "wcsbth.l"
 {
 	  if (relax & (WCSHDR_PROJPn | WCSHDR_reject)) {
 	    errmsg = "invalid PROJPn keyword";
@@ -23657,14 +23852,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 344:
 YY_RULE_SETUP
-#line 2137 "wcsbth.l"
+#line 2138 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 345:
 YY_RULE_SETUP
-#line 2141 "wcsbth.l"
+#line 2142 "wcsbth.l"
 {
 	  /* Do checks on i, j, m, n, k. */
 	  if (!(keytype & keysel)) {
@@ -23727,7 +23922,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 346:
 YY_RULE_SETUP
-#line 2201 "wcsbth.l"
+#line 2202 "wcsbth.l"
 {
 	  errmsg = "invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
@@ -23735,7 +23930,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 347:
 YY_RULE_SETUP
-#line 2206 "wcsbth.l"
+#line 2207 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -23750,7 +23945,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 348:
 YY_RULE_SETUP
-#line 2218 "wcsbth.l"
+#line 2219 "wcsbth.l"
 {
 	  errmsg = "an integer value was expected";
 	  BEGIN(ERROR);
@@ -23758,7 +23953,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 349:
 YY_RULE_SETUP
-#line 2223 "wcsbth.l"
+#line 2224 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -23773,7 +23968,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 350:
 YY_RULE_SETUP
-#line 2235 "wcsbth.l"
+#line 2236 "wcsbth.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -23782,7 +23977,7 @@ YY_RULE_SETUP
 case 351:
 /* rule 351 can match eol */
 YY_RULE_SETUP
-#line 2240 "wcsbth.l"
+#line 2241 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -23814,7 +24009,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 352:
 YY_RULE_SETUP
-#line 2269 "wcsbth.l"
+#line 2270 "wcsbth.l"
 {
 	  errmsg = "a string value was expected";
 	  BEGIN(ERROR);
@@ -23825,7 +24020,7 @@ case 353:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2274 "wcsbth.l"
+#line 2275 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    /* Do first-pass bookkeeping. */
@@ -23929,7 +24124,7 @@ case 354:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2372 "wcsbth.l"
+#line 2373 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -23940,7 +24135,7 @@ case 355:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2377 "wcsbth.l"
+#line 2378 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -23951,7 +24146,7 @@ case 356:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2382 "wcsbth.l"
+#line 2383 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -23962,7 +24157,7 @@ case 357:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2387 "wcsbth.l"
+#line 2388 "wcsbth.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -23973,7 +24168,7 @@ case 358:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2392 "wcsbth.l"
+#line 2393 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -23994,7 +24189,7 @@ case 359:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2407 "wcsbth.l"
+#line 2408 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -24014,7 +24209,7 @@ YY_RULE_SETUP
 case 360:
 /* rule 360 can match eol */
 YY_RULE_SETUP
-#line 2423 "wcsbth.l"
+#line 2424 "wcsbth.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -24076,7 +24271,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 2451 "wcsbth.l"
+#line 2452 "wcsbth.l"
 {
 	  /* End-of-input. */
 	  if (ipass == 1) {
@@ -24118,7 +24313,7 @@ case YY_STATE_EOF(FLUSH):
 	    ptype  = ' ';
 	    special = 0x0;
 	
-	    wcsbthrestart(yyin,yyscanner);
+	    yyrestart(yyin, yyscanner);
 	
 	  } else {
 	
@@ -24143,10 +24338,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 361:
 YY_RULE_SETUP
-#line 2515 "wcsbth.l"
+#line 2516 "wcsbth.l"
 ECHO;
 	YY_BREAK
-#line 24150 "wcsbth.c"
+#line 24345 "wcsbth.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -24162,7 +24357,7 @@ ECHO;
 			/* We're scanning a new file or input source.  It's
 			 * possible that this happened because the user
 			 * just pointed yyin at a new source and called
-			 * wcsbthlex().  If so, then we have to assure
+			 * yylex().  If so, then we have to assure
 			 * consistency between YY_CURRENT_BUFFER and our
 			 * globals.  Here is the right place to do so, because
 			 * this is the first action (other than possibly a
@@ -24222,7 +24417,7 @@ ECHO;
 				{
 				yyg->yy_did_buffer_switch_on_eof = 0;
 
-				if ( wcsbthwrap(yyscanner ) )
+				if ( yywrap( yyscanner ) )
 					{
 					/* Note: because we've taken care in
 					 * yy_get_next_buffer() to have set up
@@ -24276,7 +24471,7 @@ ECHO;
 	} /* end of action switch */
 		} /* end of scanning one token */
 	} /* end of user's declarations */
-} /* end of wcsbthlex */
+} /* end of yylex */
 
 /* yy_get_next_buffer - try to read in a new buffer
  *
@@ -24288,9 +24483,9 @@ ECHO;
 static int yy_get_next_buffer (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-	register char *dest = YY_CURRENT_BUFFER_LVALUE->yy_ch_buf;
-	register char *source = yyg->yytext_ptr;
-	register int number_to_move, i;
+	char *dest = YY_CURRENT_BUFFER_LVALUE->yy_ch_buf;
+	char *source = yyg->yytext_ptr;
+	int number_to_move, i;
 	int ret_val;
 
 	if ( yyg->yy_c_buf_p > &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[yyg->yy_n_chars + 1] )
@@ -24319,7 +24514,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	/* Try to read more data. */
 
 	/* First move last chars to start of buffer. */
-	number_to_move = (int) (yyg->yy_c_buf_p - yyg->yytext_ptr) - 1;
+	number_to_move = (int) (yyg->yy_c_buf_p - yyg->yytext_ptr - 1);
 
 	for ( i = 0; i < number_to_move; ++i )
 		*(dest++) = *(source++);
@@ -24346,7 +24541,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 
 			if ( b->yy_is_our_buffer )
 				{
-				yy_size_t new_size = b->yy_buf_size * 2;
+				int new_size = b->yy_buf_size * 2;
 
 				if ( new_size <= 0 )
 					b->yy_buf_size += b->yy_buf_size / 8;
@@ -24355,11 +24550,12 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 
 				b->yy_ch_buf = (char *)
 					/* Include room in for 2 EOB chars. */
-					wcsbthrealloc((void *) b->yy_ch_buf,b->yy_buf_size + 2 ,yyscanner );
+					yyrealloc( (void *) b->yy_ch_buf,
+							 (yy_size_t) (b->yy_buf_size + 2) , yyscanner );
 				}
 			else
 				/* Can't grow it, we don't own it. */
-				b->yy_ch_buf = 0;
+				b->yy_ch_buf = NULL;
 
 			if ( ! b->yy_ch_buf )
 				YY_FATAL_ERROR(
@@ -24387,7 +24583,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 		if ( number_to_move == YY_MORE_ADJ )
 			{
 			ret_val = EOB_ACT_END_OF_FILE;
-			wcsbthrestart(yyin  ,yyscanner);
+			yyrestart( yyin  , yyscanner);
 			}
 
 		else
@@ -24401,12 +24597,15 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	else
 		ret_val = EOB_ACT_CONTINUE_SCAN;
 
-	if ((yy_size_t) (yyg->yy_n_chars + number_to_move) > YY_CURRENT_BUFFER_LVALUE->yy_buf_size) {
+	if ((yyg->yy_n_chars + number_to_move) > YY_CURRENT_BUFFER_LVALUE->yy_buf_size) {
 		/* Extend the array by 50%, plus the number we really need. */
-		yy_size_t new_size = yyg->yy_n_chars + number_to_move + (yyg->yy_n_chars >> 1);
-		YY_CURRENT_BUFFER_LVALUE->yy_ch_buf = (char *) wcsbthrealloc((void *) YY_CURRENT_BUFFER_LVALUE->yy_ch_buf,new_size ,yyscanner );
+		int new_size = yyg->yy_n_chars + number_to_move + (yyg->yy_n_chars >> 1);
+		YY_CURRENT_BUFFER_LVALUE->yy_ch_buf = (char *) yyrealloc(
+			(void *) YY_CURRENT_BUFFER_LVALUE->yy_ch_buf, (yy_size_t) new_size , yyscanner );
 		if ( ! YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
 			YY_FATAL_ERROR( "out of dynamic memory in yy_get_next_buffer()" );
+		/* "- 2" to take care of EOB's */
+		YY_CURRENT_BUFFER_LVALUE->yy_buf_size = (int) (new_size - 2);
 	}
 
 	yyg->yy_n_chars += number_to_move;
@@ -24422,8 +24621,8 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 
     static yy_state_type yy_get_previous_state (yyscan_t yyscanner)
 {
-	register yy_state_type yy_current_state;
-	register char *yy_cp;
+	yy_state_type yy_current_state;
+	char *yy_cp;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
 	yy_current_state = yyg->yy_start;
@@ -24454,9 +24653,9 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
  */
     static yy_state_type yy_try_NUL_trans  (yy_state_type yy_current_state , yyscan_t yyscanner)
 {
-	register int yy_is_jam;
+	int yy_is_jam;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner; /* This var may be unused depending upon options. */
-	register char *yy_cp = yyg->yy_c_buf_p;
+	char *yy_cp = yyg->yy_c_buf_p;
 
 	yy_current_state = yy_NUL_trans[yy_current_state];
 	yy_is_jam = (yy_current_state == 0);
@@ -24474,9 +24673,11 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	return yy_is_jam ? 0 : yy_current_state;
 }
 
-    static void yyunput (int c, register char * yy_bp , yyscan_t yyscanner)
+#ifndef YY_NO_UNPUT
+
+    static void yyunput (int c, char * yy_bp , yyscan_t yyscanner)
 {
-	register char *yy_cp;
+	char *yy_cp;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
     yy_cp = yyg->yy_c_buf_p;
@@ -24487,10 +24688,10 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
 		{ /* need to shift things up to make room */
 		/* +2 for EOB chars. */
-		register yy_size_t number_to_move = yyg->yy_n_chars + 2;
-		register char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
+		int number_to_move = yyg->yy_n_chars + 2;
+		char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
 					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
-		register char *source =
+		char *source =
 				&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move];
 
 		while ( source > YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
@@ -24499,7 +24700,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 		yy_cp += (int) (dest - source);
 		yy_bp += (int) (dest - source);
 		YY_CURRENT_BUFFER_LVALUE->yy_n_chars =
-			yyg->yy_n_chars = YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
+			yyg->yy_n_chars = (int) YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
 
 		if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
 			YY_FATAL_ERROR( "flex scanner push-back overflow" );
@@ -24511,6 +24712,8 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 	yyg->yy_hold_char = *yy_cp;
 	yyg->yy_c_buf_p = yy_cp;
 }
+
+#endif
 
 #ifndef YY_NO_INPUT
 #ifdef __cplusplus
@@ -24537,7 +24740,7 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 
 		else
 			{ /* need more input */
-			yy_size_t offset = yyg->yy_c_buf_p - yyg->yytext_ptr;
+			int offset = (int) (yyg->yy_c_buf_p - yyg->yytext_ptr);
 			++yyg->yy_c_buf_p;
 
 			switch ( yy_get_next_buffer( yyscanner ) )
@@ -24554,14 +24757,14 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 					 */
 
 					/* Reset buffer status. */
-					wcsbthrestart(yyin ,yyscanner);
+					yyrestart( yyin , yyscanner);
 
 					/*FALLTHROUGH*/
 
 				case EOB_ACT_END_OF_FILE:
 					{
-					if ( wcsbthwrap(yyscanner ) )
-						return EOF;
+					if ( yywrap( yyscanner ) )
+						return 0;
 
 					if ( ! yyg->yy_did_buffer_switch_on_eof )
 						YY_NEW_FILE;
@@ -24594,34 +24797,34 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
  * @param yyscanner The scanner object.
  * @note This function does not reset the start condition to @c INITIAL .
  */
-    void wcsbthrestart  (FILE * input_file , yyscan_t yyscanner)
+    void yyrestart  (FILE * input_file , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
 	if ( ! YY_CURRENT_BUFFER ){
-        wcsbthensure_buffer_stack (yyscanner);
+        yyensure_buffer_stack (yyscanner);
 		YY_CURRENT_BUFFER_LVALUE =
-            wcsbth_create_buffer(yyin,YY_BUF_SIZE ,yyscanner);
+            yy_create_buffer( yyin, YY_BUF_SIZE , yyscanner);
 	}
 
-	wcsbth_init_buffer(YY_CURRENT_BUFFER,input_file ,yyscanner);
-	wcsbth_load_buffer_state(yyscanner );
+	yy_init_buffer( YY_CURRENT_BUFFER, input_file , yyscanner);
+	yy_load_buffer_state( yyscanner );
 }
 
 /** Switch to a different input buffer.
  * @param new_buffer The new input buffer.
  * @param yyscanner The scanner object.
  */
-    void wcsbth_switch_to_buffer  (YY_BUFFER_STATE  new_buffer , yyscan_t yyscanner)
+    void yy_switch_to_buffer  (YY_BUFFER_STATE  new_buffer , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
 	/* TODO. We should be able to replace this entire function body
 	 * with
-	 *		wcsbthpop_buffer_state();
-	 *		wcsbthpush_buffer_state(new_buffer);
+	 *		yypop_buffer_state();
+	 *		yypush_buffer_state(new_buffer);
      */
-	wcsbthensure_buffer_stack (yyscanner);
+	yyensure_buffer_stack (yyscanner);
 	if ( YY_CURRENT_BUFFER == new_buffer )
 		return;
 
@@ -24634,17 +24837,17 @@ static int yy_get_next_buffer (yyscan_t yyscanner)
 		}
 
 	YY_CURRENT_BUFFER_LVALUE = new_buffer;
-	wcsbth_load_buffer_state(yyscanner );
+	yy_load_buffer_state( yyscanner );
 
 	/* We don't actually know whether we did this switch during
-	 * EOF (wcsbthwrap()) processing, but the only time this flag
-	 * is looked at is after wcsbthwrap() is called, so it's safe
+	 * EOF (yywrap()) processing, but the only time this flag
+	 * is looked at is after yywrap() is called, so it's safe
 	 * to go ahead and always set it.
 	 */
 	yyg->yy_did_buffer_switch_on_eof = 1;
 }
 
-static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
+static void yy_load_buffer_state  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 	yyg->yy_n_chars = YY_CURRENT_BUFFER_LVALUE->yy_n_chars;
@@ -24659,35 +24862,35 @@ static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
  * @param yyscanner The scanner object.
  * @return the allocated buffer state.
  */
-    YY_BUFFER_STATE wcsbth_create_buffer  (FILE * file, int  size , yyscan_t yyscanner)
+    YY_BUFFER_STATE yy_create_buffer  (FILE * file, int  size , yyscan_t yyscanner)
 {
 	YY_BUFFER_STATE b;
     
-	b = (YY_BUFFER_STATE) wcsbthalloc(sizeof( struct yy_buffer_state ) ,yyscanner );
+	b = (YY_BUFFER_STATE) yyalloc( sizeof( struct yy_buffer_state ) , yyscanner );
 	if ( ! b )
-		YY_FATAL_ERROR( "out of dynamic memory in wcsbth_create_buffer()" );
+		YY_FATAL_ERROR( "out of dynamic memory in yy_create_buffer()" );
 
 	b->yy_buf_size = size;
 
 	/* yy_ch_buf has to be 2 characters longer than the size given because
 	 * we need to put in 2 end-of-buffer characters.
 	 */
-	b->yy_ch_buf = (char *) wcsbthalloc(b->yy_buf_size + 2 ,yyscanner );
+	b->yy_ch_buf = (char *) yyalloc( (yy_size_t) (b->yy_buf_size + 2) , yyscanner );
 	if ( ! b->yy_ch_buf )
-		YY_FATAL_ERROR( "out of dynamic memory in wcsbth_create_buffer()" );
+		YY_FATAL_ERROR( "out of dynamic memory in yy_create_buffer()" );
 
 	b->yy_is_our_buffer = 1;
 
-	wcsbth_init_buffer(b,file ,yyscanner);
+	yy_init_buffer( b, file , yyscanner);
 
 	return b;
 }
 
 /** Destroy the buffer.
- * @param b a buffer created with wcsbth_create_buffer()
+ * @param b a buffer created with yy_create_buffer()
  * @param yyscanner The scanner object.
  */
-    void wcsbth_delete_buffer (YY_BUFFER_STATE  b , yyscan_t yyscanner)
+    void yy_delete_buffer (YY_BUFFER_STATE  b , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
@@ -24698,28 +24901,28 @@ static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
 		YY_CURRENT_BUFFER_LVALUE = (YY_BUFFER_STATE) 0;
 
 	if ( b->yy_is_our_buffer )
-		wcsbthfree((void *) b->yy_ch_buf ,yyscanner );
+		yyfree( (void *) b->yy_ch_buf , yyscanner );
 
-	wcsbthfree((void *) b ,yyscanner );
+	yyfree( (void *) b , yyscanner );
 }
 
 /* Initializes or reinitializes a buffer.
  * This function is sometimes called more than once on the same buffer,
- * such as during a wcsbthrestart() or at EOF.
+ * such as during a yyrestart() or at EOF.
  */
-    static void wcsbth_init_buffer  (YY_BUFFER_STATE  b, FILE * file , yyscan_t yyscanner)
+    static void yy_init_buffer  (YY_BUFFER_STATE  b, FILE * file , yyscan_t yyscanner)
 
 {
 	int oerrno = errno;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
-	wcsbth_flush_buffer(b ,yyscanner);
+	yy_flush_buffer( b , yyscanner);
 
 	b->yy_input_file = file;
 	b->yy_fill_buffer = 1;
 
-    /* If b is the current buffer, then wcsbth_init_buffer was _probably_
-     * called from wcsbthrestart() or through yy_get_next_buffer.
+    /* If b is the current buffer, then yy_init_buffer was _probably_
+     * called from yyrestart() or through yy_get_next_buffer.
      * In that case, we don't want to reset the lineno or column.
      */
     if (b != YY_CURRENT_BUFFER){
@@ -24736,7 +24939,7 @@ static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
  * @param b the buffer state to be flushed, usually @c YY_CURRENT_BUFFER.
  * @param yyscanner The scanner object.
  */
-    void wcsbth_flush_buffer (YY_BUFFER_STATE  b , yyscan_t yyscanner)
+    void yy_flush_buffer (YY_BUFFER_STATE  b , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 	if ( ! b )
@@ -24757,7 +24960,7 @@ static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
 	b->yy_buffer_status = YY_BUFFER_NEW;
 
 	if ( b == YY_CURRENT_BUFFER )
-		wcsbth_load_buffer_state(yyscanner );
+		yy_load_buffer_state( yyscanner );
 }
 
 /** Pushes the new state onto the stack. The new state becomes
@@ -24766,15 +24969,15 @@ static void wcsbth_load_buffer_state  (yyscan_t yyscanner)
  *  @param new_buffer The new state.
  *  @param yyscanner The scanner object.
  */
-void wcsbthpush_buffer_state (YY_BUFFER_STATE new_buffer , yyscan_t yyscanner)
+void yypush_buffer_state (YY_BUFFER_STATE new_buffer , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 	if (new_buffer == NULL)
 		return;
 
-	wcsbthensure_buffer_stack(yyscanner);
+	yyensure_buffer_stack(yyscanner);
 
-	/* This block is copied from wcsbth_switch_to_buffer. */
+	/* This block is copied from yy_switch_to_buffer. */
 	if ( YY_CURRENT_BUFFER )
 		{
 		/* Flush out information for old buffer. */
@@ -24788,8 +24991,8 @@ void wcsbthpush_buffer_state (YY_BUFFER_STATE new_buffer , yyscan_t yyscanner)
 		yyg->yy_buffer_stack_top++;
 	YY_CURRENT_BUFFER_LVALUE = new_buffer;
 
-	/* copied from wcsbth_switch_to_buffer. */
-	wcsbth_load_buffer_state(yyscanner );
+	/* copied from yy_switch_to_buffer. */
+	yy_load_buffer_state( yyscanner );
 	yyg->yy_did_buffer_switch_on_eof = 1;
 }
 
@@ -24797,19 +25000,19 @@ void wcsbthpush_buffer_state (YY_BUFFER_STATE new_buffer , yyscan_t yyscanner)
  *  The next element becomes the new top.
  *  @param yyscanner The scanner object.
  */
-void wcsbthpop_buffer_state (yyscan_t yyscanner)
+void yypop_buffer_state (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 	if (!YY_CURRENT_BUFFER)
 		return;
 
-	wcsbth_delete_buffer(YY_CURRENT_BUFFER ,yyscanner);
+	yy_delete_buffer(YY_CURRENT_BUFFER , yyscanner);
 	YY_CURRENT_BUFFER_LVALUE = NULL;
 	if (yyg->yy_buffer_stack_top > 0)
 		--yyg->yy_buffer_stack_top;
 
 	if (YY_CURRENT_BUFFER) {
-		wcsbth_load_buffer_state(yyscanner );
+		yy_load_buffer_state( yyscanner );
 		yyg->yy_did_buffer_switch_on_eof = 1;
 	}
 }
@@ -24817,7 +25020,7 @@ void wcsbthpop_buffer_state (yyscan_t yyscanner)
 /* Allocates the stack if it does not exist.
  *  Guarantees space for at least one push.
  */
-static void wcsbthensure_buffer_stack (yyscan_t yyscanner)
+static void yyensure_buffer_stack (yyscan_t yyscanner)
 {
 	yy_size_t num_to_alloc;
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
@@ -24828,15 +25031,15 @@ static void wcsbthensure_buffer_stack (yyscan_t yyscanner)
 		 * scanner will even need a stack. We use 2 instead of 1 to avoid an
 		 * immediate realloc on the next call.
          */
-		num_to_alloc = 1;
-		yyg->yy_buffer_stack = (struct yy_buffer_state**)wcsbthalloc
+      num_to_alloc = 1; /* After all that talk, this was set to 1 anyways... */
+		yyg->yy_buffer_stack = (struct yy_buffer_state**)yyalloc
 								(num_to_alloc * sizeof(struct yy_buffer_state*)
 								, yyscanner);
 		if ( ! yyg->yy_buffer_stack )
-			YY_FATAL_ERROR( "out of dynamic memory in wcsbthensure_buffer_stack()" );
-								  
+			YY_FATAL_ERROR( "out of dynamic memory in yyensure_buffer_stack()" );
+
 		memset(yyg->yy_buffer_stack, 0, num_to_alloc * sizeof(struct yy_buffer_state*));
-				
+
 		yyg->yy_buffer_stack_max = num_to_alloc;
 		yyg->yy_buffer_stack_top = 0;
 		return;
@@ -24845,15 +25048,15 @@ static void wcsbthensure_buffer_stack (yyscan_t yyscanner)
 	if (yyg->yy_buffer_stack_top >= (yyg->yy_buffer_stack_max) - 1){
 
 		/* Increase the buffer to prepare for a possible push. */
-		int grow_size = 8 /* arbitrary grow size */;
+		yy_size_t grow_size = 8 /* arbitrary grow size */;
 
 		num_to_alloc = yyg->yy_buffer_stack_max + grow_size;
-		yyg->yy_buffer_stack = (struct yy_buffer_state**)wcsbthrealloc
+		yyg->yy_buffer_stack = (struct yy_buffer_state**)yyrealloc
 								(yyg->yy_buffer_stack,
 								num_to_alloc * sizeof(struct yy_buffer_state*)
 								, yyscanner);
 		if ( ! yyg->yy_buffer_stack )
-			YY_FATAL_ERROR( "out of dynamic memory in wcsbthensure_buffer_stack()" );
+			YY_FATAL_ERROR( "out of dynamic memory in yyensure_buffer_stack()" );
 
 		/* zero only the new slots.*/
 		memset(yyg->yy_buffer_stack + yyg->yy_buffer_stack_max, 0, grow_size * sizeof(struct yy_buffer_state*));
@@ -24865,9 +25068,9 @@ static void wcsbthensure_buffer_stack (yyscan_t yyscanner)
  * @param base the character buffer
  * @param size the size in bytes of the character buffer
  * @param yyscanner The scanner object.
- * @return the newly allocated buffer state object. 
+ * @return the newly allocated buffer state object.
  */
-YY_BUFFER_STATE wcsbth_scan_buffer  (char * base, yy_size_t  size , yyscan_t yyscanner)
+YY_BUFFER_STATE yy_scan_buffer  (char * base, yy_size_t  size , yyscan_t yyscanner)
 {
 	YY_BUFFER_STATE b;
     
@@ -24875,69 +25078,69 @@ YY_BUFFER_STATE wcsbth_scan_buffer  (char * base, yy_size_t  size , yyscan_t yys
 	     base[size-2] != YY_END_OF_BUFFER_CHAR ||
 	     base[size-1] != YY_END_OF_BUFFER_CHAR )
 		/* They forgot to leave room for the EOB's. */
-		return 0;
+		return NULL;
 
-	b = (YY_BUFFER_STATE) wcsbthalloc(sizeof( struct yy_buffer_state ) ,yyscanner );
+	b = (YY_BUFFER_STATE) yyalloc( sizeof( struct yy_buffer_state ) , yyscanner );
 	if ( ! b )
-		YY_FATAL_ERROR( "out of dynamic memory in wcsbth_scan_buffer()" );
+		YY_FATAL_ERROR( "out of dynamic memory in yy_scan_buffer()" );
 
-	b->yy_buf_size = size - 2;	/* "- 2" to take care of EOB's */
+	b->yy_buf_size = (int) (size - 2);	/* "- 2" to take care of EOB's */
 	b->yy_buf_pos = b->yy_ch_buf = base;
 	b->yy_is_our_buffer = 0;
-	b->yy_input_file = 0;
+	b->yy_input_file = NULL;
 	b->yy_n_chars = b->yy_buf_size;
 	b->yy_is_interactive = 0;
 	b->yy_at_bol = 1;
 	b->yy_fill_buffer = 0;
 	b->yy_buffer_status = YY_BUFFER_NEW;
 
-	wcsbth_switch_to_buffer(b ,yyscanner );
+	yy_switch_to_buffer( b , yyscanner );
 
 	return b;
 }
 
-/** Setup the input buffer state to scan a string. The next call to wcsbthlex() will
+/** Setup the input buffer state to scan a string. The next call to yylex() will
  * scan from a @e copy of @a str.
  * @param yystr a NUL-terminated string to scan
  * @param yyscanner The scanner object.
  * @return the newly allocated buffer state object.
  * @note If you want to scan bytes that may contain NUL values, then use
- *       wcsbth_scan_bytes() instead.
+ *       yy_scan_bytes() instead.
  */
-YY_BUFFER_STATE wcsbth_scan_string (yyconst char * yystr , yyscan_t yyscanner)
+YY_BUFFER_STATE yy_scan_string (const char * yystr , yyscan_t yyscanner)
 {
     
-	return wcsbth_scan_bytes(yystr,strlen(yystr) ,yyscanner);
+	return yy_scan_bytes( yystr, (int) strlen(yystr) , yyscanner);
 }
 
-/** Setup the input buffer state to scan the given bytes. The next call to wcsbthlex() will
+/** Setup the input buffer state to scan the given bytes. The next call to yylex() will
  * scan from a @e copy of @a bytes.
  * @param yybytes the byte buffer to scan
  * @param _yybytes_len the number of bytes in the buffer pointed to by @a bytes.
  * @param yyscanner The scanner object.
  * @return the newly allocated buffer state object.
  */
-YY_BUFFER_STATE wcsbth_scan_bytes  (yyconst char * yybytes, yy_size_t  _yybytes_len , yyscan_t yyscanner)
+YY_BUFFER_STATE yy_scan_bytes  (const char * yybytes, int  _yybytes_len , yyscan_t yyscanner)
 {
 	YY_BUFFER_STATE b;
 	char *buf;
 	yy_size_t n;
-	yy_size_t i;
+	int i;
     
 	/* Get memory for full buffer, including space for trailing EOB's. */
-	n = _yybytes_len + 2;
-	buf = (char *) wcsbthalloc(n ,yyscanner );
+	n = (yy_size_t) (_yybytes_len + 2);
+	buf = (char *) yyalloc( n , yyscanner );
 	if ( ! buf )
-		YY_FATAL_ERROR( "out of dynamic memory in wcsbth_scan_bytes()" );
+		YY_FATAL_ERROR( "out of dynamic memory in yy_scan_bytes()" );
 
 	for ( i = 0; i < _yybytes_len; ++i )
 		buf[i] = yybytes[i];
 
 	buf[_yybytes_len] = buf[_yybytes_len+1] = YY_END_OF_BUFFER_CHAR;
 
-	b = wcsbth_scan_buffer(buf,n ,yyscanner);
+	b = yy_scan_buffer( buf, n , yyscanner);
 	if ( ! b )
-		YY_FATAL_ERROR( "bad buffer in wcsbth_scan_bytes()" );
+		YY_FATAL_ERROR( "bad buffer in yy_scan_bytes()" );
 
 	/* It's okay to grow etc. this buffer, and we should throw it
 	 * away when we're done.
@@ -24951,9 +25154,11 @@ YY_BUFFER_STATE wcsbth_scan_bytes  (yyconst char * yybytes, yy_size_t  _yybytes_
 #define YY_EXIT_FAILURE 2
 #endif
 
-static void yy_fatal_error (yyconst char* msg , yyscan_t yyscanner)
+static void yynoreturn yy_fatal_error (const char* msg , yyscan_t yyscanner)
 {
-    	(void) fprintf( stderr, "%s\n", msg );
+	struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+	(void)yyg;
+	fprintf( stderr, "%s\n", msg );
 	exit( YY_EXIT_FAILURE );
 }
 
@@ -24979,7 +25184,7 @@ static void yy_fatal_error (yyconst char* msg , yyscan_t yyscanner)
 /** Get the user-defined data for this scanner.
  * @param yyscanner The scanner object.
  */
-YY_EXTRA_TYPE wcsbthget_extra  (yyscan_t yyscanner)
+YY_EXTRA_TYPE yyget_extra  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yyextra;
@@ -24988,10 +25193,10 @@ YY_EXTRA_TYPE wcsbthget_extra  (yyscan_t yyscanner)
 /** Get the current line number.
  * @param yyscanner The scanner object.
  */
-int wcsbthget_lineno  (yyscan_t yyscanner)
+int yyget_lineno  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-    
+
         if (! YY_CURRENT_BUFFER)
             return 0;
     
@@ -25001,10 +25206,10 @@ int wcsbthget_lineno  (yyscan_t yyscanner)
 /** Get the current column number.
  * @param yyscanner The scanner object.
  */
-int wcsbthget_column  (yyscan_t yyscanner)
+int yyget_column  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-    
+
         if (! YY_CURRENT_BUFFER)
             return 0;
     
@@ -25014,7 +25219,7 @@ int wcsbthget_column  (yyscan_t yyscanner)
 /** Get the input stream.
  * @param yyscanner The scanner object.
  */
-FILE *wcsbthget_in  (yyscan_t yyscanner)
+FILE *yyget_in  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yyin;
@@ -25023,7 +25228,7 @@ FILE *wcsbthget_in  (yyscan_t yyscanner)
 /** Get the output stream.
  * @param yyscanner The scanner object.
  */
-FILE *wcsbthget_out  (yyscan_t yyscanner)
+FILE *yyget_out  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yyout;
@@ -25032,7 +25237,7 @@ FILE *wcsbthget_out  (yyscan_t yyscanner)
 /** Get the length of the current token.
  * @param yyscanner The scanner object.
  */
-yy_size_t wcsbthget_leng  (yyscan_t yyscanner)
+int yyget_leng  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yyleng;
@@ -25042,7 +25247,7 @@ yy_size_t wcsbthget_leng  (yyscan_t yyscanner)
  * @param yyscanner The scanner object.
  */
 
-char *wcsbthget_text  (yyscan_t yyscanner)
+char *yyget_text  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yytext;
@@ -25052,90 +25257,88 @@ char *wcsbthget_text  (yyscan_t yyscanner)
  * @param user_defined The data to be associated with this scanner.
  * @param yyscanner The scanner object.
  */
-void wcsbthset_extra (YY_EXTRA_TYPE  user_defined , yyscan_t yyscanner)
+void yyset_extra (YY_EXTRA_TYPE  user_defined , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     yyextra = user_defined ;
 }
 
 /** Set the current line number.
- * @param line_number
+ * @param _line_number line number
  * @param yyscanner The scanner object.
  */
-void wcsbthset_lineno (int  line_number , yyscan_t yyscanner)
+void yyset_lineno (int  _line_number , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
         /* lineno is only valid if an input buffer exists. */
         if (! YY_CURRENT_BUFFER )
-           YY_FATAL_ERROR( "wcsbthset_lineno called with no buffer" );
+           YY_FATAL_ERROR( "yyset_lineno called with no buffer" );
     
-    yylineno = line_number;
+    yylineno = _line_number;
 }
 
 /** Set the current column.
- * @param line_number
+ * @param _column_no column number
  * @param yyscanner The scanner object.
  */
-void wcsbthset_column (int  column_no , yyscan_t yyscanner)
+void yyset_column (int  _column_no , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
         /* column is only valid if an input buffer exists. */
         if (! YY_CURRENT_BUFFER )
-           YY_FATAL_ERROR( "wcsbthset_column called with no buffer" );
+           YY_FATAL_ERROR( "yyset_column called with no buffer" );
     
-    yycolumn = column_no;
+    yycolumn = _column_no;
 }
 
 /** Set the input stream. This does not discard the current
  * input buffer.
- * @param in_str A readable stream.
+ * @param _in_str A readable stream.
  * @param yyscanner The scanner object.
- * @see wcsbth_switch_to_buffer
+ * @see yy_switch_to_buffer
  */
-void wcsbthset_in (FILE *  in_str , yyscan_t yyscanner)
+void yyset_in (FILE *  _in_str , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-    yyin = in_str ;
+    yyin = _in_str ;
 }
 
-void wcsbthset_out (FILE *  out_str , yyscan_t yyscanner)
+void yyset_out (FILE *  _out_str , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-    yyout = out_str ;
+    yyout = _out_str ;
 }
 
-int wcsbthget_debug  (yyscan_t yyscanner)
+int yyget_debug  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     return yy_flex_debug;
 }
 
-void wcsbthset_debug (int  bdebug , yyscan_t yyscanner)
+void yyset_debug (int  _bdebug , yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
-    yy_flex_debug = bdebug ;
+    yy_flex_debug = _bdebug ;
 }
 
 /* Accessor methods for yylval and yylloc */
 
 /* User-visible API */
 
-/* wcsbthlex_init is special because it creates the scanner itself, so it is
+/* yylex_init is special because it creates the scanner itself, so it is
  * the ONLY reentrant function that doesn't take the scanner as the last argument.
  * That's why we explicitly handle the declaration, instead of using our macros.
  */
-
-int wcsbthlex_init(yyscan_t* ptr_yy_globals)
-
+int yylex_init(yyscan_t* ptr_yy_globals)
 {
     if (ptr_yy_globals == NULL){
         errno = EINVAL;
         return 1;
     }
 
-    *ptr_yy_globals = (yyscan_t) wcsbthalloc ( sizeof( struct yyguts_t ), NULL );
+    *ptr_yy_globals = (yyscan_t) yyalloc ( sizeof( struct yyguts_t ), NULL );
 
     if (*ptr_yy_globals == NULL){
         errno = ENOMEM;
@@ -25148,39 +25351,37 @@ int wcsbthlex_init(yyscan_t* ptr_yy_globals)
     return yy_init_globals ( *ptr_yy_globals );
 }
 
-/* wcsbthlex_init_extra has the same functionality as wcsbthlex_init, but follows the
+/* yylex_init_extra has the same functionality as yylex_init, but follows the
  * convention of taking the scanner as the last argument. Note however, that
  * this is a *pointer* to a scanner, as it will be allocated by this call (and
  * is the reason, too, why this function also must handle its own declaration).
- * The user defined value in the first argument will be available to wcsbthalloc in
+ * The user defined value in the first argument will be available to yyalloc in
  * the yyextra field.
  */
-
-int wcsbthlex_init_extra(YY_EXTRA_TYPE yy_user_defined,yyscan_t* ptr_yy_globals )
-
+int yylex_init_extra( YY_EXTRA_TYPE yy_user_defined, yyscan_t* ptr_yy_globals )
 {
     struct yyguts_t dummy_yyguts;
 
-    wcsbthset_extra (yy_user_defined, &dummy_yyguts);
+    yyset_extra (yy_user_defined, &dummy_yyguts);
 
     if (ptr_yy_globals == NULL){
         errno = EINVAL;
         return 1;
     }
-	
-    *ptr_yy_globals = (yyscan_t) wcsbthalloc ( sizeof( struct yyguts_t ), &dummy_yyguts );
-	
+
+    *ptr_yy_globals = (yyscan_t) yyalloc ( sizeof( struct yyguts_t ), &dummy_yyguts );
+
     if (*ptr_yy_globals == NULL){
         errno = ENOMEM;
         return 1;
     }
-    
+
     /* By setting to 0xAA, we expose bugs in
     yy_init_globals. Leave at 0x00 for releases. */
     memset(*ptr_yy_globals,0x00,sizeof(struct yyguts_t));
-    
-    wcsbthset_extra (yy_user_defined, *ptr_yy_globals);
-    
+
+    yyset_extra (yy_user_defined, *ptr_yy_globals);
+
     return yy_init_globals ( *ptr_yy_globals );
 }
 
@@ -25188,13 +25389,13 @@ static int yy_init_globals (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
     /* Initialization is the same as for the non-reentrant scanner.
-     * This function is called from wcsbthlex_destroy(), so don't allocate here.
+     * This function is called from yylex_destroy(), so don't allocate here.
      */
 
-    yyg->yy_buffer_stack = 0;
+    yyg->yy_buffer_stack = NULL;
     yyg->yy_buffer_stack_top = 0;
     yyg->yy_buffer_stack_max = 0;
-    yyg->yy_c_buf_p = (char *) 0;
+    yyg->yy_c_buf_p = NULL;
     yyg->yy_init = 0;
     yyg->yy_start = 0;
 
@@ -25207,42 +25408,42 @@ static int yy_init_globals (yyscan_t yyscanner)
     yyin = stdin;
     yyout = stdout;
 #else
-    yyin = (FILE *) 0;
-    yyout = (FILE *) 0;
+    yyin = NULL;
+    yyout = NULL;
 #endif
 
     /* For future reference: Set errno on error, since we are called by
-     * wcsbthlex_init()
+     * yylex_init()
      */
     return 0;
 }
 
-/* wcsbthlex_destroy is for both reentrant and non-reentrant scanners. */
-int wcsbthlex_destroy  (yyscan_t yyscanner)
+/* yylex_destroy is for both reentrant and non-reentrant scanners. */
+int yylex_destroy  (yyscan_t yyscanner)
 {
     struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
 
     /* Pop the buffer stack, destroying each element. */
 	while(YY_CURRENT_BUFFER){
-		wcsbth_delete_buffer(YY_CURRENT_BUFFER ,yyscanner );
+		yy_delete_buffer( YY_CURRENT_BUFFER , yyscanner );
 		YY_CURRENT_BUFFER_LVALUE = NULL;
-		wcsbthpop_buffer_state(yyscanner);
+		yypop_buffer_state(yyscanner);
 	}
 
 	/* Destroy the stack itself. */
-	wcsbthfree(yyg->yy_buffer_stack ,yyscanner);
+	yyfree(yyg->yy_buffer_stack , yyscanner);
 	yyg->yy_buffer_stack = NULL;
 
     /* Destroy the start condition stack. */
-        wcsbthfree(yyg->yy_start_stack ,yyscanner );
+        yyfree( yyg->yy_start_stack , yyscanner );
         yyg->yy_start_stack = NULL;
 
     /* Reset the globals. This is important in a non-reentrant scanner so the next time
-     * wcsbthlex() is called, initialization will occur. */
+     * yylex() is called, initialization will occur. */
     yy_init_globals( yyscanner);
 
     /* Destroy the main struct (reentrant only). */
-    wcsbthfree ( yyscanner , yyscanner );
+    yyfree ( yyscanner , yyscanner );
     yyscanner = NULL;
     return 0;
 }
@@ -25252,18 +25453,21 @@ int wcsbthlex_destroy  (yyscan_t yyscanner)
  */
 
 #ifndef yytext_ptr
-static void yy_flex_strncpy (char* s1, yyconst char * s2, int n , yyscan_t yyscanner)
+static void yy_flex_strncpy (char* s1, const char * s2, int n , yyscan_t yyscanner)
 {
-	register int i;
+	struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+	(void)yyg;
+
+	int i;
 	for ( i = 0; i < n; ++i )
 		s1[i] = s2[i];
 }
 #endif
 
 #ifdef YY_NEED_STRLEN
-static int yy_flex_strlen (yyconst char * s , yyscan_t yyscanner)
+static int yy_flex_strlen (const char * s , yyscan_t yyscanner)
 {
-	register int n;
+	int n;
 	for ( n = 0; s[n]; ++n )
 		;
 
@@ -25271,13 +25475,18 @@ static int yy_flex_strlen (yyconst char * s , yyscan_t yyscanner)
 }
 #endif
 
-void *wcsbthalloc (yy_size_t  size , yyscan_t yyscanner)
+void *yyalloc (yy_size_t  size , yyscan_t yyscanner)
 {
-	return (void *) malloc( size );
+	struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+	(void)yyg;
+	return malloc(size);
 }
 
-void *wcsbthrealloc  (void * ptr, yy_size_t  size , yyscan_t yyscanner)
+void *yyrealloc  (void * ptr, yy_size_t  size , yyscan_t yyscanner)
 {
+	struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+	(void)yyg;
+
 	/* The cast to (char *) in the following accommodates both
 	 * implementations that use char* generic pointers, and those
 	 * that use void* generic pointers.  It works with the latter
@@ -25285,18 +25494,19 @@ void *wcsbthrealloc  (void * ptr, yy_size_t  size , yyscan_t yyscanner)
 	 * any pointer type to void*, and deal with argument conversions
 	 * as though doing an assignment.
 	 */
-	return (void *) realloc( (char *) ptr, size );
+	return realloc(ptr, size);
 }
 
-void wcsbthfree (void * ptr , yyscan_t yyscanner)
+void yyfree (void * ptr , yyscan_t yyscanner)
 {
-	free( (char *) ptr );	/* see wcsbthrealloc() for (char *) cast */
+	struct yyguts_t * yyg = (struct yyguts_t*)yyscanner;
+	(void)yyg;
+	free( (char *) ptr );	/* see yyrealloc() for (char *) cast */
 }
 
 #define YYTABLES_NAME "yytables"
 
-#line 2514 "wcsbth.l"
-
+#line 2516 "wcsbth.l"
 
 
 /*----------------------------------------------------------------------------
