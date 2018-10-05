@@ -22,14 +22,14 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.19.1.1 2018/07/26 15:41:42 mcalabre Exp $
+* $Id: dis.inc,v 5.19.1.2 2018/10/05 04:27:19 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  DISALLOC,
      :          DISPUT, DISPTC,  DISPTD,  DISPTI,
      :          DISGET, DISGTC,  DISGTD,  DISGTI,
-     :          DISNDP, DPFILL,
+     :          DISNDP, DPFILL,  DPKEYI,  DPKEYD,
      :          DISINI, DISINIT, DISCPY,  DISFREE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P,  DISWARP
@@ -37,7 +37,7 @@
       INTEGER   DISALLOC,
      :          DISPUT, DISPTC,  DISPTD, DISPTI,
      :          DISGET, DISGTC,  DISGTD, DISGTI,
-     :          DISNDP, DPFILL,
+     :          DISNDP, DPFILL,  DPKEYI, DPKEYD,
      :          DISINI, DISINIT, DISCPY, DISFREE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P, DISWARP
