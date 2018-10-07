@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+# $Id: GNUmakefile,v 5.20.1.2 2018/10/07 06:29:20 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -371,11 +371,11 @@ $(WCSLIB)(spc_f.o)      : spc.h spx.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(sph_f.o)      : sph.h wcsconfig_f77.h
 $(WCSLIB)(spx_f.o)      : spx.h wcsconfig_f77.h wcserr.h
 $(WCSLIB)(tab_f.o)      : tab.h wcsconfig_f77.h wcserr.h wcsutil.h
-$(WCSLIB)(wcs_f.o)      : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
+$(WCSLIB)(wcs_f.o)      : cel.h lin.h prj.h spc.h spx.h wcs.h \
                           wcsconfig_f77.h wcserr.h wcsutil.h
-$(WCSLIB)(wcsfix_f.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
+$(WCSLIB)(wcsfix_f.o)   : cel.h lin.h prj.h spc.h spx.h wcs.h \
                           wcsconfig_f77.h wcserr.h wcsfix.h
-$(WCSLIB)(wcshdr_f.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h \
+$(WCSLIB)(wcshdr_f.o)   : cel.h lin.h prj.h spc.h spx.h wcs.h \
                           wcsconfig_f77.h wcshdr.h
 $(WCSLIB)(wcsunits_f.o) : wcsconfig_f77.h wcserr.h wcsunits.h wcsutil.h
 

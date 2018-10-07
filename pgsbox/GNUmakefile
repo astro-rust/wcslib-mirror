@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+# $Id: GNUmakefile,v 5.20.1.2 2018/10/07 06:28:43 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 include ../makedefs
@@ -266,9 +266,9 @@ show ::
 #-------------
 
 $(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
-$(PGSBOXLIB)(pgwcsl.o)  : cel.h dis.h lin.h prj.h spc.h sph.h spx.h wcs.h \
+$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h \
                           wcsconfig_f77.h
 
 pgtest.o  : wcs.inc
-cpgtest.o : cel.h cpgsbox.h dis.h lin.h prj.h spc.h spx.h wcs.h \
-            wcsconfig_f77.h wcserr.h wcsfix.h
+cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h wcs.h wcsconfig_f77.h \
+            wcserr.h wcsfix.h
