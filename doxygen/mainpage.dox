@@ -40,7 +40,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: mainpage.dox,v 5.20.1.2 2018/10/07 06:43:04 mcalabre Exp $
 @endverbatim
 */
 
@@ -73,15 +73,19 @@ The FITS WCS standard is described in
    Greisen, E.W., Calabretta, M.R., Valdes, F.G., & Allen, S.L.
    2006, A&A, 446, 747
 
-- "Mapping on the HEALPix Grid" (HPX),
+- "Representations of distortions in FITS world coordinate systems",
+   Calabretta, M.R. et al. (WCS Paper IV, draft dated 2004/04/22),
+   available from http://www.atnf.csiro.au/people/Mark.Calabretta
+
+- "Mapping on the HEALPix Grid" (HPX, Paper V),
    Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, 381, 865
 
 - "Representing the 'Butterfly' Projection in FITS: Projection Code XPH"
-   (XPH), Calabretta, M.R., & Lowe, S.R. 2013, PASA, 30, e050
+   (XPH, Paper VI), Calabretta, M.R., & Lowe, S.R. 2013, PASA, 30, e050
 
 - "Representations of time coordinates in FITS: Time and relative dimension in
-   space", Rots, A.H., Bunclark, P.S., Calabretta, M.R., Allen, S.L.,
-   Manchester R.N., & Thompson, W.T. 2015, A&A, 574, A36
+   space" (Paper VII), Rots, A.H., Bunclark, P.S., Calabretta, M.R.,
+   Allen, S.L., Manchester R.N., & Thompson, W.T. 2015, A&A, 574, A36
 
 Reprints of all published papers may be obtained from NASA's Astrophysics
 Data System (ADS), http://adsabs.harvard.edu/.  Reprints of Papers I, II
