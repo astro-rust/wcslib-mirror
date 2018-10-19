@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.20</span>
+   &#160;<span id="projectnumber">6.1</span>
    </div>
   </td>
  </tr>
@@ -62,8 +62,6 @@ Data Structures</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:ad53f2d5e6a70e53cb3decc6c7b42ad96"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcserr_8h.html#ad53f2d5e6a70e53cb3decc6c7b42ad96">WCSERR_MSG_LENGTH</a>&#160;&#160;&#160;160</td></tr>
-<tr class="separator:ad53f2d5e6a70e53cb3decc6c7b42ad96"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b46d9cbaea3241d91e40d03a2725fd7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcserr_8h.html#a7b46d9cbaea3241d91e40d03a2725fd7">ERRLEN</a>&#160;&#160;&#160;(sizeof(struct <a class="el" href="structwcserr.html">wcserr</a>)/sizeof(int))</td></tr>
 <tr class="separator:a7b46d9cbaea3241d91e40d03a2725fd7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acfa8a447539633296d50e67c7ab466c2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcserr_8h.html#acfa8a447539633296d50e67c7ab466c2">WCSERR_SET</a>(status)&#160;&#160;&#160;err, status, function, __FILE__, __LINE__</td></tr>
@@ -93,20 +91,6 @@ Functions</h2></td></tr>
 <p><b>For example:</b> <br />
 </p><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> prj;</div><div class="line"><a class="code" href="wcserr_8h.html#a1691b8bd184d40ca6fda255be078fa53">wcserr_enable</a>(1);</div><div class="line"><span class="keywordflow">if</span> (<a class="code" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a">prjini</a>(&amp;prj)) {</div><div class="line">  <span class="comment">// Print the error message to stderr.</span></div><div class="line">  <a class="code" href="wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6">wcsprintf_set</a>(stderr);</div><div class="line">  <a class="code" href="wcserr_8h.html#a6585b9fc3a59b369e3336f3133dd1ca9">wcserr_prt</a>(prj.err, 0<a class="code" href="structprjprm.html#aae2c61d85c72e87f4b2b77a14c8eb316">x0</a>);</div><div class="line">}</div></div><!-- fragment --><p>A number of utility functions used in managing the <a class="el" href="structwcserr.html" title="Error message handling. ">wcserr</a> struct are for <b>internal use only</b>. They are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
-<a id="ad53f2d5e6a70e53cb3decc6c7b42ad96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad53f2d5e6a70e53cb3decc6c7b42ad96">&#9670;&nbsp;</a></span>WCSERR_MSG_LENGTH</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define WCSERR_MSG_LENGTH&#160;&#160;&#160;160</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a7b46d9cbaea3241d91e40d03a2725fd7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7b46d9cbaea3241d91e40d03a2725fd7">&#9670;&nbsp;</a></span>ERRLEN</h2>
 
@@ -229,7 +213,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p><b>wcserr_clear</b>() clears the error (if any) contained in a <a class="el" href="structwcserr.html" title="Error message handling. ">wcserr</a> struct.</p>
+<p><b>wcserr_clear</b>() clears (deletes) a <a class="el" href="structwcserr.html" title="Error message handling. ">wcserr</a> struct.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">err</td><td>The error object. If NULL, nothing is done. Set to NULL on return.</td></tr>
@@ -360,7 +344,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Oct 5 2018 15:32:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Oct 19 2018 19:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

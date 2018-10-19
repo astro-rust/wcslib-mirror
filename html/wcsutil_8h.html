@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.20</span>
+   &#160;<span id="projectnumber">6.1</span>
    </div>
   </td>
  </tr>
@@ -84,12 +84,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a5d8905b45d7823c13b93addcbfbe8814"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a5d8905b45d7823c13b93addcbfbe8814">wcsutil_fptr2str</a> (void(*func)(void), char hext[19])</td></tr>
 <tr class="memdesc:a5d8905b45d7823c13b93addcbfbe8814"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate pointer-to-function to string.  <a href="#a5d8905b45d7823c13b93addcbfbe8814">More...</a><br /></td></tr>
 <tr class="separator:a5d8905b45d7823c13b93addcbfbe8814"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac0d3806fca9d81d31e345e688d832663"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#ac0d3806fca9d81d31e345e688d832663">wcsutil_str2double</a> (const char *buf, double *value)</td></tr>
-<tr class="memdesc:ac0d3806fca9d81d31e345e688d832663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate string to a double, ignoring the locale.  <a href="#ac0d3806fca9d81d31e345e688d832663">More...</a><br /></td></tr>
-<tr class="separator:ac0d3806fca9d81d31e345e688d832663"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843">wcsutil_double2str</a> (char *buf, const char *format, double value)</td></tr>
 <tr class="memdesc:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate double to string ignoring the locale.  <a href="#a1f7aec8e3deb2a3f206f81f0cdc50843">More...</a><br /></td></tr>
 <tr class="separator:a1f7aec8e3deb2a3f206f81f0cdc50843"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac0d3806fca9d81d31e345e688d832663"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#ac0d3806fca9d81d31e345e688d832663">wcsutil_str2double</a> (const char *buf, double *value)</td></tr>
+<tr class="memdesc:ac0d3806fca9d81d31e345e688d832663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate string to a double, ignoring the locale.  <a href="#ac0d3806fca9d81d31e345e688d832663">More...</a><br /></td></tr>
+<tr class="separator:ac0d3806fca9d81d31e345e688d832663"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a858672ab9b8658db53c13b17619a7026"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a858672ab9b8658db53c13b17619a7026">wcsutil_str2double2</a> (const char *buf, double *value)</td></tr>
+<tr class="memdesc:a858672ab9b8658db53c13b17619a7026"><td class="mdescLeft">&#160;</td><td class="mdescRight">Translate string to doubles, ignoring the locale.  <a href="#a858672ab9b8658db53c13b17619a7026">More...</a><br /></td></tr>
+<tr class="separator:a858672ab9b8658db53c13b17619a7026"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Simple utility functions for <b>internal use only</b> by WCSLIB. They are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! </p>
@@ -558,43 +561,6 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ac0d3806fca9d81d31e345e688d832663"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac0d3806fca9d81d31e345e688d832663">&#9670;&nbsp;</a></span>wcsutil_str2double()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int wcsutil_str2double </td>
-          <td>(</td>
-          <td class="paramtype">const char *&#160;</td>
-          <td class="paramname"><em>buf</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">double *&#160;</td>
-          <td class="paramname"><em>value</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p><b>INTERNAL USE ONLY.</b></p>
-<p><b>wcsutil_str2double</b>() converts a string to a double, but unlike <code>sscanf()</code> it ignores the locale and always expects a '.' as the decimal separator.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">buf</td><td>The string containing the value</td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">value</td><td>The double value parsed from the string. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
 <a id="a1f7aec8e3deb2a3f206f81f0cdc50843"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1f7aec8e3deb2a3f206f81f0cdc50843">&#9670;&nbsp;</a></span>wcsutil_double2str()</h2>
 
@@ -639,10 +605,84 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ac0d3806fca9d81d31e345e688d832663"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0d3806fca9d81d31e345e688d832663">&#9670;&nbsp;</a></span>wcsutil_str2double()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcsutil_str2double </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>value</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>INTERNAL USE ONLY.</b></p>
+<p><b>wcsutil_str2double</b>() converts a string to a double, but unlike <code>sscanf()</code> it ignores the locale and always expects a '.' as the decimal separator.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">buf</td><td>The string containing the value</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">value</td><td>The double value parsed from the string. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a858672ab9b8658db53c13b17619a7026"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a858672ab9b8658db53c13b17619a7026">&#9670;&nbsp;</a></span>wcsutil_str2double2()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcsutil_str2double2 </td>
+          <td>(</td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double *&#160;</td>
+          <td class="paramname"><em>value</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>INTERNAL USE ONLY.</b></p>
+<p><b>wcsutil_str2double2</b>() converts a string to a pair of doubles containing the integer and fractional parts. Unlike <code>sscanf()</code> it ignores the locale and always expects a '.' as the decimal separator.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">buf</td><td>The string containing the value</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">value</td><td>parts, parsed from the string. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Oct 5 2018 15:32:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Oct 19 2018 19:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: prj_f.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -49,6 +49,7 @@
 #define prjperr_ F77_FUNC(prjperr, PRJPERR)
 #define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
 
+/* Must match the values set in prj.inc. */
 #define PRJ_FLAG      100
 #define PRJ_CODE      101
 #define PRJ_R0        102

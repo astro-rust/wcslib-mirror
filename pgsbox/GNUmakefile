@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 5.20
+# GNU makefile for building PGSBOX 6.1
 #
 # Summary of the main targets
 # ---------------------------
@@ -26,14 +26,15 @@
 #      instead and re-run configure.
 #
 #   2) In compiling the test programs, this makefile assumes that the
-#      WCSLIB 5.20 sources reside in ../C and ../Fortran (as in the
+#      WCSLIB 6.1 sources reside in ../C and ../Fortran (as in the
 #      distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20 2018/10/05 05:32:42 mcalabre Exp $
+# $Id: GNUmakefile,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
+SUBDIR := pgsbox
 include ../makedefs
 
 PGSBOXLIB := libpgsbox-$(LIBVER).a
@@ -119,7 +120,7 @@ build : lib
 lib :
 	-@ echo ''
 	-@ echo 'Building PGSBOX library...'
-	 @ $(MAKE) --no-print-directory -Otarget $(PGSBOXLIB)
+	 @ $(MAKE) --no-print-directory $(PGSBOXLIB)
 
 $(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
 	-@ echo ''
@@ -132,7 +133,7 @@ $(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
+	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -266,9 +267,9 @@ show ::
 #-------------
 
 $(PGSBOXLIB)(cpgsbox.o) : cpgsbox.h wcsconfig_f77.h
-$(PGSBOXLIB)(pgwcsl.o)  : cel.h dis.h lin.h prj.h spc.h sph.h spx.h wcs.h \
+$(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h \
                           wcsconfig_f77.h
 
 pgtest.o  : wcs.inc
-cpgtest.o : cel.h cpgsbox.h dis.h lin.h prj.h spc.h spx.h wcs.h \
-            wcsconfig_f77.h wcserr.h wcsfix.h
+cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h wcs.h wcsconfig_f77.h \
+            wcserr.h wcsfix.h

@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: tab_f.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -52,6 +52,7 @@
 #define tabx2s_  F77_FUNC(tabx2s,  TABX2S)
 #define tabs2x_  F77_FUNC(tabs2x,  TABS2X)
 
+/* Must match the value set in tab.inc. */
 #define TAB_FLAG     100
 #define TAB_M        101
 #define TAB_K        102

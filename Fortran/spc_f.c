@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: spc_f.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -62,6 +62,7 @@
 #define spcxps_  F77_FUNC(spcxps,  SPCXPS)
 #define spctrn_  F77_FUNC(spctrn,  SPCTRN)
 
+/* Must match the values set in spc.inc. */
 #define SPC_FLAG    100
 #define SPC_TYPE    101
 #define SPC_CODE    102

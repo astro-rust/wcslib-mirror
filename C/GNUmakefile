@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 5.20 and its test suite.
+# GNU makefile for building WCSLIB 6.1 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -31,9 +31,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+# $Id: GNUmakefile,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
+SUBDIR := C
 include ../makedefs
 
 FLEXMODS := $(patsubst %.l,%.c,$(wildcard *.l))
@@ -89,6 +90,7 @@ TESTS  := $(TEST_N)
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
   TESTS += $(TEST_C)
+  CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
 endif
 endif
 
@@ -159,8 +161,8 @@ $(PICLIB)(%.o) : $(WCSLIB)(%.o)
 %.fits : test/%.keyrec tofits
 	   ./tofits < $< > $@
 
-# Use 'make FLAVOUR=Linux run_%' to have VALGRIND defined (from flavours).
-# Use 'make FLAVOUR=Linux check < /dev/null |& tee check_valgrind.log' to run
+# Use 'make VALGRIND=T run_%' to have VALGRIND defined (from flavours).
+# Use 'make VALGRIND=T check < /dev/null |& tee check_valgrind.log' to run
 # valgrind on the lot.
 run_% : %
 	-@ echo ''
@@ -248,7 +250,7 @@ build : lib
 lib : $(FLEXMODS)
 	-@ echo ''
 	-@ echo 'Building WCSLIB C library...'
-	 @ $(MAKE) --no-print-directory -Otarget $(WCSLIB)
+	 @ $(MAKE) --no-print-directory $(WCSLIB)
 
 $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	-@ echo ''
@@ -261,7 +263,7 @@ $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
+	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -372,28 +374,28 @@ tpih2 : test/tpih2.c $(PGSBOXLIB) $(WCSLIB)
 
 tfitshdr_cfitsio tpih1_cfitsio tbth1_cfitsio : %_cfitsio : test/%.c $(WCSLIB)
 	-@ echo ''
-	   $(CC) -DDO_CFITSIO $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) \
+	   $(CC) -DDO_CFITSIO $(CPPFLAGS) $(CFITSIOINC) $(CFITSIO_CFLAGS) \
 	     -o $@ $< $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(WCSLIB)
 	-@ echo ''
 	   $(CC) -DDO_CFITSIO $(CPPFLAGS) -I../pgsbox $(PGPLOTINC) \
-	     $(CFITSIOINC) $(CFLAGS) -c -o $@.o $<
+	     $(CFITSIOINC) $(CFITSIO_CFLAGS) -c -o $@.o $<
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(PGSBOXLIB) $(PGPLOTLIB) \
 	     $(CFITSIOLIB) $(WCSLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.c $(GETWCSTAB) $(WCSLIB)
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) -o $@ $< $(GETWCSTAB) \
-	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
+	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFITSIO_CFLAGS) -o $@ $< \
+	     $(GETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFLAGS) -o $@ $< $(GETWCSTAB) \
-	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
+	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFITSIO_CFLAGS) -o $@ $< \
+	     $(GETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 tdis3 : test/tdis3
@@ -408,7 +410,7 @@ twcslint : test/twcslint
 
 getwcstab.o : getwcstab.c getwcstab.h
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
+	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
 
 $(PGSBOXLIB) :
 	-@ echo ''
@@ -447,11 +449,11 @@ $(WCSLIB)(tab.o)      : tab.h wcserr.h wcsmath.h wcsprintf.h wcsutil.h
 $(WCSLIB)(wcs.o)      : cel.h dis.h lin.h log.h prj.h spc.h sph.h spx.h \
                         tab.h wcs.h wcsconfig.h wcserr.h wcsmath.h \
                         wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
-$(WCSLIB)(wcsbth.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h \
+$(WCSLIB)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h \
                         wcsmath.h wcsprintf.h wcsutil.h
 $(WCSLIB)(wcserr.o)   : wcserr.h wcsprintf.h
-$(WCSLIB)(wcsfix.o)   : cel.h dis.h lin.h prj.h spc.h sph.h spx.h wcs.h \
-                        wcserr.h wcsfix.h wcsmath.h wcsunits.h wcsutil.h
+$(WCSLIB)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h wcserr.h \
+                        wcsfix.h wcsmath.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcshdr.o)   : cel.h dis.h lin.h prj.h spc.h spx.h tab.h wcs.h \
                         wcserr.h wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcspih.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h \
@@ -463,23 +465,22 @@ $(WCSLIB)(wcsunits.o) : wcserr.h wcsunits.h
 $(WCSLIB)(wcsutil.o)  : wcsmath.h wcsutil.h
 $(WCSLIB)(wcsutrn.o)  : wcserr.h wcsunits.h
 
-tbth1 tbth1_cfitsio : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
+tbth1 tbth1_cfitsio : cel.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
                       wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h
 tcel1   : cel.h prj.h
 tcel2   : cel.h prj.h
-tfitshdr tfitshdr_cfitsio : cel.h dis.h fitshdr.h lin.h prj.h spc.h spx.h \
-                            wcs.h wcsconfig.h wcsconfig_tests.h wcshdr.h
-tlin    : dis.h lin.h
+tfitshdr tfitshdr_cfitsio : cel.h fitshdr.h lin.h prj.h spc.h spx.h wcs.h \
+                            wcsconfig.h wcsconfig_tests.h wcshdr.h
+tlin    : lin.h
 tdis1   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
           wcsprintf.h
-tdis2   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
-          wcsprintf.h
+tdis2   : cel.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h wcsprintf.h
 tdisiter: cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
           wcsprintf.h
 tlog    : log.h
-tpih1 tpih1_cfitsio : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
+tpih1 tpih1_cfitsio : cel.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
                       wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h wcsprintf.h
-tpih2 tpih2_cfitsio : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
+tpih2 tpih2_cfitsio : cel.h lin.h prj.h spc.h spx.h wcs.h wcsconfig.h \
                       wcsconfig_tests.h wcshdr.h
 tprj1   : prj.h wcsconfig.h wcstrig.h
 tprj2   : prj.h
@@ -496,15 +497,15 @@ tunits  : wcserr.h wcsunits.h
 twcs    : cel.h dis.h fitshdr.h lin.h log.h prj.h spc.h sph.h spx.h tab.h \
           wcs.h wcsconfig.h wcsconfig_tests.h wcserr.h wcsfix.h wcshdr.h \
 	  wcslib.h wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
-twcs_locale : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
+twcs_locale : cel.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcshdr.h \
               wcsprintf.h
-twcsfix : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcsfix.h \
+twcsfix : cel.h lin.h prj.h spc.h spx.h wcs.h wcserr.h wcsfix.h \
           wcsprintf.h wcsunits.h
 twcshdr : cel.h dis.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h \
           spx.h tab.h wcs.h wcsconfig.h wcserr.h wcsfix.h wcshdr.h wcslib.h \
           wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
-twcsmix : cel.h dis.h lin.h prj.h spc.h sph.h spx.h wcs.h
-twcssub : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcserr.h
+twcsmix : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h
+twcssub : cel.h lin.h prj.h spc.h spx.h wcs.h wcserr.h
 twcstab : cel.h dis.h fitshdr.h getwcstab.h lin.h log.h prj.h spc.h sph.h \
           spx.h tab.h wcs.h wcsconfig.h wcserr.h wcsfix.h wcshdr.h wcslib.h \
           wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h

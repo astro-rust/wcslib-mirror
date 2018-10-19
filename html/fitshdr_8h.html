@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">5.20</span>
+   &#160;<span id="projectnumber">6.1</span>
    </div>
   </td>
  </tr>
@@ -47,6 +47,7 @@ $(function() {
 <a href="#nested-classes">Data Structures</a> &#124;
 <a href="#define-members">Macros</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle">
@@ -96,6 +97,15 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a88ab82d73e5c2607f0a40af8917fffe1"><td class="memItemLeft" align="right" valign="top">typedef int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a>[3]</td></tr>
 <tr class="memdesc:a88ab82d73e5c2607f0a40af8917fffe1"><td class="mdescLeft">&#160;</td><td class="mdescRight">64-bit signed integer data type.  <a href="#a88ab82d73e5c2607f0a40af8917fffe1">More...</a><br /></td></tr>
 <tr class="separator:a88ab82d73e5c2607f0a40af8917fffe1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a4d7dfa6de37191eb897faa60ce216412"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412">fitshdr_errmsg_enum</a> { <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a8f88dbd41c3e1e65e4953e5fc6f2cb51">FITSHDRERR_SUCCESS</a> = 0, 
+<a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a63a6fb5e1687601e9b4f2788260bbf46">FITSHDRERR_NULL_POINTER</a> = 1, 
+<a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412ab423fa4f6030c2480b8ed78088318bbe">FITSHDRERR_MEMORY</a> = 2, 
+<a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a303803fdbecabde6bc9bb607cb284242">FITSHDRERR_FLEX_PARSER</a> = 3
+ }</td></tr>
+<tr class="separator:a4d7dfa6de37191eb897faa60ce216412"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
@@ -246,6 +256,27 @@ Variables</h2></td></tr>
 <p>64-bit signed integer data type defined via preprocessor macro WCSLIB_INT64 which may be defined in wcsconfig.h. For example</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#define WCSLIB_INT64 long long int</span></div></div><!-- fragment --><p>This is typedef'd in <a class="el" href="fitshdr_8h.html">fitshdr.h</a> as</p>
 <div class="fragment"><div class="line"><span class="preprocessor">#ifdef WCSLIB_INT64</span></div><div class="line">  <span class="keyword">typedef</span> WCSLIB_INT64 <a class="code" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a>;</div><div class="line"><span class="preprocessor">#else</span></div><div class="line">  <span class="keyword">typedef</span> <span class="keywordtype">int</span> <a class="code" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a>[3];</div><div class="line"><span class="preprocessor">#endif</span></div></div><!-- fragment --><p>See <a class="el" href="structfitskey.html#adbc83643fe92fd44408a6d62dbaf87b1">fitskey::type</a>. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a4d7dfa6de37191eb897faa60ce216412"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d7dfa6de37191eb897faa60ce216412">&#9670;&nbsp;</a></span>fitshdr_errmsg_enum</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412">fitshdr_errmsg_enum</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a8f88dbd41c3e1e65e4953e5fc6f2cb51"></a>FITSHDRERR_SUCCESS&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a63a6fb5e1687601e9b4f2788260bbf46"></a>FITSHDRERR_NULL_POINTER&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412ab423fa4f6030c2480b8ed78088318bbe"></a>FITSHDRERR_MEMORY&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a303803fdbecabde6bc9bb607cb284242"></a>FITSHDRERR_FLEX_PARSER&#160;</td><td class="fielddoc"></td></tr>
+</table>
 
 </div>
 </div>
@@ -402,7 +433,7 @@ the previous keyrecord contained either a valid string keyvalue or a valid <code
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Oct 5 2018 15:32:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Oct 19 2018 19:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

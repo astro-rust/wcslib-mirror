@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 5.20 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 6.1 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2018, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lngvel.f,v 5.20 2018/10/05 05:32:42 mcalabre Exp $
+* $Id: lngvel.f,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *=======================================================================
 *
 * LNGVEL defines a longitude/velocity coordinate system for PGSBOX.

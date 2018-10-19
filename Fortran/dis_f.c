@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: dis_f.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -72,6 +72,7 @@
 #define disx2p_   F77_FUNC(disx2p,   DISX2P)
 #define diswarp_  F77_FUNC(diswarp,  DISWARP)
 
+/* Must match the values set in dis.inc. */
 #define DIS_FLAG   100
 #define DIS_NAXIS  101
 #define DIS_DTYPE  102
@@ -89,7 +90,6 @@
 #define DIS_DPARM  205
 #define DIS_INAXIS 206
 #define DIS_NDIS   207
-
 #define DIS_ERR    208
 
 /*--------------------------------------------------------------------------*/

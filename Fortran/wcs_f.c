@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: wcs_f.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -61,6 +61,7 @@
 #define wcscopy_ F77_FUNC(wcscopy, WCSCOPY)
 #define wcslib_version_ F77_FUNC(wcslib_version, WCSLIB_VERSION)
 
+/* Must match the value set in wcs.inc. */
 #define WCS_FLAG     100
 #define WCS_NAXIS    101
 #define WCS_CRPIX    102
@@ -91,20 +92,50 @@
 #define WCS_CNAME    125
 #define WCS_CRDER    126
 #define WCS_CSYER    127
-#define WCS_DATEAVG  128
-#define WCS_DATEOBS  129
-#define WCS_EQUINOX  130
-#define WCS_MJDAVG   131
-#define WCS_MJDOBS   132
-#define WCS_OBSGEO   133
-#define WCS_RADESYS  134
-#define WCS_SPECSYS  135
-#define WCS_SSYSOBS  136
-#define WCS_VELOSYS  137
-#define WCS_ZSOURCE  138
-#define WCS_SSYSSRC  139
-#define WCS_VELANGL  140
-#define WCS_WCSNAME  141
+#define WCS_CZPHS    128
+#define WCS_CPERI    129
+
+#define WCS_WCSNAME  130
+
+#define WCS_TIMESYS  131
+#define WCS_TREFPOS  132
+#define WCS_TREFDIR  133
+#define WCS_PLEPHEM  134
+#define WCS_TIMEUNIT 135
+#define WCS_DATEREF  136
+#define WCS_MJDREF   137
+#define WCS_TIMEOFFS 138
+
+#define WCS_DATEOBS  139
+#define WCS_DATEBEG  140
+#define WCS_DATEAVG  141
+#define WCS_DATEEND  142
+#define WCS_MJDOBS   143
+#define WCS_MJDBEG   144
+#define WCS_MJDAVG   145
+#define WCS_MJDEND   146
+#define WCS_JEPOCH   147
+#define WCS_BEPOCH   148
+#define WCS_TSTART   149
+#define WCS_TSTOP    150
+#define WCS_XPOSURE  151
+#define WCS_TELAPSE  152
+
+#define WCS_TIMSYER  153
+#define WCS_TIMRDER  154
+#define WCS_TIMEDEL  155
+#define WCS_TIMEPIXR 156
+
+#define WCS_OBSGEO   157
+#define WCS_OBSORBIT 158
+#define WCS_RADESYS  159
+#define WCS_EQUINOX  160
+#define WCS_SPECSYS  161
+#define WCS_SSYSOBS  162
+#define WCS_VELOSYS  163
+#define WCS_ZSOURCE  164
+#define WCS_SSYSSRC  165
+#define WCS_VELANGL  166
 
 #define WCS_NTAB     200
 #define WCS_NWTB     201
@@ -260,29 +291,122 @@ int wcsput_(
   case WCS_CSYER:
     wcsp->csyer[i0] = *dvalp;
     break;
-  case WCS_DATEAVG:
-    strncpy(wcsp->dateavg, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->dateavg);
+  case WCS_CZPHS:
+    wcsp->czphs[i0] = *dvalp;
     break;
+  case WCS_CPERI:
+    wcsp->cperi[i0] = *dvalp;
+    break;
+
+  case WCS_WCSNAME:
+    strncpy(wcsp->wcsname, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->wcsname);
+    break;
+
+  case WCS_TIMESYS:
+    strncpy(wcsp->timesys, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->timesys);
+    break;
+  case WCS_TREFPOS:
+    strncpy(wcsp->trefpos, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->trefpos);
+    break;
+  case WCS_TREFDIR:
+    strncpy(wcsp->trefdir, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->trefdir);
+    break;
+  case WCS_PLEPHEM:
+    strncpy(wcsp->plephem, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->plephem);
+    break;
+  case WCS_TIMEUNIT:
+    strncpy(wcsp->timeunit, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->timeunit);
+    break;
+  case WCS_DATEREF:
+    strncpy(wcsp->dateref, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->dateref);
+    break;
+  case WCS_MJDREF:
+    wcsp->mjdref[i0] = *dvalp;
+    break;
+  case WCS_TIMEOFFS:
+    wcsp->timeoffs = *dvalp;
+    break;
+
   case WCS_DATEOBS:
     strncpy(wcsp->dateobs, cvalp, 72);
     wcsutil_null_fill(72, wcsp->dateobs);
     break;
-  case WCS_EQUINOX:
-    wcsp->equinox = *dvalp;
+  case WCS_DATEBEG:
+    strncpy(wcsp->datebeg, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->datebeg);
     break;
-  case WCS_MJDAVG:
-    wcsp->mjdavg = *dvalp;
+  case WCS_DATEAVG:
+    strncpy(wcsp->dateavg, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->dateavg);
+    break;
+  case WCS_DATEEND:
+    strncpy(wcsp->dateend, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->dateend);
     break;
   case WCS_MJDOBS:
     wcsp->mjdobs = *dvalp;
     break;
+  case WCS_MJDBEG:
+    wcsp->mjdbeg = *dvalp;
+    break;
+  case WCS_MJDAVG:
+    wcsp->mjdavg = *dvalp;
+    break;
+  case WCS_MJDEND:
+    wcsp->mjdend = *dvalp;
+    break;
+  case WCS_JEPOCH:
+    wcsp->jepoch = *dvalp;
+    break;
+  case WCS_BEPOCH:
+    wcsp->bepoch = *dvalp;
+    break;
+  case WCS_TSTART:
+    wcsp->tstart = *dvalp;
+    break;
+  case WCS_TSTOP:
+    wcsp->tstop = *dvalp;
+    break;
+  case WCS_XPOSURE:
+    wcsp->xposure = *dvalp;
+    break;
+  case WCS_TELAPSE:
+    wcsp->telapse = *dvalp;
+    break;
+
+  case WCS_TIMSYER:
+    wcsp->timsyer = *dvalp;
+    break;
+  case WCS_TIMRDER:
+    wcsp->timrder = *dvalp;
+    break;
+  case WCS_TIMEDEL:
+    wcsp->timedel = *dvalp;
+    break;
+  case WCS_TIMEPIXR:
+    wcsp->timepixr = *dvalp;
+    break;
+
   case WCS_OBSGEO:
     wcsp->obsgeo[i0] = *dvalp;
+    break;
+  case WCS_OBSORBIT:
+    strncpy(wcsp->obsorbit, cvalp, 72);
+    wcsutil_null_fill(72, wcsp->obsorbit);
     break;
   case WCS_RADESYS:
     strncpy(wcsp->radesys, cvalp, 72);
     wcsutil_null_fill(72, wcsp->radesys);
+    break;
+  case WCS_EQUINOX:
+    wcsp->equinox = *dvalp;
     break;
   case WCS_SPECSYS:
     strncpy(wcsp->specsys, cvalp, 72);
@@ -304,10 +428,6 @@ int wcsput_(
     break;
   case WCS_VELANGL:
     wcsp->velangl = *dvalp;
-    break;
-  case WCS_WCSNAME:
-    strncpy(wcsp->wcsname, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->wcsname);
     break;
   default:
     return 1;
@@ -495,31 +615,129 @@ int wcsget_(const int *wcs, const int *what, void *value)
       *(dvalp++) = wcsp->csyer[i];
     }
     break;
-  case WCS_DATEAVG:
-    strncpy(cvalp, wcsp->dateavg, 72);
+  case WCS_CZPHS:
+    for (i = 0; i < naxis; i++) {
+      *(dvalp++) = wcsp->czphs[i];
+    }
+    break;
+  case WCS_CPERI:
+    for (i = 0; i < naxis; i++) {
+      *(dvalp++) = wcsp->cperi[i];
+    }
+    break;
+
+  case WCS_WCSNAME:
+    strncpy(cvalp, wcsp->wcsname, 72);
     wcsutil_blank_fill(72, cvalp);
     break;
+
+  case WCS_TIMESYS:
+    strncpy(cvalp, wcsp->timesys, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_TREFPOS:
+    strncpy(cvalp, wcsp->trefpos, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_TREFDIR:
+    strncpy(cvalp, wcsp->trefdir, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_PLEPHEM:
+    strncpy(cvalp, wcsp->plephem, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_TIMEUNIT:
+    strncpy(cvalp, wcsp->timeunit, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_DATEREF:
+    strncpy(cvalp, wcsp->dateref, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_MJDREF:
+    *(dvalp++) = wcsp->mjdref[0];
+    *(dvalp++) = wcsp->mjdref[1];
+    break;
+  case WCS_TIMEOFFS:
+    *dvalp = wcsp->timeoffs;
+    break;
+
   case WCS_DATEOBS:
     strncpy(cvalp, wcsp->dateobs, 72);
     wcsutil_blank_fill(72, cvalp);
     break;
-  case WCS_EQUINOX:
-    *dvalp = wcsp->equinox;
+  case WCS_DATEBEG:
+    strncpy(cvalp, wcsp->datebeg, 72);
+    wcsutil_blank_fill(72, cvalp);
     break;
-  case WCS_MJDAVG:
-    *dvalp = wcsp->mjdavg;
+  case WCS_DATEAVG:
+    strncpy(cvalp, wcsp->dateavg, 72);
+    wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_DATEEND:
+    strncpy(cvalp, wcsp->dateend, 72);
+    wcsutil_blank_fill(72, cvalp);
     break;
   case WCS_MJDOBS:
     *dvalp = wcsp->mjdobs;
     break;
+  case WCS_MJDBEG:
+    *dvalp = wcsp->mjdbeg;
+    break;
+  case WCS_MJDAVG:
+    *dvalp = wcsp->mjdavg;
+    break;
+  case WCS_MJDEND:
+    *dvalp = wcsp->mjdend;
+    break;
+  case WCS_JEPOCH:
+    *dvalp = wcsp->jepoch;
+    break;
+  case WCS_BEPOCH:
+    *dvalp = wcsp->bepoch;
+    break;
+  case WCS_TSTART:
+    *dvalp = wcsp->tstart;
+    break;
+  case WCS_TSTOP:
+    *dvalp = wcsp->tstop;
+    break;
+  case WCS_XPOSURE:
+    *dvalp = wcsp->xposure;
+    break;
+  case WCS_TELAPSE:
+    *dvalp = wcsp->telapse;
+    break;
+
+  case WCS_TIMSYER:
+    *dvalp = wcsp->timsyer;
+    break;
+  case WCS_TIMRDER:
+    *dvalp = wcsp->timrder;
+    break;
+  case WCS_TIMEDEL:
+    *dvalp = wcsp->timedel;
+    break;
+  case WCS_TIMEPIXR:
+    *dvalp = wcsp->timepixr;
+    break;
+
   case WCS_OBSGEO:
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 6; i++) {
       *(dvalp++) = wcsp->obsgeo[i];
     }
+    break;
+  case WCS_OBSORBIT:
+    strncpy(cvalp, wcsp->obsorbit, 72);
+    wcsutil_blank_fill(72, cvalp);
     break;
   case WCS_RADESYS:
     strncpy(cvalp, wcsp->radesys, 72);
     wcsutil_blank_fill(72, cvalp);
+    break;
+  case WCS_EQUINOX:
+    *dvalp = wcsp->equinox;
     break;
   case WCS_SPECSYS:
     strncpy(cvalp, wcsp->specsys, 72);
@@ -541,10 +759,6 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_VELANGL:
     *dvalp = wcsp->velangl;
-    break;
-  case WCS_WCSNAME:
-    strncpy(cvalp, wcsp->wcsname, 72);
-    wcsutil_blank_fill(72, cvalp);
     break;
 
   case WCS_NTAB:

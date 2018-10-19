@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,10 +22,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 5.20 2018/10/05 05:32:41 mcalabre Exp $
+  $Id: wcsutil.h,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 5.20 - C routines that implement the FITS World Coordinate System
+* WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
 *
@@ -316,6 +316,22 @@
 * Returned:
 *   value     double *  The double value parsed from the string.
 *
+*
+* wcsutil_str2double2() - Translate string to doubles, ignoring the locale
+* ------------------------------------------------------------------------
+* INTERNAL USE ONLY.
+*
+* wcsutil_str2double2() converts a string to a pair of doubles containing the
+* integer and fractional parts.  Unlike sscanf() it ignores the locale and
+* always expects a '.' as the decimal separator.
+*
+* Given:
+*   buf       char *    The string containing the value
+*
+* Returned:
+*   value     double[2] The double value, split into integer and fractional
+*                       parts, parsed from the string.
+*
 *===========================================================================*/
 
 #ifndef WCSLIB_WCSUTIL
@@ -337,8 +353,9 @@ void wcsutil_setAll(int nvec, int nelem, double *first);
 void wcsutil_setAli(int nvec, int nelem, int *first);
 void wcsutil_setBit(int nelem, const int *sel, int bits, int *array);
 char *wcsutil_fptr2str(void (*func)(void), char hext[19]);
-int  wcsutil_str2double(const char *buf, double *value);
 void wcsutil_double2str(char *buf, const char *format, double value);
+int  wcsutil_str2double(const char *buf, double *value);
+int  wcsutil_str2double2(const char *buf, double *value);
 
 #ifdef __cplusplus
 }
