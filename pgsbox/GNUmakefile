@@ -31,9 +31,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20.1.2 2018/10/07 06:28:43 mcalabre Exp $
+# $Id: GNUmakefile,v 5.20.1.3 2018/10/19 03:50:11 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
+SUBDIR := pgsbox
 include ../makedefs
 
 PGSBOXLIB := libpgsbox-$(LIBVER).a
@@ -119,7 +120,7 @@ build : lib
 lib :
 	-@ echo ''
 	-@ echo 'Building PGSBOX library...'
-	 @ $(MAKE) --no-print-directory -Otarget $(PGSBOXLIB)
+	 @ $(MAKE) --no-print-directory $(PGSBOXLIB)
 
 $(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
 	-@ echo ''
@@ -132,7 +133,7 @@ $(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
+	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
