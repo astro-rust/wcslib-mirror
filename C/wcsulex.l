@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 5.20 - an implementation of the FITS WCS standard.
+  WCSLIB 6.1 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2018, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 5.20.1.2 2018/10/19 07:34:25 mcalabre Exp $
+  $Id: wcsulex.l,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
