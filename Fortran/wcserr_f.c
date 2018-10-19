@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: wcserr_f.c,v 5.20.1.2 2018/10/19 04:50:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -41,11 +41,14 @@
 #define wcserr_prt_     F77_FUNC(wcserr_prt, WCSERR_PRT)
 #define wcserr_clear_   F77_FUNC(wcserr_clear, WCSERR_CLEAR)
 
+/* Must match the values set in wcserr.inc. */
 #define WCSERR_STATUS   200
 #define WCSERR_LINE_NO  201
 #define WCSERR_FUNCTION 202
 #define WCSERR_FILE     203
 #define WCSERR_MSG      204
+
+#define WCSERR_MSG_LENGTH 512
 
 /*--------------------------------------------------------------------------*/
 
@@ -77,6 +80,7 @@ int wcserr_get_(const int *err, const int *what, void *value)
     wcsutil_blank_fill(72, cvalp);
     break;
   case WCSERR_MSG:
+    /* Assuming that the character variable is the proper length. */
     strncpy(cvalp, errp->msg, WCSERR_MSG_LENGTH);
     wcsutil_blank_fill(WCSERR_MSG_LENGTH, cvalp);
     break;
