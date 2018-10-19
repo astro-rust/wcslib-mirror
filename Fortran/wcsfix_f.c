@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: wcsfix_f.c,v 5.20.1.2 2018/10/19 04:38:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <wcsfix.h>
@@ -60,6 +60,14 @@ int datfix_(int *wcs)
 
 {
   return datfix((struct wcsprm *)wcs);
+}
+
+/*--------------------------------------------------------------------------*/
+
+int obsfix_(int *ctrl, int *wcs)
+
+{
+  return obsfix(*ctrl, (struct wcsprm *)wcs);
 }
 
 /*--------------------------------------------------------------------------*/
