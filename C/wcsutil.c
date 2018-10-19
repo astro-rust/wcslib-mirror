@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: wcsutil.c,v 5.20.1.2 2018/10/19 07:07:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -356,4 +356,70 @@ int wcsutil_str2double(const char *buf, double *value)
 {
   char ctmp[72];
   return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value) < 1;
+}
+
+
+int wcsutil_str2double2(const char *buf, double *value)
+
+{
+  char   *cptr, ctmp[72], *dptr, *eptr, ltmp[72];
+  int    exp = 0;
+
+  value[0] = 0.0;
+  value[1] = 0.0;
+
+  /* Get the integer part. */
+  if (sscanf(wcsutil_dot_to_locale(buf, ltmp), "%lf", value) < 1) {
+    return 1;
+  }
+  value[0] = floor(value[0]);
+
+  strcpy(ctmp, buf);
+
+  /* Look for a decimal point. */
+  dptr = strchr(ctmp, '.');
+
+  /* Look for an exponent. */
+  if ((eptr = strchr(ctmp, 'E')) == NULL) {
+    if ((eptr = strchr(ctmp, 'D')) == NULL) {
+      if ((eptr = strchr(ctmp, 'e')) == NULL) {
+        eptr = strchr(ctmp, 'd');
+      }
+    }
+  }
+
+  if (eptr) {
+    /* Get the exponent. */
+    if (sscanf(eptr+1, "%d", &exp) < 1) {
+      return 1;
+    }
+
+    if (!dptr) {
+      dptr = eptr;
+      eptr++;
+    }
+
+    if (dptr+exp <= ctmp) {
+      /* There is only a fractional part. */
+      return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value+1) < 1;
+    } else if (eptr <= dptr+exp+1) {
+      /* There is no fractional part. */
+      return 0;
+    }
+  }
+
+  /* Get the fractional part. */
+  if (dptr) {
+    cptr = ctmp;
+    while (cptr <= dptr+exp) {
+      if ('0' < *cptr && *cptr <= '9') *cptr = '0';
+      cptr++;
+    }
+
+    if (sscanf(wcsutil_dot_to_locale(ctmp, ltmp), "%lf", value+1) < 1) {
+      return 1;
+    }
+  }
+
+  return 0;
 }
