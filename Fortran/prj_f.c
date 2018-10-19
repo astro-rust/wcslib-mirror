@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: prj_f.c,v 5.20.1.2 2018/10/19 04:27:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -49,6 +49,7 @@
 #define prjperr_ F77_FUNC(prjperr, PRJPERR)
 #define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
 
+/* Must match the values set in prj.inc. */
 #define PRJ_FLAG      100
 #define PRJ_CODE      101
 #define PRJ_R0        102

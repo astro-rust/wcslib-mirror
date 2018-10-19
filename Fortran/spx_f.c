@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: spx_f.c,v 5.20.1.2 2018/10/19 04:27:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -35,6 +35,7 @@
 #define spxget_ F77_FUNC(spxget, SPXGET)
 #define specx_  F77_FUNC(specx,  SPECX)
 
+/* Must match the value set in spx.inc. */
 #define SPX_ERR     200
 
 /*--------------------------------------------------------------------------*/

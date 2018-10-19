@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: lin_f.c,v 5.20.1.2 2018/10/19 04:27:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -55,6 +55,7 @@
 #define linx2p_  F77_FUNC(linx2p,  LINX2P)
 #define linwarp_ F77_FUNC(linwarp, LINWARP)
 
+/* Must match the values set in lin.inc. */
 #define LIN_FLAG   100
 #define LIN_NAXIS  101
 #define LIN_CRPIX  102

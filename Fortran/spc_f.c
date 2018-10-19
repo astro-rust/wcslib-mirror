@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: spc_f.c,v 5.20.1.2 2018/10/19 04:27:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -62,6 +62,7 @@
 #define spcxps_  F77_FUNC(spcxps,  SPCXPS)
 #define spctrn_  F77_FUNC(spctrn,  SPCTRN)
 
+/* Must match the values set in spc.inc. */
 #define SPC_FLAG    100
 #define SPC_TYPE    101
 #define SPC_CODE    102
