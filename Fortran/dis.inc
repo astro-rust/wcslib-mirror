@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+* $Id: dis.inc,v 5.20.1.2 2018/10/19 04:21:42 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -43,10 +43,10 @@
      :          DISSET, DISP2X,  DISX2P, DISWARP
 
 *     Length of the DISPRM and DPKEY data structures (INTEGER arrays)
-*     on 64-bit machines.  DISLEN only needs to be 28 on 32-bit
+*     on 64-bit machines.  DISLEN only needs to be 26 on 32-bit
 *     machines.  DPLEN does not differ.
       INTEGER   DISLEN, DPLEN
-      PARAMETER (DISLEN = 48)
+      PARAMETER (DISLEN = 42)
       PARAMETER (DPLEN  = 22)
 
 *     Codes for DIS data structure elements used by DISPUT and DISGET.
@@ -64,7 +64,7 @@
 
 *     Codes for DIS data structure elements used by DISGET (only).
       INTEGER   DIS_AXMAP, DIS_NHAT, DIS_OFFSET, DIS_SCALE, DIS_IPARM,
-     :          DIS_DPARM, DIS_INAXIS, DIS_NDIS
+     :          DIS_DPARM, DIS_INAXIS, DIS_NDIS, DIS_ERR
       PARAMETER (DIS_AXMAP  = 200)
       PARAMETER (DIS_NHAT   = 201)
       PARAMETER (DIS_OFFSET = 202)
@@ -73,10 +73,6 @@
       PARAMETER (DIS_DPARM  = 205)
       PARAMETER (DIS_INAXIS = 206)
       PARAMETER (DIS_NDIS   = 207)
-
-*     Codes for DIS data structure elements used by DISGET (only).
-      INTEGER   DIS_ERR
-
       PARAMETER (DIS_ERR    = 208)
 
 *     Error codes and messages.
