@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+# $Id: configure.ac,v 5.20.1.2 2018/10/19 03:04:33 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [5.20], [mark@calabretta.id.au], [wcslib-5.20])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 5.20.1.1 $])
+AC_REVISION([$Revision: 5.20.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -285,6 +285,11 @@ AC_SUBST([SHRLN])
 AC_PROG_LN_S
 AC_PROG_INSTALL
 
+# Older versions of GNU make do not have the -O option, which only facilitates
+# legibility of the output from parallel builds (make -j).
+make --help | grep '\-O' >/dev/null 2>&1 && MAKEFLAGS="-Otarget"
+AC_SUBST([MAKEFLAGS])
+
 AC_MSG_NOTICE([End of primary configuration.
 ])
 
@@ -512,6 +517,8 @@ AC_SUBST([INSTDIR])
 
 AC_MSG_NOTICE([End of auxiliary configuration.
 ])
+
+AC_SUBST([FLAVOUR])
 
 
 # Do it.
