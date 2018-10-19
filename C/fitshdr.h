@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.h,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+  $Id: fitshdr.h,v 5.20.1.2 2018/10/19 05:51:14 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 5.20 - C routines that implement the FITS World Coordinate System
@@ -390,6 +390,13 @@ extern "C" {
 
 
 extern const char *fitshdr_errmsg[];
+
+enum fitshdr_errmsg_enum {
+  FITSHDRERR_SUCCESS      = 0,	/* Success.                                 */
+  FITSHDRERR_NULL_POINTER = 1,	/* Null fitskey pointer passed.             */
+  FITSHDRERR_MEMORY       = 2,	/* Memory allocation failed.                */
+  FITSHDRERR_FLEX_PARSER  = 3	/* Fatal error returned by Flex parser.     */
+};
 
 #ifdef WCSLIB_INT64
   typedef WCSLIB_INT64 int64;
