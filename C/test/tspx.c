@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspx.c,v 6.1 2018/10/19 08:35:17 mcalabre Exp $
+  $Id: tspx.c,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
 *=============================================================================
 *
 * tspx tests the spectral transformation routines for closure.
