@@ -37,9 +37,10 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 5.20.1.2 2018/10/07 06:29:20 mcalabre Exp $
+# $Id: GNUmakefile,v 5.20.1.3 2018/10/19 04:09:13 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
+SUBDIR := Fortran
 include ../makedefs
 
 MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab_f.c,$(wildcard *.c)))
@@ -85,6 +86,7 @@ TESTS  := $(TEST_N)
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
   TESTS  += $(TEST_C)
+  CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
 endif
 endif
 
@@ -247,7 +249,7 @@ lib :
 	 @ $(MAKE) -C ../C lib
 	-@ echo ''
 	-@ echo 'Building WCSLIB Fortran wrappers...'
-	 @ $(MAKE) --no-print-directory -Otarget $(WCSLIB)
+	 @ $(MAKE) --no-print-directory $(WCSLIB)
 
 $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	-@ echo ''
@@ -260,7 +262,7 @@ $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-	 @ $(MAKE) --no-print-directory -Otarget $(SHRLIB)
+	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
@@ -332,7 +334,7 @@ twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIOINC) -c $<
+	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
 
 ../C/getwcstab.o ::
 	-@ echo ''
