@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsunits.inc,v 5.20.1.1 2018/10/05 05:33:33 mcalabre Exp $
+* $Id: wcsunits.inc,v 5.20.1.2 2018/10/19 04:36:41 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -61,10 +61,6 @@
       PARAMETER (WCSUNITS_VOXEL       = 17)
       PARAMETER (WCSUNITS_NTYPE       = 17)
 
-      CHARACTER WCSUNITS_ERRMSG(0:12)*40,
-     :          WCSUNITS_TYPES(WCSUNITS_NTYPE)*18,
-     :          WCSUNITS_UNITS(WCSUNITS_NTYPE)*9
-
 *     Error codes and messages.
       INTEGER   UNITSERR_SUCCESS, UNITSERR_BAD_NUM_MULTIPLIER,
      :          UNITSERR_DANGLING_BINOP, UNITSERR_BAD_INITIAL_SYMBOL,
@@ -88,5 +84,8 @@
       PARAMETER (UNITSERR_BAD_FUNCS          = 11)
       PARAMETER (UNITSERR_UNSAFE_TRANS       = 12)
 
+      CHARACTER WCSUNITS_ERRMSG(0:12)*40,
+     :          WCSUNITS_TYPES(WCSUNITS_NTYPE)*18,
+     :          WCSUNITS_UNITS(WCSUNITS_NTYPE)*9
       COMMON /WCSUNITS_DATA/ WCSUNITS_ERRMSG, WCSUNITS_TYPES,
      :                       WCSUNITS_UNITS
