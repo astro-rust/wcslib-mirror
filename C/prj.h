@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: prj.h,v 6.1.1.2 2018/10/20 09:30:50 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
@@ -712,8 +712,8 @@ int prjini(struct prjprm *prj);
 int prjfree(struct prjprm *prj);
 int prjprt(const struct prjprm *prj);
 int prjperr(const struct prjprm *prj, const char *prefix);
-int prjbchk(double tol, int nx, int ny, int spt, double phi[], double theta[],
-           int stat[]);
+int prjbchk(double tol, int nphi, int ntheta, int spt, double phi[],
+            double theta[], int stat[]);
 
 int prjset(struct prjprm *prj);
 int prjx2s(PRJX2S_ARGS);
