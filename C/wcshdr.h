@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: wcshdr.h,v 6.1.1.2 2018/10/20 09:38:53 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
@@ -609,7 +609,7 @@
 #
 #                DATE-OBS  for DOBSn
 #                MJD-OBS   for MJDOBn
-*
+#
 #                RADESYSa  for RADEna
 #                RADECSYS  for RADEna  ... Only if WCSHDR_RADECSYS is set.
 #                EPOCH         -       ... (No column-specific form.)
@@ -643,7 +643,7 @@
 #                JDREFI        -
 #                JDREFF        -
 #                TIMEOFFS      -
-*
+#
 #                DATE-BEG      -
 #                DATE-AVG  for DAVGn
 #                DATE-END      -
@@ -656,12 +656,12 @@
 #                TSTOP         -
 #                XPOSURE       -
 #                TELAPSE       -
-*
+#
 #                TIMSYER       -
 #                TIMRDER       -
 #                TIMEDEL       -
 #                TIMEPIXR      -
-*
+#
 #                OBSGEO-X  for OBSGXn
 #                OBSGEO-Y  for OBSGYn
 #                OBSGEO-Z  for OBSGZn
@@ -741,7 +741,7 @@
 #                CRVALia   for iCRVna
 #                PVi_ma    for iVn_ma
 #                PSi_ma    for iSn_ma
-*
+#
 #                CNAMEia   for iCNAna
 #                CRDERia   for iCRDna
 #                CSYERia   for iCSYna
@@ -872,7 +872,7 @@
 *      ignored for such keywords, it would make no difference even if they
 *      referenced non-existent columns.  Moreover, there is no requirement for
 *      consistency in the column numbers used for such keywords, even for
-*      OBSGXn, OBXGYn, and OBSGZn which are meant to define the elements of a
+*      OBSGXn, OBSGYn, and OBSGZn which are meant to define the elements of a
 *      coordinate vector.  Although it would surely be perverse to construct a
 *      pixel list like this, such a situation may still arise in practice
 *      where columns are deleted from a binary table.
@@ -1344,7 +1344,7 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28]);
 
 int wcsvfree(int *nwcs, struct wcsprm **wcs);
 
-int wcshdo(int relax, struct wcsprm *wcs, int *nkeyrec, char **header);
+int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header);
 
 
 #ifdef __cplusplus
