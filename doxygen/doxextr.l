@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: doxextr.l,v 6.1.1.2 2018/10/20 09:25:51 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -167,7 +167,7 @@ DASH {WS1}-{WS1}
 	  }
 	}
 
-<*>{WS0}-+\n {
+<*>{WS0}--+\n {
 	  /* Discard underlining. */
 	}
 
@@ -211,8 +211,10 @@ DASH {WS1}-{WS1}
 	      printf("* <HR><TABLE BORDER=0>\n");
 	      special = TABLE;
 	    }
-	    printf("* <TR>\n");
-	    printf("*%s", yytext+lmore+1);
+	    printf("* <TR>\n*");
+	    if (lmore+1 < yyleng) {
+	      printf("%s", yytext+lmore+1);
+	    }
 	    td = 0;
 	    BEGIN(TABLEROW);
 	  }
@@ -603,16 +605,19 @@ DASH {WS1}-{WS1}
 	  BEGIN(PRINTE);
 	}
 
-<STRUCTVAR>(\*{WS1}|{WS1}\*?) {
-	    printf("%s", yytext);
-	  }
+<STRUCTVAR>\*{WS1}  |
+<STRUCTVAR>{WS1}\*? |
+<STRUCTVAR>"("\*+ {
+	  printf("%s", yytext);
+	}
 
 <STRUCTVAR>{NAME}, {
 	  printf("%s::%s\n*\n*   (See next ...)\n", name, yytext);
 	  BEGIN(FLUSH);
 	}
 
-<STRUCTVAR>{NAME} {
+<STRUCTVAR>{NAME} |
+<STRUCTVAR>{NAME}")(".*")" {
 	  printf("%s::%s\n*\n", name, yytext);
 	  BEGIN(FLUSH);
 	}
@@ -662,9 +667,9 @@ DASH {WS1}-{WS1}
 	}
 
 <TABLEROW>\n {
-	  if (td) printf("</TD>\n");
+	  if (!td) printf("<TD>");
+	  printf("</TD>\n* </TR>\n");
 	  td = 0;
-	  printf("* </TR>\n");
 	  yyless(0);
 	  BEGIN(FLUSH);
 	}
