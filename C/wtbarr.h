@@ -22,12 +22,19 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wtbarr.h,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: wtbarr.h,v 6.1.1.2 2018/10/20 09:43:39 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
+*
+*
+* Summary of the wtbarr struct
+* ----------------------------
+* The wtbarr struct is used by wcstab() in extracting coordinate lookup tables
+* from a binary table extension (BINTABLE) and copying them into the tabprm
+* structs stored in wcsprm.
 *
 *
 * wtbarr struct - Extraction of coordinate lookup tables from BINTABLE
@@ -40,7 +47,8 @@
 *
 * For C++ usage, because of a name space conflict with the wtbarr typedef
 * defined in CFITSIO header fitsio.h, the wtbarr struct is renamed to wtbarr_s
-* by preprocessor macro substitution with scope limited to wcs.h itself.
+* by preprocessor macro substitution with scope limited to wtbarr.h itself,
+* and similarly in wcs.h.
 *
 *   int i
 *     (Given) Image axis number.
@@ -87,13 +95,11 @@
 
 #ifdef __cplusplus
 extern "C" {
+#define wtbarr wtbarr_s		/* See prologue above.                      */
 #endif
 				/* For extracting wcstab arrays.  Matches   */
 				/* the wtbarr typedef defined in CFITSIO    */
 				/* header fitsio.h.                         */
-#ifdef __cplusplus
-#define wtbarr wtbarr_s		/* See prologue above.                      */
-#endif
 struct wtbarr {
   int  i;			/* Image axis number.                       */
   int  m;			/* Array axis number for index vectors.     */
