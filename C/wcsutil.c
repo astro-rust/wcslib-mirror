@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: wcsutil.c,v 6.1.1.2 2018/10/20 09:40:51 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -222,10 +222,10 @@ void wcsutil_setBit(int nelem, const int *sel, int bits, int *array)
 
 /*--------------------------------------------------------------------------*/
 
-char *wcsutil_fptr2str(void (*func)(void), char hext[19])
+char *wcsutil_fptr2str(void (*fptr)(void), char hext[19])
 
 {
-  unsigned char *p = (unsigned char *)(&func);
+  unsigned char *p = (unsigned char *)(&fptr);
   char *t = hext;
   unsigned int i;
   int *(ip[2]), j[2], le = 1, gotone = 0;
@@ -235,14 +235,14 @@ char *wcsutil_fptr2str(void (*func)(void), char hext[19])
   ip[1] = j + 1;
   if ((unsigned char *)ip[0] < (unsigned char *)ip[1]) {
     /* Little-endian, reverse it. */
-    p += sizeof(func) - 1;
+    p += sizeof(fptr) - 1;
     le = -1;
   }
 
   sprintf(t, "0x0");
   t += 2;
 
-  for (i = 0; i < sizeof(func); i++) {
+  for (i = 0; i < sizeof(fptr); i++) {
     /* Skip leading zeroes. */
     if (*p) gotone = 1;
 
