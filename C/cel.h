@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.h,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: cel.h,v 6.1.1.2 2018/10/20 09:26:58 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
@@ -110,6 +110,7 @@
 *             int       Status return value:
 *                         0: Success.
 *                         1: Null celprm pointer passed.
+*
 *
 * celperr() - Print error messages from a celprm struct
 * -----------------------------------------------------
