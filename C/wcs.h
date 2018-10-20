@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 6.1.1.1 2018/10/19 08:36:15 mcalabre Exp $
+  $Id: wcs.h,v 6.1.1.2 2018/10/20 09:34:53 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.1 - C routines that implement the FITS World Coordinate System
@@ -1059,13 +1059,13 @@
 *     alternate specifications of the linear transformation matrix, those
 *     associated with the CDi_ja keywords, and ...
 *   double *crota
-*     (Given) ... those associated with the CROTAia keywords.  Although these
+*     (Given) ... those associated with the CROTAi keywords.  Although these
 *     may not formally co-exist with PCi_ja, the approach taken here is simply
 *     to ignore them if given in conjunction with PCi_ja.
 *
 *   int altlin
 *     (Given) altlin is a bit flag that denotes which of the PCi_ja, CDi_ja
-*     and CROTAia keywords are present in the header:
+*     and CROTAi keywords are present in the header:
 *
 *     - Bit 0: PCi_ja is present.
 *
@@ -1075,27 +1075,27 @@
 *       equivalent to the product CDi_ja = CDELTia * PCi_ja, but the
 *       defaults differ from that of the PCi_ja matrix.  If one or more
 *       CDi_ja keywords are present then all unspecified CDi_ja default to
-*       zero.  If no CDi_ja (or CROTAia) keywords are present, then the
+*       zero.  If no CDi_ja (or CROTAi) keywords are present, then the
 *       header is assumed to be in PCi_ja form whether or not any PCi_ja
 *       keywords are present since this results in an interpretation of
 *       CDELTia consistent with the original FITS specification.
 *
 *       While CDi_ja may not formally co-exist with PCi_ja, it may co-exist
-*       with CDELTia and CROTAia which are to be ignored.
+*       with CDELTia and CROTAi which are to be ignored.
 *
-*     - Bit 2: CROTAia is present.
+*     - Bit 2: CROTAi is present.
 *
-*       In the AIPS convention, CROTAia may only be
+*       In the AIPS convention, CROTAi may only be
 *       associated with the latitude axis of a celestial axis pair.  It
 *       specifies a rotation in the image plane that is applied AFTER the
-*       CDELTia; any other CROTAia keywords are ignored.
+*       CDELTia; any other CROTAi keywords are ignored.
 *
-*       CROTAia may not formally co-exist with PCi_ja.
+*       CROTAi may not formally co-exist with PCi_ja.
 *
-*       CROTAia and CDELTia may formally co-exist with CDi_ja but if so are to
+*       CROTAi and CDELTia may formally co-exist with CDi_ja but if so are to
 *       be ignored.
 *
-*     CDi_ja and CROTAia keywords, if found, are to be stored in the
+*     CDi_ja and CROTAi keywords, if found, are to be stored in the
 *     wcsprm::cd and wcsprm::crota arrays which are dimensioned similarly to
 *     wcsprm::pc and wcsprm::cdelt.  FITS
 *     header parsers should use the following procedure:
@@ -1104,7 +1104,7 @@
 *
 *     - Whenever a CDi_ja  keyword is encountered: altlin |= 2;
 *
-*     - Whenever a CROTAia keyword is encountered: altlin |= 4;
+*     - Whenever a CROTAi keyword is encountered: altlin |= 4;
 *
 *     If none of these bits are set the PCi_ja representation results, i.e.
 *     wcsprm::pc and wcsprm::cdelt will be used as given.
@@ -1114,7 +1114,7 @@
 *     lower-level WCSLIB routines.  In particular, wcsset() resets
 *     wcsprm::cdelt to unity if CDi_ja is present (and no PCi_ja).
 *
-*     If CROTAia are present but none is associated with the latitude axis
+*     If CROTAi are present but none is associated with the latitude axis
 *     (and no PCi_ja or CDi_ja), then wcsset() reverts to a unity PCi_ja
 *     matrix.
 *
@@ -1360,7 +1360,7 @@
 *
 *   double telapse
 *     (Given, auxiliary) TELAPSE keyvalue, equivalent to the elapsed time
-*     between DATE-BEG and DATE-END, in units of TIMEUNIT, 
+*     between DATE-BEG and DATE-END, in units of TIMEUNIT.
 *
 *     It is not necessary to reset the wcsprm struct (via wcsset()) when
 *     wcsprm::telapse is changed.
@@ -1554,9 +1554,6 @@
 *     CTYPEia in "4-3" form with unrecognized algorithm code will have its
 *     type set to -1 and generate an error.
 *
-*   void *padding
-*     (An unused variable inserted for alignment purposes only.)
-*
 *   struct linprm lin
 *     (Returned) Linear transformation parameters (usage is described in the
 *     prologue to lin.h).
@@ -1573,8 +1570,6 @@
 *     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
-*   void *m_padding
-*     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
 *   int m_naxis
@@ -1667,6 +1662,7 @@
 
 #ifdef __cplusplus
 extern "C" {
+#define wtbarr wtbarr_s		/* See prologue of wtbarr.h.                */
 #endif
 
 #define WCSSUB_LONGITUDE 0x1001
@@ -1764,11 +1760,11 @@ struct wcsprm {
   /* Alternative header keyvalues (see the prologue above).                 */
   /*------------------------------------------------------------------------*/
   double *cd;			/* CDi_ja linear transformation matrix.     */
-  double *crota;		/* CROTAia keyvalues for each coord axis.   */
+  double *crota;		/* CROTAi keyvalues for each coord axis.    */
   int    altlin;		/* Alternative representations              */
 				/*   Bit 0: PCi_ja  is present,             */
 				/*   Bit 1: CDi_ja  is present,             */
-				/*   Bit 2: CROTAia is present.             */
+				/*   Bit 2: CROTAi is present.              */
   int    velref;		/* AIPS velocity code, VELREF.              */
 
   /* Auxiliary coordinate system information, not used by WCSLIB.  Refer to */
@@ -1915,6 +1911,7 @@ const char* wcslib_version(int vers[3]);
 #define wcsmix_errmsg wcs_errmsg
 
 #ifdef __cplusplus
+#undef wtbarr
 }
 #endif
 
