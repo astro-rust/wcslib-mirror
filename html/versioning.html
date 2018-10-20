@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.1</span>
+   &#160;<span id="projectnumber">6.2</span>
    </div>
   </td>
  </tr>
@@ -39,7 +39,7 @@ $(function() {
 <div id="main-nav"></div>
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="index.html">WCSLIB 6.1 and PGSBOX 6.1</a></li>  </ul>
+<li class="navelem"><a class="el" href="index.html">WCSLIB 6.2 and PGSBOX 6.2</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
@@ -50,10 +50,10 @@ $(function() {
 <div class="textblock"><p>The full WCSLIB/PGSBOX version number is composed of three integers in fields separated by periods:</p>
 <ul>
 <li><p class="startli"><b>Major</b>: the first number changes only when the ABI changes, a rare occurence (and the API never changes). Typically, the ABI changes when the contents of a struct change. For example, the contents of the <em>linprm</em> struct changed between 4.25.1 and 5.0.</p>
-<p class="startli">In practical terms, this number becomes the major version number of the WCSLIB sharable library, <b>libwcs.so.&lt;major&gt;</b>. To avoid possible segmentation faults or bus errors that may arise from the altered ABI, the dynamic (runtime) linker will not allow an application linked to a sharable library with a particular major version number to run with that of a different major version number.</p>
+<p class="startli">In practical terms, this number becomes the major version number of the WCSLIB sharable library, <b>libwcs.so.<em>&lt;major&gt;</em></b>. To avoid possible segmentation faults or bus errors that may arise from the altered ABI, the dynamic (runtime) linker will not allow an application linked to a sharable library with a particular major version number to run with that of a different major version number.</p>
 <p class="startli">Application code must be recompiled and relinked to use a newer version of the WCSLIB sharable library with a new major version number.</p>
 </li>
-<li><p class="startli"><b>Minor</b>: the second number changes when existing code is changed, whether due to added functionality or bug fixes. This becomes the minor version number of the WCSLIB sharable library, <b>libwcs.so.&lt;major&gt;.&lt;minor&gt;</b>.</p>
+<li><p class="startli"><b>Minor</b>: the second number changes when existing code is changed, whether due to added functionality or bug fixes. This becomes the minor version number of the WCSLIB sharable library, <b>libwcs.so.<em>&lt;major&gt;.&lt;minor&gt;</em></b>.</p>
 <p class="startli">Because the ABI remains unchanged, older applications can use the new sharable library without needing to be recompiled, thus obtaining the benefit of bug fixes, speed enhancements, etc.</p>
 <p class="startli">Application code written subsequently to use the added functionality would, of course, need to be recompiled.</p>
 </li>
@@ -62,7 +62,7 @@ $(function() {
 </li>
 </ul>
 <p>The following describes what happens (or should happen) when WCSLIB's installation procedures are used on a typical Linux system using the GNU gcc compiler and GNU linker.</p>
-<p>The sharable library should be installed as libwcs.so.&lt;major&gt;.&lt;minor&gt;, say libwcs.so.5.4 for concreteness, and a number of symbolic links created as follows:</p>
+<p>The sharable library should be installed as libwcs.so.<em>&lt;major&gt;.&lt;minor&gt;</em>, say libwcs.so.5.4 for concreteness, and a number of symbolic links created as follows:</p>
 <pre class="fragment">  libwcs.so     -&gt; libwcs.so.5
   libwcs.so.5   -&gt; libwcs.so.5.4
   libwcs.so.5.4
@@ -85,7 +85,7 @@ $(function() {
 </pre> </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Oct 19 2018 19:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

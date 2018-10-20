@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.1</span>
+   &#160;<span id="projectnumber">6.2</span>
    </div>
   </td>
  </tr>
@@ -221,7 +221,7 @@ Data Fields</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>(<em>Given</em>) Controls bounds checking. If bounds&amp;1 then enable strict bounds checking for the spherical-to-Cartesian (s2x) transformation for the <code><b>AZP</b></code>, <code><b>SZP</b></code>, <code><b>TAN</b></code>, <code><b>SIN</b></code>, <code><b>ZPN</b></code>, and <code><b>COP</b></code> projections. If bounds&amp;2 then enable strict bounds checking for the Cartesian-to-spherical transformation (x2s) for the <code><b>HPX</b></code> and XPH projections. If bounds&amp;4 then the Cartesian- to-spherical transformations (x2s) will invoke <a class="el" href="prj_8h.html#a147e82f4cede2e6d9ba0ff76b11a2ab2" title="Bounds checking on native coordinates. ">prjbchk()</a> to perform bounds checking on the computed native coordinates, with a tolerance set to suit each projection. bounds is set to 7 by <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a> by default which enables all checks. Zero it to disable all checking.</p>
+<p>(<em>Given</em>) Controls bounds checking. If bounds&amp;1 then enable strict bounds checking for the spherical-to-Cartesian (s2x) transformation for the <code><b>AZP</b></code>, <code><b>SZP</b></code>, <code><b>TAN</b></code>, <code><b>SIN</b></code>, <code><b>ZPN</b></code>, and <code><b>COP</b></code> projections. If bounds&amp;2 then enable strict bounds checking for the Cartesian-to-spherical transformation (x2s) for the <code><b>HPX</b></code> and XPH projections. If bounds&amp;4 then the Cartesian- to-spherical transformations (x2s) will invoke <a class="el" href="prj_8h.html#a7b8c7d246d49aa143a133262dc4f96be" title="Bounds checking on native coordinates. ">prjbchk()</a> to perform bounds checking on the computed native coordinates, with a tolerance set to suit each projection. bounds is set to 7 by <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct. ">prjini()</a> by default which enables all checks. Zero it to disable all checking.</p>
 <p>It is not necessary to reset the <b>prjprm</b> struct (via <a class="el" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f" title="Generic setup routine for the prjprm struct. ">prjset()</a> or <b>???set()</b>) when <a class="el" href="structprjprm.html#ab8dd3d8b1e462a2b261fc9e304885943">prjprm::bounds</a> is changed.</p>
 <p>The remaining members of the <b>prjprm</b> struct are maintained by the setup routines and must not be modified elsewhere: </p>
 
@@ -511,7 +511,7 @@ HEALPIX. </li>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Oct 19 2018 19:35:25 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>
