@@ -40,7 +40,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 6.2.1.2 2019/05/10 02:11:42 mcalabre Exp $
+  $Id: mainpage.dox,v 6.2.1.3 2019/05/11 04:42:40 mcalabre Exp $
 @endverbatim
 */
 
@@ -289,6 +289,7 @@ essentially three levels, though some intermediate levels exist within these:
   The remainder of the routines in this level are independent of everything
   other than the grass-roots mathematical functions:
   - lin.h,c       -- Linear transformation matrix.
+  - dis.h,c       -- Distortion functions.
   - log.h,c       -- Logarithmic coordinates.
   - prj.h,c       -- Spherical projection equations.
   - sph.h,c       -- Spherical coordinate transformations.
