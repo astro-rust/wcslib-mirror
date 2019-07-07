@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 6.2.1.2 2019/05/10 02:08:35 mcalabre Exp $
+* $Id: tspc.f,v 6.2.1.3 2019/07/07 13:39:29 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -268,13 +268,14 @@
 
       DATA TOL /1D-11/
 *-----------------------------------------------------------------------
+      CLOSURE = 0
+
 *     Get keyvalues for the required spectral axis type.
       STATUS = SPCXPS (CTYPES, CRVALX, RESTFRQ, RESTWAV, PTYPE, XTYPE,
      :                 RESTREQ, CRVALS, DSDX)
       IF (STATUS.NE.0) THEN
         WRITE (*, 10) STATUS, CTYPES
  10     FORMAT ('ERROR',I2,' from SPCXPS for',A,'.')
-        CLOSURE = 0
         RETURN
       END IF
       CDELTS = CDELTX * DSDX
