@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: dis.c,v 6.2.1.3 2019/07/07 09:17:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -83,7 +83,9 @@ static int tpd9(DISP2X_ARGS);
 #define I_DTYPE   0	/* Distortion type code.                            */
 #define I_NIPARM  1	/* Full (allocated) length of iparm[].              */
 #define I_NDPARM  2	/* No. of parameters in dparm[], excl. work space.  */
-#define I_DOCORR  3	/* True if distortion func computes a correction.   */
+#define I_DOCORR  3	/* True if distortion func computes a correction to */
+                        /* be applied to the coordinates (else it computes  */
+			/* the corrected coordinates directy).              */
 
 /*--------------------------------------------------------------------------*/
 
@@ -1067,9 +1069,10 @@ int disp2x(
       }
 
       if (dis->iparm[j][I_DOCORR]) {
-        /* Distortion function computes a correction. */
+        /* Distortion function computes a correction to be applied. */
         discrd[j] = rawcrd[j] + dtmp;
       } else {
+        /* Distortion function computes corrected coordinates. */
         discrd[j] = dtmp;
       }
 
@@ -1155,9 +1158,10 @@ int disx2p(
       }
 
       if (dis->iparm[j][I_DOCORR]) {
-        /* Inverse distortion function computes a correction. */
+        /* Inverse distortion function computes a correction to be applied. */
         rawcrd[j] = discrd[j] + rtmp;
       } else {
+        /* Inverse distortion function computes corrected coordinates. */
         rawcrd[j] = rtmp;
       }
     }
@@ -1534,7 +1538,7 @@ int polyset(int j, struct disprm *dis)
   iparm[I_DTYPE]  = DIS_POLYNOMIAL;
   iparm[I_NIPARM] = niparm;
   iparm[I_NDPARM] = ndparm;
-  iparm[I_DOCORR] = 0;
+  iparm[I_DOCORR] = 1;
 
   iparm[I_NIDX]   = I_NPOLY;
   iparm[I_LENDP]  = lendp;
@@ -1577,10 +1581,8 @@ int polyset(int j, struct disprm *dis)
 
     fp = strchr(keyp->field, '.') + 1;
 
-    if (strncmp(fp, "DOCORR:", 7) == 0) {
-      fp += 7;
-      sscanf(fp, "%d", &k);
-      if (k) iparm[I_DOCORR] = 1;
+    if (strcmp(fp, "DOCORR") == 0) {
+      if (dpkeyi(keyp) == 0) iparm[I_DOCORR] = 0;
 
     } else if (strncmp(fp, "AUX.", 4) == 0) {
       /* N.B. k here is 1-relative. */
@@ -1788,7 +1790,7 @@ int tpdset(int j, struct disprm *dis)
   ncoeff[1] = 0;
   doaux     = 0;
   doradial  = 0;
-  docorr    = 0;
+  docorr    = 1;
   keyp = dis->dp;
   for (idp = 0; idp < dis->ndp; idp++, keyp++) {
     if (keyp->j-1 != j) continue;
@@ -1827,11 +1829,8 @@ int tpdset(int j, struct disprm *dis)
       /* Flag usage of auxiliary variables. */
       doaux = 1;
 
-    } else if (strncmp(fp, "DOCORR:", 7) == 0) {
-      fp += 7;
-      sscanf(fp, "%d", &k);
-      if (k) docorr = 1;
-
+    } else if (strcmp(fp, "DOCORR") == 0) {
+      if (dpkeyi(keyp) == 0) docorr = 0;
 
     } else if (strcmp(fp, "NAXES")  &&
               strncmp(fp, "AXIS.",   5) &&
@@ -2351,8 +2350,7 @@ int sipset(int j, struct disprm *dis)
                                 {49, -1, -1, -1, -1, -1, -1, -1, -1, -1}};
 
   char   *fp, id[32];
-  int    deg, degree[2], idis, idp, jhat, naxis, ncoeff[2], ndparm, niparm,
-         p, q;
+  int    deg, degree[2], idis, idp, ncoeff[2], ndparm, niparm, p, q;
   struct dpkey *keyp;
   struct wcserr **err;
   int (*(distpd[2]))(DISP2X_ARGS);
@@ -2468,7 +2466,7 @@ int sipset(int j, struct disprm *dis)
   dis->iparm[j][I_DTYPE]  = DIS_TPD;
   dis->iparm[j][I_NIPARM] = niparm;
   dis->iparm[j][I_NDPARM] = ndparm;
-  dis->iparm[j][I_DOCORR] = 0;
+  dis->iparm[j][I_DOCORR] = 1;
 
   /* Number of TPD coefficients. */
   dis->iparm[j][I_TPDNCO] = ncoeff[0];
@@ -2507,20 +2505,6 @@ int sipset(int j, struct disprm *dis)
 
       dis->dparm[j][idis] = dpkeyd(keyp);
     }
-  }
-
-  /* Account for the fact that the SIP distortion provides an additive    */
-  /* correction to the offset of the pixel coordinate from CRPIX, whereas */
-  /* we expect the distortion function to provide the actual value of the */
-  /* distorted pixel coordinate.                                          */
-  naxis = dis->naxis;
-  jhat  = dis->axmap[j][naxis+j];
-  idis  = jhat + 1;
-  dis->dparm[j][0] = dis->offset[j][jhat];
-  dis->dparm[j][idis] += 1.0;
-  if (degree[1] > 0) {
-    dis->dparm[j][ncoeff[0]] = dis->offset[j][jhat];
-    dis->dparm[j][ncoeff[0]+idis] += 1.0;
   }
 
 
