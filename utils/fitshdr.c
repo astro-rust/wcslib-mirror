@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 6.2.1.2 2019/05/10 02:14:31 mcalabre Exp $
+  $Id: fitshdr.c,v 6.2.1.3 2019/07/08 10:28:26 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [infile]
 *-----------------------------------------------------------------------------
@@ -291,7 +291,7 @@ int main(int argc, char **argv)
       "bytes).\n", equals, ihdr, (ihdr == 1)?"":"s", iblock, blksiz, nbyte);
 
     if (argc > 1 && !stat(argv[i], &instat)) {
-      if (nbyte != instat.st_size) {
+      if ((off_t)nbyte != instat.st_size) {
         printf("WARNING: File is too short by %lld bytes.\n",
           nbyte - instat.st_size);
       }
