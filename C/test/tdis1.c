@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 6.2.1.3 2019/07/07 11:33:32 mcalabre Exp $
+  $Id: tdis1.c,v 6.2.1.4 2019/07/08 10:43:43 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -530,7 +530,7 @@ int tpv2poly(struct wcsprm *wcs)
     {0, 6, 0}, {7, 0, 0}, {6, 1, 0}, {5, 2, 0}, {4, 3, 0},	/* 30 - 34 */
     {3, 4, 0}, {2, 5, 0}, {1, 6, 0}, {0, 7, 0}, {0, 0, 7}};	/* 35 - 39 */
 
-  char dqi[8], dqifield[32];
+  char dqi[16], dqifield[32];
   int  i, k, m, naux, nterms;
   struct disprm *dis;
   struct dpkey  *keyp;
