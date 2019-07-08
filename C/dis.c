@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 6.2.1.3 2019/07/07 09:17:19 mcalabre Exp $
+  $Id: dis.c,v 6.2.1.4 2019/07/08 03:23:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -83,9 +83,9 @@ static int tpd9(DISP2X_ARGS);
 #define I_DTYPE   0	/* Distortion type code.                            */
 #define I_NIPARM  1	/* Full (allocated) length of iparm[].              */
 #define I_NDPARM  2	/* No. of parameters in dparm[], excl. work space.  */
-#define I_DOCORR  3	/* True if distortion func computes a correction to */
-                        /* be applied to the coordinates (else it computes  */
-			/* the corrected coordinates directy).              */
+#define I_DOCORR  3	/* True if the distortion function computes a
+			   correction to be applied to the coordinates (else
+			   it computes the corrected coordinates directy).  */
 
 /*--------------------------------------------------------------------------*/
 
@@ -196,9 +196,8 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
   /* Initialize error message handling. */
   err = &(dis->err);
   if (dis->flag != -1) {
-    if (dis->err) free(dis->err);
+    wcserr_clear(err);
   }
-  dis->err = 0x0;
 
 
   /* Initialize pointers. */
@@ -395,7 +394,7 @@ int disfree(struct disprm *dis)
     if (dis->disx2p) free(dis->disx2p);
     if (dis->tmpmem) free(dis->tmpmem);
 
-    if (dis->err) free(dis->err);
+    wcserr_clear(&(dis->err));
   }
 
   dis->m_flag   = 0;
@@ -1899,7 +1898,7 @@ int tpdset(int j, struct disprm *dis)
 
 /* These iparm indices are specific to TPD.                      */
 #define I_TPDNCO  4	/* No. of TPD coefficients, forward...   */
-#define I_TPDINV  5     /* ...and inverse.                       */
+#define I_TPDINV  5	/* ...and inverse.                       */
 #define I_TPDAUX  6	/* True if auxiliary variables are used. */
 #define I_TPDRAD  7	/* True if the radial variable is used.  */
 #define I_NTPD    8
