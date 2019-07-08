@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.h,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcsfix.h,v 6.2.1.3 2019/07/08 03:46:38 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.2 - C routines that implement the FITS World Coordinate System
@@ -157,6 +157,10 @@
 *                       preprocessor macros NWCSFIX to dimension this vector
 *                       and CDFIX, DATFIX, OBSFIX, UNITFIX, SPCFIX, CELFIX,
 *                       and CYLFIX to access its elements.
+*
+*                       Note that the memory allocated by wcsfixi() for the
+*                       message in each wcserr struct (wcserr::msg, if
+*                       non-zero) must be freed by the caller.
 *
 * Function return value:
 *             int       Status return value:
