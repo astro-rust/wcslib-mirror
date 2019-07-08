@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: spc.c,v 6.2.1.3 2019/07/08 03:31:09 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -133,10 +133,7 @@ int spcfree(struct spcprm *spc)
 {
   if (spc == 0x0) return SPCERR_NULL_POINTER;
 
-  if (spc->err) {
-    free(spc->err);
-    spc->err = 0x0;
-  }
+  wcserr_clear(&(spc->err));
 
   return 0;
 }
@@ -961,7 +958,7 @@ int spcspxe(
         (*err)->status = status;
       }
     } else {
-      free(spx.err);
+      wcserr_clear(&(spx.err));
     }
     return status;
   }
@@ -1143,7 +1140,7 @@ int spcxpse(
         (*err)->status = status;
       }
     } else {
-      free(spx.err);
+      wcserr_clear(&(spx.err));
     }
     return status;
   }
