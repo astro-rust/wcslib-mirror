@@ -32,7 +32,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.2.1.1 2018/10/20 10:04:15 mcalabre Exp $
+# $Id: GNUmakefile,v 6.2.1.2 2019/07/08 09:21:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -142,10 +142,12 @@ config.status : configure
 	-@ $(TIMER)
 	-@ echo ''
 	-@ echo "Environment variables that affect 'configure':"
-	-@ echo "  CC       = $${CC-(undefined)}"
-	-@ echo "  CFLAGS   = $${CFLAGS-(undefined)}"
+	-@ echo "  FLEX     = $${FLEX-(undefined)}"
+	-@ echo "  FLFLAGS  = $${FLFLAGS-(undefined)}"
 	-@ echo "  CPP      = $${CPP-(undefined)}"
 	-@ echo "  CPPFLAGS = $${CPPFLAGS-(undefined)}"
+	-@ echo "  CC       = $${CC-(undefined)}"
+	-@ echo "  CFLAGS   = $${CFLAGS-(undefined)}"
 	-@ echo "  F77      = $${F77-(undefined)}"
 	-@ echo "  FFLAGS   = $${FFLAGS-(undefined)}"
 	-@ echo "  ARFLAGS  = $${ARFLAGS-(undefined)}"
