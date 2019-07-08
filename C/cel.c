@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: cel.c,v 6.2.1.3 2019/07/08 03:19:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -98,10 +98,7 @@ struct celprm *cel;
 {
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
-  if (cel->err) {
-    free(cel->err);
-    cel->err = 0x0;
-  }
+  wcserr_clear(&(cel->err));
 
   return cel_prjerr[prjfree(&(cel->prj))];
 }
