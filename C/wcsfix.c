@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 6.2.1.3 2019/07/08 03:39:51 mcalabre Exp $
+  $Id: wcsfix.c,v 6.2.1.4 2019/07/08 05:14:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -128,8 +128,12 @@ int wcsfix(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[])
 
 /*--------------------------------------------------------------------------*/
 
-int wcsfixi(int ctrl, const int naxis[], struct wcsprm *wcs, int stat[],
-            struct wcserr info[])
+int wcsfixi(
+  int ctrl,
+  const int naxis[],
+  struct wcsprm *wcs,
+  int stat[],
+  struct wcserr info[])
 
 {
   int ifix, status = 0;

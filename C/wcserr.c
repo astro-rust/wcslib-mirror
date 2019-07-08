@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcserr.c,v 6.2.1.3 2019/07/08 05:13:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -46,9 +46,7 @@ int wcserr_enable(int enable)
 
 /*--------------------------------------------------------------------------*/
 
-int wcserr_prt(
-  const struct wcserr *err,
-  const char *prefix)
+int wcserr_prt(const struct wcserr *err, const char *prefix)
 
 {
   if (!wcserr_enabled) {
@@ -80,8 +78,7 @@ int wcserr_prt(
 
 /*--------------------------------------------------------------------------*/
 
-int wcserr_clear(
-  struct wcserr **errp)
+int wcserr_clear(struct wcserr **errp)
 
 {
   if (*errp) {
@@ -162,9 +159,7 @@ int wcserr_set(
 
 /*--------------------------------------------------------------------------*/
 
-int wcserr_copy(
-  const struct wcserr *src,
-  struct wcserr *dst)
+int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
 
 {
   int msglen;
