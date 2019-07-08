@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcspih.l,v 6.2.1.3 2019/07/08 08:02:29 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -68,6 +68,7 @@
 /* Options. */
 %option full
 %option never-interactive
+%option noinput
 %option noyywrap
 %option outfile="wcspih.c"
 %option prefix="wcspih"
