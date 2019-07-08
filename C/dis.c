@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 6.2.1.4 2019/07/08 03:23:14 mcalabre Exp $
+  $Id: dis.c,v 6.2.1.5 2019/07/08 14:08:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -308,10 +308,18 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
   dis->flag  = 0;
   dis->naxis = naxis;
 
-  memset(dis->dtype,  0, naxis*sizeof(char [72]));
+  if (naxis) {
+    memset(dis->dtype, 0, naxis*sizeof(char [72]));
+  }
+
   dis->ndp = 0;
-  memset(dis->dp,     0, ndpmax*sizeof(struct dpkey));
-  memset(dis->maxdis, 0, naxis*sizeof(double));
+  if (ndpmax) {
+    memset(dis->dp, 0, ndpmax*sizeof(struct dpkey));
+  }
+
+  if (naxis) {
+    memset(dis->maxdis, 0, naxis*sizeof(double));
+  }
   dis->totdis = 0.0;
 
   return 0;
