@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 6.2.1.2 2019/07/08 09:28:56 mcalabre Exp $
+# $Id: configure.ac,v 6.2.1.3 2019/07/08 12:29:32 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB], [6.2], [mark@calabretta.id.au], [wcslib-6.2])
 AC_PREREQ([2.53])
-AC_REVISION([$Revision: 6.2.1.2 $])
+AC_REVISION([$Revision: 6.2.1.3 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -216,6 +216,27 @@ else
     # Required by utilities and test programs written in C that link to
     # Fortran object modules such as pgsbox.
     AC_F77_LIBRARY_LDFLAGS
+
+    # Tidy up FLIBS.
+    dirs=
+    libs=
+    for flib in $FLIBS
+    do
+      case "$flib" in
+      -L*)  
+        dir=`echo "$flib" | sed -e 's/-L//'`
+        dir=-L`cd "$dir" && pwd`
+        dirs="$dirs $dir"
+        ;;  
+      *) 
+        libs="$libs $flib"
+        ;;  
+      esac
+    done
+
+    dirs=`for dir in $dirs ; do echo "$dir" ; done | sort -u | xargs`
+
+    FLIBS="$dirs$libs"
 
     # F77 name mangling (defines the F77_FUNC preprocessor macro).
     AC_F77_WRAPPERS
