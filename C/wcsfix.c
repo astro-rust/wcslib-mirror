@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcsfix.c,v 6.2.1.3 2019/07/08 03:39:51 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -269,7 +269,7 @@ static int parse_date(const char *buf, int *hour, int *minute, double *sec)
 static void write_date(char *buf, int hour, int minute, double sec)
 
 {
-  char ctmp[72];
+  char ctmp[32];
 
   wcsutil_double2str(ctmp, "%04.1f", sec);
   sprintf(buf, "T%.2d:%.2d:%s", hour, minute, ctmp);
@@ -733,6 +733,10 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     x = rho*coslng*coslat;
     y = rho*sinlng*coslat;
     z = (rho - n*e2)*sinlat;
+
+  } else {
+    return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
+      "Observatory coordinates incomplete");
   }
 
 
@@ -763,7 +767,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   const char *function = "unitfix";
 
   int  i, msglen, result, status = FIXERR_NO_CHANGE;
-  char orig_unit[72], msg[512], msgtmp[72];
+  char orig_unit[72], msg[512], msgtmp[192];
   struct wcserr **err;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
