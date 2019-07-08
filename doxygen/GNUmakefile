@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.2.1.1 2018/10/20 10:04:15 mcalabre Exp $
+# $Id: GNUmakefile,v 6.2.1.2 2019/07/08 03:49:37 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen
@@ -78,6 +78,7 @@ clean :
 	- $(RM) core
 
 cleaner distclean realclean : clean
+	- $(RM) *.log
 	- $(RM) doxextr doxextr.c wcslib.h
 	- $(RM) $(DOXMARX)
 	- $(RM) wcslib.tag
