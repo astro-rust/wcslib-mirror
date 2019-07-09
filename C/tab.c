@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 6.2.1.4 2019/07/08 05:09:44 mcalabre Exp $
+  $Id: tab.c,v 6.2.1.5 2019/07/09 08:49:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -64,10 +64,11 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
   if (tab == 0x0) return TABERR_NULL_POINTER;
 
   /* Initialize error message handling. */
-  err = &(tab->err);
-  if (tab->flag != -1) {
-    wcserr_clear(err);
+  if (tab->flag == -1) {
+    tab->err = 0x0;
   }
+  err = &(tab->err);
+  wcserr_clear(err);
 
 
   if (M <= 0) {
