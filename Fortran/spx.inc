@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: spx.inc,v 6.2.1.2 2019/05/10 02:05:36 mcalabre Exp $
+* $Id: spx.inc,v 6.2.1.3 2019/07/09 12:16:50 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -66,7 +66,7 @@
      :          SPX_DVELOBETA, SPX_DBETAVELO
 
 *     Direct equivalences into the data structure (not indexing codes).
-      DOUBLE PRECISION SPX(40)
+      DOUBLE PRECISION SPX(41)
       EQUIVALENCE (SPX( 1), SPX_RESTFRQ)
       EQUIVALENCE (SPX( 2), SPX_RESTWAV)
       EQUIVALENCE (SPX( 3), SPX_TYPES)
