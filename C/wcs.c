@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 6.2.1.4 2019/07/09 08:52:10 mcalabre Exp $
+  $Id: wcs.c,v 6.2.1.5 2019/07/09 11:52:02 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -165,12 +165,24 @@ int wcsinit(
   if (npsmax < 0) npsmax = wcsnps(-1);
 
 
-  /* Initialize error message handling. */
+  /* Initialize error message handling... */
   if (wcs->flag == -1) {
     wcs->err = 0x0;
   }
   err = &(wcs->err);
   wcserr_clear(err);
+
+  /* ...and also in the contained structs in case we have to return due to
+     an error before they can be initialized by their specialized routines,
+     since wcsperr() assumes their wcserr pointers are valid. */
+  if (wcs->flag == -1) {
+    wcs->lin.err = 0x0;
+    wcs->cel.err = 0x0;
+    wcs->spc.err = 0x0;
+  }
+  wcserr_clear(&(wcs->lin.err));
+  wcserr_clear(&(wcs->cel.err));
+  wcserr_clear(&(wcs->spc.err));
 
 
   /* Initialize pointers. */
