@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcshdr.c,v 6.2.1.3 2019/07/09 08:52:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -490,7 +490,7 @@ int wcsvfree(int *nwcs, struct wcsprm **wcs)
 #define I_NDPARM  2	/* No. of parameters in dparm[], excl. work space.  */
 #define I_DOCORR  3	/* True if distortion func computes a correction.   */
 #define I_TPDNCO  4	/* No. of TPD coefficients, forward...              */
-#define I_TPDINV  5     /* ...and inverse.                                  */
+#define I_TPDINV  5	/* ...and inverse.                                  */
 #define I_TPDAUX  6	/* True if auxiliary variables are used.            */
 #define I_TPDRAD  7	/* True if the radial variable is used.             */
 
