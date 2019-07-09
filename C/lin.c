@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 6.2.1.3 2019/07/08 13:07:51 mcalabre Exp $
+  $Id: lin.c,v 6.2.1.4 2019/07/09 08:47:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -82,11 +82,11 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
   if (lin == 0x0) return LINERR_NULL_POINTER;
 
   /* Initialize error message handling. */
-  err = &(lin->err);
-  if (lin->flag != -1) {
-    wcserr_clear(err);
+  if (lin->flag == -1) {
+    lin->err = 0x0;
   }
-  lin->err = 0x0;
+  err = &(lin->err);
+  wcserr_clear(err);
 
 
   /* Initialize memory management. */
@@ -419,8 +419,6 @@ int linfree(struct linprm *lin)
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
     if (lin->tmpcrd) free(lin->tmpcrd);
-
-    wcserr_clear(&(lin->err));
   }
 
 
@@ -438,7 +436,7 @@ int linfree(struct linprm *lin)
 
   lin->tmpcrd   = 0x0;
 
-  lin->err  = 0x0;
+  wcserr_clear(&(lin->err));
 
   lin->flag = 0;
 
