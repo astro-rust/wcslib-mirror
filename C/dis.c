@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 6.2.1.5 2019/07/08 14:08:14 mcalabre Exp $
+  $Id: dis.c,v 6.2.1.6 2019/07/09 08:46:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -194,10 +194,11 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
 
 
   /* Initialize error message handling. */
-  err = &(dis->err);
-  if (dis->flag != -1) {
-    wcserr_clear(err);
+  if (dis->flag == -1) {
+    dis->err = 0x0;
   }
+  err = &(dis->err);
+  wcserr_clear(err);
 
 
   /* Initialize pointers. */
@@ -401,8 +402,6 @@ int disfree(struct disprm *dis)
     if (dis->disp2x) free(dis->disp2x);
     if (dis->disx2p) free(dis->disx2p);
     if (dis->tmpmem) free(dis->tmpmem);
-
-    wcserr_clear(&(dis->err));
   }
 
   dis->m_flag   = 0;
@@ -421,7 +420,7 @@ int disfree(struct disprm *dis)
   dis->disx2p = 0x0;
   dis->tmpmem = 0x0;
 
-  dis->err  = 0x0;
+  wcserr_clear(&(dis->err));
 
   dis->flag = 0;
 
@@ -715,7 +714,14 @@ int disset(struct disprm *dis)
   }
 
 
-  /* Allocate memory for derived parameters and work arrays. */
+  /* Free memory allocated separately for each axis. */
+  for (j = 0; j < dis->i_naxis; j++) {
+    if (dis->iparm[j]) free(dis->iparm[j]);
+    if (dis->dparm[j]) free(dis->dparm[j]);
+  }
+
+  /* Allocate or reallocate memory, if necessary, for derived parameter and
+     work arrays sized according to the number of axes. */
   if (dis->i_naxis < naxis) {
     if (dis->i_naxis) {
       /* Recall that axmap, offset, and scale are allocated in bulk. */
@@ -727,11 +733,6 @@ int disset(struct disprm *dis)
       free(dis->scale[0]);
       free(dis->scale);
 
-      for (j = 0; j < dis->i_naxis; j++) {
-        /* Memory allocated separately for each axis. */
-        if (dis->iparm[j]) free(dis->iparm[j]);
-        if (dis->dparm[j]) free(dis->dparm[j]);
-      }
       free(dis->iparm);
       free(dis->dparm);
 
