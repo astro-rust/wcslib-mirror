@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 6.2.1.2 2019/05/10 02:08:35 mcalabre Exp $
+* $Id: tfitshdr.f,v 6.2.1.3 2019/07/09 07:23:19 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -100,11 +100,11 @@
  70   FORMAT ('Found',I4,' header keyrecords.')
 
 
-*     Cull all recognized, syntactically valid WCS keyrecords from the
+*     Cull all recognised, syntactically valid WCS keyrecords from the
 *     header.
       RELAX = WCSHDR_all
       CTRL = -1
-*     WCSPIH will allocate memory for NWCS intialized WCSPRM structs.
+*     WCSPIH will allocate memory for NWCS initialised WCSPRM structs.
       IERR = WCSPIH (HEADER, NKEYRC, RELAX, CTRL, NREJECT, NWCS, WCSP)
       IF (IERR.NE.0) THEN
         WRITE (*, 80) IERR
@@ -112,7 +112,10 @@
         GO TO 999
       END IF
 
-*     Number remaining.
+*     Free the WCSPRM structs and the memory allocated for them.
+      STATUS = WCSVFREE (NWCS, WCSP)
+
+*     Number of keyrecords remaining.
       DO 90 I = 1, 288001, 80
         IF (HEADER(I:I).EQ.CHAR(0)) GO TO 100
  90   CONTINUE
