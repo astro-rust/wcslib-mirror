@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: spc.h,v 6.2.1.3 2019/07/11 02:19:06 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.2 - C routines that implement the FITS World Coordinate System
@@ -182,6 +182,11 @@
 * ----------------------------------------------------
 * spcini() sets all members of a spcprm struct to default values.  It should
 * be used to initialize every spcprm struct.
+*
+* PLEASE NOTE: If the spcprm struct has already been initialized, then before
+* reinitializing, it spcfree() should be used to free any memory that may have
+* been allocated to store an error message.  A memory leak may otherwise
+* result.
 *
 * Given and returned:
 *   spc       struct spcprm*
