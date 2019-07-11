@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcstab.c,v 6.2.1.2 2019/05/10 02:01:28 mcalabre Exp $
+  $Id: twcstab.c,v 6.2.1.3 2019/07/11 05:31:20 mcalabre Exp $
 *=============================================================================
 *
 * twcstab tests wcstab() and also provides sample code for using it in
@@ -118,7 +118,7 @@ int main()
 
   /* Finished with the FITS file. */
   fits_close_file(fptr, &status);
-  free(header);
+  fits_free_memory(header, &status);
 
   /* Clean up. */
   status = wcsvfree(&nwcs, &wcs);
