@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcshdr.c,v 6.2.1.2 2019/05/10 02:01:28 mcalabre Exp $
+  $Id: twcshdr.c,v 6.2.1.3 2019/07/11 06:01:00 mcalabre Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
 
   /* Finished with the FITS file. */
   fits_close_file(fptr, &status);
-  free(header);
+  fits_free_memory(header, &status);
 
   /* Initialize the wcsprm struct, also taking control of memory allocated by
    * fits_read_wcstab(). */
@@ -214,7 +214,7 @@ int main(int argc, char *argv[])
       printf("%.80s\n", hptr);
     }
 
-    free(header);
+    wcsdealloc(header);
 
   } else if (dopixel) {
     while (1) {
