@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tfitshdr.c,v 6.2.1.2 2019/05/10 02:01:28 mcalabre Exp $
+  $Id: tfitshdr.c,v 6.2.1.3 2019/07/11 05:50:59 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -47,8 +47,9 @@
 #include <fitsio.h>
 #endif
 
-#include <wcshdr.h>
 #include <fitshdr.h>
+#include <wcshdr.h>
+#include <wcsutil.h>
 
 int main()
 
@@ -163,7 +164,7 @@ int main()
     printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
   }
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-  free(header);
+  fits_free_memory(header, &status);
 #endif
 
   /* Report the results. */
@@ -281,7 +282,7 @@ int main()
     printf("\n");
   }
 
-  free(keys);
+  wcsdealloc(keys);
 
   return 0;
 }
