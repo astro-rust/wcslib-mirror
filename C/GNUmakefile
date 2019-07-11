@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.2.1.1 2018/10/20 10:04:15 mcalabre Exp $
+# $Id: GNUmakefile,v 6.2.1.2 2019/07/11 07:56:26 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -205,10 +205,10 @@ run_% : %
 	         fi ; \
 	         echo 'PASS: C/$<' >> test_results ; \
 	       elif [ -f 'test/$<.out' ] ; then \
-	         trap 'rm -f run_test.tmp' 0 1 2 3 15 ; \
+	         trap 'rm -f run_$<.tmp' 0 1 2 3 15 ; \
 	         sed -e 's/$(ADDRE)/0x<address>/g' $<.out > \
-	           run_test.tmp ; \
-	         mv -f run_test.tmp $<.out ; \
+	           run_$<.tmp ; \
+	         mv -f run_$<.tmp $<.out ; \
 	         if cmp -s $<.out test/$<.out ; then \
 	           if [ '$(MODE)' != interactive ] ; then \
 	             head -2 $<.out ; \
