@@ -22,17 +22,28 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: wcsutil.c,v 6.2.1.3 2019/07/11 06:34:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
 #include <locale.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "wcsutil.h"
 #include "wcsmath.h"
+
+/*--------------------------------------------------------------------------*/
+
+void wcsdealloc(void *ptr)
+
+{
+  free(ptr);
+
+  return;
+}
 
 /*--------------------------------------------------------------------------*/
 
