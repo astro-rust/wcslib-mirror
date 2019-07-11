@@ -23,7 +23,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs_locale.c,v 6.2.1.2 2019/05/10 02:01:28 mcalabre Exp $
+  $Id: twcs_locale.c,v 6.2.1.3 2019/07/11 05:54:40 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a
@@ -40,6 +40,7 @@
 #include "wcserr.h"
 #include "wcshdr.h"
 #include "wcsprintf.h"
+#include "wcsutil.h"
 
 #define HEADER_SIZE 36000
 
@@ -91,7 +92,7 @@ int main()
   wcshdo(1, wcsp, &nkeyrec, &gen_header);
   printf("%s", gen_header);
 
-  free(gen_header);
+  wcsdealloc(gen_header);
   wcsvfree(&nwcs, &wcs);
 
   return 0;
