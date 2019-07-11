@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: lin.h,v 6.2.1.3 2019/07/11 05:04:25 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.2 - C routines that implement the FITS World Coordinate System
@@ -532,7 +532,7 @@
 *
 *     Here, after the distortion function parameters etc. are copied into
 *     dispre, dispre is assigned using lindist() which takes control of the
-*     allocated memory.  It will be free'd later when linfree() is invoked on
+*     allocated memory.  It will be freed later when linfree() is invoked on
 *     the linprm struct.
 *
 *     Consider also the following erroneous code:
