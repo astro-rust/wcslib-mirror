@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: prj.h,v 6.2.1.3 2019/07/11 02:19:06 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.2 - C routines that implement the FITS World Coordinate System
@@ -153,6 +153,11 @@
 * ----------------------------------------------------
 * prjini() sets all members of a prjprm struct to default values.  It should
 * be used to initialize every prjprm struct.
+*
+* PLEASE NOTE: If the prjprm struct has already been initialized, then before
+* reinitializing, it prjfree() should be used to free any memory that may have
+* been allocated to store an error message.  A memory leak may otherwise
+* result.
 *
 * Returned:
 *   prj       struct prjprm*
