@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.h,v 6.2.1.2 2019/05/10 01:56:50 mcalabre Exp $
+  $Id: fitshdr.h,v 6.2.1.3 2019/07/11 05:03:25 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.2 - C routines that implement the FITS World Coordinate System
@@ -88,8 +88,7 @@
 *                       the header.
 *
 *                       Memory for the array is allocated by fitshdr() and
-*                       this must be freed by the user by invoking free() on
-*                       the array.
+*                       this must be freed by the user.  See wcsdealloc().
 *
 * Function return value:
 *             int       Status return value:
