@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 6.2.1.3 2019/07/08 03:17:18 mcalabre Exp $
+  $Id: twcsfix.c,v 6.2.1.4 2019/07/11 05:57:25 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -39,6 +39,7 @@
 #include <wcsfix.h>
 #include <wcsprintf.h>
 #include <wcsunits.h>
+#include <wcsutil.h>
 
 
 void parser(struct wcsprm *);
@@ -112,7 +113,7 @@ int main()
       wcserr_prt(info+i, 0x0);
 
       /* Free memory used to store the message. */
-      if (info[i].msg) free(info[i].msg);
+      if (info[i].msg) wcsdealloc(info[i].msg);
     }
   }
 
