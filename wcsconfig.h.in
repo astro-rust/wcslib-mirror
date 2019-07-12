@@ -5,7 +5,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig.h.in,v 6.3 2019/07/12 07:33:40 mcalabre Exp $
+* $Id: wcsconfig.h.in,v 6.3.1.1 2019/07/12 07:34:37 mcalabre Exp $
 *===========================================================================*/
 
 /* wcslib_version() is available (as of 5.0). */
