@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.2.1.2 2019/07/11 07:56:26 mcalabre Exp $
+# $Id: GNUmakefile,v 6.2.1.3 2019/07/12 06:56:24 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -81,25 +81,30 @@ TEST_P := tspc tprj2 tcel1 tcel2 ttab2 ttab3 twcsmix
 # Test programs that require PGPLOT and PGSBOX.
 TEST_B := tpih2
 
-# Test programs that aren't automatically exercised.
+# Test programs that are compiled but not automatically exercised.
 TEST_X := tsphdpa twcshdr
+
 
 TESTS  := $(TEST_N)
 
-# Add test programs that require CFITSIO if we have it.
-ifneq "$(CFITSIOINC)" ""
-ifneq "$(CFITSIOLIB)" ""
+# Do we have CFITSIO?
+ifeq "$(CFITSIOINC)$(CFITSIOLIB)" ""
+  # No, amend TEST_X.
+  TEST_X := $(filter-out $(TEST_C),$(TEST_X))
+else
+  # Yes, add test programs that use it.
   TESTS += $(TEST_C)
   CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
 endif
-endif
 
-# Add test programs that require PGPLOT if we have it.
+# Do we have PGPLOT?
 ifneq "$(CHECK)" "nopgplot"
-ifneq "$(PGPLOTINC)" ""
-ifneq "$(PGPLOTLIB)" ""
+ifeq "$(PGPLOTINC)$(PGPLOTLIB)" ""
+  # No, amend TEST_X.
+  TEST_X := $(filter-out $(TEST_P) $(TEST_B),$(TEST_X))
+else
+  # Yes, add test programs that use it.
   TESTS += $(TEST_P) $(TEST_B)
-endif
 endif
 endif
 
@@ -386,17 +391,17 @@ tpih2_cfitsio : test/tpih2.c $(PGSBOXLIB) $(WCSLIB)
 	     $(CFITSIOLIB) $(WCSLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.c $(GETWCSTAB) $(WCSLIB)
+twcstab : test/twcstab.c $(WCSLIB) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFITSIO_CFLAGS) -o $@ $< \
 	     $(GETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
-	-@ $(RM) $@.o
+	-@ $(RM) $@.o $(GETWCSTAB)
 
-twcshdr : test/twcshdr.c $(GETWCSTAB) $(WCSLIB)
+twcshdr : test/twcshdr.c $(WCSLIB) $(GETWCSTAB)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFITSIOINC) $(CFITSIO_CFLAGS) -o $@ $< \
 	     $(GETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
-	-@ $(RM) $@.o
+	-@ $(RM) $@.o $(GETWCSTAB)
 
 tdis3 : test/tdis3
 	-@ echo ''
@@ -427,8 +432,10 @@ GNUmakefile : ../makedefs ;
 	   cd .. && ./config.status
 
 show ::
-	-@ -@ echo '  FLEXMODS    := $(FLEXMODS)'
-	-@ -@ echo '  MODULES     := $(MODULES)'
+	-@ echo '  FLEXMODS    := $(FLEXMODS)'
+	-@ echo '  MODULES     := $(MODULES)'
+	-@ echo '  TESTS       := $(TESTS)'
+	-@ echo '  TEST_X      := $(TEST_X)'
 
 # Dependencies (use the %.d pattern rule to list them)
 #-----------------------------------------------------
