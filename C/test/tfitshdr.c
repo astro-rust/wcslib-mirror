@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 6.2 - an implementation of the FITS WCS standard.
+  WCSLIB 6.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tfitshdr.c,v 6.2.1.3 2019/07/11 05:50:59 mcalabre Exp $
+  $Id: tfitshdr.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a

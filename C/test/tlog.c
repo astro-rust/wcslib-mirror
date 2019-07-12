@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 6.2 - an implementation of the FITS WCS standard.
+  WCSLIB 6.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tlog.c,v 6.2.1.2 2019/05/10 02:01:28 mcalabre Exp $
+  $Id: tlog.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
