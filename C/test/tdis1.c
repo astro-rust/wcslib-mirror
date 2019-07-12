@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 6.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2018, Mark Calabretta
+  WCSLIB 6.3 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis1.c,v 6.2 2018/10/20 10:03:14 mcalabre Exp $
+  $Id: tdis1.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -530,7 +530,7 @@ int tpv2poly(struct wcsprm *wcs)
     {0, 6, 0}, {7, 0, 0}, {6, 1, 0}, {5, 2, 0}, {4, 3, 0},	/* 30 - 34 */
     {3, 4, 0}, {2, 5, 0}, {1, 6, 0}, {0, 7, 0}, {0, 0, 7}};	/* 35 - 39 */
 
-  char dqi[8], dqifield[32];
+  char dqi[16], dqifield[32];
   int  i, k, m, naux, nterms;
   struct disprm *dis;
   struct dpkey  *keyp;
@@ -542,7 +542,7 @@ int tpv2poly(struct wcsprm *wcs)
 
   /* Set values in the disprm struct. */
   dis->flag = -1;
-  disndp(22 + 3*wcs->npv);
+  disndp(24 + 3*wcs->npv);
   lindis(2, &(wcs->lin), dis);
 
 
@@ -568,6 +568,7 @@ int tpv2poly(struct wcsprm *wcs)
     dpfill(keyp++, dqi, "NAXES",  i, 0, 2, 0.0);
     dpfill(keyp++, dqi, "AXIS.1", i, 0, (i==1)?1:2, 0.0);
     dpfill(keyp++, dqi, "AXIS.2", i, 0, (i==1)?2:1, 0.0);
+    dpfill(keyp++, dqi, "DOCORR", i, 0, 0, 0.0);
 
     if (naux) {
       dpfill(keyp++, dqi, "NAUX",   i, 0, 1, 0.0);

@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -359,6 +359,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
       </table>
 </div><div class="memdoc">
 <p><b>spcini</b>() sets all members of a spcprm struct to default values. It should be used to initialize every spcprm struct.</p>
+<p><b>PLEASE NOTE:</b> If the spcprm struct has already been initialized, then before reinitializing, it <a class="el" href="spc_8h.html#a2e04fc3ccd8aceebb4bfef56c5399a7d" title="Destructor for the spcprm struct. ">spcfree()</a> should be used to free any memory that may have been allocated to store an error message. A memory leak may otherwise result.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">spc</td><td>Spectral transformation parameters.</td></tr>
@@ -1409,7 +1410,7 @@ For an AIPS '<code><b>VELO</b></code>' axis, a radio convention velocity (VRAD) 
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

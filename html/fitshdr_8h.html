@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -340,7 +340,7 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">keyids</td><td>While all keywords are extracted from the header, keyids[] provides a convienient way of indexing them. The <a class="el" href="structfitskeyid.html" title="Keyword indexing. ">fitskeyid</a> struct contains three members; <a class="el" href="structfitskeyid.html#a9c19a56e7a92c1728bebd92e5370b9c7">fitskeyid::name</a> must be set by the user while <a class="el" href="structfitskeyid.html#ab20aa3220d9994d02a1791e35dc91a56">fitskeyid::count</a> and <a class="el" href="structfitskeyid.html#a8c8c5a6be67ef57333e80e71f320b62e">fitskeyid::idx</a> are returned by <b>fitshdr</b>(). All matched keywords will have their <a class="el" href="structfitskey.html#a43de42050c7e0232c9f7c5a28bfede4b">fitskey::keyno</a> member negated.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">nreject</td><td>Number of header keyrecords rejected for syntax errors. </td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">keys</td><td>Pointer to an array of nkeyrec <a class="el" href="structfitskey.html" title="Keyword/value information. ">fitskey</a> structs containing all keywords and keyvalues extracted from the header. <br />
- Memory for the array is allocated by <b>fitshdr</b>() and this must be freed by the user by invoking free() on the array.</td></tr>
+ Memory for the array is allocated by <b>fitshdr</b>() and this must be freed by the user. See <a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a" title="free memory allocated by WCSLIB functions. ">wcsdealloc()</a>.</td></tr>
   </table>
   </dd>
 </dl>
@@ -433,7 +433,7 @@ the previous keyrecord contained either a valid string keyvalue or a valid <code
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -54,6 +54,9 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a6b603ff362203ad122fe67a47d10cb9a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a">wcsdealloc</a> (void *ptr)</td></tr>
+<tr class="memdesc:a6b603ff362203ad122fe67a47d10cb9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">free memory allocated by WCSLIB functions.  <a href="#a6b603ff362203ad122fe67a47d10cb9a">More...</a><br /></td></tr>
+<tr class="separator:a6b603ff362203ad122fe67a47d10cb9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a38322fa65b3bad54552d374d873ad037"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">wcsutil_blank_fill</a> (int n, char c[])</td></tr>
 <tr class="memdesc:a38322fa65b3bad54552d374d873ad037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a character string with blanks.  <a href="#a38322fa65b3bad54552d374d873ad037">More...</a><br /></td></tr>
 <tr class="separator:a38322fa65b3bad54552d374d873ad037"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -95,8 +98,37 @@ Functions</h2></td></tr>
 <tr class="separator:a858672ab9b8658db53c13b17619a7026"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Simple utility functions for <b>internal use only</b> by WCSLIB. They are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! </p>
+<div class="textblock"><p>Simple utility functions. With the exception of <a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a" title="free memory allocated by WCSLIB functions. ">wcsdealloc()</a>, these functions are intended for <b>internal use only</b> by WCSLIB.</p>
+<p>The internal-use functions are documented here solely as an aid to understanding the code. They are not intended for external use - the API may change without notice! </p>
 </div><h2 class="groupheader">Function Documentation</h2>
+<a id="a6b603ff362203ad122fe67a47d10cb9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b603ff362203ad122fe67a47d10cb9a">&#9670;&nbsp;</a></span>wcsdealloc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void wcsdealloc </td>
+          <td>(</td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>ptr</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>wcsdealloc</b>() invokes the free() system routine to free memory. Specifically, it is intended to free memory allocated (using calloc()) by certain WCSLIB functions (e.g. <a class="el" href="wcshdr_8h.html#ace387e4a5f6c519ad2a0e1fdebe62381" title="Write out a wcsprm struct as a FITS header. ">wcshdo()</a>, <a class="el" href="wcsfix_8h.html#a62298e0fb06332a282d9daab718a1286" title="Translate a non-standard WCS struct. ">wcsfixi()</a>, <a class="el" href="fitshdr_8h.html#aebb4607327b6db35b468517328f67878" title="FITS header parser routine. ">fitshdr()</a>), which it is the user's responsibility to deallocate.</p>
+<p>In certain situations, for example multithreading, it may be important that this be done within the WCSLIB sharable library's runtime environment.</p>
+<p><b>PLEASE NOTE:</b> <b>wcsdealloc</b>() must not be used in place of the destructors for particular structs, such as <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>, <a class="el" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct. ">celfree()</a>, etc.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">ptr</td><td>Address of the allocated memory.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd></dd></dl>
+
+</div>
+</div>
 <a id="a38322fa65b3bad54552d374d873ad037"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a38322fa65b3bad54552d374d873ad037">&#9670;&nbsp;</a></span>wcsutil_blank_fill()</h2>
 
@@ -682,7 +714,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -227,7 +227,7 @@ Variables</h2></td></tr>
 <p class="endli"></p>
 </li>
 <li>
-<p class="startli">3: Allocate memory for, and read <code>'<b>TAB</b>'</code> arrays from the binary table extension, e.g. using CFITSIO routine <a class="el" href="getwcstab_8h.html#a96c804d78d44901bc5d497b30e47b7ad" title="FITS &#39;TAB&#39; table reading routine. ">fits_read_wcstab()</a> - refer to the prologue of <a class="el" href="getwcstab_8h.html">getwcstab.h</a>. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> will automatically take control of this allocated memory, in particular causing it to be free'd by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>.</p>
+<p class="startli">3: Allocate memory for, and read <code>'<b>TAB</b>'</code> arrays from the binary table extension, e.g. using CFITSIO routine <a class="el" href="getwcstab_8h.html#a96c804d78d44901bc5d497b30e47b7ad" title="FITS &#39;TAB&#39; table reading routine. ">fits_read_wcstab()</a> - refer to the prologue of <a class="el" href="getwcstab_8h.html">getwcstab.h</a>. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> will automatically take control of this allocated memory, in particular causing it to be freed by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>.</p>
 <p class="endli"></p>
 </li>
 <li>
@@ -1571,12 +1571,12 @@ Up to 27 structs for a pixel list. </li>
 <p><b>wcstab</b>() assists in filling in the information in the <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> struct relating to coordinate lookup tables.</p>
 <p>Tabular coordinates (<code>'<b>TAB</b>'</code>) present certain difficulties in that the main components of the lookup table - the multidimensional coordinate array plus an index vector for each dimension - are stored in a FITS binary table extension (BINTABLE). Information required to locate these arrays is stored in <code><b>PV</b>i<b>_</b>ma</code> and <code><b>PS</b>i<b>_</b>ma</code> keywords in the image header.</p>
 <p><b>wcstab</b>() parses the <code><b>PV</b>i<b>_</b>ma</code> and <code><b>PS</b>i<b>_</b>ma</code> keywords associated with each <code>'<b>TAB</b>'</code> axis and allocates memory in the <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> struct for the required number of <a class="el" href="structtabprm.html" title="Tabular transformation parameters. ">tabprm</a> structs. It sets as much of the <a class="el" href="structtabprm.html" title="Tabular transformation parameters. ">tabprm</a> struct as can be gleaned from the image header, and also sets up an array of <a class="el" href="structwtbarr.html" title="Extraction of coordinate lookup tables from BINTABLE. ">wtbarr</a> structs (described in the prologue of <a class="el" href="wtbarr_8h.html">wtbarr.h</a>) to assist in extracting the required arrays from the BINTABLE extension(s).</p>
-<p>It is then up to the user to allocate memory for, and copy arrays from the BINTABLE extension(s) into the <a class="el" href="structtabprm.html" title="Tabular transformation parameters. ">tabprm</a> structs. A CFITSIO routine, <a class="el" href="getwcstab_8h.html#a96c804d78d44901bc5d497b30e47b7ad" title="FITS &#39;TAB&#39; table reading routine. ">fits_read_wcstab()</a>, has been provided for this purpose, see <a class="el" href="getwcstab_8h.html">getwcstab.h</a>. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> will automatically take control of this allocated memory, in particular causing it to be free'd by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>; the user must not attempt to free it after <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> has been called.</p>
+<p>It is then up to the user to allocate memory for, and copy arrays from the BINTABLE extension(s) into the <a class="el" href="structtabprm.html" title="Tabular transformation parameters. ">tabprm</a> structs. A CFITSIO routine, <a class="el" href="getwcstab_8h.html#a96c804d78d44901bc5d497b30e47b7ad" title="FITS &#39;TAB&#39; table reading routine. ">fits_read_wcstab()</a>, has been provided for this purpose, see <a class="el" href="getwcstab_8h.html">getwcstab.h</a>. <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> will automatically take control of this allocated memory, in particular causing it to be freed by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>; the user must not attempt to free it after <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct. ">wcsset()</a> has been called.</p>
 <p>Note that <a class="el" href="wcshdr_8h.html#ac75623ee805ab7d43b0bba684c719a60" title="FITS WCS parser routine for image headers. ">wcspih()</a> and <a class="el" href="wcshdr_8h.html#adc053d80a9c4da454a52eed34e123633" title="FITS WCS parser routine for binary table and image headers. ">wcsbth()</a> automatically invoke <b>wcstab</b>() on each of the <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> structs that they return.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters (see below). <br />
- <b>wcstab</b>() sets ntab, tab, nwtb and wtb, allocating memory for the tab and wtb arrays. This allocated memory will be free'd automatically by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>.</td></tr>
+ <b>wcstab</b>() sets ntab, tab, nwtb and wtb, allocating memory for the tab and wtb arrays. This allocated memory will be freed automatically by <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct. ">wcsfree()</a>.</td></tr>
   </table>
   </dd>
 </dl>
@@ -1817,7 +1817,7 @@ If more than one of the above flags are set, the highest number of significant d
 Note that excess trailing zeroes are stripped off the fractional part with &quot;G&quot; (which never occurs with &quot;E&quot;). Note also that the higher-precision options eat into the keycomment area. In this regard, <a class="el" href="wcshdr_8h.html#aa94c6c4567c9d40b052d6530bd8d54c2">WCSHDO_P14</a> causes minimal disruption with &quot;G&quot; format, while <a class="el" href="wcshdr_8h.html#a8cf047d726c61673c20ee0324fef9969">WCSHDO_P13</a> is appropriate with &quot;E&quot;.</td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Pointer to a <a class="el" href="structwcsprm.html" title="Coordinate transformation parameters. ">wcsprm</a> struct containing coordinate transformation parameters. Will be initialized if necessary.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">nkeyrec</td><td>Number of FITS header keyrecords returned in the &quot;header&quot; array. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">header</td><td>Pointer to an array of char holding the header. Storage for the array is allocated by <b>wcshdo</b>() in blocks of 2880 bytes (32 x 80-character keyrecords) and must be free'd by the user to avoid memory leaks. <br />
+    <tr><td class="paramdir">[out]</td><td class="paramname">header</td><td>Pointer to an array of char holding the header. Storage for the array is allocated by <b>wcshdo</b>() in blocks of 2880 bytes (32 x 80-character keyrecords) and must be freed by the user to avoid memory leaks. See <a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a" title="free memory allocated by WCSLIB functions. ">wcsdealloc()</a>. <br />
  Each keyrecord is 80 characters long and is *NOT* null-terminated, so the first keyrecord starts at (*header)[0], the second at (*header)[80], etc.</td></tr>
   </table>
   </dd>
@@ -1945,7 +1945,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

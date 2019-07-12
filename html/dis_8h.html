@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -165,9 +165,17 @@ The &quot;Template Polynomial Distortion&quot; (<code><b>TPD</b></code>) is a su
 <p><code><b>TPV</b></code> uses all terms up to 39. The m in its <code><b>PV</b>i<b>_</b>ma</code> keywords translates directly to the <code><b>TPD</b></code> coefficient number.</p>
 <p><code><b>SIP</b></code> uses all terms except for 0, 3, 11, 23, 39, and 59, with terms 1 and 2 only used for the inverse. Its <code><b>A_</b>p<b>_</b>q</code>, etc. keywords must be translated using a map.</p>
 <p><code><b>DSS</b></code> uses terms 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 17, 19, and 21. The presence of a non-zero constant term arises through the use of auxiliary variables with origin offset from the reference point of the <code><b>TAN</b></code> projection. However, in the translation given by WCS Paper IV, the distortion polynomial is zero, or very close to zero, at the reference pixel itself. The mapping between <code><b>DSS</b></code>'s <code><b>AMDX</b></code>m (or <code><b>AMDY</b></code>m) keyvalues and <code><b>TPD</b></code> coefficients, while still simple, is not quite as straightforward as for <code><b>TPV</b></code> and <code><b>SIP</b></code>.</p>
-<p><b><code><b>WAT</b></code> uses all but the radial terms:</b> <br />
-between <code><b>WAT</b></code>'s monomial coefficients and <code><b>TPD</b></code> is fairly simple, for its expression in terms of a sum of Chebyshev or Legendre polynomials it is much less so.</p>
-<p>Summary of the dis routines These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
+<p><code><b>WAT</b></code> uses all but the radial terms, namely 3, 11, 23, 39, and 59. While the mapping between <code><b>WAT</b></code>'s monomial coefficients and <code><b>TPD</b></code> is fairly simple, for its expression in terms of a sum of Chebyshev or Legendre polynomials it is much less so.</p>
+<p><b>Historical idiosyncrasies:</b> <br />
+In addition to the above, some historical distortion functions have further idiosyncrasies that must be taken into account when translating them to <code><b>TPD</b></code>.</p>
+<p>WCS Paper IV specifies that a distortion function returns a correction to be added to pixel coordinates (prior distortion) or intermediate pixel coordinates (sequent distortion). The correction is meant to be small so that ignoring the distortion function, i.e. setting the correction to zero, produces a commensurately small error.</p>
+<p>However, rather than an additive correction, some historical distortion functions (<code><b>TPV</b></code>, <code><b>DSS</b></code>) define a polynomial that returns the corrected coordinates directly.</p>
+<p>The difference between the two approaches is readily accounted for simply by adding or subtracting 1 from the coefficient of the first degree term of the polynomial. However, it opens the way for considerable confusion.</p>
+<p>Additional to the formalism of WCS Paper IV, both the Polynomial and <code><b>TPD</b></code> distortion functions recognise a keyword </p><div class="fragment"><div class="line">DPja = <span class="stringliteral">&#39;DOCORR: 0&#39;</span></div></div><!-- fragment --><p>which is meant to apply generally to indicate that the distortion function returns the corrected coordinates directly. Any other value for <code><b>DOCORR</b></code> (or its absence) indicates that the distortion function returns an additive correction.</p>
+<p>WCS Paper IV also specifies that the independent variables of a distortion function are pixel coordinates (prior distortion) or intermediate pixel coordinates (sequent distortion).</p>
+<p>On the contrary, the independent variables of the <code><b>SIP</b></code> polynomial are pixel coordinate offsets from the reference pixel. This is readily handled via the renormalisation parameters </p><div class="fragment"><div class="line">DPja = <span class="stringliteral">&#39;OFFSET.jhat: &lt;value&gt;&#39;</span></div></div><!-- fragment --><p>where the value corresponds to <code><b>CRPIX</b>ja</code>.</p>
+<p><b>Summary of the dis routines:</b> <br />
+These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
 <p><a class="el" href="dis_8h.html#a44e73dd6831a2eb25f09d316d175875f" title="Fill the contents of a dpkey struct. ">dpfill()</a>, <a class="el" href="dis_8h.html#a5fab5cff95ef5e505314a6fb67325074" title="Get the data value in a dpkey struct as int. ">dpkeyi()</a>, and <a class="el" href="dis_8h.html#a2181881844241449382477a5c2723082" title="Get the data value in a dpkey struct as double. ">dpkeyd()</a> are provided to manage the dpkey struct.</p>
 <p><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia. ">disndp()</a>, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct. ">disini()</a>, <a class="el" href="dis_8h.html#a3e0e67bdd01c86eede779de63249c703" title="Default constructor for the disprm struct. ">disinit()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct. ">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct. ">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct. ">disprt()</a>, prints its contents.</p>
 <p><a class="el" href="dis_8h.html#acc9e98282026d5a249c450f2d2c0f2f4" title="Print error messages from a disprm struct. ">disperr()</a> prints the error message(s) (if any) stored in a <a class="el" href="structdisprm.html" title="Distortion parameters. ">disprm</a> struct.</p>
@@ -953,7 +961,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

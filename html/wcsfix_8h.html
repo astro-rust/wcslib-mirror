@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -447,7 +447,8 @@ Variables</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">naxis</td><td>Image axis lengths. If this array pointer is set to zero then <a class="el" href="wcsfix_8h.html#a07281faacbec1df800a417bf157751d7" title="Fix malformed cylindrical projections. ">cylfix()</a> will not be invoked.</td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">stat</td><td>Status returns from each of the functions. Use the preprocessor macros NWCSFIX to dimension this vector and CDFIX, DATFIX, <code><b>OBS</b></code>FIX, UNITFIX, SPCFIX, CELFIX, and CYLFIX to access its elements. A status value of -2 is set for functions that were not invoked. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">info</td><td>Status messages from each of the functions. Use the preprocessor macros NWCSFIX to dimension this vector and CDFIX, DATFIX, <code><b>OBS</b></code>FIX, UNITFIX, SPCFIX, CELFIX, and CYLFIX to access its elements.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">info</td><td>Status messages from each of the functions. Use the preprocessor macros NWCSFIX to dimension this vector and CDFIX, DATFIX, <code><b>OBS</b></code>FIX, UNITFIX, SPCFIX, CELFIX, and CYLFIX to access its elements. <br />
+ Note that the memory allocated by <b>wcsfixi</b>() for the message in each wcserr struct (<a class="el" href="structwcserr.html#a6e25d3e120d9ecb0185dd3e86b50bee6">wcserr::msg</a>, if non-zero) must be freed by the user. See <a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a" title="free memory allocated by WCSLIB functions. ">wcsdealloc()</a>.</td></tr>
   </table>
   </dd>
 </dl>
@@ -776,7 +777,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

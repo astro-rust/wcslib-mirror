@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -536,7 +536,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> *prj, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> ny, <span class="keywordtype">int</span> sxy, <span class="keywordtype">int</span> spt, \</div><div class="line">const <span class="keywordtype">double</span> x[], <span class="keyword">const</span> <span class="keywordtype">double</span> y[], <span class="keywordtype">double</span> phi[], <span class="keywordtype">double</span> theta[], <span class="keywordtype">int</span> stat[]</div><div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:667</div></div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> *prj, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> ny, <span class="keywordtype">int</span> sxy, <span class="keywordtype">int</span> spt, \</div><div class="line">const <span class="keywordtype">double</span> x[], <span class="keyword">const</span> <span class="keywordtype">double</span> y[], <span class="keywordtype">double</span> phi[], <span class="keywordtype">double</span> theta[], <span class="keywordtype">int</span> stat[]</div><div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:672</div></div>
 </div><!-- fragment --><p>Preprocessor macro used for declaring deprojection function prototypes. </p>
 
 </div>
@@ -552,7 +552,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
         </tr>
       </table>
 </div><div class="memdoc">
-<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> *prj, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> ny, <span class="keywordtype">int</span> sxy, <span class="keywordtype">int</span> spt, \</div><div class="line">const <span class="keywordtype">double</span> phi[], <span class="keyword">const</span> <span class="keywordtype">double</span> theta[], <span class="keywordtype">double</span> x[], <span class="keywordtype">double</span> y[], <span class="keywordtype">int</span> stat[]</div><div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:667</div></div>
+<b>Value:</b><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> *prj, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> ny, <span class="keywordtype">int</span> sxy, <span class="keywordtype">int</span> spt, \</div><div class="line">const <span class="keywordtype">double</span> phi[], <span class="keyword">const</span> <span class="keywordtype">double</span> theta[], <span class="keywordtype">double</span> x[], <span class="keywordtype">double</span> y[], <span class="keywordtype">int</span> stat[]</div><div class="ttc" id="structprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters. </div><div class="ttdef"><b>Definition:</b> prj.h:672</div></div>
 </div><!-- fragment --><p>Preprocessor macro used for declaring projection function prototypes. </p>
 
 </div>
@@ -686,6 +686,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
       </table>
 </div><div class="memdoc">
 <p><b>prjini</b>() sets all members of a <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct to default values. It should be used to initialize every <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct.</p>
+<p><b>PLEASE NOTE:</b> If the <a class="el" href="structprjprm.html" title="Projection parameters. ">prjprm</a> struct has already been initialized, then before reinitializing, it <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct. ">prjfree()</a> should be used to free any memory that may have been allocated to store an error message. A memory leak may otherwise result.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">prj</td><td>Projection parameters.</td></tr>
@@ -2857,7 +2858,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 6.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2018, Mark Calabretta
+* WCSLIB 6.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2019, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj2.f,v 6.2 2018/10/20 10:03:14 mcalabre Exp $
+* $Id: tprj2.f,v 6.3 2019/07/12 07:33:40 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -402,7 +402,7 @@
             GO TO 90
           END IF
 
-          IF (CUBIC .AND. J.GT.0) THEN
+          IF (CUBIC .AND. J.GT.1) THEN
             IF (ABS(X(J) - X(J-1)).GT.2D0 .OR.
      :          ABS(Y(J) - Y(J-1)).GT.5D0) THEN
               IF (K.GT.1) CALL PGLINE (K, XR, YR)
@@ -453,7 +453,7 @@
             GO TO 120
           END IF
 
-          IF (INTRRP .AND. J.GT.0) THEN
+          IF (INTRRP .AND. J.GT.1) THEN
             IF (ABS(X(J) - X(J-1)).GT.2D0 .OR.
      :          ABS(Y(J) - Y(J-1)).GT.5D0) THEN
               IF (K.GT.1) CALL PGLINE (K, XR, YR)

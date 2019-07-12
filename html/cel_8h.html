@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">6.2</span>
+   &#160;<span id="projectnumber">6.3</span>
    </div>
   </td>
  </tr>
@@ -266,6 +266,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p><b>celini</b>() sets all members of a <a class="el" href="structcelprm.html" title="Celestial transformation parameters. ">celprm</a> struct to default values. It should be used to initialize every <a class="el" href="structcelprm.html" title="Celestial transformation parameters. ">celprm</a> struct.</p>
+<p><b>PLEASE NOTE:</b> If the <a class="el" href="structcelprm.html" title="Celestial transformation parameters. ">celprm</a> struct has already been initialized, then before reinitializing, it <a class="el" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct. ">celfree()</a> should be used to free any memory that may have been allocated to store an error message. A memory leak may otherwise result.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[out]</td><td class="paramname">cel</td><td>Celestial transformation parameters.</td></tr>
@@ -661,7 +662,7 @@ For returns &gt; 1, a detailed error message is set in <a class="el" href="struc
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Oct 20 2018 21:03:22 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
+Generated on Fri Jul 12 2019 17:33:48 for WCSLIB by &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.14
 </small></address>

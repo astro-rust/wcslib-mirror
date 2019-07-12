@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 6.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2018, Mark Calabretta
+  WCSLIB 6.3 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 6.2 2018/10/20 10:03:14 mcalabre Exp $
+  $Id: twcsfix.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -31,6 +31,7 @@
 *---------------------------------------------------------------------------*/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <wcs.h>
@@ -38,6 +39,7 @@
 #include <wcsfix.h>
 #include <wcsprintf.h>
 #include <wcsunits.h>
+#include <wcsutil.h>
 
 
 void parser(struct wcsprm *);
@@ -109,6 +111,9 @@ int main()
     if (info[i].status < -1 || 0 < info[i].status) {
       wcsprintf("\n");
       wcserr_prt(info+i, 0x0);
+
+      /* Free memory used to store the message. */
+      if (info[i].msg) wcsdealloc(info[i].msg);
     }
   }
 
