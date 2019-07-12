@@ -37,14 +37,14 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.2.1.2 2019/07/11 07:56:51 mcalabre Exp $
+# $Id: GNUmakefile,v 6.2.1.3 2019/07/12 06:59:54 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
 include ../makedefs
 
-MODULES := $(patsubst %.c,%.o,$(filter-out getwcstab_f.c,$(wildcard *.c)))
-MODULES += $(patsubst %.f,%.o,$(wildcard *.f))
+MODULES := $(sort $(patsubst %.c,%.o,$(wildcard *.c)))
+MODULES += $(sort $(patsubst %.f,%.o,$(wildcard *.f)))
 
 ifdef GETWCSTAB
   FGETWCSTAB := ../C/getwcstab.o
@@ -82,20 +82,21 @@ TEST_B := tpih2
 
 TESTS  := $(TEST_N)
 
-# Add test programs that require CFITSIO if we have it.
-ifneq "$(CFITSIOINC)" ""
-ifneq "$(CFITSIOLIB)" ""
-  TESTS  += $(TEST_C)
+# Do we have CFITSIO?
+ifeq "$(CFITSIOINC)$(CFITSIOLIB)" ""
+  # No, remove getwcstab_f.c, which requires CFITSIO headers.
+  MODULES := $(filter-out getwcstab_f.o,$(MODULES))
+else
+  # Yes, add test programs that use it.
+  TESTS   += $(TEST_C)
   CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
 endif
-endif
 
-# Add test programs that require PGPLOT if we have it.
+# Do we have PGPLOT?
 ifneq "$(CHECK)" "nopgplot"
-ifneq "$(PGPLOTINC)" ""
-ifneq "$(PGPLOTLIB)" ""
+ifneq "$(PGPLOTINC)$(PGPLOTLIB)" ""
+  # Yes, add test programs that use it.
   TESTS   += $(TEST_P) $(TEST_B)
-endif
 endif
 endif
 
@@ -264,6 +265,15 @@ $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	-@ $(RM) $<
 	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
+$(WCSLIB)(getwcstab_f.o) : getwcstab_f.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $@ $% ; \
+	     $(AR) r$(ARFLAGS) $@ $% ; \
+	     $(RM) $% ; \
+	   fi
+
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
@@ -274,7 +284,7 @@ $(SHRLIB) : $(PICLIB)
 	     $(SHRLD) -o $(@F) *.o $(LDFLAGS) $(LIBS) && \
 	     mv $(@F) ../../C
 
-$(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o)) ;
+$(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o))
 	-@ echo ''
 	 @ set *.o ; \
 	     if [ "$$1" != "*.o" ] ; then \
@@ -283,6 +293,15 @@ $(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o)) ;
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
+
+$(PICLIB)(getwcstab_f.o) : getwcstab_f.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(SHRFLAGS) $(CFITSIOINC) -c $<
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $@ $% ; \
+	     $(AR) r$(ARFLAGS) $@ $% ; \
+	     $(RM) $% ; \
+	   fi
 
 $(LIBLOCK) : FORCE
 	 @ $(RM) *.o
@@ -325,16 +344,11 @@ tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
 	     $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
-    $(WCSLIB)
+twcstab : test/twcstab.f $(FGETWCSTAB) $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) -o $@ $< getwcstab_f.o $(FGETWCSTAB) \
-	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
-	-@ $(RM) $@.o
-
-getwcstab_f.o : getwcstab_f.c getwcstab.h
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
+	   $(FC) $(FFLAGS) -o $@ $< $(FGETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) \
+	     $(WCSLIB) $(LIBS)
+	-@ $(RM) $@.o $(FGETWCSTAB)
 
 ../C/getwcstab.o ::
 	-@ echo ''
@@ -358,6 +372,7 @@ GNUmakefile : ../makedefs ;
 
 show ::
 	-@ echo '  MODULES     := $(MODULES)'
+	-@ echo '  TESTS       := $(TESTS)'
 
 # Dependencies (use the %.d pattern rule to list them)
 #-----------------------------------------------------
