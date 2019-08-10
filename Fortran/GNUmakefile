@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 6.3.1.1 2019/07/12 07:34:37 mcalabre Exp $
+# $Id: GNUmakefile,v 6.3.1.2 2019/08/10 09:35:31 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -45,6 +45,9 @@ include ../makedefs
 
 MODULES := $(sort $(patsubst %.c,%.o,$(wildcard *.c)))
 MODULES += $(sort $(patsubst %.f,%.o,$(wildcard *.f)))
+
+# Including getwcstab_f.c causes the sharable library to depend on CFITSIO.
+MODULES := $(filter-out getwcstab_f.o,$(MODULES))
 
 ifdef GETWCSTAB
   FGETWCSTAB := ../C/getwcstab.o
@@ -83,10 +86,7 @@ TEST_B := tpih2
 TESTS  := $(TEST_N)
 
 # Do we have CFITSIO?
-ifeq "$(CFITSIOINC)$(CFITSIOLIB)" ""
-  # No, remove getwcstab_f.c, which requires CFITSIO headers.
-  MODULES := $(filter-out getwcstab_f.o,$(MODULES))
-else
+ifneq "$(CFITSIOINC)$(CFITSIOLIB)" ""
   # Yes, add test programs that use it.
   TESTS   += $(TEST_C)
   CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
@@ -265,15 +265,6 @@ $(WCSLIB) : $(LIBLOCK) $(MODULES:%=$(WCSLIB)(%))
 	-@ $(RM) $<
 	 @ $(MAKE) --no-print-directory $(SHRLIB)
 
-$(WCSLIB)(getwcstab_f.o) : getwcstab_f.c
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
-	 @ if [ ! -f $(LIBLOCK) ] ; then \
-	     echo $(AR) r$(ARFLAGS) $@ $% ; \
-	     $(AR) r$(ARFLAGS) $@ $% ; \
-	     $(RM) $% ; \
-	   fi
-
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
 	-@ $(RM) -r tmp
@@ -293,15 +284,6 @@ $(PICLIB) : $(LIBLOCK) $(MODULES:%.o=$(PICLIB)(%.o))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-
-$(PICLIB)(getwcstab_f.o) : getwcstab_f.c
-	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(SHRFLAGS) $(CFITSIOINC) -c $<
-	 @ if [ ! -f $(LIBLOCK) ] ; then \
-	     echo $(AR) r$(ARFLAGS) $@ $% ; \
-	     $(AR) r$(ARFLAGS) $@ $% ; \
-	     $(RM) $% ; \
-	   fi
 
 $(LIBLOCK) : FORCE
 	 @ $(RM) *.o
@@ -344,11 +326,16 @@ tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
 	     $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-twcstab : test/twcstab.f $(FGETWCSTAB) $(WCSLIB)
+twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
+    $(WCSLIB)
 	-@ echo ''
-	   $(FC) $(FFLAGS) -o $@ $< $(FGETWCSTAB) $(LDFLAGS) $(CFITSIOLIB) \
-	     $(WCSLIB) $(LIBS)
+	   $(FC) $(FFLAGS) -o $@ $< getwcstab_f.o $(FGETWCSTAB) \
+	     $(LDFLAGS) $(CFITSIOLIB) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o $(FGETWCSTAB)
+
+getwcstab_f.o : getwcstab_f.c getwcstab.h
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
 
 ../C/getwcstab.o ::
 	-@ echo ''
