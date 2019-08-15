@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 6.3 - an implementation of the FITS WCS standard.
+  WCSLIB 6.4 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -23,7 +23,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs_locale.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
+  $Id: twcs_locale.c,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a

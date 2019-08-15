@@ -19801,7 +19801,7 @@ static const yy_state_type yy_NUL_trans[1097] =
 #line 1 "wcspih.l"
 /*============================================================================
 
-  WCSLIB 6.3 - an implementation of the FITS WCS standard.
+  WCSLIB 6.4 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2019, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19823,7 +19823,7 @@ static const yy_state_type yy_NUL_trans[1097] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.c,v 6.3 2019/07/12 07:33:39 mcalabre Exp $
+  $Id: wcspih.c,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
