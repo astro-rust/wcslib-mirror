@@ -1,3 +1,17 @@
+WCSLIB version 6.4 (2019/08/15)
+-------------------------------
+
+* Installation
+
+  - The rule change to the Fortran makefile in v6.3 to add getwcstab_f.o
+    to the sharable library causes it to depend on CFITSIO to resolve
+    fits_get_wcstab().  Hence backed out of that change.
+
+* User manual
+
+  - Documentation generation moved to doxygen 1.8.16 (was 1.8.14).
+
+
 WCSLIB version 6.3 (2019/07/12)
 -------------------------------
 
@@ -2871,4 +2885,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 6.3.1.1 2019/07/12 07:34:37 mcalabre Exp $
+$Id: CHANGES,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
