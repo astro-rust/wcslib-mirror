@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: wcslint.keyrec,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
+# $Id: wcslint.keyrec,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # List of FITS header keyrecords, many of them invalid, for testing 'wcslint'
