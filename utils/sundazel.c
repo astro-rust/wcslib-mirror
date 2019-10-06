@@ -1,4 +1,4 @@
-// $Id: sundazel.c,v 0.2 2019/10/06 06:35:54 mcalabre Exp $
+// $Id: sundazel.c,v 0.3 2019/10/06 07:35:51 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
@@ -15,35 +15,37 @@ int refract(double el, double *corr);
 const double lng = +151.18130;
 const double lat =  -33.85865;
 const double tz  =  +10.0;
-const double el0 = -0.2667;
 
 char usage[] =
 "Usage: sundazel [option] [yyyymmdd]\n"
 "\n"
 "sundazel computes the time (AEST, without DST correction) of the Sun's\n"
-"passage through the specified azimuth or apparent elevation, rising or\n"
-"setting, for 7 Sorrie St, Balmain on the specified date (default today).\n"
+"passage through the specified azimuth or apparent elevation (i.e. corrected\n"
+"for refraction), rising or setting, for 7 Sorrie St, Balmain on the\n"
+"specified date (default today).\n"
 "Also printed is the complementary apparent elevation or azimuth, in deg.\n"
 "\n"
 "Options:\n"
 "  -a <az>      Solar azimuth (deg).\n"
 "  -r <el>      Apparent Solar elevation, rising  (deg).\n"
 "  -s <el>      Apparent Solar elevation, setting (deg).\n"
+"  -R           Sunrise.\n"
+"  -S           Sunset.\n"
 "  -v           Also print the Sun's elevation (or azimuth), right ascension\n"
 "               and declination (deg), and the Equation of Time (min).\n"
 "\n"
-"If no options are specified, the default is to calculate sunset below\n"
-"apparent elevation -0.2667 deg, corresponding to last contact of the Sun's\n"
-"limb on the horizon\n"
+"Sunrise and sunset correspond to first/last contact of the Sun's limb on\n"
+"the horizon, corresponding to apparent elevation -0.267 deg.  If no\n"
+"options are specified, the default is to calculate the time of sunset\n"
 "If more than one option is specified, only the last is effective.\n";
 
 
 int main(int argc, char **argv)
 
 {
-  char   mode = 's';
+  char   mode = 'S';
   int    date = 0, i, iy, im, id, verbose = 0;
-  double azel = el0;
+  double azel = 0.0;
   time_t tloc;
   struct tm tmval;
 
@@ -65,6 +67,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "%s", usage);
         return 1;
       }
+      break;
+
+    case 'R':
+    case 'S':
+      // No arguments.
+      mode = argv[i][1];
       break;
 
     case 'v':
@@ -135,9 +143,12 @@ int main(int argc, char **argv)
 //                         r: the Sun rising  above the apparent elevation
 //                            specified in azel (deg), or
 //                         s: the Sun setting below the apparent elevation
-//                            specified in azel (deg).
-//   azel      double    For mode == 'a', the Solar azimuth required, else the
-//                       apparent elevation [deg].
+//                            specified in azel (deg),
+//                         R: sunrise,
+//                         S: sunset.
+//   azel      double    For mode == 'a', the Solar azimuth required; for
+//                       mode == 'r' or mode == 's', the apparent elevation
+//                       [deg].
 //   longitude double    The observer's longitude [deg].
 //   latitude  double    The observer's latitude [deg].
 //   year      int       Year.
@@ -151,7 +162,7 @@ int main(int argc, char **argv)
 //   utc       double*   UTC [hr].
 //   elaz      double*   For mode == 'a', the apparent Solar elevation at the
 //                       given azimuth, else the Solar azimuth at the given
-//                       apparent elevation [deg].
+//                       apparent elevation, or at sunrise/set [deg].
 //
 // Function return value:
 //             int       Status return value:
@@ -266,6 +277,12 @@ int sundazel(
     // Obliquity of the ecliptic (deg).
     double epsilon = 23.439 - 0.00000036*D;
 
+    // Sun-Earth distance (AU).
+    double R = 1.00014 - 0.01671*cos(g) - 0.00014*cos(2.0*g);
+
+    // Solar radius (deg).
+    double SD = 0.2666 / R;
+
     // Solar right ascension and declination (rad).
     lambda  *= D2R;
     epsilon *= D2R;
@@ -329,7 +346,13 @@ int sundazel(
 
     } else {
       // Sun at the specified apparent elevation, rising or setting.
-      double el = azel;
+      double el;
+      if (mode == 'R' || mode == 'S') {
+        // Sunrise/set.
+        el = -SD;
+      } else {
+        el = azel;
+      }
 
       // Correct for refraction.
       double corr;
@@ -347,7 +370,7 @@ int sundazel(
         return 2;
       }
 
-      if (mode == 'r') {
+      if (mode == 'r' || mode == 'R') {
         // Sun rising above the specified elevation.
         ha = -acos(cosha);
       } else {
