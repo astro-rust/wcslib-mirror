@@ -1,3 +1,5 @@
+// $Id: sundazel.c,v 0.2 2019/10/06 06:35:54 mcalabre Exp $
+
 #include <math.h>
 #include <time.h>
 #include <stdio.h>
@@ -8,29 +10,33 @@ int sundazel(char mode, double azel, double longitude, double latitude,
   int year, int month, int day,
   double *ra, double *dec, double *eot, double *utc, double *elaz);
 
+int refract(double el, double *corr);
+
 const double lng = +151.18130;
 const double lat =  -33.85865;
 const double tz  =  +10.0;
-const double el0 = -0.833;
+const double el0 = -0.2667;
 
 char usage[] =
 "Usage: sundazel [option] [yyyymmdd]\n"
 "\n"
 "sundazel computes the time (AEST, without DST correction) of the Sun's\n"
-"passage through the specified azimuth or elevation, rising or setting,\n"
-"for 7 Sorrie St, Balmain on the specified date (default today).\n"
-"Also printed is the complementary elevation or azimuth, in degrees.\n"
+"passage through the specified azimuth or apparent elevation, rising or\n"
+"setting, for 7 Sorrie St, Balmain on the specified date (default today).\n"
+"Also printed is the complementary apparent elevation or azimuth, in deg.\n"
 "\n"
 "Options:\n"
 "  -a <az>      Solar azimuth (deg).\n"
-"  -r <el>      Solar elevation, rising  (deg).\n"
-"  -s <el>      Solar elevation, setting (deg).\n"
-"  -v           Also print the Sun's right ascension and declination (deg),\n"
-"               and the Equation of Time (min).\n"
+"  -r <el>      Apparent Solar elevation, rising  (deg).\n"
+"  -s <el>      Apparent Solar elevation, setting (deg).\n"
+"  -v           Also print the Sun's elevation (or azimuth), right ascension\n"
+"               and declination (deg), and the Equation of Time (min).\n"
 "\n"
 "If no options are specified, the default is to calculate sunset below\n"
-"elevation -0.833 deg, which accounts for atmospheric refraction.\n"
+"apparent elevation -0.2667 deg, corresponding to last contact of the Sun's\n"
+"limb on the horizon\n"
 "If more than one option is specified, only the last is effective.\n";
+
 
 int main(int argc, char **argv)
 
@@ -63,6 +69,7 @@ int main(int argc, char **argv)
 
     case 'v':
       verbose = 1;
+      break;
 
     default:
       fprintf(stderr, "%s", usage);
@@ -101,18 +108,86 @@ int main(int argc, char **argv)
 
   } else {
     double aest = fmod(utc + tz + 0.5/60.0, 24.0);
+    printf("  %02d:%02d%8.2f", (int)aest, (int)(60*fmod(aest,1.0)), elaz);
     if (verbose) {
-      printf("%8.2f%8.2f%8.2f  %02d:%02d%8.2f\n", ra, dec, eot, (int)aest,
-             (int)(60*fmod(aest,1.0)), elaz);
-    } else {
-      printf("  %02d:%02d%8.2f\n", (int)aest, (int)(60*fmod(aest,1.0)), elaz);
+      printf("%8.2f%8.2f%8.2f", ra, dec, eot);
     }
+    printf("\n");
   }
 
   return 0;
 }
 
-//----------------------------------------------------------------------------
+//============================================================================
+// sundazel() - Compute UTC for the given Solar azimuth or elevation
+// -----------------------------------------------------------------
+// sundazel() computes the UTC for the given Solar azimuth or apparent
+// elevation.
+//
+// Corresponding to the computed UTC, also returned are the Solar right
+// ascension, declination, the Equation of Time, and either the Solar
+// elevation or azimuth.
+//
+// Given:
+//   mode      char      A single-character code indicating what UTC is
+//                       to be computed for:
+//                         a: the Sun's azimuth specified in azel (deg),
+//                         r: the Sun rising  above the apparent elevation
+//                            specified in azel (deg), or
+//                         s: the Sun setting below the apparent elevation
+//                            specified in azel (deg).
+//   azel      double    For mode == 'a', the Solar azimuth required, else the
+//                       apparent elevation [deg].
+//   longitude double    The observer's longitude [deg].
+//   latitude  double    The observer's latitude [deg].
+//   year      int       Year.
+//   month     int       Month.
+//   day       int       Day of month.
+//
+// Returned:
+//   ra        double*   Solar right ascension [deg].
+//   dec       double*   Solar declination [deg]
+//   eot       double*   Equation of Time [min].
+//   utc       double*   UTC [hr].
+//   elaz      double*   For mode == 'a', the apparent Solar elevation at the
+//                       given azimuth, else the Solar azimuth at the given
+//                       apparent elevation [deg].
+//
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//                         1: The Sun does not attain the requested azimuth or
+//                            apparent elevation on the date specified.
+//
+// Notes:
+//   1: Null pointers may be provided for any of the returned values that are
+//      not required.
+//
+//   2: Atmospheric refraction is accounted for using a simple model.
+//      Specify apparent elevation = 0 for the centre of the Sun observed to
+//      be on the horizon.
+//
+//   3: Sunrise/set is taken as the time of first/last contact of the Sun's
+//      limb with the horizon, whereas its apparent elevation refers to the
+//      centre of its disk.  Thus its 16 arcmin mean radius must be taken into
+//      account.  Set apparent elevation to -0°.2667 for sunrise/set on the
+//      horizon for an observer at sea level.
+//
+//   4. An adjustment to the rise/set elevation may be needed to account for
+//      the observer's altitude.
+//
+//   5: Twilight is defined to start and end when the Sun's elevation is
+//         -6 deg: Civil twilight,
+//        -12 deg: Nautical twilight,
+//        -18 deg: Astronomical twilight.
+//
+//   6: Formulae from aa.usno.navy.mil/faq/docs/SunApprox.php
+//                    aa.usno.navy.mil/faq/docs/GAST.php
+//
+//   7: Validated against ssd.jpl.nasa.gov/horizons.cgi
+//                    and www.esrl.noaa.gov/gmd/grad/solcalc
+//
+//============================================================================
 
 int sundazel(
   char   mode,
@@ -129,29 +204,6 @@ int sundazel(
   double *elaz)
 
 {
-  // Returns the UTC corresponding to the Sun's azimuth or elevation according
-  // to mode:
-  //   a) the Sun's azimuth specified in azel (deg),
-  //   r) the Sun rising  above the elevation specified in azel (deg), or
-  //   s) the Sun setting below the elevation specified in azel (deg).
-  //
-  // The observer's longitude and latitude are specified in degrees, and
-  // year, month, and day refer to UTC (time zone 0h).
-  //
-  // Corresponding to the computed UTC, also returned are the Solar right
-  // ascension (deg), declination (deg), the Equation of Time (min), and
-  // solar elevation (deg, for mode == a), or azimuth (deg, otherwise).
-  // Null pointers may be provided for quantities that are not required.
-  //
-  // Neither refraction nor the observer's elevation are accounted for.
-  // Set elevation to -0°.833 for sunrise/set on the horizon for an observer
-  // at sea level.
-  //
-  // Formulae from https://aa.usno.navy.mil/faq/docs/SunApprox.php
-  //           and https://aa.usno.navy.mil/faq/docs/GAST.php
-  // Validated against https://ssd.jpl.nasa.gov/horizons.cgi
-  //               and https://www.esrl.noaa.gov/gmd/grad/solcalc
-
   const double PI  = 3.141592653589793238462643;
   const double D2R = PI / 180.0;
   const double R2D = 180.0 / PI;
@@ -183,6 +235,9 @@ int sundazel(
                       - (3L*((4900L + jy + km)/100L))/4L
                       + day - 32075L) - 0.5;
 
+  // Number of days since epoch J2000.0.
+  double D0 = jd0 - 2451545.0;
+
   latitude *= D2R;
   double coslat = cos(latitude);
   double sinlat = sin(latitude);
@@ -194,11 +249,7 @@ int sundazel(
   double ut =  12.0 - lnghr;
 
   for (int i = 0; i < 2; i++) {
-    // Julian Date at rise/set time.
-    double jd = jd0 + ut/24.0;
-
-    // Number of days since epoch J2000.0.
-    double D = jd - 2451545.0;
+    double D = D0 + ut/24.0;
 
     // Mean longitude of the Sun, corrected for aberration (deg).
     double L = fmod(280.459 + 0.98564736*D, 360.0);
@@ -277,8 +328,15 @@ int sundazel(
       }
 
     } else {
-      // Sun at the specified elevation, rising or setting.
-      double sinel = sin(azel*D2R);
+      // Sun at the specified apparent elevation, rising or setting.
+      double el = azel;
+
+      // Correct for refraction.
+      double corr;
+      refract(el, &corr);
+      el -= corr;
+
+      double sinel = sin(el*D2R);
       cosha = (sinel - sindec*sinlat) / (cosdec*coslat);
 
       if (cosha < -1.0) {
@@ -301,17 +359,30 @@ int sundazel(
       ha *= R2D;
     }
 
-    // Local sidereal time of sunrise/set.
-    double lmst0 = (alpha + ha) / 15.0;
+    // Local apparent sidereal time of sunrise/set.
+    double last0 = (alpha + ha) / 15.0;
 
     // Greenwich mean sidereal time corresponding to UTC (hr).
-    double gmst = fmod(18.697374558 + 24.06570982441908*D, 24.0);
+    double gmst = fmod(6.697374558 + 0.06570982441908*D0 + 1.00273790935*ut,
+                       24.0);
 
-    // Local mean sidereal time corresponding to UTC (hr).
-    double lmst = fmod(gmst + lnghr, 24.0);
+    // Longitude of the ascending node of the Moon (deg).
+    double omega = 125.04 - 0.052954*D;
+
+    // Approximate nutation in longitude (hr).
+    double dpsi = -0.000319*sin(omega*D2R) - 0.000024*sin(2.0*L*D2R);
+
+    // Equation of the Equinoxes (hr).
+    double eqeq = dpsi*cos(epsilon);
+
+    // Greenwich apparent sidereal time corresponding to UTC (hr).
+    double gast = gmst + eqeq;
+
+    // Local apparent sidereal time corresponding to UTC (hr).
+    double last = fmod(gast + lnghr, 24.0);
 
     // UTC of sunrise/set.
-    ut = fmod(ut + (lmst0 - lmst)*1.00273790935, 24.0);
+    ut = fmod(ut + (last0 - last)*1.00273790935, 24.0);
 
     // Copy or compute values to be returned.
     if (i) {
@@ -343,8 +414,13 @@ int sundazel(
       // Elevation (or azimuth) at the specified azimuth (or elevation) (deg).
       if (elaz) {
         if (mode == 'a') {
-          // Compute the elevation.
+          // Compute the true elevation.
           *elaz = asin(cosha*cosdec*coslat + sindec*sinlat)*R2D;
+
+          // Correct for refraction.
+	  double corr;
+	  refract(*elaz, &corr);
+	  *elaz += corr;
 
         } else {
           // Compute the azimuth.
@@ -358,6 +434,58 @@ int sundazel(
       }
     }
   }
+
+  return 0;
+}
+
+
+//============================================================================
+// refract() - Compute a correction for atmospheric refraction
+// -----------------------------------------------------------
+// sundazel() computes an approximate correction for atmospheric refraction.
+//
+// Given:
+//   el        double    True (geometric) Solar elevation [deg].
+//
+// Returned:
+//   corr      double*   Correction to be added to the true Solar elevation to
+//                       give the apparent elevation [deg].
+//
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//
+// Notes:
+//   1: Formulae from www.esrl.noaa.gov/gmd/grad/solcalc/calcdetails.html
+//
+//============================================================================
+
+int refract(
+  double el,
+  double *corr)
+
+{
+  const double PI  = 3.141592653589793238462643;
+  const double D2R = PI / 180.0;
+
+  // Compute the correction in arcsec.
+  if (el < -0.575) {
+    *corr = -20.744 / tan(el*D2R);
+
+  } else if (el < 5.0) {
+    *corr = 1735.0 - (518.2 - (103.4 - (12.79 - 0.711*el)*el)*el)*el;
+
+  } else if (el < 85.0) {
+    double cotel = 1.0 / tan(el*D2R);
+    double cot2el = cotel*cotel;
+    *corr = (58.1 - (0.07 - 0.000086*cot2el)*cot2el)*cotel;
+
+  } else {
+    *corr = 0.0;
+  }
+
+  // Arcsec to degrees.
+  *corr /= 3600.0;
 
   return 0;
 }
