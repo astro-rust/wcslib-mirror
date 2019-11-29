@@ -12,6 +12,7 @@
 - @subpage diagnostics
 - @subpage vector
 - @subpage threads
+- @subpage limits
 - @subpage testing
 - @subpage fortran
 - @subpage pgsbox
@@ -40,7 +41,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: mainpage.dox,v 6.4.1.2 2019/11/29 04:40:19 mcalabre Exp $
 @endverbatim
 */
 
@@ -154,6 +155,11 @@ are provided by
 
   - <B>WCS.jl</B>, https://github.com/JuliaAstro/WCS.jl, a component of Julia
     Astro, https://github.com/JuliaAstro.
+
+An interface for the R programming language
+(https://en.wikipedia.org/wiki/R_(programming_language)) is available at
+
+  - <B>Rwcs</B>, https://github.com/asgr/Rwcs/ by Aaron Robotham.
 
 Recommended WCS-aware FITS image viewers:
 
@@ -439,11 +445,11 @@ memory for some of their members:
     tabfree() will then free it.  tabset() also allocates memory for the
     @a sense, @a p0, @a delta and @a extrema arrays.
 
-- disinit(): optionally allocates memory for the @ dtype, @ dp, and @ maxdis
+- disinit(): optionally allocates memory for the @a dtype, @a dp, and @a maxdis
     arrays.  disset() also allocates memory for a number of arrays that
-    hold distortion parmeters and intermediate values: @ axmap, @ Nhat,
-    @ offset, @ scale, @ iparm, and @ dparm, and also several private work
-    arrays: @ disp2x, @ disx2p, and @ tmpmem.
+    hold distortion parmeters and intermediate values: @a axmap, @a Nhat,
+    @a offset, @a scale, @a iparm, and @a dparm, and also several private work
+    arrays: @a disp2x, @a disx2p, and @a tmpmem.
 
 The caller may load data into these arrays but must not modify the struct
 members (i.e. the pointers) themselves or else memory leaks will result.
@@ -778,6 +784,29 @@ and wcsperr() use printf() which is thread-safe by the POSIX requirement on
 threads invoke these routines simultaneously their output is likely to be
 interleaved.
 */
+
+
+/** @page limits Limits
+While the FITS WCS standard imposes a limit of 99 on the number of image
+coordinate axes, WCSLIB has a limit of 32 on the number it can handle --
+enforced by wcsset(), though allowed by wcsinit().  This arises in wcsp2s()
+and wcss2p() from the use of the <EM>stat[]</EM> vector as a bit mask to
+indicate invalid pixel or world coordinate elements.
+
+In the unlikely event that it ever becomes necessary to handle more than 32
+axes, it would be a simple matter to modify the <EM>stat[]</EM> bit mask so
+that bit 32 applies to all axes beyond 31.  However, it was not considered
+worth introducing the various tests required just for the sake of pandering to
+unrealistic possibilities.
+
+In addition, tabs2p() uses a helper function, tabvox(), that has a hard-coded
+limit of 32 coordinate elements (matching the <EM>stat[]</EM> bit mask).
+While it would be a simple matter to generalise this by allocating memory from
+the heap, since tabvox() calls itself recursively and needs to be as fast as
+possible, again it was not considered worth pandering to unrealistic
+possibilities.
+*/
+
 
 
 /** @page testing Example code, testing and verification
