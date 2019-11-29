@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcs.c,v 6.4.1.2 2019/11/29 04:14:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2110,6 +2110,10 @@ int wcsset(struct wcsprm *wcs)
   }
 
   naxis = wcs->naxis;
+  if (32 < naxis) {
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+      "naxis must not exceed 32 (got %d)", naxis);
+  }
 
 
   /* Non-linear celestial axes present? */
@@ -2451,6 +2455,16 @@ int wcsset(struct wcsprm *wcs)
   wcsutil_null_fill(72, wcs->specsys);
   wcsutil_null_fill(72, wcs->ssysobs);
   wcsutil_null_fill(72, wcs->ssyssrc);
+
+  /* MJDREF defaults to zero if no reference date keywords were defined. */
+  if (wcs->dateref[0] == '\0') {
+    if (undefined(wcs->mjdref[0])) {
+      wcs->mjdref[0] = 0.0;    
+    }
+    if (undefined(wcs->mjdref[1])) {
+      wcs->mjdref[1] = 0.0;    
+    }
+  }
 
   wcs->flag = WCSSET;
 
