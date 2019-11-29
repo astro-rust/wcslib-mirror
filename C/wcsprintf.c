@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsprintf.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsprintf.c,v 6.4.1.2 2019/11/29 04:17:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -53,6 +53,8 @@ int wcsprintf_set(FILE *wcsout)
 
   } else {
     /* Output to buffer. */
+    wcsprintf_file = 0x0;
+
     if (wcsprintf_buff == 0x0) {
       /* Allocate a buffer. */
       wcsprintf_buff = malloc(1024);
