@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: tab.c,v 6.4.1.2 2019/11/29 04:16:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1169,6 +1169,12 @@ next:
 
 /*--------------------------------------------------------------------------*/
 
+/* Helper functions used only by tabs2x(). */
+static int tabedge(struct tabprm *);
+static int tabrow(struct tabprm *, const double *);
+static int tabvox(struct tabprm *, const double *, int, double **,
+                  unsigned int *);
+
 int tabs2x(
   struct tabprm* tab,
   int ncoord,
@@ -1179,10 +1185,6 @@ int tabs2x(
 
 {
   static const char *function = "tabs2x";
-
-  int tabedge(struct tabprm *);
-  int tabrow(struct tabprm *, const double *);
-  int tabvox(struct tabprm *, const double *, int, double **, unsigned int *);
 
   int edge, i, ic, iv, k, *Km, M, m, n, nv, offset, status;
   double *dcrd, delta, *Psi, psi_m, **tabcoord, upsilon;
@@ -1519,7 +1521,7 @@ int tabrow(struct tabprm* tab, const double *wp)
 * dissect the voxel.  It is ignored when tabvox() is called from outside
 * (level == 0).
 *
-* It is assumed that the image dimensions are no greater than 16.
+* It is assumed that the image dimensions are no greater than 32.
 ----------------------------------------------------------------------------*/
 
 int tabvox(
@@ -1531,9 +1533,9 @@ int tabvox(
 
 {
   int i, M, m;
-  unsigned int eq, et, gt, iv, jv, lt, nv, vox2[16];
+  unsigned int eq, et, gt, iv, jv, lt, nv, vox2[32];
   const double tol = 1e-10;
-  double coord[16], *cp, dv, w, wgt;
+  double coord[32], *cp, dv, w, wgt;
 
   M = tab->M;
 
