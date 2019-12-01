@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsfix.c,v 6.4.1.2 2019/12/01 05:25:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -780,7 +780,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   strncpy(msg, "Changed units:", 512);
 
   for (i = 0; i < wcs->naxis; i++) {
-    strncpy(orig_unit, wcs->cunit[i], 72);
+    strncpy(orig_unit, wcs->cunit[i], 71);
     result = wcsutrne(ctrl, wcs->cunit[i], &(wcs->err));
     if (result == 0 || result == 12) {
       msglen = strlen(msg);
