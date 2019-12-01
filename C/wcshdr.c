@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcshdr.c,v 6.4.1.2 2019/12/01 05:36:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1949,13 +1949,13 @@ void wcshdo_tpdterm(
     k = degree - (m - nTPD[degree-1]);
 
     if (k < 0) {
-      strncpy(term, "rrrrrrrrr", degree);
+      memcpy(term, "rrrrrrrrr", degree);
     } else if (direct) {
-      strncpy(term, "xxxxxxxxx", k);
-      strncpy(term+k, "yyyyyyyyy", degree-k);
+      memcpy(term, "xxxxxxxxx", k);
+      memcpy(term+k, "yyyyyyyyy", degree-k);
     } else {
-      strncpy(term, "yyyyyyyyy", k);
-      strncpy(term+k, "xxxxxxxxx", degree-k);
+      memcpy(term, "yyyyyyyyy", k);
+      memcpy(term+k, "xxxxxxxxx", degree-k);
     }
 
     term[degree] = '\0';
