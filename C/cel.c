@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: cel.c,v 6.4.1.2 2019/12/01 04:19:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -285,6 +285,9 @@ int celset(struct celprm *cel)
         } else if (latp < -90.0) {
           latp = -90.0;
         }
+
+        /* Avert a spurious compiler warning. */
+	u = v = 0.0;
 
       } else {
         slz = slat0/z;
