@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsutil.c,v 6.4.1.2 2019/12/01 05:41:12 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -346,7 +346,7 @@ static const char *wcsutil_dot_to_locale(const char *inbuf, char *outbuf)
 
     for ( ; *inbuf; inbuf++) {
       if (*inbuf == '.') {
-        strncpy(out, decimal_point, decimal_point_len);
+        memcpy(out, decimal_point, decimal_point_len);
         out += decimal_point_len;
       } else {
         *out++ = *inbuf;
