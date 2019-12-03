@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsgrid.c,v 6.4.1.2 2019/12/03 05:55:04 mcalabre Exp $
 *=============================================================================
 *
 * wcsgrid extracts the WCS keywords for an image from the specified FITS file
@@ -62,6 +62,7 @@ char usage[] =
 
 #include <wcshdr.h>
 #include <wcsfix.h>
+#include <wcsutil.h>
 #include <wcs.h>
 #include <getwcstab.h>
 
@@ -98,10 +99,12 @@ int main(int argc, char **argv)
       }
 
       if (argv[i][2] == '/') {
-        strncpy(pgdev+1, argv[i]+3, 15);
+        strncpy(pgdev+1, argv[i]+3, 12);
       } else {
-        strncpy(pgdev+1, argv[i]+2, 15);
+        strncpy(pgdev+1, argv[i]+2, 12);
       }
+      wcsutil_null_fill(-16, pgdev);
+
       break;
 
     case 'h':
