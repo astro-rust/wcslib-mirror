@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgtest.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: cpgtest.c,v 6.4.1.2 2019/12/03 06:15:29 mcalabre Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -268,8 +268,8 @@ int main()
   printf("\nZ versus time plot\n");
 
   /* Function types. */
-  strncpy(fcode[0], "Lin ", 4);
-  strncpy(fcode[1], "Log ", 4);
+  memcpy(fcode[0], "Lin ", 4);
+  memcpy(fcode[1], "Log ", 4);
 
   /* Reference pixel coordinates. */
   nldprm[0] =   0.5;
@@ -1150,8 +1150,8 @@ int main()
   trc[1] = naxis[1] + 0.5;
 
   /* Function types. */
-  strncpy(fcode[0], "Lin ", 4);
-  strncpy(fcode[1], "Lin ", 4);
+  memcpy(fcode[0], "Lin ", 4);
+  memcpy(fcode[1], "Lin ", 4);
 
   /* Reference pixel coordinates. */
   nldprm[0] = 0.5;

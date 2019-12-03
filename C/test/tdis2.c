@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis2.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: tdis2.c,v 6.4.1.2 2019/12/03 06:14:52 mcalabre Exp $
 *=============================================================================
 *
 * tdis2 tests wcssub()'s handling of distortion functions.  Input comes from
@@ -110,7 +110,7 @@ int main(int argc, char *argv[])
         continue;
       }
 
-      strncpy(header+k, keyrec, 80);
+      memcpy(header+k, keyrec, 80);
       k += 80;
       nkeyrec++;
 
