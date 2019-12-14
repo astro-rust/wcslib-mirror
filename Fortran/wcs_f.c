@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcs_f.c,v 6.4.1.2 2019/12/14 02:15:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -205,13 +205,11 @@ int wcsput_(
     wcsp->flag = 0;
     break;
   case WCS_CUNIT:
-    strncpy(wcsp->cunit[i0], cvalp, 72);
-    wcsutil_null_fill(72, wcsp->cunit[i0]);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->cunit[i0]);
     wcsp->flag = 0;
     break;
   case WCS_CTYPE:
-    strncpy(wcsp->ctype[i0], cvalp, 72);
-    wcsutil_null_fill(72, wcsp->ctype[i0]);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->ctype[i0]);
     wcsp->flag = 0;
     break;
   case WCS_LONPOLE:
@@ -248,8 +246,7 @@ int wcsput_(
   case WCS_PS:
     (wcsp->ps + wcsp->nps)->i = *i;
     (wcsp->ps + wcsp->nps)->m = *j;
-    strncpy((wcsp->ps + wcsp->nps)->value, cvalp, 72);
-    wcsutil_null_fill(72, (wcsp->ps + wcsp->nps)->value);
+    wcsutil_strcvt(72, '\0', cvalp, (wcsp->ps + wcsp->nps)->value);
     (wcsp->nps)++;
     wcsp->flag = 0;
     break;
@@ -272,7 +269,7 @@ int wcsput_(
 
   case WCS_ALT:
     wcsp->alt[0] = cvalp[0];
-    wcsutil_null_fill(4, wcsp->alt);
+    memset((wcsp->alt)+1, '\0', 3);
     break;
   case WCS_COLNUM:
     wcsp->colnum = *ivalp;
@@ -282,8 +279,7 @@ int wcsput_(
     break;
 
   case WCS_CNAME:
-    strncpy(wcsp->cname[i0], cvalp, 72);
-    wcsutil_null_fill(72, wcsp->cname[i0]);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->cname[i0]);
     break;
   case WCS_CRDER:
     wcsp->crder[i0] = *dvalp;
@@ -299,33 +295,26 @@ int wcsput_(
     break;
 
   case WCS_WCSNAME:
-    strncpy(wcsp->wcsname, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->wcsname);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->wcsname);
     break;
 
   case WCS_TIMESYS:
-    strncpy(wcsp->timesys, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->timesys);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->timesys);
     break;
   case WCS_TREFPOS:
-    strncpy(wcsp->trefpos, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->trefpos);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->trefpos);
     break;
   case WCS_TREFDIR:
-    strncpy(wcsp->trefdir, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->trefdir);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->trefdir);
     break;
   case WCS_PLEPHEM:
-    strncpy(wcsp->plephem, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->plephem);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->plephem);
     break;
   case WCS_TIMEUNIT:
-    strncpy(wcsp->timeunit, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->timeunit);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->timeunit);
     break;
   case WCS_DATEREF:
-    strncpy(wcsp->dateref, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->dateref);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->dateref);
     break;
   case WCS_MJDREF:
     wcsp->mjdref[i0] = *dvalp;
@@ -335,20 +324,16 @@ int wcsput_(
     break;
 
   case WCS_DATEOBS:
-    strncpy(wcsp->dateobs, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->dateobs);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->dateobs);
     break;
   case WCS_DATEBEG:
-    strncpy(wcsp->datebeg, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->datebeg);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->datebeg);
     break;
   case WCS_DATEAVG:
-    strncpy(wcsp->dateavg, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->dateavg);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->dateavg);
     break;
   case WCS_DATEEND:
-    strncpy(wcsp->dateend, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->dateend);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->dateend);
     break;
   case WCS_MJDOBS:
     wcsp->mjdobs = *dvalp;
@@ -398,23 +383,19 @@ int wcsput_(
     wcsp->obsgeo[i0] = *dvalp;
     break;
   case WCS_OBSORBIT:
-    strncpy(wcsp->obsorbit, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->obsorbit);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->obsorbit);
     break;
   case WCS_RADESYS:
-    strncpy(wcsp->radesys, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->radesys);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->radesys);
     break;
   case WCS_EQUINOX:
     wcsp->equinox = *dvalp;
     break;
   case WCS_SPECSYS:
-    strncpy(wcsp->specsys, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->specsys);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->specsys);
     break;
   case WCS_SSYSOBS:
-    strncpy(wcsp->ssysobs, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->ssysobs);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->ssysobs);
     break;
   case WCS_VELOSYS:
     wcsp->velosys = *dvalp;
@@ -423,8 +404,7 @@ int wcsput_(
     wcsp->zsource = *dvalp;
     break;
   case WCS_SSYSSRC:
-    strncpy(wcsp->ssyssrc, cvalp, 72);
-    wcsutil_null_fill(72, wcsp->ssyssrc);
+    wcsutil_strcvt(72, '\0', cvalp, wcsp->ssyssrc);
     break;
   case WCS_VELANGL:
     wcsp->velangl = *dvalp;
@@ -510,15 +490,13 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_CUNIT:
     for (i = 0; i < naxis; i++) {
-      strncpy(cvalp, wcsp->cunit[i], 72);
-      wcsutil_blank_fill(72, cvalp);
+      wcsutil_strcvt(72, ' ', wcsp->cunit[i], cvalp);
       cvalp += 72;
     }
     break;
   case WCS_CTYPE:
     for (i = 0; i < naxis; i++) {
-      strncpy(cvalp, wcsp->ctype[i], 72);
-      wcsutil_blank_fill(72, cvalp);
+      wcsutil_strcvt(72, ' ', wcsp->ctype[i], cvalp);
       cvalp += 72;
     }
     break;
@@ -558,8 +536,7 @@ int wcsget_(const int *wcs, const int *what, void *value)
       *(dvalp++) = (wcsp->ps + k)->i;
       *(dvalp++) = (wcsp->ps + k)->m;
       cvalp += 2*sizeof(double);
-      strncpy(cvalp, (wcsp->ps + k)->value, 72);
-      wcsutil_blank_fill(72, cvalp);
+      wcsutil_strcvt(72, ' ', (wcsp->ps + k)->value, cvalp);
       cvalp += 72;
     }
     break;
@@ -586,8 +563,7 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
 
   case WCS_ALT:
-    strncpy(cvalp, wcsp->alt, 4);
-    wcsutil_blank_fill(4, cvalp);
+    wcsutil_strcvt(4, ' ', wcsp->alt, cvalp);
     break;
   case WCS_COLNUM:
     *ivalp = wcsp->colnum;
@@ -600,8 +576,7 @@ int wcsget_(const int *wcs, const int *what, void *value)
 
   case WCS_CNAME:
     for (i = 0; i < naxis; i++) {
-      strncpy(cvalp, wcsp->cname[i], 72);
-      wcsutil_blank_fill(72, cvalp);
+      wcsutil_strcvt(72, ' ', wcsp->cname[i], cvalp);
       cvalp += 72;
     }
     break;
@@ -627,33 +602,26 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
 
   case WCS_WCSNAME:
-    strncpy(cvalp, wcsp->wcsname, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->wcsname, cvalp);
     break;
 
   case WCS_TIMESYS:
-    strncpy(cvalp, wcsp->timesys, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->timesys, cvalp);
     break;
   case WCS_TREFPOS:
-    strncpy(cvalp, wcsp->trefpos, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->trefpos, cvalp);
     break;
   case WCS_TREFDIR:
-    strncpy(cvalp, wcsp->trefdir, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->trefdir, cvalp);
     break;
   case WCS_PLEPHEM:
-    strncpy(cvalp, wcsp->plephem, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->plephem, cvalp);
     break;
   case WCS_TIMEUNIT:
-    strncpy(cvalp, wcsp->timeunit, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->timeunit, cvalp);
     break;
   case WCS_DATEREF:
-    strncpy(cvalp, wcsp->dateref, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->dateref, cvalp);
     break;
   case WCS_MJDREF:
     *(dvalp++) = wcsp->mjdref[0];
@@ -664,20 +632,16 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
 
   case WCS_DATEOBS:
-    strncpy(cvalp, wcsp->dateobs, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->dateobs, cvalp);
     break;
   case WCS_DATEBEG:
-    strncpy(cvalp, wcsp->datebeg, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->datebeg, cvalp);
     break;
   case WCS_DATEAVG:
-    strncpy(cvalp, wcsp->dateavg, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->dateavg, cvalp);
     break;
   case WCS_DATEEND:
-    strncpy(cvalp, wcsp->dateend, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->dateend, cvalp);
     break;
   case WCS_MJDOBS:
     *dvalp = wcsp->mjdobs;
@@ -729,23 +693,19 @@ int wcsget_(const int *wcs, const int *what, void *value)
     }
     break;
   case WCS_OBSORBIT:
-    strncpy(cvalp, wcsp->obsorbit, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->obsorbit, cvalp);
     break;
   case WCS_RADESYS:
-    strncpy(cvalp, wcsp->radesys, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->radesys, cvalp);
     break;
   case WCS_EQUINOX:
     *dvalp = wcsp->equinox;
     break;
   case WCS_SPECSYS:
-    strncpy(cvalp, wcsp->specsys, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->specsys, cvalp);
     break;
   case WCS_SSYSOBS:
-    strncpy(cvalp, wcsp->ssysobs, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->ssysobs, cvalp);
     break;
   case WCS_VELOSYS:
     *dvalp = wcsp->velosys;
@@ -754,8 +714,7 @@ int wcsget_(const int *wcs, const int *what, void *value)
     *dvalp = wcsp->zsource;
     break;
   case WCS_SSYSSRC:
-    strncpy(cvalp, wcsp->ssyssrc, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', wcsp->ssyssrc, cvalp);
     break;
   case WCS_VELANGL:
     *dvalp = wcsp->velangl;
@@ -774,12 +733,10 @@ int wcsget_(const int *wcs, const int *what, void *value)
     *(void **)value = wcsp->wtb;
     break;
   case WCS_LNGTYP:
-    strncpy(cvalp, wcsp->lngtyp, 4);
-    wcsutil_blank_fill(4, cvalp);
+    wcsutil_strcvt(4, ' ', wcsp->lngtyp, cvalp);
     break;
   case WCS_LATTYP:
-    strncpy(cvalp, wcsp->lattyp, 4);
-    wcsutil_blank_fill(4, cvalp);
+    wcsutil_strcvt(4, ' ', wcsp->lattyp, cvalp);
     break;
   case WCS_LNG:
     *ivalp = wcsp->lng + 1;
@@ -925,16 +882,17 @@ int wcsprt_(const int *wcs)
 
 /*--------------------------------------------------------------------------*/
 
-/* prefix should be null-terminated, or else of length 72 in which case
- * trailing blanks are not significant. */
+/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+ * length less than but not exceeding 72 and trailing blanks are preserved.
+ * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
 
 int wcsperr_(int *wcs, const char prefix[72])
 
 {
-  char prefix_[72];
+  char prefix_[73];
 
-  strncpy(prefix_, prefix, 72);
-  wcsutil_null_fill(72, prefix_);
+  wcsutil_strcvt(72, '\0', prefix, prefix_);
+  prefix_[72] = '\0';
 
   /* This may or may not force the Fortran I/O buffers to be flushed. */
   /* If not, try CALL FLUSH(6) before calling WCSPERR in the Fortran code. */
@@ -1017,18 +975,29 @@ int wcsmix_(
 
 /*--------------------------------------------------------------------------*/
 
-int wcssptr_(struct wcsprm *wcs, int *i, char ctype[9])
+int wcssptr_(
+  struct wcsprm *wcs,
+  int *i,
+  char ctype[8])
 
 {
-  int status = wcssptr(wcs, i, ctype);
-  wcsutil_blank_fill(9, ctype);
+  char ctype_[9];
+
+  wcsutil_strcvt(8, ' ', ctype, ctype_);
+  ctype_[8] = '\0';
+
+  int status = wcssptr(wcs, i, ctype_);
+
+  wcsutil_strcvt(8, ' ', ctype_, ctype);
 
   return status;
 }
 
 /*--------------------------------------------------------------------------*/
 
-int wcscopy_(const int *wcssrc, int *wcsdst)
+int wcscopy_(
+  const int *wcssrc,
+  int *wcsdst)
 
 {
   return wcscopy(1, (const struct wcsprm *)wcssrc, (struct wcsprm *)wcsdst);
@@ -1036,9 +1005,10 @@ int wcscopy_(const int *wcssrc, int *wcsdst)
 
 /*--------------------------------------------------------------------------*/
 
-void wcslib_version_(char *wcsver, int nchr)
+void wcslib_version_(
+  char *wcsver,
+  int  nchr)
 
 {
-  strncpy(wcsver, wcslib_version(0x0), nchr);
-  wcsutil_blank_fill(nchr, wcsver);
+  wcsutil_strcvt(nchr, ' ', wcslib_version(0x0), wcsver);
 }

@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: fitshdr_f.c,v 6.4.1.2 2019/12/14 02:19:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -72,7 +72,8 @@ int keyidput_(int *keyid, const int *i, const int *what, const void *value)
 
   switch (*what) {
   case KEYID_NAME:
-    strncpy(kidp->name, cvalp, 8);
+    /* Only eight characters need be given. */
+    wcsutil_strcvt(8, ' ', cvalp, kidp->name);
     kidp->name[8] = '\0';
     wcsutil_null_fill(12, kidp->name);
     break;
@@ -104,8 +105,7 @@ int keyidget_(const int *keyid, const int *i, const int *what, void *value)
 
   switch (*what) {
   case KEYID_NAME:
-    strncpy(cvalp, keyidp->name, 12);
-    wcsutil_blank_fill(12, cvalp);
+    wcsutil_strcvt(12, ' ', keyidp->name, cvalp);
     break;
   case KEYID_COUNT:
     *ivalp = keyidp->count;
@@ -166,8 +166,7 @@ int keyget_(
     break;
   case KEY_KEYWORD:
     *nc = strlen(keyp->keyword);
-    strncpy(cvalp, keyp->keyword, 12);
-    wcsutil_blank_fill(12, cvalp);
+    wcsutil_strcvt(12, ' ', keyp->keyword, cvalp);
     break;
   case KEY_TYPE:
     *ivalp = keyp->type;
@@ -217,8 +216,7 @@ int keyget_(
     case 8:
       /* String or part of a continued string. */
       *nc = strlen(keyp->keyvalue.s);
-      strncpy(cvalp, keyp->keyvalue.s, 72);
-      wcsutil_blank_fill(72, cvalp);
+      wcsutil_strcvt(72, ' ', keyp->keyvalue.s, cvalp);
       break;
     default:
       /* No value. */
@@ -230,8 +228,7 @@ int keyget_(
     break;
   case KEY_COMMENT:
     *nc = strlen(keyp->comment);
-    strncpy(cvalp, keyp->comment, 84);
-    wcsutil_blank_fill(84, cvalp);
+    wcsutil_strcvt(84, ' ', keyp->comment, cvalp);
     break;
   default:
     return 1;
