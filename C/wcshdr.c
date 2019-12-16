@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 6.4.1.2 2019/12/01 05:36:29 mcalabre Exp $
+  $Id: wcshdr.c,v 6.4.1.3 2019/12/16 04:46:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -505,12 +505,12 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   const int  nTPD[] = {1, 4, 7, 12, 17, 24, 31, 40, 49, 60};
 
   char alt, comment[72], ctemp[32], *ctypei, format[16], fmt01[8],
-       keyvalue[96], keyword[16], *kp, *kp0, obsg[8] = "OBSG?",
+       keyvalue[96], keyword[16], *kp, obsg[8] = "OBSG?",
        obsgeo[8] = "OBSGEO-?", pq, ptype, xtype, term[16], timeunit[16],
        tpdsrc[24], xyz[] = "XYZ";
   int  *axmap, bintab, *colax, colnum, degree, direct = 0, doaux = 0, dofmt,
-       dosip, dotpd, dotpv, i, idis, idp, *iparm, j, jhat, k, m, naxis,
-       ncoeff, Nhat, p, pixlist, precision, primage, q, status = 0;
+       dosip, dotpd, dotpv, i, idis, idp, *iparm, j, jhat, k, kp0, kpi, m,
+       naxis, ncoeff, Nhat, p, pixlist, precision, primage, q, status = 0;
   double *dparm, keyval;
   struct disprm *dis;
   struct dpkey  *keyp;
@@ -1329,18 +1329,18 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     dis = wcs->lin.dispre;
     if (dofmt) {
       keyp = dis->dp;
-      kp0  = keyvalue + 2;
+      kp0  = 2;
       for (idp = 0; idp < dis->ndp; idp++, keyp++) {
         cp = strchr(keyp->field, '.') + 1;
         if (strncmp(cp, "SIP.", 4) != 0) continue;
         wcsutil_double2str(keyvalue, "%20.13E", dpkeyd(keyp));
 
-        kp = keyvalue + 15;
-        while (kp0 < kp && *kp == '0') kp--;
-        kp0 = kp;
+        kpi = 15;
+        while (kp0 < kpi && keyvalue[kpi] == '0') kpi--;
+        kp0 = kpi;
       }
 
-      precision = kp0 - (keyvalue + 2);
+      precision = kp0 - 2;
       if (precision < 1)  precision = 1;
       if (13 < precision) precision = 13;
       sprintf(format, "%%20.%dE", precision);
@@ -1876,8 +1876,8 @@ void wcshdo_format(
   char *format)
 
 {
-  char *cp, *cp0, cval[24];
-  int  i, expmax, expon, nsig, precision;
+  char cval[24];
+  int  cp0, cpi, i, expmax, expon, nsig, precision;
 
   if (fmt == 'G') {
     fmt = 'f';
@@ -1889,22 +1889,22 @@ void wcshdo_format(
     }
   }
 
-  cp0 = cval + 2;
+  cp0 = 2;
   expmax = -999;
   for (i = 0; i < nval; i++) {
     /* Double precision has at least 15 significant digits, and up to 17:  */
     /* http://en.wikipedia.org/wiki/Double-precision_floating-point_format */
     wcsutil_double2str(cval, "%21.14E", val[i]);
 
-    cp = cval + 16;
-    while (cp0 < cp && *cp == '0') cp--;
-    cp0 = cp;
+    cpi = 16;
+    while (cp0 < cpi && cval[cpi] == '0') cpi--;
+    cp0 = cpi;
 
     sscanf(cval+18, "%d", &expon);
     if (expmax < expon) expmax = expon;
   }
 
-  nsig = cp0 - (cval + 2) + 1;
+  nsig = cp0 - 1;
 
 
   if (fmt == 'f') {
