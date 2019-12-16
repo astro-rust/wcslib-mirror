@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcspih.l,v 6.4.1.2 2019/12/16 03:22:01 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -111,6 +111,7 @@ INLINE " "*(\/.*)?
 %{
 #include <math.h>
 #include <setjmp.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -220,7 +221,8 @@ jmp_buf wcspih_abort_jmp_env;
 	int  altlin, alts[27], distran, distype, dpq[27], dssflag, gotone,
 	     ialt, inttmp, ipass, ipx, ix, jx, naxis, ndp[27], ndq[27],
 	     nother, *npptr, nps[27], npass, npv[27], nvalid, rectype,
-	     sipflag, status, valtype, voff, watflag, watn;
+	     sipflag, status, valtype, watflag, watn;
+	ptrdiff_t voff;
 	double dbltmp, dbl2tmp[2], dsstmp[20];
 	void *vptr, *wptr;
 	struct disprm *disp, distem;
