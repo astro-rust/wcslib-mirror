@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 6.4.1.2 2019/12/14 02:19:33 mcalabre Exp $
+  $Id: fitshdr_f.c,v 6.4.1.3 2019/12/16 05:47:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -165,7 +165,7 @@ int keyget_(
     *ivalp = keyp->status;
     break;
   case KEY_KEYWORD:
-    *nc = strlen(keyp->keyword);
+    *nc = (int)(strlen(keyp->keyword));
     wcsutil_strcvt(12, ' ', keyp->keyword, cvalp);
     break;
   case KEY_TYPE:
@@ -215,7 +215,7 @@ int keyget_(
       break;
     case 8:
       /* String or part of a continued string. */
-      *nc = strlen(keyp->keyvalue.s);
+      *nc = (int)(strlen(keyp->keyvalue.s));
       wcsutil_strcvt(72, ' ', keyp->keyvalue.s, cvalp);
       break;
     default:
@@ -227,7 +227,7 @@ int keyget_(
     *ivalp = keyp->ulen;
     break;
   case KEY_COMMENT:
-    *nc = strlen(keyp->comment);
+    *nc = (int)(strlen(keyp->comment));
     wcsutil_strcvt(84, ' ', keyp->comment, cvalp);
     break;
   default:
