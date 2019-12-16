@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 6.4.1.3 2019/12/12 02:32:25 mcalabre Exp $
+  $Id: wcsfix.c,v 6.4.1.4 2019/12/16 04:38:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -283,7 +283,7 @@ static void write_date(char *buf, int hour, int minute, double sec)
 static char *newline(char **cp)
 
 {
-  int k;
+  size_t k;
 
   if ((k = strlen(*cp))) {
     *cp += k;
@@ -604,7 +604,8 @@ int obsfix(int ctrl, struct wcsprm *wcs)
   const double e2 = (2.0 - f)*f;
 
   char   *cp, infomsg[256];
-  int    havelbh = 7, havexyz = 7, i, k, status;
+  int    havelbh = 7, havexyz = 7, i, status;
+  size_t k;
   double coslat, coslng, d, hgt, lat, lng, n, r2, rho, sinlat, sinlng, x, y,
          z, zeta;
   struct wcserr **err;
@@ -802,8 +803,9 @@ int unitfix(int ctrl, struct wcsprm *wcs)
 {
   const char *function = "unitfix";
 
-  int  i, msglen, result, status = FIXERR_NO_CHANGE;
-  char orig_unit[72], msg[512], msgtmp[192];
+  char   orig_unit[72], msg[512], msgtmp[192];
+  int    i, result, status = FIXERR_NO_CHANGE;
+  size_t msglen;
   struct wcserr **err;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
