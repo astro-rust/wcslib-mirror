@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsbth.l,v 6.4.1.2 2019/12/16 03:11:53 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -114,6 +114,7 @@ INLINE " "*(\/.*)?
 %{
 #include <math.h>
 #include <setjmp.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -197,8 +198,8 @@ int wcsbth(
    yyless(): put yytext followed by a blank back onto the input stream. */
 #define WCSBTH_PUTBACK \
   sprintf(strtmp, "%s ", yytext); \
-  itmp = strlen(strtmp); \
-  while (itmp) unput(strtmp[--itmp]);
+  iz = strlen(strtmp); \
+  while (iz) unput(strtmp[--iz]);
 
 /* These global variables are required by YY_INPUT. */
 static char *wcsbth_hdr;
@@ -255,7 +256,9 @@ jmp_buf wcsbth_abort_jmp_env;
 	char *cptr, *errmsg, errtxt[80], exclude[1000], gotone, *hptr, *keep,
 	     *keyname, *keyrec, ptype, strtmp[80];
 	int  altlin, ialt, icol, incl, imherit, inttmp, ipass, ipx, itmp, ix,
-	     jx, keytype, nother, nsel, npass, nvalid, status, valtype, voff;
+	     jx, keytype, nother, nsel, npass, nvalid, status, valtype;
+	ptrdiff_t voff;
+	size_t iz;
 	double dbltmp, dbl2tmp[2];
 	void   *vptr, *wptr;
 	struct wcsbth_alts alts;
