@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.c,v 6.4.1.2 2019/12/01 05:10:35 mcalabre Exp $
+  $Id: wcserr.c,v 6.4.1.3 2019/12/16 04:35:27 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -158,7 +158,7 @@ int wcserr_set(
 int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
 
 {
-  int msglen;
+  size_t msglen;
 
   if (src == 0x0) {
     if (dst) {
