@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 6.4.1.2 2019/11/29 04:14:40 mcalabre Exp $
+  $Id: wcs.c,v 6.4.1.3 2019/12/16 04:31:55 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2156,17 +2156,20 @@ int wcsset(struct wcsprm *wcs)
 
       /* Keep the keywords in axis-order to aid debugging. */
       keyp = dis->dp;
+      dis->ndp = 0;
 
       sprintf(dpq+2, "%d", wcs->lng+1);
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
+      dis->ndp += 3;
 
       /* Copy distortion parameters for the longitude axis. */
       for (k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lng+1) continue;
         sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+        dis->ndp++;
       }
 
       /* Now the latitude axis. */
@@ -2174,14 +2177,14 @@ int wcsset(struct wcsprm *wcs)
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
+      dis->ndp += 3;
 
       for (k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lat+1) continue;
         sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+        dis->ndp++;
       }
-
-      dis->ndp = keyp - dis->dp;
 
       /* Erase PVi_ma associated with the celestial axes. */
       n = 0;
