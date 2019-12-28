@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: doxextr.l,v 6.4.1.2 2019/12/28 04:28:15 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -108,20 +108,21 @@ DASH {WS1}-{WS1}
 	             int *ilist);
 	void endspecial(int *special);
 	void printe(const char *text, const char *name);
+
+	*listype = '-';
+	memset(name, 0, 32);
 	
-	ilist   = 0;
-	listndt[0] = -1;
-	listype[0] = '-';
-	lmore   = 0;
-	*name   = '\0';
-	nfunc   = 0;
-	pass1   = 1;
-	pcont   = 0;
-	plist   = 0;
-	section = PROLOG;
-	special = 0;
+	ilist      = 0;
+	*listndt   = -1;
+	lmore      = 0;
+	nfunc      = 0;
+	pass1      = 1;
+	pcont      = 0;
+	plist      = 0;
+	section    = PROLOG;
+	special    = 0;
 	subsection = 0;
-	td = 0;
+	td         = 0;
 	
 	BEGIN(PROLOG);
 	
@@ -163,6 +164,12 @@ DASH {WS1}-{WS1}
 	
 	      printf("*/\n");
 	    }
+	
+	    for (ifunc = 0; ifunc < nfunc; ifunc++) {
+	      free(proto[ifunc]);
+	      free(func[ifunc]);
+	    }
+	
 	    return 0;
 	  }
 	}
@@ -343,7 +350,7 @@ DASH {WS1}-{WS1}
 	}
 
 <FNMARK>{NAME} {
-	  strncpy(name, yytext, 32);
+	  strncpy(name, yytext, 31);
 	  for (ifunc = 0; ifunc < nfunc; ifunc++) {
 	    if (strncmp(yytext, func[ifunc], 32) == 0) {
 	      printf("\n/** @fn %s\n*\n", proto[ifunc]);
@@ -544,7 +551,7 @@ DASH {WS1}-{WS1}
 	}
 
 <STRUCTMARK>{NAME} {
-	  strncpy(name, yytext, 32);
+	  strncpy(name, yytext, 31);
 	  printf("\n/** @struct %s\n*\n", yytext);
 	}
 
@@ -553,7 +560,7 @@ DASH {WS1}-{WS1}
 	}
 
 <UNIONMARK>{NAME} {
-	  strncpy(name, yytext, 32);
+	  strncpy(name, yytext, 31);
 	  printf("\n/** @union %s\n*\n", yytext);
 	}
 
@@ -640,7 +647,7 @@ DASH {WS1}-{WS1}
 
 
 <DEFMARK>{NAME} {
-	  strncpy(name, yytext, 32);
+	  strncpy(name, yytext, 31);
 	  printf("\n/** @def %s\n*\n", yytext);
 	}
 
@@ -678,8 +685,9 @@ DASH {WS1}-{WS1}
 	  proto[nfunc] = malloc((yyleng+2)*sizeof(char));
 	  sprintf(proto[nfunc], "%s", yytext);
 	  func[nfunc] = malloc(32*sizeof(char));
+	  func[nfunc][31] = '\0';
 	  strtok(yytext, " ");
-	  strncpy(func[nfunc], strtok(0x0, " *("), 32);
+	  strncpy(func[nfunc], strtok(0x0, " *("), 31);
 	  nfunc++;
 	  BEGIN(FLUSH);
 	}
@@ -726,6 +734,12 @@ DASH {WS1}-{WS1}
 	
 	  } else {
 	    printf("*/\n");
+	
+	    for (ifunc = 0; ifunc < nfunc; ifunc++) {
+	      free(proto[ifunc]);
+	      free(func[ifunc]);
+	    }
+	
 	    return 0;
 	  }
 	}
