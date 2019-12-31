@@ -1,7 +1,7 @@
 /*============================================================================
 
   PGSBOX 6.4 - draw curvilinear coordinate axes for PGPLOT.
-  Copyright (C) 1997-2019, Mark Calabretta
+  Copyright (C) 1997-2020, Mark Calabretta
 
   This file is part of PGSBOX.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgtest.c,v 6.4.1.2 2019/12/03 06:15:29 mcalabre Exp $
+  $Id: cpgtest.c,v 6.4.1.3 2019/12/31 03:29:47 mcalabre Exp $
 *=============================================================================
 *
 *   cpgtest

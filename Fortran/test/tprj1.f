@@ -1,7 +1,7 @@
 *=======================================================================
 *
 * WCSLIB 6.4 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2019, Mark Calabretta
+* Copyright (C) 1995-2020, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 6.4.1.2 2019/12/31 02:49:50 mcalabre Exp $
+* $Id: tprj1.f,v 6.4.1.3 2019/12/31 03:29:14 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
