@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 6.4.1.2 2019/11/29 04:16:06 mcalabre Exp $
+  $Id: tab.c,v 6.4.1.3 2019/12/31 02:16:57 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1378,7 +1378,7 @@ int tabs2x(
 }
 
 /*----------------------------------------------------------------------------
-* Convenience routine to deal with of edge effects in tabprm::p0.
+* Convenience routine to deal with edge effects in tabprm::p0.
 *---------------------------------------------------------------------------*/
 
 int tabedge(struct tabprm* tab)
