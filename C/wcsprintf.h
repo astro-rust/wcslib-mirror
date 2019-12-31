@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsprintf.h,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsprintf.h,v 6.4.1.2 2019/12/31 02:31:59 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.4 - C routines that implement the FITS World Coordinate System
@@ -127,6 +127,7 @@
 #ifndef WCSLIB_WCSPRINTF
 #define WCSLIB_WCSPRINTF
 
+#include <inttypes.h>
 #include <stdio.h>
 
 #ifdef __cplusplus
@@ -135,7 +136,7 @@ extern "C" {
 
 #define WCSPRINTF_PTR(str1, ptr, str2) \
   if (ptr) { \
-    wcsprintf("%s%#lx%s", (str1), (unsigned long)(ptr), (str2)); \
+    wcsprintf("%s%#" PRIxPTR "%s", (str1), (uintptr_t)(ptr), (str2)); \
   } else { \
     wcsprintf("%s0x0%s", (str1), (str2)); \
   }
