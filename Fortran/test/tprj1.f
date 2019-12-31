@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+* $Id: tprj1.f,v 6.4.1.2 2019/12/31 02:49:50 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -233,6 +233,7 @@
         STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
  10   CONTINUE
 
+*     N.B. special case - only three characters need be given.
       STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
 
 *     Uncomment the next line to test alternative initializations of
