@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis_data.f,v 7.1 2019/12/31 13:25:19 mcalabre Exp $
+* $Id: dis_data.f,v 7.1.1.1 2019/12/31 13:28:19 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA DIS_BLOCK_DATA
