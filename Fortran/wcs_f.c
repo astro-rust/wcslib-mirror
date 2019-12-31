@@ -22,13 +22,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 6.4.1.2 2019/12/14 02:15:29 mcalabre Exp $
+  $Id: wcs_f.c,v 6.4.1.3 2019/12/31 02:42:27 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <wcserr.h>
+#include <wcsmath.h>
 #include <wcsutil.h>
 #include <wcs.h>
 
@@ -136,6 +138,12 @@
 #define WCS_ZSOURCE  164
 #define WCS_SSYSSRC  165
 #define WCS_VELANGL  166
+
+#define WCS_RSUN_REF 167
+#define WCS_DSUN_OBS 168
+#define WCS_CRLN_OBS 169
+#define WCS_HGLN_OBS 170
+#define WCS_HGLT_OBS 171
 
 #define WCS_NTAB     200
 #define WCS_NWTB     201
@@ -408,6 +416,37 @@ int wcsput_(
     break;
   case WCS_VELANGL:
     wcsp->velangl = *dvalp;
+    break;
+
+  case WCS_RSUN_REF:
+  case WCS_DSUN_OBS:
+  case WCS_CRLN_OBS:
+  case WCS_HGLN_OBS:
+  case WCS_HGLT_OBS:
+    if (wcsp->aux == 0x0) {
+      if (wcsauxi(1, wcsp)) {
+        return 2;
+      }
+    }
+
+    switch (*what) {
+    case WCS_RSUN_REF:
+      wcsp->aux->rsun_ref = *dvalp;
+      break;
+    case WCS_DSUN_OBS:
+      wcsp->aux->dsun_obs = *dvalp;
+      break;
+    case WCS_CRLN_OBS:
+      wcsp->aux->crln_obs = *dvalp;
+      break;
+    case WCS_HGLN_OBS:
+      wcsp->aux->hgln_obs = *dvalp;
+      break;
+    case WCS_HGLT_OBS:
+      wcsp->aux->hglt_obs = *dvalp;
+      break;
+    }
+
     break;
   default:
     return 1;
@@ -718,6 +757,22 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_VELANGL:
     *dvalp = wcsp->velangl;
+    break;
+
+  case WCS_RSUN_REF:
+    *dvalp = wcsp->aux ? wcsp->aux->rsun_ref : UNDEFINED;
+    break;
+  case WCS_DSUN_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->dsun_obs : UNDEFINED;
+    break;
+  case WCS_CRLN_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->crln_obs : UNDEFINED;
+    break;
+  case WCS_HGLN_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->hgln_obs : UNDEFINED;
+    break;
+  case WCS_HGLT_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->hglt_obs : UNDEFINED;
     break;
 
   case WCS_NTAB:
