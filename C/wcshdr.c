@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 6.4.1.3 2019/12/16 04:46:38 mcalabre Exp $
+  $Id: wcshdr.c,v 6.4.1.4 2019/12/31 02:29:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -512,6 +512,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
        dosip, dotpd, dotpv, i, idis, idp, *iparm, j, jhat, k, kp0, kpi, m,
        naxis, ncoeff, Nhat, p, pixlist, precision, primage, q, status = 0;
   double *dparm, keyval;
+  struct auxprm *aux;
   struct disprm *dis;
   struct dpkey  *keyp;
   struct wcserr **err;
@@ -1319,8 +1320,53 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       keyvalue, "[deg] Velocity orientation angle", nkeyrec, header, &status);
   }
 
+  /* - - - - - - - - - - - - - - - - - - - Additional auxiliary parameters. */
 
-  /* Write distortion function parameters. */
+  if ((aux = wcs->aux)) {
+    if (!undefined(aux->rsun_ref)) {
+      wcsutil_double2str(keyvalue, format, aux->rsun_ref);
+      wcshdo_util(ctrl, "RSUN_REF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Solar radius", nkeyrec, header, &status);
+    }
+
+    if (!undefined(aux->dsun_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->dsun_obs);
+      wcshdo_util(ctrl, "DSUN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Distance from centre of Sun to observer", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->crln_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->crln_obs);
+      wcshdo_util(ctrl, "CRLN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Carrington heliographic lng of observer", nkeyrec,
+        header, &status);
+
+      if (!undefined(aux->hglt_obs)) {
+        wcsutil_double2str(keyvalue, format, aux->hglt_obs);
+        wcshdo_util(ctrl, "CRLT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+          keyvalue, "[deg] Heliographic latitude of observer", nkeyrec,
+          header, &status);
+      }
+    }
+
+    if (!undefined(aux->hgln_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->hgln_obs);
+      wcshdo_util(ctrl, "HGLN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Stonyhurst heliographic lng of observer", nkeyrec,
+        header, &status);
+
+      if (!undefined(aux->hglt_obs)) {
+        wcsutil_double2str(keyvalue, format, aux->hglt_obs);
+        wcshdo_util(ctrl, "HGLT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+          keyvalue, "[deg] Heliographic latitude of observer", nkeyrec,
+          header, &status);
+      }
+    }
+  }
+
+  /* - - - - - - - - - - - - - - - - - - - Distortion function parameters.  */
+
   if (dosip) {
     /* Simple Imaging Polynomial (SIP) is handled by translating its dpkey */
     /* records.  Determine a suitable numerical precision for the          */
