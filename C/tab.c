@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 6.4.1.4 2019/12/31 03:28:03 mcalabre Exp $
+  $Id: tab.c,v 6.4.1.5 2019/12/31 13:06:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1111,9 +1111,11 @@ int tabx2s(
       tab->delta[m] = upsilon - p1;
 
       if (p1 == 0) {
+        /* Extrapolation below p1 == 1. */
         tab->p0[m] += 1;
         tab->delta[m] -= 1.0;
       } else if (p1 == *Km && *Km > 1) {
+        /* Extrapolation above p1 == K_m. */
         tab->p0[m] -= 1;
         tab->delta[m] += 1.0;
       }
@@ -1229,8 +1231,10 @@ int tabs2x(
         if (edge || tabrow(tab, wp)) {
           /* No, skip it. */
           ic += tab->K[0];
-          tab->p0[1]++;
-          edge = tabedge(tab);
+          if (1 < M) {
+            tab->p0[1]++;
+            edge = tabedge(tab);
+          }
 
           /* Because ic will be incremented when the loop is reentered. */
           ic--;
@@ -1378,24 +1382,28 @@ int tabs2x(
 }
 
 /*----------------------------------------------------------------------------
-* Convenience routine to deal with edge effects in tabprm::p0.
+* Convenience routine to check whether tabprm::p0 has been incremented beyond
+* the end of an index vector and if so move it to the start of the next one.
+* Returns 1 if tabprm::p0 is sitting at the end of any non-degenerate index
+* vector.
 *---------------------------------------------------------------------------*/
 
 int tabedge(struct tabprm* tab)
 
 {
-  int edge, *Km, m;
+  int edge, m;
 
   edge = 0;
-  Km = tab->K;
-  for (m = 0; m < tab->M; m++, Km++) {
-    if (tab->p0[m] == *Km) {
-      /* p0 has been incremented beyond the end of the row, point it to the
-         next one. */
+  for (m = 0; m < tab->M; m++) {
+    if (tab->p0[m] == tab->K[m]) {
+      /* p0 has been incremented beyond the end of an index vector, point it
+         to the next one. */
       tab->p0[m] = 0;
-      tab->p0[m+1]++;
-    } else if (tab->p0[m] == *Km - 1 && *Km > 1) {
-      /* p0 is sitting at the end of a non-degenerate row. */
+      if (m < tab->M-1) {
+        tab->p0[m+1]++;
+      }
+    } else if (tab->p0[m] == tab->K[m]-1 && tab->K[m] > 1) {
+      /* p0 is sitting at the end of a non-degenerate index vector. */
       edge = 1;
     }
   }
