@@ -22,13 +22,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab2.c,v 6.4.1.2 2019/12/31 03:28:29 mcalabre Exp $
+  $Id: ttab2.c,v 6.4.1.3 2019/12/31 13:02:11 mcalabre Exp $
 *=============================================================================
 *
 * ttab2 tests the -TAB routines using PGPLOT for graphical display.  It
 * demonstrates the nature of linear interpolation in 2 dimensions by
-* contouring the interior a single 2 x 2 interpolation element as the values
-* in each corner change.
+* contouring the interior of a single 2 x 2 interpolation element as the
+* values in each corner change.
 *
 *---------------------------------------------------------------------------*/
 
