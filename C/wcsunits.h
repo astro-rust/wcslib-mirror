@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+  $Id: wcsunits.h,v 6.4.1.2 2019/12/31 02:33:13 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 6.4 - C routines that implement the FITS World Coordinate System
@@ -138,7 +138,7 @@
 *   unitstr   char []   Null-terminated character array containing the units
 *                       specification to be translated.
 *
-*                       Inline units specifications in the a FITS header
+*                       Inline units specifications in a FITS header
 *                       keycomment are also handled.  If the first non-blank
 *                       character in unitstr is '[' then the unit string is
 *                       delimited by its matching ']'.  Blanks preceding '['
