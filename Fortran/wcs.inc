@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 6.4.1.1 2019/08/15 09:31:29 mcalabre Exp $
+* $Id: wcs.inc,v 6.4.1.2 2019/12/31 02:39:45 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -44,9 +44,9 @@
 
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 620 on 32-bit machines.
+*     machines.  Only needs to be 622 on 32-bit machines.
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 684)
+      PARAMETER (WCSLEN = 688)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_FLAG, WCS_NAXIS, WCS_CRPIX, WCS_PC, WCS_CDELT,
@@ -64,7 +64,8 @@
      :          WCS_TIMSYER, WCS_TIMRDER, WCS_TIMEDEL, WCS_TIMEPIXR,
      :          WCS_OBSGEO, WCS_OBSORBIT, WCS_RADESYS, WCS_EQUINOX,
      :          WCS_SPECSYS, WCS_SSYSOBS, WCS_VELOSYS, WCS_ZSOURCE,
-     :          WCS_SSYSSRC, WCS_VELANGL
+     :          WCS_SSYSSRC, WCS_VELANGL, WCS_RSUN_REF, WCS_DSUN_OBS,
+     :          WCS_CRLN_OBS, WCS_HGLN_OBS, WCS_HGLT_OBS
 
       PARAMETER (WCS_FLAG     = 100)
       PARAMETER (WCS_NAXIS    = 101)
@@ -140,6 +141,12 @@
       PARAMETER (WCS_ZSOURCE  = 164)
       PARAMETER (WCS_SSYSSRC  = 165)
       PARAMETER (WCS_VELANGL  = 166)
+
+      PARAMETER (WCS_RSUN_REF = 167)
+      PARAMETER (WCS_DSUN_OBS = 168)
+      PARAMETER (WCS_CRLN_OBS = 169)
+      PARAMETER (WCS_HGLN_OBS = 170)
+      PARAMETER (WCS_HGLT_OBS = 171)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
       INTEGER   WCS_NTAB,   WCS_NWTB, WCS_TAB,   WCS_WTB, WCS_LNGTYP,
