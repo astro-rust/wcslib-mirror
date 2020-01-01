@@ -68,7 +68,7 @@ Initial contents of wcsprm struct:
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: UNDEFINED
     datebeg: UNDEFINED
@@ -99,6 +99,7 @@ Initial contents of wcsprm struct:
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -134,6 +135,7 @@ Initial contents of wcsprm struct:
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -225,17 +227,15 @@ dispre.*
      maxdis: 0x<address>
                1.3940       1.5010       0.0000       0.0000    
      totdis:   0.0000    
-      axmap: 0x<address>
- axmap[0][]:     0     1    -1    -1
-                 0     1    -1    -1
- axmap[1][]:     0     1    -1    -1
-                 0     1    -1    -1
- axmap[2][]:    -1    -1    -1    -1
-                -1    -1    -1    -1
- axmap[3][]:    -1    -1    -1    -1
-                -1    -1    -1    -1
+     docorr: 0x<address>
+                 1     1     1     1
        Nhat: 0x<address>
                  2     2     0     0
+      axmap: 0x<address>
+ axmap[0][]:     0     1    -1    -1
+ axmap[1][]:     0     1    -1    -1
+ axmap[2][]:    -1    -1    -1    -1
+ axmap[3][]:    -1    -1    -1    -1
      offset: 0x<address>
 offset[0][]:   124.00       132.00       0.0000       0.0000    
 offset[1][]:   124.00       132.00       0.0000       0.0000    
@@ -248,11 +248,11 @@ offset[3][]:   0.0000       0.0000       0.0000       0.0000
  scale[3][]:   1.0000       1.0000       1.0000       1.0000    
       iparm: 0x<address>
  iparm[0]  : 0x<address>
- iparm[0][]:            1            8           24            1           12
-                       12            0            0
+ iparm[0][]:            1            7           24           12           12
+                        0            0
  iparm[1]  : 0x<address>
- iparm[1][]:            1            8           24            1           12
-                       12            0            0
+ iparm[1][]:            1            7           24           12           12
+                        0            0
  iparm[2]  : 0x0
  iparm[3]  : 0x0
       dparm: 0x<address>
@@ -408,7 +408,7 @@ Extracted contents of wcsprm struct:
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: UNDEFINED
     datebeg: UNDEFINED
@@ -439,6 +439,7 @@ Extracted contents of wcsprm struct:
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -474,6 +475,7 @@ Extracted contents of wcsprm struct:
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -565,15 +567,14 @@ dispre.*
      maxdis: 0x<address>
                0.0000       1.5010       1.3940    
      totdis:   0.0000    
-      axmap: 0x<address>
- axmap[0][]:    -1    -1    -1
-                -1    -1    -1
- axmap[1][]:     2     1    -1
-                -1     1     0
- axmap[2][]:     2     1    -1
-                -1     1     0
+     docorr: 0x<address>
+                 1     1     1
        Nhat: 0x<address>
                  0     2     2
+      axmap: 0x<address>
+ axmap[0][]:    -1    -1    -1
+ axmap[1][]:     2     1    -1
+ axmap[2][]:     2     1    -1
      offset: 0x<address>
 offset[0][]:   0.0000       0.0000       0.0000    
 offset[1][]:   124.00       132.00       0.0000    
@@ -585,11 +586,11 @@ offset[2][]:   124.00       132.00       0.0000
       iparm: 0x<address>
  iparm[0]  : 0x0
  iparm[1]  : 0x<address>
- iparm[1][]:            1            8           24            1           12
-                       12            0            0
+ iparm[1][]:            1            7           24           12           12
+                        0            0
  iparm[2]  : 0x<address>
- iparm[2][]:            1            8           24            1           12
-                       12            0            0
+ iparm[2][]:            1            7           24           12           12
+                        0            0
       dparm: 0x<address>
  dparm[0]  : 0x0
  dparm[1]  : 0x<address>

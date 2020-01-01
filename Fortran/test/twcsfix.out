@@ -67,7 +67,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: "1957-02-15T01:10:00.018"
     datebeg: "1957-02-15T01:09:59.990"
@@ -98,6 +98,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -133,6 +134,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -286,7 +288,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: "1957-02-15T01:10:00.018"
     datebeg: "1957-02-15T01:09:59.990"
@@ -317,6 +319,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -352,6 +355,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 

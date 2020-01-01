@@ -73,7 +73,7 @@ Initial contents of wcsprm struct:
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: UNDEFINED
     datebeg: UNDEFINED
@@ -104,6 +104,7 @@ Initial contents of wcsprm struct:
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -139,6 +140,7 @@ Initial contents of wcsprm struct:
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -306,7 +308,7 @@ Extracted contents of wcsprm struct:
     plephem: UNDEFINED
    timeunit: UNDEFINED
     dateref: UNDEFINED
-     mjdref:        UNDEFINED       UNDEFINED
+     mjdref:      0.000000000     0.000000000
    timeoffs: UNDEFINED
     dateobs: UNDEFINED
     datebeg: UNDEFINED
@@ -337,6 +339,7 @@ Extracted contents of wcsprm struct:
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -372,6 +375,7 @@ Extracted contents of wcsprm struct:
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 

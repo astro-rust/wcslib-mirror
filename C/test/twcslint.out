@@ -729,6 +729,7 @@ wcslint test header
     zsource:      0.002500000
     ssyssrc: "LSRK"
     velangl: UNDEFINED
+        aux: 0x0
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -764,6 +765,7 @@ wcslint test header
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x0  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 

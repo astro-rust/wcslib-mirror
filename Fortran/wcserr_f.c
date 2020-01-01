@@ -1,7 +1,7 @@
 /*============================================================================
 
-  WCSLIB 6.4 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2019, Mark Calabretta
+  WCSLIB 7.1 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2020, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr_f.c,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
+  $Id: wcserr_f.c,v 7.1 2019/12/31 13:25:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -72,17 +72,18 @@ int wcserr_get_(const int *err, const int *what, void *value)
     *ivalp = errp->line_no;
     break;
   case WCSERR_FUNCTION:
-    strncpy(cvalp, errp->function, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', errp->function, cvalp);
     break;
   case WCSERR_FILE:
-    strncpy(cvalp, errp->file, 72);
-    wcsutil_blank_fill(72, cvalp);
+    wcsutil_strcvt(72, ' ', errp->file, cvalp);
     break;
   case WCSERR_MSG:
-    /* Assuming that the character variable is the proper length. */
-    strncpy(cvalp, errp->msg, WCSERR_MSG_LENGTH);
-    wcsutil_blank_fill(WCSERR_MSG_LENGTH, cvalp);
+    /* The character variable must be of length WCSERR_MSG_LENGTH. */
+    if (errp) {
+      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', errp->msg, cvalp);
+    } else {
+      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', "", cvalp);
+    }
     break;
   default:
     return 1;
@@ -111,12 +112,17 @@ int wcserr_enable_(const int *enable)
 
 /*--------------------------------------------------------------------------*/
 
+/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+ * length less than but not exceeding 72 and trailing blanks are preserved.
+ * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
+
 int wcserr_prt_(const int *err, const char prefix[72])
 
 {
-  char prefix_[72];
-  strncpy(prefix_, prefix, 72);
-  prefix_[71] = '\0';
+  char prefix_[73];
+
+  wcsutil_strcvt(72, '\0', prefix, prefix_);
+  prefix_[72] = '\0';
 
   /* This may or may not force the Fortran I/O buffers to be flushed.  If
    * not, try CALL FLUSH(6) before calling WCSERR_PRT in the Fortran code. */

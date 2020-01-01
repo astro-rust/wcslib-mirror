@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 6.4 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2019, Mark Calabretta
+* WCSLIB 7.1 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2020, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
+* $Id: tspc.f,v 7.1 2019/12/31 13:25:19 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -252,7 +252,7 @@
       DOUBLE PRECISION CDELTS, CDELTX, CLOS(NSPEC), CRPIXJ, CRVALS,
      :          CRVALX, DSDX, MARS(0:6), RESID, RESIDMAX, RESTFRQ,
      :          RESTWAV, SPEC1(NSPEC), SPEC2(NSPEC), TOL
-      CHARACTER CTYPES*8, PTYPE, SCODE*3, SNAME*21, STYPE*4, TITLE*80,
+      CHARACTER CTYPES*8, PTYPE, SCODE*3, SNAME*21, STYPE*8, TITLE*80,
      :          UNITS*7, XTYPE, YLAB*80
 
 *     On some systems, such as Sun Sparc, the struct MUST be aligned
@@ -336,13 +336,13 @@
       DO 90 J = 1, NAXISJ
         IF (STAT1(J).NE.0) THEN
           WRITE (*, 60) CTYPES, SPEC1(J), STYPE, STAT1(J)
- 60       FORMAT (A,': w =',1PE20.12,' -> ',A,' = ???, stat = ',I2)
+ 60       FORMAT (A,': w =',1PE20.12,' -> ',A4,' = ???, stat = ',I2)
           GO TO 90
         END IF
 
         IF (STAT2(J).NE.0) THEN
           WRITE (*, 70) CTYPES, SPEC1(J), STYPE, SPEC2(J), STAT2(J)
- 70       FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,
+ 70       FORMAT (A,': w =',1PE20.12,' -> ',A4,' =',1PE20.12,
      :            ' -> w = ???, stat = ',I2)
           GO TO 90
         END IF
@@ -354,7 +354,7 @@
           NFAIL = NFAIL + 1
           WRITE (*, 80) CTYPES, SPEC1(J), STYPE, SPEC2(J), CLOS(J),
      :                  RESID
- 80       FORMAT (A,': w =',1PE20.12,' -> ',A,' =',1PE20.12,' ->',/,
+ 80       FORMAT (A,': w =',1PE20.12,' -> ',A4,' =',1PE20.12,' ->',/,
      :           '          w =',1PE20.12,',  resid =',1PE8.1)
         END IF
  90   CONTINUE

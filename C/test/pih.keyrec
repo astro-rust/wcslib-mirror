@@ -1,6 +1,6 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 6.4 - an implementation of the FITS WCS standard.
-# Copyright (C) 1995-2019, Mark Calabretta
+# WCSLIB 7.1 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2020, Mark Calabretta
 #
 # This file is part of WCSLIB.
 #
@@ -21,7 +21,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: pih.keyrec,v 6.4 2019/08/15 09:30:18 mcalabre Exp $
+# $Id: pih.keyrec,v 7.1 2019/12/31 13:25:19 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tpih1 and tpih2.  See also
@@ -322,8 +322,8 @@ SSYSSRCX= 'LSRK'               / Reference frame of source redshift
 VELANGLX=                35.25 / Velocity orientation angle
 
 COMMENT  =======================================================================
-COMMENT  The following keywords have no alternates; they apply to each
-COMMENT  coordinate representation, even that of the AIPS convention for
+COMMENT  The following auxiliary keywords have no alternates; they apply to
+COMMENT  each coordinate representation, even that of the AIPS convention for
 COMMENT  which, strictly, only the DATE-OBS keyword should be recognized.
 COMMENT
 COMMENT  For test purposes, the remaining standard global WCS-related keywords
@@ -390,5 +390,18 @@ OBSGEO-L=           148.263510 / [deg] WGS84, IAU(1976) ellipsoid, longitude
 OBSGEO-B=           -32.998406 / [deg] WGS84, IAU(1976) ellipsoid, latitude
 OBSGEO-H=              411.793 / [m]   WGS84, IAU(1976) ellipsoid, height
 OBSORBIT= 'sputnik-1957.eph'   / Spacecraft orbit ephemeris file
+
+COMMENT  =======================================================================
+COMMENT  The following global auxiliary keywords are non-standard but widely
+COMMENT  used in particular fields of astronomy.  They reside within the
+COMMENT  auxprm struct in wcsprm.  Their presence here should cause that
+COMMENT  struct to be allocated and filled.
+COMMENT  -----------------------------------------------------------------------
+
+RSUN_REF=               696E+6 / [m] Solar radius
+DSUN_OBS=             150.7E+9 / [m] Distance from centre of Sun to observer
+CRLN_OBS=               120.0  / [deg] Carrington heliographic lng of observer
+HGLN_OBS=                 0.0  / [deg] Stonyhurst heliographic lng of observer
+HGLT_OBS=                 7.25 / [deg] heliographic latitude of the observer
 
 END

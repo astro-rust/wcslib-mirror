@@ -1,7 +1,7 @@
 Testing WCSLIB parser for FITS binary table headers (tbth1.c)
 -------------------------------------------------------------
 
-Found 229 non-comment header keyrecords.
+Found 234 non-comment header keyrecords.
 
 
 Illegal or extraneous WCS header keyrecords rejected by wcsbth():
@@ -162,6 +162,12 @@ Extracted 5 coordinate descriptions:
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x<address>
+   rsun_ref:  696000000.000000000
+   dsun_obs:  150700000000.000000000
+   crln_obs:    120.000000000
+   hgln_obs:      0.000000000
+   hglt_obs:      7.250000000
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -197,6 +203,7 @@ Extracted 5 coordinate descriptions:
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x<address>  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -389,6 +396,12 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x<address>
+   rsun_ref:  696000000.000000000
+   dsun_obs:  150700000000.000000000
+   crln_obs:    120.000000000
+   hgln_obs:      0.000000000
+   hglt_obs:      7.250000000
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -424,6 +437,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x<address>  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -616,6 +630,12 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     zsource: UNDEFINED
     ssyssrc: UNDEFINED
     velangl: UNDEFINED
+        aux: 0x<address>
+   rsun_ref:  696000000.000000000
+   dsun_obs:  150700000000.000000000
+   crln_obs:    120.000000000
+   hgln_obs:      0.000000000
+   hglt_obs:      7.250000000
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -651,6 +671,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x<address>  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -852,6 +873,12 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     zsource:      0.002500000
     ssyssrc: "LSRK"
     velangl:      0.000000000
+        aux: 0x<address>
+   rsun_ref:  696000000.000000000
+   dsun_obs:  150700000000.000000000
+   crln_obs:    120.000000000
+   hgln_obs:      0.000000000
+   hglt_obs:      7.250000000
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -887,6 +914,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x<address>  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
@@ -1085,6 +1113,12 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     zsource:      0.002500000
     ssyssrc: "LSRK"
     velangl:      0.000000000
+        aux: 0x<address>
+   rsun_ref:  696000000.000000000
+   dsun_obs:  150700000000.000000000
+   crln_obs:    120.000000000
+   hgln_obs:      0.000000000
+   hglt_obs:      7.250000000
        ntab: 0
         tab: 0x0
        nwtb: 0
@@ -1120,6 +1154,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     m_csyer: 0x<address>  (= csyer)
     m_czphs: 0x<address>  (= czphs)
     m_cperi: 0x<address>  (= cperi)
+      m_aux: 0x<address>  (= aux)
       m_tab: 0x0  (= tab)
       m_wtb: 0x0  (= wtb)
 
