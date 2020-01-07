@@ -1,78 +1,126 @@
-// $Id: sundazel.c,v 0.3 2019/10/06 07:35:51 mcalabre Exp $
+// $Id: sundazel.c,v 0.4 2020/01/07 03:16:01 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 
-int sundazel(char mode, double azel, double longitude, double latitude,
+int sundazel(char *mode, double coord, double longitude, double latitude,
   int year, int month, int day,
-  double *ra, double *dec, double *eot, double *utc, double *elaz);
+  double *ra, double *dec, double *eot, double *utc, double *ha, double *az,
+  double *el, double *blng, double *blat, double *olng, double *olat);
 
 int refract(double el, double *corr);
 
-const double lng = +151.18130;
-const double lat =  -33.85865;
-const double tz  =  +10.0;
+const double LNG = +151.18130;
+const double LAT =  -33.85865;
+const double TZ  =  +10.0;
 
 char usage[] =
 "Usage: sundazel [option] [yyyymmdd]\n"
 "\n"
 "sundazel computes the time (AEST, without DST correction) of the Sun's\n"
-"passage through the specified azimuth or apparent elevation (i.e. corrected\n"
-"for refraction), rising or setting, for 7 Sorrie St, Balmain on the\n"
-"specified date (default today).\n"
-"Also printed is the complementary apparent elevation or azimuth, in deg.\n"
+"passage through the specified azimuth, apparent elevation, boreal\n"
+"longitude, boreal latitude, occidental longitude, or occidental latitude,\n"
+"rising or setting where relevant, for 7 Sorrie St, Balmain on the specified\n"
+"date (default today).\n"
+"The apparent hour angle, azimuth, elevation, boreal longitude and\n"
+"latitude, occidental longitude and latitude are also printed, in degrees.\n"
 "\n"
 "Options:\n"
-"  -a <az>      Solar azimuth (deg).\n"
-"  -r <el>      Apparent Solar elevation, rising  (deg).\n"
-"  -s <el>      Apparent Solar elevation, setting (deg).\n"
-"  -R           Sunrise.\n"
-"  -S           Sunset.\n"
-"  -v           Also print the Sun's elevation (or azimuth), right ascension\n"
-"               and declination (deg), and the Equation of Time (min).\n"
+"  -m   The Solar passage required and, if relevant, the coordinate value\n"
+"       in degrees:\n"
+"         sunrise           Sunrise.\n"
+"         sunset            Sunset.\n"
+"         az=<az>           Solar azimuth.\n"
+"         el_rise=<el>      Apparent Solar elevation, rising.\n"
+"         el_set=<el>       Apparent Solar elevation, setting.\n"
+"         blng=<blng>       Apparent Solar boreal longitude.\n"
+"         blat_rise=<blat>  Apparent Solar boreal latitude, rising.\n"
+"         blat_set=<blat>   Apparent Solar boreal latitude, setting.\n"
+"         olng_rise=<olng>  Apparent Solar occidental longitude, rising.\n"
+"         olng_set=<olng>   Apparent Solar occidental longitude, setting.\n"
+"         olat=<olat>       Apparent Solar occidental latitude.\n"
+"  -v   Also print the Sun's right ascension, declination (deg), and the\n"
+"       Equation of Time (min).\n"
+"\n"
+"Boreal longitude and latitude form a right-handed spherical coordinate\n"
+"system with its pole at the north-point on the horizon and origin of\n"
+"longitude at the zenith.  Occidental longitude and latitude are similar\n"
+"except with the pole at the west-point.\n"
 "\n"
 "Sunrise and sunset correspond to first/last contact of the Sun's limb on\n"
 "the horizon, corresponding to apparent elevation -0.267 deg.  If no\n"
 "options are specified, the default is to calculate the time of sunset\n"
-"If more than one option is specified, only the last is effective.\n";
+"If more than one m option is specified, only the last is effective.\n";
 
 
 int main(int argc, char **argv)
 
 {
-  char   mode = 'S';
+  char   *ident, mode[16];
   int    date = 0, i, iy, im, id, verbose = 0;
-  double azel = 0.0;
+  double coord = 0.0;
   time_t tloc;
   struct tm tmval;
 
+  strcpy(mode, "sunset");
+
   // Parse options.
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
-    if (!argv[i][1]) break;
-
     switch (argv[i][1]) {
-    case 'a':
-    case 'r':
-    case 's':
-      mode = argv[i][1];
-
+    case 'm':
       if (++i < argc) {
-        // Set the solar azimuth or elevation.
-        azel = atof(argv[i]);
+        int j;
+        for (j = 0; j < 16; j++) {
+          if (argv[i][j] == '=' || argv[i][j] == '\0') break;
+        }
+
+        if (j == 16) goto usage;
+
+        strncpy(mode, argv[i], j);
+        mode[j] = '\0';
+
+        if (strcmp(mode, "sunrise") == 0 ||
+            strcmp(mode, "sunset")  == 0) {
+          // No coordinate value.
+          ident = "elevation";
+          break;
+        }
+
+        if (strcmp(mode, "az") == 0) {
+          ident = "azimuth";
+        } else if (strcmp(mode, "el_rise") == 0 ||
+                   strcmp(mode, "el_set")  == 0) {
+          ident = "elevation";
+        } else if (strcmp(mode, "blng") == 0) {
+          ident = "boreal longitude";
+        } else if (strcmp(mode, "blat_rise") == 0 ||
+                   strcmp(mode, "blat_set")  == 0) {
+          ident = "boreal latitude";
+        } else if (strcmp(mode, "olng_rise") == 0 ||
+                   strcmp(mode, "olng_set")  == 0) {
+          ident = "occidental longitude";
+        } else if (strcmp(mode, "olat") == 0) {
+          ident = "occidental latitude";
+        } else {
+          goto usage;
+        }
+
+        // Set the coordinate value.
+        if (argv[i][j] == '=') {
+          j++;
+          coord = atof(argv[i]+j);
+        } else {
+          goto usage;
+        }
 
       } else {
-        fprintf(stderr, "%s", usage);
-        return 1;
+        goto usage;
       }
-      break;
 
-    case 'R':
-    case 'S':
-      // No arguments.
-      mode = argv[i][1];
       break;
 
     case 'v':
@@ -80,18 +128,14 @@ int main(int argc, char **argv)
       break;
 
     default:
-      fprintf(stderr, "%s", usage);
-      return 1;
+      goto usage;
     }
   }
 
   if (i < argc) {
     date = atoi(argv[i]);
 
-    if (++i < argc) {
-      fprintf(stderr, "%s", usage);
-      return 1;
-    }
+    if (++i < argc) goto usage;
   }
 
   // Get the year, month, and day.
@@ -108,15 +152,16 @@ int main(int argc, char **argv)
     id = tmval.tm_mday;
   }
 
-  double ra, dec, eot, utc, elaz;
-  if (sundazel(mode, azel, lng, lat, iy, im, id, &ra, &dec, &eot, &utc,
-               &elaz)) {
+  double ra, dec, eot, utc, ha, az, el, blng, blat, olng, olat;
+  if (sundazel(mode, coord, LNG, LAT, iy, im, id, &ra, &dec, &eot, &utc,
+               &ha, &az, &el, &blng, &blat, &olng, &olat)) {
     printf("The Sun does not attain the requested %s on %d-%02d-%02d.\n",
-           (mode=='a')?"azimuth":"elevation", iy, im, id);
+           ident, iy, im, id);
 
   } else {
-    double aest = fmod(utc + tz + 0.5/60.0, 24.0);
-    printf("  %02d:%02d%8.2f", (int)aest, (int)(60*fmod(aest,1.0)), elaz);
+    double aest = fmod(utc + TZ + 0.5/60.0, 24.0);
+    printf("  %02d:%02d%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f", (int)aest,
+      (int)(60*fmod(aest,1.0)), ha, az, el, blng, blat, olng, olat);
     if (verbose) {
       printf("%8.2f%8.2f%8.2f", ra, dec, eot);
     }
@@ -124,51 +169,65 @@ int main(int argc, char **argv)
   }
 
   return 0;
+
+usage:
+  fprintf(stderr, "%s", usage);
+  return 1;
 }
 
 //============================================================================
-// sundazel() - Compute UTC for the given Solar azimuth or elevation
-// -----------------------------------------------------------------
-// sundazel() computes the UTC for the given Solar azimuth or apparent
-// elevation.
+// sundazel() - Compute UTC of Solar passage
+// -----------------------------------------
+// sundazel() computes the UTC for the given Solar azimuth, elevation, boreal
+// longitude, boreal latitude, // occidental longitude, or occidental
+// latitude.
 //
 // Corresponding to the computed UTC, also returned are the Solar right
-// ascension, declination, the Equation of Time, and either the Solar
-// elevation or azimuth.
+// ascension, declination, the Equation of Time, the apparent Solar hour
+// angle, azimuth, elevation, boreal longitude and latitude, occidental
+// longitude and latitude.
 //
 // Given:
-//   mode      char      A single-character code indicating what UTC is
-//                       to be computed for:
-//                         a: the Sun's azimuth specified in azel (deg),
-//                         r: the Sun rising  above the apparent elevation
-//                            specified in azel (deg), or
-//                         s: the Sun setting below the apparent elevation
-//                            specified in azel (deg),
-//                         R: sunrise,
-//                         S: sunset.
-//   azel      double    For mode == 'a', the Solar azimuth required; for
-//                       mode == 'r' or mode == 's', the apparent elevation
-//                       [deg].
-//   longitude double    The observer's longitude [deg].
-//   latitude  double    The observer's latitude [deg].
+//   mode      *char     String indicating the Solar passage for which UTC is
+//                       to be computed:
+//                           sunrise: Sunrise,
+//                            sunset: Sunset.
+//                                az: Azimuth,
+//                           el_rise: Apparent elevation (rising),
+//                            el_set: Apparent elevation (setting),
+//                              blng: Apparent boreal longitude,
+//                         blat_rise: Apparent boreal latitude (rising),
+//                          blat_set: Apparent boreal latitude (setting),
+//                         olng_rise: Apparent occidental longitude (rising),
+//                          olng_set: Apparent occidental longitude (setting),
+//                              olat: Apparent occidental latitude.
+//   coord     double    The coordinate value corresponding to mode (deg).
+//   longitude double    The observer's longitude (deg).
+//   latitude  double    The observer's latitude (deg).
 //   year      int       Year.
 //   month     int       Month.
 //   day       int       Day of month.
 //
 // Returned:
-//   ra        double*   Solar right ascension [deg].
-//   dec       double*   Solar declination [deg]
-//   eot       double*   Equation of Time [min].
-//   utc       double*   UTC [hr].
-//   elaz      double*   For mode == 'a', the apparent Solar elevation at the
-//                       given azimuth, else the Solar azimuth at the given
-//                       apparent elevation, or at sunrise/set [deg].
+//   ra        double*   Solar right ascension (deg).
+//   dec       double*   Solar declination (deg).
+//   eot       double*   Equation of Time (min).
+//   utc       double*   UTC (hr).
+//   ha        double*   Apparent Solar hour angle (deg).
+//   az        double*   Solar azimuth (deg).
+//   el        double*   Apparent Solar elevation (deg).
+//   blng      double*   Apparent Solar boreal longitude (deg).
+//   blat      double*   Apparent Solar boreal latitude (deg).
+//   olng      double*   Apparent Solar occidental longitude (deg).
+//   olat      double*   Apparent Solar occidental latitude (deg).
 //
 // Function return value:
 //             int       Status return value:
 //                         0: Success.
-//                         1: The Sun does not attain the requested azimuth or
-//                            apparent elevation on the date specified.
+//                         1: The Sun does not attain the requested azimuth,
+//                            apparent elevation, boreal longitude, boreal
+//                            latitude, occidental longitude, or occidental
+//                            latitude on the date specified.
 //
 // Notes:
 //   1: Null pointers may be provided for any of the returned values that are
@@ -192,27 +251,49 @@ int main(int argc, char **argv)
 //        -12 deg: Nautical twilight,
 //        -18 deg: Astronomical twilight.
 //
-//   6: Formulae from aa.usno.navy.mil/faq/docs/SunApprox.php
+//   6: Euler angles for transformations between systems:
+//        (-ha,dec) -> (-az,el):
+//           Phi_0 = 90, Theta = 90 - latitude, Phi = -90.
+//
+//        (-ha,dec) -> (blng,blat):
+//           Phi_0 = 90, Theta = -latitude, Phi = 90.
+//
+//        (-ha,dec) -> (olng,olat):
+//           Phi_0 = 0, Theta = 90, Phi = -latitude.
+//
+//        (-az,el) -> (blng,blat):
+//           Phi_0 = 90, Theta = 90, Phi = -90.
+//
+//        (-az,el) -> (olng,olat):
+//           Phi_0 = 0, Theta = -90, Phi = 90.
+//
+//   7: Formulae from aa.usno.navy.mil/faq/docs/SunApprox.php
 //                    aa.usno.navy.mil/faq/docs/GAST.php
 //
-//   7: Validated against ssd.jpl.nasa.gov/horizons.cgi
+//   8: Validated against ssd.jpl.nasa.gov/horizons.cgi
 //                    and www.esrl.noaa.gov/gmd/grad/solcalc
 //
 //============================================================================
 
 int sundazel(
-  char   mode,
-  double azel,
+  char   *mode,
+  double coord,
   double longitude,
   double latitude,
   int    year,
   int    month,
   int    day,
-  double *ra,
-  double *dec,
-  double *eot,
-  double *utc,
-  double *elaz)
+  double *ra_,
+  double *dec_,
+  double *eot_,
+  double *utc_,
+  double *ha_,
+  double *az_,
+  double *el_,
+  double *blng_,
+  double *blat_,
+  double *olng_,
+  double *olat_)
 
 {
   const double PI  = 3.141592653589793238462643;
@@ -220,11 +301,17 @@ int sundazel(
   const double R2D = 180.0 / PI;
   const double TOL = 0.0001;
 
-  if (ra   == 0x0 &&
-      dec  == 0x0 &&
-      eot  == 0x0 &&
-      utc  == 0x0 &&
-      elaz == 0x0) {
+  if (ra_   == 0x0 &&
+      dec_  == 0x0 &&
+      eot_  == 0x0 &&
+      utc_  == 0x0 &&
+      ha_   == 0x0 &&
+      az_   == 0x0 &&
+      el_   == 0x0 &&
+      blng_ == 0x0 &&
+      blat_ == 0x0 &&
+      olng_ == 0x0 &&
+      olat_ == 0x0) {
     // Nothing to do!
     return 0;
   }
@@ -249,21 +336,21 @@ int sundazel(
   // Number of days since epoch J2000.0.
   double D0 = jd0 - 2451545.0;
 
-  latitude *= D2R;
-  double coslat = cos(latitude);
-  double sinlat = sin(latitude);
+  double coslat = cos(latitude*D2R);
+  double sinlat = sin(latitude*D2R);
 
   // Convert observer's longitude to hour.
   double lnghr = longitude / 15.0;
 
   // Set first approximation of UTC rise/set time to local noon (hr).
-  double ut =  12.0 - lnghr;
+  double utc =  12.0 - lnghr;
 
+  double L, alpha, delta, cosdec, sindec, ha;
   for (int i = 0; i < 2; i++) {
-    double D = D0 + ut/24.0;
+    double D = D0 + utc/24.0;
 
     // Mean longitude of the Sun, corrected for aberration (deg).
-    double L = fmod(280.459 + 0.98564736*D, 360.0);
+    L = fmod(280.459 + 0.98564736*D, 360.0);
     if (L < 0.0) L += 360.0;
 
     // Mean anomaly of the Sun (deg).
@@ -283,75 +370,70 @@ int sundazel(
     // Solar radius (deg).
     double SD = 0.2666 / R;
 
-    // Solar right ascension and declination (rad).
+    // True Solar right ascension and declination (rad).
     lambda  *= D2R;
     epsilon *= D2R;
-    double alpha = atan2(cos(epsilon)*sin(lambda), cos(lambda));
-    double delta = asin(sin(epsilon)*sin(lambda));
+    alpha = atan2(cos(epsilon)*sin(lambda), cos(lambda));
+    delta = asin(sin(epsilon)*sin(lambda));
 
-    double cosdec = cos(delta);
-    double sindec = sin(delta);
+    cosdec = cos(delta);
+    sindec = sin(delta);
 
     // Convert to degrees and normalise the RA.
     alpha *= R2D;
     delta *= R2D;
     if (alpha < 0.0) alpha += 360.0;
 
-    // Compute the hour angle at the specified azimuth or elevation (deg).
-    double ha, cosha, sinha;
-    if (mode == 'a') {
-      // Sun at the specified azimuth.
-      double tanaz = tan(azel*D2R);
-      if (tanaz == 0.0) {
+    // Compute true hour angle at the specified azimuth or elevation (deg).
+    if (strcmp(mode, "az") == 0) {
+      // Sun at the specified azimuth (unaffected by refraction).
+      double az = fmod(coord, 360.0);
+      if (az < 0.0) az += 360.0;
+
+      if (az == 0.0 || az == 180.0) {
         ha = 0.0;
-        cosha = 1.0;
-        sinha = 0.0;
 
       } else {
-        double cotaz = 1.0 / tanaz;
-        double tandec = sindec / cosdec;
-        double z = tandec*coslat;
-        double r = sqrt(sinlat*sinlat + cotaz*cotaz);
+        double cosaz = cos(az*D2R);
+        double sinaz = sin(az*D2R);
+        double x = sinlat*cosdec*sinaz;
+        double y =       -cosdec*cosaz;
+        double z = coslat*sindec*sinaz;
+        double r = sqrt(x*x + y*y);
         if (r < fabs(z)) {
-          // The Sun does not pass through the specified azimuth.
+          // No solution.
           return 1;
         }
 
-        // Normalise the azimuth.
-        azel = fmod(azel, 360.0);
-        if (azel < 0.0) azel += 360.0;
-
-        double u = atan2(-cotaz, sinlat);
+        double u = atan2(y, x);
         double v = acos(z/r);
 
         // Select the appropriate root.
         for (int j = -1; j <= 1; j += 2) {
           ha = u + j*v;
-          cosha = cos(ha);
-          sinha = sin(ha);
-          double az = 90.0 - atan2(tandec*coslat - cosha*sinlat, -sinha)*R2D;
-          az = fmod(az, 360.0);
-          if (az < 0.0) az += 360.0;
-          if (fabs(az-azel) < TOL) break;
-        }
-
-        // Normalise the hour angle.
-        ha *= R2D;
-        if (ha < -180.0) {
-          ha += 360.0;
-        } else if (180.0 < ha) {
-          ha -= 360.0;
+          double cosha = cos(ha);
+          double sinha = sin(ha);
+          double azj = 90.0 - atan2(-sinlat*cosdec*cosha + coslat*sindec,
+                                           -cosdec*sinha)*R2D;
+          azj = fmod(azj, 360.0);
+          if (azj < 0.0) azj += 360.0;
+          if (fabs(azj-az) < TOL) break;
         }
       }
 
-    } else {
+      ha *= R2D;
+
+    } else if (strcmp(mode, "sunrise") == 0 ||
+               strcmp(mode, "sunset")  == 0 ||
+               strcmp(mode, "el_rise") == 0 ||
+               strcmp(mode, "el_set")  == 0) {
       // Sun at the specified apparent elevation, rising or setting.
       double el;
-      if (mode == 'R' || mode == 'S') {
+      if (mode[0] == 's') {
         // Sunrise/set.
         el = -SD;
       } else {
-        el = azel;
+        el = coord;
       }
 
       // Correct for refraction.
@@ -360,33 +442,173 @@ int sundazel(
       el -= corr;
 
       double sinel = sin(el*D2R);
-      cosha = (sinel - sindec*sinlat) / (cosdec*coslat);
+      double cosha = (sinel - sindec*sinlat) / (cosdec*coslat);
 
-      if (cosha < -1.0) {
-        // The Sun does not set.
+      // Does the Sun attain the specified apparent elevation?
+      if (1.0 < fabs(cosha)) {
+        // No solution.
         return 1;
-      } else if (1.0 < cosha) {
-        // The Sun does not rise.
-        return 2;
       }
 
-      if (mode == 'r' || mode == 'R') {
-        // Sun rising above the specified elevation.
+      if (mode[3] == 'r') {
+        // Sun rising above the specified apparent elevation.
         ha = -acos(cosha);
       } else {
-        // Sun setting below the specified elevation.
+        // Sun setting below the specified apparent elevation.
         ha =  acos(cosha);
       }
 
-      sinha = sin(ha);
       ha *= R2D;
+
+    } else if (strncmp(mode, "blng", 4) == 0) {
+      // Sun at the specified apparent boreal longitude.
+      double blng = fmod(coord, 360.0);
+      if (blng < 0.0) {
+        blng += 360.0;
+      }
+
+      double cosblng = cos(blng*D2R);
+      double sinblng = sin(blng*D2R);
+      double x =  coslat*cosdec*sinblng;
+      double y =         cosdec*cosblng;
+      double z = -sinlat*sindec*sinblng;
+      double r = sqrt(x*x + y*y);
+      if (r < fabs(z)) {
+        // No solution.
+        return 1;
+      }
+
+      double u = atan2(y, x);
+      double v = acos(z/r);
+
+      // Select the appropriate root.
+      for (int j = -1; j <= 1; j += 2) {
+        ha = u + j*v;
+        double cosha = cos(ha);
+        double sinha = sin(ha);
+        double blngj = 90.0 + atan2(-coslat*cosdec*cosha - sinlat*sindec,
+                                           -cosdec*sinha)*R2D;
+
+        blngj = fmod(blngj, 360.0);
+        if (blngj < 0.0) blngj += 360.0;
+        if (fabs(blngj-blng) < TOL) break;
+      }
+
+      ha *= R2D;
+
+    } else if (strncmp(mode, "blat", 4) == 0) {
+      // Sun at the specified apparent boreal latitude, rising or setting.
+      double blat = coord;
+
+      double x = sinlat*cosdec;
+      double y = 0.0;
+      double z = coslat*sindec - sin(blat*D2R);
+      double r = sqrt(x*x + y*y);
+      if (x == 0.0 || r < fabs(z)) {
+        // No solution.
+        return 1;
+      }
+
+      double u = atan2(y, x);
+      double v = acos(z/r);
+
+      // Select the appropriate root.
+      for (int j = -1; j <= 1; j += 2) {
+        ha = (u + j*v)*R2D;
+
+        if (ha < -180.0) {
+          ha += 360.0;
+        } else if (180.0 < ha) {
+          ha -= 360.0;
+        }
+
+        if (mode[5] == 'r') {
+          // Sun rising above the specified boreal latitude.
+          if (ha <= 0.0) break;
+        } else {
+          // Sun setting below the specified boreal latitude.
+          if (0.0 <= ha) break;
+        }
+      }
+
+    } else if (strncmp(mode, "olng", 4) == 0) {
+      // Sun at the specified apparent occidental longitude, rising or setting.
+      double olng = fmod(coord, 360.0);
+      if (olng < -180.0) {
+        olng += 360.0;
+      } else if (180.0 < olng) {
+        olng -= 360.0;
+      }
+
+      double t = (olng + latitude)*D2R;
+      double x = cosdec*sin(t);
+      double y = 0.0;
+      double z = sindec*cos(t);
+      double r = sqrt(x*x + y*y);
+      if (x == 0.0 || r < fabs(z)) {
+        // No solution.
+        return 1;
+      }
+
+      double u = atan2(y, x);
+      double v = acos(z/r);
+
+      ha = (u + v)*R2D;
+      if (ha < -180.0) {
+        ha += 360.0;
+      } else if (180.0 < ha) {
+        ha -= 360.0;
+      }
+
+      ha = fabs(ha);
+      if (mode[5] == 'r') {
+        ha = -ha;
+      }
+
+    } else if (strcmp(mode, "olat") == 0) {
+      // Sun at the specified apparent occidental latitude.
+      double olat = coord;
+
+      double x = 0.0;
+      double y = -cosdec;
+      double z = -sin(olat*D2R);
+      double r = sqrt(x*x + y*y);
+      if (y == 0.0 || r < fabs(z)) {
+        // No solution.
+        return 1;
+      }
+
+      double u = atan2(y, x);
+      double v = acos(z/r);
+
+      // Select the appropriate root.
+      for (int j = -1; j <= 1; j += 2) {
+        ha = (u + j*v)*R2D;
+        if (ha < -180.0) {
+          ha += 360.0;
+        } else if (180.0 < ha) {
+          ha -= 360.0;
+        }
+        if (-90.0 <= ha && ha < 90.0) break;
+      }
+
+    } else {
+      // Unrecognised mode.
+      return 1;
     }
 
-    // Local apparent sidereal time of sunrise/set.
-    double last0 = (alpha + ha) / 15.0;
+    // Normalise the hour angle.
+    if (ha < -180.0) {
+      ha += 360.0;
+    } else if (180.0 < ha) {
+      ha -= 360.0;
+    }
+
+    // Local apparent sidereal time of specified coordinate.
+    double last0 = fmod((alpha+ha)/15.0, 24.0);
 
     // Greenwich mean sidereal time corresponding to UTC (hr).
-    double gmst = fmod(6.697374558 + 0.06570982441908*D0 + 1.00273790935*ut,
+    double gmst = fmod(6.697374558 + 0.06570982441908*D0 + 1.00273790935*utc,
                        24.0);
 
     // Longitude of the ascending node of the Moon (deg).
@@ -404,59 +626,95 @@ int sundazel(
     // Local apparent sidereal time corresponding to UTC (hr).
     double last = fmod(gast + lnghr, 24.0);
 
-    // UTC of sunrise/set.
-    ut = fmod(ut + (last0 - last)*1.00273790935, 24.0);
+    // UTC of specified coordinate.
+    utc = fmod(utc + (last0 - last)*1.00273790935, 24.0);
+    if (utc < 0.0) utc += 24.0;
+  }
 
-    // Copy or compute values to be returned.
-    if (i) {
-      // Solar right ascension (deg).
-      if (ra) {
-        *ra = alpha;
-      }
 
-      // Solar declination (deg).
-      if (dec) {
-        *dec = delta;
-      }
+  // Copy or compute values to be returned.
+  // True Solar right ascension (deg).
+  if (ra_) {
+    *ra_ = alpha;
+  }
 
-      // Equation of time (min).
-      if (eot) {
-        *eot = (L - alpha) * 4.0;
-        if (*eot < -720.0) {
-          *eot += 1440.0;
-        } else if (720.0 < *eot) {
-          *eot -= 1440.0;
-        }
-      }
+  // True Solar declination (deg).
+  if (dec_) {
+    *dec_ = delta;
+  }
 
-      // UTC of specified azimuth or elevation (hr).
-      if (utc) {
-        *utc = ut;
-      }
-
-      // Elevation (or azimuth) at the specified azimuth (or elevation) (deg).
-      if (elaz) {
-        if (mode == 'a') {
-          // Compute the true elevation.
-          *elaz = asin(cosha*cosdec*coslat + sindec*sinlat)*R2D;
-
-          // Correct for refraction.
-	  double corr;
-	  refract(*elaz, &corr);
-	  *elaz += corr;
-
-        } else {
-          // Compute the azimuth.
-          double tandec = sindec / cosdec;
-          *elaz = 90.0 - atan2(tandec*coslat - cosha*sinlat, -sinha)*R2D;
-
-          // Normalise.
-          *elaz = fmod(*elaz, 360.0);
-          if (*elaz < 0.0) *elaz += 360.0;
-        }
-      }
+  // Equation of time (min).
+  if (eot_) {
+    *eot_ = (L - alpha) * 4.0;
+    if (*eot_ < -720.0) {
+      *eot_ += 1440.0;
+    } else if (720.0 < *eot_) {
+      *eot_ -= 1440.0;
     }
   }
+
+  // UTC of required passage (hr).
+  if (utc_) {
+    *utc_ = utc;
+  }
+
+  // Compute apparent Solar coordinates.
+  double cosha = cos(ha*D2R);
+  double sinha = sin(ha*D2R);
+  double az = 90.0 - atan2(-sinlat*cosdec*cosha + coslat*sindec,
+                                  -cosdec*sinha)*R2D;
+
+  // Normalise.
+  az = fmod(az, 360.0);
+  if (az < 0.0) az += 360.0;
+
+  double el = asin(coslat*cosdec*cosha + sinlat*sindec)*R2D;
+
+  // Correct for refraction.
+  double corr;
+  refract(el, &corr);
+  el += corr;
+
+  double cosaz = cos(az*D2R);
+  double sinaz = sin(az*D2R);
+  double cosel = cos(el*D2R);
+  double sinel = sin(el*D2R);
+
+  // Apparent hour angle.
+  if (ha_) {
+    *ha_ = -90.0 - atan2(sinlat*cosel*cosaz - coslat*sinel, cosel*sinaz)*R2D;
+  }
+
+  // Azimuth.
+  if (az_) {
+    *az_ = az;
+  }
+
+  // Apparent elevation.
+  if (el_) {
+    *el_ = el;
+  }
+
+  // Apparent boreal longitude.
+  if (blng_) {
+    *blng_ = -90.0 + atan2(sinel, -cosel*sinaz)*R2D;
+  }
+
+  // Apparent boreal latitude.
+  if (blat_) {
+    *blat_ = asin(cosel*cosaz)*R2D;
+  }
+
+  // Apparent occidental longitude.
+  if (olng_) {
+    *olng_ = 90.0 + atan2(-sinel, cosel*cosaz)*R2D;
+  }
+
+  // Apparent occidental latitude.
+  if (olat_) {
+    *olat_ = asin(-cosel*sinaz)*R2D;
+  }
+
 
   return 0;
 }
@@ -465,14 +723,14 @@ int sundazel(
 //============================================================================
 // refract() - Compute a correction for atmospheric refraction
 // -----------------------------------------------------------
-// sundazel() computes an approximate correction for atmospheric refraction.
+// refract() computes an approximate correction for atmospheric refraction.
 //
 // Given:
-//   el        double    True (geometric) Solar elevation [deg].
+//   el        double    True (geometric) Solar elevation (deg).
 //
 // Returned:
 //   corr      double*   Correction to be added to the true Solar elevation to
-//                       give the apparent elevation [deg].
+//                       give the apparent elevation (deg).
 //
 // Function return value:
 //             int       Status return value:
