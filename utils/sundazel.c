@@ -1,4 +1,4 @@
-// $Id: sundazel.c,v 0.4 2020/01/07 03:16:01 mcalabre Exp $
+// $Id: sundazel.c,v 0.5 2020/01/28 08:36:45 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
@@ -6,55 +6,94 @@
 #include <stdlib.h>
 #include <string.h>
 
-
-int sundazel(char *mode, double coord, double longitude, double latitude,
-  int year, int month, int day,
-  double *ra, double *dec, double *eot, double *utc, double *ha, double *az,
-  double *el, double *blng, double *blat, double *olng, double *olat);
-
-int refract(double el, double *corr);
-
 const double LNG = +151.18130;
 const double LAT =  -33.85865;
 const double TZ  =  +10.0;
 
+int sundazel(char *mode, double obslng, double obslat, double obstz,
+  double pole_az, double pole_el, double zlng, int year, int month, int day,
+  double coord, double *ra, double *dec, double *eot, double *utc, double *ha,
+  double *az, double *el, double *lng, double *lat);
+
+int refract(double el, double *corr);
+
+int eulrot(double euler[5], int mode, double lng1, double lat1,
+  double *lng2, double *lat2, double *rotn);
+
+int xeuler(double euler1[5], int mode1, double euler2[5], int mode2,
+  double euler3[5]);
+
+#define PI  3.141592653589793238462643
+#define D2R (PI/180.0)
+#define R2D (180.0/PI)
+
+#define cosd(X) cos((X)*D2R)
+#define sind(X) sin((X)*D2R)
+#define tand(X) tan((X)*D2R)
+#define acosd(X) acos(X)*R2D
+#define asind(X) asin(X)*R2D
+#define atand(X) atan(X)*R2D
+#define atan2d(Y,X) atan2(Y,X)*R2D
+
 char usage[] =
 "Usage: sundazel [option] [yyyymmdd]\n"
 "\n"
-"sundazel computes the time (AEST, without DST correction) of the Sun's\n"
-"passage through the specified azimuth, apparent elevation, boreal\n"
-"longitude, boreal latitude, occidental longitude, or occidental latitude,\n"
-"rising or setting where relevant, for 7 Sorrie St, Balmain on the specified\n"
-"date (default today).\n"
-"The apparent hour angle, azimuth, elevation, boreal longitude and\n"
-"latitude, occidental longitude and latitude are also printed, in degrees.\n"
+"sundazel computes the local time of the Sun's passage through the\n"
+"specified apparent longitude or latitude in a user-defined coordinate\n"
+"system, for the specified location on the specified date (default today).\n"
+"The apparent hour angle, and complementary longitude or latitude are also\n"
+"printed, in degrees.\n"
 "\n"
 "Options:\n"
-"  -m   The Solar passage required and, if relevant, the coordinate value\n"
+"  -p <option>\n"
+"       The Solar passage required and, if relevant, the coordinate value\n"
 "       in degrees:\n"
 "         sunrise           Sunrise.\n"
 "         sunset            Sunset.\n"
-"         az=<az>           Solar azimuth.\n"
-"         el_rise=<el>      Apparent Solar elevation, rising.\n"
-"         el_set=<el>       Apparent Solar elevation, setting.\n"
-"         blng=<blng>       Apparent Solar boreal longitude.\n"
-"         blat_rise=<blat>  Apparent Solar boreal latitude, rising.\n"
-"         blat_set=<blat>   Apparent Solar boreal latitude, setting.\n"
-"         olng_rise=<olng>  Apparent Solar occidental longitude, rising.\n"
-"         olng_set=<olng>   Apparent Solar occidental longitude, setting.\n"
-"         olat=<olat>       Apparent Solar occidental latitude.\n"
+"         lng=<lng>         Longitude of the Sun in the user-defined\n"
+"                           coordinate system.\n"
+"         lat=<lat>         Latitude of the Sun in the user-defined\n"
+"                           coordinate system.\n"
+"  -l <lng>,<lat>\n"
+"       Longitude and latitude of the observer.\n"
+"  -t <tz>\n"
+"       The observer's time zone, positive east of Greenwich (hr).\n"
+"  -u <az>,<el>,<zlng>\n"
+"       Azimuth and elevation of the pole of the user-defined coordinate\n"
+"       system, and the longitude of the zenith (deg).  See below.\n"
+"  -n   Set the user-defined coordinate system as one with pole due north\n"
+"       on the horizon, with zero of longitude at the zenith.\n"
+"  -w   Set the user-defined coordinate system as one with pole due west\n"
+"       on the horizon, with zero of longitude at the zenith.\n"
 "  -v   Also print the Sun's right ascension, declination (deg), and the\n"
 "       Equation of Time (min).\n"
 "\n"
-"Boreal longitude and latitude form a right-handed spherical coordinate\n"
-"system with its pole at the north-point on the horizon and origin of\n"
-"longitude at the zenith.  Occidental longitude and latitude are similar\n"
-"except with the pole at the west-point.\n"
+"The user-defined coordinate system is a right-handed spherical coordinate\n"
+"system with its pole at the specified azimuth and elevation, and with\n"
+"zenith having the specified longitude.  If omitted, the default is a\n"
+"right-handed system with its pole at the zenith and prime meridian due\n"
+"north, i.e. similar to azimuth and elevation except that longitude\n"
+"increases in the reverse sense to azimuth, i.e. from north through west\n"
+"rather than north through east.\n"
+"\n"
+"Setting a range of azimuth or elevation often provides a poor criterion\n"
+"for timing the passage of the Sun, for example in determining when it\n"
+"shines directly through a skylight, or when an awning casts a shadow on a\n"
+"particular point on the ground.  In such cases the projection of the\n"
+"skylight or awning from the ground onto the sky should be considered.\n"
+"Some other coordinate system may provide a better fit to the region of the\n"
+"sky thereby defined.  For example, the passage of the Sun across a\n"
+"skylight oriented at azimuth alpha might be handled via a coordinate\n"
+"system with pole on the horizon at that azimuth and considering the Sun's\n"
+"passage through a range of longitude in this system.  Perhaps better might\n"
+"be to use a coordinate system with pole at alpha-90 and considering a\n"
+"range of latitude.\n"
 "\n"
 "Sunrise and sunset correspond to first/last contact of the Sun's limb on\n"
-"the horizon, corresponding to apparent elevation -0.267 deg.  If no\n"
-"options are specified, the default is to calculate the time of sunset\n"
-"If more than one m option is specified, only the last is effective.\n";
+"the horizon, corresponding to apparent elevation -0.27 deg (true elevation\n"
+"-0.79 deg).  If no options are specified, the default is to calculate the\n"
+"time of sunset.  If more than one p option is specified, only the last is\n"
+"effective.\n";
 
 
 int main(int argc, char **argv)
@@ -62,7 +101,8 @@ int main(int argc, char **argv)
 {
   char   *ident, mode[16];
   int    date = 0, i, iy, im, id, verbose = 0;
-  double coord = 0.0;
+  double obslng = LNG, obslat = LAT, obstz = TZ;
+  double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
   time_t tloc;
   struct tm tmval;
 
@@ -71,7 +111,7 @@ int main(int argc, char **argv)
   // Parse options.
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     switch (argv[i][1]) {
-    case 'm':
+    case 'p':
       if (++i < argc) {
         int j;
         for (j = 0; j < 16; j++) {
@@ -90,21 +130,10 @@ int main(int argc, char **argv)
           break;
         }
 
-        if (strcmp(mode, "az") == 0) {
-          ident = "azimuth";
-        } else if (strcmp(mode, "el_rise") == 0 ||
-                   strcmp(mode, "el_set")  == 0) {
-          ident = "elevation";
-        } else if (strcmp(mode, "blng") == 0) {
-          ident = "boreal longitude";
-        } else if (strcmp(mode, "blat_rise") == 0 ||
-                   strcmp(mode, "blat_set")  == 0) {
-          ident = "boreal latitude";
-        } else if (strcmp(mode, "olng_rise") == 0 ||
-                   strcmp(mode, "olng_set")  == 0) {
-          ident = "occidental longitude";
-        } else if (strcmp(mode, "olat") == 0) {
-          ident = "occidental latitude";
+        if (strcmp(mode, "lng") == 0) {
+          ident = "longitude";
+        } else if (strcmp(mode, "lat") == 0) {
+          ident = "latitude";
         } else {
           goto usage;
         }
@@ -120,6 +149,50 @@ int main(int argc, char **argv)
       } else {
         goto usage;
       }
+
+      break;
+
+    case 'l':
+      if (++i < argc) {
+        sscanf(argv[i], "%lf,%lf", &obslng, &obslat);
+
+      } else {
+        goto usage;
+      }
+
+      break;
+
+    case 't':
+      if (++i < argc) {
+        sscanf(argv[i], "%lf", &obstz);
+
+      } else {
+        goto usage;
+      }
+
+      break;
+
+    case 'u':
+      if (++i < argc) {
+        sscanf(argv[i], "%lf,%lf,%lf", &pole_az, &pole_el, &zlng);
+
+      } else {
+        goto usage;
+      }
+
+      break;
+
+    case 'n':
+      pole_az = 0.0;
+      pole_el = 0.0;
+      zlng    = 0.0;
+
+      break;
+
+    case 'w':
+      pole_az = -90.0;
+      pole_el =   0.0;
+      zlng    =   0.0;
 
       break;
 
@@ -152,16 +225,16 @@ int main(int argc, char **argv)
     id = tmval.tm_mday;
   }
 
-  double ra, dec, eot, utc, ha, az, el, blng, blat, olng, olat;
-  if (sundazel(mode, coord, LNG, LAT, iy, im, id, &ra, &dec, &eot, &utc,
-               &ha, &az, &el, &blng, &blat, &olng, &olat)) {
+  double ra, dec, eot, utc, ha, az, el, lng, lat;
+  if (sundazel(mode, obslng, obslat, obstz, pole_az, pole_el, zlng, iy, im,
+               id, coord, &ra, &dec, &eot, &utc, &ha, &az, &el, &lng, &lat)) {
     printf("The Sun does not attain the requested %s on %d-%02d-%02d.\n",
            ident, iy, im, id);
 
   } else {
-    double aest = fmod(utc + TZ + 0.5/60.0, 24.0);
-    printf("  %02d:%02d%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f%8.2f", (int)aest,
-      (int)(60*fmod(aest,1.0)), ha, az, el, blng, blat, olng, olat);
+    double aest = fmod((utc + obstz) + 0.5/60.0, 24.0);
+    printf("  %02d:%02d%8.2f%8.2f%8.2f%8.2f%8.2f",
+      (int)aest, (int)(60*fmod(aest,1.0)), ha, az, el, lng, lat);
     if (verbose) {
       printf("%8.2f%8.2f%8.2f", ra, dec, eot);
     }
@@ -178,56 +251,49 @@ usage:
 //============================================================================
 // sundazel() - Compute UTC of Solar passage
 // -----------------------------------------
-// sundazel() computes the UTC for the given Solar azimuth, elevation, boreal
-// longitude, boreal latitude, // occidental longitude, or occidental
-// latitude.
+// sundazel() computes the UTC for the given Solar longitude or latitude.
 //
 // Corresponding to the computed UTC, also returned are the Solar right
 // ascension, declination, the Equation of Time, the apparent Solar hour
-// angle, azimuth, elevation, boreal longitude and latitude, occidental
-// longitude and latitude.
+// angle, longitude and latitude.
 //
 // Given:
 //   mode      *char     String indicating the Solar passage for which UTC is
 //                       to be computed:
 //                           sunrise: Sunrise,
 //                            sunset: Sunset.
-//                                az: Azimuth,
-//                           el_rise: Apparent elevation (rising),
-//                            el_set: Apparent elevation (setting),
-//                              blng: Apparent boreal longitude,
-//                         blat_rise: Apparent boreal latitude (rising),
-//                          blat_set: Apparent boreal latitude (setting),
-//                         olng_rise: Apparent occidental longitude (rising),
-//                          olng_set: Apparent occidental longitude (setting),
-//                              olat: Apparent occidental latitude.
-//   coord     double    The coordinate value corresponding to mode (deg).
-//   longitude double    The observer's longitude (deg).
-//   latitude  double    The observer's latitude (deg).
+//                               lng: Apparent longitude (deg),
+//                               lat: Apparent latitude  (deg),
+//   obslng    double    The observer's longitude (deg).
+//   obslat    double    The observer's latitude (deg).
+//   obstz     double    The observer's time zone (hr).
+//   pole_az   double    Azimuth of the pole of the user-defined coordinate
+//                       system (deg).
+//   pole_el   double    Elevation of the pole of the user-defined coordinate
+//                       system (deg).
+//   zlng      double    Longitude of the zenith in the user-defined
+//                       coordinate system (deg).
 //   year      int       Year.
 //   month     int       Month.
 //   day       int       Day of month.
+//   coord     double    The coordinate value corresponding to mode (deg).
 //
 // Returned:
 //   ra        double*   Solar right ascension (deg).
 //   dec       double*   Solar declination (deg).
 //   eot       double*   Equation of Time (min).
-//   utc       double*   UTC (hr).
+//   utc       double*   UTC (hr), normalized in the range [-obstz, 24-obstz).
 //   ha        double*   Apparent Solar hour angle (deg).
-//   az        double*   Solar azimuth (deg).
+//   az        double*   Apparent Solar azimuth   (deg).
 //   el        double*   Apparent Solar elevation (deg).
-//   blng      double*   Apparent Solar boreal longitude (deg).
-//   blat      double*   Apparent Solar boreal latitude (deg).
-//   olng      double*   Apparent Solar occidental longitude (deg).
-//   olat      double*   Apparent Solar occidental latitude (deg).
+//   lng       double*   Apparent Solar longitude (deg).
+//   lat       double*   Apparent Solar latitude  (deg).
 //
 // Function return value:
 //             int       Status return value:
 //                         0: Success.
-//                         1: The Sun does not attain the requested azimuth,
-//                            apparent elevation, boreal longitude, boreal
-//                            latitude, occidental longitude, or occidental
-//                            latitude on the date specified.
+//                         1: The Sun does not attain the requested longitude
+//                            or latitude on the date specified.
 //
 // Notes:
 //   1: Null pointers may be provided for any of the returned values that are
@@ -253,19 +319,10 @@ usage:
 //
 //   6: Euler angles for transformations between systems:
 //        (-ha,dec) -> (-az,el):
-//           Phi_0 = 90, Theta = 90 - latitude, Phi = -90.
+//           Phi_0 = 90, Theta = 90 - obslat, Phi = -90.
 //
-//        (-ha,dec) -> (blng,blat):
-//           Phi_0 = 90, Theta = -latitude, Phi = 90.
-//
-//        (-ha,dec) -> (olng,olat):
-//           Phi_0 = 0, Theta = 90, Phi = -latitude.
-//
-//        (-az,el) -> (blng,blat):
-//           Phi_0 = 90, Theta = 90, Phi = -90.
-//
-//        (-az,el) -> (olng,olat):
-//           Phi_0 = 0, Theta = -90, Phi = 90.
+//        (-az,el) -> (lng,lat):
+//           Phi_0 = 90 - pole_az, Theta = 90 - pole_el, Phi = zlng - 90.
 //
 //   7: Formulae from aa.usno.navy.mil/faq/docs/SunApprox.php
 //                    aa.usno.navy.mil/faq/docs/GAST.php
@@ -277,12 +334,16 @@ usage:
 
 int sundazel(
   char   *mode,
-  double coord,
-  double longitude,
-  double latitude,
+  double obslng,
+  double obslat,
+  double obstz,
+  double pole_az,
+  double pole_el,
+  double zlng,
   int    year,
   int    month,
   int    day,
+  double coord,
   double *ra_,
   double *dec_,
   double *eot_,
@@ -290,31 +351,47 @@ int sundazel(
   double *ha_,
   double *az_,
   double *el_,
-  double *blng_,
-  double *blat_,
-  double *olng_,
-  double *olat_)
+  double *lng_,
+  double *lat_)
 
 {
-  const double PI  = 3.141592653589793238462643;
-  const double D2R = PI / 180.0;
-  const double R2D = 180.0 / PI;
-  const double TOL = 0.0001;
-
-  if (ra_   == 0x0 &&
-      dec_  == 0x0 &&
-      eot_  == 0x0 &&
-      utc_  == 0x0 &&
-      ha_   == 0x0 &&
-      az_   == 0x0 &&
-      el_   == 0x0 &&
-      blng_ == 0x0 &&
-      blat_ == 0x0 &&
-      olng_ == 0x0 &&
-      olat_ == 0x0) {
+  if (ra_  == 0x0 &&
+      dec_ == 0x0 &&
+      eot_ == 0x0 &&
+      utc_ == 0x0 &&
+      ha_  == 0x0 &&
+      az_  == 0x0 &&
+      el_  == 0x0 &&
+      lng_ == 0x0 &&
+      lat_ == 0x0) {
     // Nothing to do!
     return 0;
   }
+
+  const double TOL = 0.0001;
+
+  const double COSLAT = cosd(obslat);
+  const double SINLAT = sind(obslat);
+
+  // Euler angles for (-ha,dec) -> (-az,el).
+  double euler1[5];
+  euler1[0] =  90.0;
+  euler1[1] =  90.0 - obslat;
+  euler1[2] = -90.0;
+  euler1[3] = cosd(euler1[1]);
+  euler1[4] = sind(euler1[1]);
+
+  // Euler angles for (-az,el) -> (lng,lat).
+  double euler2[5];
+  euler2[0] = 90.0 - pole_az;
+  euler2[1] = 90.0 - pole_el;
+  euler2[2] = zlng - 90.0;
+  euler2[3] = cosd(euler2[1]);
+  euler2[4] = sind(euler2[1]);
+
+  // Euler angles for (-ha,dec) -> (lng,lat).
+  double euler3[5];
+  xeuler(euler1, 1, euler2, 1, euler3);
 
   // Compute the Julian Date at 0h UTC on the specified UTC date.
   // Adapted from SoFA routine iauCal2jd().
@@ -336,11 +413,8 @@ int sundazel(
   // Number of days since epoch J2000.0.
   double D0 = jd0 - 2451545.0;
 
-  double coslat = cos(latitude*D2R);
-  double sinlat = sin(latitude*D2R);
-
   // Convert observer's longitude to hour.
-  double lnghr = longitude / 15.0;
+  double lnghr = obslng / 15.0;
 
   // Set first approximation of UTC rise/set time to local noon (hr).
   double utc =  12.0 - lnghr;
@@ -356,7 +430,7 @@ int sundazel(
     // Mean anomaly of the Sun (deg).
     double g = fmod(357.529 + 0.98560028*D, 360.0);
 
-    // Ecliptic longitude and latitude of the Sun (deg), accurate to 1 arcmin.
+    // Ecliptic longitude of the Sun (deg), accurate to 1 arcmin.
     g *= D2R;
     double lambda = fmod(L + 1.915*sin(g) + 0.020*sin(2.0*g), 360.0);
     if (lambda < 0.0) lambda += 360.0;
@@ -384,65 +458,18 @@ int sundazel(
     delta *= R2D;
     if (alpha < 0.0) alpha += 360.0;
 
-    // Compute true hour angle at the specified azimuth or elevation (deg).
-    if (strcmp(mode, "az") == 0) {
-      // Sun at the specified azimuth (unaffected by refraction).
-      double az = fmod(coord, 360.0);
-      if (az < 0.0) az += 360.0;
-
-      if (az == 0.0 || az == 180.0) {
-        ha = 0.0;
-
-      } else {
-        double cosaz = cos(az*D2R);
-        double sinaz = sin(az*D2R);
-        double x = sinlat*cosdec*sinaz;
-        double y =       -cosdec*cosaz;
-        double z = coslat*sindec*sinaz;
-        double r = sqrt(x*x + y*y);
-        if (r < fabs(z)) {
-          // No solution.
-          return 1;
-        }
-
-        double u = atan2(y, x);
-        double v = acos(z/r);
-
-        // Select the appropriate root.
-        for (int j = -1; j <= 1; j += 2) {
-          ha = u + j*v;
-          double cosha = cos(ha);
-          double sinha = sin(ha);
-          double azj = 90.0 - atan2(-sinlat*cosdec*cosha + coslat*sindec,
-                                           -cosdec*sinha)*R2D;
-          azj = fmod(azj, 360.0);
-          if (azj < 0.0) azj += 360.0;
-          if (fabs(azj-az) < TOL) break;
-        }
-      }
-
-      ha *= R2D;
-
-    } else if (strcmp(mode, "sunrise") == 0 ||
-               strcmp(mode, "sunset")  == 0 ||
-               strcmp(mode, "el_rise") == 0 ||
-               strcmp(mode, "el_set")  == 0) {
-      // Sun at the specified apparent elevation, rising or setting.
-      double el;
-      if (mode[0] == 's') {
-        // Sunrise/set.
-        el = -SD;
-      } else {
-        el = coord;
-      }
+    // Compute true hour angle at the specified coordinate (deg).
+    if (strcmp(mode, "sunrise") == 0 || strcmp(mode, "sunset") == 0) {
+      // Sunrise/set.
+      double el = -SD;
 
       // Correct for refraction.
       double corr;
       refract(el, &corr);
       el -= corr;
 
-      double sinel = sin(el*D2R);
-      double cosha = (sinel - sindec*sinlat) / (cosdec*coslat);
+      double sinel = sind(el);
+      double cosha = (sinel - sindec*SINLAT) / (cosdec*COSLAT);
 
       // Does the Sun attain the specified apparent elevation?
       if (1.0 < fabs(cosha)) {
@@ -450,28 +477,29 @@ int sundazel(
         return 1;
       }
 
+      ha = acosd(cosha);
       if (mode[3] == 'r') {
-        // Sun rising above the specified apparent elevation.
-        ha = -acos(cosha);
-      } else {
-        // Sun setting below the specified apparent elevation.
-        ha =  acos(cosha);
+        // Sunrise.
+        ha = -ha;
       }
 
-      ha *= R2D;
+    } else if (strcmp(mode, "lng") == 0) {
+      // Sun at the specified apparent longitude.
+      double lng = fmod(coord, 360.0);
+      if (lng < 0.0) lng += 360.0;
 
-    } else if (strncmp(mode, "blng", 4) == 0) {
-      // Sun at the specified apparent boreal longitude.
-      double blng = fmod(coord, 360.0);
-      if (blng < 0.0) {
-        blng += 360.0;
-      }
+      // Euler angles for (-ha,dec) -> (lng,lat).
+      double phi0   = euler3[0];
+      double phi    = euler3[2];
+      double costhe = euler3[3];
+      double sinthe = euler3[4];
 
-      double cosblng = cos(blng*D2R);
-      double sinblng = sin(blng*D2R);
-      double x =  coslat*cosdec*sinblng;
-      double y =         cosdec*cosblng;
-      double z = -sinlat*sindec*sinblng;
+      // Inversion of Euler angle transformation formula.
+      double coslng = cosd(lng-phi);
+      double sinlng = sind(lng-phi);
+      double x =        cosdec*sinlng;
+      double y = costhe*cosdec*coslng;
+      double z = sinthe*sindec*coslng;
       double r = sqrt(x*x + y*y);
       if (r < fabs(z)) {
         // No solution.
@@ -482,29 +510,49 @@ int sundazel(
       double v = acos(z/r);
 
       // Select the appropriate root.
+      double hap;
       for (int j = -1; j <= 1; j += 2) {
-        ha = u + j*v;
-        double cosha = cos(ha);
-        double sinha = sin(ha);
-        double blngj = 90.0 + atan2(-coslat*cosdec*cosha - sinlat*sindec,
-                                           -cosdec*sinha)*R2D;
+        // hap = ha + phi0 (rad).
+        hap = u + j*v;
+        double coshap = cos(hap);
+        double sinhap = sin(hap);
+        double lngj = phi + atan2d(-costhe*cosdec*sinhap + sinthe*sindec,
+                                           cosdec*coshap);
 
-        blngj = fmod(blngj, 360.0);
-        if (blngj < 0.0) blngj += 360.0;
-        if (fabs(blngj-blng) < TOL) break;
+        lngj = fmod(lngj, 360.0);
+        if (lngj < 0.0) lngj += 360.0;
+
+        if (fabs(lngj-lng) < TOL) {
+          // A valid root.
+          hap = hap*R2D - phi0;
+
+          if (j == -1) {
+            ha = hap;
+          } else {
+            // Two valid solutions, choose the one closer to zero.
+            if (fabs(hap) < fabs(ha)) {
+              ha = hap;
+            }
+          }
+        }
       }
 
-      ha *= R2D;
+    } else if (strcmp(mode, "lat") == 0) {
+      // Sun at the specified apparent latitude.
+      double lat = coord;
 
-    } else if (strncmp(mode, "blat", 4) == 0) {
-      // Sun at the specified apparent boreal latitude, rising or setting.
-      double blat = coord;
+      // Euler angles for (-ha,dec) -> (lng,lat).
+      double phi0   = euler3[0];
+      double costhe = euler3[3];
+      double sinthe = euler3[4];
 
-      double x = sinlat*cosdec;
-      double y = 0.0;
-      double z = coslat*sindec - sin(blat*D2R);
+      double sinlat = sind(lat);
+
+      double x =  0.0;
+      double y = -sinthe*cosdec;
+      double z =  costhe*sindec - sinlat;
       double r = sqrt(x*x + y*y);
-      if (x == 0.0 || r < fabs(z)) {
+      if (r < fabs(z)) {
         // No solution.
         return 1;
       }
@@ -513,83 +561,26 @@ int sundazel(
       double v = acos(z/r);
 
       // Select the appropriate root.
+      double hap;
       for (int j = -1; j <= 1; j += 2) {
-        ha = (u + j*v)*R2D;
+        // hap = ha + phi0 (rad).
+        hap = u + j*v;
+        double sinhap = sin(hap);
+        double latj  = asind(costhe*sindec + sinthe*cosdec*sinhap);
 
-        if (ha < -180.0) {
-          ha += 360.0;
-        } else if (180.0 < ha) {
-          ha -= 360.0;
+        if (fabs(latj-lat) < TOL) {
+          // A valid root.
+          hap = hap*R2D - phi0;
+
+          if (j == -1) {
+            ha = hap;
+          } else {
+            // Two valid solutions, choose the one closer to zero.
+            if (fabs(hap) < fabs(ha)) {
+              ha = hap;
+            }
+          }
         }
-
-        if (mode[5] == 'r') {
-          // Sun rising above the specified boreal latitude.
-          if (ha <= 0.0) break;
-        } else {
-          // Sun setting below the specified boreal latitude.
-          if (0.0 <= ha) break;
-        }
-      }
-
-    } else if (strncmp(mode, "olng", 4) == 0) {
-      // Sun at the specified apparent occidental longitude, rising or setting.
-      double olng = fmod(coord, 360.0);
-      if (olng < -180.0) {
-        olng += 360.0;
-      } else if (180.0 < olng) {
-        olng -= 360.0;
-      }
-
-      double t = (olng + latitude)*D2R;
-      double x = cosdec*sin(t);
-      double y = 0.0;
-      double z = sindec*cos(t);
-      double r = sqrt(x*x + y*y);
-      if (x == 0.0 || r < fabs(z)) {
-        // No solution.
-        return 1;
-      }
-
-      double u = atan2(y, x);
-      double v = acos(z/r);
-
-      ha = (u + v)*R2D;
-      if (ha < -180.0) {
-        ha += 360.0;
-      } else if (180.0 < ha) {
-        ha -= 360.0;
-      }
-
-      ha = fabs(ha);
-      if (mode[5] == 'r') {
-        ha = -ha;
-      }
-
-    } else if (strcmp(mode, "olat") == 0) {
-      // Sun at the specified apparent occidental latitude.
-      double olat = coord;
-
-      double x = 0.0;
-      double y = -cosdec;
-      double z = -sin(olat*D2R);
-      double r = sqrt(x*x + y*y);
-      if (y == 0.0 || r < fabs(z)) {
-        // No solution.
-        return 1;
-      }
-
-      double u = atan2(y, x);
-      double v = acos(z/r);
-
-      // Select the appropriate root.
-      for (int j = -1; j <= 1; j += 2) {
-        ha = (u + j*v)*R2D;
-        if (ha < -180.0) {
-          ha += 360.0;
-        } else if (180.0 < ha) {
-          ha -= 360.0;
-        }
-        if (-90.0 <= ha && ha < 90.0) break;
       }
 
     } else {
@@ -615,7 +606,7 @@ int sundazel(
     double omega = 125.04 - 0.052954*D;
 
     // Approximate nutation in longitude (hr).
-    double dpsi = -0.000319*sin(omega*D2R) - 0.000024*sin(2.0*L*D2R);
+    double dpsi = -0.000319*sind(omega) - 0.000024*sind(2.0*L);
 
     // Equation of the Equinoxes (hr).
     double eqeq = dpsi*cos(epsilon);
@@ -627,21 +618,16 @@ int sundazel(
     double last = fmod(gast + lnghr, 24.0);
 
     // UTC of specified coordinate.
-    utc = fmod(utc + (last0 - last)*1.00273790935, 24.0);
+    utc = fmod((utc + obstz) + (last0 - last)*1.00273790935, 24.0);
     if (utc < 0.0) utc += 24.0;
+    utc -= obstz;
   }
 
 
   // Copy or compute values to be returned.
-  // True Solar right ascension (deg).
-  if (ra_) {
-    *ra_ = alpha;
-  }
-
-  // True Solar declination (deg).
-  if (dec_) {
-    *dec_ = delta;
-  }
+  // True Solar right ascension and declination (deg).
+  if (ra_)  *ra_ = alpha;
+  if (dec_) *dec_ = delta;
 
   // Equation of time (min).
   if (eot_) {
@@ -654,66 +640,34 @@ int sundazel(
   }
 
   // UTC of required passage (hr).
-  if (utc_) {
-    *utc_ = utc;
-  }
+  if (utc_) *utc_ = utc;
 
   // Compute apparent Solar coordinates.
-  double cosha = cos(ha*D2R);
-  double sinha = sin(ha*D2R);
-  double az = 90.0 - atan2(-sinlat*cosdec*cosha + coslat*sindec,
-                                  -cosdec*sinha)*R2D;
+  double az, el;
+  eulrot(euler1, 1, -ha, delta, &az, &el, 0x0);
+  az = -az;
 
-  // Normalise.
-  az = fmod(az, 360.0);
-  if (az < 0.0) az += 360.0;
-
-  double el = asin(coslat*cosdec*cosha + sinlat*sindec)*R2D;
-
-  // Correct for refraction.
   double corr;
   refract(el, &corr);
   el += corr;
 
-  double cosaz = cos(az*D2R);
-  double sinaz = sin(az*D2R);
-  double cosel = cos(el*D2R);
-  double sinel = sin(el*D2R);
+  double dec;
+  eulrot(euler1, -1, -az, el, &ha, &dec, 0x0);
+  ha = -ha;
+
+  double lng, lat;
+  eulrot(euler3, 1, -ha, dec, &lng, &lat, 0x0);
 
   // Apparent hour angle.
-  if (ha_) {
-    *ha_ = -90.0 - atan2(sinlat*cosel*cosaz - coslat*sinel, cosel*sinaz)*R2D;
-  }
+  if (ha_) *ha_ = ha;
 
-  // Azimuth.
-  if (az_) {
-    *az_ = az;
-  }
+  // Apparent azimuth and elevation.
+  if (az_) *az_ = az;
+  if (el_) *el_ = el;
 
-  // Apparent elevation.
-  if (el_) {
-    *el_ = el;
-  }
-
-  // Apparent boreal longitude.
-  if (blng_) {
-    *blng_ = -90.0 + atan2(sinel, -cosel*sinaz)*R2D;
-  }
-
-  // Apparent boreal latitude.
-  if (blat_) {
-    *blat_ = asin(cosel*cosaz)*R2D;
-  }
-
-  // Apparent occidental longitude.
-  if (olng_) {
-    *olng_ = 90.0 + atan2(-sinel, cosel*cosaz)*R2D;
-  }
-
-  // Apparent occidental latitude.
-  if (olat_) {
-    *olat_ = asin(-cosel*sinaz)*R2D;
-  }
+  // Apparent longitude and latitude.
+  if (lng_) *lng_ = lng;
+  if (lat_) *lat_ = lat;
 
 
   return 0;
@@ -746,18 +700,15 @@ int refract(
   double *corr)
 
 {
-  const double PI  = 3.141592653589793238462643;
-  const double D2R = PI / 180.0;
-
   // Compute the correction in arcsec.
   if (el < -0.575) {
-    *corr = -20.744 / tan(el*D2R);
+    *corr = -20.744 / tand(el);
 
   } else if (el < 5.0) {
     *corr = 1735.0 - (518.2 - (103.4 - (12.79 - 0.711*el)*el)*el)*el;
 
   } else if (el < 85.0) {
-    double cotel = 1.0 / tan(el*D2R);
+    double cotel = 1.0 / tand(el);
     double cot2el = cotel*cotel;
     *corr = (58.1 - (0.07 - 0.000086*cot2el)*cot2el)*cotel;
 
@@ -767,6 +718,226 @@ int refract(
 
   // Arcsec to degrees.
   *corr /= 3600.0;
+
+  return 0;
+}
+
+
+//============================================================================
+// eulrot() - Apply Euler angle based spherical coordinate transformation
+// ----------------------------------------------------------------------
+// eulrot() applies the Euler angle based transformation of spherical
+// coordinates.
+//
+// Given:
+//   euler     double[5] Euler angles for the transformation:
+//                         0: (PHI0) Longitude of the ascending node in the
+//                            old system (deg).  The ascending node is the
+//                            point of intersection of the equators of the
+//                            two systems such that the equator of the new
+//                            system crosses from south to north as viewed in
+//                            the old system.
+//                         1: (THETA) Angle between the poles of the two
+//                            systems (deg).  THETA is positive for a positive
+//                            rotation about the ascending node.
+//                         2: (PHI) Longitude of the ascending node in the new
+//                            system (deg).
+//                         3: cos(THETA).
+//                         4: sin(THETA).
+//   mode      int       If -1, apply the transformation in the reverse
+//                       direction.
+//   lng1      double    Longitude in the old coordinate system (deg).
+//   lat1      double    Latitude  in the old coordinate system (deg).
+//
+// Returned:
+//   lng2      double*   Longitude in the new coordinate system (deg),
+//                       normalised to the range (-180, 180] degrees.
+//   lat2      double*   Latitude in the new coordinate system (deg),
+//   rotn      double*   Position angle of the old pole at the specified
+//                       point (deg).
+//
+// Notes:
+//   1: Longitude at the poles in the new system is consistent with that
+//      specified in the old system.  This may be important when dealing with
+//      map projections in which the poles are represented by finite line
+//      segments.  Such is the case for cylindrical projections for example.
+//----------------------------------------------------------------------------
+
+int eulrot(
+  double euler[5],
+  int    mode,
+  double lng1,
+  double lat1,
+  double *lng2,
+  double *lat2,
+  double *rotn)
+
+{
+  double phi0, phi, ctheta, stheta;
+  if (mode != -1) {
+    // Forward transformation.
+    phi0   = euler[0];
+    phi    = euler[2];
+    ctheta = euler[3];
+    stheta = euler[4];
+  } else {
+    // Reverse transformation.
+    phi0   =  euler[2];
+    phi    =  euler[0];
+    ctheta =  euler[3];
+    stheta = -euler[4];
+  }
+
+  // Compute trigonometric functions of the old coordinates.
+  double lng1p  = lng1 - phi0;
+  double clng1p = cosd(lng1p);
+  double slng1p = sind(lng1p);
+  double clat1  = cosd(lat1);
+  double slat1  = sind(lat1);
+
+  // Compute the longitude in the new system.
+  double x = clat1*clng1p;
+  double y = clat1*slng1p*ctheta + slat1*stheta;
+  if (fabs(x) < 1e-12 && fabs(y) < 1e-12) {
+    // Longitude at the poles in the new system is consistent with that
+    // specified in the old system.
+    *lng2 = phi + lng1p;
+  } else {
+    *lng2 = phi + atan2(y,x)*R2D;
+  }
+
+  *lng2 = fmod(*lng2, 360.0);
+  if (*lng2 <= -180.0) {
+    *lng2 += 360.0;
+  } else if (180.0 < *lng2) {
+    *lng2 -= 360.0;
+  }
+
+  // Latitude in the new system - circumvent rounding errors.
+  double slat2 = slat1*ctheta - clat1*stheta*slng1p;
+  if (1e-12 < 1.0-fabs(slat2)) {
+    *lat2 = asin(slat2)*R2D;
+  } else {
+    if (slat2 < 0.0) {
+      *lat2 = -90.0;
+    } else {
+      *lat2 = +90.0;
+    }
+  }
+
+  if (rotn) {
+    // Compute the position angle of the old pole at this point.
+    x = slng1p*stheta*slat1 + ctheta*clat1;
+    y = clng1p*stheta;
+    *rotn = atan2(y,x)*R2D;
+  }
+
+  return 0;
+}
+
+
+//============================================================================
+// xeuler() - Combine the Euler angles for two consecutive rotations into one
+// --------------------------------------------------------------------------
+// xeuler() combines the Euler angles for two consecutive rotations into one.
+//
+// Given:
+//   euler1    double[5] Euler angles for the first rotation:
+//                         0: (PHI0) Longitude of the ascending node in the
+//                            old system (deg).  The ascending node is the
+//                            point of intersection of the equators of the
+//                            two systems such that the equator of the new
+//                            system crosses from south to north as viewed in
+//                            the old system.
+//                         1: (THETA) Angle between the poles of the two
+//                            systems (deg).  THETA is positive for a positive
+//                            rotation about the ascending node.
+//                         2: (PHI) Longitude of the ascending node in the new
+//                            system (deg).
+//                         3: cos(THETA).
+//                         4: sin(THETA).
+//   mode1     int       If -1, apply the first rotation in the reverse
+//                       direction.
+//   euler2    double[5] Euler angles for the second rotation (as for euler1).
+//   mode2     int       If -1, apply the second rotation in the reverse
+//                       direction.
+//
+// Returned:
+//   euler3    double[5] Euler angles for the combined rotation (as for
+//                       euler1).  euler3 may be the same array as euler1 or
+//                       euler2.
+//
+// Notes:
+//   1: The two rotations are applied successively to special points in the
+//      original coordinate system.  In any rotation the north pole will be
+//      transformed to polar angle 90 - THETA, and thus THETA, and likewise
+//      PHI, for the combined rotation can be found easily.  Determination of
+//      PHI0 is a little trickier, and requires the coordinates in the
+//      original system of the north pole of the new system.  However, it is
+//      straightforward to express the inverse of the combined rotation in
+//      terms of the inverse of the two constituent rotations.
+//
+//   2: Note that rotations are not commutative.  Therefore, the order of the
+//      two rotations is important.
+//
+//   3: If the Euler angles for a rotation are (PHI0, THETA, PHI) then for the
+//      inverse rotation they are (PHI, -THETA, PHI0).
+//
+//   4: If R1, R2, and R are the rotations, and r1, r2, and r are their
+//      inverses then R(x) = R2(R1(x)) and r(x) = r1(r2(x)).
+//----------------------------------------------------------------------------
+
+int xeuler(
+  double euler1[5],
+  int    mode1,
+  double euler2[5],
+  int    mode2,
+  double euler3[5])
+
+{
+  // Apply the rotations in succession to the north pole of the first system.
+  double lat1, lat2, lng1, lng2, rotn;
+  eulrot(euler1, mode1,  0.0, 90.0, &lng1, &lat1, &rotn);
+  eulrot(euler2, mode2, lng1, lat1, &lng2, &lat2, &rotn);
+
+
+  // THETA can be obtained simply from the coordinates of the old north
+  // pole in the new system.
+  double theta = 90.0 - lat2;
+
+  // Now determine PHI and PHI0.
+  double phi0, phi;
+  if (fabs(sind(theta)) < 1e-12) {
+    // THETA equals zero is a special case.
+    eulrot(euler1, mode1,  0.0,  0.0, &lng1, &lat1, &rotn);
+    eulrot(euler2, mode2, lng1, lat1, &lng2, &lat2, &rotn);
+    phi0 = 0.0;
+    phi  = lng2;
+
+  } else {
+    // Otherwise, PHI is readily obtained in the same way as THETA.
+    phi = lng2 - 90.0;
+    if (phi <= -180.0) {
+      phi += 360.0;
+    } else if (180.0 < phi) {
+      phi -= 360.0;
+    }
+
+    // The easiest way to find PHI0 is to apply the inverse transformation to
+    // the north pole of the new coordinate system.
+    double lng0, lat0;
+    eulrot(euler2, -mode2,  0.0, 90.0, &lng1, &lat1, &rotn);
+    eulrot(euler1, -mode1, lng1, lat1, &lng0, &lat0, &rotn);
+    phi0 = lng0 + 90.0;
+    if (180.0 < phi0) phi0 -= 360.0;
+  }
+
+  // Setting euler3 could affect euler1 or euler2.
+  euler3[0] = phi0;
+  euler3[1] = theta;
+  euler3[2] = phi;
+  euler3[3] = cosd(theta);
+  euler3[4] = sind(theta);
 
   return 0;
 }
