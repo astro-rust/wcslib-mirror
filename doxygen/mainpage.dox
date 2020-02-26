@@ -41,7 +41,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 7.1.1.1 2019/12/31 13:28:19 mcalabre Exp $
+  $Id: mainpage.dox,v 7.1.1.2 2020/02/26 08:17:06 mcalabre Exp $
 @endverbatim
 */
 
@@ -799,12 +799,12 @@ that bit 32 applies to all axes beyond 31.  However, it was not considered
 worth introducing the various tests required just for the sake of pandering to
 unrealistic possibilities.
 
-In addition, tabs2p() uses a helper function, tabvox(), that has a hard-coded
-limit of 32 coordinate elements (matching the <EM>stat[]</EM> bit mask).
-While it would be a simple matter to generalise this by allocating memory from
-the heap, since tabvox() calls itself recursively and needs to be as fast as
-possible, again it was not considered worth pandering to unrealistic
-possibilities.
+In addition, wcssub() has a hard-coded limit of 32 coordinate elements
+(matching the <EM>stat[]</EM> bit mask), and likewise for tabs2p() (via a
+static helper function, tabvox()).  While it would be a simple matter to
+generalise this by allocating memory from the heap, since tabvox() calls
+itself recursively and needs to be as fast as possible, again it was not
+considered worth pandering to unrealistic possibilities.
 */
 
 
