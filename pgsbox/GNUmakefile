@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.1.1.1 2019/12/31 13:28:19 mcalabre Exp $
+# $Id: GNUmakefile,v 7.1.1.2 2020/02/26 10:59:41 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -133,7 +133,9 @@ $(PGSBOXLIB) : $(LIBLOCK) $(MODULES:%=$(PGSBOXLIB)(%))
 	       $(RM) *.o ; \
 	     fi
 	-@ $(RM) $<
-	 @ $(MAKE) --no-print-directory $(SHRLIB)
+	 @ if [ "$(SHRLIB)" != "" ] ; then \
+	     $(MAKE) --no-print-directory $(SHRLIB) ; \
+	   fi
 
 $(SHRLIB) : $(PICLIB)
 	-@ echo ''
