@@ -23,7 +23,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.c,v 7.2 2020/03/09 07:31:23 mcalabre Exp $
+  $Id: wcserr.c,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
