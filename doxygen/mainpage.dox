@@ -1,4 +1,4 @@
-/** @mainpage WCSLIB 7.1 and PGSBOX 7.1
+/** @mainpage WCSLIB 7.2 and PGSBOX 7.2
 
 @image html Bonne.gif "Bonne's projection"
 
@@ -21,7 +21,7 @@
 @section copyright Copyright
 
 @verbatim
-  WCSLIB 7.1 - an implementation of the FITS WCS standard.
+  WCSLIB 7.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
   WCSLIB is free software: you can redistribute it and/or modify it under the
@@ -41,7 +41,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 7.1 2019/12/31 13:25:19 mcalabre Exp $
+  $Id: mainpage.dox,v 7.2 2020/03/09 07:31:24 mcalabre Exp $
 @endverbatim
 */
 
@@ -799,12 +799,12 @@ that bit 32 applies to all axes beyond 31.  However, it was not considered
 worth introducing the various tests required just for the sake of pandering to
 unrealistic possibilities.
 
-In addition, tabs2p() uses a helper function, tabvox(), that has a hard-coded
-limit of 32 coordinate elements (matching the <EM>stat[]</EM> bit mask).
-While it would be a simple matter to generalise this by allocating memory from
-the heap, since tabvox() calls itself recursively and needs to be as fast as
-possible, again it was not considered worth pandering to unrealistic
-possibilities.
+In addition, wcssub() has a hard-coded limit of 32 coordinate elements
+(matching the <EM>stat[]</EM> bit mask), and likewise for tabs2p() (via a
+static helper function, tabvox()).  While it would be a simple matter to
+generalise this by allocating memory from the heap, since tabvox() calls
+itself recursively and needs to be as fast as possible, again it was not
+considered worth pandering to unrealistic possibilities.
 */
 
 

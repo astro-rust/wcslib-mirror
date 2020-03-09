@@ -1,6 +1,6 @@
 /*============================================================================
 
-  WCSLIB 7.1 - an implementation of the FITS WCS standard.
+  WCSLIB 7.2 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.1 2019/12/31 13:25:20 mcalabre Exp $
+  $Id: wcsware.c,v 7.2 2020/03/09 07:31:24 mcalabre Exp $
 *=============================================================================
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
