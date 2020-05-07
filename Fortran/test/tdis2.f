@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis2.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: tdis2.f,v 7.2.1.2 2020/05/07 04:19:04 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS2
@@ -132,14 +132,14 @@
       END IF
 
 *     Make a shallow copy of the linprm struct.
-      STATUS = WCSGET (WCS, WCS_LIN, LIN)
+      STATUS = WCSGTI (WCS, WCS_LIN, LIN)
       IF (STATUS.NE.0) THEN
         STATUS = WCSPERR (WCS, CHAR(0))
         GO TO 999
       END IF
 
 *     Extract a "pointer" to the disprm struct.
-      STATUS = LINGET (LIN, LIN_DISSEQ, DISP)
+      STATUS = LINGTI (LIN, LIN_DISSEQ, DISP)
       IF (STATUS.NE.0) THEN
         STATUS = LINPERR (LIN, CHAR(0))
         GO TO 999
@@ -166,7 +166,7 @@
 
 *   Copy it the long way first to test the various PUT and GET routines.
 *     Start by reading everything from the first.
-      STATP = DISGET (1, DISP, DIS_NAXIS,  NAXIS)
+      STATP = DISGTI (1, DISP, DIS_NAXIS,  NAXIS)
       IF (STATP.NE.0) GO TO 998
       STATP = DISGTC (1, DISP, DIS_DTYPE,  DTYPE)
       IF (STATP.NE.0) GO TO 998
@@ -181,7 +181,7 @@
 
 *     Initialize the destination.  The first argument of DISPUT (and
 *     DISINI, etc.) is zero to indicate that DISL is an array (struct).
-      STATL = DISPUT (0, DISL, DIS_FLAG, -1, 0, 0)
+      STATL = DISPTI (0, DISL, DIS_FLAG, -1, 0, 0)
       IF (STATL.NE.0) GO TO 997
       STATL = DISINI (0, NAXIS, DISL)
       IF (STATL.NE.0) GO TO 997
