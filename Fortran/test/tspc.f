@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: tspc.f,v 7.2.1.2 2020/05/07 03:47:32 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -284,13 +284,13 @@
 
       IF (CTYPES(6:6).EQ.'G') THEN
 *       KPNO MARS spectrograph grism parameters.
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(0), 0)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(1), 1)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(2), 2)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(3), 3)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(4), 4)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(5), 5)
-        STATUS = SPCPUT (SPC, SPC_PV, MARS(6), 6)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(0), 0)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(1), 1)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(2), 2)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(3), 3)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(4), 4)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(5), 5)
+        STATUS = SPCPTD (SPC, SPC_PV, MARS(6), 6)
       END IF
 
 *     Construct the axis.
@@ -305,12 +305,12 @@
 
 
 *     Initialize.
-      STATUS = SPCPUT (SPC, SPC_FLAG, 0, 0)
-      STATUS = SPCPUT (SPC, SPC_CRVAL, CRVALS, 0)
-      STATUS = SPCPUT (SPC, SPC_RESTFRQ, RESTFRQ, 0)
-      STATUS = SPCPUT (SPC, SPC_RESTWAV, RESTWAV, 0)
-      STATUS = SPCPUT (SPC, SPC_TYPE, CTYPES, 0)
-      STATUS = SPCPUT (SPC, SPC_CODE, CTYPES(6:8), 0)
+      STATUS = SPCPTI (SPC, SPC_FLAG, 0, 0)
+      STATUS = SPCPTD (SPC, SPC_CRVAL, CRVALS, 0)
+      STATUS = SPCPTD (SPC, SPC_RESTFRQ, RESTFRQ, 0)
+      STATUS = SPCPTD (SPC, SPC_RESTWAV, RESTWAV, 0)
+      STATUS = SPCPTC (SPC, SPC_TYPE, CTYPES, 0)
+      STATUS = SPCPTC (SPC, SPC_CODE, CTYPES(6:8), 0)
 
 *     Convert the first to the second.
       STATUS = SPCX2S(SPC, NAXISJ, 1, 1, SPEC1, SPEC2, STAT1)
@@ -332,7 +332,7 @@
 *     Test closure.
       NFAIL = 0
       RESIDMAX = 0D0
-      STATUS = SPCGET (SPC, SPC_TYPE, STYPE, 0)
+      STATUS = SPCGTC (SPC, SPC_TYPE, STYPE, 0)
       DO 90 J = 1, NAXISJ
         IF (STAT1(J).NE.0) THEN
           WRITE (*, 60) CTYPES, SPEC1(J), STYPE, STAT1(J)
