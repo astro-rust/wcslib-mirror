@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis1.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: tdis1.f,v 7.2.1.2 2020/05/07 03:58:18 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS1
@@ -140,7 +140,7 @@
       END IF
 
 *     Henceforth, we will work with linprm.  Make a shallow copy.
-      STATUS = WCSGET (WCS, WCS_LIN, LIN)
+      STATUS = WCSGTI (WCS, WCS_LIN, LIN)
       IF (STATUS.NE.0) THEN
         STATUS = WCSPERR (WCS, CHAR(0))
         GO TO 999
