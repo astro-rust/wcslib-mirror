@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tpih2.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: tpih2.f,v 7.2.1.2 2020/05/07 04:28:08 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -166,7 +166,7 @@
         END IF
 
 *       Get WCSNAME out of the WCSPRM struct.
-        IERR = WCSGET (WCS, WCS_WCSNAME, WCSNAME)
+        IERR = WCSGTC (WCS, WCS_WCSNAME, WCSNAME)
         IDENTS(3) = WCSNAME
         WRITE (*, '(/,A)') WCSNAME
 
