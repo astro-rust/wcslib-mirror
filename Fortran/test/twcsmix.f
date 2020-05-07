@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsmix.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: twcsmix.f,v 7.2.1.2 2020/05/07 04:02:41 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -232,7 +232,7 @@
       EQUIVALENCE (CEL,DUMMY1), (PRJ,DUMMY2), (WCS,DUMMY3)
 *-----------------------------------------------------------------------
 *     This routine simulates the actions of a FITS header parser.
-      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
+      STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
 
@@ -240,15 +240,15 @@
       CALL GRDPLT(WCS, IMIN, IMAX, JMIN, JMAX)
 
 
-      STATUS = WCSGET (WCS, WCS_CEL, CEL)
-      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
-      STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
+      STATUS = WCSGTI (WCS, WCS_CEL, CEL)
+      STATUS = CELGTI (CEL, CEL_PRJ, PRJ)
+      STATUS = PRJGTC (PRJ, PRJ_CODE, PCODE)
       WRITE (*, 10) PCODE, TOL
  10   FORMAT ('Testing ',A3,'; reporting tolerance',1PG8.1,' deg.')
 
-      STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
-      STATUS = WCSGET (WCS, WCS_LAT, LATIDX)
-      STATUS = WCSGET (WCS, WCS_SPEC, SPCIDX)
+      STATUS = WCSGTI (WCS, WCS_LNG, LNGIDX)
+      STATUS = WCSGTI (WCS, WCS_LAT, LATIDX)
+      STATUS = WCSGTI (WCS, WCS_SPEC, SPCIDX)
       WORLD(1) = 0D0
       WORLD(2) = 0D0
       WORLD(3) = 0D0
@@ -419,12 +419,12 @@
 *-----------------------------------------------------------------------
       IF (DOID.NE.0) THEN
 *       Compute native coordinates.
-        STATUS = WCSGET (WCS, WCS_CEL, CEL)
-        STATUS = CELGET (CEL, CEL_EULER, EULER)
+        STATUS = WCSGTI (WCS, WCS_CEL, CEL)
+        STATUS = CELGTD (CEL, CEL_EULER, EULER)
         CALL SPHS2X (EULER, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
 
-        STATUS = CELGET (CEL, CEL_PRJ, PRJ)
-        STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
+        STATUS = CELGTI (CEL, CEL_PRJ, PRJ)
+        STATUS = PRJGTC (PRJ, PRJ_CODE, PCODE)
         WRITE (*, 10) PCODE, LNG1, LAT1, PHI, THETA, PIXLNG, PIXLAT
  10     FORMAT (/,A3,':  LNG1  =',F20.15,'   LAT1  =',F20.15,/,
      :            '       PHI  =',F20.15,'  THETA  =',F20.15,/,
@@ -474,9 +474,9 @@
      :          (NATIVE,DUMMY4)
 *-----------------------------------------------------------------------
 *     Initialize non-celestial world coordinates.
-      STATUS = WCSGET (WCS, WCS_LNG, LNGIDX)
-      STATUS = WCSGET (WCS, WCS_LAT, LATIDX)
-      STATUS = WCSGET (WCS, WCS_SPEC, SPCIDX)
+      STATUS = WCSGTI (WCS, WCS_LNG, LNGIDX)
+      STATUS = WCSGTI (WCS, WCS_LAT, LATIDX)
+      STATUS = WCSGTI (WCS, WCS_SPEC, SPCIDX)
 
       FREQ = 1.42040595D9 - 180D0 * 62500D0
       DO 10 J = 0, 360
@@ -493,9 +493,9 @@
 *     Define PGPLOT viewport.
       CALL PGENV (IMIN, IMAX, JMIN, JMAX, 1, -2)
 
-      STATUS = WCSGET (WCS, WCS_CEL, CEL)
-      STATUS = CELGET (CEL, CEL_PRJ, PRJ)
-      STATUS = PRJGET (PRJ, PRJ_CATEGORY, CATEG)
+      STATUS = WCSGTI (WCS, WCS_CEL, CEL)
+      STATUS = CELGTI (CEL, CEL_PRJ, PRJ)
+      STATUS = PRJGTI (PRJ, PRJ_CATEGORY, CATEG)
       CUBIC = CATEG.EQ.7
       IF (CUBIC) THEN
 *       Some sort of quad-cube projection.
@@ -509,7 +509,7 @@
           IMG(4,J) = 0D0
  20     CONTINUE
 
-        STATUS = PRJGET (PRJ, PRJ_W, W)
+        STATUS = PRJGTD (PRJ, PRJ_W, W)
         IMG(LNGIDX,0) = -W(1)
         IMG(LATIDX,0) =  W(1)
         IMG(LNGIDX,1) = -W(1)
@@ -529,7 +529,7 @@
         IMG(LNGIDX,8) = -W(1)
         IMG(LATIDX,8) = -W(1)
 
-        STATUS = WCSGET (WCS, WCS_LIN, LIN)
+        STATUS = WCSGTI (WCS, WCS_LIN, LIN)
         STATUS = LINX2P (LIN, 9, NELEM, IMG, PIX)
 
         DO 30 J = 0, 8
@@ -549,11 +549,11 @@
 
 
 *     Draw the native coordinate graticule faintly in the background.
-      STATUS = WCSPUT (NATIVE, WCS_FLAG, -1, 0, 0)
+      STATUS = WCSPTI (NATIVE, WCS_FLAG, -1, 0, 0)
       STATUS = WCSCOPY (WCS, NATIVE)
-      STATUS = WCSPUT (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
-      STATUS = WCSPUT (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
-      STATUS = WCSPUT (NATIVE, WCS_LONPOLE, 180D0, 0, 0)
+      STATUS = WCSPTD (NATIVE, WCS_CRVAL,     0D0, LNGIDX, 0)
+      STATUS = WCSPTD (NATIVE, WCS_CRVAL,    90D0, LATIDX, 0)
+      STATUS = WCSPTD (NATIVE, WCS_LONPOLE, 180D0, 0, 0)
       STATUS = WCSSET (NATIVE)
 
       CALL PGSCI (8)
@@ -734,12 +734,12 @@
 
 *     Write a descriptive title.
       CALL PGSCI (1)
-      STATUS = PRJGET (PRJ, PRJ_CODE, PCODE)
+      STATUS = PRJGTC (PRJ, PRJ_CODE, PCODE)
       TEXT = PCODE // 'projection - 15 degree graticule'
       WRITE (*, '(//,A)') TEXT
       CALL PGTEXT (IMIN, JMIN-10.0, TEXT)
 
-      STATUS = CELGET (CEL, CEL_REF, REF)
+      STATUS = CELGTD (CEL, CEL_REF, REF)
       WRITE (TEXT, 160) REF(1), REF(2)
  160  FORMAT ('centered on celestial coordinates (',F6.2,',',F6.2,')')
       WRITE (*, '(A)') TEXT
@@ -784,29 +784,29 @@
      :                LATPOLE, RESTFRQ, RESTWAV, PVI, PVM, PV
       COMMON /HEADCH/ CTYPE
 *-----------------------------------------------------------------------
-      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
+      STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
-        STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CRPIX, CRPIX(I), I, 0)
 
         DO 10 J = 1, NAXIS
-          STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
+          STATUS = WCSPTD (WCS, WCS_PC, PC(I,J), I, J)
  10     CONTINUE
 
-        STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
-        STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
-        STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CDELT, CDELT(I), I, 0)
+        STATUS = WCSPTC (WCS, WCS_CTYPE, CTYPE(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CRVAL, CRVAL(I), I, 0)
  20   CONTINUE
 
-      STATUS = WCSPUT (WCS, WCS_LONPOLE, LONPOLE, 0, 0)
-      STATUS = WCSPUT (WCS, WCS_LATPOLE, LATPOLE, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_LONPOLE, LONPOLE, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_LATPOLE, LATPOLE, 0, 0)
 
-      STATUS = WCSPUT (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
-      STATUS = WCSPUT (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
 
       DO 30 K = 1, NPV
-        STATUS = WCSPUT (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
+        STATUS = WCSPTD (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
  30   CONTINUE
 
 *     Extract information from the FITS header.
