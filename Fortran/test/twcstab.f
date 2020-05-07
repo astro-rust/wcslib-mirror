@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcstab.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: twcstab.f,v 7.2.1.2 2020/05/07 03:50:18 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -133,8 +133,8 @@
       IERR = WCSVCOPY (WCSP, 0, WCS)
 
 *     Read coordinate arrays from the binary table extension.
-      STATUS = WCSGET (WCS, WCS_NWTB, NWTB)
-      STATUS = WCSGET (WCS, WCS_WTB,  WTB)
+      STATUS = WCSGTI (WCS, WCS_NWTB, NWTB)
+      STATUS = WCSGTI (WCS, WCS_WTB,  WTB)
       STATUS = FTWCST (IUNIT, NWTB, WTB, STATUS)
       IF (STATUS.NE.0) THEN
         CALL FLUSH(6)
