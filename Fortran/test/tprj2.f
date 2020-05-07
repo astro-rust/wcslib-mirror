@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj2.f,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+* $Id: tprj2.f,v 7.2.1.2 2020/05/07 04:05:21 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -243,10 +243,10 @@
       STATUS = PRJINI(PRJ)
 
       DO 10 J = 0, 29
-        STATUS = PRJPUT (PRJ, PRJ_PV, PV(J), J)
+        STATUS = PRJPTD (PRJ, PRJ_PV, PV(J), J)
  10   CONTINUE
 
-      STATUS = PRJPUT (PRJ, PRJ_CODE, PCODE, 0)
+      STATUS = PRJPTC (PRJ, PRJ_CODE, PCODE, 0)
 
       WRITE (*, 20) PCODE, NORTH, SOUTH
  20   FORMAT ('Plotting ',A3,'; latitudes',I3,' to',I4,'.')
@@ -254,7 +254,7 @@
       CALL PGASK (0)
 
       STATUS = PRJSET(PRJ)
-      STATUS = PRJGET (PRJ, PRJ_CATEGORY, J)
+      STATUS = PRJGTI (PRJ, PRJ_CATEGORY, J)
       CUBIC  = J.EQ.PRJ_QUADCUBE
       HEALPX = J.EQ.PRJ_HEALPIX
       IF (CUBIC) THEN
@@ -265,8 +265,8 @@
 
         CALL PGSCI (8)
 
-        STATUS = PRJGET (PRJ, PRJ_X0, X0)
-        STATUS = PRJGET (PRJ, PRJ_Y0, Y0)
+        STATUS = PRJGTD (PRJ, PRJ_X0, X0)
+        STATUS = PRJGTD (PRJ, PRJ_Y0, Y0)
 
         XR0 = REAL(X0)
         YR0 = REAL(Y0)
@@ -305,8 +305,8 @@
             SX = 180.0 / H
             SY = SX * NINT(PV(2) + 1D0) / 2.0
 
-            STATUS = PRJGET (PRJ, PRJ_X0, X0)
-            STATUS = PRJGET (PRJ, PRJ_Y0, Y0)
+            STATUS = PRJGTD (PRJ, PRJ_X0, X0)
+            STATUS = PRJGTD (PRJ, PRJ_Y0, Y0)
 
             XR0 = REAL(X0)
             YR0 = REAL(Y0)
