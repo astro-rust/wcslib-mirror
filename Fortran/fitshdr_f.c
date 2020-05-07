@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+  $Id: fitshdr_f.c,v 7.2.1.2 2020/05/07 05:28:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -40,6 +40,9 @@
 #define keyidgtc_ F77_FUNC(keyidgtc, KEYIDGTC)
 #define keyidgti_ F77_FUNC(keyidgti, KEYIDGTI)
 #define keyget_   F77_FUNC(keyget,   KEYGET)
+#define keygtc_   F77_FUNC(keygtc,   KEYGTC)
+#define keygtd_   F77_FUNC(keygtd,   KEYGTD)
+#define keygti_   F77_FUNC(keygti,   KEYGTI)
 #define freekeys_ F77_FUNC(freekeys, FREEKEYS)
 
 #define fitshdr_  F77_FUNC(fitshdr,  FITSHDR)
@@ -235,6 +238,36 @@ int keyget_(
   }
 
   return 0;
+}
+
+int keygtc_(
+  const int *keys,
+  const int *i,
+  const int *what,
+  char *value,
+  int *nc)
+{
+  return keyget_(keys, i, what, value, nc);
+}
+
+int keygtd_(
+  const int *keys,
+  const int *i,
+  const int *what,
+  double *value,
+  int *nc)
+{
+  return keyget_(keys, i, what, value, nc);
+}
+
+int keygti_(
+  const int *keys,
+  const int *i,
+  const int *what,
+  int *value,
+  int *nc)
+{
+  return keyget_(keys, i, what, value, nc);
 }
 
 /*--------------------------------------------------------------------------*/
