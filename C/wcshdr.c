@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+  $Id: wcshdr.c,v 7.2.1.2 2020/05/27 13:32:40 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1114,11 +1114,10 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   }
 
   /* MJD at start of observation. */
-  if (!undefined(wcs->mjdobs)) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdobs);
-    wcshdo_util(ctrl, "MJD-OBS", "MJDOB", 0, 0x0, 0, 0, 0, ' ',
-      colnum, colax, keyvalue, "[d] MJD at start of observation",
-      nkeyrec, header, &status);
+  if (!undefined(wcs->mjdbeg)) {
+    wcsutil_double2str(keyvalue, format, wcs->mjdbeg);
+    wcshdo_util(ctrl, "MJD-BEG", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0, keyvalue,
+      "[d] MJD at start of observation", nkeyrec, header, &status);
   }
 
   /* Time elapsed at start since fiducial time. */
