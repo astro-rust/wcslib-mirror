@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 7.2.1.2 2020/05/27 13:32:40 mcalabre Exp $
+  $Id: wcshdr.c,v 7.2.1.3 2020/05/30 11:51:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1037,25 +1037,46 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       "Time units", nkeyrec, header, &status);
   }
 
-  /* ISO-8601 fiducial time. */
-  if (wcs->dateref[0]) {
-    sprintf(keyvalue, "'%s'", wcs->dateref);
-    wcshdo_util(ctrl, "DATEREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0, keyvalue,
-      "ISO-8601 fiducial time", nkeyrec, header, &status);
-  }
+  /* Fiducial (reference) time. */
+  if (wcs->mjdref[0] == 0.0 && wcs->mjdref[1] == 0.0) {
+    /* MJD of fiducial time (simplified if it takes its default value). */
+    wcsutil_double2str(keyvalue, format, 0.0);
+    wcshdo_util(ctrl, "MJDREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0, keyvalue,
+      "[d] MJD of fiducial time", nkeyrec, header, &status);
 
-  /* MJD of fiducial time, integer part. */
-  if (!undefined(wcs->mjdref[0])) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdref[0]);
-    wcshdo_util(ctrl, "MJDREFI", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0, keyvalue,
-      "[d] MJD of fiducial time, integer part", nkeyrec, header, &status);
-  }
+  } else {
+    /* ISO-8601 fiducial time. */
+    if (wcs->dateref[0]) {
+      sprintf(keyvalue, "'%s'", wcs->dateref);
+      wcshdo_util(ctrl, "DATEREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "ISO-8601 fiducial time", nkeyrec, header, &status);
+    }
 
-  /* MJD of fiducial time, fractional part. */
-  if (!undefined(wcs->mjdref[1])) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdref[1]);
-    wcshdo_util(ctrl, "MJDREFF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0, keyvalue,
-      "[d] MJD of fiducial time, fractional part", nkeyrec, header, &status);
+    if (wcs->mjdref[1] == 0.0) {
+      /* MJD of fiducial time (no fractional part). */
+      if (!undefined(wcs->mjdref[0])) {
+        wcsutil_double2str(keyvalue, format, wcs->mjdref[0]);
+        wcshdo_util(ctrl, "MJDREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+          keyvalue, "[d] MJD of fiducial time", nkeyrec, header, &status);
+      }
+
+    } else {
+      /* MJD of fiducial time, integer part. */
+      if (!undefined(wcs->mjdref[0])) {
+        wcsutil_double2str(keyvalue, format, wcs->mjdref[0]);
+        wcshdo_util(ctrl, "MJDREFI", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+          keyvalue, "[d] MJD of fiducial time, integer part", nkeyrec,
+          header, &status);
+      }
+
+      /* MJD of fiducial time, fractional part. */
+      if (!undefined(wcs->mjdref[1])) {
+        wcsutil_double2str(keyvalue, format, wcs->mjdref[1]);
+        wcshdo_util(ctrl, "MJDREFF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+          keyvalue, "[d] MJD of fiducial time, fractional part", nkeyrec,
+          header, &status);
+      }
+    }
   }
 
   /* Clock correction. */
