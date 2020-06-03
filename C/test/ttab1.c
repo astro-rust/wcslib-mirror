@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab1.c,v 7.2.1.1 2020/03/09 07:34:50 mcalabre Exp $
+  $Id: ttab1.c,v 7.2.1.2 2020/06/03 02:56:47 mcalabre Exp $
 *=============================================================================
 *
 * ttab1 tests the -TAB routines for closure.
@@ -387,6 +387,7 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
+    n = 0;
     for (i = 0; i < 11; i++) {
       for (j = 0; j < 11; j++, n++) {
         if (stat0[n]) {
@@ -400,6 +401,7 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
+    n = 0;
     for (i = 0; i < 11; i++) {
       for (j = 0; j < 11; j++, n++) {
         if (stat1[n]) {
