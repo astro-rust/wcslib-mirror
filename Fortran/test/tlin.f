@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.2 - an implementation of the FITS WCS standard.
+* WCSLIB 7.3 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2020, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tlin.f,v 7.2 2020/03/09 07:31:24 mcalabre Exp $
+* $Id: tlin.f,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TLIN
@@ -69,17 +69,17 @@
      :  'Testing WCSLIB linear transformation routines (tlin.f)',/,
      :  '------------------------------------------------------')
 
-      STATUS = LINPUT (LIN, LIN_FLAG, -1, 0, 0)
+      STATUS = LINPTI (LIN, LIN_FLAG, -1, 0, 0)
       STATUS = LININI (NAXIS, LIN)
 
       DO 30 I = 1, NAXIS
-        STATUS = LINPUT (LIN, LIN_CRPIX, CRPIX(I), I, 0)
+        STATUS = LINPTD (LIN, LIN_CRPIX, CRPIX(I), I, 0)
 
         DO 20 J = 1, NAXIS
-          STATUS = LINPUT (LIN, LIN_PC, PC(I,J), I, J)
+          STATUS = LINPTD (LIN, LIN_PC, PC(I,J), I, J)
  20     CONTINUE
 
-        STATUS = LINPUT (LIN, LIN_CDELT, CDELT(I), I, 0)
+        STATUS = LINPTD (LIN, LIN_CDELT, CDELT(I), I, 0)
  30   CONTINUE
 
       WRITE (*, *)

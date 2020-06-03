@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.2 - an implementation of the FITS WCS standard.
+* WCSLIB 7.3 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2020, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsfix.f,v 7.2 2020/03/09 07:31:24 mcalabre Exp $
+* $Id: twcsfix.f,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -109,7 +109,7 @@
      :        '-----------',/)
 
 *     This routine simulates the actions of a FITS header parser.
-      STATUS = WCSPUT (WCS, WCS_FLAG, -1, 0, 0)
+      STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
 *     Fix non-standard WCS keyvalues.
@@ -192,37 +192,37 @@
       STATUS = WCSINI (NAXIS, WCS)
 
       DO 20 I = 1, NAXIS
-        STATUS = WCSPUT (WCS, WCS_CRPIX, CRPIX(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CRPIX, CRPIX(I), I, 0)
 
         DO 10 J = 1, NAXIS
-          STATUS = WCSPUT (WCS, WCS_PC, PC(I,J), I, J)
+          STATUS = WCSPTD (WCS, WCS_PC, PC(I,J), I, J)
  10     CONTINUE
 
-        STATUS = WCSPUT (WCS, WCS_CDELT, CDELT(I), I, 0)
-        STATUS = WCSPUT (WCS, WCS_CUNIT, CUNIT(I), I, 0)
-        STATUS = WCSPUT (WCS, WCS_CTYPE, CTYPE(I), I, 0)
-        STATUS = WCSPUT (WCS, WCS_CRVAL, CRVAL(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CDELT, CDELT(I), I, 0)
+        STATUS = WCSPTC (WCS, WCS_CUNIT, CUNIT(I), I, 0)
+        STATUS = WCSPTC (WCS, WCS_CTYPE, CTYPE(I), I, 0)
+        STATUS = WCSPTD (WCS, WCS_CRVAL, CRVAL(I), I, 0)
  20   CONTINUE
 
-      STATUS = WCSPUT (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
-      STATUS = WCSPUT (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_RESTFRQ, RESTFRQ, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_RESTWAV, RESTWAV, 0, 0)
 
-      STATUS = WCSPUT (WCS, WCS_NPV, 1, 0, 0)
-      STATUS = WCSPUT (WCS, WCS_PV, -1D0, -1, -1)
+      STATUS = WCSPTI (WCS, WCS_NPV, 1, 0, 0)
+      STATUS = WCSPTD (WCS, WCS_PV, -1D0, -1, -1)
 
-      STATUS = WCSPUT (WCS, WCS_VELREF, VELREF, 0, 0)
+      STATUS = WCSPTI (WCS, WCS_VELREF, VELREF, 0, 0)
 
-      STATUS = WCSPUT (WCS, WCS_DATEAVG, DATEAVG, 0, 0)
-      STATUS = WCSPUT (WCS, WCS_DATEEND, DATEEND, 0, 0)
+      STATUS = WCSPTC (WCS, WCS_DATEAVG, DATEAVG, 0, 0)
+      STATUS = WCSPTC (WCS, WCS_DATEEND, DATEEND, 0, 0)
 
-      STATUS = WCSPUT (WCS, WCS_BEPOCH,  BEPOCH,  0, 0)
-      STATUS = WCSPUT (WCS, WCS_MJDBEG,  MJDBEG,  0, 0)
+      STATUS = WCSPTD (WCS, WCS_BEPOCH,  BEPOCH,  0, 0)
+      STATUS = WCSPTD (WCS, WCS_MJDBEG,  MJDBEG,  0, 0)
 
-      STATUS = WCSPUT (WCS, WCS_OBSGEO, OBSGEO_L, 4, 0)
-      STATUS = WCSPUT (WCS, WCS_OBSGEO, OBSGEO_B, 5, 0)
-      STATUS = WCSPUT (WCS, WCS_OBSGEO, OBSGEO_H, 6, 0)
+      STATUS = WCSPTD (WCS, WCS_OBSGEO, OBSGEO_L, 4, 0)
+      STATUS = WCSPTD (WCS, WCS_OBSGEO, OBSGEO_B, 5, 0)
+      STATUS = WCSPTD (WCS, WCS_OBSGEO, OBSGEO_H, 6, 0)
 
-      STATUS = WCSPUT (WCS, WCS_SPECSYS, SPECSYS, 0, 0)
+      STATUS = WCSPTC (WCS, WCS_SPECSYS, SPECSYS, 0, 0)
 
       RETURN
       END

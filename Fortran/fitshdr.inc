@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.2 - an implementation of the FITS WCS standard.
+* WCSLIB 7.3 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2020, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -22,15 +22,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fitshdr.inc,v 7.2 2020/03/09 07:31:23 mcalabre Exp $
+* $Id: fitshdr.inc,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  KEYIDPUT, KEYIDPTC, KEYIDGET, KEYIDGTC, KEYIDGTI,
-     :          KEYGET,   FREEKEYS, FITSHDR
+      EXTERNAL  KEYIDPUT, KEYIDPTC,
+     :          KEYIDGET, KEYIDGTC,           KEYIDGTI,
+     :          KEYGET,   KEYGTC,   KEYGTD,   KEYGTI,
+     :          FREEKEYS, FITSHDR
 
-      INTEGER   KEYIDPUT, KEYIDPTC, KEYIDGET, KEYIDGTC, KEYIDGTI,
-     :          KEYGET,   FREEKEYS, FITSHDR
+      INTEGER   KEYIDPUT, KEYIDPTC,
+     :          KEYIDGET, KEYIDGTC,           KEYIDGTI,
+     :          KEYGET,   KEYGTC,   KEYGTD,   KEYGTI,
+     :          FREEKEYS, FITSHDR
 
 *     Length of FITSKEY and FITSKEYID data structures (INTEGER arrays)
 *     on 64-bit machines.  These are the same for 32-bit machines.
