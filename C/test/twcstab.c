@@ -22,7 +22,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcstab.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: twcstab.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
 *=============================================================================
 *
 * twcstab tests wcstab() and also provides sample code for using it in
