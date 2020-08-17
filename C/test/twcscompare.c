@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -23,7 +22,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcscompare.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: twcscompare.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * Test wcscompare().

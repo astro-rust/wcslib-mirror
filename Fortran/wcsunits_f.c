@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits_f.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: wcsunits_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -31,18 +30,18 @@
 #include <wcsutil.h>
 #include <wcsunits.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define wcsunitse_ F77_FUNC(wcsunitse, WCSUNITSE)
 #define wcsutrne_  F77_FUNC(wcsutrne,  WCSUTRNE)
 #define wcsulexe_  F77_FUNC(wcsulexe,  WCSULEXE)
 
-/* Deprecated. */
+// Deprecated.
 #define wcsunits_ F77_FUNC(wcsunits, WCSUNITS)
 #define wcsutrn_  F77_FUNC(wcsutrn,  WCSUTRN)
 #define wcsulex_  F77_FUNC(wcsulex,  WCSULEX)
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsunitse_(
   const char have[72],
@@ -64,7 +63,7 @@ int wcsunitse_(
   return wcsunitse(have_, want_, scale, offset, power, (struct wcserr **)err);
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int wcsunits_(
   const char have[72],
@@ -77,7 +76,7 @@ int wcsunits_(
   return wcsunitse_(have, want, scale, offset, power, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsutrne_(
   const int *ctrl,
@@ -91,8 +90,8 @@ int wcsutrne_(
   wcsutil_strcvt(72, '\0', unitstr, unitstr_);
   unitstr_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling WCSUTRNE in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling WCSUTRNE in the Fortran code.
   fflush(NULL);
 
   status = wcsutrne(*ctrl, unitstr_, (struct wcserr **)err);
@@ -102,7 +101,7 @@ int wcsutrne_(
   return status;
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int wcsutrn_(
   const int *ctrl,
@@ -112,7 +111,7 @@ int wcsutrn_(
   return wcsutrne_(ctrl, unitstr, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsulexe_(
   const char unitstr[72],
@@ -127,14 +126,14 @@ int wcsulexe_(
   wcsutil_strcvt(72, '\0', unitstr, unitstr_);
   unitstr_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling WCSULEXE in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling WCSULEXE in the Fortran code.
   fflush(NULL);
 
   return wcsulexe(unitstr_, func, scale, units, (struct wcserr **)err);
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int wcsulex_(
   const char unitstr[72],

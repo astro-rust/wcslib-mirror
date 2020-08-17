@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,14 +21,14 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.c,v 7.3 2020/06/03 03:37:02 mcalabre Exp $
+  $Id: wcsunits.c,v 7.3.1.2 2020/08/17 11:19:09 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 
 #include "wcsunits.h"
 
-/* Map status return value to message. */
+// Map status return value to message.
 const char *wcsunits_errmsg[] = {
   "Success",
   "Invalid numeric multiplier",
@@ -46,7 +45,7 @@ const char *wcsunits_errmsg[] = {
   "Potentially unsafe translation"};
 
 
-/* Unit types. */
+// Unit types.
 const char *wcsunits_types[] = {
   "plane angle",
   "solid angle",
@@ -84,7 +83,7 @@ const char *wcsunits_funcs[] = {
   "ln",
   "exp"};
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsunits(
   const char have[],
@@ -97,7 +96,7 @@ int wcsunits(
   return wcsunitse(have, want, scale, offset, power, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsunitse(
   const char have[],
@@ -121,7 +120,7 @@ int wcsunitse(
     return status;
   }
 
-  /* Check conformance. */
+  // Check conformance.
   for (i = 0; i < WCSUNITS_NTYPE; i++) {
     if (units1[i] != units2[i]) {
       return wcserr_set(WCSERR_SET(UNITSERR_BAD_UNIT_SPEC),
@@ -136,7 +135,7 @@ int wcsunitse(
 
   switch (func1) {
   case 0:
-    /* No function. */
+    // No function.
     if (func2) {
       return wcserr_set(WCSERR_SET(UNITSERR_BAD_FUNCS),
         "Mismatched unit functions: have '%s' (%s), want '%s' (%s)",
@@ -147,14 +146,14 @@ int wcsunitse(
     break;
 
   case 1:
-    /* log(). */
+    // log().
     if (func2 == 1) {
-      /* log(). */
+      // log().
       *scale  = 1.0;
       *offset = log10(scale1 / scale2);
 
     } else if (func2 == 2) {
-      /* ln(). */
+      // ln().
       *scale  = log(10.0);
       *offset = log(scale1 / scale2);
 
@@ -167,14 +166,14 @@ int wcsunitse(
     break;
 
   case 2:
-    /* ln(). */
+    // ln().
     if (func2 == 1) {
-      /* log(). */
+      // log().
       *scale  = 1.0 / log(10.0);
       *offset = log(scale1 / scale2);
 
     } else if (func2 == 2) {
-      /* ln(). */
+      // ln().
       *scale  = 1.0;
       *offset = log(scale1 / scale2);
 
@@ -187,7 +186,7 @@ int wcsunitse(
     break;
 
   case 3:
-    /* exp(). */
+    // exp().
     if (func2 != 3) {
       return wcserr_set(WCSERR_SET(UNITSERR_BAD_FUNCS),
         "Mismatched unit functions: have '%s' (%s), want '%s' (%s)",
@@ -199,7 +198,7 @@ int wcsunitse(
     break;
 
   default:
-    /* Internal parser error. */
+    // Internal parser error.
     return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
       "Internal units parser error");
   }
@@ -207,7 +206,7 @@ int wcsunitse(
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsutrn(int ctrl, char unitstr[])
 
@@ -215,7 +214,7 @@ int wcsutrn(int ctrl, char unitstr[])
   return wcsutrne(ctrl, unitstr, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsulex(const char unitstr[], int *func, double *scale, double units[])
 

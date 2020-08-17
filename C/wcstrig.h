@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcstrig.h,v 7.3 2020/06/03 03:37:02 mcalabre Exp $
+  $Id: wcstrig.h,v 7.3.1.2 2020/08/17 11:19:09 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -175,7 +174,7 @@ extern "C" {
 
 #ifdef WCSTRIG_MACRO
 
-/* Macro implementation of the trigd functions. */
+// Macro implementation of the trigd functions.
 #include "wcsmath.h"
 
 #define cosd(X) cos((X)*D2R)
@@ -193,7 +192,7 @@ extern "C" {
 
 #else
 
-/* Use WCSLIB wrappers or native trigd functions. */
+// Use WCSLIB wrappers or native trigd functions.
 
 double cosd(double angle);
 double sind(double angle);
@@ -204,14 +203,14 @@ double asind(double y);
 double atand(double s);
 double atan2d(double y, double x);
 
-/* Domain tolerance for asin() and acos() functions. */
+// Domain tolerance for asin() and acos() functions.
 #define WCSTRIG_TOL 1e-10
 
-#endif /* WCSTRIG_MACRO */
+#endif // WCSTRIG_MACRO
 
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* WCSLIB_WCSTRIG */
+#endif // WCSLIB_WCSTRIG

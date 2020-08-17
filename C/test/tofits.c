@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tofits.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: tofits.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tofits turns a list of FITS header keyrecords, one per line, into a proper
@@ -47,7 +46,7 @@ int main()
 
   while ((c = getchar()) != EOF) {
     if (c == '\n') {
-      /* Blank-fill the keyrecord. */
+      // Blank-fill the keyrecord.
       while (i++ < 80) {
         putchar(' ');
       }
@@ -55,7 +54,7 @@ int main()
       nkeyrec++;
 
     } else if (c == '#' && i == 0) {
-      /* Discard comments. */
+      // Discard comments.
       while ((c = getchar()) != EOF) {
         if (c == '\n') break;
       }
@@ -66,7 +65,7 @@ int main()
     }
   }
 
-  /* Pad to a multiple of 2880-bytes. */
+  // Pad to a multiple of 2880-bytes.
   if (nkeyrec %= 36) {
     while (nkeyrec++ < 36) {
       i = 0;

@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,17 +21,17 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: log_f.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: log_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <log.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define logx2s_ F77_FUNC(logx2s, LOGX2S)
 #define logs2x_ F77_FUNC(logs2x, LOGS2X)
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int logx2s_(
   const double *crval,
@@ -47,7 +46,7 @@ int logx2s_(
   return logx2s(*crval, *nx, *sx, *slogc, x, logc, stat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int logs2x_(
   const double *crval,

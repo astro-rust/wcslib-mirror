@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tunits.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: tunits.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units
@@ -109,7 +108,7 @@ int main()
       }
 
     } else {
-      /* Parse the unit string. */
+      // Parse the unit string.
       printf("   Parsing: \"%s\"\n", have);
 
       if ((status = wcsulex(have, &func, &scale, units))) {

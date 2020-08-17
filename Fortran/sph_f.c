@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,19 +21,19 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sph_f.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: sph_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <sph.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define sphx2s_ F77_FUNC(sphx2s, SPHX2S)
 #define sphs2x_ F77_FUNC(sphs2x, SPHS2X)
 #define sphdpa_ F77_FUNC(sphdpa, SPHDPA)
 #define sphpad_ F77_FUNC(sphpad, SPHPAD)
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int sphx2s_(
   const double eul[5],
@@ -51,7 +50,7 @@ int sphx2s_(
   return sphx2s(eul, *nphi, *ntheta, *spt, *sll, phi, theta, lng, lat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int sphs2x_(
   const double eul[5],
@@ -68,7 +67,7 @@ int sphs2x_(
   return sphs2x(eul, *nlng, *nlat, *sll, *spt, lng, lat, phi, theta);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int sphdpa_(
   const int *nfield,
@@ -83,7 +82,7 @@ int sphdpa_(
   return sphdpa(*nfield, *lng0, *lat0, lng, lat, dist, pa);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int sphpad_(
   const int *nfield,

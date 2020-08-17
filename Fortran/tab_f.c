@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: tab_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -32,7 +31,7 @@
 #include <wcsutil.h>
 #include <tab.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define tabput_  F77_FUNC(tabput,  TABPUT)
 #define tabptd_  F77_FUNC(tabptd,  TABPTD)
@@ -52,7 +51,7 @@
 #define tabx2s_  F77_FUNC(tabx2s,  TABX2S)
 #define tabs2x_  F77_FUNC(tabs2x,  TABS2X)
 
-/* Must match the value set in tab.inc. */
+// Must match the value set in tab.inc.
 #define TAB_FLAG     100
 #define TAB_M        101
 #define TAB_K        102
@@ -68,7 +67,7 @@
 #define TAB_EXTREMA  204
 #define TAB_ERR      205
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabput_(
   int *tab,
@@ -83,12 +82,12 @@ int tabput_(
   const double *dvalp;
   struct tabprm *tabp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   tabp  = (struct tabprm *)tab;
   ivalp = (const int *)value;
   dvalp = (const double *)value;
 
-  /* Convert 1-relative FITS axis numbers to 0-relative C array indices. */
+  // Convert 1-relative FITS axis numbers to 0-relative C array indices.
   m0 = *m - 1;
   k0 = *k - 1;
 
@@ -135,7 +134,7 @@ int tabpti_(int *tab, const int *what, const int *value, const int *m,
   return tabput_(tab, what, value, m, k);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabget_(const int *tab, const int *what, void *value)
 
@@ -147,7 +146,7 @@ int tabget_(const int *tab, const int *what, void *value)
   const int *itabp;
   const struct tabprm *tabp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   tabp  = (const struct tabprm *)tab;
   ivalp = (int *)value;
   dvalp = (double *)value;
@@ -182,7 +181,7 @@ int tabget_(const int *tab, const int *what, void *value)
     }
     break;
   case TAB_COORD:
-    /* Don't rely on tabprm.nc being set. */
+    // Don't rely on tabprm.nc being set.
     n = tabp->M;
     for (m = 0; m < tabp->M; m++) {
       n *= tabp->K[m];
@@ -221,7 +220,7 @@ int tabget_(const int *tab, const int *what, void *value)
     }
     break;
   case TAB_ERR:
-    /* Copy the contents of the wcserr struct. */
+    // Copy the contents of the wcserr struct.
     if (tabp->err) {
       itabp = (int *)(tabp->err);
       for (l = 0; l < ERRLEN; l++) {
@@ -250,7 +249,7 @@ int tabgti_(const int *tab, const int *what, int *value)
   return tabget_(tab, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabini_(const int *M, const int *K, int *tab)
 
@@ -258,7 +257,7 @@ int tabini_(const int *M, const int *K, int *tab)
   return tabini(1, *M, K, (struct tabprm *)tab);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabmem_(int *tab)
 
@@ -266,7 +265,7 @@ int tabmem_(int *tab)
   return tabmem((struct tabprm *)tab);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabcpy_(const int *tabsrc, int *tabdst)
 
@@ -274,7 +273,7 @@ int tabcpy_(const int *tabsrc, int *tabdst)
   return tabcpy(1, (const struct tabprm *)tabsrc, (struct tabprm *)tabdst);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabcmp_(
   const int *cmp,
@@ -288,7 +287,7 @@ int tabcmp_(
                 (const struct tabprm *)tab2, equal);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabfree_(int *tab)
 
@@ -296,23 +295,23 @@ int tabfree_(int *tab)
   return tabfree((struct tabprm *)tab);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabprt_(const int *tab)
 
 {
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling TABPRT in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling TABPRT in the Fortran code.
   fflush(NULL);
 
   return tabprt((const struct tabprm *)tab);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
- * length less than but not exceeding 72 and trailing blanks are preserved.
- * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
+// If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+// length less than but not exceeding 72 and trailing blanks are preserved.
+// Otherwise, it must be of length 72 and trailing blanks are stripped off.
 
 int tabperr_(int *tab, const char prefix[72])
 
@@ -322,14 +321,14 @@ int tabperr_(int *tab, const char prefix[72])
   wcsutil_strcvt(72, '\0', prefix, prefix_);
   prefix_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed. */
-  /* If not, try CALL FLUSH(6) before calling TABPERR in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.
+  // If not, try CALL FLUSH(6) before calling TABPERR in the Fortran code.
   fflush(NULL);
 
   return wcserr_prt(((struct tabprm *)tab)->err, prefix_);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabset_(int *tab)
 
@@ -337,7 +336,7 @@ int tabset_(int *tab)
   return tabset((struct tabprm *)tab);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabx2s_(
   int *tab,
@@ -351,7 +350,7 @@ int tabx2s_(
   return tabx2s((struct tabprm *)tab, *ncoord, *nelem, x, world, stat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int tabs2x_(
   struct tabprm* tab,

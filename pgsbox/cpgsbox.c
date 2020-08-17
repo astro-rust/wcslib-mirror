@@ -1,5 +1,4 @@
 /*============================================================================
-
   PGSBOX 7.3 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2020, Mark Calabretta
 
@@ -22,13 +21,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgsbox.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: cpgsbox.c,v 7.3.1.2 2020/08/17 11:24:44 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <string.h>
 #include "cpgsbox.h"
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define pgsbok_ F77_FUNC(pgsbok, PGSBOK)
 #define pglbok_ F77_FUNC(pglbok, PGLBOK)
@@ -79,7 +78,7 @@ void cpgsbox(
   char ids[3][80];
   int j, k;
 
-  /* Convert variable length strings to fixed-length char arrays. */
+  // Convert variable length strings to fixed-length char arrays.
   k = 0;
   for (j = 0; j < 3; j++) {
     if (strlen(idents[j]) > 80) {
@@ -98,7 +97,7 @@ void cpgsbox(
   return;
 }
 
-/*==========================================================================*/
+//----------------------------------------------------------------------------
 
 void cpglbox(
   char (*idents)[80],
@@ -122,7 +121,7 @@ void cpglbox(
   char ids[3][80];
   int j, k;
 
-  /* Convert variable length strings to fixed-length char arrays. */
+  // Convert variable length strings to fixed-length char arrays.
   k = 0;
   for (j = 0; j < 3; j++) {
     if (strlen(idents[j]) > 80) {

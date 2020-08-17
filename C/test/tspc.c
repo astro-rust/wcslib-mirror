@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspc.c,v 7.3 2020/06/03 03:37:03 mcalabre Exp $
+  $Id: tspc.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
@@ -45,7 +44,7 @@ const double C = 2.99792458e8;
 
 int closure(const char[9], double, double, int, double, double, double);
 
-/* KPNO MARS spectrograph grism parameters. */
+// KPNO MARS spectrograph grism parameters.
 double mars[7] = {4.5e5, 1.0, 27.0, 1.765, -1.077e6, 3.0, 5.0};
 
 
@@ -61,14 +60,14 @@ int main()
     "Testing closure of WCSLIB spectral transformation routines (tspc.c)\n"
     "-------------------------------------------------------------------\n");
 
-  /* List status return messages. */
+  // List status return messages.
   printf("\nList of spc status return values:\n");
   for (status = 1; status <= 4; status++) {
     printf("%4d: %s.\n", status, spc_errmsg[status]);
   }
 
 
-  /* PGPLOT initialization. */
+  // PGPLOT initialization.
   strcpy(text, "/xwindow");
   cpgbeg(0, text, 1, 1);
 
@@ -167,7 +166,7 @@ int main()
   nFail += closure("BETA-GRI", 0.0, restwav, naxisj, crpixj, cdeltX, crvalX);
 
 
-  /* Reproduce Fig. 5 of Paper III. */
+  // Reproduce Fig. 5 of Paper III.
   naxisj = 1700;
   crpixj = 719.8;
   crvalX = 7245.2e-10;
@@ -197,7 +196,7 @@ int main()
   return nFail;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int closure (
   const char ctypeS[9],
@@ -218,7 +217,7 @@ int closure (
   struct spcprm spc;
 
 
-  /* Get keyvalues for the required spectral axis type. */
+  // Get keyvalues for the required spectral axis type.
   if ((status = spcxps(ctypeS, crvalX, restfrq, restwav, &ptype, &xtype,
                        &restreq, &crvalS, &dSdX))) {
     printf("ERROR %d from spcxps() for %s.\n", status, ctypeS);
@@ -229,7 +228,7 @@ int closure (
   spcini(&spc);
 
   if (ctypeS[5] == 'G') {
-    /* KPNO MARS spectrograph grism parameters. */
+    // KPNO MARS spectrograph grism parameters.
     spc.pv[0] = mars[0];
     spc.pv[1] = mars[1];
     spc.pv[2] = mars[2];
@@ -239,7 +238,7 @@ int closure (
     spc.pv[6] = mars[6];
   }
 
-  /* Construct the axis. */
+  // Construct the axis.
   for (j = 0; j < naxisj; j++) {
     spec1[j] = (j+1 - crpixj)*cdeltS;
   }
@@ -248,7 +247,7 @@ int closure (
     crvalS+spec1[0], crvalS+spec1[naxisj-1], cdeltS);
 
 
-  /* Initialize. */
+  // Initialize.
   spc.flag = 0;
   spc.crval = crvalS;
   spc.restfrq = restfrq;
@@ -257,19 +256,19 @@ int closure (
   spc.type[4] = '\0';
   strcpy(spc.code, ctypeS+5);
 
-  /* Convert the first to the second. */
+  // Convert the first to the second.
   if ((status = spcx2s(&spc, naxisj, 1, 1, spec1, spec2, stat1))) {
     printf("spcx2s ERROR %d: %s.\n", status, spc_errmsg[status]);
   }
 
-  /* Convert the second back to the first. */
+  // Convert the second back to the first.
   if ((status = spcs2x(&spc, naxisj, 1, 1, spec2, clos, stat2))) {
     printf("spcs2x ERROR %d: %s.\n", status, spc_errmsg[status]);
   }
 
   residmax = 0.0;
 
-  /* Test closure. */
+  // Test closure.
   for (j = 0; j < naxisj; j++) {
     if (stat1[j]) {
       printf("%s: w =%20.12e -> %s = ???, stat = %d\n", ctypeS, spec1[j],
@@ -297,7 +296,7 @@ int closure (
   printf("%s: Maximum closure residual = %.1e pixel.\n", ctypeS, residmax);
 
 
-  /* Draw graph. */
+  // Draw graph.
   cpgbbuf();
   cpgeras();
 
