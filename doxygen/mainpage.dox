@@ -1,4 +1,4 @@
-/** @mainpage WCSLIB 7.3 and PGSBOX 7.3
+/** @mainpage WCSLIB 7.3.1 and PGSBOX 7.3.1
 
 @image html Bonne.gif "Bonne's projection"
 
@@ -41,7 +41,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: mainpage.dox,v 7.3.1.2 2020/08/17 11:08:28 mcalabre Exp $
 @endverbatim
 */
 
