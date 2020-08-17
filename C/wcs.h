@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 7.3.1.2 2020/08/17 12:10:44 mcalabre Exp $
+  $Id: wcs.h,v 7.3.1.3 2020/08/17 12:44:51 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -927,8 +927,8 @@
 *       - wcsprm::wtb.
 *
 *     This signals the initialization routine, wcsset(), to recompute the
-*     returned members of the celprm struct.  celset() will reset flag to
-*     indicate that this has been done.
+*     returned members of the linprm, celprm, spcprm, and tabprm structs.
+*     wcsset() will reset flag to indicate that this has been done.
 *
 *     PLEASE NOTE: flag should be set to -1 when wcsinit() is called for the
 *     first time for a particular wcsprm struct in order to initialize memory
