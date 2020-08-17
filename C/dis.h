@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 7.3.1.2 2020/08/17 12:10:44 mcalabre Exp $
+  $Id: dis.h,v 7.3.1.3 2020/08/17 12:54:09 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -80,6 +80,12 @@
 * found at the registry of FITS conventions:
 *
 =   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
+*
+* Note that, as defined, TPV assumes that CDi_ja is used to define the linear
+* transformation.  Consequently, the independent variables of the TPV
+* polynomial are intermediate world coordinates rather than intermediate pixel
+* coordinates.  Thus, unlike other sequent distortions, if PCi_ja is used
+* instead of CDi_ja, then CDELTja must be applied before the TPV polynomial.
 *
 * Internally, wcsset() changes TPV to a TAN projection, translates the PVi_ma
 * keywords to DQia and loads them into a disprm struct.  These DQia keyrecords
@@ -244,6 +250,12 @@
 *
 * where r = sqrt(xx + yy).  Note that even powers of r are excluded since they
 * can be accomodated by powers of (xx + yy).
+*
+* Note here that "x" refers to the axis to which the distortion function is
+* attached, with "y" being the complementary axis.  So, for example, with
+* longitude on axis 1 and latitude on axis 2, for TPD attached to axis 1, "x"
+* refers to axis 1 and "y" to axis 2.  For TPD attached to axis 2, "x" refers
+* to axis 2, and "y" to axis 1.
 *
 * TPV uses all terms up to 39.  The m in its PVi_ma keywords translates
 * directly to the TPD coefficient number.
