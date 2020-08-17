@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tlin.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: tlin.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp $
 *=============================================================================
 *
 *  tlin tests the linear transformation routines supplied with WCSLIB.
@@ -64,7 +63,7 @@ int main()
   printf("Testing WCSLIB linear transformation routines (tlin.c)\n"
          "------------------------------------------------------\n");
 
-  /* List status return messages. */
+  // List status return messages.
   printf("\nList of lin status return values:\n");
   for (status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, lin_errmsg[status]);
@@ -119,7 +118,7 @@ int main()
   }
   printf("\n");
 
-  /* Check closure. */
+  // Check closure.
   nFail = 0;
   residmax = 0.0;
   for (k = 0; k < NCOORD; k++) {

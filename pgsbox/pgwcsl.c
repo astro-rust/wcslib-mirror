@@ -1,5 +1,4 @@
 /*============================================================================
-
   PGSBOX 7.3 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: pgwcsl.c,v 7.3.1.2 2020/08/17 11:24:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -30,7 +29,7 @@
 #include <wcs.h>
 #include <sph.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define pgwcsl_ F77_FUNC(pgwcsl, PGWCSL)
 
@@ -54,7 +53,7 @@ int *ierr;
   struct wcsprm *wcsp;
   struct celprm *wcscel;
 
-  /* Avert nuisance compiler warnings about unused parameters. */
+  // Avert nuisance compiler warnings about unused parameters.
   (void)nlc;
   (void)nld;
   (void)nlcprm;
@@ -66,9 +65,9 @@ int *ierr;
   wcscel = &(wcsp->cel);
 
   if (*opcode == 2) {
-    /* Compute pixel coordinates from world coordinates. */
+    // Compute pixel coordinates from world coordinates.
     if (wcsp->lng < 0) {
-      /* Simple linear coordinates. */
+      // Simple linear coordinates.
       if (wcss2p(wcsp, 1, 0, world, &phi, &theta, imgcrd, pixel, &stat)) {
         *ierr = 1;
       }
@@ -89,13 +88,13 @@ int *ierr;
 
     if (*contrl == 0) {
       if (wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel, &stat)) {
-        /* Translate status return values. */
+        // Translate status return values.
         *ierr = stat ? 2 : 1;
         return;
       }
 
       if (fabs(phi-contxt[2]) > 180.0) {
-        /* Hit a discontinuity at phi = +/- 180. */
+        // Hit a discontinuity at phi = +/- 180.
         contxt[4] = pixel[0];
         contxt[5] = pixel[1];
 
@@ -107,20 +106,20 @@ int *ierr;
           dp = (phi - contxt[2]) - 360.0;
         }
 
-        /* First approximation for theta. */
+        // First approximation for theta.
         if (dp == 0.0) {
           th = contxt[3];
         } else {
           th = contxt[3] + (ph-contxt[2])*(theta-contxt[3])/dp;
         }
 
-        /* Iterate once to refine the value of theta. */
+        // Iterate once to refine the value of theta.
         sphx2s(wcscel->euler, 1, 1, 1, 1, &ph, &th, &lng, &lat);
         if (wrld[wcsp->lng] == contxt[0]) {
-          /* We are following a meridian of longitude. */
+          // We are following a meridian of longitude.
           lng = wrld[wcsp->lng];
         } else {
-          /* We are following a parallel of latitude. */
+          // We are following a parallel of latitude.
           lat = wrld[wcsp->lat];
         }
         sphs2x(wcscel->euler, 1, 1, 1, 1, &lng, &lat, &sdummy, &th);
@@ -130,28 +129,28 @@ int *ierr;
         contxt[2] = phi;
         contxt[3] = theta;
 
-        /* Pixel coordinates crossing into the discontinuity. */
+        // Pixel coordinates crossing into the discontinuity.
         sphx2s(wcscel->euler, 1, 1, 1, 1, &ph, &th, wrld+wcsp->lng,
           wrld+wcsp->lat);
         if (wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel, &stat)) {
-          /* Translate status return values. */
+          // Translate status return values.
           *ierr = stat ? 2 : 1;
           return;
         }
 
-        /* Pixel coordinates crossing out of the discontinuity. */
+        // Pixel coordinates crossing out of the discontinuity.
         ph *= -1.0;
         sphx2s(wcscel->euler, 1, 1, 1, 1, &ph, &th, wrld+wcsp->lng,
           wrld+wcsp->lat);
         if (wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, contxt+6, &stat)) {
-          /* Translate status return values. */
+          // Translate status return values.
           *ierr = stat ? 2 : 1;
           return;
         }
 
         *contrl = 1;
       } else {
-        /* Normal mode, no discontinuity. */
+        // Normal mode, no discontinuity.
         contxt[0] = wrld[wcsp->lng];
         contxt[1] = wrld[wcsp->lat];
         contxt[2] = phi;
@@ -159,12 +158,12 @@ int *ierr;
       }
     } else {
       if (*contrl == 1) {
-        /* Move to the other side of the discontinuity. */
+        // Move to the other side of the discontinuity.
         pixel[0] = contxt[6];
         pixel[1] = contxt[7];
         *contrl = 2;
       } else {
-        /* Complete the traversal. */
+        // Complete the traversal.
         pixel[0] = contxt[4];
         pixel[1] = contxt[5];
         *contrl = 0;
@@ -174,9 +173,9 @@ int *ierr;
     *ierr = outside;
 
   } else if (*opcode == 1) {
-    /* Compute pixel coordinates from world coordinates. */
+    // Compute pixel coordinates from world coordinates.
     if (wcsp->lng < 0) {
-      /* Simple linear coordinates. */
+      // Simple linear coordinates.
       if (wcss2p(wcsp, 1, 0, world, &phi, &theta, imgcrd, pixel, &stat)) {
         *ierr = 1;
       }
@@ -196,7 +195,7 @@ int *ierr;
     }
 
     if (wcss2p(wcsp, 1, 0, wrld, &phi, &theta, imgcrd, pixel, &stat)) {
-      /* Translate status return values. */
+      // Translate status return values.
       *ierr = stat ? 2 : 1;
       return;
     }
@@ -209,7 +208,7 @@ int *ierr;
     *ierr = outside;
 
   } else if (*opcode == 0) {
-    /* Initialize. */
+    // Initialize.
     if (*nli < (int)WCSLEN) {
       *ierr = 1;
       return;
@@ -226,15 +225,15 @@ int *ierr;
     *contrl = 0;
 
   } else if (*opcode == -1) {
-    /* Compute world coordinates from pixel coordinates. */
+    // Compute world coordinates from pixel coordinates.
     if (wcsp2s(wcsp, 1, 0, pixel, imgcrd, &phi, &theta, wrld, &stat)) {
-      /* Translate status return values. */
+      // Translate status return values.
       *ierr = stat ? 3 : 1;
       return;
     }
 
     if (wcsp->lng < 0) {
-      /* Simple linear coordinates. */
+      // Simple linear coordinates.
       world[0] = wrld[0];
       world[1] = wrld[1];
     } else {
@@ -242,7 +241,7 @@ int *ierr;
       world[1] = wrld[wcsp->lat];
 
       if (phi < -180.0 || phi > 180.0) {
-        /* Pixel is outside the principle range of native longitude. */
+        // Pixel is outside the principle range of native longitude.
         *ierr = 3;
         return;
       }

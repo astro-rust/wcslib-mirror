@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: fitshdr_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -32,7 +31,7 @@
 #include <wcsutil.h>
 #include <fitshdr.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define keyidput_ F77_FUNC(keyidput, KEYIDPUT)
 #define keyidptc_ F77_FUNC(keyidptc, KEYIDPTC)
@@ -47,7 +46,7 @@
 
 #define fitshdr_  F77_FUNC(fitshdr,  FITSHDR)
 
-/* Must match the values set in fitshdr.inc. */
+// Must match the values set in fitshdr.inc.
 #define KEYID_NAME   100
 #define KEYID_COUNT  101
 #define KEYID_IDX    102
@@ -61,7 +60,7 @@
 #define KEY_ULEN     206
 #define KEY_COMMENT  207
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int keyidput_(int *keyid, const int *i, const int *what, const void *value)
 
@@ -69,13 +68,13 @@ int keyidput_(int *keyid, const int *i, const int *what, const void *value)
   const char *cvalp;
   struct fitskeyid *kidp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   kidp  = (struct fitskeyid *)keyid + *i;
   cvalp = (const char *)value;
 
   switch (*what) {
   case KEYID_NAME:
-    /* Only eight characters need be given. */
+    // Only eight characters need be given.
     wcsutil_strcvt(8, ' ', cvalp, kidp->name);
     kidp->name[8] = '\0';
     wcsutil_null_fill(12, kidp->name);
@@ -92,7 +91,7 @@ int keyidptc_(int *keyid, const int *i, const int *what, const char *value)
   return keyidput_(keyid, i, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int keyidget_(const int *keyid, const int *i, const int *what, void *value)
 
@@ -101,7 +100,7 @@ int keyidget_(const int *keyid, const int *i, const int *what, void *value)
   int  *ivalp;
   const struct fitskeyid *keyidp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   keyidp = (const struct fitskeyid *)keyid + *i;
   cvalp = (char *)value;
   ivalp = (int *)value;
@@ -134,7 +133,7 @@ int keyidgti_(const int *keyid, const int *i, const int *what, int *value)
   return keyidget_(keyid, i, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 
 int keyget_(
@@ -150,7 +149,7 @@ int keyget_(
   double *dvalp;
   const struct fitskey *keyp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   keyp  = *((const struct fitskey **)keys) + *i;
   cvalp = (char *)value;
   ivalp = (int *)value;
@@ -178,11 +177,11 @@ int keyget_(
     switch (abs(keyp->type)%10) {
     case 1:
     case 2:
-      /* Logical and 32-bit integer. */
+      // Logical and 32-bit integer.
       *ivalp = keyp->keyvalue.i;
       break;
     case 3:
-      /* 64-bit integer. */
+      // 64-bit integer.
       *nc = 3;
 #ifdef WCSLIB_INT64
       sprintf(text, "%28.27lld", keyp->keyvalue.k);
@@ -199,30 +198,30 @@ int keyget_(
 #endif
       break;
     case 4:
-      /* Very long integer. */
+      // Very long integer.
       *nc = 8;
       for (j = 0; j < 8; j++) {
         *(ivalp++) = keyp->keyvalue.l[j];
       }
       break;
     case 5:
-      /* Floating point. */
+      // Floating point.
       *dvalp = keyp->keyvalue.f;
       break;
     case 6:
     case 7:
-      /* Integer complex and floating point complex. */
+      // Integer complex and floating point complex.
       *nc = 2;
       *(dvalp++) = keyp->keyvalue.c[0];
       *(dvalp++) = keyp->keyvalue.c[1];
       break;
     case 8:
-      /* String or part of a continued string. */
+      // String or part of a continued string.
       *nc = (int)(strlen(keyp->keyvalue.s));
       wcsutil_strcvt(72, ' ', keyp->keyvalue.s, cvalp);
       break;
     default:
-      /* No value. */
+      // No value.
       break;
     }
     break;
@@ -270,7 +269,7 @@ int keygti_(
   return keyget_(keys, i, what, value, nc);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int freekeys_(int *keys)
 
@@ -280,7 +279,7 @@ int freekeys_(int *keys)
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int fitshdr_(
   const char header[],

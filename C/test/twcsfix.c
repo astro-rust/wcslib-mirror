@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: twcsfix.c,v 7.3.1.2 2020/08/17 11:20:48 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -53,7 +52,7 @@ const double CDELT[3] =  {-1.0, 1.0, 19.68717093222};
 
 char CUNIT[3][9] = {"ARCSEC", "ARCSEC", "KM/SEC"};
 
-/* N.B. non-standard. */
+// N.B. non-standard.
 char CTYPE[3][9] = {"RA---NCP", "DEC--NCP", "FELO-HEL"};
 
 const double CRVAL[3] = {265.6220947090*3600.0, -28.98849996030*3600.0,
@@ -61,7 +60,7 @@ const double CRVAL[3] = {265.6220947090*3600.0, -28.98849996030*3600.0,
 const double RESTFRQ = 1.42040575e9;
 const double RESTWAV = 0.0;
 
-/* N.B. non-standard date-time format. */
+// N.B. non-standard date-time format.
 const char DATEOBS[] = "1957/02/15 01:10:00";
 const char DATEBEG[] = "1957/02/15 01:10:00";
 const char DATEAVG[] = "1957/02/15 02:10:00";
@@ -74,7 +73,7 @@ const double OBSGEO_L =   148.263510;
 const double OBSGEO_B =   -32.998406;
 const double OBSGEO_H =      411.793;
 
-/* For testing spcfix(). */
+// For testing spcfix().
 const int  VELREF = 2;
 const char SPECSYS[] = "BARYCENT";
 
@@ -92,13 +91,13 @@ int main()
   wcs.flag = -1;
   parser(&wcs);
 
-  /* Note: to print the unfixed wcsprm struct using wcsprt() the struct
-     would first have to be initialized by wcsset().  However, if the struct
-     contains non-standard keyvalues then wcsset() will either fix them
-     itself or else fail (e.g. for non-standard units).  Thus, in general,
-     wcsprt() cannot be used to print the unmodified struct. */
+  // Note: to print the unfixed wcsprm struct using wcsprt() the struct
+  // would first have to be initialized by wcsset().  However, if the struct
+  // contains non-standard keyvalues then wcsset() will either fix them
+  // itself or else fail (e.g. for non-standard units).  Thus, in general,
+  // wcsprt() cannot be used to print the unmodified struct.
 
-  /* Fix non-standard WCS keyvalues. */
+  // Fix non-standard WCS keyvalues.
   wcserr_enable(1);
   status = wcsfixi(7, 0, &wcs, stat, info);
   wcsprintf("wcsfix status returns: (");
@@ -112,7 +111,7 @@ int main()
       wcsprintf("\n");
       wcserr_prt(info+i, 0x0);
 
-      /* Free memory used to store the message. */
+      // Free memory used to store the message.
       if (info[i].msg) wcsdealloc(info[i].msg);
     }
   }
@@ -122,7 +121,7 @@ int main()
     return 1;
   }
 
-  /* Extract information from the FITS header. */
+  // Extract information from the FITS header.
   if (wcsset(&wcs)) {
     wcsprintf("\n");
     wcsperr(&wcs, 0x0);
@@ -133,7 +132,7 @@ int main()
   wcsprintf("\n------------------------------------"
             "------------------------------------\n");
 
-  /* Should now have a 'VOPT-F2W' axis, translate it to frequency. */
+  // Should now have a 'VOPT-F2W' axis, translate it to frequency.
   strcpy(ctypeS, "FREQ-???");
   i = -1;
   if (wcssptr(&wcs, &i, ctypeS)) {
@@ -153,7 +152,7 @@ int main()
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 void parser(wcs)
 
@@ -163,18 +162,18 @@ struct wcsprm *wcs;
   int i, j;
   double *pcij;
 
-  /* In practice a parser would read the FITS header until it encountered  */
-  /* the NAXIS keyword which must occur near the start, before any of the  */
-  /* WCS keywords.  It would then use wcsini() to allocate memory for      */
-  /* arrays in the wcsprm struct and set default values.  In this          */
-  /* simulation the header keyvalues are set as global variables.          */
+  // In practice a parser would read the FITS header until it encountered
+  // the NAXIS keyword which must occur near the start, before any of the
+  // WCS keywords.  It would then use wcsini() to allocate memory for
+  // arrays in the wcsprm struct and set default values.  In this
+  // simulation the header keyvalues are set as global variables.
   wcsnpv(2);
   wcsini(1, NAXIS, wcs);
 
 
-  /* Now the parser scans the FITS header, identifying WCS keywords and    */
-  /* loading their values into the appropriate elements of the wcsprm      */
-  /* struct.                                                               */
+  // Now the parser scans the FITS header, identifying WCS keywords and
+  // loading their values into the appropriate elements of the wcsprm
+  // struct.
 
   for (j = 0; j < NAXIS; j++) {
     wcs->crpix[j] = CRPIX[j];
@@ -213,7 +212,7 @@ struct wcsprm *wcs;
 
   wcs->velref = VELREF;
 
-  /* dateobs and datebeg will be set by datfix(). */
+  // dateobs and datebeg will be set by datfix().
   strcpy(wcs->dateavg, DATEAVG);
   strcpy(wcs->dateend, DATEEND);
   wcs->bepoch = BEPOCH;

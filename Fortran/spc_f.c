@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: spc_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -32,7 +31,7 @@
 #include <wcsutil.h>
 #include <spc.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define spcput_  F77_FUNC(spcput,  SPCPUT)
 #define spcptc_  F77_FUNC(spcptc,  SPCPTC)
@@ -56,13 +55,13 @@
 #define spctrne_ F77_FUNC(spctrne, SPCTRNE)
 #define spcaips_ F77_FUNC(spcaips, SPCAIPS)
 
-/* Deprecated. */
+// Deprecated.
 #define spctyp_  F77_FUNC(spctyp,  SPCTYP)
 #define spcspx_  F77_FUNC(spcspx,  SPCSPX)
 #define spcxps_  F77_FUNC(spcxps,  SPCXPS)
 #define spctrn_  F77_FUNC(spctrn,  SPCTRN)
 
-/* Must match the values set in spc.inc. */
+// Must match the values set in spc.inc.
 #define SPC_FLAG    100
 #define SPC_TYPE    101
 #define SPC_CODE    102
@@ -75,7 +74,7 @@
 #define SPC_ISGRISM 201
 #define SPC_ERR     202
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcput_(int *spc, const int *what, const void *value, const int *m)
 
@@ -85,7 +84,7 @@ int spcput_(int *spc, const int *what, const void *value, const int *m)
   const double *dvalp;
   struct spcprm *spcp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   spcp  = (struct spcprm *)spc;
   cvalp = (const char *)value;
   ivalp = (const int *)value;
@@ -98,13 +97,13 @@ int spcput_(int *spc, const int *what, const void *value, const int *m)
     spcp->flag = *ivalp;
     break;
   case SPC_TYPE:
-    /* Only four characters need be given. */
+    // Only four characters need be given.
     wcsutil_strcvt(4, ' ', cvalp, spcp->type);
     spcp->type[4] = '\0';
     wcsutil_null_fill(8, spcp->type);
     break;
   case SPC_CODE:
-    /* Only three characters need be given. */
+    // Only three characters need be given.
     wcsutil_strcvt(3, ' ', cvalp, spcp->code);
     spcp->code[3] = '\0';
     wcsutil_null_fill(4, spcp->code);
@@ -143,7 +142,7 @@ int spcpti_(int *spc, const int *what, const int *value, const int *m)
   return spcput_(spc, what, value, m);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcget_(const int *spc, const int *what, void *value)
 
@@ -156,7 +155,7 @@ int spcget_(const int *spc, const int *what, void *value)
   const int *ispcp;
   const struct spcprm *spcp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   spcp  = (const struct spcprm *)spc;
   cvalp = (char *)value;
   ivalp = (int *)value;
@@ -195,7 +194,7 @@ int spcget_(const int *spc, const int *what, void *value)
     *ivalp = spcp->isGrism;
     break;
   case SPC_ERR:
-    /* Copy the contents of the wcserr struct. */
+    // Copy the contents of the wcserr struct.
     if (spcp->err) {
       ispcp = (int *)(spcp->err);
       for (l = 0; l < ERRLEN; l++) {
@@ -229,7 +228,7 @@ int spcgti_(const int *spc, const int *what, int *value)
   return spcget_(spc, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcini_(int *spc)
 
@@ -237,7 +236,7 @@ int spcini_(int *spc)
   return spcini((struct spcprm *)spc);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcfree_(int *spc)
 
@@ -245,23 +244,23 @@ int spcfree_(int *spc)
   return spcfree((struct spcprm *)spc);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcprt_(const int *spc)
 
 {
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling SPCPRT in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling SPCPRT in the Fortran code.
   fflush(NULL);
 
   return spcprt((const struct spcprm *)spc);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
- * length less than but not exceeding 72 and trailing blanks are preserved.
- * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
+// If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+// length less than but not exceeding 72 and trailing blanks are preserved.
+// Otherwise, it must be of length 72 and trailing blanks are stripped off.
 
 int spcperr_(int *spc, const char prefix[72])
 
@@ -271,14 +270,14 @@ int spcperr_(int *spc, const char prefix[72])
   wcsutil_strcvt(72, '\0', prefix, prefix_);
   prefix_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed. */
-  /* If not, try CALL FLUSH(6) before calling SPCPERR in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.
+  // If not, try CALL FLUSH(6) before calling SPCPERR in the Fortran code.
   fflush(NULL);
 
   return wcserr_prt(((struct spcprm *)spc)->err, prefix_);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcset_(int *spc)
 
@@ -286,7 +285,7 @@ int spcset_(int *spc)
   return spcset((struct spcprm *)spc);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcx2s_(
   int *spc,
@@ -301,7 +300,7 @@ int spcx2s_(
   return spcx2s((struct spcprm *)spc, *nx, *sx, *sspec, x, spec, stat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcs2x_(
   int *spc,
@@ -316,7 +315,7 @@ int spcs2x_(
   return spcs2x((struct spcprm *)spc, *nspec, *sspec, *sx, spec, x, stat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spctype_(
   const char ctypei[8],
@@ -347,7 +346,7 @@ int spctype_(
   return status;
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int spctyp_(
   const char ctypei[8],
@@ -364,7 +363,7 @@ int spctyp_(
                   0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcspxe_(
   const char ctypeS[8],
@@ -388,7 +387,7 @@ int spcspxe_(
                  crvalX, dXdS, (struct wcserr **)err);
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int spcspx_(
   const char ctypeS[8],
@@ -406,7 +405,7 @@ int spcspx_(
                   crvalX, dXdS, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcxpse_(
   const char ctypeS[8],
@@ -430,7 +429,7 @@ int spcxpse_(
                  crvalS, dSdX, (struct wcserr **)err);
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int spcxps_(
   const char ctypeS[8],
@@ -448,7 +447,7 @@ int spcxps_(
                   crvalS, dSdX, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spctrne_(
   const char ctypeS1[8],
@@ -479,7 +478,7 @@ int spctrne_(
   return status;
 }
 
-/* : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :  */
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
 int spctrn_(
   const char ctypeS1[8],
@@ -496,7 +495,7 @@ int spctrn_(
                   crvalS2, cdeltS2, 0x0);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int spcaips_(
   const char ctypeA[8],

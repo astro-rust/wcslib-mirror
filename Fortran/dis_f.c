@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: dis_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -44,7 +43,7 @@
 #include <wcsutil.h>
 #include <dis.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define disalloc_ F77_FUNC(disalloc, DISALLOC)
 #define disput_   F77_FUNC(disput,   DISPUT)
@@ -72,7 +71,7 @@
 #define disx2p_   F77_FUNC(disx2p,   DISX2P)
 #define diswarp_  F77_FUNC(diswarp,  DISWARP)
 
-/* Must match the values set in dis.inc. */
+// Must match the values set in dis.inc.
 #define DIS_FLAG   100
 #define DIS_NAXIS  101
 #define DIS_DTYPE  102
@@ -93,10 +92,10 @@
 #define DIS_NDIS   208
 #define DIS_ERR    209
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* disp should be the address of an INTEGER(2) array.  On return it holds   */
-/* the address of an allocated disprm struct.                               */
+// disp should be the address of an INTEGER(2) array.  On return it holds
+// the address of an allocated disprm struct.
 
 int disalloc_(int *disp)
 
@@ -108,7 +107,7 @@ int disalloc_(int *disp)
   return 0;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disput_(
   const int *deref,
@@ -125,10 +124,10 @@ int disput_(
   const double *dvalp;
   struct disprm *disp;
 
-  /* Avert nuisance compiler warnings about unused parameters. */
+  // Avert nuisance compiler warnings about unused parameters.
   (void)dummy;
 
-  /* Cast pointers. */
+  // Cast pointers.
   if (*deref == 0) {
     disp = (struct disprm *)dis;
   } else {
@@ -139,8 +138,8 @@ int disput_(
   ivalp = (const int *)value;
   dvalp = (const double *)value;
 
-  /* Convert 1-relative FITS (and Fortran) axis numbers and parameter */
-  /* indices to 0-relative C array indices.                           */
+  // Convert 1-relative FITS (and Fortran) axis numbers and parameter
+  // indices to 0-relative C array indices.
   j0 = *j - 1;
 
   switch (*what) {
@@ -160,7 +159,7 @@ int disput_(
     return 1;
     break;
   case DIS_DP:
-    /* Use DPFILL to create the struct. */
+    // Use DPFILL to create the struct.
     memcpy((char *)(disp->dp + disp->ndp), cvalp, DPLEN*sizeof(int));
     (disp->ndp)++;
     disp->flag = 0;
@@ -196,7 +195,7 @@ int dispti_(const int *deref, int *dis, const int *what, const int *value,
   return disput_(deref, dis, what, value, j, k);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disget_(const int *deref, const int *dis, const int *what, void *value)
 
@@ -209,7 +208,7 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
   const int    *idisp;
   const struct disprm *disp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   if (*deref == 0) {
     disp = (const struct disprm *)dis;
   } else {
@@ -304,7 +303,7 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
     *ivalp = disp->ndis;
     break;
   case DIS_ERR:
-    /* Copy the contents of the wcserr struct. */
+    // Copy the contents of the wcserr struct.
     if (disp->err) {
       idisp = (int *)(disp->err);
       for (l = 0; l < ERRLEN; l++) {
@@ -338,14 +337,14 @@ int disgti_(const int *deref, const int *dis, const int *what, int *value)
   return disget_(deref, dis, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disndp_(int *ndpmax) { return disndp(*ndpmax); }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* keyword and field should be null-terminated, or else of length 72 in which
- * case trailing blanks are not significant. */
+// keyword and field should be null-terminated, or else of length 72 in which
+// case trailing blanks are not significant.
 
 int dpfill_(
   const int *dp,
@@ -369,7 +368,7 @@ int dpfill_(
                  *fval);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int dpkeyi_(
   const int *dp)
@@ -378,7 +377,7 @@ int dpkeyi_(
   return dpkeyi((struct dpkey *)dp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 double dpkeyd_(
   const int *dp)
@@ -387,7 +386,7 @@ double dpkeyd_(
   return dpkeyd((struct dpkey *)dp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disini_(const int *deref, const int *naxis, int *dis)
 
@@ -403,7 +402,7 @@ int disini_(const int *deref, const int *naxis, int *dis)
   return disini(1, *naxis, disp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disinit_(const int *deref, const int *naxis, int *dis, int *ndpmax)
 
@@ -419,7 +418,7 @@ int disinit_(const int *deref, const int *naxis, int *dis, int *ndpmax)
   return disinit(1, *naxis, disp, *ndpmax);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int discpy_(const int *deref, const int *dissrc, int *disdst)
 
@@ -442,7 +441,7 @@ int discpy_(const int *deref, const int *dissrc, int *disdst)
   return discpy(1, dissrcp, disdstp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disfree_(const int *deref, int *dis)
 
@@ -458,7 +457,7 @@ int disfree_(const int *deref, int *dis)
   return disfree(disp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disprt_(const int *deref, const int *dis)
 
@@ -471,18 +470,18 @@ int disprt_(const int *deref, const int *dis)
     disp = *(const struct disprm **)dis;
   }
 
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling DISPRT in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling DISPRT in the Fortran code.
   fflush(NULL);
 
   return disprt(disp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
- * length less than but not exceeding 72 and trailing blanks are preserved.
- * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
+// If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+// length less than but not exceeding 72 and trailing blanks are preserved.
+// Otherwise, it must be of length 72 and trailing blanks are stripped off.
 
 int disperr_(const int *deref, int *dis, const char prefix[72])
 
@@ -499,14 +498,14 @@ int disperr_(const int *deref, int *dis, const char prefix[72])
   wcsutil_strcvt(72, '\0', prefix, prefix_);
   prefix_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed. */
-  /* If not, try CALL FLUSH(6) before calling DISPERR in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.
+  // If not, try CALL FLUSH(6) before calling DISPERR in the Fortran code.
   fflush(NULL);
 
   return wcserr_prt(disp->err, prefix_);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int dishdo_(const int *deref, int *dis)
 
@@ -522,7 +521,7 @@ int dishdo_(const int *deref, int *dis)
   return dishdo(disp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disset_(const int *deref, int *dis)
 
@@ -538,7 +537,7 @@ int disset_(const int *deref, int *dis)
   return disset(disp);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disp2x_(
   const int *deref,
@@ -558,7 +557,7 @@ int disp2x_(
   return disp2x(disp, rawcrd, discrd);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int disx2p_(
   const int *deref,
@@ -578,7 +577,7 @@ int disx2p_(
   return disx2p(disp, discrd, rawcrd);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int diswarp_(
   int *dis,

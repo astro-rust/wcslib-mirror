@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: doxextr.l,v 7.3.1.2 2020/08/17 11:24:03 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -131,12 +130,12 @@ DASH {WS1}-{WS1}
 <PROLOG>^\/ |
 <PROLOG>^{WS1} |
 <PROLOG>^\*=+ {
-	  /* Copyright notice. */
+	  // Copyright notice.
 	  BEGIN(FLUSH);
 	}
 
 <*>^\*{WS0}\n\*{WS0}\n {
-	  /* Consecutive blank lines denoting the end of a section. */
+	  // Consecutive blank lines denoting the end of a section.
 	  if (pass1) {
 	    BEGIN(FLUSH);
 	  } else if (section != BODY) {
@@ -153,7 +152,7 @@ DASH {WS1}-{WS1}
 	}
 
 <*>^\*=+\*\/ {
-	  /* End of prologue. */
+	  // End of prologue.
 	  if (pass1) {
 	    section = BODY;
 	    BEGIN(FLUSH);
@@ -175,7 +174,7 @@ DASH {WS1}-{WS1}
 	}
 
 <*>{WS0}--+\n {
-	  /* Discard underlining. */
+	  // Discard underlining.
 	}
 
 <*>^\*{WS0}\n {
@@ -188,7 +187,7 @@ DASH {WS1}-{WS1}
 	}
 
 <*>^\*" " {
-	  /* First-level prologue indentation. */
+	  // First-level prologue indentation.
 	  if (pass1) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -200,7 +199,7 @@ DASH {WS1}-{WS1}
 	}
 
 <*>^-/\n {
-	  /* Horizontal rule. */
+	  // Horizontal rule.
 	  if (!pass1) {
 	    printf("* <HR>\n");
 	  }
@@ -208,7 +207,7 @@ DASH {WS1}-{WS1}
 	}
 
 <*>^#{WS0} {
-	  /* HTML table. */
+	  // HTML table.
 	  if (pass1) {
 	    BEGIN(FLUSH);
 	  } else {
@@ -229,7 +228,7 @@ DASH {WS1}-{WS1}
 
 <*>^=/\n |
 <*>^=" ".* {
-	  /* Verbatim text (code). */
+	  // Verbatim text (code).
 	  if (!pass1) {
 	    if (special != VERBATIM) {
 	      endspecial(&special);
@@ -244,13 +243,13 @@ DASH {WS1}-{WS1}
 
 <PROLOG>"Summary of the"{WS1} |
 <PROLOG>"Summary of"{WS1} {
-	  /* The next token will be the file name. */
+	  // The next token will be the file name.
 	  section = SUMMARY;
 	  BEGIN(FILEMARK);
 	}
 
 <PROLOG>{NAME}"()"{DASH} {
-	  /* Description of a function API. */
+	  // Description of a function API.
 	  section = FUNCTION;
 	  subsection = 0;
 	
@@ -259,7 +258,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PROLOG>{NAME}{WS1}struct{DASH} {
-	  /* Description of structure members. */
+	  // Description of structure members.
 	  section = STRUCTURE;
 	  subsection = 0;
 	
@@ -268,7 +267,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PROLOG>{NAME}{WS1}union{DASH} {
-	  /* Description of union members. */
+	  // Description of union members.
 	  section = STRUCTURE;
 	  subsection = 0;
 	
@@ -277,7 +276,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PROLOG>Global" "variable:" ".*{DASH} {
-	  /* Description of global variable. */
+	  // Description of global variable.
 	  section = VARIABLE;
 	
 	  yyless(lmore+17);
@@ -285,7 +284,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PROLOG>{NAME}("()")*{WS1}(define|macro){DASH} {
-	  /* Description of preprocessor definition. */
+	  // Description of preprocessor definition.
 	  section = DEFINE;
 	
 	  yyless(lmore);
@@ -302,7 +301,7 @@ DASH {WS1}-{WS1}
 	}
 
 <SUMMARY>[A-Z].{1,50}: {
-	  /* Sub-section header. */
+	  // Sub-section header.
 	  endlist(0, 0, listype, listndt, &ilist);
 	
 	  printf("*\n* <B>%*s</B> @n\n", yyleng-(lmore+1), yytext+lmore);
@@ -311,11 +310,11 @@ DASH {WS1}-{WS1}
 
 <SUMMARY>{WS1}"- " |
 <SUMMARY>{WS1}/{NWS}:\[^:] {
-	  /* Unnumbered list item. */
+	  // Unnumbered list item.
 	  lmore -= 2;
 	  indent = yyleng - lmore;
 	  if (yytext[yyleng-2] == '-') {
-	    /* The two-character pattern was matched. */
+	    // The two-character pattern was matched.
 	    indent -= 2;
 	  }
 	  endlist(1, indent, listype, listndt, &ilist);
@@ -403,7 +402,7 @@ DASH {WS1}-{WS1}
 
 <FUNCTION>{I} {
 	  if (!subsection || subsection == NOTES) {
-	    /* Lists in the function prologue or notes section. */
+	    // Lists in the function prologue or notes section.
 	    lmore = yyleng;
 	    yymore();
 	  }
@@ -460,7 +459,7 @@ DASH {WS1}-{WS1}
 	}
 
 <RETURN>{IT}[a-z].{6}"  ".* {
-	  /* Function return type. */
+	  // Function return type.
 	  printf("* @return ");
 	  printe(yytext+20, name);
 	  plist = 0;
@@ -468,14 +467,14 @@ DASH {WS1}-{WS1}
 	}
 
 <RETURN>{IT}[a-z].* {
-	  /* Function return type. */
+	  // Function return type.
 	  printf("* @return\n");
 	  plist = 0;
 	  BEGIN(FLUSH);
 	}
 
 <RETURN>{ID}" "[-1].*:{WS1}.* {
-	  /* Status return value, less than 0 or greater than 9. */
+	  // Status return value, less than 0 or greater than 9.
 	  if (lmore > 2) printf("* @n\n");
 	  printf("%-*s- ", id, "*");
 	  printe(yytext+(id-3), name);
@@ -484,7 +483,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PARAM,RETURN>{ID}"  ".*:{WS1}.* {
-	  /* List of parameter or status return values. */
+	  // List of parameter or status return values.
 	  if (lmore > 2) printf("* @n\n");
 	  printf("%-*s- ", id, "*");
 	  printe(yytext+(id-2), name);
@@ -493,7 +492,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PARAM,RETURN>{ID}"  ".* {
-	  /* List of parameter or status return values. */
+	  // List of parameter or status return values.
 	  if (lmore > 2) printf("* @n\n");
 	  printf("*   ");
 	  printe(yytext, name);
@@ -501,7 +500,7 @@ DASH {WS1}-{WS1}
 	}
 
 <PARAM,RETURN>{ID}.* {
-	  /* List of parameter or status return values. */
+	  // List of parameter or status return values.
 	  if (plist) {
 	    printf("%-*s.\n", id, "*");
 	    plist = 0;
@@ -515,14 +514,14 @@ DASH {WS1}-{WS1}
 
 <NOTES>{WS0}-" " |
 <NOTES>{WS0}[1-9a-z]:" " {
-	  /* List item. */
+	  // List item.
 	  lmore -= 4;
 	  indent = yyleng - lmore;
 	  if (yytext[yyleng-2] == '-') {
-	    /* The two-character pattern was matched. */
+	    // The two-character pattern was matched.
 	    indent -= 2;
 	  } else {
-	    /* The three-character pattern was matched. */
+	    // The three-character pattern was matched.
 	    indent -= 3;
 	  }
 	  endlist(1, indent, listype, listndt, &ilist);
@@ -577,14 +576,14 @@ DASH {WS1}-{WS1}
 
 <STRUCTURE>{I}{I}{WS0}-" " |
 <STRUCTURE>{I}{I}{WS0}[0-9a-z]:" " {
-	  /* Start of list. */
+	  // Start of list.
 	  lmore -= 2;
 	  indent = yyleng - lmore;
 	  if (yytext[yyleng-2] == '-') {
-	    /* The two-character pattern was matched. */
+	    // The two-character pattern was matched.
 	    indent -= 2;
 	  } else {
-	    /* The three-character pattern was matched. */
+	    // The three-character pattern was matched.
 	    indent -= 3;
 	  }
 	  endlist(1, indent, listype, listndt, &ilist);
@@ -715,7 +714,7 @@ DASH {WS1}-{WS1}
 	}
 
 <FLUSH>.*\n {
-	  /* Throw away the rest of the line and begin the next cycle. */
+	  // Throw away the rest of the line and begin the next cycle.
 	  lmore = 0;
 	  BEGIN(section);
 	}
@@ -789,8 +788,8 @@ void endlist(
   int *ilist)
 
 {
-  /* Plain text at the same level of indentation as an item tag signals */
-  /* end-of-list.                                                       */
+  // Plain text at the same level of indentation as an item tag signals
+  // end-of-list.
   while (*ilist && (indent <  listndt[*ilist] ||
                    (indent == listndt[*ilist] && !isItem))) {
     printf("%-*s</%cL>\n", listndt[*ilist], "*", listype[*ilist]);
@@ -832,7 +831,7 @@ void printe(const char *text, const char *name)
       if (cp > text && (*(cp-1) == '_' ||
           ('a' <= *(cp-1) && *(cp-1) <= 'z') ||
           ('A' <= *(cp-1) && *(cp-1) <= 'Z'))) {
-        /* Not a match. */
+        // Not a match.
         i = cp - text + len;
         printf("%.*s", i, text);
 
@@ -855,18 +854,18 @@ void printe(const char *text, const char *name)
 }
 
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int main(int argc, char *argv[])
 
 {
-  /* Check inputs. */
+  // Check inputs.
   if (argc != 2) {
     fprintf(stderr, "Usage: doxextr <header file>\n");
     return 1;
   }
 
-  /* Check accessibility of the input file. */
+  // Check accessibility of the input file.
   if (access(argv[1], R_OK) == -1) {
     perror(argv[1]);
     return 1;
@@ -877,8 +876,8 @@ int main(int argc, char *argv[])
     return 1;
   }
 
-  /* Set line buffering in case stdout is redirected to a file, otherwise
-   * stdout and stderr messages will be jumbled (stderr is unbuffered). */
+  // Set line buffering in case stdout is redirected to a file, otherwise
+  // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
 
   return yylex();

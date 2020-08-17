@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,20 +21,20 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: getwcstab_f.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: getwcstab_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <getwcstab.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define ftwcst_ F77_FUNC(ftwcst, FTWCST)
 
-/* CFITSIO global variable defined by/for the FITSIO wrappers that maps
- * Fortran unit numbers to fitsfile *; see f77_wrap.h and f77_wrap1.c.  */
+// CFITSIO global variable defined by/for the FITSIO wrappers that maps
+// Fortran unit numbers to fitsfile *; see f77_wrap.h and f77_wrap1.c.
 extern fitsfile *gFitsFiles[];
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int ftwcst_(
   int *unit,
@@ -44,8 +43,8 @@ int ftwcst_(
   int *status)
 
 {
-  /* *wtb is meant to hold a pointer to a wtbarr struct.  On 64-bit machines
-     sizeof(void *) = 2 * sizeof(int) = sizeof(long). */
+  // *wtb is meant to hold a pointer to a wtbarr struct.  On 64-bit machines
+  // sizeof(void *) = 2 * sizeof(int) = sizeof(long).
   long wtbp = *((long *)wtb);
   return fits_read_wcstab(gFitsFiles[*unit], *nwtb, (void *)wtbp, status);
 }

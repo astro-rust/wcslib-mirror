@@ -1,5 +1,4 @@
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -22,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel_f.c,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+  $Id: cel_f.c,v 7.3.1.2 2020/08/17 11:21:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -32,7 +31,7 @@
 #include <wcsutil.h>
 #include <cel.h>
 
-/* Fortran name mangling. */
+// Fortran name mangling.
 #include <wcsconfig_f77.h>
 #define celput_  F77_FUNC(celput,  CELPUT)
 #define celptc_  F77_FUNC(celptc,  CELPTC)
@@ -51,7 +50,7 @@
 #define celx2s_  F77_FUNC(celx2s,  CELX2S)
 #define cels2x_  F77_FUNC(cels2x,  CELS2X)
 
-/* Must match the values set in cel.inc. */
+// Must match the values set in cel.inc.
 #define CEL_FLAG   100
 #define CEL_OFFSET 101
 #define CEL_PHI0   102
@@ -64,7 +63,7 @@
 #define CEL_ISOLAT 202
 #define CEL_ERR    203
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celput_(int *cel, const int *what, const void *value, const int *i)
 
@@ -75,7 +74,7 @@ int celput_(int *cel, const int *what, const void *value, const int *i)
   const double *dvalp;
   struct celprm *celp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   celp  = (struct celprm *)cel;
   ivalp = (const int *)value;
   dvalp = (const double *)value;
@@ -126,7 +125,7 @@ int celpti_(int *cel, const int *what, const int *value, const int *i)
   return celput_(cel, what, value, i);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celget_(const int *cel, const int *what, void *value)
 
@@ -138,7 +137,7 @@ int celget_(const int *cel, const int *what, void *value)
   const int *icelp;
   const struct celprm *celp;
 
-  /* Cast pointers. */
+  // Cast pointers.
   celp  = (const struct celprm *)cel;
   ivalp = (int *)value;
   dvalp = (double *)value;
@@ -179,7 +178,7 @@ int celget_(const int *cel, const int *what, void *value)
     *ivalp = celp->isolat;
     break;
   case CEL_ERR:
-    /* Copy the contents of the wcserr struct. */
+    // Copy the contents of the wcserr struct.
     if (celp->err) {
       icelp = (int *)(celp->err);
       for (l = 0; l < ERRLEN; l++) {
@@ -213,7 +212,7 @@ int celgti_(const int *cel, const int *what, int *value)
   return celget_(cel, what, value);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celini_(int *cel)
 
@@ -221,7 +220,7 @@ int celini_(int *cel)
   return celini((struct celprm *)cel);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celfree_(int *cel)
 
@@ -229,23 +228,23 @@ int celfree_(int *cel)
   return celfree((struct celprm *)cel);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celprt_(const int *cel)
 
 {
-  /* This may or may not force the Fortran I/O buffers to be flushed.  If
-   * not, try CALL FLUSH(6) before calling CELPRT in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.  If
+  // not, try CALL FLUSH(6) before calling CELPRT in the Fortran code.
   fflush(NULL);
 
   return celprt((const struct celprm *)cel);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
-/* If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
- * length less than but not exceeding 72 and trailing blanks are preserved.
- * Otherwise, it must be of length 72 and trailing blanks are stripped off. */
+// If null-terminated (using the Fortran CHAR(0) intrinsic), prefix may be of
+// length less than but not exceeding 72 and trailing blanks are preserved.
+// Otherwise, it must be of length 72 and trailing blanks are stripped off.
 
 int celperr_(int *cel, const char prefix[72])
 
@@ -255,14 +254,14 @@ int celperr_(int *cel, const char prefix[72])
   wcsutil_strcvt(72, '\0', prefix, prefix_);
   prefix_[72] = '\0';
 
-  /* This may or may not force the Fortran I/O buffers to be flushed. */
-  /* If not, try CALL FLUSH(6) before calling CELPERR in the Fortran code. */
+  // This may or may not force the Fortran I/O buffers to be flushed.
+  // If not, try CALL FLUSH(6) before calling CELPERR in the Fortran code.
   fflush(NULL);
 
   return celperr((struct celprm *)cel, prefix_);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celset_(int *cel)
 
@@ -270,7 +269,7 @@ int celset_(int *cel)
   return celset((struct celprm *)cel);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int celx2s_(
   int *cel,
@@ -291,7 +290,7 @@ int celx2s_(
                 lng, lat, stat);
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int cels2x_(
   int *cel,
