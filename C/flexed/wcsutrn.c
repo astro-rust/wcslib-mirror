@@ -4241,7 +4241,6 @@ static const yy_state_type yy_NUL_trans[209] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "wcsutrn.l"
 /*============================================================================
-
   WCSLIB 7.3 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2020, Mark Calabretta
 
@@ -4264,7 +4263,7 @@ static const yy_state_type yy_NUL_trans[209] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutrn.c,v 7.3.1.1 2020/06/03 03:38:10 mcalabre Exp $
+  $Id: wcsutrn.c,v 7.3.1.2 2020/08/17 11:28:48 mcalabre Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -4280,7 +4279,7 @@ static const yy_state_type yy_NUL_trans[209] =
 #define YY_NO_INPUT 1
 /* Exclusive start states. */
 
-#line 51 "wcsutrn.l"
+#line 50 "wcsutrn.l"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -4292,7 +4291,7 @@ static const yy_state_type yy_NUL_trans[209] =
 static int wcsutrne_scanner(int ctrl, char unitstr[], struct wcserr **err,
                             yyscan_t yyscanner);
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 int wcsutrne(
   int ctrl,
@@ -4312,20 +4311,20 @@ int wcsutrne(
   return status;
 }
 
-/*--------------------------------------------------------------------------*/
+//----------------------------------------------------------------------------
 
 #define YY_DECL int wcsutrne_scanner(int ctrl, char unitstr[], \
  struct wcserr **err, yyscan_t yyscanner)
 
-/* Dummy definition to circumvent compiler warnings. */
+// Dummy definition to circumvent compiler warnings.
 #define YY_INPUT(inbuff, count, bufsize) { count = YY_NULL; }
 
-/* Used in preempting the call to exit() by yy_fatal_error(). */
+// Used in preempting the call to exit() by yy_fatal_error().
 jmp_buf wcsutrn_abort_jmp_env;
 #define exit(status) longjmp(wcsutrn_abort_jmp_env, status)
 
+#line 4327 "wcsutrn.c"
 #line 4328 "wcsutrn.c"
-#line 4329 "wcsutrn.c"
 
 #define INITIAL 0
 #define NEXT 1
@@ -4574,9 +4573,9 @@ YY_DECL
 		}
 
 	{
-#line 96 "wcsutrn.l"
+#line 95 "wcsutrn.l"
 
-#line 98 "wcsutrn.l"
+#line 97 "wcsutrn.l"
 	static const char *function = "wcsutrne";
 	
 	char orig[80], subs[80];
@@ -4593,7 +4592,7 @@ YY_DECL
 	yy_scan_string(unitstr, yyscanner);
 	*unitstr = '\0';
 	
-	/* Return here via longjmp() invoked by yy_fatal_error(). */
+	// Return here via longjmp() invoked by yy_fatal_error().
 	if (setjmp(wcsutrn_abort_jmp_env)) {
 	  return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
 	    "Internal units translator error parsing '%s'", unitstr);
@@ -4605,7 +4604,7 @@ YY_DECL
 	fprintf(stderr, "\n%s ->\n", unitstr);
 #endif
 
-#line 4609 "wcsutrn.c"
+#line 4608 "wcsutrn.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -4638,24 +4637,24 @@ do_action:	/* This label is used only to access EOF actions. */
 	{ /* beginning of action switch */
 case 1:
 YY_RULE_SETUP
-#line 126 "wcsutrn.l"
+#line 125 "wcsutrn.l"
 {
-	  /* Looks like a keycomment. */
+	  // Looks like a keycomment.
 	  strcat(unitstr, "[");
 	  bracket = 1;
 	}
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 132 "wcsutrn.l"
-/* Discard leading whitespace. */
+#line 131 "wcsutrn.l"
+// Discard leading whitespace.
 	YY_BREAK
 case 3:
 /* rule 3 can match eol */
 YY_RULE_SETUP
-#line 134 "wcsutrn.l"
+#line 133 "wcsutrn.l"
 {
-	  /* Non-alphabetic character. */
+	  // Non-alphabetic character.
 	  strcat(unitstr, yytext);
 	  if (bracket && *yytext == ']') {
 	    BEGIN(FLUSH);
@@ -4664,7 +4663,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 142 "wcsutrn.l"
+#line 141 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Angstrom");
@@ -4673,7 +4672,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 148 "wcsutrn.l"
+#line 147 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "arcmin");
@@ -4682,7 +4681,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 154 "wcsutrn.l"
+#line 153 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "arcsec");
@@ -4691,7 +4690,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 160 "wcsutrn.l"
+#line 159 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "beam");
@@ -4700,7 +4699,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 166 "wcsutrn.l"
+#line 165 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "byte");
@@ -4709,7 +4708,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 172 "wcsutrn.l"
+#line 171 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "d");
@@ -4718,7 +4717,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 178 "wcsutrn.l"
+#line 177 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -4728,7 +4727,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 185 "wcsutrn.l"
+#line 184 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "deg");
@@ -4737,7 +4736,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 191 "wcsutrn.l"
+#line 190 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "GHz");
@@ -4746,7 +4745,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 197 "wcsutrn.l"
+#line 196 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "h");
@@ -4755,7 +4754,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 203 "wcsutrn.l"
+#line 202 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -4765,7 +4764,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 210 "wcsutrn.l"
+#line 209 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Hz");
@@ -4774,7 +4773,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 216 "wcsutrn.l"
+#line 215 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "kHz");
@@ -4783,7 +4782,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 222 "wcsutrn.l"
+#line 221 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Jy");
@@ -4792,7 +4791,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 228 "wcsutrn.l"
+#line 227 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "K");
@@ -4801,7 +4800,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 234 "wcsutrn.l"
+#line 233 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "km");
@@ -4810,7 +4809,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 240 "wcsutrn.l"
+#line 239 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "m");
@@ -4819,7 +4818,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 246 "wcsutrn.l"
+#line 245 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "min");
@@ -4828,7 +4827,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 252 "wcsutrn.l"
+#line 251 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "MHz");
@@ -4837,7 +4836,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 258 "wcsutrn.l"
+#line 257 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "ohm");
@@ -4846,7 +4845,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 264 "wcsutrn.l"
+#line 263 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "Pa");
@@ -4855,7 +4854,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 270 "wcsutrn.l"
+#line 269 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "pixel");
@@ -4864,7 +4863,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 276 "wcsutrn.l"
+#line 275 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "rad");
@@ -4873,7 +4872,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 282 "wcsutrn.l"
+#line 281 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "s");
@@ -4882,7 +4881,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 288 "wcsutrn.l"
+#line 287 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strcpy(orig, yytext);
@@ -4892,7 +4891,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 295 "wcsutrn.l"
+#line 294 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "V");
@@ -4901,7 +4900,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 301 "wcsutrn.l"
+#line 300 "wcsutrn.l"
 {
 	  strcpy(orig, yytext);
 	  strcpy(subs, "yr");
@@ -4910,9 +4909,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 307 "wcsutrn.l"
+#line 306 "wcsutrn.l"
 {
-	  /* Not a recognized alias. */
+	  // Not a recognized alias.
 	  strcpy(orig, yytext);
 	  strcpy(subs, orig);
 	  BEGIN(NEXT);
@@ -4920,9 +4919,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 314 "wcsutrn.l"
+#line 313 "wcsutrn.l"
 {
-	  /* Reject the alias match. */
+	  // Reject the alias match.
 	  strcat(orig, yytext);
 	  strcpy(subs, orig);
 	}
@@ -4930,17 +4929,17 @@ YY_RULE_SETUP
 case 33:
 /* rule 33 can match eol */
 YY_RULE_SETUP
-#line 320 "wcsutrn.l"
+#line 319 "wcsutrn.l"
 {
-	  /* Discard separating whitespace. */
+	  // Discard separating whitespace.
 	  unput(yytext[yyleng-1]);
 	}
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 325 "wcsutrn.l"
+#line 324 "wcsutrn.l"
 {
-	  /* Compress separating whitespace. */
+	  // Compress separating whitespace.
 	  strcat(unitstr, subs);
 	  strcat(unitstr, " ");
 	  if (strcmp(orig, subs)) status = 0;
@@ -4951,9 +4950,9 @@ YY_RULE_SETUP
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 335 "wcsutrn.l"
+#line 334 "wcsutrn.l"
 {
-	  /* Copy anything else unchanged. */
+	  // Copy anything else unchanged.
 	  strcat(unitstr, subs);
 	  if (strcmp(orig, subs)) status = 0;
 	  unput(*yytext);
@@ -4963,18 +4962,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 344 "wcsutrn.l"
+#line 343 "wcsutrn.l"
 {
-	  /* Copy out remaining input. */
+	  // Copy out remaining input.
 	  strcat(unitstr, yytext);
 	}
 	YY_BREAK
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(NEXT):
 case YY_STATE_EOF(FLUSH):
-#line 349 "wcsutrn.l"
+#line 348 "wcsutrn.l"
 {
-	  /* End-of-string. */
+	  // End-of-string.
 	  if (*subs) {
 	    strcat(unitstr, subs);
 	    if (strcmp(orig, subs)) status = 0;
@@ -4989,10 +4988,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 363 "wcsutrn.l"
+#line 362 "wcsutrn.l"
 ECHO;
 	YY_BREAK
-#line 4996 "wcsutrn.c"
+#line 4995 "wcsutrn.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -6142,6 +6141,6 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 363 "wcsutrn.l"
+#line 362 "wcsutrn.l"
 
 
