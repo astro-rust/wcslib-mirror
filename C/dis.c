@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 7.3.1.2 2020/08/17 11:19:09 mcalabre Exp $
+  $Id: dis.c,v 7.3.1.3 2020/09/21 08:25:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1095,7 +1095,7 @@ int disp2x(
         // Distortion function computes a correction to be applied.
         discrd[j] = rawcrd[j] + dtmp;
       } else {
-        // Distortion function computes corrected coordinates.
+        // Distortion function computes corrected coordinates directly.
         discrd[j] = dtmp;
       }
 
@@ -1184,7 +1184,7 @@ int disx2p(
         // Inverse distortion function computes a correction to be applied.
         rawcrd[j] = discrd[j] + rtmp;
       } else {
-        // Inverse distortion function computes corrected coordinates.
+        // Inverse distortion function computes corrected coordinates directly.
         rawcrd[j] = rtmp;
       }
     }
@@ -2225,7 +2225,8 @@ int tpvset(int j, struct disprm *dis)
   // TPV "projection".
   sprintf(id, "TPV on axis %d", j+1);
 
-  // TPV computes corrected coordinates.
+  // TPV is a sequent distortion, applied to intermediate world coordinates
+  // (normally used with CDi_ja).  It computes corrected coordinates directly.
   dis->docorr[j] = 0;
 
   if (dis->Nhat[j] != 2) {
@@ -2380,7 +2381,7 @@ int sipset(int j, struct disprm *dis)
   sprintf(id, "SIP on axis %d", j+1);
 
 
-  // SIP computes an additive correction.
+  // SIP is a prior distortion that computes an additive correction.
   dis->docorr[j] = 1;
 
   if (dis->Nhat[j] != 2) {
@@ -2551,7 +2552,8 @@ int dssset(int j, struct disprm *dis)
   sprintf(id, "DSS on axis %d", j+1);
 
 
-  // DSS computes corrected coordinates.
+  // DSS is translated into a sequent distortion, applied to intermediate
+  // pixel coordinates.  It computes corrected coordinates directly.
   dis->docorr[j] = 0;
 
   if (dis->Nhat[j] != 2) {
@@ -2773,7 +2775,8 @@ int watset(int j, struct disprm *dis)
   sprintf(id, "WAT (%s) on axis %d", dis->dtype[0]+4, j+1);
 
 
-  // WAT computes an additive correction.
+  // WAT is a sequent distortion, applied to intermediate world coordinates
+  // (normally used with CDi_ja).  It computes an additive correction.
   dis->docorr[j] = 1;
 
   if (dis->Nhat[j] != 2) {
