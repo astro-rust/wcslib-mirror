@@ -2,7 +2,7 @@ I would like to acknowledge the following people who have contributed
 to WCSLIB and/or PGSBOX in some way since 1995 - via bug reports,
 patches, suggestions for improvements, positive feedback, etc.
 
-Mohammad Aghlaghi (IAC & GNUastro)
+Mohammad Akhlaghi (IAC & GNUastro)
 James Allen (U. Sydney)
 James M. Anderson (MPIfR)
 Robbie Auld (Cardiff U.)
@@ -108,4 +108,4 @@ Daren Scot Wilson (NRAO)
 Tony Wong (ATNF/CSIRO)
 
 
-$Id: THANKS,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+$Id: THANKS,v 7.3.1.2 2020/09/21 08:34:33 mcalabre Exp $
