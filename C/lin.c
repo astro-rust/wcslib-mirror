@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 7.3.1.2 2020/08/17 11:19:09 mcalabre Exp $
+  $Id: lin.c,v 7.3.1.3 2020/09/21 08:24:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -661,11 +661,13 @@ int linset(struct linprm *lin)
     pc     = lin->pc;
     piximg = lin->piximg;
     for (i = 0; i < naxis; i++) {
-      for (j = 0; j < naxis; j++) {
-        if (lin->disseq == 0x0) {
-          // No sequent distortions, incorporate cdelt into piximg.
+      if (lin->disseq == 0x0) {
+        // No sequent distortions.  Incorporate cdelt into piximg.
+        for (j = 0; j < naxis; j++) {
           *(piximg++) = lin->cdelt[i] * (*(pc++));
-        } else {
+        }
+      } else {
+        for (j = 0; j < naxis; j++) {
           *(piximg++) = *(pc++);
         }
       }
@@ -818,7 +820,7 @@ int linp2x(
           return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
         }
 
-        // With sequent distortions, cdelt is not incorporated into piximg.
+        // With sequent distortions, cdelt is not incorporated into piximg...
         for (i = 0; i < n; i++) {
           img[i] = lin->cdelt[i] * tmp[i];
         }
@@ -911,7 +913,7 @@ int linx2p(
 
     for (k = 0; k < ncoord; k++) {
       if (lin->disseq) {
-        // With sequent distortions, cdelt is not incorporated into imgpix.
+        // With sequent distortions, cdelt is not incorporated into imgpix...
         for (i = 0; i < n; i++) {
           tmp[i] = img[i] / lin->cdelt[i];
         }
