@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 7.3.1.3 2020/08/17 12:54:09 mcalabre Exp $
+  $Id: dis.h,v 7.3.1.4 2020/09/21 08:27:16 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -81,12 +81,6 @@
 *
 =   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
 *
-* Note that, as defined, TPV assumes that CDi_ja is used to define the linear
-* transformation.  Consequently, the independent variables of the TPV
-* polynomial are intermediate world coordinates rather than intermediate pixel
-* coordinates.  Thus, unlike other sequent distortions, if PCi_ja is used
-* instead of CDi_ja, then CDELTja must be applied before the TPV polynomial.
-*
 * Internally, wcsset() changes TPV to a TAN projection, translates the PVi_ma
 * keywords to DQia and loads them into a disprm struct.  These DQia keyrecords
 * have the form
@@ -96,6 +90,10 @@
 * where i, a, m, and the value for each DQia match each PVi_ma.  Consequently,
 * WCSLIB would handle a FITS header containing these keywords, along with
 * CQDISia = 'TPV' and the required DQia.NAXES and DQia.AXIS.ihat keywords.
+*
+* Note that, as defined, TPV assumes that CDi_ja is used to define the linear
+* transformation.  The section on historical idiosyncrasies (below) cautions
+* about translating CDi_ja to PCi_ja plus CDELTia in this case.
 *
 * SIP - Simple Imaging Polynomial:
 * --------------------------------
@@ -170,6 +168,10 @@
 * along with CQDISia = 'WAT' and the required DPja.NAXES keywords.  For ZPX,
 * the ZPN projection parameters are also encoded in WATi_n, and wcspih()
 * translates these to standard PVi_ma.
+*
+* Note that, as defined, TNX and ZPX assume that CDi_ja is used to define the
+* linear transformation.  The section on historical idiosyncrasies (below)
+* cautions about translating CDi_ja to PCi_ja plus CDELTia in this case.
 *
 * TPD - Template Polynomial Distortion:
 * -------------------------------------
@@ -317,6 +319,13 @@
 =   DPja = 'OFFSET.jhat: <value>'
 *
 * where the value corresponds to CRPIXja.
+*
+* Likewise, because TPV, TNX, and ZPX are defined in terms of CDi_ja, the
+* independent variables of the polynomial are intermediate world coordinates
+* rather than intermediate pixel coordinates.  Because sequent distortions
+* are always applied before CDELTia, if CDi_ja is translated to PCi_ja plus
+* CDELTia, then either CDELTia must be unity, or the distortion polynomial
+* coefficients must be adjusted to account for the change of scale.
 *
 * Summary of the dis routines:
 * ----------------------------
