@@ -1,7 +1,7 @@
 *=======================================================================
 *
 * WCSLIB 7.3 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2020, Mark Calabretta
+* Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -22,7 +22,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp $
+* $Id: wcs.inc,v 7.3.1.2 2021/01/19 14:10:41 mcalabre Exp $
 *=======================================================================
 
 *     Functions.

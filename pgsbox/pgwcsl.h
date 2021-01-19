@@ -1,6 +1,6 @@
 /*============================================================================
   PGSBOX 7.3 - draw curvilinear coordinate axes for PGPLOT.
-  Copyright (C) 1997-2020, Mark Calabretta
+  Copyright (C) 1997-2021, Mark Calabretta
 
   This file is part of PGSBOX.
 
@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.h,v 7.3.1.2 2020/08/17 11:24:44 mcalabre Exp $
+  $Id: pgwcsl.h,v 7.3.1.3 2021/01/19 14:12:19 mcalabre Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
