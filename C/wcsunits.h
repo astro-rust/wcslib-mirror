@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.h,v 7.3.1.3 2021/01/19 14:09:10 mcalabre Exp $
+  $Id: wcsunits.h,v 7.3.1.4 2021/01/28 12:10:42 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -169,7 +169,7 @@
 *
 =     Unit       Recognized aliases
 =     ----       -------------------------------------------------------------
-=     Angstrom   angstrom
+=     Angstrom   Angstroms angstrom angstroms
 =     arcmin     arcmins, ARCMIN, ARCMINS
 =     arcsec     arcsecs, ARCSEC, ARCSECS
 =     beam       BEAM
