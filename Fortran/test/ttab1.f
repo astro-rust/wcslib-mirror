@@ -18,11 +18,9 @@
 * You should have received a copy of the GNU Lesser General Public
 * License along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 *
-* Direct correspondence concerning WCSLIB to mark@calabretta.id.au
-*
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab1.f,v 7.3.1.2 2021/01/19 14:11:08 mcalabre Exp $
+* $Id: ttab1.f,v 7.3.1.3 2021/01/28 12:32:09 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB1

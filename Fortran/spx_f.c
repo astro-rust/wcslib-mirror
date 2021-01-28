@@ -17,11 +17,9 @@
   You should have received a copy of the GNU Lesser General Public License
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
-  Direct correspondence concerning WCSLIB to mark@calabretta.id.au
-
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx_f.c,v 7.3.1.3 2021/01/19 14:10:41 mcalabre Exp $
+  $Id: spx_f.c,v 7.3.1.4 2021/01/28 12:31:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
