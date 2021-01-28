@@ -21,7 +21,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.3.1.3 2021/01/19 14:09:10 mcalabre Exp $
+  $Id: wcs.c,v 7.3.1.4 2021/01/28 11:36:54 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2893,9 +2893,12 @@ int wcs_units(struct wcsprm *wcs)
     if (wcs->cunit[i][0]) {
       if (wcsunitse(wcs->cunit[i], units, &scale, &offset, &power,
                     &uniterr)) {
-        wcserr_set(WCSERR_SET(WCSERR_BAD_COORD_TRANS),
-          "In CUNIT%d%.1s: %s", i+1, (*wcs->alt)?wcs->alt:"", uniterr->msg);
-        free(uniterr);
+        if (uniterr) {
+          // uniterr will not be set if wcserr is not enabled.
+          wcserr_set(WCSERR_SET(WCSERR_BAD_COORD_TRANS),
+            "In CUNIT%d%.1s: %s", i+1, (*wcs->alt)?wcs->alt:"", uniterr->msg);
+          free(uniterr);
+        }
         return WCSERR_BAD_COORD_TRANS;
       }
 
