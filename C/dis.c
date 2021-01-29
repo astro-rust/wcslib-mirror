@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 7.3.1.5 2021/01/28 12:29:30 mcalabre Exp $
+  $Id: dis.c,v 7.3.1.6 2021/01/29 09:29:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1912,7 +1912,7 @@ int tpdset(int j, struct disprm *dis)
   dis->disx2p[j] = distpd[1];
 
 
-// These iparm indices are specific to TPD.
+// These iparm indices are specific to TPD (matching definitions in wcshdr.c).
 #define I_TPDNCO  3	// No. of TPD coefficients, forward...
 #define I_TPDINV  4	// ...and inverse.
 #define I_TPDAUX  5	// True if auxiliary variables are used.
