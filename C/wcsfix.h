@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.h,v 7.3.1.5 2021/01/28 12:29:30 mcalabre Exp $
+  $Id: wcsfix.h,v 7.3.1.6 2021/01/29 11:36:26 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.3 - C routines that implement the FITS World Coordinate System
@@ -223,9 +223,9 @@
 *                       wcsprm::err.status set to FIXERR_DATE_FIX.
 *
 * Notes:
-*   The MJD algorithms used by datfix() are from D.A. Hatcher, 1984, QJRAS,
-*   25, 53-55, as modified by P.T. Wallace for use in SLALIB subroutines CLDJ
-*   and DJCL.
+*   1: The MJD algorithms used by datfix() are from D.A. Hatcher, 1984, QJRAS,
+*      25, 53-55, as modified by P.T. Wallace for use in SLALIB subroutines
+*      CLDJ and DJCL.
 *
 *
 * obsfix() - complete the OBSGEO-[XYZLBH] vector of observatory coordinates
