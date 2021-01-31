@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 7.3 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2020, Mark Calabretta
+  WCSLIB 7.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -17,11 +17,9 @@
   You should have received a copy of the GNU Lesser General Public License
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
-  Direct correspondence concerning WCSLIB to mark@calabretta.id.au
-
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.3.1.2 2020/08/17 12:10:44 mcalabre Exp mcalabre $
+  $Id: wcsfix.c,v 7.4 2021/01/31 02:24:51 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -245,7 +243,7 @@ int cdfix(struct wcsprm *wcs)
 
     cd = wcs->cd + i * (naxis + 1);
     *cd = 1.0;
-    status = 0;
+    status = FIXERR_SUCCESS;
 
 next: ;
   }
@@ -361,6 +359,8 @@ int datfix(struct wcsprm *wcs)
           *wcsmjd = mjd1900 + (wcs->bepoch - 1900.0)*dty;
           sprintf(newline(&cp), "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
         }
+
+	if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
       }
 
       if (undefined(*wcsmjd)) {
@@ -533,6 +533,8 @@ int datfix(struct wcsprm *wcs)
         sprintf(newline(&cp), "Set MJD%s to %.6f from DATE%s", dateid,
           mjdsum, dateid);
 
+        if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
+
       } else {
         // Check for consistency.
         if (i == 0) {
@@ -581,7 +583,7 @@ int datfix(struct wcsprm *wcs)
           orig_date, date);
       }
 
-      if (status == FIXERR_NO_CHANGE) status = 0;
+      if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
     }
   }
 
@@ -659,7 +661,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
     if (havexyz < 7) {
       // One or more of the Cartesian elements was undefined.
-      status = 0;
+      status = FIXERR_SUCCESS;
       cp = infomsg;
 
       if (ctrl == 1 || !(havexyz & 1)) {
@@ -722,7 +724,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
     if (havelbh < 7) {
       // One or more of the Geodetic elements was undefined.
-      status = 0;
+      status = FIXERR_SUCCESS;
       cp = infomsg;
 
       if (ctrl == 1 || !(havelbh & 1)) {
@@ -833,7 +835,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
     msg[msglen] = '\0';
     wcserr_set(WCSERR_SET(FIXERR_UNITS_ALIAS), msg);
 
-    status = 0;
+    status = FIXERR_SUCCESS;
   }
 
   return status;
@@ -856,7 +858,7 @@ int spcfix(struct wcsprm *wcs)
   for (i = 0; i < wcs->naxis; i++) {
     // Translate an AIPS-convention spectral type if present.
     status = spcaips(wcs->ctype[i], wcs->velref, ctype, specsys);
-    if (status == 0) {
+    if (status == FIXERR_SUCCESS) {
       // An AIPS type was found but it may match what we already have.
       status = FIXERR_NO_CHANGE;
 
@@ -865,14 +867,14 @@ int spcfix(struct wcsprm *wcs)
         strncpy(wcs->specsys, specsys, 9);
         wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
           "Changed SPECSYS to '%s'", specsys);
-        status = 0;
+        status = FIXERR_SUCCESS;
       }
 
       // Was ctype translated?  Have to null-fill for comparing them.
       wcsutil_null_fill(9, wcs->ctype[i]);
       if (strncmp(wcs->ctype[i], ctype, 9)) {
         // ctype was translated...
-        if (status == 0) {
+        if (status == FIXERR_SUCCESS) {
           // ...and specsys was also.
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
             "Changed CTYPE%d from '%s' to '%s', and SPECSYS to '%s' "
@@ -882,14 +884,14 @@ int spcfix(struct wcsprm *wcs)
           wcserr_set(WCSERR_SET(FIXERR_SPC_UPDATE),
             "Changed CTYPE%d from '%s' to '%s' (VELREF=%d)", i+1,
             wcs->ctype[i], ctype, wcs->velref);
-          status = 0;
+          status = FIXERR_SUCCESS;
         }
 
         strncpy(wcs->ctype[i], ctype, 9);
       }
 
       // Tidy up.
-      if (status == 0) {
+      if (status == FIXERR_SUCCESS) {
         wcsutil_null_fill(72, wcs->ctype[i]);
         wcsutil_null_fill(72, wcs->specsys);
       }

@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 7.3 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2020, Mark Calabretta
+* WCSLIB 7.4 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -18,11 +18,9 @@
 * You should have received a copy of the GNU Lesser General Public
 * License along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 *
-* Direct correspondence concerning WCSLIB to mark@calabretta.id.au
-*
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj2.f,v 7.3.1.1 2020/06/03 03:38:11 mcalabre Exp mcalabre $
+* $Id: tprj2.f,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
