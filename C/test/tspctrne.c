@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspctrne.c,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
+  $Id: tspctrne.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
 *=============================================================================
 *
 * tspctrne does a quick test of spctrne().  Not part of the official test
