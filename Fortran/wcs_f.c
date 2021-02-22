@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 7.4.1.2 2021/02/22 07:49:21 mcalabre Exp $
+  $Id: wcs_f.c,v 7.4.1.3 2021/02/22 07:51:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -894,8 +894,16 @@ int wcsinit_(
 int wcssub_(const int *wcssrc, int *nsub, int axes[], int *wcsdst)
 
 {
-  return wcssub(1, (const struct wcsprm *)wcssrc, nsub, axes,
-                (struct wcsprm *)wcsdst);
+  if (*nsub == -1 && *axes == -1) {
+    // Interpreted as a signal that a deep copy is required.
+    return wcssub(1, (const struct wcsprm *)wcssrc, 0x0, 0x0,
+                  (struct wcsprm *)wcsdst);
+  } else {
+    // Beware that if *nsub == 0 it will be set on return so cannot be a
+    // constant argument.
+    return wcssub(1, (const struct wcsprm *)wcssrc, nsub, axes,
+                  (struct wcsprm *)wcsdst);
+  }
 }
 
 //----------------------------------------------------------------------------
