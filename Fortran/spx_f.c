@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx_f.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: spx_f.c,v 7.4.1.2 2021/02/22 07:38:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -87,9 +87,7 @@ int specx_(
 
 {
   char type_[5];
-
-  wcsutil_strcvt(4, '\0', type, type_);
-  type_[4] = '\0';
+  wcsutil_strcvt(4, '\0', 1, type, type_);
 
   return specx(type_, *spec, *restfrq, *restwav, (struct spxprm *)specs);
 }

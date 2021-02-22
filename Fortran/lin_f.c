@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: lin_f.c,v 7.4.1.2 2021/02/22 07:38:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -332,9 +332,7 @@ int linperr_(int *lin, const char prefix[72])
 
 {
   char prefix_[73];
-
-  wcsutil_strcvt(72, '\0', prefix, prefix_);
-  prefix_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, prefix, prefix_);
 
   // This may or may not force the Fortran I/O buffers to be flushed.
   // If not, try CALL FLUSH(6) before calling LINPERR in the Fortran code.

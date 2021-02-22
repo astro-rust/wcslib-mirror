@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr_f.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcserr_f.c,v 7.4.1.2 2021/02/22 07:38:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -69,17 +69,17 @@ int wcserr_get_(const int *err, const int *what, void *value)
     *ivalp = errp->line_no;
     break;
   case WCSERR_FUNCTION:
-    wcsutil_strcvt(72, ' ', errp->function, cvalp);
+    wcsutil_strcvt(72, ' ', 0, errp->function, cvalp);
     break;
   case WCSERR_FILE:
-    wcsutil_strcvt(72, ' ', errp->file, cvalp);
+    wcsutil_strcvt(72, ' ', 0, errp->file, cvalp);
     break;
   case WCSERR_MSG:
     // The character variable must be of length WCSERR_MSG_LENGTH.
     if (errp) {
-      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', errp->msg, cvalp);
+      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', 0, errp->msg, cvalp);
     } else {
-      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', "", cvalp);
+      wcsutil_strcvt(WCSERR_MSG_LENGTH, ' ', 0, "", cvalp);
     }
     break;
   default:
@@ -117,9 +117,7 @@ int wcserr_prt_(const int *err, const char prefix[72])
 
 {
   char prefix_[73];
-
-  wcsutil_strcvt(72, '\0', prefix, prefix_);
-  prefix_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, prefix, prefix_);
 
   // This may or may not force the Fortran I/O buffers to be flushed.  If
   // not, try CALL FLUSH(6) before calling WCSERR_PRT in the Fortran code.
