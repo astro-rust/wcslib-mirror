@@ -19,11 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: twcsfix.c,v 7.4.1.2 2021/02/22 07:25:20 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
-* wcsfix() suite, and the spectral coordinate translation routine wcssptr().
+* wcsfix() suite.  It also tests the change of celestial coordinate system
+* routine, wcsccs(), and the spectral coordinate translation routine,
+* wcssptr().
 *
 *---------------------------------------------------------------------------*/
 
@@ -50,11 +52,12 @@ const double CDELT[3] =  {-1.0, 1.0, 19.68717093222};
 
 char CUNIT[3][9] = {"ARCSEC", "ARCSEC", "KM/SEC"};
 
-// N.B. non-standard.
+// N.B. non-standard spectral axis.
 char CTYPE[3][9] = {"RA---NCP", "DEC--NCP", "FELO-HEL"};
 
-const double CRVAL[3] = {265.6220947090*3600.0, -28.98849996030*3600.0,
-                         5569.27104};
+// B1950.0 equatorial coordinates of the galactic pole.
+// CUNITia is set to ARCSEC as an additional test.
+const double CRVAL[3] = {192.2500*3600.0, 27.4000*3600.0, 5569.27104};
 const double RESTFRQ = 1.42040575e9;
 const double RESTWAV = 0.0;
 
@@ -71,6 +74,8 @@ const double OBSGEO_L =   148.263510;
 const double OBSGEO_B =   -32.998406;
 const double OBSGEO_H =      411.793;
 
+const double EQUINOX = 1950.0;
+
 // For testing spcfix().
 const int  VELREF = 2;
 const char SPECSYS[] = "BARYCENT";
@@ -78,16 +83,14 @@ const char SPECSYS[] = "BARYCENT";
 int main()
 
 {
-  char ctypeS[9];
-  int i, stat[NWCSFIX], status;
-  struct wcsprm wcs;
-  struct wcserr info[NWCSFIX];
+  int stat[NWCSFIX];
 
   wcsprintf("Testing WCSLIB translator for non-standard usage (twcsfix.c)\n"
           "------------------------------------------------------------\n\n");
 
-  wcs.flag = -1;
-  parser(&wcs);
+  struct wcsprm wcs0;
+  wcs0.flag = -1;
+  parser(&wcs0);
 
   // Note: to print the unfixed wcsprm struct using wcsprt() the struct
   // would first have to be initialized by wcsset().  However, if the struct
@@ -96,15 +99,16 @@ int main()
   // wcsprt() cannot be used to print the unmodified struct.
 
   // Fix non-standard WCS keyvalues.
+  struct wcserr info[NWCSFIX];
   wcserr_enable(1);
-  status = wcsfixi(7, 0, &wcs, stat, info);
+  int status = wcsfixi(7, 0, &wcs0, stat, info);
   wcsprintf("wcsfix status returns: (");
-  for (i = 0; i < NWCSFIX; i++) {
+  for (int i = 0; i < NWCSFIX; i++) {
     wcsprintf(i ? ", %d" : "%d", stat[i]);
   }
   wcsprintf(")\n");
 
-  for (i = 0; i < NWCSFIX; i++) {
+  for (int i = 0; i < NWCSFIX; i++) {
     if (info[i].status < -1 || 0 < info[i].status) {
       wcsprintf("\n");
       wcserr_prt(info+i, 0x0);
@@ -120,32 +124,81 @@ int main()
   }
 
   // Extract information from the FITS header.
-  if (wcsset(&wcs)) {
+  if (wcsset(&wcs0)) {
     wcsprintf("\n");
-    wcsperr(&wcs, 0x0);
+    wcsperr(&wcs0, 0x0);
+    return 1;
   }
 
   wcsprintf("\n");
-  wcsprt(&wcs);
+  wcsprt(&wcs0);
   wcsprintf("\n------------------------------------"
             "------------------------------------\n");
 
+  // Make a copy of the wcsprm struct.
+  struct wcsprm wcs1;
+  wcs1.flag = -1;
+  if (wcssub(1, &wcs0, 0x0, 0x0, &wcs1)) {
+    wcsperr(&wcs1, 0x0);
+    return 1;
+  }
+
+  // Transform equatorial B1950 to galactic coordinates.  The WCS has been
+  // constructed with the galactic pole coincident with the native pole of
+  // the projection in order to test the resolution of an indeterminacy.
+  if (wcsccs(&wcs1, 123.0, 27.4, 192.25, "GLON", "GLAT", 0x0, 0.0, "G")) {
+    wcsperr(&wcs1, 0x0);
+    return 1;
+  }
+
   // Should now have a 'VOPT-F2W' axis, translate it to frequency.
+  char ctypeS[9];
   strcpy(ctypeS, "FREQ-???");
-  i = -1;
-  if (wcssptr(&wcs, &i, ctypeS)) {
-    wcsperr(&wcs, 0x0);
+  int i = -1;
+  if (wcssptr(&wcs1, &i, ctypeS)) {
+    wcsperr(&wcs1, 0x0);
     return 1;
   }
 
-  if (wcsset(&wcs)) {
-    wcsperr(&wcs, 0x0);
+  if (wcsset(&wcs1)) {
+    wcsperr(&wcs1, 0x0);
     return 1;
   }
 
-  wcsprt(&wcs);
+  wcsprt(&wcs1);
 
-  wcsfree(&wcs);
+  // Print before-and-afters.
+  printf("\nOriginal and new coordinates of reference point "
+         "(%4.1f, %4.1f, %3.1f), lonpole, and latpole:\n",
+	 CRPIX[0], CRPIX[1], CRPIX[2]);
+  printf("%14.6f, %14.6f, %14.2f, %14.6f, %14.6f\n",
+    wcs0.crval[0], wcs0.crval[1], wcs0.crval[2], wcs0.lonpole, wcs0.latpole);
+  printf("%14.6f, %14.6f, %14.2f, %14.6f, %14.6f\n",
+    wcs1.crval[0], wcs1.crval[1], wcs1.crval[2], wcs1.lonpole, wcs1.latpole);
+
+  // Compute B1950 coordinates of a field point.
+  double pixcrd[3] = {1000.0, 1000.0, 1.0};
+  printf("\nOriginal and new coordinates of field point "
+         "(%5.1f, %5.1f, %3.1f):\n", pixcrd[0], pixcrd[1], pixcrd[2]);
+
+  double imgcrd[3], phi, theta, world[3];
+  if (wcsp2s(&wcs0, 1, 3, pixcrd, imgcrd, &phi, &theta, world, stat)) {
+    wcsperr(&wcs0, 0x0);
+    return 1;
+  }
+
+  printf("%14.6f, %14.6f, %14.2f\n", world[0], world[1], world[2]);
+
+  // Compute galactic coordinates of the same field point.
+  if (wcsp2s(&wcs1, 1, 3, pixcrd, imgcrd, &phi, &theta, world, stat)) {
+    wcsperr(&wcs1, 0x0);
+    return 1;
+  }
+
+  printf("%14.6f, %14.6f, %14.2f\n", world[0], world[1], world[2]);
+
+  wcsfree(&wcs0);
+  wcsfree(&wcs1);
 
   return 0;
 }
@@ -219,6 +272,8 @@ struct wcsprm *wcs;
   wcs->obsgeo[3] = OBSGEO_L;
   wcs->obsgeo[4] = OBSGEO_B;
   wcs->obsgeo[5] = OBSGEO_H;
+
+  wcs->equinox = EQUINOX;
 
   strcpy(wcs->specsys, SPECSYS);
 
