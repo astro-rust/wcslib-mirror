@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+* $Id: wcs.inc,v 7.4.1.2 2021/02/22 07:56:29 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -28,13 +28,15 @@
      :          WCSGET,  WCSGTC, WCSGTD,  WCSGTI,
      :          WCSNPV,  WCSNPS, WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
      :          WCSFREE, WCSPRT, WCSPERR, WCSBCHK,
-     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSSPTR, WCSCOPY
+     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSCCS, WCSSPTR,
+     :          WCSCOPY
 
       INTEGER   WCSPUT,  WCSPTC, WCSPTD,  WCSPTI,
      :          WCSGET,  WCSGTC, WCSGTD,  WCSGTI,
      :          WCSNPV,  WCSNPS, WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
      :          WCSFREE, WCSPRT, WCSPERR, WCSBCHK,
-     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSSPTR, WCSCOPY
+     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSCCS, WCSSPTR,
+     :          WCSCOPY
 
 *     Note that the Fortran API differs from that of the C function.
       EXTERNAL  WCSLIB_VERSION

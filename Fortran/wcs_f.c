@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 7.4.1.3 2021/02/22 07:51:44 mcalabre Exp $
+  $Id: wcs_f.c,v 7.4.1.4 2021/02/22 07:56:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -56,6 +56,7 @@
 #define wcsp2s_  F77_FUNC(wcsp2s,  WCSP2S)
 #define wcss2p_  F77_FUNC(wcss2p,  WCSS2P)
 #define wcsmix_  F77_FUNC(wcsmix,  WCSMIX)
+#define wcsccs_  F77_FUNC(wcsccs,  WCSCCS)
 #define wcssptr_ F77_FUNC(wcssptr, WCSSPTR)
 #define wcscopy_ F77_FUNC(wcscopy, WCSCOPY)
 #define wcslib_version_ F77_FUNC(wcslib_version, WCSLIB_VERSION)
@@ -1029,6 +1030,31 @@ int wcsmix_(
 {
   return wcsmix((struct wcsprm *)wcs, *mixpix-1, *mixcel, vspan, *vstep,
                 *viter, world, phi, theta, imgcrd, pixcrd);
+}
+
+//----------------------------------------------------------------------------
+
+int wcsccs_(
+  struct wcsprm *wcs,
+  const double *lng2p1,
+  const double *lat2p1,
+  const double *lng1p2,
+  const char clng[4],
+  const char clat[4],
+  const char radesys[71],
+  const double *equinox,
+  const char alt[1])
+
+{
+  char clng_[5], clat_[5], radesys_[72];
+  wcsutil_strcvt(4,  '\0', 1, clng, clng_);
+  wcsutil_strcvt(4,  '\0', 1, clat, clat_);
+  wcsutil_strcvt(71, '\0', 1, radesys, radesys_);
+
+  int status = wcsccs(wcs, *lng2p1, *lat2p1, *lng1p2, clng_, clat_,
+                      radesys_, *equinox, alt);
+
+  return status;
 }
 
 //----------------------------------------------------------------------------
