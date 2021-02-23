@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: fitshdr.l,v 7.4.1.2 2021/02/23 04:44:02 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -146,6 +146,7 @@ const char *fitshdr_errmsg[] = {
 %}
 
 %%
+	const char *int64fmt;
 	char *cptr, ctmp[72];
 	int  blank, continuation, end, j, k, keyno;
 	double dtmp;
@@ -160,13 +161,13 @@ const char *fitshdr_errmsg[] = {
 	keyno = 0;
 	
 	if (keys == 0x0) {
-	  return 1;
+	  return FITSHDRERR_NULL_POINTER;
 	}
 	
 	// Allocate memory for the required number of fitskey structs.
 	// Recall that calloc() initializes allocated memory to zero.
 	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
-	  return 2;
+	  return FITSHDRERR_MEMORY;
 	}
 	
 	// Initialize keyids[].
@@ -181,9 +182,23 @@ const char *fitshdr_errmsg[] = {
 	continuation = 0;
 	end = 0;
 	
+	#ifdef WCSLIB_INT64
+	  #define asString(S) stringize(S)
+	  #define stringize(S) #S
+	  if (strcmp(asString(WCSLIB_INT64), "long long int") == 0) {
+	    int64fmt = "%lld";
+	  } else if (strcmp(asString(WCSLIB_INT64), "long int") == 0) {
+	    int64fmt = "%ld";
+	  } else if (strcmp(asString(WCSLIB_INT64), "int") == 0) {
+	    int64fmt = "%d";
+	  } else {
+	    return FITSHDRERR_DATA_TYPE;
+	  }
+	#endif
+	
 	// Return here via longjmp() invoked by yy_fatal_error().
 	if (setjmp(fitshdr_abort_jmp_env)) {
-	  return 3;
+	  return FITSHDRERR_FLEX_PARSER;
 	}
 	
 	BEGIN(INITIAL);
@@ -306,7 +321,7 @@ const char *fitshdr_errmsg[] = {
 	    kptr->type = 3;
 	    #ifdef WCSLIB_INT64
 	      // Native 64-bit integer is available.
-	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
+	      if (sscanf(yytext, int64fmt, &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
@@ -359,7 +374,7 @@ const char *fitshdr_errmsg[] = {
 	    #ifdef WCSLIB_INT64
 	      // Native 64-bit integer is available.
 	      kptr->keyvalue.l[2] = 0;
-	      if (sscanf(yytext, "%lld", &(kptr->keyvalue.k)) < 1) {
+	      if (sscanf(yytext, int64fmt, &(kptr->keyvalue.k)) < 1) {
 	        kptr->status |= FITSHDR_KEYVALUE;
 	        BEGIN(ERROR);
 	      }
