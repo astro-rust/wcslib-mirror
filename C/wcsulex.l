@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 7.4.1.2 2021/02/25 13:45:25 mcalabre Exp $
+  $Id: wcsulex.l,v 7.4.1.3 2021/02/25 13:58:40 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -116,27 +116,30 @@ static YY_DECL;
 %%
 	static const char *function = "wcsulexe_scanner";
 	
-	char ctmp[72];
+	void add(double *factor, double types[], double *expon, double *scale,
+	    double units[]);
+	
+	// Initialise returned values.
+	*func  = 0;
+	*scale = 1.0;
+	
+	for (int i = 0; i < WCSUNITS_NTYPE; i++) {
+	  units[i] = 0.0;
+	}
+	
+	if (err) *err = 0x0;
+	
+	double types[WCSUNITS_NTYPE];
+	for (int i = 0; i < WCSUNITS_NTYPE; i++) {
+	  types[i] = 0.0;
+	}
+	double expon  = 1.0;
+	double factor = 1.0;
+	
 	int bracket  = 0;
 	int operator = 0;
 	int paren    = 0;
 	int status   = 0;
-	int func_r, i, j;
-	double dexp, expon, factor, factor_r, types[WCSUNITS_NTYPE];
-	YY_BUFFER_STATE buf;
-	void add(double *factor, double types[], double *expon, double *scale,
-	    double units[]);
-	
-	if (err) *err = 0x0;
-	
-	*func = 0;
-	for (i = 0; i < WCSUNITS_NTYPE; i++) {
-	  units[i] = 0.0;
-	  types[i] = 0.0;
-	}
-	expon  = 1.0;
-	factor = 1.0;
-	*scale = 1.0;
 	
 	// Avert a flex-induced memory leak.
 	if (YY_CURRENT_BUFFER && YY_CURRENT_BUFFER->yy_input_file == stdin) {
@@ -276,8 +279,11 @@ sqrt" "*"(" {
 	    // Balanced; strip off the outer parentheses and recurse.
 	    yytext[yyleng-1] = '\0';
 	
-	    buf = YY_CURRENT_BUFFER;
+	    int func_r;
+	    double factor_r;
 	    status = wcsulexe(yytext+1, &func_r, &factor_r, types, err);
+	
+	    YY_BUFFER_STATE buf = YY_CURRENT_BUFFER;
 	    yy_switch_to_buffer(buf, yyscanner);
 	
 	    if (func_r) {
@@ -866,6 +872,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*{INTEGER} {
+	  int i;
 	  sscanf(yytext, " %d", &i);
 	  expon *= (double)i;
 	  add(&factor, types, &expon, scale, units);
@@ -874,6 +881,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{INTEGER}" "*")" {
+	  int i;
 	  sscanf(yytext, " (%d)", &i);
 	  expon *= (double)i;
 	  add(&factor, types, &expon, scale, units);
@@ -882,6 +890,7 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FRAC}" "*")" {
+	  int i, j;
 	  sscanf(yytext, " (%d/%d)", &i, &j);
 	  expon *= (double)i / (double)j;
 	  add(&factor, types, &expon, scale, units);
@@ -890,7 +899,9 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FLOAT}" "*")" {
+	  char ctmp[72];
 	  sscanf(yytext, " (%s)", ctmp);
+	  double dexp;
 	  wcsutil_str2double(ctmp, &dexp);
 	  expon *= dexp;
 	  add(&factor, types, &expon, scale, units);
@@ -981,7 +992,7 @@ sqrt" "*"(" {
 	  }
 	
 	  if (status) {
-	    for (i = 0; i < WCSUNITS_NTYPE; i++) {
+	    for (int i = 0; i < WCSUNITS_NTYPE; i++) {
 	      units[i] = 0.0;
 	      *scale = 0.0;
 	    }
@@ -1032,11 +1043,9 @@ void add(
   double units[])
 
 {
-  int i;
-
   *scale *= pow(*factor, *expon);
 
-  for (i = 0; i < WCSUNITS_NTYPE; i++) {
+  for (int i = 0; i < WCSUNITS_NTYPE; i++) {
     units[i] += *expon * types[i];
     types[i] = 0.0;
   }

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutrn.l,v 7.4.1.2 2021/02/25 13:46:40 mcalabre Exp $
+  $Id: wcsutrn.l,v 7.4.1.3 2021/02/25 14:00:57 mcalabre Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -77,15 +77,15 @@ static YY_DECL;
 %%
 	static const char *function = "wcsutrne_scanner";
 	
+	if (err) *err = 0x0;
+	
 	char orig[80], subs[80];
+	*orig = '\0';
+	*subs = '\0';
+	
 	int bracket = 0;
 	int unsafe  = 0;
 	int status  = -1;
-	
-	if (err) *err = 0x0;
-	
-	*orig = '\0';
-	*subs = '\0';
 	
 	yy_delete_buffer(YY_CURRENT_BUFFER, yyscanner);
 	yy_scan_string(unitstr, yyscanner);

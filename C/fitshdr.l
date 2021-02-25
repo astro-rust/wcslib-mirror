@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 7.4.1.3 2021/02/25 13:41:02 mcalabre Exp $
+  $Id: fitshdr.l,v 7.4.1.4 2021/02/25 13:55:05 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -126,16 +126,7 @@ const char *fitshdr_errmsg[] = {
 %}
 
 %%
-	const char *int64fmt;
-	char *cptr, ctmp[72];
-	int  blank, continuation, end, j, k, keyno;
-	double dtmp;
-	struct fitskey *kptr;
-	struct fitskeyid *iptr;
-	void nullfill(char cptr[], int len);
-	
-	*nreject = 0;
-	keyno = 0;
+	char ctmp[72];
 	
 	if (keys == 0x0) {
 	  return FITSHDRERR_NULL_POINTER;
@@ -143,25 +134,33 @@ const char *fitshdr_errmsg[] = {
 	
 	// Allocate memory for the required number of fitskey structs.
 	// Recall that calloc() initializes allocated memory to zero.
+	struct fitskey *kptr;
 	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
 	  return FITSHDRERR_MEMORY;
 	}
 	
+	// Initialize returned values.
+	*nreject = 0;
+	
 	// Initialize keyids[].
-	iptr = keyids;
-	for (j = 0; j < nkeyids; j++, iptr++) {
+	struct fitskeyid *iptr = keyids;
+	for (int j = 0; j < nkeyids; j++, iptr++) {
 	  iptr->count  = 0;
 	  iptr->idx[0] = -1;
 	  iptr->idx[1] = -1;
 	}
+
+	int keyno = 0;
 	
-	blank = 0;
-	continuation = 0;
-	end = 0;
+	int blank = 0;
+	int continuation = 0;
+	int end = 0;
 	
 	#ifdef WCSLIB_INT64
 	  #define asString(S) stringize(S)
 	  #define stringize(S) #S
+	
+	  const char *int64fmt;
 	  if (strcmp(asString(WCSLIB_INT64), "long long int") == 0) {
 	    int64fmt = "%lld";
 	  } else if (strcmp(asString(WCSLIB_INT64), "long int") == 0) {
@@ -228,6 +227,7 @@ const char *fitshdr_errmsg[] = {
 	
 	  if (keyno > 0 && (kptr-1)->type%10 == 8) {
 	    // Put back the string keyvalue.
+	    int k;
 	    for (k = 10; yytext[k] != '\''; k++);
 	    yyless(k);
 	    continuation = 1;
@@ -285,6 +285,7 @@ const char *fitshdr_errmsg[] = {
 
 <VALUE>{INT64} {
 	  // 64-bit signed integer keyvalue (up to 18 digits).
+	  double dtmp;
 	  if (wcsutil_str2double(yytext, &dtmp)) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
@@ -328,7 +329,7 @@ const char *fitshdr_errmsg[] = {
 	  // Very long integer keyvalue (and 19-digit int64).
 	  kptr->type = 4;
 	  strcpy(ctmp, yytext);
-	  k = yyleng;
+	  int j, k = yyleng;
 	  for (j = 0; j < 8; j++) {
 	    // Read it backwards.
 	    k -= 9;
@@ -392,6 +393,8 @@ const char *fitshdr_errmsg[] = {
 	  // Floating point complex keyvalue.
 	  kptr->type = 7;
 	
+	  char *cptr;
+	  int k;
 	  for (cptr = ctmp, k = 1; yytext[k] != ','; cptr++, k++) {
 	    *cptr = yytext[k];
 	  }
@@ -418,12 +421,12 @@ const char *fitshdr_errmsg[] = {
 <VALUE>{STRING} {
 	  // String keyvalue.
 	  kptr->type = 8;
-	  cptr = kptr->keyvalue.s;
+	  char *cptr = kptr->keyvalue.s;
 	  strcpy(cptr, yytext+1);
 	
 	  // Squeeze out repeated quotes.
-	  k = 0;
-	  for (j = 0; j < 72; j++) {
+	  int k = 0;
+	  for (int j = 0; j < 72; j++) {
 	    if (k < j) {
 	      cptr[k] = cptr[j];
 	    }
@@ -515,8 +518,9 @@ const char *fitshdr_errmsg[] = {
 	  // Do indexing.
 	  iptr = keyids;
 	  kptr->keyid = -1;
-	  for (j = 0; j < nkeyids; j++, iptr++) {
-	    cptr = iptr->name;
+	  for (int j = 0; j < nkeyids; j++, iptr++) {
+	    int k;
+	    char *cptr = iptr->name;
 	    cptr[8] = '\0';
 	    nullfill(cptr, 12);
 	    for (k = 0; k < 8; k++, cptr++) {
@@ -541,7 +545,7 @@ const char *fitshdr_errmsg[] = {
 	  if (continuation) {
 	    // Tidy up the previous string keyvalue.
 	    if ((kptr-1)->type == 8) (kptr-1)->type += 10;
-	    cptr = (kptr-1)->keyvalue.s;
+	    char *cptr = (kptr-1)->keyvalue.s;
 	    if (cptr[strlen(cptr)-1] == '&') cptr[strlen(cptr)-1] = '\0';
 	
 	    kptr->type = (kptr-1)->type + 10;
@@ -601,19 +605,19 @@ int fitshdr(
 void nullfill(char cptr[], int len)
 
 {
-  int j, k;
-
-  // Null-fill the string.
+  // Propagate the terminating null to the end of the string.
+  int j;
   for (j = 0; j < len; j++) {
     if (cptr[j] == '\0') {
-      for (k = j+1; k < len; k++) {
+      for (int k = j+1; k < len; k++) {
         cptr[k] = '\0';
       }
       break;
     }
   }
 
-  for (k = j-1; k >= 0; k--) {
+  // Remove trailing blanks.
+  for (int k = j-1; k >= 0; k--) {
     if (cptr[k] != ' ') break;
     cptr[k] = '\0';
   }
