@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 7.4.1.2 2021/02/23 04:44:02 mcalabre Exp $
+  $Id: fitshdr.l,v 7.4.1.3 2021/02/25 13:41:02 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -41,6 +41,7 @@
 %option outfile="fitshdr.c"
 %option prefix="fitshdr"
 %option reentrant
+%option extra-type="struct fitshdr_extra *"
 
 /* Keywords. */
 KEYCHR	[-_A-Z0-9]
@@ -81,35 +82,15 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 #include "fitshdr.h"
 #include "wcsutil.h"
 
-static int fitshdr_scanner(const char header[], int nkeyrec, int nkeyids, \
-                           struct fitskeyid keyids[], int *nreject, \
-                           struct fitskey **keys, yyscan_t yyscanner);
+// User data associated with yyscanner.
+struct fitshdr_extra {
+  // Values passed to YY_INPUT.
+  const char *hdr;
+  int  nkeyrec;
 
-//----------------------------------------------------------------------------
-
-int fitshdr(
-  const char header[],
-  int nkeyrec,
-  int nkeyids,
-  struct fitskeyid keyids[],
-  int *nreject,
-  struct fitskey **keys)
-
-{
-  int status;
-  yyscan_t yyscanner;
-  int yylex_init(yyscan_t *yyscanner);
-  int yylex_destroy(yyscan_t yyscanner);
-
-  yylex_init(&yyscanner);
-  status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject,
-                           keys, yyscanner);
-  yylex_destroy(yyscanner);
-
-  return status;
-}
-
-//----------------------------------------------------------------------------
+  // Used in preempting the call to exit() by yy_fatal_error().
+  jmp_buf abort_jmp_env;
+};
 
 #define YY_DECL int fitshdr_scanner(const char header[], int nkeyrec, \
   int nkeyids, struct fitskeyid keyids[], int *nreject, \
@@ -117,24 +98,23 @@ int fitshdr(
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (fitshdr_nkeyrec) { \
-	    strncpy(inbuff, fitshdr_hdr, 80); \
+	  if (yyextra->nkeyrec) { \
+	    strncpy(inbuff, yyextra->hdr, 80); \
 	    inbuff[80] = '\n'; \
-	    fitshdr_hdr += 80; \
-	    fitshdr_nkeyrec--; \
+	    yyextra->hdr += 80; \
+	    yyextra->nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
 	  } \
 	}
 
-// These global variables are required by YY_INPUT.
-const char *fitshdr_hdr;
-int  fitshdr_nkeyrec;
+// Preempt the call to exit() by yy_fatal_error().
+#define exit(status) longjmp(yyextra->abort_jmp_env, status);
 
-// Used in preempting the call to exit() by yy_fatal_error().
-jmp_buf fitshdr_abort_jmp_env;
-#define exit(status) longjmp(fitshdr_abort_jmp_env, status)
+// Internal helper functions.
+static YY_DECL;
+static void nullfill(char cptr[], int len);
 
 // Map status return value to message.
 const char *fitshdr_errmsg[] = {
@@ -153,9 +133,6 @@ const char *fitshdr_errmsg[] = {
 	struct fitskey *kptr;
 	struct fitskeyid *iptr;
 	void nullfill(char cptr[], int len);
-	
-	fitshdr_hdr = header;
-	fitshdr_nkeyrec = nkeyrec;
 	
 	*nreject = 0;
 	keyno = 0;
@@ -196,8 +173,12 @@ const char *fitshdr_errmsg[] = {
 	  }
 	#endif
 	
+	// User data associated with yyscanner.
+	yyextra->hdr = header;
+	yyextra->nkeyrec = nkeyrec;
+	
 	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(fitshdr_abort_jmp_env)) {
+	if (setjmp(yyextra->abort_jmp_env)) {
 	  return FITSHDRERR_FLEX_PARSER;
 	}
 	
@@ -516,7 +497,7 @@ const char *fitshdr_errmsg[] = {
 <ERROR>.* {
 	  if (!continuation) kptr->type = -abs(kptr->type);
 	
-	  sprintf(kptr->comment, "%.80s", fitshdr_hdr-80);
+	  sprintf(kptr->comment, "%.80s", yyextra->hdr-80);
 	  kptr->comment[80] = '\0';
 	  nullfill(kptr->comment+80, 4);
 	
@@ -586,7 +567,36 @@ const char *fitshdr_errmsg[] = {
 
 %%
 
-//----------------------------------------------------------------------------
+/*----------------------------------------------------------------------------
+* External interface to the scanner.
+*---------------------------------------------------------------------------*/
+
+int fitshdr(
+  const char header[],
+  int nkeyrec,
+  int nkeyids,
+  struct fitskeyid keyids[],
+  int *nreject,
+  struct fitskey **keys)
+
+{
+  // Function prototypes.
+  int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
+
+  struct fitshdr_extra extra;
+  yyscan_t yyscanner;
+  yylex_init_extra(&extra, &yyscanner);
+  int status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject,
+                               keys, yyscanner);
+  yylex_destroy(yyscanner);
+
+  return status;
+}
+
+/*----------------------------------------------------------------------------
+* Pad a string with null characters.
+*---------------------------------------------------------------------------*/
 
 void nullfill(char cptr[], int len)
 
