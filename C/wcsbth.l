@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcsbth.l,v 7.4.1.2 2021/02/25 13:42:40 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -73,6 +73,7 @@
 %option outfile="wcsbth.c"
 %option prefix="wcsbth"
 %option reentrant
+%option extra-type="struct wcsbth_extra *"
 
 /* Indices for parameterized keywords. */
 Z1	[0-9]
@@ -141,38 +142,15 @@ INLINE " "*(\/.*)?
 			// image array (without axis number) or
 			// pixel list, e.g. LONPna or OBSGXn.
 
-static int wcsbth_scanner(char *header, int nkeyrec, int relax, int ctrl,
-                          int keysel, int *colsel, int *nreject, int *nwcs,
-                          struct wcsprm **wcs, yyscan_t yyscanner);
+// User data associated with yyscanner.
+struct wcsbth_extra {
+  // Values passed to YY_INPUT.
+  char *hdr;
+  int  nkeyrec;
 
-//----------------------------------------------------------------------------
-
-int wcsbth(
-  char *header,
-  int nkeyrec,
-  int relax,
-  int ctrl,
-  int keysel,
-  int *colsel,
-  int *nreject,
-  int *nwcs,
-  struct wcsprm **wcs)
-
-{
-  int status;
-  yyscan_t yyscanner;
-  int yylex_init(yyscan_t *yyscanner);
-  int yylex_destroy(yyscan_t yyscanner);
-
-  yylex_init(&yyscanner);
-  status = wcsbth_scanner(header, nkeyrec, relax, ctrl, keysel, colsel,
-                          nreject, nwcs, wcs, yyscanner);
-  yylex_destroy(yyscanner);
-
-  return status;
-}
-
-//----------------------------------------------------------------------------
+  // Used in preempting the call to exit() by yy_fatal_error().
+  jmp_buf abort_jmp_env;
+};
 
 #define YY_DECL int wcsbth_scanner(char *header, int nkeyrec, int relax, \
  int ctrl, int keysel, int *colsel, int *nreject, int *nwcs, \
@@ -180,16 +158,19 @@ int wcsbth(
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (wcsbth_nkeyrec) { \
-	    strncpy(inbuff, wcsbth_hdr, 80); \
+	  if (yyextra->nkeyrec) { \
+	    strncpy(inbuff, yyextra->hdr, 80); \
 	    inbuff[80] = '\n'; \
-	    wcsbth_hdr += 80; \
-	    wcsbth_nkeyrec--; \
+	    yyextra->hdr += 80; \
+	    yyextra->nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
 	  } \
 	}
+
+// Preempt the call to exit() by yy_fatal_error().
+#define exit(status) longjmp(yyextra->abort_jmp_env, status);
 
 // A convenience macro to get around incompatibilities between unput() and
 // yyless(): put yytext followed by a blank back onto the input stream.
@@ -197,10 +178,6 @@ int wcsbth(
   sprintf(strtmp, "%s ", yytext); \
   iz = strlen(strtmp); \
   while (iz) unput(strtmp[--iz]);
-
-// These global variables are required by YY_INPUT.
-static char *wcsbth_hdr;
-static int  wcsbth_nkeyrec;
 
 // Struct used internally for header bookkeeping.
 struct wcsbth_alts {
@@ -218,6 +195,7 @@ struct wcsbth_alts {
 };
 
 // Internal helper functions.
+static YY_DECL;
 static int wcsbth_colax(struct wcsprm *wcs, struct wcsbth_alts *alts, int k,
         char a);
 static int wcsbth_final(struct wcsbth_alts *alts, int *nwcs,
@@ -238,10 +216,6 @@ static int wcsbth_vsource(double *wptr, const double *vsource);
 
 // Helper functions for keyvalue validity checking.
 static int wcsbth_timepixr(double timepixr);
-
-// Used in preempting the call to exit() by yy_fatal_error().
-jmp_buf wcsbth_abort_jmp_env;
-#define exit(status) longjmp(wcsbth_abort_jmp_env, status)
 
 %}
 
@@ -268,10 +242,6 @@ jmp_buf wcsbth_abort_jmp_env;
 	// The data structures produced.
 	*nwcs = 0;
 	*wcs  = 0x0;
-	
-	// Parameters used to implement YY_INPUT.
-	wcsbth_hdr = header;
-	wcsbth_nkeyrec = nkeyrec;
 	
 	// Our handle on the input stream.
 	keyrec = header;
@@ -351,9 +321,13 @@ jmp_buf wcsbth_abort_jmp_env;
 	ipass = 1;
 	npass = 2;
 	
+	// User data associated with yyscanner.
+	yyextra->hdr = header;
+	yyextra->nkeyrec = nkeyrec;
+	
 	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(wcsbth_abort_jmp_env)) {
-	  return 4;
+	if (setjmp(yyextra->abort_jmp_env)) {
+	  return WCSHDRERR_PARSER;
 	}
 	
 	BEGIN(INITIAL);
@@ -1941,8 +1915,8 @@ jmp_buf wcsbth_abort_jmp_env;
 	}
 
 ^END" "{77} {
-	  if (wcsbth_nkeyrec) {
-	    wcsbth_nkeyrec = 0;
+	  if (yyextra->nkeyrec) {
+	    yyextra->nkeyrec = 0;
 	    errmsg = "keyrecords following the END keyrecord were ignored";
 	    BEGIN(ERROR);
 	  } else {
@@ -2840,7 +2814,7 @@ jmp_buf wcsbth_abort_jmp_env;
 	
 	  } else {
 	    // Read the keyvalue.
-	      strcpy(strtmp, yytext+1);
+	    strcpy(strtmp, yytext+1);
 	
 	    // Squeeze out repeated quotes.
 	    ix = 0;
@@ -3088,8 +3062,8 @@ jmp_buf wcsbth_abort_jmp_env;
 	  }
 	
 	  if (ipass++ < npass) {
-	    wcsbth_hdr = header;
-	    wcsbth_nkeyrec = nkeyrec;
+	    yyextra->hdr = header;
+	    yyextra->nkeyrec = nkeyrec;
 	    keyrec = header;
 	    *nreject = 0;
 	
@@ -3134,6 +3108,36 @@ jmp_buf wcsbth_abort_jmp_env;
 	}
 
 %%
+
+/*----------------------------------------------------------------------------
+* External interface to the scanner.
+*---------------------------------------------------------------------------*/
+
+int wcsbth(
+  char *header,
+  int nkeyrec,
+  int relax,
+  int ctrl,
+  int keysel,
+  int *colsel,
+  int *nreject,
+  int *nwcs,
+  struct wcsprm **wcs)
+
+{
+  // Function prototypes.
+  int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
+
+  struct wcsbth_extra extra;
+  yyscan_t yyscanner;
+  yylex_init_extra(&extra, &yyscanner);
+  int status = wcsbth_scanner(header, nkeyrec, relax, ctrl, keysel, colsel,
+                              nreject, nwcs, wcs, yyscanner);
+  yylex_destroy(yyscanner);
+
+  return status;
+}
 
 /*----------------------------------------------------------------------------
 * Perform first-pass tasks:
