@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcspih.l,v 7.4.1.2 2021/02/25 13:43:44 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -70,6 +70,7 @@
 %option outfile="wcspih.c"
 %option prefix="wcspih"
 %option reentrant
+%option extra-type="struct wcspih_extra *"
 
 /* Indices for parameterized keywords. */
 Z1	[0-9]
@@ -134,58 +135,37 @@ INLINE " "*(\/.*)?
 #define DSS     2
 #define WAT     3
 
-static int wcspih_scanner(char *header, int nkeyrec, int relax, int ctrl,
-                          int *nreject, int *nwcs, struct wcsprm **wcs,
-                          yyscan_t yyscanner);
+// User data associated with yyscanner.
+struct wcspih_extra {
+  // Values passed to YY_INPUT.
+  char *hdr;
+  int  nkeyrec;
 
-//----------------------------------------------------------------------------
-
-int wcspih(
-  char *header,
-  int nkeyrec,
-  int relax,
-  int ctrl,
-  int *nreject,
-  int *nwcs,
-  struct wcsprm **wcs)
-
-{
-  int status;
-  yyscan_t yyscanner;
-  int yylex_init(yyscan_t *yyscanner);
-  int yylex_destroy(yyscan_t yyscanner);
-
-  yylex_init(&yyscanner);
-  status = wcspih_scanner(header, nkeyrec, relax, ctrl, nreject, nwcs, wcs,
-                          yyscanner);
-  yylex_destroy(yyscanner);
-
-  return status;
-}
-
-//----------------------------------------------------------------------------
+  // Used in preempting the call to exit() by yy_fatal_error().
+  jmp_buf abort_jmp_env;
+};
 
 #define YY_DECL int wcspih_scanner(char *header, int nkeyrec, int relax, \
  int ctrl, int *nreject, int *nwcs, struct wcsprm **wcs, yyscan_t yyscanner)
 
 #define YY_INPUT(inbuff, count, bufsize) \
 	{ \
-	  if (wcspih_nkeyrec) { \
-	    strncpy(inbuff, wcspih_hdr, 80); \
+	  if (yyextra->nkeyrec) { \
+	    strncpy(inbuff, yyextra->hdr, 80); \
 	    inbuff[80] = '\n'; \
-	    wcspih_hdr += 80; \
-	    wcspih_nkeyrec--; \
+	    yyextra->hdr += 80; \
+	    yyextra->nkeyrec--; \
 	    count = 81; \
 	  } else { \
 	    count = YY_NULL; \
 	  } \
 	}
 
-// These global variables are required by YY_INPUT.
-static char *wcspih_hdr;
-static int  wcspih_nkeyrec;
+// Preempt the call to exit() by yy_fatal_error().
+#define exit(status) longjmp(yyextra->abort_jmp_env, status);
 
 // Internal helper functions.
+static YY_DECL;
 static int wcspih_final(int ndp[], int ndq[], int distran, double dsstmp[],
              char *wat[], int *nwcs, struct wcsprm **wcs);
 static int wcspih_init1(int naxis, int alts[], int dpq[], int npv[],
@@ -201,10 +181,6 @@ static int wcspih_epoch(double *wptr,   const double *epoch);
 static int wcspih_vsource(double *wptr, const double *vsource);
 
 static int wcspih_timepixr(double timepixr);
-
-// Used in preempting the call to exit() by yy_fatal_error().
-jmp_buf wcspih_abort_jmp_env;
-#define exit(status) longjmp(wcspih_abort_jmp_env, status)
 
 %}
 
@@ -237,10 +213,6 @@ jmp_buf wcspih_abort_jmp_env;
 	  ndp[ialt]  = 0;
 	  ndq[ialt]  = 0;
 	}
-	
-	// Parameters used to implement YY_INPUT.
-	wcspih_hdr = header;
-	wcspih_nkeyrec = nkeyrec;
 	
 	// Our handle on the input stream.
 	keyrec = header;
@@ -286,9 +258,13 @@ jmp_buf wcspih_abort_jmp_env;
 	ipass = 1;
 	npass = 2;
 	
+	// User data associated with yyscanner.
+	yyextra->hdr = header;
+	yyextra->nkeyrec = nkeyrec;
+	
 	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(wcspih_abort_jmp_env)) {
-	  return 3;
+	if (setjmp(yyextra->abort_jmp_env)) {
+	  return WCSHDRERR_PARSER;
 	}
 	
 	BEGIN(INITIAL);
@@ -1507,8 +1483,8 @@ jmp_buf wcspih_abort_jmp_env;
 	}
 
 ^END" "{77} {
-	  if (wcspih_nkeyrec) {
-	    wcspih_nkeyrec = 0;
+	  if (yyextra->nkeyrec) {
+	    yyextra->nkeyrec = 0;
 	    errmsg = "keyrecords following the END keyrecord were ignored";
 	    BEGIN(ERROR);
 	  } else {
@@ -2398,8 +2374,8 @@ jmp_buf wcspih_abort_jmp_env;
 	  }
 	
 	  if (ipass++ < npass) {
-	    wcspih_hdr = header;
-	    wcspih_nkeyrec = nkeyrec;
+	    yyextra->hdr = header;
+	    yyextra->nkeyrec = nkeyrec;
 	    keyrec = header;
 	    *nreject = 0;
 	
@@ -2446,6 +2422,35 @@ jmp_buf wcspih_abort_jmp_env;
 	}
 
 %%
+
+/*----------------------------------------------------------------------------
+* External interface to the scanner.
+*---------------------------------------------------------------------------*/
+
+int wcspih(
+  char *header,
+  int nkeyrec,
+  int relax,
+  int ctrl,
+  int *nreject,
+  int *nwcs,
+  struct wcsprm **wcs)
+
+{
+  // Function prototypes.
+  int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
+
+  struct wcspih_extra extra;
+  yyscan_t yyscanner;
+  yylex_init_extra(&extra, &yyscanner);
+  int status = wcspih_scanner(header, nkeyrec, relax, ctrl, nreject, nwcs,
+                              wcs, yyscanner);
+  yylex_destroy(yyscanner);
+
+  return status;
+}
+
 
 /*----------------------------------------------------------------------------
 * Determine the number of coordinate representations (up to 27) and the
