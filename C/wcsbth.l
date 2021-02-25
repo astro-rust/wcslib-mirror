@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 7.4.1.2 2021/02/25 13:42:40 mcalabre Exp $
+  $Id: wcsbth.l,v 7.4.1.3 2021/02/25 14:07:35 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -2696,7 +2696,7 @@ static int wcsbth_timepixr(double timepixr);
 	    if (k && (exclude[n] != exclude[k])) {
 	      // For keywords such as TCn_ka, both columns must be excluded.
 	      // User error, so return immediately.
-	      return 3;
+	      return WCSHDRERR_BAD_COLUMN;
 	
 	    } else {
 	      BEGIN(DISCARD);
@@ -3205,7 +3205,7 @@ int wcsbth_pass1(
       if (alts->npv)     free(alts->npv);
       if (alts->nps)     free(alts->nps);
       if (alts->pixlist) free(alts->pixlist);
-      return 2;
+      return WCSHDRERR_MEMORY;
     }
 
     alts->ncol = ncol;
@@ -3225,7 +3225,7 @@ int wcsbth_pass1(
       if (alts->npv)     free(alts->npv);
       if (alts->nps)     free(alts->nps);
       if (alts->pixlist) free(alts->pixlist);
-      return 2;
+      return WCSHDRERR_MEMORY;
     }
 
     // Since realloc() doesn't initialize the extra memory.
@@ -3389,7 +3389,7 @@ int wcsbth_init1(
   if (*nwcs) {
     // Allocate memory for the required number of wcsprm structs.
     if (!(*wcs = calloc(*nwcs, sizeof(struct wcsprm)))) {
-      return 2;
+      return WCSHDRERR_MEMORY;
     }
 
     // Initialize each wcsprm struct.
