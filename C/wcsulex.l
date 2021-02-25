@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcsulex.l,v 7.4.1.2 2021/02/25 13:45:25 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -41,6 +41,7 @@
 %option outfile="wcsulex.c"
 %option prefix="wcsulex"
 %option reentrant
+%option extra-type="struct wcsulex_extra *"
 
 /* Exponents. */
 INTEGER	  [+-]?[1-9][0-9]*
@@ -91,49 +92,29 @@ ADD_UNIT  {ADD_ALL}|{ADD_SUP}|{ADD_SUB}|{ADD_NONE}
 #include "wcsunits.h"
 #include "wcsutil.h"
 
-static int wcsulex_scanner(const char unitstr[], int *func, double *scale,
-                           double units[WCSUNITS_NTYPE], struct wcserr **err,
-                           yyscan_t yyscanner);
+// User data associated with yyscanner.
+struct wcsulex_extra {
+  // Used in preempting the call to exit() by yy_fatal_error().
+  jmp_buf abort_jmp_env;
+};
 
-//----------------------------------------------------------------------------
-
-int wcsulexe(
-  const char unitstr[],
-  int *func,
-  double *scale,
-  double units[WCSUNITS_NTYPE],
-  struct wcserr **err)
-
-{
-  int status;
-  yyscan_t yyscanner;
-  int yylex_init(yyscan_t *yyscanner);
-  int yylex_destroy(yyscan_t yyscanner);
-
-  yylex_init(&yyscanner);
-  status = wcsulex_scanner(unitstr, func, scale, units, err, yyscanner);
-  yylex_destroy(yyscanner);
-
-  return status;
-}
-
-//----------------------------------------------------------------------------
-
-#define YY_DECL int wcsulex_scanner(const char unitstr[], int *func, \
+#define YY_DECL int wcsulexe_scanner(const char unitstr[], int *func, \
  double *scale, double units[WCSUNITS_NTYPE], struct wcserr **err, \
  yyscan_t yyscanner)
 
 // Dummy definition to circumvent compiler warnings.
 #define YY_INPUT(inbuff, count, bufsize) { count = YY_NULL; }
 
-// Used in preempting the call to exit() by yy_fatal_error().
-jmp_buf wcsulex_abort_jmp_env;
-#define exit(status) longjmp(wcsulex_abort_jmp_env, status)
+// Preempt the call to exit() by yy_fatal_error().
+#define exit(status) longjmp(yyextra->abort_jmp_env, status);
+
+// Internal helper functions.
+static YY_DECL;
 
 %}
 
 %%
-	static const char *function = "wcsulexe";
+	static const char *function = "wcsulexe_scanner";
 	
 	char ctmp[72];
 	int bracket  = 0;
@@ -165,7 +146,7 @@ jmp_buf wcsulex_abort_jmp_env;
 	yy_scan_string(unitstr, yyscanner);
 	
 	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(wcsulex_abort_jmp_env)) {
+	if (setjmp(yyextra->abort_jmp_env)) {
 	  return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
 	    "Internal units parser error parsing '%s'", unitstr);
 	}
@@ -1010,6 +991,34 @@ sqrt" "*"(" {
 	}
 
 %%
+
+/*----------------------------------------------------------------------------
+* External interface to the scanner.
+*---------------------------------------------------------------------------*/
+
+int wcsulexe(
+  const char unitstr[],
+  int *func,
+  double *scale,
+  double units[WCSUNITS_NTYPE],
+  struct wcserr **err)
+
+{
+  static const char *function = "wcsulexe";
+
+  // Function prototypes.
+  int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
+  int yylex_destroy(yyscan_t yyscanner);
+
+  struct wcsulex_extra extra;
+  yyscan_t yyscanner;
+  yylex_init_extra(&extra, &yyscanner);
+  int status = wcsulexe_scanner(unitstr, func, scale, units, err, yyscanner);
+  yylex_destroy(yyscanner);
+
+  return status;
+}
+
 
 /*----------------------------------------------------------------------------
 * Accumulate a term in a units specification and reset work variables.
