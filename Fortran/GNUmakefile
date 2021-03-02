@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.2 2021/03/02 13:25:40 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -242,7 +242,7 @@ run_% : %
 #--------------------------------
 
 .PHONY : build check clean cleaner cleanest distclean install lib realclean \
-         test tests
+         test tests uninstall
 
 build : lib
 
@@ -294,6 +294,9 @@ $(LIBLOCK) : FORCE
 install : build
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 *.inc $(INCDIR)
+
+uninstall :
+	$(MAKE) -C ../C uninstall
 
 clean :
 	-  $(RM) *.o $(LIBLOCK) *.i a.out t*.out core fort.* *.dSYM
@@ -368,7 +371,7 @@ show ::
 
 $(WCSLIB)(cel_f.o)      : cel.h prj.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(dis_f.o)      : dis.h wcsconfig_f77.h wcserr.h wcsutil.h
-$(WCSLIB)(fitshdr_f.o)  : fitshdr.h wcsconfig.h wcsconfig_f77.h wcsutil.h 
+$(WCSLIB)(fitshdr_f.o)  : fitshdr.h wcsconfig.h wcsconfig_f77.h wcsutil.h
 $(WCSLIB)(getwcstab_f.o): getwcstab.h wcsconfig_f77.h
 $(WCSLIB)(lin_f.o)      : dis.h lin.h wcsconfig_f77.h wcserr.h wcsutil.h
 $(WCSLIB)(log_f.o)      : log.h wcsconfig_f77.h

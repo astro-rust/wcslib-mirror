@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.2 2021/03/02 13:24:57 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -248,7 +248,7 @@ run_% : %
 #--------------------------------
 
 .PHONY : build check clean cleaner cleanest distclean install lib realclean \
-         run_% test tests
+         run_% test tests uninstall
 
 build : lib
 
@@ -337,6 +337,11 @@ install : build
 	   $(INSTALL) -m 444 *.h $(INCDIR)
 	-  $(RM) $(INCLINK)
 	   $(LN_S) $(notdir $(INCDIR)) $(INCLINK)
+
+uninstall :
+	-  cd $(LIBDIR) && $(RM) $(WCSLIB) $(SHRLN) $(SONAME) $(SHRLIB)
+	-  $(RM) $(INCDIR)
+	-  $(RM) $(INCLINK)
 
 clean :
 	- $(RM) *.o $(LIBLOCK) *.i a.out t*.out core *.dSYM

@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.2 2021/03/02 13:27:49 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -55,7 +55,8 @@ vpath %.in ..
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build clean cleaner cleanest distclean install man realclean
+.PHONY : build clean cleaner cleanest distclean install man realclean \
+         uninstall
 
 build : $(UTILS)
 
@@ -116,6 +117,10 @@ install : build
 	     $(INSTALL) -d -m 775 $(MANDIR)/man1 ; \
 	   fi
 	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
+
+uninstall :
+	-  cd $(BINDIR) && $(RM) $(UTILS)
+	-  cd $(MANDIR) && $(RM) $(MAN)
 
 GNUmakefile : ../makedefs ;
 

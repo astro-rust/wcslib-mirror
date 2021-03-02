@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.2 2021/03/02 13:26:04 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -113,7 +113,7 @@ $(PICLIB)(%.o) : $(PGSBOXLIB)(%.o)
 #--------------------------------
 
 .PHONY : build check clean cleaner cleanest distclean install realclean test \
-         tests wcslib
+         tests uninstall wcslib
 
 build : lib
 
@@ -193,6 +193,9 @@ install : build
 	     fi ; \
 	   fi
 	   $(INSTALL) -m 444 *.h $(INCDIR)
+
+uninstall :
+	-  cd $(LIBDIR) && $(RM) $(PGSBOXLIB) $(SHRLN) $(SONAME) $(SHRLIB)
 
 clean :
 	-  $(RM) *.o $(LIBLOCK) *.i a.out core *.dSYM
