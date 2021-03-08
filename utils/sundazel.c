@@ -1,4 +1,4 @@
-// $Id: sundazel.c,v 0.5 2020/01/28 08:36:45 mcalabre Exp $
+// $Id: sundazel.c,v 0.6 2021/03/08 11:40:33 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
@@ -22,6 +22,8 @@ int eulrot(double euler[5], int mode, double lng1, double lat1,
 
 int xeuler(double euler1[5], int mode1, double euler2[5], int mode2,
   double euler3[5]);
+
+int xyzalpha(double x, double y, double z, double alpha[2]);
 
 #define PI  3.141592653589793238462643
 #define D2R (PI/180.0)
@@ -500,22 +502,19 @@ int sundazel(
       double x =        cosdec*sinlng;
       double y = costhe*cosdec*coslng;
       double z = sinthe*sindec*coslng;
-      double r = sqrt(x*x + y*y);
-      if (r < fabs(z)) {
+      double alpha[2];
+      if (xyzalpha(x, y, z, alpha)) {
         // No solution.
         return 1;
       }
 
-      double u = atan2(y, x);
-      double v = acos(z/r);
-
       // Select the appropriate root.
-      double hap;
-      for (int j = -1; j <= 1; j += 2) {
-        // hap = ha + phi0 (rad).
-        hap = u + j*v;
-        double coshap = cos(hap);
-        double sinhap = sin(hap);
+      int gotone = 0;
+      for (int j = 0; j < 2; j++) {
+        // hap = ha + phi0.
+        double hap = alpha[j];
+        double coshap = cosd(hap);
+        double sinhap = sind(hap);
         double lngj = phi + atan2d(-costhe*cosdec*sinhap + sinthe*sindec,
                                            cosdec*coshap);
 
@@ -524,13 +523,18 @@ int sundazel(
 
         if (fabs(lngj-lng) < TOL) {
           // A valid root.
-          hap = hap*R2D - phi0;
+          hap -= phi0;
 
-          if (j == -1) {
+          if (j == 0) {
             ha = hap;
+            gotone = 1;
           } else {
-            // Two valid solutions, choose the one closer to zero.
-            if (fabs(hap) < fabs(ha)) {
+            if (gotone) {
+              // Two valid solutions, choose the one closer to zero.
+              if (fabs(hap) < fabs(ha)) {
+                ha = hap;
+              }
+            } else {
               ha = hap;
             }
           }
@@ -551,32 +555,34 @@ int sundazel(
       double x =  0.0;
       double y = -sinthe*cosdec;
       double z =  costhe*sindec - sinlat;
-      double r = sqrt(x*x + y*y);
-      if (r < fabs(z)) {
+      double alpha[2];
+      if (xyzalpha(x, y, z, alpha)) {
         // No solution.
         return 1;
       }
 
-      double u = atan2(y, x);
-      double v = acos(z/r);
-
       // Select the appropriate root.
-      double hap;
-      for (int j = -1; j <= 1; j += 2) {
-        // hap = ha + phi0 (rad).
-        hap = u + j*v;
-        double sinhap = sin(hap);
+      int gotone = 0;
+      for (int j = 0; j < 2; j++) {
+        // hap = ha + phi0.
+        double hap = alpha[j];
+        double sinhap = sind(hap);
         double latj  = asind(costhe*sindec + sinthe*cosdec*sinhap);
 
         if (fabs(latj-lat) < TOL) {
           // A valid root.
-          hap = hap*R2D - phi0;
+          hap -= phi0;
 
-          if (j == -1) {
+          if (j == 0) {
             ha = hap;
+            gotone = 1;
           } else {
-            // Two valid solutions, choose the one closer to zero.
-            if (fabs(hap) < fabs(ha)) {
+            if (gotone) {
+              // Two valid solutions, choose the one closer to zero.
+              if (fabs(hap) < fabs(ha)) {
+                ha = hap;
+              }
+            } else {
               ha = hap;
             }
           }
@@ -756,6 +762,10 @@ int refract(
 //   rotn      double*   Position angle of the old pole at the specified
 //                       point (deg).
 //
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//
 // Notes:
 //   1: Longitude at the poles in the new system is consistent with that
 //      specified in the old system.  This may be important when dealing with
@@ -867,6 +877,10 @@ int eulrot(
 //                       euler1).  euler3 may be the same array as euler1 or
 //                       euler2.
 //
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//
 // Notes:
 //   1: The two rotations are applied successively to special points in the
 //      original coordinate system.  In any rotation the north pole will be
@@ -938,6 +952,98 @@ int xeuler(
   euler3[2] = phi;
   euler3[3] = cosd(theta);
   euler3[4] = sind(theta);
+
+  return 0;
+}
+
+
+//============================================================================
+// xyzalpha() - Solve the equation x*cos(alpha) + y*sin(alpha) = z for alpha
+// -------------------------------------------------------------------------
+// xyzalpha() solves the equation x*cos(alpha) + y*sin(alpha) = z for alpha.
+// Used in inverting the Euler angle transformation formulae.
+//
+// Given:
+//   x,y,z     double    The values of x, y, and z.
+//
+// Returned:
+//   alpha     double[2] The two solutions for alpha (deg), normalized in
+//                       the range (-180,+180].  The smaller solution is
+//                       returned in alpha[0].
+//
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//                         1: No solution.
+//
+// Notes:
+//   1: The solution is indeterminate, i.e. alpha may have any value, if
+//      (x,y,z) == (0,0,0).  In this case both values of alpha are returned
+//      as zero.
+//
+//   2: There are no solutions if x² + y² < z².
+//----------------------------------------------------------------------------
+
+int xyzalpha(
+  double x,
+  double y,
+  double z,
+  double alpha[2])
+
+{
+  double u;
+  if (x == 0.0 && y == 0.0) {
+    if (z == 0.0) {
+      // Indeterminate.
+      alpha[0] = 0.0;
+      alpha[1] = 0.0;
+      return 0;
+    } else {
+      // No solution.
+      return 1;
+    }
+  } else if (y == 0.0 && x > 0.0) {
+    u =   0.0;
+  } else if (x == 0.0 && y > 0.0) {
+    u =  90.0;
+  } else if (y == 0.0 && x < 0.0) {
+    u = 180.0;
+  } else if (x == 0.0 && y < 0.0) {
+    u = -90.0;
+  } else {
+    u = atan2d(y, x);
+  }
+
+  double r = sqrt(x*x + y*y), v;
+  if (r < fabs(z)) {
+    // No solution.
+    return 1;
+  } else if (z == r) {
+    v =   0.0;
+  } else if (z == 0.0) {
+    v =  90.0;
+  } else if (z == -r) {
+    v = 180.0;
+  } else {
+    v = acosd(z/r);
+  }
+
+  // Compute the two solutions in range [-360,+360].
+  alpha[0] = u - v;
+  alpha[1] = u + v;
+
+  // Normalize in range (-180,+180].
+  for (int i = 0; i < 2; i++) {
+    if (alpha[i] <= -180.0) alpha[i] += 360.0;
+    if (+180.0 <  alpha[i]) alpha[i] -= 360.0;
+  }
+
+  // Ensure the smaller solution is returned in alpha[0].
+  if (alpha[1] < alpha[0]) {
+    double tmp = alpha[0];
+    alpha[0] = alpha[1];
+    alpha[1] = tmp;
+  }
 
   return 0;
 }
