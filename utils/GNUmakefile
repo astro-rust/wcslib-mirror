@@ -17,13 +17,13 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.2 2021/03/02 13:27:49 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.3 2021/03/10 13:36:58 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
 
-UTILS := fitshdr
+UTILS := fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
@@ -61,6 +61,12 @@ vpath %.in ..
 build : $(UTILS)
 
 fitshdr : fitshdr.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@.o $<
+	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
+	-@ $(RM) $@.o
+
+sundazel : sundazel.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@.o $<
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
@@ -134,6 +140,10 @@ man : $(MAN)
 fitshdr.1 : fitshdr
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
 	  -n "List headers from a FITS file" -N ./$< > $@
+
+sundazel.1 : sundazel
+	help2man --no-discard-stderr --version-string=$(LIBVER) \
+	  -n "Compute the time of Solar passage" -N ./$< > $@
 
 wcsware.1 : wcsware
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
