@@ -1,55 +1,36 @@
-// $Id: sundazel.c,v 0.8 2021/03/10 12:51:01 mcalabre Exp $
+/*============================================================================
+  WCSLIB 7.4 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2021, Mark Calabretta
 
-#include <math.h>
-#include <time.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+  This file is part of WCSLIB.
 
-#ifndef OBSLNG
-#define OBSLNG +151.18130
-#endif
-#ifndef OBSLAT
-#define OBSLAT  -33.85865
-#endif
-#ifndef OBSTZ
-#define OBSTZ +10.0
-#endif
+  WCSLIB is free software: you can redistribute it and/or modify it under the
+  terms of the GNU Lesser General Public License as published by the Free
+  Software Foundation, either version 3 of the License, or (at your option)
+  any later version.
 
-int sundazel(char *mode, double obslng, double obslat, double obstz,
-  double pole_az, double pole_el, double zlng, int year, int month, int day,
-  double coord, double *ra, double *dec, double *eot, double *utc, double *ha,
-  double *az, double *el, double *lng, double *lat);
+  WCSLIB is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+  FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for
+  more details.
 
-int refract(double el, double *corr);
+  You should have received a copy of the GNU Lesser General Public License
+  along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
-int eulrot(double euler[5], int mode, double lng1, double lat1,
-  double *lng2, double *lat2, double *rotn);
-
-int xeuler(double euler1[5], int mode1, double euler2[5], int mode2,
-  double euler3[5]);
-
-int eulerhy(double euler[5], int mode, double chi, double psi, int *nvalid,
-  double alpha[2]);
-
-int xyzalpha(double x, double y, double z, double alpha[2]);
-
-double normang (int mode, double angle);
-
-#define PI  3.141592653589793238462643
-#define D2R (PI/180.0)
-#define R2D (180.0/PI)
-
-#define cosd(X) cos((X)*D2R)
-#define sind(X) sin((X)*D2R)
-#define tand(X) tan((X)*D2R)
-#define acosd(X) acos(X)*R2D
-#define asind(X) asin(X)*R2D
-#define atand(X) atan(X)*R2D
-#define atan2d(Y,X) atan2(Y,X)*R2D
+  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: sundazel.c,v 0.9 2021/03/10 13:38:12 mcalabre Exp $
+*=============================================================================
+* Usage: sundazel [<option>] [<yyyymmdd>]
+*-----------------------------------------------------------------------------
+* sundazel computes the local time of the Sun's passage through the specified
+* apparent longitude or latitude in a user-defined coordinate system.  It can
+* also perform several other Solar related calculations.  Refer to the usage
+* notes below.
+*---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: sundazel [option] [yyyymmdd]\n"
+"Usage: sundazel [<option>] [<yyyymmdd>]\n"
 "\n"
 "sundazel computes the local time of the Sun's passage through the\n"
 "specified apparent longitude or latitude in a user-defined coordinate\n"
@@ -112,6 +93,56 @@ char usage[] =
 "-0.79 deg).  If no options are specified, the default is to calculate the\n"
 "time of sunset.  If more than one p option is specified, only the last is\n"
 "effective.\n";
+
+#include <math.h>
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Default values of the observer's geographic longitude (east +ve), latitude,
+// and time zone offset (hr).
+#ifndef OBSLNG
+#define OBSLNG 0.0
+#endif
+#ifndef OBSLAT
+#define OBSLAT 0.0
+#endif
+#ifndef OBSTZ
+#define OBSTZ  0.0
+#endif
+
+int sundazel(char *mode, double obslng, double obslat, double obstz,
+  double pole_az, double pole_el, double zlng, int year, int month, int day,
+  double coord, double *ra, double *dec, double *eot, double *utc, double *ha,
+  double *az, double *el, double *lng, double *lat);
+
+int refract(double el, double *corr);
+
+int eulrot(double euler[5], int mode, double lng1, double lat1,
+  double *lng2, double *lat2, double *rotn);
+
+int xeuler(double euler1[5], int mode1, double euler2[5], int mode2,
+  double euler3[5]);
+
+int eulerhy(double euler[5], int mode, double chi, double psi, int *nvalid,
+  double alpha[2]);
+
+int xyzalpha(double x, double y, double z, double alpha[2]);
+
+double normang (int mode, double angle);
+
+#define PI  3.141592653589793238462643
+#define D2R (PI/180.0)
+#define R2D (180.0/PI)
+
+#define cosd(X) cos((X)*D2R)
+#define sind(X) sin((X)*D2R)
+#define tand(X) tan((X)*D2R)
+#define acosd(X) acos(X)*R2D
+#define asind(X) asin(X)*R2D
+#define atand(X) atan(X)*R2D
+#define atan2d(Y,X) atan2(Y,X)*R2D
 
 
 int main(int argc, char **argv)
