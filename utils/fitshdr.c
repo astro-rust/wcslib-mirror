@@ -19,12 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: fitshdr.c,v 7.4.1.2 2021/03/10 13:39:03 mcalabre Exp $
 *=============================================================================
-* Usage: fitshdr [infile]
+* Usage: fitshdr [<fitsfile>]
 *-----------------------------------------------------------------------------
 * List headers from a FITS file specified on the command line, or else on
 * stdin, printing them as 80-character keyrecords without trailing blanks.
+* Refer to the usage notes below.
 *
 * If invoked as 'rpfhdr' rather than 'fitshdr' it also handles RPFITS format
 * which has a block size of 2560 (rather than 2880) but otherwise looks like

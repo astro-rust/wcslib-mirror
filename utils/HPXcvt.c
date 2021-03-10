@@ -19,12 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: HPXcvt.c,v 7.4.1.2 2021/03/10 13:39:03 mcalabre Exp $
 *=============================================================================
-*
+* Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
+*               [<infile> [<outfile>]]
+*-----------------------------------------------------------------------------
 * HPXcvt reorganises HEALPix data into a 2-D FITS image.  Refer to the usage
 * notes below.
-*
 *---------------------------------------------------------------------------*/
 
 char usage[] =

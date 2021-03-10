@@ -19,9 +19,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcsgrid.c,v 7.4.1.2 2021/03/10 13:39:03 mcalabre Exp $
 *=============================================================================
-*
+* Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
+*-----------------------------------------------------------------------------
 * wcsgrid extracts the WCS keywords for an image from the specified FITS file
 * and uses pgsbox() to plot a 2-D coordinate graticule for each representation
 * found.  Refer to the usage notes below.

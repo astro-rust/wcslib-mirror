@@ -19,15 +19,18 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.4.1.1 2021/01/31 02:26:24 mcalabre Exp $
+  $Id: wcsware.c,v 7.4.1.2 2021/03/10 13:39:03 mcalabre Exp $
 *=============================================================================
+* Usage: wcsware [<option>]... [<fitsfile>]
+*-----------------------------------------------------------------------------
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
-* performs a variety of operations using them.
+* performs a variety of operations using them.  Refer to the usage notes
+* below.
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: wcsware [OPTION]... [FITSFILE]\n"
+"Usage: wcsware [<option>]... [<fitsfile>]\n"
 "\n"
 "wcsware extracts the WCS keywords for an image from the specified FITS\n"
 "file, constructs wcsprm structs for each coordinate representation found\n"
