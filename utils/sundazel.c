@@ -1,4 +1,4 @@
-// $Id: sundazel.c,v 0.6 2021/03/08 11:40:33 mcalabre Exp $
+// $Id: sundazel.c,v 0.7 2021/03/10 12:10:41 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
@@ -23,7 +23,12 @@ int eulrot(double euler[5], int mode, double lng1, double lat1,
 int xeuler(double euler1[5], int mode1, double euler2[5], int mode2,
   double euler3[5]);
 
+int eulerhy(double euler[5], int mode, double chi, double psi, int *nvalid,
+  double alpha[2]);
+
 int xyzalpha(double x, double y, double z, double alpha[2]);
+
+double normang (int mode, double angle);
 
 #define PI  3.141592653589793238462643
 #define D2R (PI/180.0)
@@ -370,8 +375,6 @@ int sundazel(
     return 0;
   }
 
-  const double TOL = 0.0001;
-
   const double COSLAT = cosd(obslat);
   const double SINLAT = sind(obslat);
 
@@ -421,7 +424,7 @@ int sundazel(
   // Set first approximation of UTC rise/set time to local noon (hr).
   double utc =  12.0 - lnghr;
 
-  double L, alpha, delta, cosdec, sindec, ha;
+  double L, alpha, delta, ha;
   for (int i = 0; i < 2; i++) {
     double D = D0 + utc/24.0;
 
@@ -433,32 +436,23 @@ int sundazel(
     double g = fmod(357.529 + 0.98560028*D, 360.0);
 
     // Ecliptic longitude of the Sun (deg), accurate to 1 arcmin.
-    g *= D2R;
-    double lambda = fmod(L + 1.915*sin(g) + 0.020*sin(2.0*g), 360.0);
-    if (lambda < 0.0) lambda += 360.0;
+    double lambda = normang(360, L + 1.915*sind(g) + 0.020*sind(2.0*g));
 
     // Obliquity of the ecliptic (deg).
     double epsilon = 23.439 - 0.00000036*D;
 
     // Sun-Earth distance (AU).
-    double R = 1.00014 - 0.01671*cos(g) - 0.00014*cos(2.0*g);
+    double R = 1.00014 - 0.01671*cosd(g) - 0.00014*cosd(2.0*g);
 
     // Solar radius (deg).
     double SD = 0.2666 / R;
 
-    // True Solar right ascension and declination (rad).
-    lambda  *= D2R;
-    epsilon *= D2R;
-    alpha = atan2(cos(epsilon)*sin(lambda), cos(lambda));
-    delta = asin(sin(epsilon)*sin(lambda));
+    // True Solar right ascension and declination (deg).
+    alpha = atan2d(cosd(epsilon)*sind(lambda), cosd(lambda));
+    delta = asind(sind(epsilon)*sind(lambda));
 
-    cosdec = cos(delta);
-    sindec = sin(delta);
-
-    // Convert to degrees and normalise the RA.
-    alpha *= R2D;
-    delta *= R2D;
-    if (alpha < 0.0) alpha += 360.0;
+    // Normalize the RA.
+    alpha = normang(360, alpha);
 
     // Compute true hour angle at the specified coordinate (deg).
     if (strcmp(mode, "sunrise") == 0 || strcmp(mode, "sunset") == 0) {
@@ -471,7 +465,7 @@ int sundazel(
       el -= corr;
 
       double sinel = sind(el);
-      double cosha = (sinel - sindec*SINLAT) / (cosdec*COSLAT);
+      double cosha = (sinel - sind(delta)*SINLAT) / (cosd(delta)*COSLAT);
 
       // Does the Sun attain the specified apparent elevation?
       if (1.0 < fabs(cosha)) {
@@ -487,57 +481,23 @@ int sundazel(
 
     } else if (strcmp(mode, "lng") == 0) {
       // Sun at the specified apparent longitude.
-      double lng = fmod(coord, 360.0);
-      if (lng < 0.0) lng += 360.0;
+      double lng = normang(180, coord);
 
-      // Euler angles for (-ha,dec) -> (lng,lat).
-      double phi0   = euler3[0];
-      double phi    = euler3[2];
-      double costhe = euler3[3];
-      double sinthe = euler3[4];
-
-      // Inversion of Euler angle transformation formula.
-      double coslng = cosd(lng-phi);
-      double sinlng = sind(lng-phi);
-      double x =        cosdec*sinlng;
-      double y = costhe*cosdec*coslng;
-      double z = sinthe*sindec*coslng;
+      // Find Solar hour angle for given declination and apparent longitude.
+      // The Euler angles are for (-ha,dec) -> (lng,lat).
+      int nvalid;
       double alpha[2];
-      if (xyzalpha(x, y, z, alpha)) {
+      if (eulerhy(euler3, 1, delta, lng, &nvalid, alpha)) {
         // No solution.
         return 1;
       }
 
       // Select the appropriate root.
-      int gotone = 0;
-      for (int j = 0; j < 2; j++) {
-        // hap = ha + phi0.
-        double hap = alpha[j];
-        double coshap = cosd(hap);
-        double sinhap = sind(hap);
-        double lngj = phi + atan2d(-costhe*cosdec*sinhap + sinthe*sindec,
-                                           cosdec*coshap);
-
-        lngj = fmod(lngj, 360.0);
-        if (lngj < 0.0) lngj += 360.0;
-
-        if (fabs(lngj-lng) < TOL) {
-          // A valid root.
-          hap -= phi0;
-
-          if (j == 0) {
-            ha = hap;
-            gotone = 1;
-          } else {
-            if (gotone) {
-              // Two valid solutions, choose the one closer to zero.
-              if (fabs(hap) < fabs(ha)) {
-                ha = hap;
-              }
-            } else {
-              ha = hap;
-            }
-          }
+      ha = -alpha[0];
+      if (nvalid == 2) {
+        // Two valid solutions, choose the one closer to zero.
+        if (fabs(alpha[1]) < fabs(alpha[0])) {
+          ha = -alpha[1];
         }
       }
 
@@ -545,61 +505,31 @@ int sundazel(
       // Sun at the specified apparent latitude.
       double lat = coord;
 
-      // Euler angles for (-ha,dec) -> (lng,lat).
-      double phi0   = euler3[0];
-      double costhe = euler3[3];
-      double sinthe = euler3[4];
-
-      double sinlat = sind(lat);
-
-      double x =  0.0;
-      double y = -sinthe*cosdec;
-      double z =  costhe*sindec - sinlat;
+      // Find Solar hour angle for given declination and apparent latitude.
+      // The Euler angles are for (-ha,dec) -> (lng,lat).
+      int nvalid;
       double alpha[2];
-      if (xyzalpha(x, y, z, alpha)) {
+      if (eulerhy(euler3, 2, delta, lat, &nvalid, alpha)) {
         // No solution.
         return 1;
       }
 
       // Select the appropriate root.
-      int gotone = 0;
-      for (int j = 0; j < 2; j++) {
-        // hap = ha + phi0.
-        double hap = alpha[j];
-        double sinhap = sind(hap);
-        double latj  = asind(costhe*sindec + sinthe*cosdec*sinhap);
-
-        if (fabs(latj-lat) < TOL) {
-          // A valid root.
-          hap -= phi0;
-
-          if (j == 0) {
-            ha = hap;
-            gotone = 1;
-          } else {
-            if (gotone) {
-              // Two valid solutions, choose the one closer to zero.
-              if (fabs(hap) < fabs(ha)) {
-                ha = hap;
-              }
-            } else {
-              ha = hap;
-            }
-          }
+      ha = -alpha[0];
+      if (nvalid == 2) {
+        // Two valid solutions, choose the one closer to zero.
+        if (fabs(alpha[1]) < fabs(alpha[0])) {
+          ha = -alpha[1];
         }
       }
 
     } else {
-      // Unrecognised mode.
+      // Unrecognized mode.
       return 1;
     }
 
-    // Normalise the hour angle.
-    if (ha < -180.0) {
-      ha += 360.0;
-    } else if (180.0 < ha) {
-      ha -= 360.0;
-    }
+    // Normalize the hour angle.
+    ha = normang(180, ha);
 
     // Local apparent sidereal time of specified coordinate.
     double last0 = fmod((alpha+ha)/15.0, 24.0);
@@ -615,7 +545,7 @@ int sundazel(
     double dpsi = -0.000319*sind(omega) - 0.000024*sind(2.0*L);
 
     // Equation of the Equinoxes (hr).
-    double eqeq = dpsi*cos(epsilon);
+    double eqeq = dpsi*cosd(epsilon);
 
     // Greenwich apparent sidereal time corresponding to UTC (hr).
     double gast = gmst + eqeq;
@@ -757,10 +687,11 @@ int refract(
 //
 // Returned:
 //   lng2      double*   Longitude in the new coordinate system (deg),
-//                       normalised to the range (-180, 180] degrees.
+//                       normalized to the range (-180, 180] degrees.
 //   lat2      double*   Latitude in the new coordinate system (deg),
 //   rotn      double*   Position angle of the old pole at the specified
-//                       point (deg).
+//                       point (deg).  May be given as a null pointer if the
+//                       value is not required.
 //
 // Function return value:
 //             int       Status return value:
@@ -816,17 +747,12 @@ int eulrot(
     *lng2 = phi + atan2(y,x)*R2D;
   }
 
-  *lng2 = fmod(*lng2, 360.0);
-  if (*lng2 <= -180.0) {
-    *lng2 += 360.0;
-  } else if (180.0 < *lng2) {
-    *lng2 -= 360.0;
-  }
+  *lng2 = normang(180, *lng2);
 
   // Latitude in the new system - circumvent rounding errors.
   double slat2 = slat1*ctheta - clat1*stheta*slng1p;
   if (1e-12 < 1.0-fabs(slat2)) {
-    *lat2 = asin(slat2)*R2D;
+    *lat2 = asind(slat2);
   } else {
     if (slat2 < 0.0) {
       *lat2 = -90.0;
@@ -930,20 +856,14 @@ int xeuler(
 
   } else {
     // Otherwise, PHI is readily obtained in the same way as THETA.
-    phi = lng2 - 90.0;
-    if (phi <= -180.0) {
-      phi += 360.0;
-    } else if (180.0 < phi) {
-      phi -= 360.0;
-    }
+    phi = normang(180, lng2 - 90.0);
 
     // The easiest way to find PHI0 is to apply the inverse transformation to
     // the north pole of the new coordinate system.
     double lng0, lat0;
     eulrot(euler2, -mode2,  0.0, 90.0, &lng1, &lat1, &rotn);
     eulrot(euler1, -mode1, lng1, lat1, &lng0, &lat0, &rotn);
-    phi0 = lng0 + 90.0;
-    if (180.0 < phi0) phi0 -= 360.0;
+    phi0 = normang(180, lng0 + 90.0);
   }
 
   // Setting euler3 could affect euler1 or euler2.
@@ -954,6 +874,240 @@ int xeuler(
   euler3[4] = sind(theta);
 
   return 0;
+}
+
+//============================================================================
+// eulerhy() - hybrid coordinate calculations based on Euler angles
+// ----------------------------------------------------------------
+// eulerhy() inverts the Euler angle transformation formulae to perform hybrid
+// coordinate calculations.  Specifically, given the Euler angles for the
+// spherical rotation from (lng1,lat1) to (lng2,lat2), then
+//   1. compute lng1 given lat1 and lng2,
+//   2. compute lng1 given lat1 and lat2,
+//   3. compute lat1 given lng1 and lng2,
+//   4. compute lat1 given lng1 and lat2.
+//
+// The missing pairs, namely
+//      compute lng1 given lng2 and lat2,
+//      compute lat1 given lng2 and lat2,
+// are, of course, handled by the normal Euler angle transformation formulae.
+//
+// Likewise, computing lng2 given lng1 and lat2, etc., are handled simply by
+// using the Euler angles for the inverse spherical rotation, i.e. from
+// (lng2,lat2) to (lng1,lat1).  See note 1 below.
+//
+// Given:
+//   euler     double[5] Euler angles for the transformation:
+//                         0: (PHI0) Longitude of the ascending node in the
+//                            old system (deg).  The ascending node is the
+//                            point of intersection of the equators of the
+//                            two systems such that the equator of the new
+//                            system crosses from south to north as viewed in
+//                            the old system.
+//                         1: (THETA) Angle between the poles of the two
+//                            systems (deg).  THETA is positive for a positive
+//                            rotation about the ascending node.
+//                         2: (PHI) Longitude of the ascending node in the new
+//                            system (deg).
+//                         3: cos(THETA).
+//                         4: sin(THETA).
+//   mode      int       Mode of operation: if the spherical rotation is from
+//                       (lng1,lat1) to (lng2,lat2):
+//                         1: compute lng1 given lat1 and lng2,
+//                         2: compute lng1 given lat1 and lat2,
+//                         3: compute lat1 given lng1 and lng2,
+//                         4: compute lat1 given lng1 and lat2.
+//   chi,psi   double    The two given coordinates (deg), depending on the
+//                       mode, in the order specified above.  E.g. for
+//                       mode == 2, these are lat1 and lat2, for mode == 4,
+//                       they are lng1 and lat2.
+//
+// Returned:
+//   nvalid    int*      Number of valid solutions: 0, 1, or 2.
+//   alpha[2]  double    The required coordinate (deg), normalized in the
+//                       range (-180,+180].  E.g. for mode == 1, it is lng1.
+//                       There may be 0, 1, or 2 valid solutions.  If there
+//                       is only one valid solution it will be in alpha[0].
+//
+// Function return value:
+//             int       Status return value:
+//                         0: Success.
+//                         1: No solution.
+//                         2: Invalid parameter.
+//
+// Notes:
+//   1: If the Euler angles for a rotation are (PHI0, THETA, PHI) then for the
+//      inverse rotation they are (PHI, -THETA, PHI0).
+//----------------------------------------------------------------------------
+
+int eulerhy(
+  double euler[5],
+  int    mode,
+  double chi,
+  double psi,
+  int    *nvalid,
+  double alpha[2])
+
+{
+  const double TOL = 0.0001;
+
+  const double phi0   = euler[0];
+  const double phi    = euler[2];
+  const double ctheta = euler[3];
+  const double stheta = euler[4];
+
+  int status = 1;
+  *nvalid = 0;
+
+  double x, y, z;
+  if (mode == 1) {
+    // Compute lng1 given lat1 and lng2,
+    double lat1 = chi;
+    double lng2 = psi;
+
+    double lng2p  = lng2 - phi;
+    double clat1  = cosd(lat1);
+    double slat1  = sind(lat1);
+    double clng2p = cosd(lng2p);
+    double slng2p = sind(lng2p);
+
+    x =  clat1*slng2p;
+    y = -clat1*clng2p*ctheta;
+    z =  slat1*clng2p*stheta;
+
+    if (xyzalpha(x, y, z, alpha)) {
+      // No solution.
+      return 1;
+    }
+
+    // Check the solutions.
+    lng2 = normang(180, lng2);
+    for (int i = 0; i < 2; i++) {
+      alpha[i] = normang(180, alpha[i] + phi0);
+      double lng1 = alpha[i], lng, lat;
+      eulrot(euler, 1, lng1, lat1, &lng, &lat, 0x0);
+
+      lng = normang(180, lng);
+      if (fabs(lng2-lng) < TOL) {
+        // A valid root.
+        (*nvalid)++;
+        status = 0;
+        if (i == 1 && *nvalid == 1) {
+          alpha[0] = alpha[1];
+        }
+      }
+    }
+
+  } else if (mode == 2) {
+    // Compute lng1 given lat1 and lat2,
+    double lat1 = chi;
+    double lat2 = psi;
+
+    double clat1 = cosd(lat1);
+    double slat1 = sind(lat1);
+    double slat2 = sind(lat2);
+
+    x = 0.0;
+    y = clat1*stheta;
+    z = slat1*ctheta - slat2;
+
+    if (xyzalpha(x, y, z, alpha)) {
+      // No solution.
+      return 1;
+    }
+
+    // Check the solutions.
+    for (int i = 0; i < 2; i++) {
+      alpha[i] = normang(180, alpha[i] + phi0);
+      double lng1 = alpha[i], lng, lat;
+      eulrot(euler, 1, lng1, lat1, &lng, &lat, 0x0);
+
+      if (fabs(lat2-lat) < TOL) {
+        // A valid root.
+        (*nvalid)++;
+        status = 0;
+        if (i == 1 && *nvalid == 1) {
+          alpha[0] = alpha[1];
+        }
+      }
+    }
+
+  } else if (mode == 3) {
+    // Compute lat1 given lng1 and lng2,
+    double lng1 = chi;
+    double lng2 = psi;
+
+    double lng1p  = lng1 - phi0;
+    double lng2p  = lng2 - phi;
+    double clng1p = cosd(lng1p);
+    double slng1p = sind(lng1p);
+    double clng2p = cosd(lng2p);
+    double slng2p = sind(lng2p);
+
+    x = slng1p*clng2p*ctheta - clng1p*slng2p;
+    y =        clng2p*stheta;
+    z = 0.0;
+
+    if (xyzalpha(x, y, z, alpha)) {
+      // No solution.
+      return 1;
+    }
+
+    // Check the solutions.
+    lng2 = normang(180, lng2);
+    for (int i = 0; i < 2; i++) {
+      double lat1 = alpha[i], lng, lat;
+      eulrot(euler, 1, lng1, lat1, &lng, &lat, 0x0);
+
+      lng = normang(180, lng);
+      if (fabs(lng2-lng) < TOL) {
+        // A valid root.
+        (*nvalid)++;
+        status = 0;
+        if (i == 1 && *nvalid == 1) {
+          alpha[0] = alpha[1];
+        }
+      }
+    }
+
+  } else if (mode == 4) {
+    // Compute lat1 given lng1 and lat2.
+    double lng1 = chi;
+    double lat2 = psi;
+
+    double lng1p  = lng1 - phi0;
+    double slng1p = sind(lng1p);
+    double slat2  = sind(lat2);
+
+    x = slng1p*stheta;
+    y = -ctheta;
+    z = -slat2;
+
+    if (xyzalpha(x, y, z, alpha)) {
+      // No solution.
+      return 1;
+    }
+
+    // Check the solutions.
+    for (int i = 0; i < 2; i++) {
+      double lat1 = alpha[i], lng, lat;
+      eulrot(euler, 1, lng1, lat1, &lng, &lat, 0x0);
+
+      if (fabs(lat2-lat) < TOL) {
+        // A valid root.
+        (*nvalid)++;
+        status = 0;
+        if (i == 1 && *nvalid == 1) {
+          alpha[0] = alpha[1];
+        }
+      }
+    }
+
+  } else {
+    return 2;
+  }
+
+  return status;
 }
 
 
@@ -1028,15 +1182,9 @@ int xyzalpha(
     v = acosd(z/r);
   }
 
-  // Compute the two solutions in range [-360,+360].
-  alpha[0] = u - v;
-  alpha[1] = u + v;
-
-  // Normalize in range (-180,+180].
-  for (int i = 0; i < 2; i++) {
-    if (alpha[i] <= -180.0) alpha[i] += 360.0;
-    if (+180.0 <  alpha[i]) alpha[i] -= 360.0;
-  }
+  // Compute the two solutions in range (-180,+180].
+  alpha[0] = normang(180, u - v);
+  alpha[1] = normang(180, u + v);
 
   // Ensure the smaller solution is returned in alpha[0].
   if (alpha[1] < alpha[0]) {
@@ -1046,4 +1194,38 @@ int xyzalpha(
   }
 
   return 0;
+}
+
+
+//============================================================================
+// normang() - Normalize an angle in the required range
+// -------------------------------------------------------------------------
+// normang() normalizes an angle in the range (-180,+180], or [0,+360).
+//
+// Given:
+//   mode      int       Required normalization range:
+//                         180: (-180,+180],
+//                         360: [0,+360).
+//   angle     double    The angle (deg).
+//
+// Function return value:
+//             double    The normalized angle (deg).
+//----------------------------------------------------------------------------
+
+double normang (int mode, double angle)
+
+{
+  angle = fmod(angle, 360.0);
+
+  if (mode == 180) {
+    if (angle <= -180.0) {
+      angle += 360.0;
+    } else if (180.0 < angle) {
+      angle -= 360.0;
+    }
+  } else {
+    if (angle < 0.0) angle += 360.0;
+  }
+
+  return angle;
 }
