@@ -1,4 +1,4 @@
-// $Id: sundazel.c,v 0.7 2021/03/10 12:10:41 mcalabre Exp $
+// $Id: sundazel.c,v 0.8 2021/03/10 12:51:01 mcalabre Exp $
 
 #include <math.h>
 #include <time.h>
@@ -6,9 +6,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-const double LNG = +151.18130;
-const double LAT =  -33.85865;
-const double TZ  =  +10.0;
+#ifndef OBSLNG
+#define OBSLNG +151.18130
+#endif
+#ifndef OBSLAT
+#define OBSLAT  -33.85865
+#endif
+#ifndef OBSTZ
+#define OBSTZ +10.0
+#endif
 
 int sundazel(char *mode, double obslng, double obslat, double obstz,
   double pole_az, double pole_el, double zlng, int year, int month, int day,
@@ -48,8 +54,13 @@ char usage[] =
 "sundazel computes the local time of the Sun's passage through the\n"
 "specified apparent longitude or latitude in a user-defined coordinate\n"
 "system, for the specified location on the specified date (default today).\n"
-"The apparent hour angle, and complementary longitude or latitude are also\n"
-"printed, in degrees.\n"
+"\n"
+"The Sun's apparent hour angle, azimuth, elevation, and the longitude and\n"
+"latitude in user coordinates are also printed, in degrees.  Refraction is\n"
+"accounted for.\n"
+"\n"
+"sundazel may also be used to compute the time of sunrise and set, the\n"
+"Sun's right ascension and declination, and the Equation of Time.\n"
 "\n"
 "Options:\n"
 "  -p <option>\n"
@@ -108,7 +119,7 @@ int main(int argc, char **argv)
 {
   char   *ident, mode[16];
   int    date = 0, i, iy, im, id, verbose = 0;
-  double obslng = LNG, obslat = LAT, obstz = TZ;
+  double obslng = OBSLNG, obslat = OBSLAT, obstz = OBSTZ;
   double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
   time_t tloc;
   struct tm tmval;
