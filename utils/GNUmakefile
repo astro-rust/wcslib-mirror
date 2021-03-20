@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4.1.3 2021/03/10 13:36:58 mcalabre Exp $
+# $Id: GNUmakefile,v 7.4.1.4 2021/03/20 05:53:18 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -48,6 +48,8 @@ endif
 
 CPPFLAGS += -I.. -I../C
 
+OBSFLAGS := -DOBSLNG=$(OBSLNG) -DOBSLAT=$(OBSLAT) -DOBSTZ=$(OBSTZ)
+
 vpath %.h  ..:../C:../pgsbox
 vpath %.in ..
 
@@ -68,7 +70,7 @@ fitshdr : fitshdr.c
 
 sundazel : sundazel.c
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@.o $<
+	   $(CC) $(CPPFLAGS) $(OBSFLAGS) $(CFLAGS) -c -o $@.o $<
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
 	-@ $(RM) $@.o
 
