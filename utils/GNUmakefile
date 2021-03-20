@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 7.4 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 7.5 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -12,18 +12,18 @@
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.4
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.5
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
+# $Id: GNUmakefile,v 7.5 2021/03/20 05:54:59 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
 
-UTILS := fitshdr
+UTILS := fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
@@ -48,6 +48,8 @@ endif
 
 CPPFLAGS += -I.. -I../C
 
+OBSFLAGS := -DOBSLNG=$(OBSLNG) -DOBSLAT=$(OBSLAT) -DOBSTZ=$(OBSTZ)
+
 vpath %.h  ..:../C:../pgsbox
 vpath %.in ..
 
@@ -55,13 +57,20 @@ vpath %.in ..
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build clean cleaner cleanest distclean install man realclean
+.PHONY : build clean cleaner cleanest distclean install man realclean \
+         uninstall
 
 build : $(UTILS)
 
 fitshdr : fitshdr.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@.o $<
+	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
+	-@ $(RM) $@.o
+
+sundazel : sundazel.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(OBSFLAGS) $(CFLAGS) -c -o $@.o $<
 	   $(LD) -o $@ $@.o $(LDFLAGS) $(LIBS)
 	-@ $(RM) $@.o
 
@@ -117,6 +126,10 @@ install : build
 	   fi
 	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
 
+uninstall :
+	-  cd $(BINDIR) && $(RM) $(UTILS)
+	-  cd $(MANDIR) && $(RM) $(MAN)
+
 GNUmakefile : ../makedefs ;
 
 ../makedefs ../wcsconfig.h ../wcsconfig_utils.h : makedefs.in wcsconfig.h.in \
@@ -129,6 +142,10 @@ man : $(MAN)
 fitshdr.1 : fitshdr
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
 	  -n "List headers from a FITS file" -N ./$< > $@
+
+sundazel.1 : sundazel
+	help2man --no-discard-stderr --version-string=$(LIBVER) \
+	  -n "Compute the time of Solar passage" -N ./$< > $@
 
 wcsware.1 : wcsware
 	help2man --no-discard-stderr --version-string=$(LIBVER) \

@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.4 - an implementation of the FITS WCS standard.
+  WCSLIB 7.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
+  $Id: prj_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -91,8 +91,7 @@ int prjput_(int *prj, const int *what, const void *value, const int *m)
     break;
   case PRJ_CODE:
     // Only three characters need be given.
-    wcsutil_strcvt(3, ' ', cvalp, prjp->code);
-    prjp->code[3] = '\0';
+    wcsutil_strcvt(3, ' ', 1, cvalp, prjp->code);
     wcsutil_null_fill(4, prjp->code);
     prjp->flag = 0;
     break;
@@ -161,7 +160,7 @@ int prjget_(const int *prj, const int *what, void *value)
     *ivalp = prjp->flag;
     break;
   case PRJ_CODE:
-    wcsutil_strcvt(4, ' ', prjp->code, cvalp);
+    wcsutil_strcvt(4, ' ', 0, prjp->code, cvalp);
     break;
   case PRJ_R0:
     *dvalp = prjp->r0;
@@ -181,7 +180,7 @@ int prjget_(const int *prj, const int *what, void *value)
     *ivalp = prjp->bounds;
     break;
   case PRJ_NAME:
-    wcsutil_strcvt(40, ' ', prjp->name, cvalp);
+    wcsutil_strcvt(40, ' ', 0, prjp->name, cvalp);
     break;
   case PRJ_CATEGORY:
     *ivalp = prjp->category;
@@ -291,9 +290,7 @@ int prjperr_(int *prj, const char prefix[72])
 
 {
   char prefix_[73];
-
-  wcsutil_strcvt(72, '\0', prefix, prefix_);
-  prefix_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, prefix, prefix_);
 
   // This may or may not force the Fortran I/O buffers to be flushed.
   // If not, try CALL FLUSH(6) before calling PRJPERR in the Fortran code.

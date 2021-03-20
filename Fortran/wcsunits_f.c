@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.4 - an implementation of the FITS WCS standard.
+  WCSLIB 7.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits_f.c,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
+  $Id: wcsunits_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -51,12 +51,8 @@ int wcsunitse_(
 
 {
   char have_[73], want_[73];
-
-  wcsutil_strcvt(72, '\0', have, have_);
-  have_[72] = '\0';
-
-  wcsutil_strcvt(72, '\0', want, want_);
-  want_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, have, have_);
+  wcsutil_strcvt(72, '\0', 1, want, want_);
 
   return wcsunitse(have_, want_, scale, offset, power, (struct wcserr **)err);
 }
@@ -82,19 +78,16 @@ int wcsutrne_(
   iptr err)
 
 {
-  int status;
   char unitstr_[73];
-
-  wcsutil_strcvt(72, '\0', unitstr, unitstr_);
-  unitstr_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, unitstr, unitstr_);
 
   // This may or may not force the Fortran I/O buffers to be flushed.  If
   // not, try CALL FLUSH(6) before calling WCSUTRNE in the Fortran code.
   fflush(NULL);
 
-  status = wcsutrne(*ctrl, unitstr_, (struct wcserr **)err);
+  int status = wcsutrne(*ctrl, unitstr_, (struct wcserr **)err);
 
-  wcsutil_strcvt(72, ' ', unitstr_, unitstr);
+  wcsutil_strcvt(72, ' ', 0, unitstr_, unitstr);
 
   return status;
 }
@@ -120,9 +113,7 @@ int wcsulexe_(
 
 {
   char unitstr_[73];
-
-  wcsutil_strcvt(72, '\0', unitstr, unitstr_);
-  unitstr_[72] = '\0';
+  wcsutil_strcvt(72, '\0', 1, unitstr, unitstr_);
 
   // This may or may not force the Fortran I/O buffers to be flushed.  If
   // not, try CALL FLUSH(6) before calling WCSULEXE in the Fortran code.

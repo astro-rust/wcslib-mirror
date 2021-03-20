@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.4</span>
+   &#160;<span id="projectnumber">7.5</span>
    </div>
   </td>
  </tr>
@@ -57,9 +57,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a6b603ff362203ad122fe67a47d10cb9a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a">wcsdealloc</a> (void *ptr)</td></tr>
 <tr class="memdesc:a6b603ff362203ad122fe67a47d10cb9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">free memory allocated by WCSLIB functions.  <a href="wcsutil_8h.html#a6b603ff362203ad122fe67a47d10cb9a">More...</a><br /></td></tr>
 <tr class="separator:a6b603ff362203ad122fe67a47d10cb9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:addb0e028fa216db870d4c208460208de"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#addb0e028fa216db870d4c208460208de">wcsutil_strcvt</a> (int n, char c, const char src[], char dst[])</td></tr>
-<tr class="memdesc:addb0e028fa216db870d4c208460208de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy character string with padding.  <a href="wcsutil_8h.html#addb0e028fa216db870d4c208460208de">More...</a><br /></td></tr>
-<tr class="separator:addb0e028fa216db870d4c208460208de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a803812fd67b053f3084e0d40d68125f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a803812fd67b053f3084e0d40d68125f1">wcsutil_strcvt</a> (int n, char c, int nt, const char src[], char dst[])</td></tr>
+<tr class="memdesc:a803812fd67b053f3084e0d40d68125f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy character string with padding.  <a href="wcsutil_8h.html#a803812fd67b053f3084e0d40d68125f1">More...</a><br /></td></tr>
+<tr class="separator:a803812fd67b053f3084e0d40d68125f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a38322fa65b3bad54552d374d873ad037"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">wcsutil_blank_fill</a> (int n, char c[])</td></tr>
 <tr class="memdesc:a38322fa65b3bad54552d374d873ad037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fill a character string with blanks.  <a href="wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037">More...</a><br /></td></tr>
 <tr class="separator:a38322fa65b3bad54552d374d873ad037"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -132,8 +132,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="addb0e028fa216db870d4c208460208de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#addb0e028fa216db870d4c208460208de">&#9670;&nbsp;</a></span>wcsutil_strcvt()</h2>
+<a id="a803812fd67b053f3084e0d40d68125f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a803812fd67b053f3084e0d40d68125f1">&#9670;&nbsp;</a></span>wcsutil_strcvt()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -149,6 +149,12 @@ Functions</h2></td></tr>
           <td></td>
           <td class="paramtype">char&#160;</td>
           <td class="paramname"><em>c</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>nt</em>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -171,14 +177,15 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 <p><b>INTERNAL USE ONLY.</b></p>
 <p><b>wcsutil_strcvt</b>() copies one character string to another up to the specified maximum number of characters.</p>
-<p>If the given string is null-terminated, then the terminating NULL character, and all characters following it up to the specified maximum, are replaced with the specified substitute character, either blank or NULL.</p>
+<p>If the given string is null-terminated, then the NULL character copied to the returned string, and all characters following it up to the specified maximum, are replaced with the specified substitute character, either blank or NULL.</p>
 <p>If the source string is not null-terminated and the substitute character is blank, then copy the maximum number of characters and do nothing further. However, if the substitute character is NULL, then the last character and all consecutive blank characters preceding it will be replaced with NULLs.</p>
 <p>Used by the Fortran wrapper functions in translating C strings into Fortran CHARACTER variables and vice versa.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">n</td><td>Maximum number of characters to copy. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">c</td><td>Substitute character, either NULL or blank (anything other than NULL). </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">src</td><td>Character string to be copied. Need not be null-terminated.</td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">nt</td><td>If true, then dst is of length n+1, with the last character always set to NULL. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">src</td><td>Character string to be copied. If null-terminated, then need not be of length n, otherwise it must be.</td></tr>
     <tr><td class="paramdir">[out]</td><td class="paramname">dst</td><td>Destination character string, which must be long enough to hold n characters. Note that this string will not be null-terminated if the substitute character is blank.</td></tr>
   </table>
   </dd>
@@ -787,7 +794,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Jan 31 2021 13:25:36 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

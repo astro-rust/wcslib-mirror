@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.4 - an implementation of the FITS WCS standard.
+  WCSLIB 7.5 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,15 +19,18 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.4 2021/01/31 02:24:52 mcalabre Exp $
+  $Id: wcsware.c,v 7.5 2021/03/20 05:54:59 mcalabre Exp $
 *=============================================================================
+* Usage: wcsware [<option>]... [<fitsfile>]
+*-----------------------------------------------------------------------------
 * wcsware extracts the WCS keywords for an image from the specified FITS file,
 * constructs wcsprm structs for each coordinate representation found and
-* performs a variety of operations using them.
+* performs a variety of operations using them.  Refer to the usage notes
+* below.
 *---------------------------------------------------------------------------*/
 
 char usage[] =
-"Usage: wcsware [OPTION]... [FITSFILE]\n"
+"Usage: wcsware [<option>]... [<fitsfile>]\n"
 "\n"
 "wcsware extracts the WCS keywords for an image from the specified FITS\n"
 "file, constructs wcsprm structs for each coordinate representation found\n"

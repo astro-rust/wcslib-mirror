@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.4</span>
+   &#160;<span id="projectnumber">7.5</span>
    </div>
   </td>
  </tr>
@@ -374,8 +374,8 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 <p>(<em>Given</em>) Address of the first element of the <code><b>PC</b>i<b>_</b>ja</code> (pixel coordinate) transformation matrix. The expected order is </p><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structwcsprm.html">wcsprm</a> wcs;</div>
 <div class="line">wcs.<a class="code" href="structwcsprm.html#a3495a5b0ef529706ec9a0af5c3163d63">pc</a> = {PC1_1, PC1_2, PC2_1, PC2_2};</div>
-<div class="ttc" id="astructwcsprm_html"><div class="ttname"><a href="structwcsprm.html">wcsprm</a></div><div class="ttdoc">Coordinate transformation parameters.</div><div class="ttdef"><b>Definition:</b> wcs.h:1806</div></div>
-<div class="ttc" id="astructwcsprm_html_a3495a5b0ef529706ec9a0af5c3163d63"><div class="ttname"><a href="structwcsprm.html#a3495a5b0ef529706ec9a0af5c3163d63">wcsprm::pc</a></div><div class="ttdeci">double * pc</div><div class="ttdef"><b>Definition:</b> wcs.h:1815</div></div>
+<div class="ttc" id="astructwcsprm_html"><div class="ttname"><a href="structwcsprm.html">wcsprm</a></div><div class="ttdoc">Coordinate transformation parameters.</div><div class="ttdef"><b>Definition:</b> wcs.h:1943</div></div>
+<div class="ttc" id="astructwcsprm_html_a3495a5b0ef529706ec9a0af5c3163d63"><div class="ttname"><a href="structwcsprm.html#a3495a5b0ef529706ec9a0af5c3163d63">wcsprm::pc</a></div><div class="ttdeci">double * pc</div><div class="ttdef"><b>Definition:</b> wcs.h:1952</div></div>
 </div><!-- fragment --><p>This may be constructed conveniently from a 2-D array via </p><div class="fragment"><div class="line"><span class="keywordtype">double</span> m[2][2] = {{PC1_1, PC1_2},</div>
 <div class="line">                  {PC2_1, PC2_2}};</div>
 </div><!-- fragment --><p>which is equivalent to </p><div class="fragment"><div class="line"><span class="keywordtype">double</span> m[2][2];</div>
@@ -675,7 +675,7 @@ Data Fields</h2></td></tr>
 <ul>
 <li>
 <p class="startli">Whenever a <code><b>PC</b>i<b>_</b>ja</code> keyword is encountered:</p><div class="fragment"><div class="line"><a class="code" href="structwcsprm.html#a8b3a65921acc0dabfa4efd19a003ea6e">altlin</a> |= 1; </div>
-<div class="ttc" id="astructwcsprm_html_a8b3a65921acc0dabfa4efd19a003ea6e"><div class="ttname"><a href="structwcsprm.html#a8b3a65921acc0dabfa4efd19a003ea6e">wcsprm::altlin</a></div><div class="ttdeci">int altlin</div><div class="ttdef"><b>Definition:</b> wcs.h:1840</div></div>
+<div class="ttc" id="astructwcsprm_html_a8b3a65921acc0dabfa4efd19a003ea6e"><div class="ttname"><a href="structwcsprm.html#a8b3a65921acc0dabfa4efd19a003ea6e">wcsprm::altlin</a></div><div class="ttdeci">int altlin</div><div class="ttdef"><b>Definition:</b> wcs.h:1977</div></div>
 </div><!-- fragment --><p class="endli"></p>
 </li>
 <li>
@@ -2051,7 +2051,7 @@ For lookup tables: the axis number in a multidimensional table. </li>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Jan 31 2021 13:25:36 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Mar 20 2021 16:55:48 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.4</span>
+   &#160;<span id="projectnumber">7.5</span>
    </div>
   </td>
  </tr>
@@ -100,10 +100,14 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:a4d7dfa6de37191eb897faa60ce216412"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412">fitshdr_errmsg_enum</a> { <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a8f88dbd41c3e1e65e4953e5fc6f2cb51">FITSHDRERR_SUCCESS</a> = 0
+<tr class="memitem:a4d7dfa6de37191eb897faa60ce216412"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412">fitshdr_errmsg_enum</a> { <br />
+&#160;&#160;<a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a8f88dbd41c3e1e65e4953e5fc6f2cb51">FITSHDRERR_SUCCESS</a> = 0
 , <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a63a6fb5e1687601e9b4f2788260bbf46">FITSHDRERR_NULL_POINTER</a> = 1
 , <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412ab423fa4f6030c2480b8ed78088318bbe">FITSHDRERR_MEMORY</a> = 2
 , <a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a303803fdbecabde6bc9bb607cb284242">FITSHDRERR_FLEX_PARSER</a> = 3
+, <br />
+&#160;&#160;<a class="el" href="fitshdr_8h.html#a4d7dfa6de37191eb897faa60ce216412a9904089dd772386251e46f4a1f118b0f">FITSHDRERR_DATA_TYPE</a> = 4
+<br />
  }</td></tr>
 <tr class="separator:a4d7dfa6de37191eb897faa60ce216412"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -264,7 +268,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="preprocessor">#else</span></div>
 <div class="line">  <span class="keyword">typedef</span> <span class="keywordtype">int</span> <a class="code" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a>[3];</div>
 <div class="line"><span class="preprocessor">#endif</span></div>
-<div class="ttc" id="afitshdr_8h_html_a88ab82d73e5c2607f0a40af8917fffe1"><div class="ttname"><a href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a></div><div class="ttdeci">int int64[3]</div><div class="ttdoc">64-bit signed integer data type.</div><div class="ttdef"><b>Definition:</b> fitshdr.h:400</div></div>
+<div class="ttc" id="afitshdr_8h_html_a88ab82d73e5c2607f0a40af8917fffe1"><div class="ttname"><a href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a></div><div class="ttdeci">int int64[3]</div><div class="ttdoc">64-bit signed integer data type.</div><div class="ttdef"><b>Definition:</b> fitshdr.h:402</div></div>
 </div><!-- fragment --><p>See <a class="el" href="structfitskey.html#adbc83643fe92fd44408a6d62dbaf87b1">fitskey::type</a>. </p>
 
 </div>
@@ -286,6 +290,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a63a6fb5e1687601e9b4f2788260bbf46"></a>FITSHDRERR_NULL_POINTER&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412ab423fa4f6030c2480b8ed78088318bbe"></a>FITSHDRERR_MEMORY&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a303803fdbecabde6bc9bb607cb284242"></a>FITSHDRERR_FLEX_PARSER&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4d7dfa6de37191eb897faa60ce216412a9904089dd772386251e46f4a1f118b0f"></a>FITSHDRERR_DATA_TYPE&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
@@ -359,6 +364,7 @@ Variables</h2></td></tr>
 <li>1: Null <a class="el" href="structfitskey.html" title="Keyword/value information.">fitskey</a> pointer passed.</li>
 <li>2: Memory allocation failed.</li>
 <li>3: Fatal error returned by Flex parser.</li>
+<li>4: Unrecognised data type.</li>
 </ul>
 </dd></dl>
 <p><b>Notes:</b> <br  />
@@ -451,7 +457,7 @@ the previous keyrecord contained either a valid string keyvalue or a valid <code
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Jan 31 2021 13:25:36 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

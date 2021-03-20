@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.4</span>
+   &#160;<span id="projectnumber">7.5</span>
    </div>
   </td>
  </tr>
@@ -159,7 +159,7 @@ FITSHDR_TRAILER: Keyrecord following a valid <code><b>END</b></code> keyrecord. 
 </div><div class="memdoc">
 <p>(<em>Returned</em>) Keyword name, null-filled for keywords of less than eight characters (trailing blanks replaced by nulls).</p>
 <p>Use </p><div class="fragment"><div class="line">sprintf(dst, <span class="stringliteral">&quot;%.8s&quot;</span>, <a class="code" href="structfitskey.html#a48b4ff24100b6ada4fd184d5c3d55eec">keyword</a>)</div>
-<div class="ttc" id="astructfitskey_html_a48b4ff24100b6ada4fd184d5c3d55eec"><div class="ttname"><a href="structfitskey.html#a48b4ff24100b6ada4fd184d5c3d55eec">fitskey::keyword</a></div><div class="ttdeci">char keyword[12]</div><div class="ttdef"><b>Definition:</b> fitshdr.h:420</div></div>
+<div class="ttc" id="astructfitskey_html_a48b4ff24100b6ada4fd184d5c3d55eec"><div class="ttname"><a href="structfitskey.html#a48b4ff24100b6ada4fd184d5c3d55eec">fitskey::keyword</a></div><div class="ttdeci">char keyword[12]</div><div class="ttdef"><b>Definition:</b> fitshdr.h:422</div></div>
 </div><!-- fragment --><p>to copy it to a character array with null-termination, or </p><div class="fragment"><div class="line">sprintf(dst, <span class="stringliteral">&quot;%8.8s&quot;</span>, <a class="code" href="structfitskey.html#a48b4ff24100b6ada4fd184d5c3d55eec">keyword</a>)</div>
 </div><!-- fragment --><p>to blank-fill to eight characters followed by null-termination. </p>
 
@@ -203,7 +203,7 @@ FITSHDR_TRAILER: Keyrecord following a valid <code><b>END</b></code> keyrecord. 
 <li>
 <p class="startli">64-bit signed integers lie in the range </p><div class="fragment"><div class="line">(-9223372036854775808 &lt;= <a class="code" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a> &lt;  -2147483648) ||</div>
 <div class="line">         (+2147483647 &lt;  <a class="code" href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a> &lt;= +9223372036854775807)</div>
-<div class="ttc" id="afitshdr_8h_html_a88ab82d73e5c2607f0a40af8917fffe1"><div class="ttname"><a href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a></div><div class="ttdeci">int int64[3]</div><div class="ttdoc">64-bit signed integer data type.</div><div class="ttdef"><b>Definition:</b> fitshdr.h:400</div></div>
+<div class="ttc" id="afitshdr_8h_html_a88ab82d73e5c2607f0a40af8917fffe1"><div class="ttname"><a href="fitshdr_8h.html#a88ab82d73e5c2607f0a40af8917fffe1">int64</a></div><div class="ttdeci">int int64[3]</div><div class="ttdoc">64-bit signed integer data type.</div><div class="ttdef"><b>Definition:</b> fitshdr.h:402</div></div>
 </div><!-- fragment --><p class="interli">A native 64-bit data type may be defined via preprocessor macro WCSLIB_INT64 defined in wcsconfig.h, e.g. as 'long long int'; this will be typedef'd to 'int64' here. If WCSLIB_INT64 is not set, then int64 is typedef'd to int[3] instead and <a class="el" href="structfitskey.html#aa914a7430a2746de8ceb641321842784">fitskey::keyvalue</a> is to be computed as </p><div class="fragment"><div class="line">((<a class="code" href="structfitskey.html#aa914a7430a2746de8ceb641321842784">keyvalue</a>.k[2]) * 1000000000 +</div>
 <div class="line">  <a class="code" href="structfitskey.html#aa914a7430a2746de8ceb641321842784">keyvalue</a>.k[1]) * 1000000000 +</div>
 <div class="line">  <a class="code" href="structfitskey.html#aa914a7430a2746de8ceb641321842784">keyvalue</a>.k[0]</div>
@@ -403,7 +403,7 @@ Continued strings are not reconstructed, they remain split over successive <b>fi
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Jan 31 2021 13:25:36 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Mar 20 2021 16:55:48 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
