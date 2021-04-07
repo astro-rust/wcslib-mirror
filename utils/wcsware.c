@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.5.1.1 2021/03/20 05:56:43 mcalabre Exp $
+  $Id: wcsware.c,v 7.5.1.2 2021/04/07 08:32:41 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -91,29 +91,25 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char *alt = 0x0, *header, *hptr, *infile, wcsname[72];
-  int  allimg, alts[27], c, ctrl, dobth, dofix, dohdr, dolint, doprt, dopix,
-       dowrld, hdunum, hdutype, i, ialt, j, k, keysel, nelem, nkeyrec,
-       nreject, nwcs, ok, relax, *stat = 0x0, status, strict;
-  double *imgcrd = 0x0, phi, *pixcrd = 0x0, theta, *world = 0x0;
-  struct wcsprm *wcs, *wcsi = 0x0;
-  fitsfile *fptr;
+  // Initialize control variables.
+  int allimg =  0;
+  int ctrl   = -3;
+  int dobth  =  0;
+  int dofix  =  0;
+  int dohdr  =  0;
+  int dolint =  0;
+  int dopix  =  0;
+  int doprt  =  0;
+  int dowrld =  0;
+  int hdunum =  0;
+  int relax  = WCSHDR_all;
+  int strict =  0;
 
-  // Initialise control variables.
-  allimg =  0;
-  ctrl   = -3;
-  dobth  =  0;
-  dofix  =  0;
-  dohdr  =  0;
-  dolint =  0;
-  dopix  =  0;
-  doprt  =  0;
-  dowrld =  0;
-  hdunum =  0;
-  relax  = WCSHDR_all;
-  strict =  0;
+  char *alt = 0x0;
+  char *infile;
 
   // Parse options.
+  int i;
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     if (!argv[i][1]) break;
 
@@ -223,7 +219,9 @@ int main(int argc, char **argv)
 
 
   // Open the FITS file and move to the required HDU.
-  status = 0;
+  int status = 0;
+  int hdutype;
+  fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
   if (hdunum) {
     if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
@@ -232,12 +230,16 @@ int main(int argc, char **argv)
   }
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  char *header;
+  int nkeyrec;
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
     goto fitserr;
   }
 
 
   // Interpret the WCS keywords.
+  int keysel, nreject, nwcs;
+  struct wcsprm *wcs;
   if ((hdutype == BINARY_TBL) ||
      ((hdutype == IMAGE_HDU) && dobth)) {
     keysel = (hdutype == BINARY_TBL) ? 0 : WCSHDR_IMGHEAD;
@@ -279,6 +281,8 @@ int main(int argc, char **argv)
 
 
   // Sort out alternates.
+  int  alts[27];
+  struct wcsprm *wcsi = 0x0;
   if (alt) {
     i = 0;
 
@@ -292,7 +296,7 @@ int main(int argc, char **argv)
     } else {
       wcsidx(nwcs, &wcs, alts);
 
-      ialt = toupper(*alt);
+      int ialt = toupper(*alt);
       if (strlen(alt) > 1) {
         wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
           "invalid.\n", alt);
@@ -344,9 +348,9 @@ int main(int argc, char **argv)
 
     // Translate non-standard WCS keyvalues?
     if (dofix) {
-      stat = malloc(NWCSFIX * sizeof(int));
+      int *stat = malloc(NWCSFIX * sizeof(int));
       if ((status = wcsfix(7, 0, wcs+i, stat))) {
-        for (j = 0; j < NWCSFIX; j++) {
+        for (int j = 0; j < NWCSFIX; j++) {
           if (stat[j] > 0) {
              wcsfprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
                         wcsfix_errmsg[stat[j]]);
@@ -355,6 +359,8 @@ int main(int argc, char **argv)
 
         return 1;
       }
+
+      free(stat);
     }
 
     if ((status = wcsset(wcs+i))) {
@@ -363,6 +369,7 @@ int main(int argc, char **argv)
     }
 
     // Get WCSNAME out of the wcsprm struct.
+    char wcsname[72];
     strcpy(wcsname, wcs[i].wcsname);
 
     // Print the struct as a FITS header.
@@ -372,9 +379,9 @@ int main(int argc, char **argv)
         continue;
       }
 
-      hptr = header;
+      char *hptr = header;
       wcsprintf("\n");
-      for (k = 0; k < nkeyrec; k++, hptr += 80) {
+      for (int k = 0; k < nkeyrec; k++, hptr += 80) {
         wcsprintf("%.80s\n", hptr);
       }
 
@@ -399,7 +406,12 @@ int main(int argc, char **argv)
         wcsprintf("\n%s\n", wcsname);
       }
 
-      nelem = wcs[i].naxis;
+      double *world  = 0x0;
+      double *imgcrd = 0x0;
+      double *pixcrd = 0x0;
+      int    *stat   = 0x0;
+
+      int nelem = wcs[i].naxis;
       world  = realloc(world,  nelem * sizeof(double));
       imgcrd = realloc(imgcrd, nelem * sizeof(double));
       pixcrd = realloc(pixcrd, nelem * sizeof(double));
@@ -410,15 +422,16 @@ int main(int argc, char **argv)
         while (1) {
           wcsprintf("\nEnter %d pixel coordinate element%s: ", nelem,
             (nelem==1)?"":"s");
-          c = fgetc(stdin);
+          int c = fgetc(stdin);
           if (c == EOF || c == '\n') {
             if (c == EOF) wcsprintf("\n");
             break;
           }
           ungetc(c, stdin);
 
+          int ok;
           if ((ok = (scanf("%lf", pixcrd) == 1))) {
-            for (j = 1; j < nelem; j++) {
+            for (int j = 1; j < nelem; j++) {
               if (scanf("%*[ ,]%lf", pixcrd+j) != 1) {
                 ok = 0;
                 break;
@@ -427,24 +440,25 @@ int main(int argc, char **argv)
           }
 
           while (fgetc(stdin) != '\n');
-
+ 
           if (!ok) {
             wcsprintf("Input error, please try again.\n");
             continue;
           }
 
           wcsprintf("Pixel: ");
-          for (j = 0; j < nelem; j++) {
+          for (int j = 0; j < nelem; j++) {
             wcsprintf("%s%14.9g", j?", ":"", pixcrd[j]);
           }
 
+          double phi, theta;
           if ((status = wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta,
                                world, stat))) {
             wcsperr(wcs+i, "");
 
           } else {
             wcsprintf("\nImage: ");
-            for (j = 0; j < nelem; j++) {
+            for (int j = 0; j < nelem; j++) {
               if (j == wcs[i].lng || j == wcs[i].lat) {
                 // Print angles in fixed format.
                 wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
@@ -454,7 +468,7 @@ int main(int argc, char **argv)
             }
 
             wcsprintf("\nWorld: ");
-            for (j = 0; j < nelem; j++) {
+            for (int j = 0; j < nelem; j++) {
               if (j == wcs[i].lng || j == wcs[i].lat) {
                 // Print angles in fixed format.
                 wcsprintf("%s%14.6f", j?", ":"", world[j]);
@@ -473,15 +487,16 @@ int main(int argc, char **argv)
         while (1) {
           wcsprintf("\nEnter %d world coordinate element%s: ", nelem,
             (nelem==1)?"":"s");
-          c = fgetc(stdin);
+          int c = fgetc(stdin);
           if (c == EOF || c == '\n') {
             if (c == EOF) wcsprintf("\n");
             break;
           }
           ungetc(c, stdin);
 
+          int ok;
           if ((ok = (scanf("%lf", world) == 1))) {
-            for (j = 1; j < nelem; j++) {
+            for (int j = 1; j < nelem; j++) {
               if (scanf("%*[ ,]%lf", world+j) != 1) {
                 ok = 0;
                 break;
@@ -497,7 +512,7 @@ int main(int argc, char **argv)
           }
 
           wcsprintf("World: ");
-          for (j = 0; j < nelem; j++) {
+          for (int j = 0; j < nelem; j++) {
             if (j == wcs[i].lng || j == wcs[i].lat) {
               // Print angles in fixed format.
               wcsprintf("%s%14.6f", j?", ":"", world[j]);
@@ -506,13 +521,14 @@ int main(int argc, char **argv)
             }
           }
 
+          double phi, theta;
           if ((status = wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd,
                                pixcrd, stat))) {
             wcsperr(wcs+i, "");
 
           } else {
             wcsprintf("\nImage: ");
-            for (j = 0; j < nelem; j++) {
+            for (int j = 0; j < nelem; j++) {
               if (j == wcs[i].lng || j == wcs[i].lat) {
                 // Print angles in fixed format.
                 wcsprintf("%s%14.6f", j?", ":"", imgcrd[j]);
@@ -522,13 +538,18 @@ int main(int argc, char **argv)
             }
 
             wcsprintf("\nPixel: ");
-            for (j = 0; j < nelem; j++) {
+            for (int j = 0; j < nelem; j++) {
               wcsprintf("%s%14.9g", j?", ":"", pixcrd[j]);
             }
             wcsprintf("\n");
           }
         }
       }
+
+      free(world);
+      free(imgcrd);
+      free(pixcrd);
+      free(stat);
     }
   }
 
@@ -536,10 +557,6 @@ int main(int argc, char **argv)
 
   // Defeat spurious reporting of memory leaks.
   wcsvfree(&nwcs, &wcs);
-  free(world);
-  free(imgcrd);
-  free(pixcrd);
-  free(stat);
 
   return 0;
 
