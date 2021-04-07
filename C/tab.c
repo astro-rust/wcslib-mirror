@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 7.5.1.2 2021/04/06 15:49:44 mcalabre Exp $
+  $Id: tab.c,v 7.5.1.3 2021/04/07 04:49:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1224,18 +1224,19 @@ int tabs2x(
 
       if (M == 1) {
         // Deal with the one-dimensional case separately for efficiency.
-        if (*wp == tab->coord[0]) {
+        double w = wp[tab->map[0]];
+        if (w == tab->coord[0]) {
           tab->p0[0] = 0;
           tab->delta[0] = 0.0;
           break;
 
         } else if (ic < tab->nc - 1) {
-          if (((tab->coord[ic] <= *wp && *wp <= tab->coord[ic+1]) ||
-               (tab->coord[ic] >= *wp && *wp >= tab->coord[ic+1])) &&
+          if (((tab->coord[ic] <= w && w <= tab->coord[ic+1]) ||
+               (tab->coord[ic] >= w && w >= tab->coord[ic+1])) &&
                (tab->index[0] == 0x0 ||
                 tab->index[0][ic] != tab->index[0][ic+1])) {
             tab->p0[0] = ic;
-            tab->delta[0] = (*wp - tab->coord[ic]) /
+            tab->delta[0] = (w - tab->coord[ic]) /
                             (tab->coord[ic+1] - tab->coord[ic]);
             break;
           }
@@ -1272,12 +1273,13 @@ int tabs2x(
       // Coordinate not found; allow minor extrapolation.
       if (M == 1) {
         // Should there be a solution?
-        if (tab->extrema[0] <= *wp && *wp <= tab->extrema[1]) {
+        double w = wp[tab->map[0]];
+        if (tab->extrema[0] <= w && w <= tab->extrema[1]) {
           double *dcrd = tab->coord;
           for (int i = 0; i < 2; i++) {
             if (i) dcrd += tab->K[0] - 2;
 
-            double delta = (*wp - *dcrd) / (*(dcrd+1) - *dcrd);
+            double delta = (w - *dcrd) / (*(dcrd+1) - *dcrd);
 
             if (i == 0) {
               if (-0.5 <= delta && delta <= 0.0) {
