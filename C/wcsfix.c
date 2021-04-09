@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: wcsfix.c,v 7.5.1.2 2021/04/09 02:49:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -354,13 +354,13 @@ int datfix(struct wcsprm *wcs)
         if (!undefined(wcs->jepoch)) {
           *wcsmjd = mjd2000 + (wcs->jepoch - 2000.0)*djy;
           sprintf(newline(&cp), "Set MJD-OBS to %.6f from JEPOCH", *wcsmjd);
+	  if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
 
         } else if (!undefined(wcs->bepoch)) {
           *wcsmjd = mjd1900 + (wcs->bepoch - 1900.0)*dty;
           sprintf(newline(&cp), "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
+	  if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
         }
-
-	if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
       }
 
       if (undefined(*wcsmjd)) {
