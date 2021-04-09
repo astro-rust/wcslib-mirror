@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: wcs.c,v 7.5.1.2 2021/04/09 03:55:45 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3416,6 +3416,11 @@ int wcsmix(
     if ((status = wcsset(wcs))) return status;
   }
 
+  if (wcs->lng < 0 || wcs->lat < 0) {
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_SUBIMAGE),
+      "Image does not have celestial axes");
+  }
+
   worldlng = world + wcs->lng;
   worldlat = world + wcs->lat;
 
@@ -4039,18 +4044,19 @@ int wcsccs(
 {
   static const char *function = "wcsccs";
 
+  int status;
+
   // Initialize if required.
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
   if (wcs->flag != WCSSET) {
-    int status;
     if ((status = wcsset(wcs))) return status;
   }
 
   if (wcs->lng < 0 || wcs->lat < 0) {
     return wcserr_set(WCSERR_SET(WCSERR_BAD_SUBIMAGE),
-      "Image does not have celestial axes.");
+      "Image does not have celestial axes");
   }
 
   // (lng1XX,lat1XX)  ...longitude and latitude of XX in the old system.
@@ -4204,6 +4210,9 @@ int wcsccs(
     wcs->alt[0] = *alt;
   }
 
+  // Reset the struct.
+  if ((status = wcsset(wcs))) return status;
+
   return 0;
 }
 
@@ -4217,18 +4226,17 @@ int wcssptr(
 {
   static const char *function = "wcssptr";
 
-  int    j, status;
-  double cdelt, crval;
-  struct wcserr **err;
+  int status;
 
   // Initialize if required.
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   if (wcs->flag != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
+  int j;
   if ((j = *i) < 0) {
     if ((j = wcs->spec) < 0) {
       // Look for a linear spectral axis.
@@ -4241,7 +4249,7 @@ int wcssptr(
       if (j >= wcs->naxis) {
         // No spectral axis.
         return wcserr_set(WCSERR_SET(WCSERR_BAD_SUBIMAGE),
-          "No spectral axis found.");
+          "No spectral axis found");
       }
     }
 
@@ -4249,6 +4257,7 @@ int wcssptr(
   }
 
   // Translate the spectral axis.
+  double cdelt, crval;
   if ((status = spctrne(wcs->ctype[j], wcs->crval[j], wcs->cdelt[j],
                         wcs->restfrq, wcs->restwav, ctype, &crval, &cdelt,
                         &(wcs->spc.err)))) {
@@ -4266,6 +4275,9 @@ int wcssptr(
   // This keeps things tidy if the spectral axis is linear.
   spcfree(&(wcs->spc));
   spcini(&(wcs->spc));
+
+  // Reset the struct.
+  if ((status = wcsset(wcs))) return status;
 
   return 0;
 }
