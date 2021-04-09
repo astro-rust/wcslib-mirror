@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.5.1.2 2021/04/09 03:55:45 mcalabre Exp $
+  $Id: wcs.c,v 7.5.1.3 2021/04/09 15:19:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2864,6 +2864,9 @@ int wcs_units(struct wcsprm *wcs)
 
   naxis = wcs->naxis;
   for (i = 0; i < naxis; i++) {
+    // Squeeze out trailing blanks.
+    wcsutil_null_fill(72, wcs->cunit[i]);
+
     // Use types set by wcs_types().
     switch (wcs->types[i]/1000) {
     case 2:
@@ -2887,7 +2890,6 @@ int wcs_units(struct wcsprm *wcs)
       continue;
     }
 
-    wcsutil_null_fill(72, wcs->cunit[i]);
     if (wcs->cunit[i][0]) {
       if (wcsunitse(wcs->cunit[i], units, &scale, &offset, &power,
                     &uniterr)) {
