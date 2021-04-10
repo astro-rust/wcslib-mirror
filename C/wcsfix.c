@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.5.1.3 2021/04/10 14:26:36 mcalabre Exp $
+  $Id: wcsfix.c,v 7.5.1.4 2021/04/10 15:42:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -135,8 +135,7 @@ int wcsfixi(
   struct wcserr info[])
 
 {
-  int ifix, status = 0;
-  struct wcserr err;
+  int status = 0;
 
   // Handling the status values returned from the sub-fixers is trickier than
   // it might seem, especially considering that wcs->err may contain an error
@@ -148,9 +147,10 @@ int wcsfixi(
   // To get informative messages from spcfix() it must precede celfix() and
   // cylfix().  The latter call wcsset() which also translates AIPS-convention
   // spectral axes.
+  struct wcserr err;
   wcserr_copy(wcs->err, &err);
 
-  for (ifix = CDFIX; ifix < NWCSFIX; ifix++) {
+  for (int ifix = CDFIX; ifix < NWCSFIX; ifix++) {
     // Clear (delete) wcs->err.
     wcserr_clear(&(wcs->err));
 
@@ -218,9 +218,6 @@ int wcsfixi(
 int cdfix(struct wcsprm *wcs)
 
 {
-  int  i, k, naxis, status = FIXERR_NO_CHANGE;
-  double *cd;
-
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
 
   if ((wcs->altlin & 1) || !(wcs->altlin & 2)) {
@@ -228,18 +225,18 @@ int cdfix(struct wcsprm *wcs)
     return FIXERR_NO_CHANGE;
   }
 
-  naxis = wcs->naxis;
-  status = FIXERR_NO_CHANGE;
-  for (i = 0; i < naxis; i++) {
+  int naxis  = wcs->naxis;
+  int status = FIXERR_NO_CHANGE;
+  for (int i = 0; i < naxis; i++) {
     // Row of zeros?
-    cd = wcs->cd + i * naxis;
-    for (k = 0; k < naxis; k++, cd++) {
+    double *cd = wcs->cd + i*naxis;
+    for (int k = 0; k < naxis; k++, cd++) {
       if (*cd != 0.0) goto next;
     }
 
     // Column of zeros?
     cd = wcs->cd + i;
-    for (k = 0; k < naxis; k++, cd += naxis) {
+    for (int k = 0; k < naxis; k++, cd += naxis) {
       if (*cd != 0.0) goto next;
     }
 
@@ -259,7 +256,6 @@ static int parse_date(const char *buf, int *hour, int *minute, double *sec)
 
 {
   char ctmp[72];
-
   if (sscanf(buf, "%2d:%2d:%s", hour, minute, ctmp) < 3 ||
       wcsutil_str2double(ctmp, sec)) {
     return 1;
@@ -273,7 +269,6 @@ static void write_date(char *buf, int hour, int minute, double sec)
 
 {
   char ctmp[32];
-
   wcsutil_double2str(ctmp, "%04.1f", sec);
   sprintf(buf, "T%.2d:%.2d:%s", hour, minute, ctmp);
 }
@@ -283,7 +278,6 @@ static char *newline(char **cp)
 
 {
   size_t k;
-
   if ((k = strlen(*cp))) {
     *cp += k;
     strcat(*cp, ".\n");
@@ -307,22 +301,24 @@ int datfix(struct wcsprm *wcs)
   const double djy = 365.25;
   const double dty = 365.242198781;
 
-  const char *dateid;
-  char *cp, *date, infomsg[512], orig_date[72];
-  int  day, dd, hour = 0, i, jd, minute = 0, month, msec, n4, status, year;
-  double bepoch, jepoch, mjd[2], mjdsum, mjdtmp, sec = 0.0, t, *wcsmjd;
-  struct wcserr **err;
+  int  day, hour = 0, minute = 0, month, year;
+  double sec = 0.0;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
-  cp = infomsg;
+  char infomsg[512];
+  char *cp = infomsg;
   *cp = '\0';
-  status = FIXERR_NO_CHANGE;
 
-  for (i = 0; i < 5; i++) {
+  int status = FIXERR_NO_CHANGE;
+
+  for (int i = 0; i < 5; i++) {
     // MJDREF is split into integer and fractional parts, wheres MJDOBS and
     // the rest are a single value.
+    const char *dateid;
+    char *date;
+    double *wcsmjd;
     if (i == 0) {
       // Note, DATEREF and MJDREF, not DATE-REF and MJD-REF (sigh).
       dateid = "REF";
@@ -346,6 +342,7 @@ int datfix(struct wcsprm *wcs)
       wcsmjd = &(wcs->mjdend);
     }
 
+    char orig_date[72];
     strncpy(orig_date, date, 72);
 
     if (date[0] == '\0') {
@@ -370,6 +367,7 @@ int datfix(struct wcsprm *wcs)
 
       } else {
         // Calendar date from MJD, with allowance for MJD < 0.
+        double mjd[2], t;
         if (i == 0) {
           // MJDREF is already split into integer and fractional parts.
           mjd[0] = wcsmjd[0];
@@ -386,10 +384,10 @@ int datfix(struct wcsprm *wcs)
           mjd[1] = *wcsmjd - mjd[0];
         }
 
-        jd = 2400001 + (int)mjd[0];
+        int jd = 2400001 + (int)mjd[0];
 
-        n4 =  4*(jd + ((2*((4*jd - 17918)/146097)*3)/4 + 1)/2 - 37);
-        dd = 10*(((n4-237)%1461)/4) + 5;
+        int n4 =  4*(jd + ((2*((4*jd - 17918)/146097)*3)/4 + 1)/2 - 37);
+        int dd = 10*(((n4-237)%1461)/4) + 5;
 
         year  = n4/1461 - 4712;
         month = (2 + dd/306)%12 + 1;
@@ -409,7 +407,7 @@ int datfix(struct wcsprm *wcs)
           hour = dd / 3600000;
           dd -= 3600000 * hour;
           minute = dd / 60000;
-          msec = dd - 60000 * minute;
+          int msec = dd - 60000 * minute;
           sprintf(date+10, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
 
           // Write fractions of a second only if non-zero.
@@ -518,12 +516,13 @@ int datfix(struct wcsprm *wcs)
       }
 
       // Compute MJD.
+      double mjd[2];
       mjd[0] = (double)((1461*(year - (12-month)/10 + 4712))/4
                + (306*((month+9)%12) + 5)/10
                - (3*((year - (12-month)/10 + 4900)/100))/4
                + day - 2399904);
       mjd[1] = (hour + (minute + sec/60.0)/60.0)/24.0;
-      mjdsum = mjd[0] + mjd[1];
+      double mjdsum = mjd[0] + mjd[1];
 
       if (undefined(*wcsmjd)) {
         if (i == 0) {
@@ -539,6 +538,7 @@ int datfix(struct wcsprm *wcs)
 
       } else {
         // Check for consistency.
+        double mjdtmp;
         if (i == 0) {
           mjdtmp = wcsmjd[0] + wcsmjd[1];
         } else {
@@ -556,7 +556,7 @@ int datfix(struct wcsprm *wcs)
       if (i == 1) {
         if (!undefined(wcs->jepoch)) {
           // Check consistency of JEPOCH.
-          jepoch = 2000.0 + (*wcsmjd - mjd2000) / djy;
+          double jepoch = 2000.0 + (*wcsmjd - mjd2000) / djy;
 
           if (0.000002 < fabs(jepoch - wcs->jepoch)) {
             // Informational only, no error.
@@ -566,7 +566,7 @@ int datfix(struct wcsprm *wcs)
 
         if (!undefined(wcs->bepoch)) {
           // Check consistency of BEPOCH.
-          bepoch = 1900.0 + (*wcsmjd - mjd1900) / dty;
+          double bepoch = 1900.0 + (*wcsmjd - mjd1900) / dty;
 
           if (0.000002 < fabs(bepoch - wcs->bepoch)) {
             // Informational only, no error.
@@ -604,23 +604,19 @@ int obsfix(int ctrl, struct wcsprm *wcs)
   static const char *function = "obsfix";
 
   // IAU(1976) ellipsoid (as prescribed by WCS Paper VII).
-  const double a = 6378140.0, f = 1.0 / 298.2577;
+  const double a  = 6378140.0;
+  const double f  = 1.0 / 298.2577;
   const double e2 = (2.0 - f)*f;
 
-  char   *cp, infomsg[256];
-  int    havelbh = 7, havexyz = 7, i, status;
-  size_t k;
-  double coslat, coslng, d, hgt, lat, lng, n, r2, rho, sinlat, sinlng, x, y,
-         z, zeta;
-  struct wcserr **err;
-
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   // Set masks for checking partially-defined coordinate triplets.
+  int havexyz = 7;
   havexyz -= 1*undefined(wcs->obsgeo[0]);
   havexyz -= 2*undefined(wcs->obsgeo[1]);
   havexyz -= 4*undefined(wcs->obsgeo[2]);
+  int havelbh = 7;
   havelbh -= 1*undefined(wcs->obsgeo[3]);
   havelbh -= 2*undefined(wcs->obsgeo[4]);
   havelbh -= 4*undefined(wcs->obsgeo[5]);
@@ -647,15 +643,20 @@ int obsfix(int ctrl, struct wcsprm *wcs)
   }
 
 
+  char infomsg[256];
   infomsg[0] = '\0';
-  status = FIXERR_NO_CHANGE;
 
+  int status = FIXERR_NO_CHANGE;
+
+  size_t k;
+  double x, y, z;
   if (havelbh == 7) {
     // Compute (x,y,z) from (lng,lat,hgt).
+    double coslat, coslng, sinlat, sinlng;
     sincosd(wcs->obsgeo[3], &sinlng, &coslng);
     sincosd(wcs->obsgeo[4], &sinlat, &coslat);
-    n = a / sqrt(1.0 - e2*sinlat*sinlat);
-    rho = n + wcs->obsgeo[5];
+    double n = a / sqrt(1.0 - e2*sinlat*sinlat);
+    double rho = n + wcs->obsgeo[5];
 
     x = rho*coslng*coslat;
     y = rho*sinlng*coslat;
@@ -664,7 +665,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     if (havexyz < 7) {
       // One or more of the Cartesian elements was undefined.
       status = FIXERR_SUCCESS;
-      cp = infomsg;
+      char *cp = infomsg;
 
       if (ctrl == 1 || !(havexyz & 1)) {
         wcs->obsgeo[0] = x;
@@ -708,11 +709,12 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     x = wcs->obsgeo[0];
     y = wcs->obsgeo[1];
     z = wcs->obsgeo[2];
-    r2 = x*x + y*y;
+    double r2 = x*x + y*y;
 
     // Iterate over the value of zeta.
-    zeta = z;
-    for (i = 0; i < 4; i++) {
+    double coslat, coslng, sinlat, sinlng;
+    double n, rho, zeta = z;
+    for (int i = 0; i < 4; i++) {
       rho = sqrt(r2 + zeta*zeta);
       sinlat = zeta / rho;
       n = a / sqrt(1.0 - e2*sinlat*sinlat);
@@ -720,14 +722,14 @@ int obsfix(int ctrl, struct wcsprm *wcs)
       zeta = z / (1.0 - n*e2/rho);
     }
 
-    lng = atan2d(y, x);
-    lat = asind(sinlat);
-    hgt = rho - n;
+    double lng = atan2d(y, x);
+    double lat = asind(sinlat);
+    double hgt = rho - n;
 
     if (havelbh < 7) {
       // One or more of the Geodetic elements was undefined.
       status = FIXERR_SUCCESS;
-      cp = infomsg;
+      char *cp = infomsg;
 
       if (ctrl == 1 || !(havelbh & 1)) {
         wcs->obsgeo[3] = lng;
@@ -782,7 +784,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
 
   // Check consistency.
-  r2 = 0.0;
+  double d, r2 = 0.0;
   d = wcs->obsgeo[0] - x;
   r2 += d*d;
   d = wcs->obsgeo[1] - y;
@@ -807,23 +809,23 @@ int unitfix(int ctrl, struct wcsprm *wcs)
 {
   const char *function = "unitfix";
 
-  char   orig_unit[72], msg[512], msgtmp[192];
-  int    i, result, status = FIXERR_NO_CHANGE;
-  size_t msglen;
-  struct wcserr **err;
-
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
+  int status = FIXERR_NO_CHANGE;
+
+  char msg[512];
   strncpy(msg, "Changed units:", 512);
 
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
+    char orig_unit[72];
     strncpy(orig_unit, wcs->cunit[i], 71);
-    result = wcsutrne(ctrl, wcs->cunit[i], &(wcs->err));
+    int result = wcsutrne(ctrl, wcs->cunit[i], &(wcs->err));
     if (result == 0 || result == 12) {
-      msglen = strlen(msg);
+      size_t msglen = strlen(msg);
       if (msglen < 511) {
         wcsutil_null_fill(72, orig_unit);
+        char msgtmp[192];
         sprintf(msgtmp, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
         strncpy(msg+msglen, msgtmp, 511-msglen);
         status = FIXERR_UNITS_ALIAS;
@@ -833,7 +835,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
 
   if (status == FIXERR_UNITS_ALIAS) {
     // Chop off the trailing ", ".
-    msglen = strlen(msg) - 2;
+    size_t msglen = strlen(msg) - 2;
     msg[msglen] = '\0';
     wcserr_set(WCSERR_SET(FIXERR_UNITS_ALIAS), msg);
 
@@ -850,16 +852,13 @@ int spcfix(struct wcsprm *wcs)
 {
   static const char *function = "spcfix";
 
-  char ctype[9], specsys[9];
-  int  i, status;
-  struct wcserr **err;
-
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     // Translate an AIPS-convention spectral type if present.
-    status = spcaips(wcs->ctype[i], wcs->velref, ctype, specsys);
+    char ctype[9], specsys[9];
+    int status = spcaips(wcs->ctype[i], wcs->velref, ctype, specsys);
     if (status == FIXERR_SUCCESS) {
       // An AIPS type was found but it may match what we already have.
       status = FIXERR_NO_CHANGE;
@@ -918,15 +917,11 @@ int celfix(struct wcsprm *wcs)
 {
   static const char *function = "celfix";
 
-  int k, status;
-  struct celprm *wcscel = &(wcs->cel);
-  struct prjprm *wcsprj = &(wcscel->prj);
-  struct wcserr **err;
-
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   // Initialize if required.
+  int status;
   if (wcs->flag != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
@@ -949,7 +944,7 @@ int celfix(struct wcsprm *wcs)
           wcs->npvmax = wcs->npv + 2;
           wcs->m_flag = WCSSET;
 
-          for (k = 0; k < wcs->npv; k++) {
+          for (int k = 0; k < wcs->npv; k++) {
             wcs->pv[k] = wcs->m_pv[k];
           }
 
@@ -961,6 +956,8 @@ int celfix(struct wcsprm *wcs)
         }
       }
 
+      struct celprm *wcscel = &(wcs->cel);
+      struct prjprm *wcsprj = &(wcscel->prj);
       wcs->pv[wcs->npv].i = wcs->lat + 1;
       wcs->pv[wcs->npv].m = 1;
       wcs->pv[wcs->npv].value = wcsprj->pv[1];
@@ -997,7 +994,7 @@ int celfix(struct wcsprm *wcs)
             wcs->npvmax = wcs->npv + 3;
             wcs->m_flag = WCSSET;
 
-            for (k = 0; k < wcs->npv; k++) {
+            for (int k = 0; k < wcs->npv; k++) {
               wcs->pv[k] = wcs->m_pv[k];
             }
 
@@ -1040,17 +1037,12 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 {
   static const char *function = "cylfix";
 
-  unsigned short icnr, indx[NMAX], ncnr;
-  int    j, k, stat[4], status;
-  double img[4][NMAX], lat, lng, phi[4], phi0, phimax, phimin, pix[4][NMAX],
-         *pixj, theta[4], theta0, world[4][NMAX], x, y;
-  struct wcserr **err;
-
   if (naxis == 0x0) return FIXERR_NO_CHANGE;
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   // Initialize if required.
+  int status;
   if (wcs->flag != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
@@ -1061,20 +1053,24 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 
 
   // Compute the native longitude in each corner of the image.
-  ncnr = 1 << wcs->naxis;
+  unsigned short ncnr = 1 << wcs->naxis;
 
-  for (k = 0; k < NMAX; k++) {
+  unsigned short indx[NMAX];
+  for (int k = 0; k < NMAX; k++) {
     indx[k] = 1 << k;
   }
 
-  phimin =  1.0e99;
-  phimax = -1.0e99;
-  for (icnr = 0; icnr < ncnr;) {
-    // Do four corners at a time.
-    for (j = 0; j < 4; j++, icnr++) {
-      pixj = pix[j];
+  int    stat[4];
+  double img[4][NMAX], phi[4], pix[4][NMAX], theta[4], world[4][NMAX];
 
-      for (k = 0; k < wcs->naxis; k++) {
+  double phimin =  1.0e99;
+  double phimax = -1.0e99;
+  for (unsigned short icnr = 0; icnr < ncnr;) {
+    // Do four corners at a time.
+    for (int j = 0; j < 4; j++, icnr++) {
+      double *pixj = pix[j];
+
+      for (int k = 0; k < wcs->naxis; k++) {
         if (icnr & indx[k]) {
           *(pixj++) = naxis[k] + 0.5;
         } else {
@@ -1085,7 +1081,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 
     if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
                           stat))) {
-      for (j = 0; j < 4; j++) {
+      for (int j = 0; j < 4; j++) {
         if (phi[j] < phimin) phimin = phi[j];
         if (phi[j] > phimax) phimax = phi[j];
       }
@@ -1099,9 +1095,10 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 
 
   // Compute the new reference pixel coordinates.
-  phi0 = (phimin + phimax) / 2.0;
-  theta0 = 0.0;
+  double phi0 = (phimin + phimax) / 2.0;
+  double theta0 = 0.0;
 
+  double x, y;
   if ((status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
                        stat))) {
     if (status == PRJERR_BAD_PARAM) {
@@ -1112,7 +1109,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
     return wcserr_set(WCSFIX_ERRMSG(status));
   }
 
-  for (k = 0; k < wcs->naxis; k++) {
+  for (int k = 0; k < wcs->naxis; k++) {
     img[0][k] = 0.0;
   }
   img[0][wcs->lng] = x;
@@ -1130,8 +1127,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   }
 
   // Compute native coordinates of the celestial pole.
-  lng =  0.0;
-  lat = 90.0;
+  double lng =  0.0;
+  double lat = 90.0;
   (void)sphs2x(wcs->cel.euler, 1, 1, 1, 1, &lng, &lat, phi, theta);
 
   wcs->crpix[wcs->lng] = pix[0][wcs->lng];
@@ -1146,7 +1143,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 //----------------------------------------------------------------------------
 
 // Helper function used only by wcspcx().
-static int unscramble(int n, int mapto[], int step, int type, void *vptr);
+static void unscramble(int n, int mapto[], int step, int type, void *vptr);
 
 int wcspcx(
   struct wcsprm *wcs,
@@ -1408,7 +1405,7 @@ int wcspcx(
 }
 
 
-int unscramble(
+void unscramble(
   int n,
   int mapto[],
   int step,
@@ -1451,6 +1448,4 @@ int unscramble(
       ival[i] = itmp[i];
     }
   }
-
-  return 0;
 }
