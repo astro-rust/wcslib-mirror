@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.5.1.2 2021/04/09 02:49:00 mcalabre Exp $
+  $Id: wcsfix.c,v 7.5.1.3 2021/04/10 14:26:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -27,15 +27,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "wcserr.h"
-#include "wcsmath.h"
-#include "wcstrig.h"
-#include "wcsutil.h"
 #include "lin.h"
 #include "sph.h"
+#include "tab.h"
 #include "wcs.h"
-#include "wcsunits.h"
+#include "wcserr.h"
 #include "wcsfix.h"
+#include "wcsmath.h"
+#include "wcstrig.h"
+#include "wcsunits.h"
+#include "wcsutil.h"
+#include "wtbarr.h"
 
 extern const int WCSSET;
 
@@ -969,7 +971,7 @@ int celfix(struct wcsprm *wcs)
       wcs->pv[wcs->npv].value = wcsprj->pv[2];
       (wcs->npv)++;
 
-      return 0;
+      return FIXERR_SUCCESS;
 
     } else if (strcmp(wcs->ctype[wcs->lat]+5, "GLS") == 0) {
       strcpy(wcs->ctype[wcs->lng]+5, "SFL");
@@ -1024,7 +1026,7 @@ int celfix(struct wcsprm *wcs)
         (wcs->npv)++;
       }
 
-      return 0;
+      return FIXERR_SUCCESS;
     }
   }
 
@@ -1139,4 +1141,316 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   wcs->lonpole = phi[0] - phi0;
 
   return wcsset(wcs);
+}
+
+//----------------------------------------------------------------------------
+
+// Helper function used only by wcspcx().
+static int unscramble(int n, int mapto[], int step, int type, void *vptr);
+
+int wcspcx(
+  struct wcsprm *wcs,
+  int dopc,
+  int permute,
+  double rotn[2])
+
+{
+  static const char *function = "wcspcx";
+
+  // Initialize if required.
+  if (wcs == 0x0) return FIXERR_NULL_POINTER;
+  struct wcserr **err = &(wcs->err);
+
+  int status;
+  if (wcs->flag != WCSSET) {
+    if ((status = wcsset(wcs))) return status;
+  }
+
+  // Check for CDi_j usage.
+  double *wcscd = wcs->cd;
+  if ((wcs->altlin & 1) || !(wcs->altlin & 2)) {
+    if ((wcs->altlin & 1) && dopc == 1) {
+      // Recompose PCi_j + CDELTi.
+      wcscd = wcs->pc;
+    } else {
+      return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
+        "CDi_j is not used in this coordinate representation");
+    }
+  }
+
+  // Check for sequent distortions.
+  if (wcs->lin.disseq) {
+    return wcserr_set(WCSERR_SET(FIXERR_BAD_COORD_TRANS),
+      "Cannot handle coordinate descriptions containing sequent distortions");
+  }
+
+
+  // Allocate memory in bulk for two nxn matrices.
+  int naxis = wcs->naxis;
+  double *mem;
+  if ((mem = calloc(2*naxis*naxis, sizeof(double))) == 0x0) {
+    return wcserr_set(WCSFIX_ERRMSG(FIXERR_MEMORY));
+  }
+
+  double *mat = mem;
+  double *inv = mem + naxis*naxis;
+
+  // Construct the transpose of CDi_j with each element squared.
+  double *matij = mat;
+  for (int i = 0; i < naxis; i++) {
+    double *cdji = wcscd + i;
+    for (int j = 0; j < naxis; j++) {
+      *(matij++) = (*cdji) * (*cdji);
+      cdji += naxis;
+    }
+  }
+
+  // Invert the matrix.
+  if ((status = matinv(naxis, mat, inv))) {
+    return wcserr_set(WCSERR_SET(FIXERR_SINGULAR_MTX),
+      "No solution for CDi_j matrix decomposition");
+  }
+
+  // Apply scaling.
+  double *invij = inv;
+  double *pcij = wcs->pc;
+  double *cdij = wcscd;
+  for (int i = 0; i < naxis; i++) {
+    double scl = 0.0;
+    for (int j = 0; j < naxis; j++) {
+      scl += *(invij++);
+    }
+
+    scl = sqrt(scl);
+    wcs->cdelt[i] /= scl;
+
+    for (int j = 0; j < naxis; j++) {
+      *(pcij++) = *(cdij++) * scl;
+    }
+  }
+
+  // mapto[i] records where row i of PCi_j should move to.
+  int mapto[naxis];
+  for (int i = 0; i < naxis; i++) {
+    mapto[i] = -1;
+  }
+
+  // Ensure that latitude always follows longitude.
+  if (wcs->lng >= 0 && wcs->lat >= 0) {
+    double *pci = wcs->pc + naxis*wcs->lng;
+
+    // Take the first non-zero element in the row.
+    for (int j = 0; j < naxis; j++) {
+      if (fabs(pci[j]) != 0.0) {
+        mapto[wcs->lng] = j;
+        break;
+      }
+    }
+
+    if (mapto[wcs->lng] == naxis-1) {
+      mapto[wcs->lng]--;
+    }
+
+    mapto[wcs->lat] = mapto[wcs->lng] + 1;
+  }
+
+  // Fill in the rest of the row permutation map.
+  for (int j = 0; j < naxis; j++) {
+    // Column j.
+    double *pcij = wcs->pc + j;
+    double colmax = 0.0;
+
+    // Look down the column to find the absolute maximum element.
+    for (int i = 0; i < naxis; i++, pcij += naxis) {
+      if (!(mapto[i] < 0)) {
+        // This row is already mapped.
+        continue;
+      }
+
+      if (fabs(*pcij) > colmax) {
+        mapto[i] = j;
+        colmax = fabs(*pcij);
+      }
+    }
+  }
+
+
+  // Fix the sign of CDELTi.  Celestial axes are special, otherwise diagonal
+  // elements of the correctly permuted matrix should be positive.
+  for (int i = 0; i < naxis; i++) {
+    int chsgn;
+    double *pci = wcs->pc + naxis*i;
+
+    // Celestial axes are special.
+    if (i == wcs->lng) {
+      // Longitude axis - force CDELTi < 0.0.
+      chsgn = (wcs->cdelt[i] > 0.0);
+    } else if (i == wcs->lat) {
+      // Latitude axis - force CDELTi > 0.0.
+      chsgn = (wcs->cdelt[i] < 0.0);
+    } else {
+      chsgn = (pci[mapto[i]] < 0.0);
+    }
+
+    if (chsgn) {
+      wcs->cdelt[i] = -wcs->cdelt[i];
+
+      for (int j = 0; j < naxis; j++) {
+        // Test needed to prevent negative zeros.
+        if (pci[j] != 0.0) {
+          pci[j] = -pci[j];
+        }
+      }
+    }
+  }
+
+  free(mem);
+
+  // Setting bit 3 in wcsprm::altlin stops wcsset() from reconstructing
+  // PCi_j and CDELTi from CDi_j.
+  wcs->altlin |= 8;
+
+
+  // Compute rotation angle of each basis vector of the celestial axes.
+  if (rotn) {
+    if (wcs->lng < 0 || wcs->lat < 0) {
+      // No celestial axes.
+      rotn[0] = 0.0;
+      rotn[1] = 0.0;
+
+    } else {
+      double x, y;
+      x =  wcs->pc[naxis*wcs->lng + mapto[wcs->lng]];
+      y =  wcs->pc[naxis*wcs->lat + mapto[wcs->lng]];
+      rotn[0] = atan2d(y, x);
+
+      y = -wcs->pc[naxis*wcs->lng + mapto[wcs->lat]];
+      x =  wcs->pc[naxis*wcs->lat + mapto[wcs->lat]];
+      rotn[1] = atan2d(y, x);
+    }
+  }
+
+
+  // Permute rows?
+  if (permute) {
+    // Check whether there's anything to unscramble.
+    int scrambled = 0;
+    for (int i = 0; i < naxis; i++) {
+      if (mapto[i] != i) {
+        scrambled = 1;
+        break;
+      }
+    }
+
+    if (scrambled) {
+      for (int i = 0; i < naxis; i++) {
+        // Do columns of the PCi_ja matrix.
+        unscramble(naxis, mapto, naxis, 1, wcs->pc + i);
+      }
+      unscramble(naxis, mapto, 1, 1, wcs->cdelt);
+      unscramble(naxis, mapto, 1, 1, wcs->crval);
+      unscramble(naxis, mapto, 1, 2, wcs->cunit);
+      unscramble(naxis, mapto, 1, 2, wcs->ctype);
+
+      for (int ipv = 0; ipv < wcs->npv; ipv++) {
+        // Noting that PVi_ma axis numbers are 1-relative.
+        int i = wcs->pv[ipv].i - 1;
+        wcs->pv[ipv].i = mapto[i] + 1;
+      }
+
+      for (int ips = 0; ips < wcs->nps; ips++) {
+        // Noting that PSi_ma axis numbers are 1-relative.
+        int i = wcs->ps[ips].i - 1;
+        wcs->ps[ips].i = mapto[i] + 1;
+      }
+
+      if (wcs->altlin & 2) {
+        for (int i = 0; i < naxis; i++) {
+          // Do columns of the CDi_ja matrix.
+          unscramble(naxis, mapto, naxis, 1, wcs->cd + i);
+        }
+      }
+
+      if (wcs->altlin & 4) {
+        unscramble(naxis, mapto, 1, 1, wcs->crota);
+      }
+
+      unscramble(naxis, mapto, 1, 3, wcs->colax);
+      unscramble(naxis, mapto, 1, 2, wcs->cname);
+      unscramble(naxis, mapto, 1, 1, wcs->crder);
+      unscramble(naxis, mapto, 1, 1, wcs->csyer);
+      unscramble(naxis, mapto, 1, 1, wcs->czphs);
+      unscramble(naxis, mapto, 1, 1, wcs->cperi);
+
+      // Coordinate lookup tables.
+      for (int itab = 0; itab < wcs->ntab; itab++) {
+        for (int m = 0; m < wcs->tab[itab].M; m++) {
+          int i = wcs->tab[itab].map[m];
+          wcs->tab[itab].map[m] = mapto[i];
+        }
+      }
+
+      for (int iwtb = 0; iwtb < wcs->nwtb; iwtb++) {
+        int i = wcs->wtb[iwtb].i;
+        wcs->wtb[iwtb].i = mapto[i];
+      }
+
+      // Distortions?  No. Prior distortions operate on pixel coordinates and
+      // therefore are not permuted, and sequent distortions are not handled.
+    }
+  }
+
+
+  // Reset the struct.
+  if ((status = wcsset(wcs))) return status;
+
+  return FIXERR_SUCCESS;
+}
+
+
+int unscramble(
+  int n,
+  int mapto[],
+  int step,
+  int type,
+  void *vptr)
+
+{
+  if (step == 0) step = 1;
+
+  if (type == 1) {
+    double *dval = (double *)vptr;
+    double dtmp[n];
+    for (int i = 0; i < n; i++) {
+      dtmp[mapto[i]] = dval[i*step];
+    }
+
+    for (int i = 0; i < n; i++) {
+      dval[i*step] = dtmp[i];
+    }
+
+  } else if (type == 2) {
+    char (*cval)[72] = (char (*)[72])vptr;
+    char ctmp[n][72];
+    for (int i = 0; i < n; i++) {
+      memcpy(ctmp[mapto[i]], cval[i], 72);
+    }
+
+    for (int i = 0; i < n; i++) {
+      memcpy(cval[i], ctmp[i], 72);
+    }
+
+  } else if (type == 3) {
+    int *ival = (int *)vptr;
+    int itmp[n];
+    for (int i = 0; i < n; i++) {
+      itmp[mapto[i]] = ival[i];
+    }
+
+    for (int i = 0; i < n; i++) {
+      ival[i] = itmp[i];
+    }
+  }
+
+  return 0;
 }
