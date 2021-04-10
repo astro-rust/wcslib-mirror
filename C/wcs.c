@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.5.1.3 2021/04/09 15:19:41 mcalabre Exp $
+  $Id: wcs.c,v 7.5.1.4 2021/04/10 14:22:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1599,8 +1599,6 @@ int wcscompare(
 int wcsfree(struct wcsprm *wcs)
 
 {
-  int j;
-
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
   if (wcs->flag == -1) {
@@ -1654,8 +1652,8 @@ int wcsfree(struct wcsprm *wcs)
 
       // Allocated unconditionally by wcstab().
       if (wcs->m_tab) {
-        for (j = 0; j < wcs->ntab; j++) {
-          tabfree(wcs->m_tab + j);
+        for (int itab = 0; itab < wcs->ntab; itab++) {
+          tabfree(wcs->m_tab + itab);
         }
 
         free(wcs->m_tab);
@@ -1733,9 +1731,6 @@ static void wcsprt_auxd(const char *name, double value)
 int wcsprt(const struct wcsprm *wcs)
 
 {
-  int i, j, k;
-  struct wtbarr *wtbp;
-
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
   if (wcs->flag != WCSSET) {
@@ -1747,17 +1742,17 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("      naxis: %d\n", wcs->naxis);
   WCSPRINTF_PTR("      crpix: ", wcs->crpix, "\n");
   wcsprintf("            ");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("  %#- 11.5g", wcs->crpix[i]);
   }
   wcsprintf("\n");
 
   // Linear transformation.
-  k = 0;
+  int k = 0;
   WCSPRINTF_PTR("         pc: ", wcs->pc, "\n");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("    pc[%d][]:", i);
-    for (j = 0; j < wcs->naxis; j++) {
+    for (int j = 0; j < wcs->naxis; j++) {
       wcsprintf("  %#- 11.5g", wcs->pc[k++]);
     }
     wcsprintf("\n");
@@ -1766,7 +1761,7 @@ int wcsprt(const struct wcsprm *wcs)
   // Coordinate increment at reference point.
   WCSPRINTF_PTR("      cdelt: ", wcs->cdelt, "\n");
   wcsprintf("            ");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("  %#- 11.5g", wcs->cdelt[i]);
   }
   wcsprintf("\n");
@@ -1774,19 +1769,19 @@ int wcsprt(const struct wcsprm *wcs)
   // Coordinate value at reference point.
   WCSPRINTF_PTR("      crval: ", wcs->crval, "\n");
   wcsprintf("            ");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("  %#- 11.5g", wcs->crval[i]);
   }
   wcsprintf("\n");
 
   // Coordinate units and type.
   WCSPRINTF_PTR("      cunit: ", wcs->cunit, "\n");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("             \"%s\"\n", wcs->cunit[i]);
   }
 
   WCSPRINTF_PTR("      ctype: ", wcs->ctype, "\n");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("             \"%s\"\n", wcs->ctype[i]);
   }
 
@@ -1804,25 +1799,25 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("        npv: %d\n", wcs->npv);
   wcsprintf("     npvmax: %d\n", wcs->npvmax);
   WCSPRINTF_PTR("         pv: ", wcs->pv, "\n");
-  for (i = 0; i < wcs->npv; i++) {
-    wcsprintf("             %3d%4d  %#- 11.5g\n", (wcs->pv[i]).i,
-      (wcs->pv[i]).m, (wcs->pv[i]).value);
+  for (int k = 0; k < wcs->npv; k++) {
+    wcsprintf("             %3d%4d  %#- 11.5g\n", (wcs->pv[k]).i,
+      (wcs->pv[k]).m, (wcs->pv[k]).value);
   }
   wcsprintf("        nps: %d\n", wcs->nps);
   wcsprintf("     npsmax: %d\n", wcs->npsmax);
   WCSPRINTF_PTR("         ps: ", wcs->ps, "\n");
-  for (i = 0; i < wcs->nps; i++) {
-    wcsprintf("             %3d%4d  %s\n", (wcs->ps[i]).i,
-      (wcs->ps[i]).m, (wcs->ps[i]).value);
+  for (int k = 0; k < wcs->nps; k++) {
+    wcsprintf("             %3d%4d  %s\n", (wcs->ps[k]).i,
+      (wcs->ps[k]).m, (wcs->ps[k]).value);
   }
 
   // Alternate linear transformations.
   k = 0;
   WCSPRINTF_PTR("         cd: ", wcs->cd, "\n");
   if (wcs->cd) {
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       wcsprintf("    cd[%d][]:", i);
-      for (j = 0; j < wcs->naxis; j++) {
+      for (int j = 0; j < wcs->naxis; j++) {
         wcsprintf("  %#- 11.5g", wcs->cd[k++]);
       }
       wcsprintf("\n");
@@ -1832,7 +1827,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      crota: ", wcs->crota, "\n");
   if (wcs->crota) {
     wcsprintf("            ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       wcsprintf("  %#- 11.5g", wcs->crota[i]);
     }
     wcsprintf("\n");
@@ -1850,7 +1845,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      colax: ", wcs->colax, "\n");
   if (wcs->colax) {
     wcsprintf("           ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       wcsprintf("  %5d", wcs->colax[i]);
     }
     wcsprintf("\n");
@@ -1858,7 +1853,7 @@ int wcsprt(const struct wcsprm *wcs)
 
   WCSPRINTF_PTR("      cname: ", wcs->cname, "\n");
   if (wcs->cname) {
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       if (wcs->cname[i][0] == '\0') {
         wcsprintf("             UNDEFINED\n");
       } else {
@@ -1870,7 +1865,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      crder: ", wcs->crder, "\n");
   if (wcs->crder) {
     wcsprintf("           ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       if (undefined(wcs->crder[i])) {
         wcsprintf("    UNDEFINED");
       } else {
@@ -1883,7 +1878,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      csyer: ", wcs->csyer, "\n");
   if (wcs->csyer) {
     wcsprintf("           ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       if (undefined(wcs->csyer[i])) {
         wcsprintf("    UNDEFINED");
       } else {
@@ -1896,7 +1891,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      czphs: ", wcs->czphs, "\n");
   if (wcs->czphs) {
     wcsprintf("           ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       if (undefined(wcs->czphs[i])) {
         wcsprintf("    UNDEFINED");
       } else {
@@ -1909,7 +1904,7 @@ int wcsprt(const struct wcsprm *wcs)
   WCSPRINTF_PTR("      cperi: ", wcs->cperi, "\n");
   if (wcs->cperi) {
     wcsprintf("           ");
-    for (i = 0; i < wcs->naxis; i++) {
+    for (int i = 0; i < wcs->naxis; i++) {
       if (undefined(wcs->cperi[i])) {
         wcsprintf("    UNDEFINED");
       } else {
@@ -1928,11 +1923,11 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprt_auxc("timeunit", wcs->timeunit);
   wcsprt_auxc(" dateref", wcs->dateref);
   wcsprintf("     mjdref: ");
-  for (i = 0; i < 2; i++) {
-    if (undefined(wcs->mjdref[i])) {
+  for (int k = 0; k < 2; k++) {
+    if (undefined(wcs->mjdref[k])) {
       wcsprintf("       UNDEFINED");
     } else {
-      wcsprintf(" %15.9f", wcs->mjdref[i]);
+      wcsprintf(" %15.9f", wcs->mjdref[k]);
     }
   }
   wcsprintf("\n");
@@ -1960,19 +1955,19 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprt_auxd("timepixr", wcs->timepixr);
 
   wcsprintf("     obsgeo: ");
-  for (i = 0; i < 3; i++) {
-    if (undefined(wcs->obsgeo[i])) {
+  for (int k = 0; k < 3; k++) {
+    if (undefined(wcs->obsgeo[k])) {
       wcsprintf("       UNDEFINED");
     } else {
-      wcsprintf(" %15.6f", wcs->obsgeo[i]);
+      wcsprintf(" %15.6f", wcs->obsgeo[k]);
     }
   }
   wcsprintf("\n             ");
-  for (i = 3; i < 6; i++) {
-    if (undefined(wcs->obsgeo[i])) {
+  for (int k = 3; k < 6; k++) {
+    if (undefined(wcs->obsgeo[k])) {
       wcsprintf("       UNDEFINED");
     } else {
-      wcsprintf(" %15.6f", wcs->obsgeo[i]);
+      wcsprintf(" %15.6f", wcs->obsgeo[k]);
     }
   }
   wcsprintf("\n");
@@ -2008,7 +2003,7 @@ int wcsprt(const struct wcsprm *wcs)
 
   // Derived values.
   WCSPRINTF_PTR("      types: ", wcs->types, "\n           ");
-  for (i = 0; i < wcs->naxis; i++) {
+  for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("%5d", wcs->types[i]);
   }
   wcsprintf("\n");
@@ -2092,10 +2087,11 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("\n");
 
   // Tabular transformation parameters.
-  if ((wtbp = wcs->wtb)) {
-    for (j = 0; j < wcs->nwtb; j++, wtbp++) {
+  struct wtbarr *wtbp = wcs->wtb;
+  if (wtbp) {
+    for (int iwtb = 0; iwtb < wcs->nwtb; iwtb++, wtbp++) {
       wcsprintf("\n");
-      wcsprintf("wtb[%d].*\n", j);
+      wcsprintf("wtb[%d].*\n", iwtb);
       wcsprintf("          i: %d\n", wtbp->i);
       wcsprintf("          m: %d\n", wtbp->m);
       wcsprintf("       kind: %c\n", wtbp->kind);
@@ -2112,10 +2108,10 @@ int wcsprt(const struct wcsprm *wcs)
   }
 
   if (wcs->tab) {
-    for (j = 0; j < wcs->ntab; j++) {
+    for (int itab = 0; itab < wcs->ntab; itab++) {
       wcsprintf("\n");
-      wcsprintf("tab[%d].*\n", j);
-      tabprt(wcs->tab + j);
+      wcsprintf("tab[%d].*\n", itab);
+      tabprt(wcs->tab + itab);
     }
   }
 
@@ -2142,8 +2138,6 @@ int wcsprt(const struct wcsprm *wcs)
 int wcsperr(const struct wcsprm *wcs, const char *prefix)
 
 {
-  int j;
-
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
   if (wcs->err && wcserr_prt(wcs->err, prefix) == 0) {
@@ -2151,8 +2145,8 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
     celperr(&(wcs->cel), prefix);
     wcserr_prt(wcs->spc.err, prefix);
     if (wcs->tab) {
-      for (j = 0; j < wcs->ntab; j++) {
-        wcserr_prt((wcs->tab + j)->err, prefix);
+      for (int itab = 0; itab < wcs->ntab; itab++) {
+        wcserr_prt((wcs->tab + itab)->err, prefix);
       }
     }
   }
@@ -2165,11 +2159,10 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
 int wcsbchk(struct wcsprm *wcs, int bounds)
 
 {
-  int status;
-
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
   if (wcs->flag != WCSSET) {
+    int status;
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -2185,23 +2178,11 @@ int wcsset(struct wcsprm *wcs)
 {
   static const char *function = "wcsset";
 
-  char   dpq[16], scode[4], stype[5];
-  int    i, j, k, m, n, naxis, ndpmax, status;
-  double lambda, rho;
-  double *cd, *pc;
-  struct disprm *dis;
-  struct dpkey  *keyp;
-  struct linprm *wcslin = &(wcs->lin);
-  struct celprm *wcscel = &(wcs->cel);
-  struct prjprm *wcsprj = &(wcscel->prj);
-  struct spcprm *wcsspc = &(wcs->spc);
-  struct wcserr **err;
-
-
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   // Determine axis types from CTYPEia.
+  int status;
   if ((status = wcs_types(wcs))) {
     return status;
   }
@@ -2211,7 +2192,7 @@ int wcsset(struct wcsprm *wcs)
     return status;
   }
 
-  naxis = wcs->naxis;
+  int naxis = wcs->naxis;
   if (32 < naxis) {
     return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
       "naxis must not exceed 32 (got %d)", naxis);
@@ -2220,6 +2201,7 @@ int wcsset(struct wcsprm *wcs)
 
   // Non-linear celestial axes present?
   if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
+    struct celprm *wcscel = &(wcs->cel);
     celini(wcscel);
 
     // CRVALia, LONPOLEa, and LATPOLEa keyvalues.
@@ -2229,18 +2211,22 @@ int wcsset(struct wcsprm *wcs)
     wcscel->ref[3] = wcs->latpole;
 
     // Do alias translation for TPU/TPV before dealing with PVi_ma.
+    struct prjprm *wcsprj = &(wcscel->prj);
     strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
     wcsprj->code[3] = '\0';
     if (strncmp(wcsprj->code, "TPU", 3) == 0 ||
         strncmp(wcsprj->code, "TPV", 3) == 0) {
       // Translate the PV parameters.
+      struct disprm *dis;
       if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
         return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
       }
 
-      ndpmax = 6 + wcs->npv;
+      int ndpmax = 6 + wcs->npv;
 
       // Attach it to linprm.  Also inits it.
+      char dpq[16];
+      struct linprm *wcslin = &(wcs->lin);
       dis->flag = -1;
       if (strncmp(wcsprj->code, "TPU", 3) == 0) {
         // Prior distortion.
@@ -2257,7 +2243,7 @@ int wcsset(struct wcsprm *wcs)
       strcpy(dis->dtype[wcs->lat], "TPV");
 
       // Keep the keywords in axis-order to aid debugging.
-      keyp = dis->dp;
+      struct dpkey *keyp = dis->dp;
       dis->ndp = 0;
 
       sprintf(dpq+2, "%d", wcs->lng+1);
@@ -2267,7 +2253,7 @@ int wcsset(struct wcsprm *wcs)
       dis->ndp += 3;
 
       // Copy distortion parameters for the longitude axis.
-      for (k = 0; k < wcs->npv; k++) {
+      for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lng+1) continue;
         sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
@@ -2281,7 +2267,7 @@ int wcsset(struct wcsprm *wcs)
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
       dis->ndp += 3;
 
-      for (k = 0; k < wcs->npv; k++) {
+      for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lat+1) continue;
         sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
@@ -2289,9 +2275,9 @@ int wcsset(struct wcsprm *wcs)
       }
 
       // Erase PVi_ma associated with the celestial axes.
-      n = 0;
-      for (k = 0; k < wcs->npv; k++) {
-        i = wcs->pv[k].i - 1;
+      int n = 0;
+      for (int k = 0; k < wcs->npv; k++) {
+        int i = wcs->pv[k].i - 1;
         if (i == wcs->lng || i == wcs->lat) continue;
 
         wcs->pv[n].i = wcs->pv[k].i;
@@ -2323,14 +2309,14 @@ int wcsset(struct wcsprm *wcs)
     }
 
     // PVi_ma keyvalues.
-    for (k = 0; k < wcs->npv; k++) {
+    for (int k = 0; k < wcs->npv; k++) {
       if (wcs->pv[k].i == 0) {
         // From a PROJPn keyword.
         wcs->pv[k].i = wcs->lat + 1;
       }
 
-      i = wcs->pv[k].i - 1;
-      m = wcs->pv[k].m;
+      int i = wcs->pv[k].i - 1;
+      int m = wcs->pv[k].m;
 
       if (i == wcs->lat) {
         // PVi_ma associated with latitude axis.
@@ -2396,9 +2382,9 @@ int wcsset(struct wcsprm *wcs)
     wcs->lonpole = wcscel->ref[2];
     wcs->latpole = wcscel->ref[3];
 
-    for (k = 0; k < wcs->npv; k++) {
-      i = wcs->pv[k].i - 1;
-      m = wcs->pv[k].m;
+    for (int k = 0; k < wcs->npv; k++) {
+      int i = wcs->pv[k].i - 1;
+      int m = wcs->pv[k].m;
 
       if (i == wcs->lng) {
         switch (m) {
@@ -2422,6 +2408,8 @@ int wcsset(struct wcsprm *wcs)
 
   // Non-linear spectral axis present?
   if (wcs->spec >= 0 && wcs->types[wcs->spec] == 3300) {
+    char scode[4], stype[5];
+    struct spcprm *wcsspc = &(wcs->spc);
     spcini(wcsspc);
     if ((status = spctype(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0, 0x0,
                           0x0, 0x0, err))) {
@@ -2436,9 +2424,9 @@ int wcsset(struct wcsprm *wcs)
     wcsspc->restwav = wcs->restwav;
 
     // PVi_ma keyvalues.
-    for (k = 0; k < wcs->npv; k++) {
-      i = wcs->pv[k].i - 1;
-      m = wcs->pv[k].m;
+    for (int k = 0; k < wcs->npv; k++) {
+      int i = wcs->pv[k].i - 1;
+      int m = wcs->pv[k].m;
 
       if (i == wcs->spec) {
         // PVi_ma associated with grism axis.
@@ -2456,23 +2444,23 @@ int wcsset(struct wcsprm *wcs)
 
 
   // Tabular axes present?
-  for (j = 0; j < wcs->ntab; j++) {
-    if ((status = tabset(wcs->tab + j))) {
+  for (int itab = 0; itab < wcs->ntab; itab++) {
+    if ((status = tabset(wcs->tab + itab))) {
       return wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
     }
   }
 
 
   // Initialize the linear transformation.
-  wcs->altlin &= 7;
+  wcs->altlin &= 15;
   if (wcs->altlin > 1 && !(wcs->altlin & 1)) {
-    pc = wcs->pc;
+    double *pc = wcs->pc;
 
-    if (wcs->altlin & 2) {
+    if ((wcs->altlin & 2) && !(wcs->altlin & 8)) {
       // Copy CDi_ja to PCi_ja and reset CDELTia.
-      cd = wcs->cd;
-      for (i = 0; i < naxis; i++) {
-        for (j = 0; j < naxis; j++) {
+      double *cd = wcs->cd;
+      for (int i = 0; i < naxis; i++) {
+        for (int j = 0; j < naxis; j++) {
           *(pc++) = *(cd++);
         }
         wcs->cdelt[i] = 1.0;
@@ -2480,14 +2468,15 @@ int wcsset(struct wcsprm *wcs)
 
     } else if (wcs->altlin & 4) {
       // Construct PCi_ja from CROTAia.
+      int i, j;
       if ((i = wcs->lng) >= 0 && (j = wcs->lat) >= 0) {
-        rho = wcs->crota[j];
+        double rho = wcs->crota[j];
 
         if (wcs->cdelt[i] == 0.0) {
           return wcserr_set(WCSERR_SET(WCSERR_SINGULAR_MTX),
             "Singular transformation matrix, CDELT%d is zero", i+1);
         }
-        lambda = wcs->cdelt[j]/wcs->cdelt[i];
+        double lambda = wcs->cdelt[j]/wcs->cdelt[i];
 
         *(pc + i*naxis + i) = *(pc + j*naxis + j) = cosd(rho);
         *(pc + i*naxis + j) = *(pc + j*naxis + i) = sind(rho);
@@ -2543,7 +2532,7 @@ int wcsset(struct wcsprm *wcs)
   if (wcs->alt[0] == '\0') wcs->alt[0] = ' ';
   memset(wcs->alt+1, '\0', 3);
 
-  for (i = 0; i < naxis; i++) {
+  for (int i = 0; i < naxis; i++) {
     wcsutil_null_fill(72, wcs->cname[i]);
   }
   wcsutil_null_fill(72, wcs->wcsname);
@@ -2591,10 +2580,9 @@ int wcs_types(struct wcsprm *wcs)
   const char *alt = "";
   char ctypei[16], pcode[4], requir[16], scode[4], specsys[9];
   int i, j, m, naxis, *ndx = 0x0, type;
-  struct wcserr **err;
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
-  err = &(wcs->err);
+  struct wcserr **err = &(wcs->err);
 
   // Parse the CTYPEia keyvalues.
   pcode[0]  = '\0';
