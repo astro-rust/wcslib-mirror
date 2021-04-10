@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 7.5.1.2 2021/04/09 03:54:49 mcalabre Exp $
+  $Id: wcs.h,v 7.5.1.3 2021/04/10 14:25:00 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.5 - C routines that implement the FITS World Coordinate System
@@ -1266,14 +1266,21 @@
 *       CROTAi and CDELTia may formally co-exist with CDi_ja but if so are to
 *       be ignored.
 *
-*     CDi_ja and CROTAi keywords, if found, are to be stored in the
-*     wcsprm::cd and wcsprm::crota arrays which are dimensioned similarly to
-*     wcsprm::pc and wcsprm::cdelt.  FITS
-*     header parsers should use the following procedure:
+*     - Bit 3: PCi_ja + CDELTia was derived from CDi_ja by wcspcx().
 *
-*     - Whenever a PCi_ja  keyword is encountered: altlin |= 1;
+*       This bit is set by wcspcx() when it derives PCi_ja and CDELTia from
+*       CDi_ja via an orthonormal decomposition.  In particular, it signals
+*       wcsset() not to replace PCi_ja by a copy of CDi_ja with CDELTia set
+*       to unity.
 *
-*     - Whenever a CDi_ja  keyword is encountered: altlin |= 2;
+*     CDi_ja and CROTAi keywords, if found, are to be stored in the wcsprm::cd
+*     and wcsprm::crota arrays which are dimensioned similarly to wcsprm::pc
+*     and wcsprm::cdelt.  FITS header parsers should use the following
+*     procedure:
+*
+*     - Whenever a PCi_ja keyword is encountered: altlin |= 1;
+*
+*     - Whenever a CDi_ja keyword is encountered: altlin |= 2;
 *
 *     - Whenever a CROTAi keyword is encountered: altlin |= 4;
 *
@@ -1282,8 +1289,9 @@
 *
 *     These alternate specifications of the linear transformation matrix are
 *     translated immediately to PCi_ja by wcsset() and are invisible to the
-*     lower-level WCSLIB routines.  In particular, wcsset() resets
-*     wcsprm::cdelt to unity if CDi_ja is present (and no PCi_ja).
+*     lower-level WCSLIB routines.  In particular, unless bit 3 is also set,
+*     wcsset() resets wcsprm::cdelt to unity if CDi_ja is present (and no
+*     PCi_ja).
 *
 *     If CROTAi are present but none is associated with the latitude axis
 *     (and no PCi_ja or CDi_ja), then wcsset() reverts to a unity PCi_ja
@@ -1981,8 +1989,8 @@ struct wcsprm {
   double *cd;			// CDi_ja linear transformation matrix.
   double *crota;		// CROTAi keyvalues for each coord axis.
   int    altlin;		// Alternative representations
-				//   Bit 0: PCi_ja  is present,
-				//   Bit 1: CDi_ja  is present,
+				//   Bit 0: PCi_ja is present,
+				//   Bit 1: CDi_ja is present,
 				//   Bit 2: CROTAi is present.
   int    velref;		// AIPS velocity code, VELREF.
 
