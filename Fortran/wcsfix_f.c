@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: wcsfix_f.c,v 7.5.1.2 2021/04/10 14:19:17 mcalabre Exp $
 *===========================================================================*/
 
 #include <wcsfix.h>
@@ -97,4 +97,12 @@ int cylfix_(const int naxis[], int *wcs)
 
 {
   return cylfix(naxis, (struct wcsprm *)wcs);
+}
+
+//----------------------------------------------------------------------------
+
+int wcspcx_(int *wcs, int *dopc, int *permute, double rotn[2])
+
+{
+  return wcspcx((struct wcsprm *)wcs, *dopc, *permute, rotn);
 }

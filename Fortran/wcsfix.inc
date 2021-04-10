@@ -20,15 +20,15 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsfix.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: wcsfix.inc,v 7.5.1.2 2021/04/10 14:19:17 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  WCSFIX, CDFIX, DATFIX, OBSFIX, UNITFIX, SPCFIX, CELFIX,
-     :          CYLFIX
+     :          CYLFIX, WCSPCX
 
       INTEGER   WCSFIX, CDFIX, DATFIX, OBSFIX, UNITFIX, SPCFIX, CELFIX,
-     :          CYLFIX
+     :          CYLFIX, WCSPCX
 
 *     Flag bits for the RELAX argument.
       INTEGER   WCSFIX_CD, WCSFIX_DAT, WCSFIX_OBS, WCSFIX_UNIT,
