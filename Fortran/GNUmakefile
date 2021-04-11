@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+# $Id: GNUmakefile,v 7.5.1.2 2021/04/11 08:13:58 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -86,18 +86,29 @@ TEST_B := tpih2
 TESTS  := $(TEST_N)
 
 # Do we have CFITSIO?
-ifneq "$(CFITSIOINC)$(CFITSIOLIB)" ""
+DO_CFITSIO := 1
+ifeq "$(CFITSIOLIB)" ""
+  DO_CFITSIO := 0
+endif
+
+ifeq "$(DO_CFITSIO)" "1"
   # Yes, add test programs that use it.
-  TESTS   += $(TEST_C)
+  TESTS += $(TEST_C)
   CFITSIO_CFLAGS := $(filter-out -Wpadded,$(CFLAGS))
 endif
 
 # Do we have PGPLOT?
+DO_PGPLOT := 0
 ifneq "$(CHECK)" "nopgplot"
-ifneq "$(PGPLOTINC)$(PGPLOTLIB)" ""
-  # Yes, add test programs that use it.
-  TESTS   += $(TEST_P) $(TEST_B)
-endif
+  DO_PGPLOT := 1
+  ifeq "$(PGPLOTLIB)" ""
+    DO_PGPLOT := 0
+  endif
+
+  ifeq "$(DO_PGPLOT)" "1"
+    # Yes, add test programs that use it.
+    TESTS += $(TEST_P) $(TEST_B)
+  endif
 endif
 
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
@@ -364,6 +375,8 @@ GNUmakefile : ../makedefs ;
 
 show ::
 	-@ echo '  MODULES     := $(MODULES)'
+	-@ echo '  DO_CFITSIO  := $(DO_CFITSIO)'
+	-@ echo '  DO_PGPLOT   := $(DO_PGPLOT)'
 	-@ echo '  TESTS       := $(TESTS)'
 
 # Dependencies (use the %.d pattern rule to list them)
