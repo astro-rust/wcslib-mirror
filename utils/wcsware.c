@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.5.1.2 2021/04/07 08:32:41 mcalabre Exp $
+  $Id: wcsware.c,v 7.5.1.3 2021/04/13 09:47:14 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -50,6 +50,12 @@ char usage[] =
 "               alphabetically following the primary representation.\n"
 "  -b           Use wcsbth() for primary image headers, normally wcspih()\n"
 "               is used.  (Implies -i.)\n"
+"  -c           Apply wcspcx() to the wcsprm struct to decompose CDi_ja\n"
+"               into PCi_ja and CDELTia.\n"
+"  -cp          As for -c, and also unscramble axes.\n"
+"  -C           As for -c, decompose CDi_ja if present, otherwise recompose\n"
+"               PCi_ja and CDELTia.\n"
+"  -Cp          As for -C, and also unscramble axes.\n"
 "  -f           Apply wcsfix() to the header.\n"
 "  -h<hdu>      Move to HDU number (1-relative) which is expected to\n"
 "               contain an image array.  Overrides cfitsio extended\n"
@@ -57,6 +63,7 @@ char usage[] =
 "  -i           Allow image header WCS keywords in binary table headers.\n"
 "  -l           Validate (lint) the WCS keyrecords in the specified FITS\n"
 "               header for conformance to the WCS standard.  (Implies -s.)\n"
+"  -m           Apply wcstrim() to the wcsprm struct.\n"
 "  -o           Use wcshdo() to translate the wcsprm struct into a FITS\n"
 "               header and print it.\n"
 "  -p           Print the struct(s) using wcsprt() (default operation).\n"
@@ -72,7 +79,9 @@ char usage[] =
 "  -w           Convert world coordinates, obtained from stdin, to pixel\n"
 "               coordinates using wcss2p().\n"
 "  -x           Convert pixel coordinates, obtained from stdin, to world\n"
-"               coordinates using wcsp2s().\n";
+"               coordinates using wcsp2s().\n"
+"  -z           Print the size of the wcsprm struct, including allocated\n"
+"               memory.";
 
 #include <ctype.h>
 #include <stdio.h>
@@ -82,6 +91,7 @@ char usage[] =
 
 #include <fitsio.h>
 
+#include <tab.h>
 #include <wcs.h>
 #include <wcshdr.h>
 #include <wcsfix.h>
@@ -98,8 +108,12 @@ int main(int argc, char **argv)
   int dofix  =  0;
   int dohdr  =  0;
   int dolint =  0;
+  int dopcx  =  0;
+  int doperm =  0;
   int dopix  =  0;
   int doprt  =  0;
+  int dosize =  0;
+  int dotrim =  0;
   int dowrld =  0;
   int hdunum =  0;
   int relax  = WCSHDR_all;
@@ -125,6 +139,18 @@ int main(int argc, char **argv)
       allimg = 1;
       break;
 
+    case 'c':
+      // Apply wcspcx().
+      dopcx  = 1;
+      doperm = (argv[i][2] == 'p');
+      break;
+
+    case 'C':
+      // Apply wcspcx() with dopc == 1.
+      dopcx  = 2;
+      doperm = (argv[i][2] == 'p');
+      break;
+
     case 'f':
       // Apply wcsfix().
       dofix  = 1;
@@ -147,6 +173,11 @@ int main(int argc, char **argv)
       relax  = WCSHDR_strict;
       ctrl   = 3;
       dolint = 1;
+      break;
+
+    case 'm':
+      // Apply wcstrim().
+      dotrim = 1;
       break;
 
     case 'o':
@@ -192,6 +223,10 @@ int main(int argc, char **argv)
 
     case 'x':
       dopix  = 1;
+      break;
+
+    case 'z':
+      dosize = 1;
       break;
 
     default:
@@ -368,11 +403,42 @@ int main(int argc, char **argv)
       continue;
     }
 
-    // Get WCSNAME out of the wcsprm struct.
+    // Decompose CDi_ja, or recompose PCi_ja and CDELTia?
+    if (dopcx) {
+      if (dopcx == 1 || !((wcs+i)->altlin & 1)) {
+        wcsprintf("Decomposing CDi_ja into PCi_ja and CDELTia");
+      } else {
+        wcsprintf("Recomposing PCi_ja and CDELTia");
+      }
+
+      if (doperm) {
+        wcsprintf(" with axis permutation");
+      }
+      wcsprintf(".\n");
+
+      double rotn[2];
+      if (wcspcx(wcs+i, dopcx-1, doperm, rotn)) {
+        wcsperr(wcs+i, "");
+        continue;
+      }
+
+      wcsprintf("Rotation of celestial axis basis vectors (deg): "
+        "%10.5f, %10.5f\n", rotn[0], rotn[1]);
+    }
+
+    // Apply wcstrim()?
+    if (dotrim) {
+      if (wcstrim(wcs+i)) {
+        wcsperr(wcs+i, "");
+        continue;
+      }
+    }
+
+    // Extract WCSNAME from the wcsprm struct.
     char wcsname[72];
     strcpy(wcsname, wcs[i].wcsname);
 
-    // Print the struct as a FITS header.
+    // Print the struct as a FITS header?
     if (dohdr) {
       if (wcshdo(WCSHDO_all, wcs+i, &nkeyrec, &header)) {
         wcsperr(wcs+i, "");
@@ -388,7 +454,7 @@ int main(int argc, char **argv)
       free(header);
     }
 
-    // Print the struct.
+    // Print the struct?
     if (doprt) {
       if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
         if (strlen(wcsname)) {
@@ -399,6 +465,46 @@ int main(int argc, char **argv)
         wcsprt(wcs+i);
       }
     }
+
+    // Print full size of the struct.
+    if (dosize) {
+      int sizes[2];
+      wcssize(wcs+i, sizes);
+      wcsprintf("\nSize of wcsprm struct: %4d (base), plus allocated memory: "
+        "%4d, total: %4d (bytes).\n", sizes[0], sizes[1], sizes[0] + sizes[1]);
+      wcsprintf("Constituent structs (prjprm is included in celprm):\n");
+
+      auxsize((wcs+i)->aux, sizes);
+      wcsprintf("        auxprm struct: %4d\n", sizes[0]);
+
+      for (int itab = 0; itab < (wcs+i)->ntab; itab++) {
+        tabsize((wcs+i)->tab + itab, sizes);
+        wcsprintf("        tabprm struct: %4d (base), plus allocated memory: "
+          "%4d, total: %4d (bytes).\n", sizes[0], sizes[1],
+          sizes[0] + sizes[1]);
+      }
+
+      linsize(&((wcs+i)->lin), sizes);
+      wcsprintf("        linprm struct: %4d (base), plus allocated memory: "
+        "%4d, total: %4d (bytes).\n", sizes[0], sizes[1],
+        sizes[0] + sizes[1]);
+
+      celsize(&((wcs+i)->cel), sizes);
+      wcsprintf("        celprm struct: %4d (base), plus allocated memory: "
+        "%4d, total: %4d (bytes).\n", sizes[0], sizes[1],
+        sizes[0] + sizes[1]);
+
+      prjsize(&((wcs+i)->cel.prj), sizes);
+      wcsprintf("        prjprm struct: %4d (base), plus allocated memory: "
+        "%4d, total: %4d (bytes).\n", sizes[0], sizes[1],
+        sizes[0] + sizes[1]);
+
+      spcsize(&((wcs+i)->spc), sizes);
+      wcsprintf("        spcprm struct: %4d (base), plus allocated memory: "
+        "%4d, total: %4d (bytes).\n", sizes[0], sizes[1],
+        sizes[0] + sizes[1]);
+    }
+
 
     // Transform coordinates?
     if (dopix || dowrld) {
@@ -440,7 +546,7 @@ int main(int argc, char **argv)
           }
 
           while (fgetc(stdin) != '\n');
- 
+
           if (!ok) {
             wcsprintf("Input error, please try again.\n");
             continue;
