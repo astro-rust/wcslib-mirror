@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: spc_f.c,v 7.5.1.2 2021/04/13 08:45:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -42,6 +42,7 @@
 
 #define spcini_  F77_FUNC(spcini,  SPCINI)
 #define spcfree_ F77_FUNC(spcfree, SPCFREE)
+#define spcsize_ F77_FUNC(spcsize, SPCSIZE)
 #define spcprt_  F77_FUNC(spcprt,  SPCPRT)
 #define spcperr_ F77_FUNC(spcperr, SPCPERR)
 #define spcset_  F77_FUNC(spcset,  SPCSET)
@@ -238,6 +239,14 @@ int spcfree_(int *spc)
 
 {
   return spcfree((struct spcprm *)spc);
+}
+
+//----------------------------------------------------------------------------
+
+int spcsize_(const int *spc, int sizes[2])
+
+{
+  return spcsize((const struct spcprm *)spc, sizes);
 }
 
 //----------------------------------------------------------------------------
