@@ -20,18 +20,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: cel.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: cel.inc,v 7.5.1.2 2021/04/13 08:39:08 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  CELPUT, CELPTC,  CELPTD, CELPTI,
-     :          CELGET, CELGTC,  CELGTD, CELGTI,
-     :          CELINI, CELFREE, CELPRT, CELPERR,
+      EXTERNAL  CELPUT, CELPTC,  CELPTD,  CELPTI,
+     :          CELGET, CELGTC,  CELGTD,  CELGTI,
+     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
-      INTEGER   CELPUT, CELPTC,  CELPTD, CELPTI,
-     :          CELGET, CELGTC,  CELGTD, CELGTI,
-     :          CELINI, CELFREE, CELPRT, CELPERR,
+      INTEGER   CELPUT, CELPTC,  CELPTD,  CELPTI,
+     :          CELGET, CELGTC,  CELGTD,  CELGTI,
+     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
 *     Length of the CELPRM data structure (INTEGER array) on 64-bit
