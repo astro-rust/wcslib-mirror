@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: dis.inc,v 7.5.1.2 2021/04/13 08:40:12 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -28,7 +28,7 @@
      :          DISPUT, DISPTC,  DISPTD,  DISPTI,
      :          DISGET, DISGTC,  DISGTD,  DISGTI,
      :          DISNDP, DPFILL,  DPKEYI,  DPKEYD,
-     :          DISINI, DISINIT, DISCPY,  DISFREE,
+     :          DISINI, DISINIT, DISCPY,  DISFREE, DISSIZE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P,  DISWARP
 
@@ -36,7 +36,7 @@
      :          DISPUT, DISPTC,  DISPTD, DISPTI,
      :          DISGET, DISGTC,  DISGTD, DISGTI,
      :          DISNDP, DPFILL,  DPKEYI, DPKEYD,
-     :          DISINI, DISINIT, DISCPY, DISFREE,
+     :          DISINI, DISINIT, DISCPY, DISFREE, DISSIZE,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P, DISWARP
 

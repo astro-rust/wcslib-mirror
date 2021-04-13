@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: dis_f.c,v 7.5.1.2 2021/04/13 08:40:12 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -61,6 +61,7 @@
 #define disinit_  F77_FUNC(disinit,  DISINIT)
 #define discpy_   F77_FUNC(discpy,   DISCPY)
 #define disfree_  F77_FUNC(disfree,  DISFREE)
+#define dissize_  F77_FUNC(dissize,  DISSIZE)
 #define disprt_   F77_FUNC(disprt,   DISPRT)
 #define disperr_  F77_FUNC(disperr,  DISPERR)
 #define dishdo_   F77_FUNC(dishdo,   DISHDO)
@@ -449,6 +450,14 @@ int disfree_(const int *deref, int *dis)
   }
 
   return disfree(disp);
+}
+
+//----------------------------------------------------------------------------
+
+int dissize_(const int *dis, int sizes[2])
+
+{
+  return dissize((const struct disprm *)dis, sizes);
 }
 
 //----------------------------------------------------------------------------
