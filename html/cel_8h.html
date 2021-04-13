@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.5</span>
+   &#160;<span id="projectnumber">7.6</span>
    </div>
   </td>
  </tr>
@@ -107,6 +107,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a39bb7bf8e545c200191d51884ecfb89b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">celfree</a> (struct <a class="el" href="structcelprm.html">celprm</a> *cel)</td></tr>
 <tr class="memdesc:a39bb7bf8e545c200191d51884ecfb89b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct.  <a href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b">More...</a><br /></td></tr>
 <tr class="separator:a39bb7bf8e545c200191d51884ecfb89b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8b30f878e56ba62ca7f411e8275e0484"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cel_8h.html#a8b30f878e56ba62ca7f411e8275e0484">celsize</a> (const struct <a class="el" href="structcelprm.html">celprm</a> *cel, int sizes[2])</td></tr>
+<tr class="memdesc:a8b30f878e56ba62ca7f411e8275e0484"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the size of a <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct.  <a href="cel_8h.html#a8b30f878e56ba62ca7f411e8275e0484">More...</a><br /></td></tr>
+<tr class="separator:a8b30f878e56ba62ca7f411e8275e0484"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adb2e4565f61a9de5fe278d9035850dc3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="cel_8h.html#adb2e4565f61a9de5fe278d9035850dc3">celprt</a> (const struct <a class="el" href="structcelprm.html">celprm</a> *cel)</td></tr>
 <tr class="memdesc:adb2e4565f61a9de5fe278d9035850dc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print routine for the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct.  <a href="cel_8h.html#adb2e4565f61a9de5fe278d9035850dc3">More...</a><br /></td></tr>
 <tr class="separator:adb2e4565f61a9de5fe278d9035850dc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -135,7 +138,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">&quot;Representations of celestial coordinates in FITS&quot;</span>,</div>
 <div class="line">Calabretta, M.R., &amp; Greisen, E.W. 2002, A&amp;A, 395, 1077 (WCS Paper II)</div>
 </div><!-- fragment --><p>These routines define methods to be used for computing celestial world coordinates from intermediate world coordinates (a linear transformation of image pixel coordinates), and vice versa. They are based on the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct which contains all information needed for the computations. This struct contains some elements that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p>Routine <a class="el" href="cel_8h.html#a1fe1b137ade45ea28e61f44d4708fb77" title="Default constructor for the celprm struct.">celini()</a> is provided to initialize the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct with default values, <a class="el" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct.">celfree()</a> reclaims any memory that may have been allocated to store an error message, and <a class="el" href="cel_8h.html#adb2e4565f61a9de5fe278d9035850dc3" title="Print routine for the celprm struct.">celprt()</a> prints its contents.</p>
+<p>Routine <a class="el" href="cel_8h.html#a1fe1b137ade45ea28e61f44d4708fb77" title="Default constructor for the celprm struct.">celini()</a> is provided to initialize the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct with default values, <a class="el" href="cel_8h.html#a39bb7bf8e545c200191d51884ecfb89b" title="Destructor for the celprm struct.">celfree()</a> reclaims any memory that may have been allocated to store an error message, <a class="el" href="cel_8h.html#a8b30f878e56ba62ca7f411e8275e0484" title="Compute the size of a celprm struct.">celsize()</a> computes its total size including allocated memory, and <a class="el" href="cel_8h.html#adb2e4565f61a9de5fe278d9035850dc3" title="Print routine for the celprm struct.">celprt()</a> prints its contents.</p>
 <p><a class="el" href="cel_8h.html#a8a8c50a25396bc2d8ff9b3a4e6d6e4c8" title="Print error messages from a celprm struct.">celperr()</a> prints the error message(s), if any, stored in a <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct and the prjprm struct that it contains.</p>
 <p>A setup routine, <a class="el" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6" title="Setup routine for the celprm struct.">celset()</a>, computes intermediate values in the <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6" title="Setup routine for the celprm struct.">celset()</a> but it need not be called explicitly - refer to the explanation of <a class="el" href="structcelprm.html#a408a39c1d060d5b32f884f8a8c60aaa2">celprm::flag</a>.</p>
 <p><a class="el" href="cel_8h.html#a1fe7f134670262eb54b6049c0275a27b" title="Pixel-to-world celestial transformation.">celx2s()</a> and <a class="el" href="cel_8h.html#a6661c05703158b0808038b7d551f1ea1" title="World-to-pixel celestial transformation.">cels2x()</a> implement the WCS celestial coordinate transformations. In fact, they are high level driver routines for the lower level spherical coordinate rotation and projection routines described in <a class="el" href="sph_8h.html">sph.h</a> and <a class="el" href="prj_8h.html">prj.h</a>. </p>
@@ -311,6 +314,48 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
 <li>0: Success.</li>
 <li>1: Null <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> pointer passed. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a8b30f878e56ba62ca7f411e8275e0484"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b30f878e56ba62ca7f411e8275e0484">&#9670;&nbsp;</a></span>celsize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int celsize </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structcelprm.html">celprm</a> *&#160;</td>
+          <td class="paramname"><em>cel</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>sizes</em>[2]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>celsize</b>() computes the full size of a <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a> struct, including allocated memory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">cel</td><td>Celestial transformation parameters. <br  />
+ If NULL, the base size of the struct and the allocated size are both set to zero.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">sizes</td><td>The first element is the base size of the struct as returned by sizeof(struct <a class="el" href="structcelprm.html" title="Celestial transformation parameters.">celprm</a>). The second element is the total allocated size, in bytes. This figure includes memory allocated for the constituent struct, <a class="el" href="structcelprm.html#a1b9cbfd7cfa2306464d57dc4acd03b06">celprm::err</a>. <br  />
+ It is not an error for the struct not to have been set up via <a class="el" href="cel_8h.html#ab0f67d1727750616f71c7bfcb3a037b6" title="Setup routine for the celprm struct.">celset()</a>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
 </ul>
 </dd></dl>
 
@@ -678,7 +723,7 @@ Variables</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

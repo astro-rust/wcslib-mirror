@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+  $Id: wcserr_f.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -35,6 +35,7 @@
 #define wcserr_gti_  F77_FUNC(wcserr_gti, WCSERR_GTI)
 
 #define wcserr_enable_  F77_FUNC(wcserr_enable, WCSERR_ENABLE)
+#define wcserr_size_    F77_FUNC(wcserr_size, WCSERR_SIZE)
 #define wcserr_prt_     F77_FUNC(wcserr_prt, WCSERR_PRT)
 #define wcserr_clear_   F77_FUNC(wcserr_clear, WCSERR_CLEAR)
 
@@ -105,6 +106,14 @@ int wcserr_enable_(const int *enable)
 
 {
   return wcserr_enable(*enable);
+}
+
+//----------------------------------------------------------------------------
+
+int wcserr_size_(const int *err, int sizes[2])
+
+{
+  return wcserr_size((const struct wcserr *)err, sizes);
 }
 
 //----------------------------------------------------------------------------

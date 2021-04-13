@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+  $Id: wcsfix_f.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <wcsfix.h>
@@ -97,4 +97,12 @@ int cylfix_(const int naxis[], int *wcs)
 
 {
   return cylfix(naxis, (struct wcsprm *)wcs);
+}
+
+//----------------------------------------------------------------------------
+
+int wcspcx_(int *wcs, int *dopc, int *permute, double rotn[2])
+
+{
+  return wcspcx((struct wcsprm *)wcs, *dopc, *permute, rotn);
 }

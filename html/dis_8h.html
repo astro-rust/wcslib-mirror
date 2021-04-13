@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.5</span>
+   &#160;<span id="projectnumber">7.6</span>
    </div>
   </td>
  </tr>
@@ -116,6 +116,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a83b98d0f6429f4f19024675645026187"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187">disfree</a> (struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:a83b98d0f6429f4f19024675645026187"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct.  <a href="dis_8h.html#a83b98d0f6429f4f19024675645026187">More...</a><br /></td></tr>
 <tr class="separator:a83b98d0f6429f4f19024675645026187"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6f07892abc6d9d73ee9017750dc7bd8d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#a6f07892abc6d9d73ee9017750dc7bd8d">dissize</a> (const struct <a class="el" href="structdisprm.html">disprm</a> *dis, int sizes[2])</td></tr>
+<tr class="memdesc:a6f07892abc6d9d73ee9017750dc7bd8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the size of a <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct.  <a href="dis_8h.html#a6f07892abc6d9d73ee9017750dc7bd8d">More...</a><br /></td></tr>
+<tr class="separator:a6f07892abc6d9d73ee9017750dc7bd8d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aeee35e0d5183e74f20c64526d908886b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b">disprt</a> (const struct <a class="el" href="structdisprm.html">disprm</a> *dis)</td></tr>
 <tr class="memdesc:aeee35e0d5183e74f20c64526d908886b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print routine for the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct.  <a href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b">More...</a><br /></td></tr>
 <tr class="separator:aeee35e0d5183e74f20c64526d908886b"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -243,7 +246,7 @@ In addition to the above, some historical distortion functions have further idio
 <p><b>Summary of the dis routines:</b> <br  />
 These routines apply the distortion functions defined by the extension to the FITS WCS standard proposed in Paper IV. They are based on the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
 <p><a class="el" href="dis_8h.html#a44e73dd6831a2eb25f09d316d175875f" title="Fill the contents of a dpkey struct.">dpfill()</a>, <a class="el" href="dis_8h.html#a5fab5cff95ef5e505314a6fb67325074" title="Get the data value in a dpkey struct as int.">dpkeyi()</a>, and <a class="el" href="dis_8h.html#a2181881844241449382477a5c2723082" title="Get the data value in a dpkey struct as double.">dpkeyd()</a> are provided to manage the dpkey struct.</p>
-<p><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia.">disndp()</a>, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct.">disini()</a>, <a class="el" href="dis_8h.html#a3e0e67bdd01c86eede779de63249c703" title="Default constructor for the disprm struct.">disinit()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct.">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct.">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct, and another, <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct.">disprt()</a>, prints its contents.</p>
+<p><a class="el" href="dis_8h.html#aa5486b870327544f7423ad2751fb4120" title="Memory allocation for DPja and DQia.">disndp()</a>, <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct.">disini()</a>, <a class="el" href="dis_8h.html#a3e0e67bdd01c86eede779de63249c703" title="Default constructor for the disprm struct.">disinit()</a>, <a class="el" href="dis_8h.html#a42e03676a3def43ef6b936cd7beb4dd5" title="Copy routine for the disprm struct.">discpy()</a>, and <a class="el" href="dis_8h.html#a83b98d0f6429f4f19024675645026187" title="Destructor for the disprm struct.">disfree()</a> are provided to manage the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct, <a class="el" href="dis_8h.html#a6f07892abc6d9d73ee9017750dc7bd8d" title="Compute the size of a disprm struct.">dissize()</a> computes its total size including allocated memory, and <a class="el" href="dis_8h.html#aeee35e0d5183e74f20c64526d908886b" title="Print routine for the disprm struct.">disprt()</a> prints its contents.</p>
 <p><a class="el" href="dis_8h.html#acc9e98282026d5a249c450f2d2c0f2f4" title="Print error messages from a disprm struct.">disperr()</a> prints the error message(s) (if any) stored in a <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct.</p>
 <p><a class="el" href="wcshdr_8h.html#ace387e4a5f6c519ad2a0e1fdebe62381" title="Write out a wcsprm struct as a FITS header.">wcshdo()</a> normally writes <code><b>SIP</b></code> and <code><b>TPV</b></code> headers in their native form if at all possible. However, <a class="el" href="dis_8h.html#ab69a8e21c3a3b7409458f681bd6ac888" title="write FITS headers using TPD.">dishdo()</a> may be used to set a flag that tells it to write the header in the form of the <code><b>TPD</b></code> translation used internally.</p>
 <p>A setup routine, <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct.">disset()</a>, computes intermediate values in the <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct.">disset()</a>, though <a class="el" href="dis_8h.html#ad1bdf4497eb4513ca8431e1baa419041" title="Setup routine for the disprm struct.">disset()</a> need not be called explicitly - refer to the explanation of <a class="el" href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a>.</p>
@@ -672,6 +675,48 @@ These routines apply the distortion functions defined by the extension to the FI
 
 </div>
 </div>
+<a id="a6f07892abc6d9d73ee9017750dc7bd8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f07892abc6d9d73ee9017750dc7bd8d">&#9670;&nbsp;</a></span>dissize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int dissize </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structdisprm.html">disprm</a> *&#160;</td>
+          <td class="paramname"><em>dis</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>sizes</em>[2]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>dissize</b>() computes the full size of a <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a> struct, including allocated memory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">dis</td><td>Distortion function parameters. <br  />
+ If NULL, the base size of the struct and the allocated size are both set to zero.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">sizes</td><td>The first element is the base size of the struct as returned by sizeof(struct <a class="el" href="structdisprm.html" title="Distortion parameters.">disprm</a>). The second element is the total allocated size, in bytes, assuming that the allocation was done by <a class="el" href="dis_8h.html#a8896e2a5330e55cd85da4a28ed6ee463" title="Default constructor for the disprm struct.">disini()</a>. This figure includes memory allocated for members of constituent structs, such as <a class="el" href="structdisprm.html#a71567452603ef3effc07877e7366a5b2">disprm::dp</a>. <br  />
+ It is not an error for the struct not to have been set up via <a class="el" href="tab_8h.html#a519e8e4503f7c41c0f99e8597171c97f" title="Setup routine for the tabprm struct.">tabset()</a>, which normally results in additional memory allocation.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
 <a id="aeee35e0d5183e74f20c64526d908886b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeee35e0d5183e74f20c64526d908886b">&#9670;&nbsp;</a></span>disprt()</h2>
 
@@ -1044,7 +1089,7 @@ These routines apply the distortion functions defined by the extension to the FI
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

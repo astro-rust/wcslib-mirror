@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.5</span>
+   &#160;<span id="projectnumber">7.6</span>
    </div>
   </td>
  </tr>
@@ -160,6 +160,7 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<a class="el" href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fa88e600163f719a759d3569bf1548109e">WCSERR_BAD_SUBIMAGE</a> = 12
 , <a class="el" href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fa37c8aa0aedc12c63df08f39cb7177ff7">WCSERR_NON_SEPARABLE</a> = 13
+, <a class="el" href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fab4762a0c9a51284be7259a14ab63496b">WCSERR_UNSET</a> = 14
 <br />
  }</td></tr>
 <tr class="separator:a158615aa1622d8feedd228795ff9a25f"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -190,6 +191,15 @@ Functions</h2></td></tr>
 <tr class="memitem:a4ab38bc642c4656f62c43acf84a849f1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">wcsfree</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs)</td></tr>
 <tr class="memdesc:a4ab38bc642c4656f62c43acf84a849f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the wcsprm struct.  <a href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1">More...</a><br /></td></tr>
 <tr class="separator:a4ab38bc642c4656f62c43acf84a849f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aabfe985b365a14d529d43fc6a4c6fe9b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#aabfe985b365a14d529d43fc6a4c6fe9b">wcstrim</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs)</td></tr>
+<tr class="memdesc:aabfe985b365a14d529d43fc6a4c6fe9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Free unused arrays in the wcsprm struct.  <a href="wcs_8h.html#aabfe985b365a14d529d43fc6a4c6fe9b">More...</a><br /></td></tr>
+<tr class="separator:aabfe985b365a14d529d43fc6a4c6fe9b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a3a0875a1f9479f6929ad129b0200d09b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a3a0875a1f9479f6929ad129b0200d09b">wcssize</a> (const struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int sizes[2])</td></tr>
+<tr class="memdesc:a3a0875a1f9479f6929ad129b0200d09b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the size of a wcsprm struct.  <a href="wcs_8h.html#a3a0875a1f9479f6929ad129b0200d09b">More...</a><br /></td></tr>
+<tr class="separator:a3a0875a1f9479f6929ad129b0200d09b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4c84e6786212077fbecc0fc883656dcb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a4c84e6786212077fbecc0fc883656dcb">auxsize</a> (const struct <a class="el" href="structauxprm.html">auxprm</a> *aux, int sizes[2])</td></tr>
+<tr class="memdesc:a4c84e6786212077fbecc0fc883656dcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the size of a auxprm struct.  <a href="wcs_8h.html#a4c84e6786212077fbecc0fc883656dcb">More...</a><br /></td></tr>
+<tr class="separator:a4c84e6786212077fbecc0fc883656dcb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab9aeb8cf1afb1bfb22e989580d90fca8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8">wcsprt</a> (const struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs)</td></tr>
 <tr class="memdesc:ab9aeb8cf1afb1bfb22e989580d90fca8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print routine for the wcsprm struct.  <a href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8">More...</a><br /></td></tr>
 <tr class="separator:ab9aeb8cf1afb1bfb22e989580d90fca8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -252,7 +262,7 @@ Variables</h2></td></tr>
 <div class="line">Rots, A.H., Bunclark, P.S., Calabretta, M.R., Allen, S.L.,</div>
 <div class="line">Manchester, R.N., &amp; Thompson, W.T. 2015, A&amp;A, 574, A36 (WCS Paper VII)</div>
 </div><!-- fragment --><p>These routines are based on the wcsprm struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p><a class="el" href="wcs_8h.html#a42b2578d76ace7ca6114d82b7ae46a89" title="Memory allocation for PVi_ma.">wcsnpv()</a>, <a class="el" href="wcs_8h.html#ae790c9ce6c9b7a4845cf1c3c97b1e97a" title="Memory allocation for PSi_ma.">wcsnps()</a>, <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct.">wcsini()</a>, <a class="el" href="wcs_8h.html#aab11243b60b10065fc85347bb3efa912" title="Default constructor for the wcsprm struct.">wcsinit()</a>, <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>, and <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree()</a> are provided to manage the wcsprm struct and another, <a class="el" href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8" title="Print routine for the wcsprm struct.">wcsprt()</a>, prints its contents. Refer to the description of the wcsprm struct for an explanation of the anticipated usage of these routines. <a class="el" href="wcs_8h.html#ac55946dadc53ac592cb686275902ae7b" title="Copy routine for the wcsprm struct.">wcscopy()</a>, which does a deep copy of one wcsprm struct to another, is defined as a preprocessor macro function that invokes <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>.</p>
+<p><a class="el" href="wcs_8h.html#a42b2578d76ace7ca6114d82b7ae46a89" title="Memory allocation for PVi_ma.">wcsnpv()</a>, <a class="el" href="wcs_8h.html#ae790c9ce6c9b7a4845cf1c3c97b1e97a" title="Memory allocation for PSi_ma.">wcsnps()</a>, <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct.">wcsini()</a>, <a class="el" href="wcs_8h.html#aab11243b60b10065fc85347bb3efa912" title="Default constructor for the wcsprm struct.">wcsinit()</a>, <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>, <a class="el" href="wcs_8h.html#a4ab38bc642c4656f62c43acf84a849f1" title="Destructor for the wcsprm struct.">wcsfree()</a>, and <a class="el" href="wcs_8h.html#aabfe985b365a14d529d43fc6a4c6fe9b" title="Free unused arrays in the wcsprm struct.">wcstrim()</a>, are provided to manage the wcsprm struct, <a class="el" href="wcs_8h.html#a3a0875a1f9479f6929ad129b0200d09b" title="Compute the size of a wcsprm struct.">wcssize()</a> computes its total size including allocated memory, and <a class="el" href="wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8" title="Print routine for the wcsprm struct.">wcsprt()</a> prints its contents. Refer to the description of the wcsprm struct for an explanation of the anticipated usage of these routines. <a class="el" href="wcs_8h.html#ac55946dadc53ac592cb686275902ae7b" title="Copy routine for the wcsprm struct.">wcscopy()</a>, which does a deep copy of one wcsprm struct to another, is defined as a preprocessor macro function that invokes <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>.</p>
 <p><a class="el" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr()</a> prints the error message(s) (if any) stored in a wcsprm struct, and the linprm, celprm, prjprm, spcprm, and tabprm structs that it contains.</p>
 <p>A setup routine, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>, computes intermediate values in the wcsprm struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a> but this need not be called explicitly - refer to the explanation of <a class="el" href="structwcsprm.html#a35bff8de85e5a8892e1b68db69ca7a68">wcsprm::flag</a>.</p>
 <p><a class="el" href="wcs_8h.html#a27d3dd209db3e76cf4c50f48c01ba986" title="Pixel-to-world transformation.">wcsp2s()</a> and <a class="el" href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07" title="World-to-pixel transformation.">wcss2p()</a> implement the WCS world coordinate transformations. In fact, they are high level driver routines for the WCS linear, logarithmic, celestial, spectral and tabular transformation routines described in <a class="el" href="lin_8h.html">lin.h</a>, <a class="el" href="log_8h.html">log.h</a>, <a class="el" href="cel_8h.html">cel.h</a>, <a class="el" href="spc_8h.html">spc.h</a> and <a class="el" href="tab_8h.html">tab.h</a>.</p>
@@ -656,6 +666,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a158615aa1622d8feedd228795ff9a25fa832122bb304560f92df91e391d55948a"></a>WCSERR_NO_SOLUTION&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a158615aa1622d8feedd228795ff9a25fa88e600163f719a759d3569bf1548109e"></a>WCSERR_BAD_SUBIMAGE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a158615aa1622d8feedd228795ff9a25fa37c8aa0aedc12c63df08f39cb7177ff7"></a>WCSERR_NON_SEPARABLE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a158615aa1622d8feedd228795ff9a25fab4762a0c9a51284be7259a14ab63496b"></a>WCSERR_UNSET&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
@@ -956,9 +967,9 @@ Variables</h2></td></tr>
 <li>
 <p class="startli">Combinations of subimage axes of particular types may be extracted in the same order as they occur in the input image by combining preprocessor codes, for example </p><div class="fragment"><div class="line">*nsub = 1;</div>
 <div class="line">axes[0] = <a class="code" href="wcs_8h.html#a0653c98b8a1bee5755740ae3f4854094">WCSSUB_LONGITUDE</a> | <a class="code" href="wcs_8h.html#a5d377c202850ee0eaf44b3e989d0736e">WCSSUB_LATITUDE</a> | <a class="code" href="wcs_8h.html#a4b2dfca2e80fe80ba85dc830cd9c377b">WCSSUB_SPECTRAL</a>;</div>
-<div class="ttc" id="awcs_8h_html_a0653c98b8a1bee5755740ae3f4854094"><div class="ttname"><a href="wcs_8h.html#a0653c98b8a1bee5755740ae3f4854094">WCSSUB_LONGITUDE</a></div><div class="ttdeci">#define WCSSUB_LONGITUDE</div><div class="ttdoc">Mask for extraction of longitude axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1871</div></div>
-<div class="ttc" id="awcs_8h_html_a4b2dfca2e80fe80ba85dc830cd9c377b"><div class="ttname"><a href="wcs_8h.html#a4b2dfca2e80fe80ba85dc830cd9c377b">WCSSUB_SPECTRAL</a></div><div class="ttdeci">#define WCSSUB_SPECTRAL</div><div class="ttdoc">Mask for extraction of spectral axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1875</div></div>
-<div class="ttc" id="awcs_8h_html_a5d377c202850ee0eaf44b3e989d0736e"><div class="ttname"><a href="wcs_8h.html#a5d377c202850ee0eaf44b3e989d0736e">WCSSUB_LATITUDE</a></div><div class="ttdeci">#define WCSSUB_LATITUDE</div><div class="ttdoc">Mask for extraction of latitude axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1872</div></div>
+<div class="ttc" id="awcs_8h_html_a0653c98b8a1bee5755740ae3f4854094"><div class="ttname"><a href="wcs_8h.html#a0653c98b8a1bee5755740ae3f4854094">WCSSUB_LONGITUDE</a></div><div class="ttdeci">#define WCSSUB_LONGITUDE</div><div class="ttdoc">Mask for extraction of longitude axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1971</div></div>
+<div class="ttc" id="awcs_8h_html_a4b2dfca2e80fe80ba85dc830cd9c377b"><div class="ttname"><a href="wcs_8h.html#a4b2dfca2e80fe80ba85dc830cd9c377b">WCSSUB_SPECTRAL</a></div><div class="ttdeci">#define WCSSUB_SPECTRAL</div><div class="ttdoc">Mask for extraction of spectral axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1975</div></div>
+<div class="ttc" id="awcs_8h_html_a5d377c202850ee0eaf44b3e989d0736e"><div class="ttname"><a href="wcs_8h.html#a5d377c202850ee0eaf44b3e989d0736e">WCSSUB_LATITUDE</a></div><div class="ttdeci">#define WCSSUB_LATITUDE</div><div class="ttdoc">Mask for extraction of latitude axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1972</div></div>
 </div><!-- fragment --><p class="interli">would extract the longitude, latitude, and spectral axes in the same order as the input image. If one of each were present, *nsub = 3 would be returned.</p>
 <p class="interli">For convenience, WCSSUB_CELESTIAL is defined as the combination WCSSUB_LONGITUDE | WCSSUB_LATITUDE | WCSSUB_CUBEFACE.</p>
 <p class="interli">The codes may also be negated to extract all but the types specified, for example </p><div class="fragment"><div class="line">*nsub = 4;</div>
@@ -966,8 +977,8 @@ Variables</h2></td></tr>
 <div class="line">axes[1] = <a class="code" href="wcs_8h.html#a5d377c202850ee0eaf44b3e989d0736e">WCSSUB_LATITUDE</a>;</div>
 <div class="line">axes[2] = <a class="code" href="wcs_8h.html#a22bbac394b025c4cfc7bd73b6d6e3962">WCSSUB_CUBEFACE</a>;</div>
 <div class="line">axes[3] = -(<a class="code" href="wcs_8h.html#a4b2dfca2e80fe80ba85dc830cd9c377b">WCSSUB_SPECTRAL</a> | <a class="code" href="wcs_8h.html#a6ba6d2640572b12a11e3558fa75a01ed">WCSSUB_STOKES</a>);</div>
-<div class="ttc" id="awcs_8h_html_a22bbac394b025c4cfc7bd73b6d6e3962"><div class="ttname"><a href="wcs_8h.html#a22bbac394b025c4cfc7bd73b6d6e3962">WCSSUB_CUBEFACE</a></div><div class="ttdeci">#define WCSSUB_CUBEFACE</div><div class="ttdoc">Mask for extraction of CUBEFACE axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1873</div></div>
-<div class="ttc" id="awcs_8h_html_a6ba6d2640572b12a11e3558fa75a01ed"><div class="ttname"><a href="wcs_8h.html#a6ba6d2640572b12a11e3558fa75a01ed">WCSSUB_STOKES</a></div><div class="ttdeci">#define WCSSUB_STOKES</div><div class="ttdoc">Mask for extraction of STOKES axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1876</div></div>
+<div class="ttc" id="awcs_8h_html_a22bbac394b025c4cfc7bd73b6d6e3962"><div class="ttname"><a href="wcs_8h.html#a22bbac394b025c4cfc7bd73b6d6e3962">WCSSUB_CUBEFACE</a></div><div class="ttdeci">#define WCSSUB_CUBEFACE</div><div class="ttdoc">Mask for extraction of CUBEFACE axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1973</div></div>
+<div class="ttc" id="awcs_8h_html_a6ba6d2640572b12a11e3558fa75a01ed"><div class="ttname"><a href="wcs_8h.html#a6ba6d2640572b12a11e3558fa75a01ed">WCSSUB_STOKES</a></div><div class="ttdeci">#define WCSSUB_STOKES</div><div class="ttdoc">Mask for extraction of STOKES axis by wcssub().</div><div class="ttdef"><b>Definition:</b> wcs.h:1976</div></div>
 </div><!-- fragment --><p class="interli">The last of these specifies all axis types other than spectral or Stokes. Extraction is done in the order specified by axes[] a longitude axis (if present) would be extracted first (via axes[0]) and not subsequently (via axes[3]). Likewise for the latitude and cubeface axes in this example.</p>
 <p class="endli">From the foregoing, it is apparent that the value of *nsub returned may be less than or greater than that given. However, it will never exceed the number of axes in the input image (plus the number of newly-created axes if any were specified on input). </p>
 </li>
@@ -1062,13 +1073,132 @@ Variables</h2></td></tr>
 <p><b>PLEASE NOTE:</b> <b>wcsfree</b>() must not be invoked on a wcsprm struct that was not initialized by <a class="el" href="wcs_8h.html#aab11243b60b10065fc85347bb3efa912" title="Default constructor for the wcsprm struct.">wcsinit()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramdir">[out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters.</td></tr>
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters.</td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
 <li>0: Success.</li>
 <li>1: Null wcsprm pointer passed. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="aabfe985b365a14d529d43fc6a4c6fe9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabfe985b365a14d529d43fc6a4c6fe9b">&#9670;&nbsp;</a></span>wcstrim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcstrim </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structwcsprm.html">wcsprm</a> *&#160;</td>
+          <td class="paramname"><em>wcs</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>wcstrim</b>() frees memory allocated by <a class="el" href="wcs_8h.html#aab11243b60b10065fc85347bb3efa912" title="Default constructor for the wcsprm struct.">wcsinit()</a> for arrays in the wcsprm struct that remains unused after it has been set up by <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>.</p>
+<p>The free'd array members are associated with FITS WCS keyrecords that are rarely used and usually just bloat the struct: <a class="el" href="structwcsprm.html#af124a4259475ea355ced38e73a05363a">wcsprm::crota</a>, <a class="el" href="structwcsprm.html#a7320fc64e7705cc7495eba07482b5c55">wcsprm::colax</a>, <a class="el" href="structwcsprm.html#a922f0f57b8c35cad3d01ceedeba01d4b">wcsprm::cname</a>, <a class="el" href="structwcsprm.html#a49eee6450b1a646d3fe01b8965a63af4">wcsprm::crder</a>, <a class="el" href="structwcsprm.html#a15485177ea8bbacefc29a5a5cba98c8f">wcsprm::csyer</a>, <a class="el" href="structwcsprm.html#a09002a13836c82c58d8faa06188f692b">wcsprm::czphs</a>, and <a class="el" href="structwcsprm.html#a17fd7510a626a8b4b3d2985c9f270ac6">wcsprm::cperi</a>. If unused, <a class="el" href="structwcsprm.html#a04fbd6ed1b338e225f2291523e64be2c">wcsprm::pv</a>, <a class="el" href="structwcsprm.html#a9eca2fcc30058310d020181ae16bf256">wcsprm::ps</a>, and <a class="el" href="structwcsprm.html#afd2f31d782b3becce4ca2f9b495ec0b1">wcsprm::cd</a> are also freed.</p>
+<p>Once these arrays have been freed, a test such as </p><div class="fragment"><div class="line"><span class="keywordflow">if</span> (!<a class="code" href="wcsmath_8h.html#adea646bef24ac88b544d7094860127ff">undefined</a>(wcs-&gt;cname[i])) {...}</div>
+<div class="ttc" id="awcsmath_8h_html_adea646bef24ac88b544d7094860127ff"><div class="ttname"><a href="wcsmath_8h.html#adea646bef24ac88b544d7094860127ff">undefined</a></div><div class="ttdeci">#define undefined(value)</div><div class="ttdoc">Macro used to test for an undefined quantity.</div><div class="ttdef"><b>Definition:</b> wcsmath.h:70</div></div>
+</div><!-- fragment --><p> must be protected as follows </p><div class="fragment"><div class="line"><span class="keywordflow">if</span> (wcs-&gt;cname &amp;&amp; !<a class="code" href="wcsmath_8h.html#adea646bef24ac88b544d7094860127ff">undefined</a>(wcs-&gt;cname[i])) {...}</div>
+</div><!-- fragment --><p> In addition, if <a class="el" href="structwcsprm.html#a0e31f1eef036258c2957da9b985945dd">wcsprm::npv</a> is non-zero but less than <a class="el" href="structwcsprm.html#a912eed291f15134e8cfb8750acc6c4bc">wcsprm::npvmax</a>, then the unused space in <a class="el" href="structwcsprm.html#a04fbd6ed1b338e225f2291523e64be2c">wcsprm::pv</a> will be recovered (using realloc()). Likewise for <a class="el" href="structwcsprm.html#a9eca2fcc30058310d020181ae16bf256">wcsprm::ps</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success.</li>
+<li>1: Null wcsprm pointer passed.</li>
+<li>14: wcsprm struct is unset. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a3a0875a1f9479f6929ad129b0200d09b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a0875a1f9479f6929ad129b0200d09b">&#9670;&nbsp;</a></span>wcssize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcssize </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structwcsprm.html">wcsprm</a> *&#160;</td>
+          <td class="paramname"><em>wcs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>sizes</em>[2]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>wcssize</b>() computes the full size of a wcsprm struct, including allocated memory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters. <br  />
+ If NULL, the base size of the struct and the allocated size are both set to zero.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">sizes</td><td>The first element is the base size of the struct as returned by sizeof(struct wcsprm). The second element is the total allocated size, in bytes, assuming that the allocation was done by <a class="el" href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45" title="Default constructor for the wcsprm struct.">wcsini()</a>. This figure includes memory allocated for members of constituent structs, such as <a class="el" href="structwcsprm.html#a3224bd06f8f4d2d7d398533eb44a49e8">wcsprm::lin</a>. <br  />
+ It is not an error for the struct not to have been set up via <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>, which normally results in additional memory allocation.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="a4c84e6786212077fbecc0fc883656dcb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c84e6786212077fbecc0fc883656dcb">&#9670;&nbsp;</a></span>auxsize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int auxsize </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structauxprm.html">auxprm</a> *&#160;</td>
+          <td class="paramname"><em>aux</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>sizes</em>[2]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>auxsize</b>() computes the full size of a auxprm struct, including allocated memory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">aux</td><td>Auxiliary coordinate information. <br  />
+ If NULL, the base size of the struct and the allocated size are both set to zero.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">sizes</td><td>The first element is the base size of the struct as returned by sizeof(struct auxprm). The second element is the total allocated size, in bytes, currently zero.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
 </ul>
 </dd></dl>
 
@@ -1629,7 +1759,7 @@ Variables</h2></td></tr>
 <p>Parameters that define the spherical coordinate transformation, essentially being three Euler angles, must be provided. Thereby <b>wcsccs</b>() does not need prior knowledge of specific celestial coordinate systems. It also has the advantage of making it completely general.</p>
 <p>Auxiliary members of the wcsprm struct relating to equatorial celestial coordinate systems may also be changed.</p>
 <p>Only orthodox spherical coordinate systems are supported. That is, they must be right-handed, with latitude increasing from zero at the equator to +90 degrees at the pole. This precludes systems such as aziumuth and zenith distance, which, however, could be handled as negative azimuth and elevation.</p>
-<p><b>PLEASE NOTE:</b> Information in the wcsprm struct relating to the original coordinate system will be overwritten and therefore lost. If this is undesirable, invoke <b>wcsccs</b>() on a copy of the struct made with <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>.</p>
+<p><b>PLEASE NOTE:</b> Information in the wcsprm struct relating to the original coordinate system will be overwritten and therefore lost. If this is undesirable, invoke <b>wcsccs</b>() on a copy of the struct made with <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>. The wcsprm struct is reset on return with an explicit call to <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters. Particular &quot;values to be given&quot; elements of the wcsprm struct are modified.</td></tr>
@@ -1727,6 +1857,7 @@ Since the new coordinate system is not equatorial, <a class="el" href="structwcs
       </table>
 </div><div class="memdoc">
 <p><b>wcssptr</b>() translates the spectral axis in a wcsprm struct. For example, a '<code><b>FREQ</b></code>' axis may be translated into <code><b>'ZOPT-F2W'</b></code> and vice versa.</p>
+<p><b>PLEASE NOTE:</b> Information in the wcsprm struct relating to the original coordinate system will be overwritten and therefore lost. If this is undesirable, invoke <b>wcssptr</b>() on a copy of the struct made with <a class="el" href="wcs_8h.html#a864c99fef9f3eee29085ce42d0ee0d64" title="Subimage extraction routine for the wcsprm struct.">wcssub()</a>. The wcsprm struct is reset on return with an explicit call to <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">wcs</td><td>Coordinate transformation parameters. </td></tr>
@@ -1796,7 +1927,7 @@ Since the new coordinate system is not equatorial, <a class="el" href="structwcs
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

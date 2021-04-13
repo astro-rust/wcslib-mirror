@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+  $Id: wcs_f.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -49,6 +49,9 @@
 #define wcssub_  F77_FUNC(wcssub,  WCSSUB)
 #define wcscompare_  F77_FUNC(wcscompare,  WCSCOMPARE)
 #define wcsfree_ F77_FUNC(wcsfree, WCSFREE)
+#define wcstrim_ F77_FUNC(wcstrim, WCSTRIM)
+#define wcssize_ F77_FUNC(wcssize, WCSSIZE)
+#define auxsize_ F77_FUNC(auxsize, AUXSIZE)
 #define wcsprt_  F77_FUNC(wcsprt,  WCSPRT)
 #define wcsperr_ F77_FUNC(wcsperr, WCSPERR)
 #define wcsbchk_ F77_FUNC(wcsbchk, WCSBCHK)
@@ -927,6 +930,30 @@ int wcsfree_(int *wcs)
 
 {
   return wcsfree((struct wcsprm *)wcs);
+}
+
+//----------------------------------------------------------------------------
+
+int wcstrim_(int *wcs)
+
+{
+  return wcstrim((struct wcsprm *)wcs);
+}
+
+//----------------------------------------------------------------------------
+
+int wcssize_(const int *wcs, int sizes[2])
+
+{
+  return wcssize((const struct wcsprm *)wcs, sizes);
+}
+
+//----------------------------------------------------------------------------
+
+int auxsize_(const int *aux, int sizes[2])
+
+{
+  return auxsize((const struct auxprm *)aux, sizes);
 }
 
 //----------------------------------------------------------------------------

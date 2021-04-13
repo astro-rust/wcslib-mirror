@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.5 - an implementation of the FITS WCS standard.
+* WCSLIB 7.6 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,18 +20,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: prj.inc,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+* $Id: prj.inc,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  PRJPUT, PRJPTC, PRJPTD, PRJPTI,
-     :          PRJGET, PRJGTC, PRJGTD, PRJGTI,
-     :          PRJINI, PRJFREE, PRJPRT, PRJPERR, PRJBCHK,
+      EXTERNAL  PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
      :          PRJSET, PRJX2S,  PRJS2X
 
-      INTEGER   PRJPUT, PRJPTC, PRJPTD, PRJPTI,
-     :          PRJGET, PRJGTC, PRJGTD, PRJGTI,
-     :          PRJINI, PRJFREE, PRJPRT, PRJPERR, PRJBCHK,
+      INTEGER   PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
      :          PRJSET, PRJX2S,  PRJS2X
 
       EXTERNAL  AZPSET, AZPX2S, AZPS2X,    PARSET, PARX2S, PARS2X,

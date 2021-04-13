@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.5 - an implementation of the FITS WCS standard.
+* WCSLIB 7.6 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,20 +20,20 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: spc.inc,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+* $Id: spc.inc,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  SPCPUT, SPCPTC, SPCPTD, SPCPTI,
-     :          SPCGET, SPCGTC, SPCGTD, SPCGTI,
-     :          SPCINI, SPCFREE, SPCPRT, SPCPERR,
-     :          SPCSET, SPCX2S, SPCS2X,
+      EXTERNAL  SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
+     :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
-      INTEGER   SPCPUT, SPCPTC, SPCPTD, SPCPTI,
-     :          SPCGET, SPCGTC, SPCGTD, SPCGTI,
-     :          SPCINI, SPCFREE, SPCPRT, SPCPERR,
-     :          SPCSET, SPCX2S, SPCS2X,
+      INTEGER   SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
+     :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
 *     Deprecated functions.

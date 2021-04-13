@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.5 - an implementation of the FITS WCS standard.
+* WCSLIB 7.6 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,19 +20,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lin.inc,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+* $Id: lin.inc,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  LINPUT, LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
-     :          LININI, LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
-     :          LINPRT, LINPERR,
-     :          LINSET, LINP2X,  LINX2P, LINWARP
+      EXTERNAL  LINPUT,  LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
+     :          LININI,  LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
+     :          LINSIZE, LINPRT,  LINPERR,
+     :          LINSET,  LINP2X,  LINX2P, LINWARP
 
-      INTEGER   LINPUT, LINPTD, LINPTI, LINGET, LINGTD, LINGTI,
-     :          LININI, LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
-     :          LINPRT, LINPERR,
-     :          LINSET, LINP2X, LINX2P, LINWARP
+      INTEGER   LINPUT,  LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
+     :          LININI,  LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
+     :          LINSIZE, LINPRT,  LINPERR,
+     :          LINSET,  LINP2X,  LINX2P, LINWARP
 
 *     Length of the LINPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 22 on 32-bit machines.

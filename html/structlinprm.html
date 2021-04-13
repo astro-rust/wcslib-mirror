@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.5</span>
+   &#160;<span id="projectnumber">7.6</span>
    </div>
   </td>
  </tr>
@@ -175,8 +175,8 @@ Data Fields</h2></td></tr>
 </div><div class="memdoc">
 <p>(<em>Given</em>) Pointer to the first element of the <code><b>PC</b>i<b>_</b>ja</code> (pixel coordinate) transformation matrix. The expected order is </p><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structlinprm.html">linprm</a> lin;</div>
 <div class="line">lin.<a class="code" href="structlinprm.html#a4c40bec32ec40035b8c1ef13db652270">pc</a> = {PC1_1, PC1_2, PC2_1, PC2_2};</div>
-<div class="ttc" id="astructlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters.</div><div class="ttdef"><b>Definition:</b> lin.h:628</div></div>
-<div class="ttc" id="astructlinprm_html_a4c40bec32ec40035b8c1ef13db652270"><div class="ttname"><a href="structlinprm.html#a4c40bec32ec40035b8c1ef13db652270">linprm::pc</a></div><div class="ttdeci">double * pc</div><div class="ttdef"><b>Definition:</b> lin.h:637</div></div>
+<div class="ttc" id="astructlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters.</div><div class="ttdef"><b>Definition:</b> lin.h:657</div></div>
+<div class="ttc" id="astructlinprm_html_a4c40bec32ec40035b8c1ef13db652270"><div class="ttname"><a href="structlinprm.html#a4c40bec32ec40035b8c1ef13db652270">linprm::pc</a></div><div class="ttdeci">double * pc</div><div class="ttdef"><b>Definition:</b> lin.h:666</div></div>
 </div><!-- fragment --><p>This may be constructed conveniently from a 2-D array via </p><div class="fragment"><div class="line"><span class="keywordtype">double</span> m[2][2] = {{PC1_1, PC1_2},</div>
 <div class="line">                  {PC2_1, PC2_2}};</div>
 </div><!-- fragment --><p>which is equivalent to </p><div class="fragment"><div class="line"><span class="keywordtype">double</span> m[2][2];</div>
@@ -230,10 +230,10 @@ Data Fields</h2></td></tr>
 <div class="line">  <span class="keywordflow">return</span>;</div>
 <div class="line">}</div>
 <div class="ttc" id="alin_8h_html_ad5bc6ffb673b1c38105bdf2d8def5194"><div class="ttname"><a href="lin_8h.html#ad5bc6ffb673b1c38105bdf2d8def5194">lindist</a></div><div class="ttdeci">int lindist(int sequence, struct linprm *lin, struct disprm *dis, int ndpmax)</div><div class="ttdoc">Assign a distortion to a linprm struct.</div></div>
-<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition:</b> dis.h:1063</div></div>
-<div class="ttc" id="astructdisprm_html_a4d6ba28bee2fc636f4b2b9ca4b50b0a4"><div class="ttname"><a href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a></div><div class="ttdeci">int flag</div><div class="ttdef"><b>Definition:</b> dis.h:1066</div></div>
-<div class="ttc" id="astructdisprm_html_a6307557409cf4679a176f16b7dc14b7f"><div class="ttname"><a href="structdisprm.html#a6307557409cf4679a176f16b7dc14b7f">disprm::ndpmax</a></div><div class="ttdeci">int ndpmax</div><div class="ttdef"><b>Definition:</b> dis.h:1074</div></div>
-<div class="ttc" id="astructlinprm_html_a7d951475b1c16f94703fba9e04ec24d2"><div class="ttname"><a href="structlinprm.html#a7d951475b1c16f94703fba9e04ec24d2">linprm::dispre</a></div><div class="ttdeci">struct disprm * dispre</div><div class="ttdef"><b>Definition:</b> lin.h:639</div></div>
+<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition:</b> dis.h:1093</div></div>
+<div class="ttc" id="astructdisprm_html_a4d6ba28bee2fc636f4b2b9ca4b50b0a4"><div class="ttname"><a href="structdisprm.html#a4d6ba28bee2fc636f4b2b9ca4b50b0a4">disprm::flag</a></div><div class="ttdeci">int flag</div><div class="ttdef"><b>Definition:</b> dis.h:1096</div></div>
+<div class="ttc" id="astructdisprm_html_a6307557409cf4679a176f16b7dc14b7f"><div class="ttname"><a href="structdisprm.html#a6307557409cf4679a176f16b7dc14b7f">disprm::ndpmax</a></div><div class="ttdeci">int ndpmax</div><div class="ttdef"><b>Definition:</b> dis.h:1104</div></div>
+<div class="ttc" id="astructlinprm_html_a7d951475b1c16f94703fba9e04ec24d2"><div class="ttname"><a href="structlinprm.html#a7d951475b1c16f94703fba9e04ec24d2">linprm::dispre</a></div><div class="ttdeci">struct disprm * dispre</div><div class="ttdef"><b>Definition:</b> lin.h:668</div></div>
 </div><!-- fragment --><p>Here, after the distortion function parameters etc. are copied into dispre, dispre is assigned using <a class="el" href="lin_8h.html#ad5bc6ffb673b1c38105bdf2d8def5194" title="Assign a distortion to a linprm struct.">lindist()</a> which takes control of the allocated memory. It will be freed later when <a class="el" href="lin_8h.html#aef9ead7c6ea6ab08f3ba3fc6a1c30303" title="Destructor for the linprm struct.">linfree()</a> is invoked on the <b>linprm</b> struct.</p>
 <p>Consider also the following erroneous code: </p><div class="fragment"><div class="line"><span class="keywordtype">void</span> bad_code(<span class="keyword">struct</span> <a class="code" href="structlinprm.html">linprm</a> *lin)</div>
 <div class="line">{</div>
@@ -493,7 +493,7 @@ Data Fields</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Mar 20 2021 16:55:48 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

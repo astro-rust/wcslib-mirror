@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,17 +19,19 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspc.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+  $Id: tspc.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <wcstrig.h>
 #include <spc.h>
@@ -337,6 +339,10 @@ int closure (
   cpgsci(7);
   cpgpt1((float)crpixj, 0.0f, 24);
   cpgebuf();
+
+  // Allow 200ms to view the plot on fast machines.
+  struct timespec nano = {0, 200000000};
+  nanosleep(&nano, 0x0);
 
   printf("Type <RETURN> for next page: ");
   (void)getchar();

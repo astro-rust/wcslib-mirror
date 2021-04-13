@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.5</span>
+   &#160;<span id="projectnumber">7.6</span>
    </div>
   </td>
  </tr>
@@ -113,6 +113,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a50db1538981df162709b81be0b2961ab"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab">prjfree</a> (struct <a class="el" href="structprjprm.html">prjprm</a> *prj)</td></tr>
 <tr class="memdesc:a50db1538981df162709b81be0b2961ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor for the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct.  <a href="prj_8h.html#a50db1538981df162709b81be0b2961ab">More...</a><br /></td></tr>
 <tr class="separator:a50db1538981df162709b81be0b2961ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af096bf8f9a1f4e5075117ce9d77f4d1e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#af096bf8f9a1f4e5075117ce9d77f4d1e">prjsize</a> (const struct <a class="el" href="structprjprm.html">prjprm</a> *prj, int sizes[2])</td></tr>
+<tr class="memdesc:af096bf8f9a1f4e5075117ce9d77f4d1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the size of a <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct.  <a href="prj_8h.html#af096bf8f9a1f4e5075117ce9d77f4d1e">More...</a><br /></td></tr>
+<tr class="separator:af096bf8f9a1f4e5075117ce9d77f4d1e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5">prjprt</a> (const struct <a class="el" href="structprjprm.html">prjprm</a> *prj)</td></tr>
 <tr class="memdesc:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print routine for the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct.  <a href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5">More...</a><br /></td></tr>
 <tr class="separator:a8785bdf33bdaa3d9d52fd51b621ec8d5"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -433,7 +436,7 @@ Variables</h2></td></tr>
 <div class="line"><span class="stringliteral">&quot;Representing the &#39;Butterfly&#39; Projection in FITS -- Projection Code XPH&quot;</span>,</div>
 <div class="line">Calabretta, M.R., &amp; Lowe, S.R. 2013, PASA, 30, e050 (WCS Paper VI)</div>
 </div><!-- fragment --><p>These routines are based on the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct which contains all information needed for the computations. The struct contains some members that must be set by the user, and others that are maintained by these routines, somewhat like a C++ class but with no encapsulation.</p>
-<p>Routine <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct.">prjini()</a> is provided to initialize the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct with default values, <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct.">prjfree()</a> reclaims any memory that may have been allocated to store an error message, and <a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct.">prjprt()</a> prints its contents.</p>
+<p>Routine <a class="el" href="prj_8h.html#ad994cb23871c51b20754973bef180f8a" title="Default constructor for the prjprm struct.">prjini()</a> is provided to initialize the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct with default values, <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct.">prjfree()</a> reclaims any memory that may have been allocated to store an error message, <a class="el" href="prj_8h.html#af096bf8f9a1f4e5075117ce9d77f4d1e" title="Compute the size of a prjprm struct.">prjsize()</a> computes its total size including allocated memory, and <a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct.">prjprt()</a> prints its contents.</p>
 <p><a class="el" href="prj_8h.html#a60c7f872636d0abd6b0737107b20f2bb" title="Print error messages from a prjprm struct.">prjperr()</a> prints the error message(s) (if any) stored in a <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct. <a class="el" href="prj_8h.html#a7b8c7d246d49aa143a133262dc4f96be" title="Bounds checking on native coordinates.">prjbchk()</a> performs bounds checking on native spherical coordinates.</p>
 <p>Setup routines for each projection with names of the form <b>???set()</b>, where &quot;???&quot; is the down-cased three-letter projection code, compute intermediate values in the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct from parameters in it that were supplied by the user. The struct always needs to be set by the projection's setup routine but that need not be called explicitly - refer to the explanation of <a class="el" href="structprjprm.html#ad304d66b3f3aa64fe9c7251d3c420d02">prjprm::flag</a>.</p>
 <p>Each map projection is implemented via separate functions for the spherical projection, <b>???s2x()</b>, and deprojection, <b>???x2s()</b>.</p>
@@ -445,7 +448,9 @@ Variables</h2></td></tr>
 <li>
 <a class="el" href="prj_8h.html#a50db1538981df162709b81be0b2961ab" title="Destructor for the prjprm struct.">prjfree()</a> Reclaim memory allocated for error messages. </li>
 <li>
-<a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct.">prjprt()</a> Print the <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct. </li>
+<a class="el" href="prj_8h.html#af096bf8f9a1f4e5075117ce9d77f4d1e" title="Compute the size of a prjprm struct.">prjsize()</a> Compute total size of a <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct. </li>
+<li>
+<a class="el" href="prj_8h.html#a8785bdf33bdaa3d9d52fd51b621ec8d5" title="Print routine for the prjprm struct.">prjprt()</a> Print a <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct. </li>
 <li>
 <a class="el" href="prj_8h.html#a60c7f872636d0abd6b0737107b20f2bb" title="Print error messages from a prjprm struct.">prjperr()</a> Print error message (if any). </li>
 <li>
@@ -549,7 +554,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><span class="keyword">struct </span><a class="code" href="structprjprm.html">prjprm</a> *prj, <span class="keywordtype">int</span> nx, <span class="keywordtype">int</span> ny, <span class="keywordtype">int</span> sxy, <span class="keywordtype">int</span> spt, \</div>
 <div class="line">const <span class="keywordtype">double</span> x[], <span class="keyword">const</span> <span class="keywordtype">double</span> y[], <span class="keywordtype">double</span> phi[], <span class="keywordtype">double</span> theta[], <span class="keywordtype">int</span> stat[]</div>
-<div class="ttc" id="astructprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters.</div><div class="ttdef"><b>Definition:</b> prj.h:669</div></div>
+<div class="ttc" id="astructprjprm_html"><div class="ttname"><a href="structprjprm.html">prjprm</a></div><div class="ttdoc">Projection parameters.</div><div class="ttdef"><b>Definition:</b> prj.h:698</div></div>
 </div><!-- fragment --><p>Preprocessor macro used for declaring deprojection function prototypes. </p>
 
 </div>
@@ -740,6 +745,48 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
 <dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
 <li>0: Success.</li>
 <li>1: Null <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> pointer passed. </li>
+</ul>
+</dd></dl>
+
+</div>
+</div>
+<a id="af096bf8f9a1f4e5075117ce9d77f4d1e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af096bf8f9a1f4e5075117ce9d77f4d1e">&#9670;&nbsp;</a></span>prjsize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int prjsize </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structprjprm.html">prjprm</a> *&#160;</td>
+          <td class="paramname"><em>prj</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>sizes</em>[2]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p><b>prjsize</b>() computes the full size of a <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a> struct, including allocated memory.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">prj</td><td>Projection parameters. <br  />
+ If NULL, the base size of the struct and the allocated size are both set to zero.</td></tr>
+    <tr><td class="paramdir">[out]</td><td class="paramname">sizes</td><td>The first element is the base size of the struct as returned by sizeof(struct <a class="el" href="structprjprm.html" title="Projection parameters.">prjprm</a>). The second element is the total allocated size, in bytes. This figure includes memory allocated for the constituent struct, <a class="el" href="structprjprm.html#a30e78bb110dc7a8ad0303370ce20762c">prjprm::err</a>. <br  />
+ It is not an error for the struct not to have been set up via <a class="el" href="prj_8h.html#ad43dbc765c63162d0af2b9285b8a434f" title="Generic setup routine for the prjprm struct.">prjset()</a>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Status return value:<ul>
+<li>0: Success. </li>
 </ul>
 </dd></dl>
 
@@ -2915,7 +2962,7 @@ No warranty is given for the accuracy of these routines (refer to the copyright 
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Mar 20 2021 16:55:47 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

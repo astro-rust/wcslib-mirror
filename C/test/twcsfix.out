@@ -3,7 +3,7 @@ Testing WCSLIB translator for non-standard usage (twcsfix.c)
 
 wcsfix status returns: (-1, 0, 0, 0, 0, 0, -1)
 
-INFORMATIVE message from datfix() at line 591 of file wcsfix.c:
+INFORMATIVE message from datfix() at line 593 of file wcsfix.c:
 Set MJD-OBS to 35884.048611 from BEPOCH.
 Set DATE-OBS to '1957-02-15T01:10:00.018' from MJD-OBS.
 Set DATE-BEG to '1957-02-15T01:09:59.990' from MJD-BEG.
@@ -12,18 +12,18 @@ Changed DATE-AVG from '1957/02/15 02:10:00' to '1957-02-15T02:10:00'.
 Set MJD-END to 35884.131944 from DATE-END.
 Changed DATE-END from '1957/02/15 03:10:00' to '1957-02-15T03:10:00'.
 
-INFORMATIVE message from obsfix() at line 696 of file wcsfix.c:
+INFORMATIVE message from obsfix() at line 699 of file wcsfix.c:
 Set OBSGEO-X to -4554231.538 from OBSGEO-[LBH].
 Set OBSGEO-Y to  2816759.125 from OBSGEO-[LBH].
 Set OBSGEO-Z to -3454036.303 from OBSGEO-[LBH].
 
-INFORMATIVE message from unitfix() at line 836 of file wcsfix.c:
+INFORMATIVE message from unitfix() at line 840 of file wcsfix.c:
 Changed units:
   'ARCSEC' -> 'arcsec',
   'ARCSEC' -> 'arcsec',
   'KM/SEC' -> 'km/s.
 
-INFORMATIVE message from spcfix() at line 884 of file wcsfix.c:
+INFORMATIVE message from spcfix() at line 885 of file wcsfix.c:
 Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
 
        flag: 137

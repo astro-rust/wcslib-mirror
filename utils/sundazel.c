@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sundazel.c,v 7.5 2021/03/20 05:54:59 mcalabre Exp $
+  $Id: sundazel.c,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
@@ -94,6 +94,9 @@ char usage[] =
 "time of sunset.  If more than one p option is specified, only the last is\n"
 "effective.\n";
 
+// To get the declaration of localtime_r() from time.h.
+#define _POSIX_C_SOURCE 1
+
 #include <math.h>
 #include <time.h>
 #include <stdio.h>
@@ -152,8 +155,6 @@ int main(int argc, char **argv)
   int    date = 0, i, iy, im, id, verbose = 0;
   double obslng = OBSLNG, obslat = OBSLAT, obstz = OBSTZ;
   double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
-  time_t tloc;
-  struct tm tmval;
 
   strcpy(mode, "sunset");
 
@@ -267,7 +268,10 @@ int main(int argc, char **argv)
     id = date%100;
   } else {
     // No date given, use today's date.
-    time(&tloc);
+    time_t tloc = time(NULL);
+    tzset();
+
+    struct tm tmval;
     localtime_r(&tloc, &tmval);
     iy = tmval.tm_year + 1900;
     im = tmval.tm_mon + 1;

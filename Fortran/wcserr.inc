@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.5 - an implementation of the FITS WCS standard.
+* WCSLIB 7.6 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,15 +20,15 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcserr.inc,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+* $Id: wcserr.inc,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
-     :          WCSERR_ENABLE, WCSERR_PRT, WCSERR_CLEAR
+     :          WCSERR_ENABLE, WCSERR_SIZE, WCSERR_PRT, WCSERR_CLEAR
 
       INTEGER   WCSERR_GET, WCSERR_GTC, WCSERR_GTI,
-     :          WCSERR_ENABLE, WCSERR_PRT, WCSERR_CLEAR
+     :          WCSERR_ENABLE, WCSERR_SIZE, WCSERR_PRT, WCSERR_CLEAR
 
 *     Length of the WCSERR data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 5 on 32-bit machines.

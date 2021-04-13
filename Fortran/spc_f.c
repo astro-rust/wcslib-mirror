@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.5 - an implementation of the FITS WCS standard.
+  WCSLIB 7.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 7.5 2021/03/20 05:54:58 mcalabre Exp $
+  $Id: spc_f.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -42,6 +42,7 @@
 
 #define spcini_  F77_FUNC(spcini,  SPCINI)
 #define spcfree_ F77_FUNC(spcfree, SPCFREE)
+#define spcsize_ F77_FUNC(spcsize, SPCSIZE)
 #define spcprt_  F77_FUNC(spcprt,  SPCPRT)
 #define spcperr_ F77_FUNC(spcperr, SPCPERR)
 #define spcset_  F77_FUNC(spcset,  SPCSET)
@@ -238,6 +239,14 @@ int spcfree_(int *spc)
 
 {
   return spcfree((struct spcprm *)spc);
+}
+
+//----------------------------------------------------------------------------
+
+int spcsize_(const int *spc, int sizes[2])
+
+{
+  return spcsize((const struct spcprm *)spc, sizes);
 }
 
 //----------------------------------------------------------------------------
