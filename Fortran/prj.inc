@@ -20,18 +20,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: prj.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: prj.inc,v 7.5.1.2 2021/04/13 08:44:52 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  PRJPUT, PRJPTC, PRJPTD, PRJPTI,
-     :          PRJGET, PRJGTC, PRJGTD, PRJGTI,
-     :          PRJINI, PRJFREE, PRJPRT, PRJPERR, PRJBCHK,
+      EXTERNAL  PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
      :          PRJSET, PRJX2S,  PRJS2X
 
-      INTEGER   PRJPUT, PRJPTC, PRJPTD, PRJPTI,
-     :          PRJGET, PRJGTC, PRJGTD, PRJGTI,
-     :          PRJINI, PRJFREE, PRJPRT, PRJPERR, PRJBCHK,
+      INTEGER   PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
      :          PRJSET, PRJX2S,  PRJS2X
 
       EXTERNAL  AZPSET, AZPX2S, AZPS2X,    PARSET, PARX2S, PARS2X,

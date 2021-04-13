@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: prj_f.c,v 7.5.1.2 2021/04/13 08:44:52 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -42,6 +42,7 @@
 
 #define prjini_  F77_FUNC(prjini,  PRJINI)
 #define prjfree_ F77_FUNC(prjfree, PRJFREE)
+#define prjsize_ F77_FUNC(prjsize, PRJSIZE)
 #define prjprt_  F77_FUNC(prjprt,  PRJPRT)
 #define prjperr_ F77_FUNC(prjperr, PRJPERR)
 #define prjbchk_ F77_FUNC(prjbchk, PRJBCHK)
@@ -266,6 +267,14 @@ int prjfree_(int *prj)
 
 {
   return prjfree((struct prjprm *)prj);
+}
+
+//----------------------------------------------------------------------------
+
+int prjsize_(const int *prj, int sizes[2])
+
+{
+  return prjsize((const struct prjprm *)prj, sizes);
 }
 
 //----------------------------------------------------------------------------
