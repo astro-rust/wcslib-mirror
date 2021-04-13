@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.5.1.4 2021/04/10 14:22:30 mcalabre Exp $
+  $Id: wcs.c,v 7.5.1.5 2021/04/13 09:29:31 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -65,7 +65,8 @@ const char *wcs_errmsg[] = {
   "Invalid world coordinate",
   "No solution found in the specified interval",
   "Invalid subimage specification",
-  "Non-separable subimage coordinate system"};
+  "Non-separable subimage coordinate system",
+  "wcsprm struct is unset, use wcsset()"};
 
 // Map error returns for lower-level routines.
 const int wcs_linerr[] = {
@@ -678,7 +679,7 @@ int wcsinit(
   celini(&(wcs->cel));
   spcini(&(wcs->spc));
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -719,7 +720,7 @@ int wcsauxi(
   aux->hgln_obs = UNDEFINED;
   aux->hglt_obs = UNDEFINED;
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -1138,27 +1139,31 @@ int wcssub(
   wcsdst->nps = nps;
 
   // Alternate linear transformations.
-  srcp = wcssrc->cd;
-  dstp = wcsdst->cd;
-  for (i = 0; i < *nsub; i++) {
-    for (j = 0; j < *nsub; j++, dstp++) {
-      if (axes[i] > 0 && axes[j] > 0) {
-        k = (axes[i]-1)*naxis + (axes[j]-1);
-        *dstp = *(srcp+k);
-      } else if (i == j && wcssrc->altlin & 2) {
-        // A new axis is being created where CDi_ja was present in the input
-        // header, so override the default value of 0 set by wcsinit().
-        *dstp = 1.0;
+  if (wcssrc->cd) {
+    srcp = wcssrc->cd;
+    dstp = wcsdst->cd;
+    for (i = 0; i < *nsub; i++) {
+      for (j = 0; j < *nsub; j++, dstp++) {
+        if (axes[i] > 0 && axes[j] > 0) {
+          k = (axes[i]-1)*naxis + (axes[j]-1);
+          *dstp = *(srcp+k);
+        } else if (i == j && wcssrc->altlin & 2) {
+          // A new axis is being created where CDi_ja was present in the input
+          // header, so override the default value of 0 set by wcsinit().
+          *dstp = 1.0;
+        }
       }
     }
   }
 
-  srcp = wcssrc->crota;
-  dstp = wcsdst->crota;
-  for (i = 0; i < *nsub; i++, dstp++) {
-    if (axes[i] > 0) {
-      k = axes[i] - 1;
-      *dstp = *(srcp+k);
+  if (wcssrc->crota) {
+    srcp = wcssrc->crota;
+    dstp = wcsdst->crota;
+    for (i = 0; i < *nsub; i++, dstp++) {
+      if (axes[i] > 0) {
+        k = axes[i] - 1;
+        *dstp = *(srcp+k);
+      }
     }
   }
 
@@ -1172,12 +1177,12 @@ int wcssub(
   for (i = 0; i < *nsub; i++) {
     if (axes[i] > 0) {
       k = axes[i] - 1;
-      wcsdst->colax[i] = wcssrc->colax[k];
-      strncpy(wcsdst->cname[i], wcssrc->cname[k], 72);
-      wcsdst->crder[i] = wcssrc->crder[k];
-      wcsdst->csyer[i] = wcssrc->csyer[k];
-      wcsdst->czphs[i] = wcssrc->czphs[k];
-      wcsdst->cperi[i] = wcssrc->cperi[k];
+      if (wcssrc->colax) wcsdst->colax[i] = wcssrc->colax[k];
+      if (wcssrc->cname) strncpy(wcsdst->cname[i], wcssrc->cname[k], 72);
+      if (wcssrc->crder) wcsdst->crder[i] = wcssrc->crder[k];
+      if (wcssrc->csyer) wcsdst->csyer[i] = wcssrc->csyer[k];
+      if (wcssrc->czphs) wcsdst->czphs[i] = wcssrc->czphs[k];
+      if (wcssrc->cperi) wcsdst->cperi[i] = wcssrc->cperi[k];
     }
   }
 
@@ -1451,20 +1456,20 @@ int wcscompare(
       }
     }
   } else {
-    if (!wcsutil_Eq(naxis, tol, wcs1->crpix, wcs2->crpix)) {
+    if (!wcsutil_dblEq(naxis, tol, wcs1->crpix, wcs2->crpix)) {
       return 0;
     }
   }
 
-  if (!wcsutil_Eq(naxis2, tol, wcs1->pc, wcs2->pc) ||
-      !wcsutil_Eq(naxis, tol, wcs1->cdelt, wcs2->cdelt) ||
-      !wcsutil_Eq(naxis, tol, wcs1->crval, wcs2->crval) ||
+  if (!wcsutil_dblEq(naxis2, tol, wcs1->pc, wcs2->pc) ||
+      !wcsutil_dblEq(naxis, tol, wcs1->cdelt, wcs2->cdelt) ||
+      !wcsutil_dblEq(naxis, tol, wcs1->crval, wcs2->crval) ||
       !wcsutil_strEq(naxis, wcs1->cunit, wcs2->cunit) ||
       !wcsutil_strEq(naxis, wcs1->ctype, wcs2->ctype) ||
-      !wcsutil_Eq(1, tol, &wcs1->lonpole, &wcs2->lonpole) ||
-      !wcsutil_Eq(1, tol, &wcs1->latpole, &wcs2->latpole) ||
-      !wcsutil_Eq(1, tol, &wcs1->restfrq, &wcs2->restfrq) ||
-      !wcsutil_Eq(1, tol, &wcs1->restwav, &wcs2->restwav) ||
+      !wcsutil_dblEq(1, tol, &wcs1->lonpole, &wcs2->lonpole) ||
+      !wcsutil_dblEq(1, tol, &wcs1->latpole, &wcs2->latpole) ||
+      !wcsutil_dblEq(1, tol, &wcs1->restfrq, &wcs2->restfrq) ||
+      !wcsutil_dblEq(1, tol, &wcs1->restwav, &wcs2->restwav) ||
       wcs1->npv != wcs2->npv ||
       wcs1->nps != wcs2->nps) {
     return 0;
@@ -1475,7 +1480,7 @@ int wcscompare(
     for (j = 0; j < wcs2->npv; ++j) {
       if (wcs1->pv[i].i == wcs2->pv[j].i &&
           wcs1->pv[i].m == wcs2->pv[j].m) {
-        if (!wcsutil_Eq(1, tol, &wcs1->pv[i].value, &wcs2->pv[j].value)) {
+        if (!wcsutil_dblEq(1, tol, &wcs1->pv[i].value, &wcs2->pv[j].value)) {
           return 0;
         }
         break;
@@ -1505,8 +1510,8 @@ int wcscompare(
   }
 
   if (wcs1->flag != WCSSET || wcs2->flag != WCSSET) {
-    if (!wcsutil_Eq(naxis2, tol, wcs1->cd, wcs2->cd) ||
-        !wcsutil_Eq(naxis, tol, wcs1->crota, wcs2->crota) ||
+    if (!wcsutil_dblEq(naxis2, tol, wcs1->cd, wcs2->cd) ||
+        !wcsutil_dblEq(naxis, tol, wcs1->crota, wcs2->crota) ||
         wcs1->altlin != wcs2->altlin ||
         wcs1->velref != wcs2->velref) {
       return 0;
@@ -1518,10 +1523,10 @@ int wcscompare(
         wcs1->colnum != wcs2->colnum ||
         !wcsutil_intEq(naxis, wcs1->colax, wcs2->colax) ||
         !wcsutil_strEq(naxis, wcs1->cname, wcs2->cname) ||
-        !wcsutil_Eq(naxis, tol, wcs1->crder, wcs2->crder) ||
-        !wcsutil_Eq(naxis, tol, wcs1->csyer, wcs2->csyer) ||
-        !wcsutil_Eq(naxis, tol, wcs1->czphs, wcs2->czphs) ||
-        !wcsutil_Eq(naxis, tol, wcs1->cperi, wcs2->cperi) ||
+        !wcsutil_dblEq(naxis, tol, wcs1->crder, wcs2->crder) ||
+        !wcsutil_dblEq(naxis, tol, wcs1->csyer, wcs2->csyer) ||
+        !wcsutil_dblEq(naxis, tol, wcs1->czphs, wcs2->czphs) ||
+        !wcsutil_dblEq(naxis, tol, wcs1->cperi, wcs2->cperi) ||
         strncmp(wcs1->wcsname,  wcs2->wcsname,  72) ||
         strncmp(wcs1->timesys,  wcs2->timesys,  72) ||
         strncmp(wcs1->trefpos,  wcs2->trefpos,  72) ||
@@ -1529,46 +1534,46 @@ int wcscompare(
         strncmp(wcs1->plephem,  wcs2->plephem,  72) ||
         strncmp(wcs1->timeunit, wcs2->timeunit, 72) ||
         strncmp(wcs1->dateref,  wcs2->dateref,  72) ||
-        !wcsutil_Eq(2, tol,  wcs1->mjdref,    wcs2->mjdref)   ||
-        !wcsutil_Eq(1, tol, &wcs1->timeoffs, &wcs2->timeoffs) ||
+        !wcsutil_dblEq(2, tol,  wcs1->mjdref,    wcs2->mjdref)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->timeoffs, &wcs2->timeoffs) ||
         strncmp(wcs1->dateobs,  wcs2->dateobs, 72) ||
         strncmp(wcs1->datebeg,  wcs2->datebeg, 72) ||
         strncmp(wcs1->dateavg,  wcs2->dateavg, 72) ||
         strncmp(wcs1->dateend,  wcs2->dateend, 72) ||
-        !wcsutil_Eq(1, tol, &wcs1->mjdobs,   &wcs2->mjdobs)   ||
-        !wcsutil_Eq(1, tol, &wcs1->mjdbeg,   &wcs2->mjdbeg)   ||
-        !wcsutil_Eq(1, tol, &wcs1->mjdavg,   &wcs2->mjdavg)   ||
-        !wcsutil_Eq(1, tol, &wcs1->mjdend,   &wcs2->mjdend)   ||
-        !wcsutil_Eq(1, tol, &wcs1->jepoch,   &wcs2->jepoch)   ||
-        !wcsutil_Eq(1, tol, &wcs1->bepoch,   &wcs2->bepoch)   ||
-        !wcsutil_Eq(1, tol, &wcs1->tstart,   &wcs2->tstart)   ||
-        !wcsutil_Eq(1, tol, &wcs1->tstop,    &wcs2->tstop)    ||
-        !wcsutil_Eq(1, tol, &wcs1->xposure,  &wcs2->xposure)  ||
-        !wcsutil_Eq(1, tol, &wcs1->telapse,  &wcs2->telapse)  ||
-        !wcsutil_Eq(1, tol, &wcs1->timsyer,  &wcs2->timsyer)  ||
-        !wcsutil_Eq(1, tol, &wcs1->timrder,  &wcs2->timrder)  ||
-        !wcsutil_Eq(1, tol, &wcs1->timedel,  &wcs2->timedel)  ||
-        !wcsutil_Eq(1, tol, &wcs1->timepixr, &wcs2->timepixr) ||
-        !wcsutil_Eq(6, tol,  wcs1->obsgeo,    wcs2->obsgeo)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->mjdobs,   &wcs2->mjdobs)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->mjdbeg,   &wcs2->mjdbeg)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->mjdavg,   &wcs2->mjdavg)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->mjdend,   &wcs2->mjdend)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->jepoch,   &wcs2->jepoch)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->bepoch,   &wcs2->bepoch)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->tstart,   &wcs2->tstart)   ||
+        !wcsutil_dblEq(1, tol, &wcs1->tstop,    &wcs2->tstop)    ||
+        !wcsutil_dblEq(1, tol, &wcs1->xposure,  &wcs2->xposure)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->telapse,  &wcs2->telapse)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->timsyer,  &wcs2->timsyer)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->timrder,  &wcs2->timrder)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->timedel,  &wcs2->timedel)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->timepixr, &wcs2->timepixr) ||
+        !wcsutil_dblEq(6, tol,  wcs1->obsgeo,    wcs2->obsgeo)   ||
         strncmp(wcs1->obsorbit, wcs2->obsorbit, 72) ||
         strncmp(wcs1->radesys,  wcs2->radesys,  72) ||
-        !wcsutil_Eq(1, tol, &wcs1->equinox,  &wcs2->equinox)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->equinox,  &wcs2->equinox)  ||
         strncmp(wcs1->specsys,  wcs2->specsys,  72) ||
         strncmp(wcs1->ssysobs,  wcs2->ssysobs,  72) ||
-        !wcsutil_Eq(1, tol, &wcs1->velosys,  &wcs2->velosys)  ||
-        !wcsutil_Eq(1, tol, &wcs1->zsource,  &wcs2->zsource)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->velosys,  &wcs2->velosys)  ||
+        !wcsutil_dblEq(1, tol, &wcs1->zsource,  &wcs2->zsource)  ||
         strncmp(wcs1->ssyssrc,  wcs2->ssyssrc,  72) ||
-        !wcsutil_Eq(1, tol, &wcs1->velangl,  &wcs2->velangl)) {
+        !wcsutil_dblEq(1, tol, &wcs1->velangl,  &wcs2->velangl)) {
       return 0;
     }
 
     // Compare additional auxiliary parameters.
     if (wcs1->aux && wcs2->aux) {
-      if (!wcsutil_Eq(1, tol, &wcs1->aux->rsun_ref, &wcs2->aux->rsun_ref) ||
-          !wcsutil_Eq(1, tol, &wcs1->aux->dsun_obs, &wcs2->aux->dsun_obs) ||
-          !wcsutil_Eq(1, tol, &wcs1->aux->crln_obs, &wcs2->aux->crln_obs) ||
-          !wcsutil_Eq(1, tol, &wcs1->aux->hgln_obs, &wcs2->aux->hgln_obs) ||
-          !wcsutil_Eq(1, tol, &wcs1->aux->hglt_obs, &wcs2->aux->hglt_obs)) {
+      if (!wcsutil_dblEq(1, tol, &wcs1->aux->rsun_ref, &wcs2->aux->rsun_ref) ||
+          !wcsutil_dblEq(1, tol, &wcs1->aux->dsun_obs, &wcs2->aux->dsun_obs) ||
+          !wcsutil_dblEq(1, tol, &wcs1->aux->crln_obs, &wcs2->aux->crln_obs) ||
+          !wcsutil_dblEq(1, tol, &wcs1->aux->hgln_obs, &wcs2->aux->hgln_obs) ||
+          !wcsutil_dblEq(1, tol, &wcs1->aux->hglt_obs, &wcs2->aux->hglt_obs)) {
         return 0;
       }
     } else if (wcs1->aux || wcs2->aux) {
@@ -1705,8 +1710,249 @@ int wcsfree(struct wcsprm *wcs)
   celfree(&(wcs->cel));
   spcfree(&(wcs->spc));
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
+
+//----------------------------------------------------------------------------
+
+int wcstrim(struct wcsprm *wcs)
+
+{
+  if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  if (wcs->m_flag != WCSSET) {
+    // Nothing to do.
+    return WCSERR_SUCCESS;
+  }
+
+  if (wcs->flag != WCSSET) {
+    return WCSERR_UNSET;
+  }
+
+  if (wcs->npv < wcs->npvmax) {
+    if (wcs->m_pv) {
+      if (wcs->npv == 0) {
+        free(wcs->m_pv);
+        wcs->pv = wcs->m_pv = 0x0;
+      } else {
+        size_t size = wcs->npv * sizeof(struct pvcard);
+        // No error if realloc() fails, it will leave the array untouched.
+        if ((wcs->pv = wcs->m_pv = realloc(wcs->m_pv, size))) {
+          wcs->npvmax = wcs->npv;
+        }
+      }
+    }
+  }
+
+  if (wcs->nps < wcs->npsmax) {
+    if (wcs->m_ps) {
+      if (wcs->nps == 0) {
+        free(wcs->m_ps);
+        wcs->ps = wcs->m_ps = 0x0;
+      } else {
+        size_t size = wcs->nps * sizeof(struct pscard);
+        // No error if realloc() fails, it will leave the array untouched.
+        if ((wcs->ps = wcs->m_ps = realloc(wcs->m_ps, size))) {
+          wcs->npsmax = wcs->nps;
+        }
+      }
+    }
+  }
+
+  if (!(wcs->altlin & 2)) {
+    if (wcs->m_cd) {
+      free(wcs->m_cd);
+      wcs->cd = wcs->m_cd = 0x0;
+    }
+  }
+
+  if (!(wcs->altlin & 4)) {
+    if (wcs->m_crota) {
+      free(wcs->m_crota);
+      wcs->crota = wcs->m_crota = 0x0;
+    }
+  }
+
+  if (wcs->colax) {
+    if (wcsutil_all_ival(wcs->naxis, 0, wcs->colax)) {
+      free(wcs->m_colax);
+      wcs->colax = wcs->m_colax = 0x0;
+    }
+  }
+
+  if (wcs->cname) {
+    if (wcsutil_all_sval(wcs->naxis, "", wcs->cname)) {
+      free(wcs->m_cname);
+      wcs->cname = wcs->m_cname = 0x0;
+    }
+  }
+
+  if (wcs->crder) {
+    if (wcsutil_all_dval(wcs->naxis, UNDEFINED, wcs->crder)) {
+      free(wcs->m_crder);
+      wcs->crder = wcs->m_crder = 0x0;
+    }
+  }
+
+  if (wcs->csyer) {
+    if (wcsutil_all_dval(wcs->naxis, UNDEFINED, wcs->csyer)) {
+      free(wcs->m_csyer);
+      wcs->csyer = wcs->m_csyer = 0x0;
+    }
+  }
+
+  if (wcs->czphs) {
+    if (wcsutil_all_dval(wcs->naxis, UNDEFINED, wcs->czphs)) {
+      free(wcs->m_czphs);
+      wcs->czphs = wcs->m_czphs = 0x0;
+    }
+  }
+
+  if (wcs->cperi) {
+    if (wcsutil_all_dval(wcs->naxis, UNDEFINED, wcs->cperi)) {
+      free(wcs->m_cperi);
+      wcs->cperi = wcs->m_cperi = 0x0;
+    }
+  }
+
+  return WCSERR_SUCCESS;
+}
+
+//----------------------------------------------------------------------------
+
+int wcssize(const struct wcsprm *wcs, int sizes[2])
+
+{
+  if (wcs == 0x0) {
+    sizes[0] = sizes[1] = 0;
+    return WCSERR_SUCCESS;
+  }
+
+  // Base size, in bytes.
+  sizes[0] = sizeof(struct wcsprm);
+
+  // Total size of allocated memory, in bytes.
+  sizes[1] = 0;
+
+  int exsizes[2];
+  int naxis = wcs->naxis;
+
+  // wcsprm::crpix[].
+  sizes[1] += naxis * sizeof(double);
+
+  // wcsprm::pc[].
+  sizes[1] += naxis*naxis * sizeof(double);
+
+  // wcsprm::cdelt[].
+  sizes[1] += naxis * sizeof(double);
+
+  // wcsprm::crval[].
+  sizes[1] += naxis * sizeof(double);
+
+  // wcsprm::cunit[].
+  if (wcs->cunit) {
+    sizes[1] += naxis * sizeof(char [72]);
+  }
+
+  // wcsprm::ctype[].
+  sizes[1] += naxis * sizeof(char [72]);
+
+  // wcsprm::pv[].
+  if (wcs->pv) {
+    sizes[1] += wcs->npvmax * sizeof(struct pvcard);
+  }
+
+  // wcsprm::ps[].
+  if (wcs->ps) {
+    sizes[1] += wcs->npsmax * sizeof(struct pscard);
+  }
+
+  // wcsprm::cd[].
+  if (wcs->cd) {
+    sizes[1] += naxis*naxis * sizeof(double);
+  }
+
+  // wcsprm::crota[].
+  if (wcs->crota) {
+    sizes[1] += naxis * sizeof(double);
+  }
+
+  // wcsprm::colax[].
+  if (wcs->colax) {
+    sizes[1] += naxis * sizeof(int);
+  }
+
+  // wcsprm::cname[].
+  if (wcs->cname) {
+    sizes[1] += naxis * sizeof(char [72]);
+  }
+
+  // wcsprm::crder[].
+  if (wcs->crder) {
+    sizes[1] += naxis * sizeof(double);
+  }
+
+  // wcsprm::csyer[].
+  if (wcs->csyer) {
+    sizes[1] += naxis * sizeof(double);
+  }
+
+  // wcsprm::czphs[].
+  if (wcs->czphs) {
+    sizes[1] += naxis * sizeof(double);
+  }
+
+  // wcsprm::cperi[].
+  if (wcs->cperi) {
+    sizes[1] += naxis * sizeof(double);
+  }
+
+  // wcsprm::aux.
+  if (wcs->aux) {
+    sizes[1] += sizeof(struct auxprm);
+  }
+
+  // wcsprm::tab.
+  for (int itab = 0; itab < wcs->ntab; itab++) {
+    tabsize(wcs->tab + itab, exsizes);
+    sizes[1] += exsizes[0] + exsizes[1];
+  }
+
+  // wcsprm::wtb.
+  if (wcs->wtb) {
+    sizes[1] += wcs->nwtb * sizeof(struct wtbarr);
+  }
+
+  // wcsprm::lin.
+  linsize(&(wcs->lin), exsizes);
+  sizes[1] += exsizes[1];
+
+  // wcsprm::err.
+  wcserr_size(wcs->err, exsizes);
+  sizes[1] += exsizes[0] + exsizes[1];
+
+  return WCSERR_SUCCESS;
+}
+
+//----------------------------------------------------------------------------
+
+int auxsize(const struct auxprm *aux, int sizes[2])
+
+{
+  if (aux == 0x0) {
+    sizes[0] = sizes[1] = 0;
+    return WCSERR_SUCCESS;
+  }
+
+  // Base size, in bytes.
+  sizes[0] = sizeof(struct auxprm);
+
+  // Total size of allocated memory, in bytes.
+  sizes[1] = 0;
+
+  return WCSERR_SUCCESS;
+}
+
 
 //----------------------------------------------------------------------------
 
@@ -1735,7 +1981,7 @@ int wcsprt(const struct wcsprm *wcs)
 
   if (wcs->flag != WCSSET) {
     wcsprintf("The wcsprm struct is UNINITIALIZED.\n");
-    return 0;
+    return WCSERR_SUCCESS;
   }
 
   wcsprintf("       flag: %d\n", wcs->flag);
@@ -2130,7 +2376,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("   spc.*\n");
   spcprt(&(wcs->spc));
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -2151,7 +2397,7 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
     }
   }
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -2168,7 +2414,7 @@ int wcsbchk(struct wcsprm *wcs, int bounds)
 
   wcs->cel.prj.bounds = bounds;
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -2564,7 +2810,7 @@ int wcsset(struct wcsprm *wcs)
 
   wcs->flag = WCSSET;
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
@@ -2832,7 +3078,7 @@ int wcs_types(struct wcsprm *wcs)
     }
   }
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
@@ -2906,7 +3152,7 @@ int wcs_units(struct wcsprm *wcs)
     }
   }
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -3464,7 +3710,7 @@ int wcsmix(
       d0 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d0);
-      if (dabs < tol) return 0;
+      if (dabs < tol) return WCSERR_SUCCESS;
 
       lat1 = span[1];
       *worldlat = lat1;
@@ -3478,7 +3724,7 @@ int wcsmix(
       d1 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d1);
-      if (dabs < tol) return 0;
+      if (dabs < tol) return WCSERR_SUCCESS;
 
       lmin = lat1;
       dmin = dabs;
@@ -3509,7 +3755,7 @@ int wcsmix(
 
           // Check for a solution.
           dabs = fabs(d0);
-          if (dabs < tol) return 0;
+          if (dabs < tol) return WCSERR_SUCCESS;
 
           // Record the point of closest approach.
           if (dabs < dmin) {
@@ -3554,11 +3800,11 @@ int wcsmix(
             // Check for a solution.
             d = pixcrd[mixpix] - pixmix;
             dabs = fabs(d);
-            if (dabs < tol) return 0;
+            if (dabs < tol) return WCSERR_SUCCESS;
 
             if (dlat < tol) {
               // An artifact of numerical imprecision.
-              if (dabs < tol2) return 0;
+              if (dabs < tol2) return WCSERR_SUCCESS;
 
               // Must be a discontinuity.
               break;
@@ -3630,7 +3876,7 @@ int wcsmix(
             }
             d0m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d0m < tol) return 0;
+            if (d0m < tol) return WCSERR_SUCCESS;
 
             lat1m = (lat1 + lat)/2.0;
             *worldlat = lat1m;
@@ -3643,7 +3889,7 @@ int wcsmix(
             }
             d1m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d1m < tol) return 0;
+            if (d1m < tol) return WCSERR_SUCCESS;
 
             if (d0m < d && d0m <= d1m) {
               lat1 = lat;
@@ -3681,7 +3927,7 @@ int wcsmix(
       d0 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d0);
-      if (dabs < tol) return 0;
+      if (dabs < tol) return WCSERR_SUCCESS;
 
       lng1 = span[1];
       *worldlng = lng1;
@@ -3695,7 +3941,7 @@ int wcsmix(
       d1 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d1);
-      if (dabs < tol) return 0;
+      if (dabs < tol) return WCSERR_SUCCESS;
       lmin = lng1;
       dmin = dabs;
 
@@ -3725,7 +3971,7 @@ int wcsmix(
 
           // Check for a solution.
           dabs = fabs(d0);
-          if (dabs < tol) return 0;
+          if (dabs < tol) return WCSERR_SUCCESS;
 
           // Record the point of closest approach.
           if (dabs < dmin) {
@@ -3770,11 +4016,11 @@ int wcsmix(
             // Check for a solution.
             d = pixcrd[mixpix] - pixmix;
             dabs = fabs(d);
-            if (dabs < tol) return 0;
+            if (dabs < tol) return WCSERR_SUCCESS;
 
             if (dlng < tol) {
               // An artifact of numerical imprecision.
-              if (dabs < tol2) return 0;
+              if (dabs < tol2) return WCSERR_SUCCESS;
 
               // Must be a discontinuity.
               break;
@@ -3846,7 +4092,7 @@ int wcsmix(
             }
             d0m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d0m < tol) return 0;
+            if (d0m < tol) return WCSERR_SUCCESS;
 
             lng1m = (lng1 + lng)/2.0;
             *worldlng = lng1m;
@@ -3859,7 +4105,7 @@ int wcsmix(
             }
             d1m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d1m < tol) return 0;
+            if (d1m < tol) return WCSERR_SUCCESS;
 
             if (d0m < d && d0m <= d1m) {
               lng1 = lng;
@@ -3937,7 +4183,7 @@ int wcsmix(
       // Recall saved world coordinates.
       *worldlng = lng;
       *worldlat = lat;
-      return 0;
+      return WCSERR_SUCCESS;
     }
 
     // Search for a crossing interval.
@@ -3962,7 +4208,7 @@ int wcsmix(
         // Recall saved world coordinates.
         *worldlng = lng;
         *worldlat = lat;
-        return 0;
+        return WCSERR_SUCCESS;
       }
 
       // Is it a crossing interval?
@@ -4000,7 +4246,7 @@ int wcsmix(
         // Recall saved world coordinates.
         *worldlng = lng;
         *worldlat = lat;
-        return 0;
+        return WCSERR_SUCCESS;
       }
 
       if (signbit(d0) == signbit(d)) {
@@ -4203,7 +4449,7 @@ int wcsccs(
   // Reset the struct.
   if ((status = wcsset(wcs))) return status;
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -4269,7 +4515,7 @@ int wcssptr(
   // Reset the struct.
   if ((status = wcsset(wcs))) return status;
 
-  return 0;
+  return WCSERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
