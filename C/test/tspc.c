@@ -19,17 +19,19 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspc.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: tspc.c,v 7.5.1.2 2021/04/13 08:36:34 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <wcstrig.h>
 #include <spc.h>
@@ -337,6 +339,10 @@ int closure (
   cpgsci(7);
   cpgpt1((float)crpixj, 0.0f, 24);
   cpgebuf();
+
+  // Allow 200ms to view the plot on fast machines.
+  struct timespec nano = {0, 200000000};
+  nanosleep(&nano, 0x0);
 
   printf("Type <RETURN> for next page: ");
   (void)getchar();
