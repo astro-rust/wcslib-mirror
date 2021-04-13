@@ -20,23 +20,23 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: wcs.inc,v 7.5.1.2 2021/04/13 08:47:53 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  WCSPUT,  WCSPTC, WCSPTD,  WCSPTI,
-     :          WCSGET,  WCSGTC, WCSGTD,  WCSGTI,
-     :          WCSNPV,  WCSNPS, WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
-     :          WCSFREE, WCSPRT, WCSPERR, WCSBCHK,
-     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSCCS, WCSSPTR,
-     :          WCSCOPY
+      EXTERNAL  WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
+     :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
+     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
+     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSCCS,  WCSSPTR, WCSCOPY
 
-      INTEGER   WCSPUT,  WCSPTC, WCSPTD,  WCSPTI,
-     :          WCSGET,  WCSGTC, WCSGTD,  WCSGTI,
-     :          WCSNPV,  WCSNPS, WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
-     :          WCSFREE, WCSPRT, WCSPERR, WCSBCHK,
-     :          WCSSET,  WCSP2S, WCSS2P,  WCSMIX,  WCSCCS, WCSSPTR,
-     :          WCSCOPY
+      INTEGER   WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
+     :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
+     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB,  WCSCOMPARE,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
+     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSCCS,  WCSSPTR, WCSCOPY
 
 *     Note that the Fortran API differs from that of the C function.
       EXTERNAL  WCSLIB_VERSION
