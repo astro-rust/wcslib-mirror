@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj1.c,v 7.6 2021/04/13 12:57:01 mcalabre Exp $
+  $Id: tprj1.c,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
