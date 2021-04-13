@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: lin_f.c,v 7.5.1.2 2021/04/13 08:40:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -45,6 +45,7 @@
 #define lindist_ F77_FUNC(lindist, LINDIST)
 #define lincpy_  F77_FUNC(lincpy,  LINCPY)
 #define linfree_ F77_FUNC(linfree, LINFREE)
+#define linsize_ F77_FUNC(linsize, LINSIZE)
 #define linprt_  F77_FUNC(linprt,  LINPRT)
 #define linperr_ F77_FUNC(linperr, LINPERR)
 #define linset_  F77_FUNC(linset,  LINSET)
@@ -308,6 +309,14 @@ int linfree_(int *lin)
 
 {
   return linfree((struct linprm *)lin);
+}
+
+//----------------------------------------------------------------------------
+
+int linsize_(const int *lin, int sizes[2])
+
+{
+  return linsize((const struct linprm *)lin, sizes);
 }
 
 //----------------------------------------------------------------------------
