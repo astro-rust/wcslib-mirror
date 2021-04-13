@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 7.5.1.3 2021/04/07 04:49:53 mcalabre Exp $
+  $Id: tab.c,v 7.5.1.4 2021/04/13 09:22:52 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -428,20 +428,20 @@ int tabcmp(
 
   if (!wcsutil_intEq(M, tab1->K, tab2->K) ||
       !wcsutil_intEq(M, tab1->map, tab2->map) ||
-      !wcsutil_Eq(M, tol, tab1->crval, tab2->crval)) {
+      !wcsutil_dblEq(M, tol, tab1->crval, tab2->crval)) {
     return 0;
   }
 
   int N = M;
   for (int m = 0; m < M; m++) {
-    if (!wcsutil_Eq(tab1->K[m], tol, tab1->index[m], tab2->index[m])) {
+    if (!wcsutil_dblEq(tab1->K[m], tol, tab1->index[m], tab2->index[m])) {
       return 0;
     }
 
     N *= tab1->K[m];
   }
 
-  if (!wcsutil_Eq(N, tol, tab1->coord, tab2->coord)) {
+  if (!wcsutil_dblEq(N, tol, tab1->coord, tab2->coord)) {
     return 0;
   }
 
@@ -517,6 +517,76 @@ int tabfree(struct tabprm *tab)
   tab->flag = 0;
 
   return 0;
+}
+
+//----------------------------------------------------------------------------
+
+int tabsize(const struct tabprm *tab, int sizes[2])
+
+{
+  if (tab == 0x0) {
+    sizes[0] = sizes[1] = 0;
+    return TABERR_SUCCESS;
+  }
+
+  // Base size, in bytes.
+  sizes[0] = sizeof(struct tabprm);
+
+  // Total size of allocated memory, in bytes.
+  sizes[1] = 0;
+
+  int exsizes[2];
+  int M = tab->M;
+
+  // tabprm::K[];
+  sizes[1] += M * sizeof(int);
+
+  // tabprm::map[];
+  sizes[1] += M * sizeof(int);
+
+  // tabprm::crval[];
+  sizes[1] += M * sizeof(double);
+
+  // tabprm::index[] and tabprm::m_indxs;
+  sizes[1] += 2*M * sizeof(double *);
+  for (int m = 0; m < M; m++) {
+    if (tab->index[m]) {
+      sizes[1] += tab->K[m] * sizeof(double);
+    }
+  }
+
+  // tabprm::coord[];
+  sizes[1] += M * tab->nc * sizeof(double);
+
+  // tab::err[].
+  wcserr_size(tab->err, exsizes);
+  sizes[1] += exsizes[0] + exsizes[1];
+
+  // The remaining arrays are allocated by tabset().
+  if (tab->flag != TABSET) {
+    return TABERR_SUCCESS;
+  }
+
+  // tabprm::sense[].
+  if (tab->sense) {
+    sizes[1] += M * sizeof(int);
+  }
+
+  // tabprm::p0[].
+  if (tab->p0) {
+    sizes[1] += M * sizeof(int);
+  }
+
+  // tabprm::delta[].
+  if (tab->delta) {
+    sizes[1] += M * sizeof(double);
+  }
+
+  // tabprm::extrema[].
+  int ne = (tab->nc / tab->K[0]) * 2 * M;
+  sizes[1] += ne * sizeof(double);
+
+  return TABERR_SUCCESS;
 }
 
 //----------------------------------------------------------------------------
@@ -796,7 +866,7 @@ int tabset(struct tabprm *tab)
       return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
     }
 
-    int ne = M * tab->nc * 2 / tab->K[0];
+    int ne = (tab->nc / tab->K[0]) * 2 * M;
     if (!(tab->extrema = calloc(ne, sizeof(double)))) {
       free(tab->sense);
       free(tab->p0);
