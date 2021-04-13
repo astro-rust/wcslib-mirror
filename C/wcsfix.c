@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.5.1.4 2021/04/10 15:42:19 mcalabre Exp $
+  $Id: wcsfix.c,v 7.5.1.5 2021/04/13 09:36:00 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1160,7 +1160,7 @@ int wcspcx(
 
   int status;
   if (wcs->flag != WCSSET) {
-    if ((status = wcsset(wcs))) return status;
+    if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
 
   // Check for CDi_j usage.
@@ -1399,7 +1399,7 @@ int wcspcx(
 
 
   // Reset the struct.
-  if ((status = wcsset(wcs))) return status;
+  if ((status = wcsset(wcs))) return fix_wcserr[status];
 
   return FIXERR_SUCCESS;
 }
