@@ -20,17 +20,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tab.inc,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+* $Id: tab.inc,v 7.5.1.2 2021/04/13 08:46:48 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  TABPUT, TABPTD, TABPTI, TABGET, TABGTD, TABGTI,
-     :          TABINI, TABMEM, TABCPY, TABCMP, TABFREE, TABPRT,
-     :          TABPERR, TABSET, TABX2S, TABS2X
+      EXTERNAL  TABPUT, TABPTD,  TABPTI, TABGET, TABGTD,  TABGTI,
+     :          TABINI, TABMEM,  TABCPY, TABCMP, TABFREE, TABSIZE,
+     :          TABPRT, TABPERR, TABSET, TABX2S, TABS2X
 
-      INTEGER   TABPUT, TABPTD, TABPTI, TABGET, TABGTD, TABGTI,
-     :          TABINI, TABMEM, TABCPY, TABCMP, TABFREE, TABPRT,
-     :          TABPERR, TABSET, TABX2S, TABS2X
+      INTEGER   TABPUT, TABPTD,  TABPTI, TABGET, TABGTD,  TABGTI,
+     :          TABINI, TABMEM,  TABCPY, TABCMP, TABFREE, TABSIZE,
+     :          TABPRT, TABPERR, TABSET, TABX2S, TABS2X
 
 *     Length of the TABPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 24 on 32-bit machines.

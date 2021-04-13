@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 7.5.1.1 2021/03/20 05:56:42 mcalabre Exp $
+  $Id: tab_f.c,v 7.5.1.2 2021/04/13 08:46:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -43,6 +43,7 @@
 #define tabcpy_  F77_FUNC(tabcpy,  TABCPY)
 #define tabcmp_  F77_FUNC(tabcmp,  TABCMP)
 #define tabfree_ F77_FUNC(tabfree, TABFREE)
+#define tabsize_ F77_FUNC(tabsize, TABSIZE)
 #define tabprt_  F77_FUNC(tabprt,  TABPRT)
 #define tabperr_ F77_FUNC(tabperr, TABPERR)
 #define tabset_  F77_FUNC(tabset,  TABSET)
@@ -291,6 +292,14 @@ int tabfree_(int *tab)
 
 {
   return tabfree((struct tabprm *)tab);
+}
+
+//----------------------------------------------------------------------------
+
+int tabsize_(const int *tab, int sizes[2])
+
+{
+  return tabsize((const struct tabprm *)tab, sizes);
 }
 
 //----------------------------------------------------------------------------
