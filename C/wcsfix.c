@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 7.6.1.2 2021/05/13 03:30:55 mcalabre Exp $
+  $Id: wcsfix.c,v 7.6.1.3 2021/05/13 03:53:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1444,17 +1444,17 @@ int unscramble(
 
   } else if (type == 2) {
     char (*cval)[72] = (char (*)[72])vptr;
-    char *ctmp;
-    if ((ctmp = (char *)malloc(n*72*sizeof(char))) == 0x0) {
+    char (*ctmp)[72];
+    if ((ctmp = (char (*)[72])malloc(n*72*sizeof(char))) == 0x0) {
       return 1;
     }
 
     for (int i = 0; i < n; i++) {
-      memcpy(ctmp+72*mapto[i], cval[i], 72);
+      memcpy(ctmp[mapto[i]], cval[i], 72);
     }
 
     for (int i = 0; i < n; i++) {
-      memcpy(cval[i], ctmp+72*i, 72);
+      memcpy(cval[i], ctmp[i], 72);
     }
 
     free(ctmp);
