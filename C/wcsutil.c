@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: wcsutil.c,v 7.6.1.2 2021/05/13 01:59:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -358,9 +358,9 @@ char *wcsutil_fptr2str(void (*fptr)(void), char hext[19])
   sprintf(t, "0x0");
   t += 2;
 
+  int gotone = 0;
   for (size_t i = 0; i < sizeof(fptr); i++) {
     // Skip leading zeroes.
-    int gotone = 0;
     if (*p) gotone = 1;
 
     if (gotone) {
