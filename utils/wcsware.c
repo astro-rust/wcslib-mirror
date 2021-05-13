@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+  $Id: wcsware.c,v 7.6.1.2 2021/05/13 03:28:25 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -81,7 +81,7 @@ char usage[] =
 "  -x           Convert pixel coordinates, obtained from stdin, to world\n"
 "               coordinates using wcsp2s().\n"
 "  -z           Print the size of the wcsprm struct, including allocated\n"
-"               memory.";
+"               memory.\n";
 
 #include <ctype.h>
 #include <stdio.h>
