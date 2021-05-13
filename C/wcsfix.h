@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.h,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: wcsfix.h,v 7.6.1.2 2021/05/13 03:29:30 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.6 - C routines that implement the FITS World Coordinate System
@@ -58,7 +58,7 @@
 * component (PCi_j) of the coordinate transformation to make it more human-
 * readable.  Where a coordinate description was constructed from CDi_j, it
 * decomposes it into PCi_j + CDELTi in a meaningful way.  Optionally, it can
-* also diagonalize the PCi_j matrix (as far as possible), i.e. undo the
+* also diagonalize the PCi_j matrix (as far as possible), i.e. undo a
 * transposition of axes in the intermediate pixel coordinate system.
 *
 * Non-standard keyvalues:
@@ -511,7 +511,7 @@
 *
 * Optionally, rows of the PCi_ja matrix may also be permuted to diagonalize
 * it as far as possible, thus undoing any transposition of axes in the
-* intermdiate pixel coordinate system.
+* intermediate pixel coordinate system.
 *
 * If the coordinate description contains a celestial plane, then the angle of
 * rotation of each of the basis vectors associated with the celestial axes is
