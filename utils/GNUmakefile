@@ -17,13 +17,13 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+# $Id: GNUmakefile,v 7.6.1.2 2021/05/13 04:10:55 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
 
-UTILS := fitshdr sundazel
+UTILS := tofits fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
@@ -61,6 +61,10 @@ vpath %.in ..
          uninstall
 
 build : $(UTILS)
+
+tofits : tofits.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 fitshdr : fitshdr.c
 	-@ echo ''
@@ -138,6 +142,10 @@ GNUmakefile : ../makedefs ;
 	   cd .. && ./config.status
 
 man : $(MAN)
+
+tofits.1 : tofits
+	help2man --no-discard-stderr --version-string=$(LIBVER) \
+	  -n "Turn a list of keyrecords to a valid FITS file" -N ./$< > $@
 
 fitshdr.1 : fitshdr
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
