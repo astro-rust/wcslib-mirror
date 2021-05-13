@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+# $Id: GNUmakefile,v 7.6.1.2 2021/05/13 04:12:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -181,8 +181,8 @@ $(PICLIB)(%.o) : $(WCSLIB)(%.o)
 	   sed -e 's|.*/||' | \
 	   sort -u
 
-%.fits : test/%.keyrec tofits
-	   ./tofits < $< > $@
+%.fits : test/%.keyrec ../utils/tofits
+	   ../utils/tofits < $< > $@
 
 # Use 'make VALGRIND=T run_%' to have VALGRIND defined (from flavours).
 # Use 'make VALGRIND=T check < /dev/null |& tee check_valgrind.log' to run
@@ -369,7 +369,6 @@ cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N) $(TEST_n) $(TEST_T) $(TEST_X)
 	-  $(RM) $(TEST_P) tdis3 tpih2 twcshdr twcslint twcstab
-	-  $(RM) tofits
 	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
 	-  $(RM) SIP.fits SIPTPV.fits TPV3.fits TPV5.fits TPV7.fits
 	-  $(RM) DSS.fits TNX.fits ZPX.fits
@@ -458,7 +457,7 @@ $(PGSBOXLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../pgsbox $(notdir $@)
 
-tofits : test/tofits.c
+../utils/tofits : ../utils/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 GNUmakefile : ../makedefs ;
