@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.6.1.2 2021/05/13 04:12:34 mcalabre Exp $
+# $Id: GNUmakefile,v 7.6.1.3 2021/05/13 04:16:16 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -369,9 +369,9 @@ cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N) $(TEST_n) $(TEST_T) $(TEST_X)
 	-  $(RM) $(TEST_P) tdis3 tpih2 twcshdr twcslint twcstab
-	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcstab.fits
-	-  $(RM) SIP.fits SIPTPV.fits TPV3.fits TPV5.fits TPV7.fits
-	-  $(RM) DSS.fits TNX.fits ZPX.fits
+	-  $(RM) bth.fits fitshdr.fits pih.fits wcslint.fits wcspcx.fits
+	-  $(RM) wcstab.fits SIP.fits SIPTPV.fits TPV3.fits TPV5.fits
+	-  $(RM) TPV7.fits DSS.fits TNX.fits ZPX.fits
 	-  $(RM) t*_cfitsio test_results
 
 cleanest distclean realclean : cleaner
