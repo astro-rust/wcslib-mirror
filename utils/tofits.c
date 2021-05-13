@@ -19,27 +19,38 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tofits.c,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+  $Id: tofits.c,v 7.6.1.2 2021/05/13 04:12:00 mcalabre Exp $
 *=============================================================================
-*
+* Usage: tofits [< <infile>] [> <outfile>]
+*-----------------------------------------------------------------------------
 * tofits turns a list of FITS header keyrecords, one per line, into a proper
-* FITS header by padding them with blanks to 80 characters and stripping out
-* newline characters.  It also pads the header to an integral number of 2880-
-* byte blocks if necessary.
-*
-* It operates as a filter, e.g.:
-*
-*     tofits < infile > outfile
-*
-* Input lines beginning with '#' are treated as comments.
-*
+* FITS header.  Refer to the usage notes below.
 *===========================================================================*/
+
+char usage[] =
+"tofits turns a list of FITS header keyrecords, one per line, into a proper\n"
+"FITS header by padding them with blanks to 80 characters and stripping out\n"
+"newline characters.  It also pads the header to an integral number of 2880-\n"
+"byte blocks if necessary.\n"
+"\n"
+"It has no options and operates as a filter, reading from stdin and writing\n"
+"to stdout, e.g.\n"
+"\n"
+"    tofits < infile > outfile\n"
+"\n"
+"Input lines beginning with '#' are treated as comments.\n";
 
 #include <stdio.h>
 
-int main()
+int main(int argc, char **argv)
 
 {
+  // Print usage if any arguments are given.
+  if (argc > 1) {
+    fprintf(stderr, "%s", usage);
+    return 1;
+  }
+
   int c, i = 0, nkeyrec = 0;
 
   while ((c = getchar()) != EOF) {
