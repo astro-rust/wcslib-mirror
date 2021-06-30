@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 7.6.1.2 2021/06/30 16:30:30 mcalabre Exp $
+  $Id: dis.c,v 7.6.1.3 2021/06/30 16:43:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -385,12 +385,20 @@ int disfree(struct disprm *dis)
     if (dis->axmap)  free(dis->axmap);
     if (dis->offset) free(dis->offset);
     if (dis->scale)  free(dis->scale);
-    for (int j = 0; j < dis->i_naxis; j++) {
-      if (dis->iparm[j]) free(dis->iparm[j]);
-      if (dis->dparm[j]) free(dis->dparm[j]);
+
+    if (dis->iparm) {
+      for (int j = 0; j < dis->i_naxis; j++) {
+        if (dis->iparm[j]) free(dis->iparm[j]);
+      }
+      free(dis->iparm);
     }
-    if (dis->iparm)  free(dis->iparm);
-    if (dis->dparm)  free(dis->dparm);
+
+    if (dis->dparm) {
+      for (int j = 0; j < dis->i_naxis; j++) {
+        if (dis->dparm[j]) free(dis->dparm[j]);
+      }
+      free(dis->dparm);
+    }
 
     if (dis->disp2x) free(dis->disp2x);
     if (dis->disx2p) free(dis->disx2p);
@@ -789,6 +797,8 @@ int disset(struct disprm *dis)
   for (int j = 0; j < dis->i_naxis; j++) {
     if (dis->iparm[j]) free(dis->iparm[j]);
     if (dis->dparm[j]) free(dis->dparm[j]);
+    dis->iparm[j] = 0x0;
+    dis->dparm[j] = 0x0;
   }
 
   // Allocate or reallocate memory, if necessary, for derived parameter and
