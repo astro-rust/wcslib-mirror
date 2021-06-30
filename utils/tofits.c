@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tofits.c,v 7.6.1.2 2021/05/13 04:12:00 mcalabre Exp $
+  $Id: tofits.c,v 7.6.1.3 2021/06/30 04:15:29 mcalabre Exp $
 *=============================================================================
 * Usage: tofits [< <infile>] [> <outfile>]
 *-----------------------------------------------------------------------------
@@ -33,8 +33,15 @@ char usage[] =
 "newline characters.  It also pads the header to an integral number of 2880-\n"
 "byte blocks if necessary.\n"
 "\n"
-"It has no options and operates as a filter, reading from stdin and writing\n"
-"to stdout, e.g.\n"
+"The input byte stream is assumed to be ASCII-encoded.  Characters outside\n"
+"the set of text characters allowed by FITS (ASCII 0x20 to 0x7E) are ignored\n"
+"with the sole exception that a byte with value 0xA0 (non-breaking space in\n"
+"all variants of ISO/IEC 8859) is translated to an ordinary space (0x20).\n"
+"Thus input encoded in ISO/IEC 8859 or UTF-8 should be interpreted correctly,\n"
+"with any illegal characters in keycomments simply being ignored.\n"
+"\n"
+"tofits has no options and operates as a filter, reading from stdin and\n"
+"writing to stdout, e.g.\n"
 "\n"
 "    tofits < infile > outfile\n"
 "\n"
@@ -45,6 +52,9 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
+  // Avert nuisance compiler warnings about unused parameters.
+  (void)argv;
+
   // Print usage if any arguments are given.
   if (argc > 1) {
     fprintf(stderr, "%s", usage);
@@ -54,6 +64,11 @@ int main(int argc, char **argv)
   int c, i = 0, nkeyrec = 0;
 
   while ((c = getchar()) != EOF) {
+    if (c == 0xA0) {
+      // Translate non-breaking space.
+      c = 0x20;
+    }
+
     if (c == '\n') {
       // Blank-fill the keyrecord.
       while (i++ < 80) {
@@ -67,6 +82,10 @@ int main(int argc, char **argv)
       while ((c = getchar()) != EOF) {
         if (c == '\n') break;
       }
+
+    } else if (c < 0x20 || 0x7E < c) {
+      // ASCII escape code or 8-bit ASCII, ignore it.
+      continue;
 
     } else {
       putchar(c);
