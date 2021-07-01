@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+  $Id: wcsgrid.c,v 7.6.1.2 2021/07/01 05:29:09 mcalabre Exp $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -68,45 +68,38 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char alt = '\0', *header, idents[3][80], *infile, keyword[32], nlcprm[1],
-       opt[2], pgdev[16];
-  int  c0[] = {-1, -1, -1, -1, -1, -1, -1};
-  int  alts[27], gcode[2], hdunum = 1, hdutype, i, ic, naxes, naxis[2],
-       nkeyrec, nreject, nwcs, stat[NWCSFIX], status;
-  float  blc[2], trc[2];
-  double cache[257][4], grid1[3], grid2[3], nldprm[1];
-  struct wcsprm *wcs;
-  nlfunc_t pgwcsl_;
-  fitsfile *fptr;
-
-
   // Parse options.
-  strcpy(pgdev, "/XWINDOW");
-  for (i = 1; i < argc && argv[i][0] == '-'; i++) {
-    if (!argv[i][1]) break;
+  char alt = '\0', pgdev[16];
+  int  hdunum = 1;
 
-    switch (argv[i][1]) {
+  strcpy(pgdev, "/XWINDOW");
+
+  int iopt;
+  for (iopt = 1; iopt < argc && argv[iopt][0] == '-'; iopt++) {
+    if (!argv[iopt][1]) break;
+
+    switch (argv[iopt][1]) {
     case 'a':
-      alt = toupper(argv[i][2]);
+      alt = toupper(argv[iopt][2]);
       break;
 
     case 'd':
-      if (argv[i][2] == '?') {
+      if (argv[iopt][2] == '?') {
         cpgldev();
         return 0;
       }
 
-      if (argv[i][2] == '/') {
-        strncpy(pgdev+1, argv[i]+3, 12);
+      if (argv[iopt][2] == '/') {
+        strncpy(pgdev+1, argv[iopt]+3, 12);
       } else {
-        strncpy(pgdev+1, argv[i]+2, 12);
+        strncpy(pgdev+1, argv[iopt]+2, 12);
       }
       wcsutil_null_fill(-16, pgdev);
 
       break;
 
     case 'h':
-      hdunum = atoi(argv[i]+2);
+      hdunum = atoi(argv[iopt]+2);
       break;
 
     default:
@@ -115,10 +108,11 @@ int main(int argc, char **argv)
     }
   }
 
-  if (i < argc) {
-    infile = argv[i++];
+  char *infile;
+  if (iopt < argc) {
+    infile = argv[iopt++];
 
-    if (i < argc) {
+    if (iopt < argc) {
       fprintf(stderr, "%s", usage);
       return 1;
     }
@@ -134,7 +128,9 @@ int main(int argc, char **argv)
 
 
   // Open the FITS file and move to the required HDU.
-  status = 0;
+  int hdutype;
+  int status = 0;
+  fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
   if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
   if (hdutype != IMAGE_HDU) {
@@ -144,6 +140,7 @@ int main(int argc, char **argv)
   }
 
   // Check that we have at least two image axes.
+  int naxes;
   if (fits_read_key(fptr, TINT, "NAXIS",  &naxes, NULL, &status)) {
     goto fitserr;
   }
@@ -157,12 +154,16 @@ int main(int argc, char **argv)
   }
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  char *header;
+  int  nkeyrec;
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
     goto fitserr;
   }
 
 
   // Interpret the WCS keywords.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, WCSHDR_all, -3, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcshdr_errmsg[status]);
@@ -176,9 +177,10 @@ int main(int argc, char **argv)
   }
 
   // Translate non-standard WCS keyvalues.
+  int stat[NWCSFIX];
   if ((status = wcsfix(7, 0, wcs, stat))) {
     status = 0;
-    for (i = 0; i < NWCSFIX; i++) {
+    for (int i = 0; i < NWCSFIX; i++) {
       if (stat[i] > 0) {
          fprintf(stderr, "wcsfix ERROR %d: %s.\n", stat[i],
                  wcsfix_errmsg[stat[i]]);
@@ -193,6 +195,7 @@ int main(int argc, char **argv)
 
   // Sort out alternates.
   if (alt) {
+    int alts[27];
     wcsidx(nwcs, &wcs, alts);
 
     if (alt == ' ') {
@@ -217,6 +220,8 @@ int main(int argc, char **argv)
   }
 
   // Get image dimensions from the header.
+  char keyword[32];
+  int  naxis[2];
   sprintf(keyword, "NAXIS%d", wcs->lng + 1);
   fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &status);
   sprintf(keyword, "NAXIS%d", wcs->lat + 1);
@@ -232,6 +237,7 @@ int main(int argc, char **argv)
 
 
   // Plot setup.
+  float blc[2], trc[2];
   blc[0] = 0.5f;
   blc[1] = 0.5f;
   trc[0] = naxis[0] + 0.5f;
@@ -250,21 +256,14 @@ int main(int argc, char **argv)
   // Compact lettering.
   cpgsch(0.8f);
 
-  // Draw full grid lines.
-  gcode[0] = 2;
-  gcode[1] = 2;
-  grid1[0] =    0.0;
-  grid2[0] =    0.0;
-
-  // These are for the projection boundary.
-  grid1[1] = -180.0;
-  grid1[2] =  180.0;
-  grid2[1] =  -90.0;
-  grid2[2] =   90.0;
+  // Draw full grid lines and projection boundary.
+  int    gcode[2] = {2, 2};
+  double grid1[3] = {0.0, -180.0, -90.0};
+  double grid2[3] = {0.0,  180.0,  90.0};
 
   cpgsci(1);
 
-  for (i = 0; i < nwcs; i++) {
+  for (int i = 0; i < nwcs; i++) {
     if (alt && (wcs+i)->alt[0] != alt) {
       continue;
     }
@@ -278,6 +277,7 @@ int main(int argc, char **argv)
     cpgbox("BC", 0.0f, 0, "BC", 0.0f, 0);
 
     // Axis labels; use CNAMEia in preference to CTYPEia.
+    char idents[3][80];
     if ((wcs+i)->cname[0][0]) {
       strcpy(idents[0], (wcs+i)->cname[0]);
     } else {
@@ -297,6 +297,7 @@ int main(int argc, char **argv)
     }
 
     // Formatting control for celestial coordinates.
+    char opt[2];
     if (strncmp((wcs+i)->ctype[0], "RA", 2) == 0) {
       // Right ascension in HMS, declination in DMS.
       opt[0] = 'G';
@@ -309,7 +310,10 @@ int main(int argc, char **argv)
 
     // Draw the celestial grid.  The grid density is set for each world
     // coordinate by specifying LABDEN = 1224.
-    ic = -1;
+    char   nlcprm[1];
+    int    c0[] = {-1, -1, -1, -1, -1, -1, -1}, ic = -1;
+    double cache[257][4], nldprm[1];
+    nlfunc_t pgwcsl_;
     cpgsbox(blc, trc, idents, opt, 0, 1224, c0, gcode, 0.0, 0, grid1, 0,
       grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm, 256,
       &ic, cache, &status);
