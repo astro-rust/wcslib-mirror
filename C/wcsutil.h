@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: wcsutil.h,v 7.6.1.2 2021/07/01 08:30:41 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.6 - C routines that implement the FITS World Coordinate System
@@ -188,15 +188,16 @@
 * ---------------------------------------------------------------------------
 * INTERNAL USE ONLY.
 *
-* wcsutil_all_sval() tests whether all elements of an array of type
+* wcsutil_all_sval() tests whether the elements of an array of type
 * char (*)[72] all have the specified value.
 *
 * Given:
 *   nelem     int       The length of the array.
 *
-*   sval      char *    String to be tested.
+*   sval      const char *
+*                       String to be tested.
 *
-*   sarr      const (*char)[72]
+*   sarr      const char (*)[72]
 *                       Pointer to the first element of the array.
 *
 * Function return value:
