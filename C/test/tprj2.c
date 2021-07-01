@@ -19,12 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tprj2.c,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+  $Id: tprj2.c,v 7.6.1.2 2021/07/01 14:19:28 mcalabre Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
 *---------------------------------------------------------------------------*/
+
+// Needed to get nanosleep() from time.h.
+#define _POSIX_C_SOURCE 199309L
 
 #include <math.h>
 #include <stdlib.h>
@@ -463,7 +466,7 @@ struct prjprm *prj;
   cpgpt(1, xr, yr, 21);
 
   // Allow 250ms to view the plot on fast machines.
-  struct timespec nano = {0, 250000000};
+  struct timespec nano = {(time_t)0, 250000000L};
   nanosleep(&nano, 0x0);
 
   cpgask(1);
