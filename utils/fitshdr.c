@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+  $Id: fitshdr.c,v 7.6.1.2 2021/07/01 05:01:56 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -57,20 +57,16 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  char cbuff[2880], *cptr;
-  char dashes[84] = "----------------------------------------"
-                    "----------------------------------------";
-  char equals[84] = "========================================"
-                    "========================================";
-  char spaces[84] = "                                        "
-                    "                                        ";
-  char *format, rpfits[8] = "RPFITS";
-  int  i, len;
-  unsigned int blksiz = 2880, ihdr = 0, inhdr = 0, nhdr = 0, seekable = 1;
-  unsigned long long int iblock = 0, nblock = 0, nbyte;
-  struct stat instat;
+  const char dashes[84] = "----------------------------------------"
+                          "----------------------------------------";
+  const char equals[84] = "========================================"
+                          "========================================";
+  const char spaces[84] = "                                        "
+                          "                                        ";
 
   // Parse options.
+  int i;
+  unsigned int nhdr = 0;
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     switch (argv[i][1]) {
     case 'q':
@@ -104,11 +100,15 @@ int main(int argc, char **argv)
   }
 
   // Check for standard FITS or RPFITS.
+  char cbuff[2880];
   if (!fread(cbuff, (size_t)80, (size_t)1, stdin)) {
     perror(argv[i]);
     return 2;
   }
 
+  char *format, rpfits[8] = "RPFITS";
+  unsigned int blksiz = 2880, inhdr = 0;
+  unsigned long long int iblock = 0, nblock = 0, nbyte;
   if (strncmp(cbuff, "SIMPLE  = ", 10) == 0) {
     if (!fread(cbuff+80, (size_t)80, (size_t)1, stdin)) {
       perror(argv[i]);
@@ -182,11 +182,13 @@ int main(int argc, char **argv)
     }
   }
 
+  unsigned int ihdr = 0;
   printf("%s\n%s header number %d at block number %lld.\n%s\n", equals,
     format, ++ihdr, ++iblock, dashes);
 
 
   // Scan through the file.
+  unsigned int seekable = 1;
   while (1) {
     if (!inhdr) {
       // Searching for a header.
@@ -233,8 +235,9 @@ int main(int argc, char **argv)
     }
 
     if (inhdr) {
-      for (cptr = cbuff; cptr < cbuff + blksiz; cptr += 80) {
+      for (char *cptr = cbuff; cptr < cbuff + blksiz; cptr += 80) {
         // Write out a keyrecord without trailing blanks.
+        int len;
         for (len = 80; len > 0; len--) {
           if (cptr[len-1] != ' ') break;
         }
@@ -288,6 +291,7 @@ int main(int argc, char **argv)
     printf("%s\nEnd-of-file after %d HDU%s in %lld x %d-byte blocks (%lld "
       "bytes).\n", equals, ihdr, (ihdr == 1)?"":"s", iblock, blksiz, nbyte);
 
+    struct stat instat;
     if (argc > 1 && !stat(argv[i], &instat)) {
       if ((off_t)nbyte != instat.st_size) {
         printf("WARNING: File is too short by %lld bytes.\n",
