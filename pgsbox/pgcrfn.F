@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrfn.F,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+* $Id: pgcrfn.F,v 7.6.1.2 2021/07/01 14:52:18 mcalabre Exp $
 *=======================================================================
 *
 * PGCRFN defines separable pairs of non-linear coordinate systems for
@@ -102,6 +102,9 @@
 
       DATA FCODES(1:20)  /'Lin Log Pow         '/
 *-----------------------------------------------------------------------
+*     Circumvent "unused dummy argument" compiler warnings.
+      CONTXT(1) = 0D0
+
       IERR = 0
 
       IF (OPCODE.GT.0) THEN
