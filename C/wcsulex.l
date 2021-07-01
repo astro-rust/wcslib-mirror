@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsulex.l,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: wcsulex.l,v 7.6.1.2 2021/07/01 08:43:02 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -1015,8 +1015,6 @@ int wcsulexe(
   struct wcserr **err)
 
 {
-  static const char *function = "wcsulexe";
-
   // Function prototypes.
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
