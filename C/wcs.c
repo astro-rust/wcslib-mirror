@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: wcs.c,v 7.6.1.2 2021/07/01 08:33:22 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1781,7 +1781,7 @@ int wcstrim(struct wcsprm *wcs)
   }
 
   if (wcs->cname) {
-    if (wcsutil_all_sval(wcs->naxis, "", wcs->cname)) {
+    if (wcsutil_all_sval(wcs->naxis, "", (const char (*)[72])wcs->cname)) {
       free(wcs->m_cname);
       wcs->cname = wcs->m_cname = 0x0;
     }
