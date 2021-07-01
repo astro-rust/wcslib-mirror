@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.c,v 7.6.1.2 2021/07/01 08:50:17 mcalabre Exp $
+  $Id: wcsunits.c,v 7.6.1.3 2021/07/01 08:52:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -217,7 +217,11 @@ int wcsutrn(int ctrl, char unitstr[])
 
 //----------------------------------------------------------------------------
 
-int wcsulex(const char unitstr[], int *func, double *scale, double units[])
+int wcsulex(
+  const char unitstr[],
+  int    *func,
+  double *scale,
+  double units[WCSUNITS_NTYPE])
 
 {
   return wcsulexe(unitstr, func, scale, units, 0x0);
