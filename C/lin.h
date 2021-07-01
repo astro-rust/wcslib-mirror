@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 7.6.1.1 2021/04/13 13:00:35 mcalabre Exp $
+  $Id: lin.h,v 7.6.1.2 2021/07/01 07:48:25 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.6 - C routines that implement the FITS World Coordinate System
@@ -236,11 +236,13 @@
 *
 * Returned:
 *   sizes     int[2]    The first element is the base size of the struct as
-*                       returned by sizeof(struct linprm).  The second element
-*                       is the total allocated size, in bytes, assuming that
-*                       the allocation was done by linini().  This figure
-*                       includes memory allocated for members of constituent
-*                       structs, such as linprm::dispre.
+*                       returned by sizeof(struct linprm).
+*
+*                       The second element is the total size of memory
+*                       allocated in the struct, in bytes, assuming that the
+*                       allocation was done by linini().  This figure includes
+*                       memory allocated for members of constituent structs,
+*                       such as linprm::dispre.
 *
 *                       It is not an error for the struct not to have been set
 *                       up via linset(), which normally results in additional
