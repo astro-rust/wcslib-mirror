@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 7.6.1.2 2021/07/01 07:39:45 mcalabre Exp $
+  $Id: lin.c,v 7.6.1.3 2021/07/01 07:50:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -460,11 +460,11 @@ int linsize(const struct linprm *lin, int sizes[2])
   // linprm::dispre[].
   int exsizes[2];
   dissize(lin->dispre, exsizes);
-  sizes[2] += exsizes[0] + exsizes[1];
+  sizes[1] += exsizes[0] + exsizes[1];
 
   // linprm::disseq[].
   dissize(lin->disseq, exsizes);
-  sizes[2] += exsizes[0] + exsizes[1];
+  sizes[1] += exsizes[0] + exsizes[1];
 
   // linprm::err[].
   wcserr_size(lin->err, exsizes);
