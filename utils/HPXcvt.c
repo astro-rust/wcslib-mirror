@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 7.6.1.2 2021/07/01 03:55:41 mcalabre Exp $
+  $Id: HPXcvt.c,v 7.6.1.3 2021/07/01 09:21:24 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -225,9 +225,10 @@ int HEALPixIn(struct healpix *hpxdat)
   if (fits_read_key_lng(fptr, "NAXIS", &naxis, 0x0, &status)) goto fitserr;
 
   int  nfound;
-  long *naxes = malloc(naxis*sizeof(long));
+  long *naxes = 0x0;
+  naxes = malloc(naxis*sizeof(long));
   if (fits_read_keys_lng(fptr, "NAXIS", 1, (int)naxis, naxes, &nfound,
-                         &status)) goto fitserr;
+                         &status)) goto cleanup;
 
   LONGLONG nelem = 0, npix = 0, nrow = 0;
   if (hdutype == IMAGE_HDU) {
@@ -247,7 +248,7 @@ int HEALPixIn(struct healpix *hpxdat)
     // (Note that fits_get_coltypell() is not available in cfitsio 2.x.)
     long repeat;
     if (fits_get_coltype(fptr, hpxdat->col, 0x0, &repeat, 0x0, &status)) {
-      goto fitserr;
+      goto cleanup;
     }
     nelem = (LONGLONG)repeat;
   }
@@ -262,7 +263,7 @@ int HEALPixIn(struct healpix *hpxdat)
   long nside = 0;
   if (fits_read_key_lng(fptr, "NSIDE", &nside, 0x0, &status)) {
     // Some HEALPix files, e.g. SFD dust maps, don't record NSIDE.
-    if (status != KEY_NO_EXIST) goto fitserr;
+    if (status != KEY_NO_EXIST) goto cleanup;
     status = 0;
   }
 
@@ -270,13 +271,13 @@ int HEALPixIn(struct healpix *hpxdat)
   // the first and last pixels stored in the data.
   long firstpix = -1;
   if (fits_read_key_lng(fptr, "FIRSTPIX", &firstpix, 0x0, &status)) {
-    if (status != KEY_NO_EXIST) goto fitserr;
+    if (status != KEY_NO_EXIST) goto cleanup;
     status = 0;
   }
 
   long lastpix = -1;
   if (fits_read_key_lng(fptr, "LASTPIX", &lastpix, 0x0, &status)) {
-    if (status != KEY_NO_EXIST) goto fitserr;
+    if (status != KEY_NO_EXIST) goto cleanup;
     status = 0;
   }
 
@@ -303,7 +304,7 @@ int HEALPixIn(struct healpix *hpxdat)
   // Any sign of a coordinate system identifier?
   char crdsys[32];
   if (fits_read_key_str(fptr, "COORDSYS", crdsys, 0x0, &status)) {
-    if (status != KEY_NO_EXIST) goto fitserr;
+    if (status != KEY_NO_EXIST) goto cleanup;
     status = 0;
   } else if (crdsys[0] == 'G') {
     hpxdat->crdsys = 'G';
@@ -318,7 +319,7 @@ int HEALPixIn(struct healpix *hpxdat)
   char ordering[32];
   if (fits_read_key_str(fptr, "ORDERING", ordering, 0x0, &status)) {
     // Some HEALPix files, e.g. SFD dust maps, don't record ORDERING.
-    if (status != KEY_NO_EXIST) goto fitserr;
+    if (status != KEY_NO_EXIST) goto cleanup;
     status = 0;
 
   } else if (strcmp(ordering, "NESTED") == 0) {
@@ -348,13 +349,13 @@ int HEALPixIn(struct healpix *hpxdat)
   if (hdutype == IMAGE_HDU) {
     int anynul;
     if (fits_read_img_flt(fptr, 0l, firstelem, npix, nulval, datap, &anynul,
-        &status)) goto fitserr;
+        &status)) goto cleanup;
 
   } else if (hdutype == BINARY_TBL) {
     for (LONGLONG irow = 0; irow < nrow; irow++) {
       int anynul;
       if (fits_read_col_flt(fptr, hpxdat->col, irow+1, firstelem, nelem,
-          nulval, datap, &anynul, &status)) goto fitserr;
+          nulval, datap, &anynul, &status)) goto cleanup;
       datap += nelem;
     }
   }
@@ -369,12 +370,13 @@ int HEALPixIn(struct healpix *hpxdat)
   status = 0;
   return 0;
 
-fitserr:
-  fits_report_error(stderr, status);
 cleanup:
   if (naxes) free(naxes);
   if (hpxdat->data) free(hpxdat->data);
   hpxdat->data = 0x0;
+fitserr:
+  fits_report_error(stderr, status);
+
   return 1;
 }
 
@@ -515,7 +517,7 @@ int HPXout(struct healpix *hpxdat)
         if (facet < 0) {
           // A blank facet.
           if (fits_write_img_null(fptr, group, fpixel, nelem, &status)) {
-            goto fitserr;
+            goto cleanup;
           }
 
         } else {
@@ -567,7 +569,7 @@ int HPXout(struct healpix *hpxdat)
           // Write out this facet's contribution to this row of the map.
           if (fits_write_imgnull_flt(fptr, group, fpixel, nelem, row, nulval,
                                      &status)) {
-            goto fitserr;
+            goto cleanup;
           }
         }
 
@@ -593,11 +595,12 @@ int HPXout(struct healpix *hpxdat)
   status = 0;
   return 0;
 
-fitserr:
-  fits_report_error(stderr, status);
 cleanup:
   if (healidx) free(healidx);
   if (row)     free(row);
+fitserr:
+  fits_report_error(stderr, status);
+
   return 1;
 }
 
