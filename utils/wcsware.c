@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.6.1.2 2021/05/13 03:28:25 mcalabre Exp $
+  $Id: wcsware.c,v 7.6.1.3 2021/07/01 05:33:20 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -101,7 +101,7 @@ char usage[] =
 int main(int argc, char **argv)
 
 {
-  // Initialize control variables.
+  // Parse options.
   int allimg =  0;
   int ctrl   = -3;
   int dobth  =  0;
@@ -120,17 +120,15 @@ int main(int argc, char **argv)
   int strict =  0;
 
   char *alt = 0x0;
-  char *infile;
 
-  // Parse options.
-  int i;
-  for (i = 1; i < argc && argv[i][0] == '-'; i++) {
-    if (!argv[i][1]) break;
+  int iopt;
+  for (iopt = 1; iopt < argc && argv[iopt][0] == '-'; iopt++) {
+    if (!argv[iopt][1]) break;
 
-    switch (argv[i][1]) {
+    switch (argv[iopt][1]) {
     case 'a':
       // Select an alternate WCS.
-      alt = argv[i]+2;
+      alt = argv[iopt]+2;
       break;
 
     case 'b':
@@ -142,13 +140,13 @@ int main(int argc, char **argv)
     case 'c':
       // Apply wcspcx().
       dopcx  = 1;
-      doperm = (argv[i][2] == 'p');
+      doperm = (argv[iopt][2] == 'p');
       break;
 
     case 'C':
       // Apply wcspcx() with dopc == 1.
       dopcx  = 2;
-      doperm = (argv[i][2] == 'p');
+      doperm = (argv[iopt][2] == 'p');
       break;
 
     case 'f':
@@ -158,7 +156,7 @@ int main(int argc, char **argv)
 
     case 'h':
       // Move to HDU number.
-      hdunum = atoi(argv[i]+2);
+      hdunum = atoi(argv[iopt]+2);
       if (hdunum < 0) hdunum = 0;
       break;
 
@@ -239,10 +237,11 @@ int main(int argc, char **argv)
     relax |= WCSHDR_ALLIMG;
   }
 
-  if (i < argc) {
-    infile = argv[i++];
+  char *infile;
+  if (iopt < argc) {
+    infile = argv[iopt++];
 
-    if (i < argc) {
+    if (iopt < argc) {
       wcsfprintf(stderr, "%s", usage);
       return 1;
     }
@@ -319,7 +318,7 @@ int main(int argc, char **argv)
   int  alts[27];
   struct wcsprm *wcsi = 0x0;
   if (alt) {
-    i = 0;
+    int i = 0;
 
     if ('0' <= *alt && *alt <= '9') {
       if ((i = atoi(alt)) > nwcs-1) {
@@ -366,7 +365,7 @@ int main(int argc, char **argv)
   wcserr_enable(1);
   wcsprintf_set(stdout);
 
-  for (i = 0; i < nwcs; i++) {
+  for (int i = 0; i < nwcs; i++) {
     if (wcsi) {
       if ((wcs+i) != wcsi) continue;
     } else if (i) {
