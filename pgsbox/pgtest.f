@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgtest.f,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+* $Id: pgtest.f,v 7.6.1.2 2021/07/02 02:31:54 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -44,9 +44,6 @@
       EXTERNAL FSCAN
       EXTERNAL PGCRFN
       EXTERNAL PGWCSL
-
-*     A portability fix - does '\' itself need to be escaped?
-      DATA ESCAPE /'\\'/
 *-----------------------------------------------------------------------
 *     Setup.
       NAXIS(1) = 512
@@ -57,7 +54,9 @@
       TRC(1) = NAXIS(1) + 0.5
       TRC(2) = NAXIS(2) + 0.5
 
-*      CALL PGBEG (0, '?', 1, 1)
+      ESCAPE = CHAR(92)
+
+*     CALL PGBEG (0, '?', 1, 1)
       call pgbeg (0, '/xw', 1, 1)
 
       CALL PGQINF ('TYPE', DEVTYP, J)
