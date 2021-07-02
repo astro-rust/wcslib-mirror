@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspx.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tspx.f,v 7.6.1.2 2021/07/02 06:17:58 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPX
@@ -31,7 +31,7 @@
 *-----------------------------------------------------------------------
 *     Length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 9991)
+      PARAMETER (NSPEC = 8001)
 
       INTEGER   CLOSURE, J, K, NFAIL, STAT(NSPEC), STATUS
       DOUBLE PRECISION AWAV(NSPEC), C, FREQ(NSPEC), RESTFRQ, RESTWAV,
@@ -181,7 +181,7 @@
       INTEGER FUNCTION CLOSURE (FROM, TO, PARM, FWD, REV, SPEC1, SPEC2)
 
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 9991)
+      PARAMETER (NSPEC = 8001)
 
       LOGICAL   SKIP
       INTEGER   J, NFAIL, STAT1(NSPEC), STAT2(NSPEC), STATUS
