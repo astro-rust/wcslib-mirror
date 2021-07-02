@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis1.f,v 7.6.1.2 2021/07/02 05:25:04 mcalabre Exp $
+* $Id: tdis1.f,v 7.6.1.3 2021/07/02 05:31:53 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS1
@@ -47,7 +47,7 @@
      :          NWCS, P1, P2, STATUS, WCSP(2)
       DOUBLE PRECISION ABSMAX, CRPIX(AXMAX), DP1, DP2, IMG(2,NMAX), PX,
      :          PX0(2,NMAX), PX1(2,NMAX), RELMAX, RESID
-      CHARACTER KEYREC*80, HEADER*288000, INFILE*9
+      CHARACTER KEYREC*80, HEADER*28801, INFILE*9
 
 *     On some systems, such as Sun Sparc, the structs MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
