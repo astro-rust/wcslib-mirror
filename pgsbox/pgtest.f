@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgtest.f,v 7.6.1.2 2021/07/02 02:31:54 mcalabre Exp $
+* $Id: pgtest.f,v 7.6.1.3 2021/07/02 02:50:23 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -1326,7 +1326,7 @@
 
       STATUS = WCSFREE (WCS)
 
-      CALL PGASK (0)
+      CALL PGASK (.FALSE.)
       CALL PGEND ()
 
       END
