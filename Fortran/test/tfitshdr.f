@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 7.6.1.2 2021/07/02 06:34:58 mcalabre Exp $
+* $Id: tfitshdr.f,v 7.6.1.3 2021/07/02 06:35:36 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -43,7 +43,7 @@
      :          KTYP, NC, NKEYRC, NKEYID, NREJECT, NWCS, RELAX, STATUS,
      :          ULEN, WCSP(2)
       DOUBLE PRECISION FVAL(2)
-      CHARACTER KEYREC*80, CVAL*72, HEADER*288001, KEYWRD*12, INFILE*12,
+      CHARACTER KEYREC*80, CVAL*72, HEADER*28801, KEYWRD*12, INFILE*12,
      :          TEXT*84
 
       INCLUDE 'wcshdr.inc'
