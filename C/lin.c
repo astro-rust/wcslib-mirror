@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 7.6.1.3 2021/07/01 07:50:34 mcalabre Exp $
+  $Id: lin.c,v 7.6.1.4 2021/07/02 08:07:37 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1052,18 +1052,19 @@ int linwarp(
   // Make a reference copy of lin without distortions.
   struct linprm affine;
   affine.flag = -1;
-  int status = (lincpy(1, lin, &affine) ||
-                lindist(1, &affine, 0x0, 0) ||
-                lindist(2, &affine, 0x0, 0) ||
-                linset(&affine));
+
+  int status = lincpy(1, lin, &affine) ||
+               lindist(1, &affine, 0x0, 0) ||
+               lindist(2, &affine, 0x0, 0) ||
+               linset(&affine);
   if (status) {
     return wcserr_set(LIN_ERRMSG(status));
   }
 
   // Work out increments on each axis.
-  double *pixinc = lin->tmpcrd;
   int ncoord = 0;
   for (int j = 0; j < naxis; j++) {
+    double *pixinc = lin->tmpcrd;
     double pixspan = pixtrc[j] - (pixblc ? pixblc[j] : 1.0);
 
     if (pixsamp == 0x0) {
@@ -1084,15 +1085,16 @@ int linwarp(
     }
   }
 
-  // Get memory for processing the image row by row.
+  // Allocate memory in bulk for processing the image row by row.
   double *pix0 = calloc((3*ncoord+4)*naxis, sizeof(double));
   if (pix0 == 0x0) {
     return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
   }
 
+  // Carve up the allocated memory.
   double *img    = pix0 + naxis*ncoord;
   double *pix1   = img  + naxis*ncoord;
-  pixinc = pix1 + naxis*ncoord;
+  double *pixinc = pix1 + naxis*ncoord;
   double *pixend = pixinc + naxis;
   double *sumdis = pixend + naxis;
   double *ssqdis = sumdis + naxis;
@@ -1108,7 +1110,6 @@ int linwarp(
   }
 
   double *pix0p = pix0 + naxis;
-  double *pix1p = pix1;
   for (int i = 1; i < ncoord; i++) {
     *(pix0p++) = pix0[0] + i*pixinc[0];
 
@@ -1129,8 +1130,8 @@ int linwarp(
   // Loop over N dimensions.
   int carry = 0;
   while (carry == 0) {
-    int status = linp2x(lin, ncoord, naxis, pix0, img);
-    if (status) {
+    int status;
+    if ((status = linp2x(lin, ncoord, naxis, pix0, img))) {
       // (Preserve the error message set by linp2x().)
       goto cleanup;
     }
@@ -1141,7 +1142,8 @@ int linwarp(
     }
 
     // Accumulate statistics.
-    pix0p = pix0;
+    double *pix0p = pix0;
+    double *pix1p = pix1;
     for (int i = 0; i < ncoord; i++) {
       (*nsamp)++;
 
