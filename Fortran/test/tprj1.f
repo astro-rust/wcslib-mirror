@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj1.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tprj1.f,v 7.6.1.2 2021/07/02 06:10:47 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -219,7 +219,7 @@
       INCLUDE 'prj.inc'
       INTEGER   PRJ(PRJLEN)
       DOUBLE PRECISION DUMMY
-      EQUIVALENCE (PRJ,DUMMY)
+      EQUIVALENCE (PRJ, DUMMY)
 
       DOUBLE PRECISION D2R, PI
       PARAMETER (PI = 3.141592653589793238462643D0)
@@ -255,14 +255,16 @@
           J = J + 1
  30     CONTINUE
 
-        STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG1, LAT1, X, Y, STAT1)
+        STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG1(1), LAT1, X(1), Y(1),
+     :                   STAT1(1))
         IF (STATUS.EQ.1) THEN
           WRITE (*, 40) PCODE, STATUS
  40       FORMAT (3X,A3,'(S2X) ERROR',I2)
           GO TO 90
         END IF
 
-        STATUS = PRJX2S (PRJ, 361, 0, 1, 1, X, Y, LNG2, LAT2, STAT2)
+        STATUS = PRJX2S (PRJ, 361, 0, 1, 1, X(1), Y(1),
+     :                   LNG2(1), LAT2(1), STAT2(1))
         IF (STATUS.EQ.1) THEN
           WRITE (*, 50) PCODE, STATUS
  50       FORMAT (3X,A3,'(X2S) ERROR',I2)
@@ -324,14 +326,16 @@
         R = R / 10D0
  110  CONTINUE
 
-      STATUS = PRJX2S (PRJ, 25, 25, 1, 1, X1, Y1, LNGR, LATR, STATR)
+      STATUS = PRJX2S (PRJ, 25, 25, 1, 1, X1(1), Y1(1),
+     :                 LNGR(1,1), LATR(1,1), STATR(1,1))
       IF (STATUS.NE.0) THEN
         WRITE (*, 120) PCODE, STATUS
  120    FORMAT (8X,A3,'(X2S): ERROR',I3)
         GO TO 999
       END IF
 
-      STATUS = PRJS2X (PRJ, 625, 0, 1, 1, LNGR, LATR, X2, Y2, STATR)
+      STATUS = PRJS2X (PRJ, 625, 0, 1, 1, LNGR(1,1), LATR(1,1),
+     :                 X2(1,1), Y2(1,1), STATR(1,1))
       IF (STATUS.NE.0) THEN
         WRITE (*, 130) PCODE, STATUS
  130    FORMAT (3X,A3,' ERROR',I3)
