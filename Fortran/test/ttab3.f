@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: ttab3.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: ttab3.f,v 7.6.1.2 2021/07/02 06:50:47 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TTAB3
@@ -159,7 +159,7 @@
         IK = 0
         DO 100 J = 1, 181
           IF (STAT(J,1).NE.0) THEN
-            IF (IK.GT.1) CALL PGLINE (K, XR, YR)
+            IF (IK.GT.1) CALL PGLINE (IK, XR, YR)
             IK = 0
             GO TO 100
           END IF
