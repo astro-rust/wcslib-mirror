@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tspc.f,v 7.6.1.2 2021/07/02 06:41:29 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -31,7 +31,7 @@
 *-----------------------------------------------------------------------
 *     Maximum length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 10001)
+      PARAMETER (NSPEC = 8001)
 
       INTEGER   CLOSURE, NAXISJ, NFAIL
       DOUBLE PRECISION C, CDELTX, CRPIXJ, CRVALX, MARS(0:6), RESTFRQ,
@@ -242,7 +242,7 @@
      :  CRPIXJ, CDELTX, CRVALX)
 
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 10001)
+      PARAMETER (NSPEC = 8001)
 
       INTEGER   J, NAXISJ, NFAIL, RESTREQ, STAT1(NSPEC), STAT2(NSPEC),
      :          STATUS
