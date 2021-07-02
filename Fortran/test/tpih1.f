@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tpih1.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tpih1.f,v 7.6.1.2 2021/07/02 06:24:53 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPIH1
@@ -39,7 +39,7 @@
       LOGICAL   GOTEND
       INTEGER   ALTS(0:26), CTRL, I, IERR, J, K, NKEYRC, NREJECT, NWCS,
      :          RELAX, WCSP(2)
-      CHARACTER CALTS(0:26)*2, KEYREC*80, HEADER*288001, INFILE*9
+      CHARACTER CALTS(0:26)*2, KEYREC*80, HEADER*28801, INFILE*9
 
 *     On some systems, such as Sun Sparc, the struct MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
@@ -76,7 +76,7 @@
           READ (1, '(A80)', REC=36*J+I, IOSTAT=IERR) KEYREC
           IF (IERR.NE.0) THEN
             WRITE (*, 30) IERR
- 30         FORMAT ('ERROR',I3,' reading header.')
+ 30         FORMAT ('ERROR',I5,' reading header.')
             GO TO 999
           END IF
 
