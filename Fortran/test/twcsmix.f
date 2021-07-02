@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsmix.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: twcsmix.f,v 7.6.1.2 2021/07/02 06:55:30 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS2
@@ -238,8 +238,8 @@
       CALL GRDPLT(WCS, IMIN, IMAX, JMIN, JMAX)
 
 
-      STATUS = WCSGTI (WCS, WCS_CEL, CEL)
-      STATUS = CELGTI (CEL, CEL_PRJ, PRJ)
+      STATUS = WCSGTI (WCS, WCS_CEL, CEL(1))
+      STATUS = CELGTI (CEL, CEL_PRJ, PRJ(1))
       STATUS = PRJGTC (PRJ, PRJ_CODE, PCODE)
       WRITE (*, 10) PCODE, TOL
  10   FORMAT ('Testing ',A3,'; reporting tolerance',1PG8.1,' deg.')
@@ -261,8 +261,8 @@
 
           WORLD(LNGIDX) = LNG1
           WORLD(LATIDX) = LAT1
-          STATUS = WCSS2P (WCS, 1, 4, WORLD, PHI, THETA, IMG, PIX1,
-     :                     STAT)
+          STATUS = WCSS2P (WCS, 1, 4, WORLD(1), PHI, THETA, IMG(1),
+     :                     PIX1(1), STAT)
           IF (STATUS.NE.0) THEN
             WRITE (*, 20) PCODE, LNG1, LAT1, STATUS
  20         FORMAT (A3,': LNG1 =',F20.15,'  LAT1 =',F20.15,
@@ -295,8 +295,8 @@
             CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
             WRITE (*, '(A,I2)') '  A: WCSMIX ERROR', STATUS
           ELSE
-            STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
-     :                       STAT)
+            STATUS = WCSS2P (WCS, 1, 0, WORLD(1), PHI, THETA, IMG(1),
+     :                       PIX3(1), STAT)
             IF (STATUS.NE.0) THEN
               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
               WRITE (*, '(A,I2)') '  A: WCSS2P ERROR', STATUS
@@ -319,8 +319,8 @@
             CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
             WRITE (*, '(A,I2)') '  B: WCSMIX ERROR', STATUS
           ELSE
-            STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
-     :                       STAT)
+            STATUS = WCSS2P (WCS, 1, 0, WORLD(1), PHI, THETA,
+     :                       IMG(1), PIX3(1), STAT)
             IF (STATUS.NE.0) THEN
               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
               WRITE (*, '(A,I2)') '  B: WCSS2P ERROR', STATUS
@@ -345,8 +345,8 @@
             CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
             WRITE (*, '(A,I2)') '  C: WCSMIX ERROR', STATUS
           ELSE
-            STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
-     :                       STAT)
+            STATUS = WCSS2P (WCS, 1, 0, WORLD(1), PHI, THETA,
+     :                       IMG(1), PIX3(1), STAT)
             IF (STATUS.NE.0) THEN
               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
               WRITE (*, '(A,I2)') '  C: WCSS2P ERROR', STATUS
@@ -369,8 +369,8 @@
             CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
             WRITE (*, '(A,I2)') '  D: WCSMIX ERROR', STATUS
           ELSE
-            STATUS = WCSS2P (WCS, 1, 0, WORLD, PHI, THETA, IMG, PIX3,
-     :                       STAT)
+            STATUS = WCSS2P (WCS, 1, 0, WORLD(1), PHI, THETA, IMG(1),
+     :                       PIX3(1), STAT)
             IF (STATUS.NE.0) THEN
               CALL ID (WCS, DOID, LNG1, LAT1, PIXLNG, PIXLAT)
               WRITE (*, '(A,I2)') '  D: WCSS2P ERROR', STATUS
@@ -417,7 +417,7 @@
 *-----------------------------------------------------------------------
       IF (DOID.NE.0) THEN
 *       Compute native coordinates.
-        STATUS = WCSGTI (WCS, WCS_CEL, CEL)
+        STATUS = WCSGTI (WCS, WCS_CEL, CEL(1))
         STATUS = CELGTD (CEL, CEL_EULER, EULER)
         CALL SPHS2X (EULER, 1, 1, 1, 1, LNG1, LAT1, PHI, THETA)
 
@@ -491,7 +491,7 @@
 *     Define PGPLOT viewport.
       CALL PGENV (IMIN, IMAX, JMIN, JMAX, 1, -2)
 
-      STATUS = WCSGTI (WCS, WCS_CEL, CEL)
+      STATUS = WCSGTI (WCS, WCS_CEL, CEL(1))
       STATUS = CELGTI (CEL, CEL_PRJ, PRJ)
       STATUS = PRJGTI (PRJ, PRJ_CATEGORY, CATEG)
       CUBIC = CATEG.EQ.7
@@ -527,7 +527,7 @@
         IMG(LNGIDX,8) = -W(1)
         IMG(LATIDX,8) = -W(1)
 
-        STATUS = WCSGTI (WCS, WCS_LIN, LIN)
+        STATUS = WCSGTI (WCS, WCS_LIN, LIN(1))
         STATUS = LINX2P (LIN, 9, NELEM, IMG, PIX)
 
         DO 30 J = 0, 8
@@ -569,8 +569,8 @@
           J = J + 1
  40     CONTINUE
 
-        STATUS = WCSS2P (NATIVE, 181, NELEM, WORLD, PHI, THETA, IMG,
-     :                   PIX, STAT)
+        STATUS = WCSS2P (NATIVE, 181, NELEM, WORLD(1,0),
+     :                   PHI(0), THETA(0), IMG(1,0), PIX(1,0), STAT(0))
         IF (STATUS.NE.0) GO TO 60
 
         J = 0
@@ -608,8 +608,8 @@
           J = J + 1
  70     CONTINUE
 
-        STATUS = WCSS2P (NATIVE, 361, NELEM, WORLD, PHI, THETA, IMG,
-     :                   PIX, STAT)
+        STATUS = WCSS2P (NATIVE, 361, NELEM, WORLD(1,0),
+     :                   PHI(0), THETA(0), IMG(1,0), PIX(1,0), STAT(0))
         IF (STATUS.NE.0) GO TO 90
 
         J = 0
@@ -659,8 +659,8 @@
           J = J + 1
  100    CONTINUE
 
-        STATUS = WCSS2P (WCS, 181, NELEM, WORLD, PHI, THETA, IMG, PIX,
-     :                   STAT)
+        STATUS = WCSS2P (WCS, 181, NELEM, WORLD(1,0), PHI(0), THETA(0),
+     :                   IMG(1,0), PIX(1,0), STAT(0))
         IF (STATUS.NE.0) GO TO 120
 
         J = 0
@@ -704,8 +704,8 @@
           J = J + 1
  130    CONTINUE
 
-        STATUS = WCSS2P (WCS, 361, NELEM, WORLD, PHI, THETA, IMG, PIX,
-     :                   STAT)
+        STATUS = WCSS2P (WCS, 361, NELEM, WORLD(1,0), PHI(0), THETA(0),
+     :                   IMG(1,0), PIX(1,0), STAT(0))
         IF (STATUS.NE.0) GO TO 150
 
         J = 0
