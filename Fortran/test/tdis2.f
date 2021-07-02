@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis2.f,v 7.6.1.3 2021/07/02 05:50:38 mcalabre Exp $
+* $Id: tdis2.f,v 7.6.1.4 2021/07/02 05:51:18 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS2
@@ -44,7 +44,7 @@
       INTEGER   DISP(2), IBLOCK, IKEYRC, J, JK, JN, K, NAXIS, NDP,
      :          NKEYRC, NREJECT, NWCS, STATL, STATP, STATUS, WCSP(2)
       DOUBLE PRECISION MAXDIS(2), TOTDIS
-      CHARACTER DTYPE(2)*72, KEYREC*80, HEADER*288000, INFILE*9
+      CHARACTER DTYPE(2)*72, KEYREC*80, HEADER*28801, INFILE*9
 
 *     On some systems, such as Sun Sparc, the structs MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
