@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 7.6.1.3 2021/07/01 09:21:24 mcalabre Exp $
+  $Id: HPXcvt.c,v 7.6.1.4 2021/07/02 13:09:43 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -177,7 +177,8 @@ int main(int argc, char **argv)
   // Get the HEALPix data as a vector.
   int status = HEALPixIn(&hpxdat);
   if (status) {
-    return 2;
+    status = 2;
+    goto cleanup;
   }
 
   if (hpxdat.ordering == '?') {
@@ -191,11 +192,13 @@ int main(int argc, char **argv)
   // Map and write it out as a FITS image.
   status = HPXout(&hpxdat);
   if (status) {
-    return 3;
+    status = 3;
   }
 
+cleanup:
   if (hpxdat.data) free(hpxdat.data);
-  return 0;
+
+  return status;
 }
 
 //----------------------------------------------------------------------------
@@ -207,7 +210,7 @@ int HEALPixIn(struct healpix *hpxdat)
   hpxdat->data = 0x0;
 
   // Open the FITS file and move to the first HDU with NAXIS != 0.
-  fitsfile *fptr;
+  fitsfile *fptr = 0x0;
   if (fits_open_data(&fptr, hpxdat->infile, READONLY, &status)) goto fitserr;
 
   // Is this the primary HDU or an extension?
@@ -334,7 +337,7 @@ int HEALPixIn(struct healpix *hpxdat)
 
 
   // Allocate memory and read the data.
-  if ((hpxdat->data = malloc((hpxdat->npix)*sizeof(float))) == NULL) {
+  if ((hpxdat->data = malloc((hpxdat->npix)*sizeof(float))) == 0x0) {
     perror("HPXcvt");
     goto cleanup;
   }
@@ -365,19 +368,23 @@ int HEALPixIn(struct healpix *hpxdat)
     *(datap++) = nulval;
   }
 
-  // Clean up.
-  fits_close_file(fptr, &status);
-  status = 0;
-  return 0;
-
 cleanup:
   if (naxes) free(naxes);
-  if (hpxdat->data) free(hpxdat->data);
-  hpxdat->data = 0x0;
-fitserr:
-  fits_report_error(stderr, status);
 
-  return 1;
+fitserr:
+  if (status) {
+    if (hpxdat->data) free(hpxdat->data);
+    hpxdat->data = 0x0;
+
+    fits_report_error(stderr, status);
+  }
+
+  if (fptr) {
+    int fstat = 0;
+    fits_close_file(fptr, &fstat);
+  }
+
+  return status?1:0;
 }
 
 //----------------------------------------------------------------------------
@@ -480,8 +487,8 @@ int HPXout(struct healpix *hpxdat)
   // Allocate arrays.
   long  *healidx = 0x0;
   float *row = 0x0;
-  if ((healidx = malloc(nside * sizeof(long)))   == NULL ||
-      (row     = malloc(nside * sizeof(float)))  == NULL) {
+  if ((healidx = malloc(nside * sizeof(long)))   == 0x0 ||
+      (row     = malloc(nside * sizeof(float)))  == 0x0) {
     perror("HPXcvt");
     goto cleanup;
   }
@@ -591,6 +598,8 @@ int HPXout(struct healpix *hpxdat)
 
 
   // Clean up.
+  free(healidx);
+  free(row);
   fits_close_file(fptr, &status);
   status = 0;
   return 0;
@@ -600,6 +609,10 @@ cleanup:
   if (row)     free(row);
 fitserr:
   fits_report_error(stderr, status);
+  if (fptr) {
+    status = 0;
+    fits_close_file(fptr, &status);
+  }
 
   return 1;
 }
