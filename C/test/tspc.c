@@ -19,12 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tspc.c,v 7.6.1.2 2021/07/02 04:08:22 mcalabre Exp $
+  $Id: tspc.c,v 7.6.1.3 2021/07/02 04:09:51 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
 *
 *---------------------------------------------------------------------------*/
+
+// Needed to get nanosleep() from time.h.
+#define _POSIX_C_SOURCE 199309L
 
 #include <math.h>
 #include <stdio.h>
@@ -343,7 +346,7 @@ int closure (
   cpgebuf();
 
   // Allow 200ms to view the plot on fast machines.
-  struct timespec nano = {0, 200000000};
+  struct timespec nano = {(time_t)0, 200000000L};
   nanosleep(&nano, 0x0);
 
   printf("Type <RETURN> for next page: ");
