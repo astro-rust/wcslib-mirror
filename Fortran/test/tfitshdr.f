@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tfitshdr.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tfitshdr.f,v 7.6.1.2 2021/07/02 06:34:58 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TFITSHDR
@@ -166,10 +166,10 @@
      :    KEYTYP
 
 *       Format the keyvalue for output.
-        KTYP = MOD(ABS(KEYTYP),10)
+        KTYP = MOD(ABS(KEYTYP), 10)
         IF (KTYP.EQ.1) THEN
 *         Logical.
-          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
           IF (IVAL(1).EQ.0) THEN
             TEXT = 'F'
           ELSE
@@ -178,12 +178,12 @@
 
         ELSE IF (KTYP.EQ.2) THEN
 *         32-bit signed integer.
-          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
           WRITE (TEXT, '(I11)') IVAL(1)
 
         ELSE IF (KTYP.EQ.3) THEN
 *         64-bit signed integer.
-          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
           IF (IVAL(3).NE.0) THEN
             WRITE (TEXT, '(SP,I11,SS,2I9.9)') IVAL(3), ABS(IVAL(2)),
      :             ABS(IVAL(1))
@@ -193,7 +193,7 @@
 
         ELSE IF (KTYP.EQ.4) THEN
 *         Very long integer.
-          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+          IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
           K = 0
           DO 150 J = 8, 2, -1
             IF (IVAL(J).NE.0) THEN
@@ -274,7 +274,7 @@
       DO 210 I = 0, NKEYID-1
         IERR = KEYIDGTC (KEYIDS, I, KEYID_NAME, TEXT)
         IERR = KEYIDGTI (KEYIDS, I, KEYID_COUNT, NC)
-        IERR = KEYIDGTI (KEYIDS, I, KEYID_IDX, IVAL)
+        IERR = KEYIDGTI (KEYIDS, I, KEYID_IDX, IVAL(1))
         WRITE (*, '(A8,3I5,$)') TEXT, NC, IVAL(1), IVAL(2)
 
 *       Print logical (SIMPLE) and integer (BITPIX, NAXIS) values.
@@ -283,14 +283,14 @@
           WRITE (*, '(I4,$)') KEYTYP
 
           IF (KEYTYP.EQ.1) THEN
-            IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+            IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
             IF (IVAL(1).EQ.0) THEN
               WRITE (*, '(4X,A,$)') 'F'
             ELSE
               WRITE (*, '(4X,A,$)') 'T'
             END IF
           ELSE IF (KEYTYP.EQ.2) THEN
-            IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL, NC)
+            IERR = KEYGTI (KEYS, I, KEY_KEYVALUE, IVAL(1), NC)
             WRITE (*, '(I5,$)') IVAL(1)
           END IF
         END IF
