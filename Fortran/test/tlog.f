@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tlog.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tlog.f,v 7.6.1.2 2021/07/02 06:01:25 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TLOG
@@ -34,7 +34,7 @@
       PARAMETER (TOL = 2D-13)
 
       INTEGER   NCRD
-      PARAMETER (NCRD = 10000)
+      PARAMETER (NCRD = 8000)
 
       INTEGER   J, K, NFAIL, STAT1(NCRD), STAT2(NCRD), STATUS
       DOUBLE PRECISION CRVAL, LOGC(NCRD), RESID, RESMAX, STEP,
