@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tcel1.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tcel1.f,v 7.6.1.2 2021/07/02 06:46:18 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -66,7 +66,7 @@
       STATUS = CELGTI (NTV, CEL_PRJ, PRJ)
       STATUS = PRJPTC (PRJ, PRJ_CODE, 'BON', 0)
       STATUS = PRJPTD (PRJ, PRJ_PV, 35D0, 1)
-      STATUS = CELPTI (NTV, CEL_PRJ, PRJ, 0)
+      STATUS = CELPTI (NTV, CEL_PRJ, PRJ(1), 0)
 
 
 *     Celestial graticule.
