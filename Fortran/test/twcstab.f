@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcstab.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: twcstab.f,v 7.6.1.2 2021/07/02 06:45:14 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCSTAB
@@ -132,7 +132,7 @@
 
 *     Read coordinate arrays from the binary table extension.
       STATUS = WCSGTI (WCS, WCS_NWTB, NWTB)
-      STATUS = WCSGTI (WCS, WCS_WTB,  WTB)
+      STATUS = WCSGTI (WCS, WCS_WTB,  WTB(1))
       STATUS = FTWCST (IUNIT, NWTB, WTB, STATUS)
       IF (STATUS.NE.0) THEN
         CALL FLUSH(6)
