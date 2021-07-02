@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis2.f,v 7.6.1.1 2021/04/13 13:00:36 mcalabre Exp $
+* $Id: tdis2.f,v 7.6.1.2 2021/07/02 05:43:59 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS2
@@ -170,7 +170,7 @@
       IF (STATP.NE.0) GO TO 998
       STATP = DISGTI (1, DISP, DIS_NDP,    NDP)
       IF (STATP.NE.0) GO TO 998
-      STATP = DISGTD (1, DISP, DIS_DP,     DP)
+      STATP = DISGTI (1, DISP, DIS_DP,     DP)
       IF (STATP.NE.0) GO TO 998
       STATP = DISGTD (1, DISP, DIS_MAXDIS, MAXDIS)
       IF (STATP.NE.0) GO TO 998
@@ -188,7 +188,7 @@
       JK = 0
       JN = 0
       DO 110 J = 1, NAXIS
-        STATL = DISPTD (0, DISL, DIS_DTYPE, DTYPE, J, 0)
+        STATL = DISPTC (0, DISL, DIS_DTYPE, DTYPE, J, 0)
         IF (STATL.NE.0) GO TO 997
  110  CONTINUE
 
@@ -197,11 +197,11 @@
  120  CONTINUE
 
       DO 130 J = 1, NAXIS
-        STATL = DISPTI (0, DISL, DIS_MAXDIS, MAXDIS(J), J, 0)
+        STATL = DISPTD (0, DISL, DIS_MAXDIS, MAXDIS(J), J, 0)
         IF (STATL.NE.0) GO TO 997
  130  CONTINUE
 
-      STATL = DISPTI (0, DISL, DIS_TOTDIS, TOTDIS, J, 0)
+      STATL = DISPTD (0, DISL, DIS_TOTDIS, TOTDIS, J, 0)
       IF (STATL.NE.0) GO TO 997
 
       STATL = DISSET (0, DISL)
