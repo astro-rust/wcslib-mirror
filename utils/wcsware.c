@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.6.1.3 2021/07/01 05:33:20 mcalabre Exp $
+  $Id: wcsware.c,v 7.6.1.4 2021/07/07 03:28:42 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -555,6 +555,7 @@ int main(int argc, char **argv)
           for (int j = 0; j < nelem; j++) {
             wcsprintf("%s%14.9g", j?", ":"", pixcrd[j]);
           }
+          wcsprintf("\n");
 
           double phi, theta;
           if ((status = wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta,
@@ -562,7 +563,7 @@ int main(int argc, char **argv)
             wcsperr(wcs+i, "");
 
           } else {
-            wcsprintf("\nImage: ");
+            wcsprintf("Image: ");
             for (int j = 0; j < nelem; j++) {
               if (j == wcs[i].lng || j == wcs[i].lat) {
                 // Print angles in fixed format.
@@ -625,6 +626,7 @@ int main(int argc, char **argv)
               wcsprintf("%s%14.9g", j?", ":"", world[j]);
             }
           }
+          wcsprintf("\n");
 
           double phi, theta;
           if ((status = wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd,
@@ -632,7 +634,7 @@ int main(int argc, char **argv)
             wcsperr(wcs+i, "");
 
           } else {
-            wcsprintf("\nImage: ");
+            wcsprintf("Image: ");
             for (int j = 0; j < nelem; j++) {
               if (j == wcs[i].lng || j == wcs[i].lat) {
                 // Print angles in fixed format.
