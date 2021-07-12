@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.6 - an implementation of the FITS WCS standard.
+* WCSLIB 7.7 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tcel1.f,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+* $Id: tcel1.f,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TCEL1
@@ -66,7 +66,7 @@
       STATUS = CELGTI (NTV, CEL_PRJ, PRJ)
       STATUS = PRJPTC (PRJ, PRJ_CODE, 'BON', 0)
       STATUS = PRJPTD (PRJ, PRJ_PV, 35D0, 1)
-      STATUS = CELPTI (NTV, CEL_PRJ, PRJ, 0)
+      STATUS = CELPTI (NTV, CEL_PRJ, PRJ(1), 0)
 
 
 *     Celestial graticule.

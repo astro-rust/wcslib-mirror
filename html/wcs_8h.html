@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.6</span>
+   &#160;<span id="projectnumber">7.7</span>
    </div>
   </td>
  </tr>
@@ -218,9 +218,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a60673d05a3513659ac848a9cb3d0cb07"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07">wcss2p</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int ncoord, int nelem, const double world[], double phi[], double theta[], double imgcrd[], double pixcrd[], int stat[])</td></tr>
 <tr class="memdesc:a60673d05a3513659ac848a9cb3d0cb07"><td class="mdescLeft">&#160;</td><td class="mdescRight">World-to-pixel transformation.  <a href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07">More...</a><br /></td></tr>
 <tr class="separator:a60673d05a3513659ac848a9cb3d0cb07"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3f00b876c8212d43f32a51feeadaa81"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81">wcsmix</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int mixpix, int mixcel, const double vspan[], double vstep, int viter, double world[], double phi[], double theta[], double imgcrd[], double pixcrd[])</td></tr>
-<tr class="memdesc:af3f00b876c8212d43f32a51feeadaa81"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hybrid coordinate transformation.  <a href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81">More...</a><br /></td></tr>
-<tr class="separator:af3f00b876c8212d43f32a51feeadaa81"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1c1971f6d8e8667a1f5acb4bebd65c6f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f">wcsmix</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, int mixpix, int mixcel, const double vspan[2], double vstep, int viter, double world[], double phi[], double theta[], double imgcrd[], double pixcrd[])</td></tr>
+<tr class="memdesc:a1c1971f6d8e8667a1f5acb4bebd65c6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hybrid coordinate transformation.  <a href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f">More...</a><br /></td></tr>
+<tr class="separator:a1c1971f6d8e8667a1f5acb4bebd65c6f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7b788938019a60c322d5cb82df7068d4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="wcs_8h.html#a7b788938019a60c322d5cb82df7068d4">wcsccs</a> (struct <a class="el" href="structwcsprm.html">wcsprm</a> *wcs, double lng2p1, double lat2p1, double lng1p2, const char *clng, const char *clat, const char *radesys, double equinox, const char *alt)</td></tr>
 <tr class="memdesc:a7b788938019a60c322d5cb82df7068d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Change celestial coordinate system.  <a href="wcs_8h.html#a7b788938019a60c322d5cb82df7068d4">More...</a><br /></td></tr>
 <tr class="separator:a7b788938019a60c322d5cb82df7068d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -266,7 +266,7 @@ Variables</h2></td></tr>
 <p><a class="el" href="wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367" title="Print error messages from a wcsprm struct.">wcsperr()</a> prints the error message(s) (if any) stored in a wcsprm struct, and the linprm, celprm, prjprm, spcprm, and tabprm structs that it contains.</p>
 <p>A setup routine, <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a>, computes intermediate values in the wcsprm struct from parameters in it that were supplied by the user. The struct always needs to be set up by <a class="el" href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91" title="Setup routine for the wcsprm struct.">wcsset()</a> but this need not be called explicitly - refer to the explanation of <a class="el" href="structwcsprm.html#a35bff8de85e5a8892e1b68db69ca7a68">wcsprm::flag</a>.</p>
 <p><a class="el" href="wcs_8h.html#a27d3dd209db3e76cf4c50f48c01ba986" title="Pixel-to-world transformation.">wcsp2s()</a> and <a class="el" href="wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07" title="World-to-pixel transformation.">wcss2p()</a> implement the WCS world coordinate transformations. In fact, they are high level driver routines for the WCS linear, logarithmic, celestial, spectral and tabular transformation routines described in <a class="el" href="lin_8h.html">lin.h</a>, <a class="el" href="log_8h.html">log.h</a>, <a class="el" href="cel_8h.html">cel.h</a>, <a class="el" href="spc_8h.html">spc.h</a> and <a class="el" href="tab_8h.html">tab.h</a>.</p>
-<p>Given either the celestial longitude or latitude plus an element of the pixel coordinate a hybrid routine, <a class="el" href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81" title="Hybrid coordinate transformation.">wcsmix()</a>, iteratively solves for the unknown elements.</p>
+<p>Given either the celestial longitude or latitude plus an element of the pixel coordinate a hybrid routine, <a class="el" href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f" title="Hybrid coordinate transformation.">wcsmix()</a>, iteratively solves for the unknown elements.</p>
 <p><a class="el" href="wcs_8h.html#a7b788938019a60c322d5cb82df7068d4" title="Change celestial coordinate system.">wcsccs()</a> changes the celestial coordinate system of a wcsprm struct, for example, from equatorial to galactic, and <a class="el" href="wcs_8h.html#a57975833fe0588eb7c7b6d79f13a7693" title="Spectral axis translation.">wcssptr()</a> translates the spectral axis. For example, a '<code><b>FREQ</b></code>' axis may be translated into <code><b>'ZOPT-F2W'</b></code> and vice versa.</p>
 <p><a class="el" href="wcs_8h.html#a319c3945e70d0bb10587e4925b589229">wcslib_version()</a> returns the WCSLIB version number.</p>
 <p><b>Quadcube projections:</b> <br  />
@@ -1563,8 +1563,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="af3f00b876c8212d43f32a51feeadaa81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3f00b876c8212d43f32a51feeadaa81">&#9670;&nbsp;</a></span>wcsmix()</h2>
+<a id="a1c1971f6d8e8667a1f5acb4bebd65c6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c1971f6d8e8667a1f5acb4bebd65c6f">&#9670;&nbsp;</a></span>wcsmix()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1591,7 +1591,7 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const double&#160;</td>
-          <td class="paramname"><em>vspan</em>[], </td>
+          <td class="paramname"><em>vspan</em>[2], </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1927,7 +1927,7 @@ Since the new coordinate system is not equatorial, <a class="el" href="structwcs
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 13 2021 22:58:17 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Jul 12 2021 16:37:35 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

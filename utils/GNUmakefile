@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 7.6 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 7.7 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -12,18 +12,18 @@
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.6
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.7
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+# $Id: GNUmakefile,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
 
-UTILS := fitshdr sundazel
+UTILS := tofits fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
@@ -61,6 +61,10 @@ vpath %.in ..
          uninstall
 
 build : $(UTILS)
+
+tofits : tofits.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 fitshdr : fitshdr.c
 	-@ echo ''
@@ -138,6 +142,10 @@ GNUmakefile : ../makedefs ;
 	   cd .. && ./config.status
 
 man : $(MAN)
+
+tofits.1 : tofits
+	help2man --no-discard-stderr --version-string=$(LIBVER) \
+	  -n "Turn a list of keyrecords to a valid FITS file" -N ./$< > $@
 
 fitshdr.1 : fitshdr
 	help2man --no-discard-stderr --version-string=$(LIBVER) \

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.6 - an implementation of the FITS WCS standard.
+* WCSLIB 7.7 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+* $Id: tspc.f,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -31,7 +31,7 @@
 *-----------------------------------------------------------------------
 *     Maximum length of spectral axis - see CLOSURE.
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 10001)
+      PARAMETER (NSPEC = 8001)
 
       INTEGER   CLOSURE, NAXISJ, NFAIL
       DOUBLE PRECISION C, CDELTX, CRPIXJ, CRVALX, MARS(0:6), RESTFRQ,
@@ -242,7 +242,7 @@
      :  CRPIXJ, CDELTX, CRVALX)
 
       INTEGER   NSPEC
-      PARAMETER (NSPEC = 10001)
+      PARAMETER (NSPEC = 8001)
 
       INTEGER   J, NAXISJ, NFAIL, RESTREQ, STAT1(NSPEC), STAT2(NSPEC),
      :          STATUS

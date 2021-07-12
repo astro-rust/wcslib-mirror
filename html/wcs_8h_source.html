@@ -19,7 +19,7 @@
  <tr style="height: 56px;">
   <td id="projectalign" style="padding-left: 0.5em;">
    <div id="projectname">WCSLIB
-   &#160;<span id="projectnumber">7.6</span>
+   &#160;<span id="projectnumber">7.7</span>
    </div>
   </td>
  </tr>
@@ -48,7 +48,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <a href="wcs_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a name="l00001"></a><span class="lineno">    1</span>&#160;<span class="comment">/*============================================================================</span></div>
-<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment">  WCSLIB 7.6 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a name="l00002"></a><span class="lineno">    2</span>&#160;<span class="comment">  WCSLIB 7.7 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a name="l00003"></a><span class="lineno">    3</span>&#160;<span class="comment">  Copyright (C) 1995-2021, Mark Calabretta</span></div>
 <div class="line"><a name="l00004"></a><span class="lineno">    4</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00005"></a><span class="lineno">    5</span>&#160;<span class="comment">  This file is part of WCSLIB.</span></div>
@@ -68,10 +68,10 @@ $(function() {
 <div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;<span class="comment"></span> </div>
 <div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;<span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment">  $Id: wcs.h,v 7.6 2021/04/13 12:57:01 mcalabre Exp $</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;<span class="comment">  $Id: wcs.h,v 7.7 2021/07/12 06:36:49 mcalabre Exp $</span></div>
 <div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;<span class="comment">*=============================================================================</span></div>
 <div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;<span class="comment">*</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">* WCSLIB 7.6 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;<span class="comment">* WCSLIB 7.7 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
 <div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;<span class="comment">* overview of the library.</span></div>
 <div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;<span class="comment">*</span></div>
@@ -2264,7 +2264,7 @@ $(function() {
 <div class="line"><a name="l02215"></a><span class="lineno"> 2215</span>&#160;           <span class="keywordtype">double</span> phi[], <span class="keywordtype">double</span> theta[], <span class="keywordtype">double</span> imgcrd[], <span class="keywordtype">double</span> pixcrd[],</div>
 <div class="line"><a name="l02216"></a><span class="lineno"> 2216</span>&#160;           <span class="keywordtype">int</span> stat[]);</div>
 <div class="line"><a name="l02217"></a><span class="lineno"> 2217</span>&#160; </div>
-<div class="line"><a name="l02218"></a><span class="lineno"><a class="line" href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81"> 2218</a></span>&#160;<span class="keywordtype">int</span> <a class="code" href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81">wcsmix</a>(<span class="keyword">struct</span> <a class="code" href="structwcsprm.html">wcsprm</a> *wcs, <span class="keywordtype">int</span> mixpix, <span class="keywordtype">int</span> mixcel, <span class="keyword">const</span> <span class="keywordtype">double</span> vspan[],</div>
+<div class="line"><a name="l02218"></a><span class="lineno"><a class="line" href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f"> 2218</a></span>&#160;<span class="keywordtype">int</span> <a class="code" href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f">wcsmix</a>(<span class="keyword">struct</span> <a class="code" href="structwcsprm.html">wcsprm</a> *wcs, <span class="keywordtype">int</span> mixpix, <span class="keywordtype">int</span> mixcel, <span class="keyword">const</span> <span class="keywordtype">double</span> vspan[2],</div>
 <div class="line"><a name="l02219"></a><span class="lineno"> 2219</span>&#160;           <span class="keywordtype">double</span> vstep, <span class="keywordtype">int</span> viter, <span class="keywordtype">double</span> world[], <span class="keywordtype">double</span> phi[],</div>
 <div class="line"><a name="l02220"></a><span class="lineno"> 2220</span>&#160;           <span class="keywordtype">double</span> theta[], <span class="keywordtype">double</span> imgcrd[], <span class="keywordtype">double</span> pixcrd[]);</div>
 <div class="line"><a name="l02221"></a><span class="lineno"> 2221</span>&#160; </div>
@@ -2307,7 +2307,7 @@ $(function() {
 <div class="ttc" id="astructauxprm_html_a8b058da5ec51c0521776cf96ce3a987a"><div class="ttname"><a href="structauxprm.html#a8b058da5ec51c0521776cf96ce3a987a">auxprm::crln_obs</a></div><div class="ttdeci">double crln_obs</div><div class="ttdef"><b>Definition:</b> wcs.h:2035</div></div>
 <div class="ttc" id="astructauxprm_html_ae90fd56f574beaf8a3c5d7136bfb4a01"><div class="ttname"><a href="structauxprm.html#ae90fd56f574beaf8a3c5d7136bfb4a01">auxprm::rsun_ref</a></div><div class="ttdeci">double rsun_ref</div><div class="ttdef"><b>Definition:</b> wcs.h:2033</div></div>
 <div class="ttc" id="astructcelprm_html"><div class="ttname"><a href="structcelprm.html">celprm</a></div><div class="ttdoc">Celestial transformation parameters.</div><div class="ttdef"><b>Definition:</b> cel.h:423</div></div>
-<div class="ttc" id="astructlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters.</div><div class="ttdef"><b>Definition:</b> lin.h:657</div></div>
+<div class="ttc" id="astructlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters.</div><div class="ttdef"><b>Definition:</b> lin.h:659</div></div>
 <div class="ttc" id="astructpscard_html"><div class="ttname"><a href="structpscard.html">pscard</a></div><div class="ttdoc">Store for PSi_ma keyrecords.</div><div class="ttdef"><b>Definition:</b> wcs.h:2022</div></div>
 <div class="ttc" id="astructpscard_html_a37a06c885cf73736f2eb5e78bd1034a1"><div class="ttname"><a href="structpscard.html#a37a06c885cf73736f2eb5e78bd1034a1">pscard::i</a></div><div class="ttdeci">int i</div><div class="ttdef"><b>Definition:</b> wcs.h:2023</div></div>
 <div class="ttc" id="astructpscard_html_a71912f084bc3cadeb0758756a723071a"><div class="ttname"><a href="structpscard.html#a71912f084bc3cadeb0758756a723071a">pscard::m</a></div><div class="ttdeci">int m</div><div class="ttdef"><b>Definition:</b> wcs.h:2024</div></div>
@@ -2441,6 +2441,7 @@ $(function() {
 <div class="ttc" id="awcs_8h_html_a158615aa1622d8feedd228795ff9a25fac51c733d8a719dd698f9e96e9a4fa83f"><div class="ttname"><a href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fac51c733d8a719dd698f9e96e9a4fa83f">WCSERR_NULL_POINTER</a></div><div class="ttdeci">@ WCSERR_NULL_POINTER</div><div class="ttdef"><b>Definition:</b> wcs.h:1988</div></div>
 <div class="ttc" id="awcs_8h_html_a158615aa1622d8feedd228795ff9a25fadfa2a8cf8021827378091315b8e0a020"><div class="ttname"><a href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fadfa2a8cf8021827378091315b8e0a020">WCSERR_ILL_COORD_TRANS</a></div><div class="ttdeci">@ WCSERR_ILL_COORD_TRANS</div><div class="ttdef"><b>Definition:</b> wcs.h:1996</div></div>
 <div class="ttc" id="awcs_8h_html_a158615aa1622d8feedd228795ff9a25fafe9ed842ea8f525c7b8fed2f60015dd9"><div class="ttname"><a href="wcs_8h.html#a158615aa1622d8feedd228795ff9a25fafe9ed842ea8f525c7b8fed2f60015dd9">WCSERR_BAD_PARAM</a></div><div class="ttdeci">@ WCSERR_BAD_PARAM</div><div class="ttdef"><b>Definition:</b> wcs.h:1993</div></div>
+<div class="ttc" id="awcs_8h_html_a1c1971f6d8e8667a1f5acb4bebd65c6f"><div class="ttname"><a href="wcs_8h.html#a1c1971f6d8e8667a1f5acb4bebd65c6f">wcsmix</a></div><div class="ttdeci">int wcsmix(struct wcsprm *wcs, int mixpix, int mixcel, const double vspan[2], double vstep, int viter, double world[], double phi[], double theta[], double imgcrd[], double pixcrd[])</div><div class="ttdoc">Hybrid coordinate transformation.</div></div>
 <div class="ttc" id="awcs_8h_html_a27d3dd209db3e76cf4c50f48c01ba986"><div class="ttname"><a href="wcs_8h.html#a27d3dd209db3e76cf4c50f48c01ba986">wcsp2s</a></div><div class="ttdeci">int wcsp2s(struct wcsprm *wcs, int ncoord, int nelem, const double pixcrd[], double imgcrd[], double phi[], double theta[], double world[], int stat[])</div><div class="ttdoc">Pixel-to-world transformation.</div></div>
 <div class="ttc" id="awcs_8h_html_a2afc8255fde0965dddaa374463666d45"><div class="ttname"><a href="wcs_8h.html#a2afc8255fde0965dddaa374463666d45">wcsini</a></div><div class="ttdeci">int wcsini(int alloc, int naxis, struct wcsprm *wcs)</div><div class="ttdoc">Default constructor for the wcsprm struct.</div></div>
 <div class="ttc" id="awcs_8h_html_a319c3945e70d0bb10587e4925b589229"><div class="ttname"><a href="wcs_8h.html#a319c3945e70d0bb10587e4925b589229">wcslib_version</a></div><div class="ttdeci">const char * wcslib_version(int vers[3])</div></div>
@@ -2462,11 +2463,10 @@ $(function() {
 <div class="ttc" id="awcs_8h_html_ae5cc3f5d249755583403cdf54d2ebb91"><div class="ttname"><a href="wcs_8h.html#ae5cc3f5d249755583403cdf54d2ebb91">wcsset</a></div><div class="ttdeci">int wcsset(struct wcsprm *wcs)</div><div class="ttdoc">Setup routine for the wcsprm struct.</div></div>
 <div class="ttc" id="awcs_8h_html_ae790c9ce6c9b7a4845cf1c3c97b1e97a"><div class="ttname"><a href="wcs_8h.html#ae790c9ce6c9b7a4845cf1c3c97b1e97a">wcsnps</a></div><div class="ttdeci">int wcsnps(int n)</div><div class="ttdoc">Memory allocation for PSi_ma.</div></div>
 <div class="ttc" id="awcs_8h_html_af226d8537fbc578d63f1ba5601078398"><div class="ttname"><a href="wcs_8h.html#af226d8537fbc578d63f1ba5601078398">wcsbchk</a></div><div class="ttdeci">int wcsbchk(struct wcsprm *wcs, int bounds)</div><div class="ttdoc">Enable/disable bounds checking.</div></div>
-<div class="ttc" id="awcs_8h_html_af3f00b876c8212d43f32a51feeadaa81"><div class="ttname"><a href="wcs_8h.html#af3f00b876c8212d43f32a51feeadaa81">wcsmix</a></div><div class="ttdeci">int wcsmix(struct wcsprm *wcs, int mixpix, int mixcel, const double vspan[], double vstep, int viter, double world[], double phi[], double theta[], double imgcrd[], double pixcrd[])</div><div class="ttdoc">Hybrid coordinate transformation.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Tue Apr 13 2021 22:58:16 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Jul 12 2021 16:37:35 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.6 - an implementation of the FITS WCS standard.
+* WCSLIB 7.7 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2021, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcsfix.f,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+* $Id: twcsfix.f,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCSFIX
@@ -183,13 +183,13 @@
       WRITE (*, 50) (CRPIX(I), I=1,N)
  50   FORMAT (/,'Original and new coordinates of reference point ('
      :        2(F4.1,', '),F3.1,'), lonpole, and latpole:')
-      STATUS = WCSGTD (WCS0, WCS_CRVAL,   CRVAL)
+      STATUS = WCSGTD (WCS0, WCS_CRVAL,   CRVAL(1))
       STATUS = WCSGTD (WCS0, WCS_LONPOLE, LONPOLE)
       STATUS = WCSGTD (WCS0, WCS_LATPOLE, LATPOLE)
       WRITE (*, 60) (CRVAL(I), I=1,N), LONPOLE, LATPOLE
  60   FORMAT (2(F14.6,', '),F14.2,', ',F14.6,', ',F14.6)
 
-      STATUS = WCSGTD (WCS1, WCS_CRVAL,   CRVAL)
+      STATUS = WCSGTD (WCS1, WCS_CRVAL,   CRVAL(1))
       STATUS = WCSGTD (WCS1, WCS_LONPOLE, LONPOLE)
       STATUS = WCSGTD (WCS1, WCS_LATPOLE, LATPOLE)
       WRITE (*, 60) (CRVAL(I), I=1,N), LONPOLE, LATPOLE

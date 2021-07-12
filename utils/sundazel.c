@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.6 - an implementation of the FITS WCS standard.
+  WCSLIB 7.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2021, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sundazel.c,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+  $Id: sundazel.c,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
@@ -151,14 +151,15 @@ double normang (int mode, double angle);
 int main(int argc, char **argv)
 
 {
+  // Parse options.
   char   *ident, mode[16];
-  int    date = 0, i, iy, im, id, verbose = 0;
+  int    date = 0, verbose = 0;
   double obslng = OBSLNG, obslat = OBSLAT, obstz = OBSTZ;
   double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
 
   strcpy(mode, "sunset");
 
-  // Parse options.
+  int i;
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     switch (argv[i][1]) {
     case 'p':
@@ -262,6 +263,7 @@ int main(int argc, char **argv)
   }
 
   // Get the year, month, and day.
+  int iy, im, id;
   if (date) {
     iy = date/10000;
     im = (date/100)%100;

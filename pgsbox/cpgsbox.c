@@ -1,5 +1,5 @@
 /*============================================================================
-  PGSBOX 7.6 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 7.7 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2021, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgsbox.c,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+  $Id: cpgsbox.c,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -73,17 +73,14 @@ void cpgsbox(
   int *ierr)
 
 {
-  char ids[3][80];
-  int j, k;
-
   // Convert variable length strings to fixed-length char arrays.
-  k = 0;
-  for (j = 0; j < 3; j++) {
+  char ids[3][80];
+  for (int j = 0; j < 3; j++) {
     if (strlen(idents[j]) > 80) {
       strncpy(ids[j], idents[j], 80);
     } else {
       strcpy(ids[j], idents[j]);
-      for (k = strlen(idents[j]); k < 80; k++) {
+      for (int k = strlen(idents[j]); k < 80; k++) {
         ids[j][k] = ' ';
       }
     }
@@ -116,17 +113,14 @@ void cpglbox(
   int *ierr)
 
 {
-  char ids[3][80];
-  int j, k;
-
   // Convert variable length strings to fixed-length char arrays.
-  k = 0;
-  for (j = 0; j < 3; j++) {
+  char ids[3][80];
+  for (int j = 0; j < 3; j++) {
     if (strlen(idents[j]) > 80) {
       strncpy(ids[j], idents[j], 80);
     } else {
       strcpy(ids[j], idents[j]);
-      for (k = strlen(idents[j]); k < 80; k++) {
+      for (int k = strlen(idents[j]); k < 80; k++) {
         ids[j][k] = ' ';
       }
     }

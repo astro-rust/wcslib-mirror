@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 7.6 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 7.7 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2021, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lngvel.f,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+* $Id: lngvel.f,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=======================================================================
 *
 * LNGVEL defines a longitude/velocity coordinate system for PGSBOX.
@@ -85,13 +85,18 @@
       SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :  WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   CONTRL, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
+      INTEGER   CONTRL, IDUMMY, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
       DOUBLE PRECISION CONTXT(20), CVEL, FREQ, NLDPRM(NLD), PIXEL(2), S,
      :          WORLD(2)
-      CHARACTER NLCPRM(NLC)*1
+      CHARACTER CDUMMY, NLCPRM(NLC)*1
 
-      PARAMETER (CVEL = 2.9979D8)
+      PARAMETER (CVEL = 2.99792458D8)
 *-----------------------------------------------------------------------
+*     Circumvent "unused dummy argument" compiler warnings.
+      CONTXT(1) = 0D0
+      CDUMMY = NLCPRM(1)
+      IDUMMY = NLIPRM(1)
+
       IERR = 0
 
       IF (OPCODE.GT.0) THEN

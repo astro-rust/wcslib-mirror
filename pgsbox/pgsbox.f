@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 7.6 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 7.7 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2021, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 7.6 2021/04/13 12:57:02 mcalabre Exp $
+* $Id: pgsbox.f,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -1577,8 +1577,6 @@
       CHARACTER ESCAPE*1, EXPONT*20, FMT*8, IDENTS(3)*(*), TEXT*80,
      :          FTYPE(2)*1, TXT(2)*80
 
-      DATA ESCAPE /'\\'/
-
 *     These are to stop compiler messages about uninitialized variables.
       DATA DODEG, DOMIN, DOYEAR /3 * .FALSE./
       DATA XL, YL /2 * -999.0/
@@ -1991,6 +1989,9 @@
       MJD1(2) =  1D99
       MJD2(1) = -1D99
       MJD2(2) = -1D99
+
+*     Backslash.
+      ESCAPE = CHAR(92)
 
 *     Character height.
       CALL PGQCS (4, XCH, YCH)
