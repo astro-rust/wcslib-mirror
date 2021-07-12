@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fscan.F,v 7.6.1.1 2021/04/13 13:00:37 mcalabre Exp $
+* $Id: fscan.F,v 7.6.1.2 2021/07/12 04:49:16 mcalabre Exp $
 *=======================================================================
 *
 * FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
@@ -84,10 +84,15 @@
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
-      INTEGER   CONTRL, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
+      INTEGER   CONTRL, IDUMMY, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
       DOUBLE PRECISION CONTXT(20), NLDPRM(NLD), PIXEL(2), S, WORLD(2)
-      CHARACTER NLCPRM(NLC)*1
+      CHARACTER CDUMMY, NLCPRM(NLC)*1
 *-----------------------------------------------------------------------
+*     Circumvent "unused dummy argument" compiler warnings.
+      CONTXT(1) = 0D0
+      CDUMMY = NLCPRM(1)
+      IDUMMY = NLIPRM(1)
+
       IERR = 0
 
       IF (OPCODE.GT.0) THEN
