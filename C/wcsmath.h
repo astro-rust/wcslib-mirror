@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsmath.h,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
+  $Id: wcsmath.h,v 7.7.1.1 2021/07/12 06:38:27 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.7 - C routines that implement the FITS World Coordinate System
