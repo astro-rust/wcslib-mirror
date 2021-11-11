@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.7.1.1 2021/07/12 06:38:28 mcalabre Exp $
+# $Id: GNUmakefile,v 7.7.1.2 2021/11/11 03:17:06 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -171,8 +171,8 @@ $(PICLIB)(%_data.o) : $(WCSLIB)(%_data.o)
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
 
-%.fits : ../C/test/%.keyrec tofits
-	   ./tofits < $< > $@
+%.fits : ../C/test/%.keyrec ../utils/tofits
+	   ../utils/tofits < $< > $@
 
 run_% : %
 	-@ echo ''
@@ -317,7 +317,7 @@ cleaner : clean
 	-  $(RM) .gdb_history
 	-  $(RM) $(TEST_N)
 	-  $(RM) $(TEST_P) tpih2 twcstab
-	-  $(RM) tofits fitshdr.fits pih.fits TPV7.fits test_results
+	-  $(RM) fitshdr.fits pih.fits TPV7.fits test_results
 
 cleanest distclean realclean : cleaner
 	-  $(RM) $(WCSLIB) $(PICLIB) $(SHRLIB)
@@ -361,7 +361,7 @@ $(PGSBOXLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../pgsbox lib
 
-tofits : ../C/test/tofits.c
+../utils/tofits : ../utils/tofits.c
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $<
 
 ../C/wcstab.fits : ;
