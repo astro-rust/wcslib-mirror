@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.7.1.1 2021/07/12 06:38:28 mcalabre Exp $
+# $Id: GNUmakefile,v 7.7.1.2 2022/02/25 13:26:51 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -125,7 +125,7 @@ install : build
 	     $(INSTALL) -d -m 775 $(BINDIR) ; \
 	   fi
 	   $(INSTALL) -m 755 $(UTILS) $(BINDIR)
-	-  if [ ! -d "$(MANDIR)" ] ; then \
+	-  if [ ! -d "$(MANDIR)/man1" ] ; then \
 	     $(INSTALL) -d -m 775 $(MANDIR)/man1 ; \
 	   fi
 	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1
