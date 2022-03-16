@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab3.c,v 7.7.1.1 2021/07/12 06:38:27 mcalabre Exp $
+  $Id: ttab3.c,v 7.7.1.2 2022/03/16 05:05:27 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -109,10 +109,10 @@ int main()
 
   // Set up the lookup table to approximate Bonne's projection.
   for (i = 0; i < K1; i++) {
-    x[i] = 135 - i;
+    x[i] = (double)(135 - i);
   }
   for (j = 0; j < K2; j++) {
-    y[j] = j - 95;
+    y[j] = (double)(j - 95);
   }
 
   prjini(&prj);
