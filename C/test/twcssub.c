@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcssub.c,v 7.7.1.1 2021/07/12 06:38:27 mcalabre Exp $
+  $Id: twcssub.c,v 7.7.1.2 2022/03/21 03:53:06 mcalabre Exp $
 *=============================================================================
 *
 * twcssub tests wcssub() which extracts the coordinate description for a
@@ -61,10 +61,6 @@ struct pscard PS[10];
 int main()
 
 {
-  int axes[4], i, j, nsub, status;
-  struct wcsprm wcs, wcsext;
-  double *pcij;
-
   PV[0].i = 1;			// Frequency on axis 1.
   PV[0].m = 1;			// Parameter number 1.
   PV[0].value = -1.0;		// PV1_1.
@@ -89,31 +85,32 @@ int main()
 
   NPS = 1;
 
+  struct wcsprm wcs;
   wcs.flag = -1;
   wcsini(1, NAXIS, &wcs);
 
-  for (j = 0; j < NAXIS; j++) {
+  for (int j = 0; j < NAXIS; j++) {
     wcs.crpix[j] = CRPIX[j];
   }
 
-  pcij = wcs.pc;
-  for (i = 0; i < NAXIS; i++) {
-    for (j = 0; j < NAXIS; j++) {
+  double *pcij = wcs.pc;
+  for (int i = 0; i < NAXIS; i++) {
+    for (int j = 0; j < NAXIS; j++) {
       *(pcij++) = PC[i][j];
     }
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs.cdelt[i] = CDELT[i];
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     strcpy(wcs.cunit[i], &CUNIT[i][0]);
     strcpy(wcs.ctype[i], &CTYPE[i][0]);
     strcpy(wcs.cname[i], &CNAME[i][0]);
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs.crval[i] = CRVAL[i];
   }
 
@@ -124,12 +121,12 @@ int main()
   wcs.restwav = RESTWAV;
 
   wcs.npv = NPV;
-  for (i = 0; i < NPV; i++) {
+  for (int i = 0; i < NPV; i++) {
     wcs.pv[i] = PV[i];
   }
 
   wcs.nps = NPS;
-  for (i = 0; i < NPS; i++) {
+  for (int i = 0; i < NPS; i++) {
     wcs.ps[i] = PS[i];
   }
 
@@ -145,7 +142,8 @@ int main()
 
 
   // Extract the coordinate description for a subimage and add a new axis.
-  nsub = 4;
+  int axes[4], nsub = 4;
+  struct wcsprm wcsext;
   wcsext.flag = -1;
   axes[0] = WCSSUB_LONGITUDE;
   axes[1] = WCSSUB_LATITUDE;
@@ -168,7 +166,7 @@ int main()
   nsub = 2;
   axes[0] = 4;
   axes[1] = 3;
-  status = wcssub(1, &wcs, &nsub, axes, &wcsext);
+  int status = wcssub(1, &wcs, &nsub, axes, &wcsext);
   if (status == WCSERR_NON_SEPARABLE) {
     printf("\n\nReceived wcssub status %d as expected for a non-separable "
            "subimage\ncoordinate system.\n", WCSERR_NON_SEPARABLE);
