@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.7.1.3 2022/03/22 05:15:25 mcalabre Exp $
+  $Id: wcs.c,v 7.7.1.4 2022/03/22 06:12:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2858,8 +2858,6 @@ int wcs_types(struct wcsprm *wcs)
 
   const int  nalias = 6;
   const char aliases [6][4] = {"NCP", "GLS", "TPU", "TPV", "TNX", "ZPX"};
-
-  int i, j, m;
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
