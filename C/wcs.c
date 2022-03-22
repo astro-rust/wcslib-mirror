@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.7.1.2 2022/03/16 08:14:29 mcalabre Exp $
+  $Id: wcs.c,v 7.7.1.3 2022/03/22 05:15:25 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -124,6 +124,7 @@ const int wcs_taberr[] = {
 
 // Internal helper functions, not for general use.
 static int wcs_types(struct wcsprm *);
+static int time_type(const char *);
 static int wcs_units(struct wcsprm *);
 
 //----------------------------------------------------------------------------
@@ -790,6 +791,7 @@ int wcssub(
       int cubeface  = k & WCSSUB_CUBEFACE;
       int spectral  = k & WCSSUB_SPECTRAL;
       int stokes    = k & WCSSUB_STOKES;
+      int time      = k & WCSSUB_TIME;
 
       int other;
       if ((other = (axis < 0))) {
@@ -798,6 +800,7 @@ int wcssub(
         cubeface  = !cubeface;
         spectral  = !spectral;
         stokes    = !stokes;
+        time      = !time;
       }
 
       for (int i = 0; i < naxis; i++) {
@@ -857,6 +860,11 @@ int wcssub(
 
         } else if (strcmp(ctypei, "STOKES") == 0) {
           if (!stokes) {
+            continue;
+          }
+
+        } else if (strcmp(ctypei, "TIME") == 0 || time_type(ctypei)) {
+          if (!time) {
             continue;
           }
 
@@ -931,11 +939,14 @@ int wcssub(
       if (*(srcp++) == 0.0 || j == i) continue;
 
       if ((map[i] == 0) != (map[j] == 0)) {
-        status = wcserr_set(WCS_ERRMSG(WCSERR_NON_SEPARABLE));
+        status = wcserr_set(WCSERR_SET(WCSERR_NON_SEPARABLE),
+          "Non-zero off-diagonal matrix elements excluded from the subimage");
         goto cleanup;
       }
     }
   }
+
+  // Tabular coordinates, if any, will be checked below.
 
   // Now check for distortions that depend on other axes.  As the disprm
   // struct may not have been initialized, we must parse the dpkey entries.
@@ -997,7 +1008,8 @@ int wcssub(
 
           if (map[axmap[jhat]] == 0) {
             // Distortion depends on an axis excluded from the subimage.
-            status = wcserr_set(WCS_ERRMSG(WCSERR_NON_SEPARABLE));
+            status = wcserr_set(WCSERR_SET(WCSERR_NON_SEPARABLE),
+              "Distortion depends on an axis excluded from the subimage.");
             goto cleanup;
           }
         }
@@ -1290,6 +1302,24 @@ int wcssub(
         if ((status = tabcpy(1, wcssrc->tab + itab, tab))) {
           wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
           goto cleanup;
+        }
+
+        // Translate axis numbers in tab->map[].
+        for (int m = 0; m < wcssrc->tab[itab].M; m++) {
+          // Table axis mapping, followed by...
+          int i = wcssrc->tab[itab].map[m];
+
+          // ...subimaging axis mapping.
+          int j = map[i] - 1;
+          if (j < 0) {
+            // In general, multi-dimensional tables (i.e. with M > 1) are not
+            // separable, so if one axis is selected then all must be.
+            status = wcserr_set(WCSERR_SET(WCSERR_NON_SEPARABLE),
+              "Table with M>1 depends on axis excluded from the subimage");
+            goto cleanup;
+          }
+
+          tab->map[m] = j;
         }
 
         tab++;
@@ -2905,7 +2935,7 @@ int wcs_types(struct wcsprm *wcs)
 
     // Process linear axes.
     if (!(strlen(ctypei) == 8 && ctypei[4] == '-')) {
-      // Identify Stokes, celestial and spectral types.
+      // Identify Stokes, celestial, spectral, and time types.
       if (strcmp(ctypei, "STOKES") == 0) {
         // STOKES axis.
         wcs->types[i] = 1100;
@@ -2946,6 +2976,10 @@ int wcs_types(struct wcsprm *wcs)
         // Spectral axis.
         if (wcs->spec < 0) wcs->spec = i;
         wcs->types[i] += 3000;
+
+      } else if (strcmp(ctypei, "TIME") == 0 || time_type(ctypei)) {
+        // Time axis.
+        wcs->types[i] += 4000;
       }
 
       continue;
@@ -3090,6 +3124,30 @@ int wcs_types(struct wcsprm *wcs)
   }
 
   return WCSERR_SUCCESS;
+}
+
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
+
+int time_type(const char *ctype)
+
+{
+  // Is it a recognised time system as listed in Table 2 of WCS Paper VII?
+  if (strcmp(ctype, "UTC")) return 1;
+  if (strcmp(ctype, "TAI")) return 1;
+  if (strcmp(ctype, "IAT")) return 1;
+  if (strcmp(ctype, "TT"))  return 1;
+  if (strcmp(ctype, "TDB")) return 1;
+  if (strcmp(ctype, "TDT")) return 1;
+  if (strcmp(ctype, "GPS")) return 1;
+  if (strcmp(ctype, "TCB")) return 1;
+  if (strcmp(ctype, "TCG")) return 1;
+  if (strcmp(ctype, "GMT")) return 1;
+  if (strcmp(ctype, "UT1")) return 1;
+  if (strcmp(ctype, "UT"))  return 1;
+  if (strcmp(ctype, "ET"))  return 1;
+  if (strcmp(ctype, "LOCAL")) return 1;
+
+  return 0;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
