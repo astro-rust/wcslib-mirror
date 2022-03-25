@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.7.1.4 2022/03/22 06:12:49 mcalabre Exp $
+  $Id: wcs.c,v 7.7.1.5 2022/03/25 05:39:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1446,9 +1446,7 @@ cleanup:
   }
 
   if (status && wcsdst->m_tab) {
-    free(wcsdst->m_tab);
-    wcsdst->tab   = 0x0;
-    wcsdst->m_tab = 0x0;
+    tabfree(wcsdst->m_tab);
   }
 
   return status;
