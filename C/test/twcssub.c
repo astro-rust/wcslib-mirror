@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcssub.c,v 7.7.1.3 2022/03/22 05:45:49 mcalabre Exp $
+  $Id: twcssub.c,v 7.7.1.4 2022/03/25 05:41:34 mcalabre Exp $
 *=============================================================================
 *
 * twcssub tests wcssub() which extracts the coordinate description for a
@@ -234,6 +234,8 @@ int main()
     wcsprt(&wcsext);
   }
 
+  wcsfree(&wcsext);
+
 
   // Now test invalid subimaging requests.
   printf("\n\nTesting invalid subimaging requests; ignore status 13 messages "
@@ -263,6 +265,8 @@ int main()
            WCSERR_NON_SEPARABLE, status);
   }
 
+  wcsfree(&wcsext);
+
   // As above, but with PC1_3 non-zero.
   *(wcs.pc+2) = 1.0;
   status = wcssub(1, &wcs, &nsub, axes, &wcsext);
@@ -277,8 +281,10 @@ int main()
            WCSERR_NON_SEPARABLE, status);
   }
 
-  wcsfree(&wcs);
   wcsfree(&wcsext);
+
+  tabfree(&tab);
+  wcsfree(&wcs);
 
   return 0;
 }
