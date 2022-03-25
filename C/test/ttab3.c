@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 7.7 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2021, Mark Calabretta
+  WCSLIB 7.8 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab3.c,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
+  $Id: ttab3.c,v 7.8 2022/03/25 06:11:49 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -38,30 +38,23 @@
 #include <prj.h>
 #include <tab.h>
 
-#define K1 271
-#define K2 235
+// Lookup table parameters.
+const int M  = 2;
+const int K1 = 271;
+const int K2 = 235;
+const int map[] = {0, 1};
+const double crval[] = {135.0, 95.0};
+
 
 int main()
 
 {
-  // Set up the lookup table.
-  const int M  = 2;
-  const int K[] = {K1, K2};
-  const int map[] = {0, 1};
-  const double crval[] = {135.0, 95.0};
-
-  char text[80];
-  int ci, i, ilat, ilng, j, k, m, stat[K2*K1], status;
-  float xr[361], yr[361];
-  double world[361][2], x[K1], xy[361][2], y[K2];
-  struct tabprm tab;
-  struct prjprm prj;
-
   printf(
     "Testing WCSLIB inverse coordinate lookup table routines (ttab3.c)\n"
     "-----------------------------------------------------------------\n");
 
   // List status return messages.
+  int status;
   printf("\nList of tab status return values:\n");
   for (status = 1; status <= 5; status++) {
     printf("%4d: %s.\n", status, tab_errmsg[status]);
@@ -71,6 +64,7 @@ int main()
 
 
   // PGPLOT initialization.
+  char text[80];
   strcpy(text, "/xwindow");
   cpgbeg(0, text, 1, 1);
   cpgvstd();
@@ -90,6 +84,8 @@ int main()
 
 
   // Set up the lookup table.
+  int K[] = {K1, K2};
+  struct tabprm tab;
   tab.flag = -1;
   if ((status = tabini(1, M, K, &tab))) {
     printf("tabini ERROR %d: %s.\n", status, tab_errmsg[status]);
@@ -97,24 +93,26 @@ int main()
   }
 
   tab.M = M;
-  for (m = 0; m < tab.M; m++) {
+  for (int m = 0; m < tab.M; m++) {
     tab.K[m] = K[m];
     tab.map[m] = map[m];
     tab.crval[m] = crval[m];
 
-    for (k = 0; k < tab.K[m]; k++) {
+    for (int k = 0; k < tab.K[m]; k++) {
       tab.index[m][k] = (double)k;
     }
   }
 
   // Set up the lookup table to approximate Bonne's projection.
-  for (i = 0; i < K1; i++) {
-    x[i] = 135 - i;
+  double x[K1], y[K2];
+  for (int i = 0; i < K1; i++) {
+    x[i] = (double)(135 - i);
   }
-  for (j = 0; j < K2; j++) {
-    y[j] = j - 95;
+  for (int j = 0; j < K2; j++) {
+    y[j] = (double)(j - 95);
   }
 
+  struct prjprm prj;
   prjini(&prj);
   prj.pv[1] = 35.0;
 
@@ -124,16 +122,19 @@ int main()
   // as to provide continuity.
   prj.bounds = 0;
 
+  int stat[K2*K1];
   status = bonx2s(&prj, K1, K2, 1, 2, x, y, tab.coord, tab.coord+1, stat);
 
 
+  float xr[361], yr[361];
+  double world[361][2], xy[361][2];
+
   // Draw meridians.
-  ci = 1;
-  for (ilng = -180; ilng <= 180; ilng += 15) {
+  for (int ilng = -180, ci = 1; ilng <= 180; ilng += 15) {
     if (++ci > 7) ci = 2;
     cpgsci(ilng?ci:1);
 
-    for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+    for (int ilat = -90, j = 0; ilat <= 90; ilat++, j++) {
       world[j][0] = (double)ilng;
       world[j][1] = (double)ilat;
     }
@@ -144,8 +145,8 @@ int main()
 
     status = tabs2x(&tab, 181, 2, world[0], xy[0], stat);
 
-    k = 0;
-    for (j = 0; j < 181; j++) {
+    int k = 0;
+    for (int j = 0; j < 181; j++) {
       if (stat[j]) {
         if (k > 1) cpgline(k, xr, yr);
         k = 0;
@@ -162,20 +163,19 @@ int main()
 
 
   // Draw parallels.
-  ci = 1;
-  for (ilat = -75; ilat <= 75; ilat += 15) {
+  for (int ilat = -75, ci = 1; ilat <= 75; ilat += 15) {
     if (++ci > 7) ci = 2;
     cpgsci(ilat?ci:1);
 
-    for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+    for (int ilng = -180, j = 0; ilng <= 180; ilng++, j++) {
       world[j][0] = (double)ilng;
       world[j][1] = (double)ilat;
     }
 
     status = tabs2x(&tab, 361, 2, world[0], xy[0], stat);
 
-    k = 0;
-    for (j = 0; j < 361; j++) {
+    int k = 0;
+    for (int j = 0; j < 361; j++) {
       if (stat[j]) {
         if (k > 1) cpgline(k, xr, yr);
         k = 0;

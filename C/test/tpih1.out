@@ -400,7 +400,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            2200 2201 3300    0
+            2200 2201 3300 4000
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -645,7 +645,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            2200 2201 3300    0
+            2200 2201 3300 4000
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0

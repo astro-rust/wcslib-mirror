@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 7.7 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 7.8 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -12,12 +12,12 @@
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.7
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 7.8
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
+# $Id: GNUmakefile,v 7.8 2022/03/25 06:11:50 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -125,7 +125,7 @@ install : build
 	     $(INSTALL) -d -m 775 $(BINDIR) ; \
 	   fi
 	   $(INSTALL) -m 755 $(UTILS) $(BINDIR)
-	-  if [ ! -d "$(MANDIR)" ] ; then \
+	-  if [ ! -d "$(MANDIR)/man1" ] ; then \
 	     $(INSTALL) -d -m 775 $(MANDIR)/man1 ; \
 	   fi
 	   $(INSTALL) -m 644 $(MAN) $(MANDIR)/man1

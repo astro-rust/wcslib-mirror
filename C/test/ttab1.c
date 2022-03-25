@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 7.7 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2021, Mark Calabretta
+  WCSLIB 7.8 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: ttab1.c,v 7.7 2021/07/12 06:36:49 mcalabre Exp $
+  $Id: ttab1.c,v 7.8 2022/03/25 06:11:49 mcalabre Exp $
 *=============================================================================
 *
 * ttab1 tests the -TAB routines for closure.
@@ -37,13 +37,10 @@ const double tol = 1.0e-8;
 int main()
 
 {
-  char   nl;
-  int    i, j, K[2], K1, K2, k, k1, k2, M, m, map[2], n, nFail = 0,
-         stat0[128], stat1[128], status, status0, status1;
-  double crpix, crval[2], epsilon, *index[1], psi_0, psi_1, resid, residmax,
-         s[16], world[11][11][2], xt0[16], xt1[16], x0[11][11][2],
-         x1[11][11][2], z;
-  struct tabprm tab;
+  // These variables are used by several independent tests.
+  int    K[2], M, nFail = 0, stat0[128], stat1[128], status, status0, status1;
+  double *index[1], resid, residmax, s[16], world[11][11][2],
+         xt0[16], xt1[16], x0[11][11][2], x1[11][11][2];
 
   printf(
     "Testing closure of WCSLIB tabular coordinate routines (ttab1.c)\n"
@@ -63,6 +60,7 @@ int main()
   M = 1;
   K[0] = 10;
 
+  struct tabprm tab;
   tab.flag  = -1;
   tab.index = index;
   if ((status = tabini(1, M, K, &tab))) {
@@ -110,7 +108,7 @@ int main()
   status1 = tabs2x(&tab, 16, 1, (double *)s, (double *)xt1, stat1);
 
   printf("    x   ->     s    ->   x\n");
-  for (i = 0; i < 16; i++) {
+  for (int i = 0; i < 16; i++) {
     printf("%8.5f%12.5f%9.5f", xt0[i], s[i], xt1[i]);
     if (stat0[i] || stat1[i]) {
       printf("  ERROR\n");
@@ -123,7 +121,7 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
       if (stat0[i]) {
         printf("   tabx2s: x = %6.1f, stat = %d\n", xt0[i], stat0[i]);
       }
@@ -133,7 +131,7 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
       if (stat1[i]) {
         printf("   tabs2x: s = %6.1f, stat = %d\n", s[i], stat1[i]);
       }
@@ -141,9 +139,8 @@ int main()
   }
 
   // Test closure.
-  nl = 1;
   residmax = 0.0;
-  for (i = 0; i < 16; i++) {
+  for (int i = 0, nl = 1; i < 16; i++) {
     if (stat0[i] || stat1[i]) continue;
 
     resid = fabs(xt1[i] - xt0[i]);
@@ -172,7 +169,7 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
       if (stat0[i]) {
         printf("   tabx2s: x = %6.1f, stat = %d\n", xt0[i], stat0[i]);
       }
@@ -186,7 +183,7 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
       if (stat1[i]) {
         printf("   tabs2x: s = %6.1f, stat = %d\n", s[i], stat1[i]);
       }
@@ -235,8 +232,8 @@ int main()
   tab.coord[6] = 2002.18265;
   tab.coord[7] = 2002.18301;
 
-  epsilon = 1e-3;
-  crpix   = 0.5;
+  double epsilon = 1e-3;
+  double crpix   = 0.5;
   xt0[0]  = 0.5 + epsilon - crpix;
   xt0[1]  = 1.0           - crpix;
   xt0[2]  = 1.5 - epsilon - crpix;
@@ -254,7 +251,7 @@ int main()
   status1 = tabs2x(&tab, 12, 1, (double *)s, (double *)xt1, stat1);
 
   printf("    x   ->   time   ->   x\n");
-  for (i = 0; i < 12; i++) {
+  for (int i = 0; i < 12; i++) {
     printf("%8.5f%12.5f%9.5f", xt0[i], s[i], xt1[i]);
     if (stat0[i] || stat1[i]) {
       printf("  ERROR\n");
@@ -266,7 +263,7 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
-    for (i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; i++) {
       if (stat0[i]) {
         printf("   tabx2s: x = %6.1f, stat = %d\n", xt0[i], stat0[i]);
       }
@@ -276,7 +273,7 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
-    for (i = 0; i < 12; i++) {
+    for (int i = 0; i < 12; i++) {
       if (stat1[i]) {
         printf("   tabs2x: s = %6.1f, stat = %d\n", s[i], stat1[i]);
       }
@@ -284,9 +281,8 @@ int main()
   }
 
   // Test closure.
-  nl = 1;
   residmax = 0.0;
-  for (i = 0; i < 12; i++) {
+  for (int i = 0, nl = 1; i < 12; i++) {
     if (stat0[i] || stat1[i]) continue;
 
     resid = fabs(xt1[i] - xt0[i]);
@@ -309,12 +305,12 @@ int main()
   // Now a 2-dimensional table.
   printf("\n\nTwo-dimensional test with index:\n");
   M = 2;
-  K[0] = K1 = 32;
-  K[1] = K2 = 16;
-  map[0] = 0;
-  map[1] = 1;
-  crval[0] =  4.0;
-  crval[1] = -1.0;
+  int K1 = 32;
+  int K2 = 16;
+  K[0] = K1;
+  K[1] = K2;
+  int map[] = {0, 1};
+  double crval[] = {4.0, -1.0};
 
   tab.flag = -1;
   if ((status = tabini(1, M, K, &tab))) {
@@ -324,33 +320,32 @@ int main()
 
   // Set up the tabprm struct.
   tab.M = M;
-  for (m = 0; m < tab.M; m++) {
+  for (int m = 0; m < tab.M; m++) {
     tab.K[m] = K[m];
     tab.map[m] = map[m];
     tab.crval[m] = crval[m];
 
     // Construct a trivial 0-relative index.
-    for (k = 0; k < tab.K[m]; k++) {
+    for (int k = 0; k < tab.K[m]; k++) {
       tab.index[m][k] = (double)k;
     }
   }
 
   // Construct a coordinate table.
-  n = 0;
-  z = 1.0 / (double)((K1-1) * (K2-1));
-  for (k2 = 0; k2 < K2; k2++) {
-    for (k1 = 0; k1 < K1; k1++) {
+  double z = 1.0 / (double)((K1-1) * (K2-1));
+  for (int k2 = 0, n = 0; k2 < K2; k2++) {
+    for (int k1 = 0; k1 < K1; k1++) {
       tab.coord[n++] =  3.0*k1*k2*z;
       tab.coord[n++] = -1.0*(K1-k1-1)*k2*z + 0.01*k1;
     }
   }
 
   // Construct an array of intermediate world coordinates to transform.
-  for (i = 0; i < 11; i++) {
-    for (j = 0; j < 11; j++) {
+  for (int i = 0; i < 11; i++) {
+    for (int j = 0; j < 11; j++) {
       // Compute psi_m within bounds...
-      psi_0 = i*(K1-1)/10.0;
-      psi_1 = j*(K2-1)/10.0;
+      double psi_0 = i*(K1-1)/10.0;
+      double psi_1 = j*(K2-1)/10.0;
 
       // ...then compute x from it.
       x0[i][j][0] = psi_0 - crval[0];
@@ -364,9 +359,8 @@ int main()
 
   // Print the results.
   printf("     x     ->     s       ->     x  \n");
-  n = 0;
-  for (i = 0; i < 11; i++) {
-    for (j = 0; j < 11; j++, n++) {
+  for (int i = 0, n = 0; i < 11; i++) {
+    for (int j = 0; j < 11; j++, n++) {
       // Print every sixth one only.
       if (n%6) continue;
 
@@ -384,9 +378,8 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
-    n = 0;
-    for (i = 0; i < 11; i++) {
-      for (j = 0; j < 11; j++, n++) {
+    for (int i = 0, n = 0; i < 11; i++) {
+      for (int j = 0; j < 11; j++, n++) {
         if (stat0[n]) {
           printf("   tabx2s: x = (%6.1f,%6.1f), stat = %d\n", x0[i][j][0],
             x0[i][j][1], stat0[n]);
@@ -398,9 +391,8 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
-    n = 0;
-    for (i = 0; i < 11; i++) {
-      for (j = 0; j < 11; j++, n++) {
+    for (int i = 0, n = 0; i < 11; i++) {
+      for (int j = 0; j < 11; j++, n++) {
         if (stat1[n]) {
           printf("   tabs2x: s = (%6.1f,%6.1f), stat = %d\n",
             world[i][j][0], world[i][j][1], stat1[n]);
@@ -410,14 +402,12 @@ int main()
   }
 
   // Check for closure.
-  n  = 0;
-  nl = 1;
   residmax = 0.0;
-  for (i = 0; i < 11; i++) {
-    for (j = 0; j < 11; j++, n++) {
+  for (int i = 0, n = 0, nl = 1; i < 11; i++) {
+    for (int j = 0; j < 11; j++, n++) {
       if (stat0[n] || stat1[n]) continue;
 
-      for (m = 0; m < M; m++) {
+      for (int m = 0; m < M; m++) {
         resid = fabs(x1[i][j][m] - x0[i][j][m]);
         if (resid > residmax) residmax = resid;
 
@@ -458,7 +448,7 @@ int main()
   if (status0) {
     printf("\ntabx2s ERROR %d: %s.\n", status0, tab_errmsg[status0]);
 
-    for (j = 0; j < 4; j++) {
+    for (int j = 0; j < 4; j++) {
       if (stat0[j]) {
         printf("   tabx2s: x = (%6.1f,%6.1f), stat = %d\n", x0[0][j][0],
           x0[0][j][1], stat0[j]);
@@ -479,7 +469,7 @@ int main()
   if (status1) {
     printf("\ntabs2x ERROR %d: %s.\n", status1, tab_errmsg[status1]);
 
-    for (j = 0; j < 4; j++) {
+    for (int j = 0; j < 4; j++) {
       if (stat1[j]) {
         printf("   tabs2x: s = (%6.1f,%6.1f), stat = %d\n",
           world[0][j][0], world[0][j][1], stat1[j]);

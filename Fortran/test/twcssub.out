@@ -110,7 +110,7 @@ Initial contents of wcsprm struct:
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            3300    0 2201 2200
+            3300 4000 2201 2200
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 3
@@ -345,7 +345,7 @@ Extracted contents of wcsprm struct:
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            2200 2201    0    0
+            2200 2201 4000 4000
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 0
