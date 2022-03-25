@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 7.7.1.1 2021/07/12 06:38:27 mcalabre Exp $
+  $Id: cel.c,v 7.7.1.2 2022/03/25 05:40:28 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -78,6 +78,7 @@ int celini(struct celprm *cel)
 
   for (k = 0; k < 5; cel->euler[k++] = 0.0);
   cel->latpreq = -1;
+  cel->isolat  =  0;
 
   cel->err = 0x0;
 
