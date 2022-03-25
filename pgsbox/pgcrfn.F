@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 7.7 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 7.8 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2022, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrfn.F,v 7.7.1.2 2022/03/25 06:06:01 mcalabre Exp $
+* $Id: pgcrfn.F,v 7.8 2022/03/25 06:11:50 mcalabre Exp $
 *=======================================================================
 *
 * PGCRFN defines separable pairs of non-linear coordinate systems for
