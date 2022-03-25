@@ -1,3 +1,9 @@
+Next time the wcsprm struct needs changing:
+-------------------------------------------
+- Add wcsprm::time to record the time axis number (along with lng,lat,spec).
+
+
+
 TODO - more stars mean higher priority
 (these need to be reviewed and prioritised):
 
@@ -92,4 +98,4 @@ PGSBOX
   handling this.
 
 
-$Id: TODO,v 7.7.1.1 2021/07/12 06:38:28 mcalabre Exp $
+$Id: TODO,v 7.7.1.2 2022/03/25 06:10:02 mcalabre Exp $
