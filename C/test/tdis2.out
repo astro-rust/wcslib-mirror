@@ -445,7 +445,7 @@ Extracted contents of wcsprm struct:
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            4000 2201 2200
+               0 2201 2200
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 2

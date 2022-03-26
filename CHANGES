@@ -1,3 +1,12 @@
+WCSLIB version 7.9 (2022/03/26)
+-------------------------------
+
+* C library
+
+  - In wcsset(), bug fix for identifying time coordinate axes.
+    Reported by Mihai Cara with patch.
+
+
 WCSLIB version 7.8 (2022/03/25)
 -------------------------------
 
@@ -3299,4 +3308,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 7.8 2022/03/25 06:11:49 mcalabre Exp $
+$Id: CHANGES,v 7.9 2022/03/25 15:14:49 mcalabre Exp $

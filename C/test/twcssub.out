@@ -419,7 +419,7 @@ Extracted contents of wcsprm struct:
        nwtb: 0
         wtb: 0x0
       types: 0x<address>
-            2500 2501 4000 4000
+            2500 2501 4000    0
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 0

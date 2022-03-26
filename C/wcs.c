@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.8 - an implementation of the FITS WCS standard.
+  WCSLIB 7.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.8 2022/03/25 06:11:49 mcalabre Exp $
+  $Id: wcs.c,v 7.9 2022/03/25 15:14:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3128,20 +3128,20 @@ int time_type(const char *ctype)
 
 {
   // Is it a recognised time system as listed in Table 2 of WCS Paper VII?
-  if (strcmp(ctype, "UTC")) return 1;
-  if (strcmp(ctype, "TAI")) return 1;
-  if (strcmp(ctype, "IAT")) return 1;
-  if (strcmp(ctype, "TT"))  return 1;
-  if (strcmp(ctype, "TDB")) return 1;
-  if (strcmp(ctype, "TDT")) return 1;
-  if (strcmp(ctype, "GPS")) return 1;
-  if (strcmp(ctype, "TCB")) return 1;
-  if (strcmp(ctype, "TCG")) return 1;
-  if (strcmp(ctype, "GMT")) return 1;
-  if (strcmp(ctype, "UT1")) return 1;
-  if (strcmp(ctype, "UT"))  return 1;
-  if (strcmp(ctype, "ET"))  return 1;
-  if (strcmp(ctype, "LOCAL")) return 1;
+  if (strcmp(ctype, "UTC") == 0) return 1;
+  if (strcmp(ctype, "TAI") == 0) return 1;
+  if (strcmp(ctype, "IAT") == 0) return 1;
+  if (strcmp(ctype, "TT")  == 0) return 1;
+  if (strcmp(ctype, "TDB") == 0) return 1;
+  if (strcmp(ctype, "TDT") == 0) return 1;
+  if (strcmp(ctype, "GPS") == 0) return 1;
+  if (strcmp(ctype, "TCB") == 0) return 1;
+  if (strcmp(ctype, "TCG") == 0) return 1;
+  if (strcmp(ctype, "GMT") == 0) return 1;
+  if (strcmp(ctype, "UT1") == 0) return 1;
+  if (strcmp(ctype, "UT")  == 0) return 1;
+  if (strcmp(ctype, "ET")  == 0) return 1;
+  if (strcmp(ctype, "LOCAL") == 0) return 1;
 
   return 0;
 }
