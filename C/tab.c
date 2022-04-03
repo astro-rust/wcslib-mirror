@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 7.9.1.1 2022/03/25 15:16:40 mcalabre Exp $
+  $Id: tab.c,v 7.9.1.2 2022/04/03 06:17:15 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -389,6 +389,12 @@ int tabcpy(int alloc, const struct tabprm *tabsrc, struct tabprm *tabdst)
       for (int k = 0; k < tabsrc->K[m]; k++) {
         *(dstp++) = *(srcp++);
       }
+    } else {
+      if (tabdst->m_indxs && tabdst->m_indxs[m]) {
+        free(tabdst->m_indxs[m]);
+        tabdst->index[m]   = 0x0;
+        tabdst->m_indxs[m] = 0x0;
+      }
     }
   }
 
@@ -643,8 +649,8 @@ int tabprt(const struct tabprm *tab)
         }
         wcsprintf("  %#- 11.5g", tab->index[m][k]);
       }
-      wcsprintf("\n");
     }
+    wcsprintf("\n");
   }
 
   // Coordinate array.
