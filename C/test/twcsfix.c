@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 7.9.1.1 2022/03/25 15:16:40 mcalabre Exp $
+  $Id: twcsfix.c,v 7.9.1.2 2022/04/03 06:10:41 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -130,6 +130,8 @@ int main()
     return 1;
   }
 
+  // Tidy up the struct and print it.
+  wcstrim(&wcs0);
   wcsprintf("\n");
   wcsprt(&wcs0);
   wcsprintf("\n------------------------------------"
@@ -165,6 +167,8 @@ int main()
     return 1;
   }
 
+  // Tidy up the struct and print it.
+  wcstrim(&wcs1);
   wcsprt(&wcs1);
 
   // Print before-and-afters.
