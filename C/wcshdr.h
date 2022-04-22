@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.h,v 7.9.1.1 2022/03/25 15:16:40 mcalabre Exp $
+  $Id: wcshdr.h,v 7.9.1.2 2022/04/22 14:10:34 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.9 - C routines that implement the FITS World Coordinate System
@@ -126,7 +126,7 @@
 * Use wcsbth() in preference to wcspih() for FITS headers of unknown type;
 * wcsbth() can parse image headers as well as binary table and pixel list
 * headers, although it cannot handle keywords relating to distortion
-* functions, which may only exist in a primary image header.
+* functions, which may only exist in an image header (primary or extension).
 *
 * Given and returned:
 *   header    char[]    Character array containing the (entire) FITS image
