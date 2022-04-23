@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.9.1.1 2022/03/25 15:16:41 mcalabre Exp $
+  $Id: wcsware.c,v 7.9.1.2 2022/04/23 14:24:01 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -249,7 +249,10 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  if (!(dolint || dohdr || doprt || dopix || dowrld)) doprt = 1;
+  if (!(dolint || dohdr || doprt || dopix || dowrld)) {
+    doprt  = 1;
+    dotrim = 1;
+  }
 
 
   // Open the FITS file and move to the required HDU.
