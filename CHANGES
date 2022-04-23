@@ -1,3 +1,20 @@
+WCSLIB version 7.10 (2022/04/24)
+--------------------------------
+
+* C library
+
+  - In tabcpy(), collapse degenerate table index arrays if they are
+    collapsed in the source struct.  Minor fix for output formatting
+    in tabprt().
+
+  - In the C test suite, added calls to wcstrim() in twcsfix to tidy
+    the structs before printing.
+
+* Utilities
+
+  - The default option in wcsware now trims the wcsprm struct before
+    printing it.  Use the '-p' option to print the untrimmed struct.
+
 WCSLIB version 7.9 (2022/03/26)
 -------------------------------
 
@@ -3308,4 +3325,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 7.9.1.1 2022/03/25 15:16:40 mcalabre Exp $
+$Id: CHANGES,v 7.10 2022/04/23 14:25:15 mcalabre Exp $
