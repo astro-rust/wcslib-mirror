@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.9 - an implementation of the FITS WCS standard.
+  WCSLIB 7.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.9 2022/03/25 15:14:49 mcalabre Exp $
+  $Id: wcsware.c,v 7.10 2022/04/23 14:25:15 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -249,7 +249,10 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  if (!(dolint || dohdr || doprt || dopix || dowrld)) doprt = 1;
+  if (!(dolint || dohdr || doprt || dopix || dowrld)) {
+    doprt  = 1;
+    dotrim = 1;
+  }
 
 
   // Open the FITS file and move to the required HDU.

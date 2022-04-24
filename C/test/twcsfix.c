@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.9 - an implementation of the FITS WCS standard.
+  WCSLIB 7.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 7.9 2022/03/25 15:14:49 mcalabre Exp $
+  $Id: twcsfix.c,v 7.10 2022/04/23 14:25:15 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -130,6 +130,8 @@ int main()
     return 1;
   }
 
+  // Tidy up the struct and print it.
+  wcstrim(&wcs0);
   wcsprintf("\n");
   wcsprt(&wcs0);
   wcsprintf("\n------------------------------------"
@@ -165,6 +167,8 @@ int main()
     return 1;
   }
 
+  // Tidy up the struct and print it.
+  wcstrim(&wcs1);
   wcsprt(&wcs1);
 
   // Print before-and-afters.
