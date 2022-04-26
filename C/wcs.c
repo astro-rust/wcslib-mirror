@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.10.1.1 2022/04/23 14:26:54 mcalabre Exp $
+  $Id: wcs.c,v 7.10.1.2 2022/04/26 05:43:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1299,6 +1299,7 @@ int wcssub(
       int i = wcssrc->tab[itab].map[m];
 
       if (map[i]) {
+        tab->flag = -1;
         if ((status = tabcpy(1, wcssrc->tab + itab, tab))) {
           wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
           goto cleanup;
