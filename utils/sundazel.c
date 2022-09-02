@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sundazel.c,v 7.11.1.1 2022/04/26 06:15:33 mcalabre Exp $
+  $Id: sundazel.c,v 7.11.1.2 2022/09/02 15:22:45 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
@@ -95,7 +95,7 @@ char usage[] =
 "effective.\n";
 
 // To get the declaration of localtime_r() from time.h.
-#define _POSIX_C_SOURCE 1
+#define _POSIX_C_SOURCE 199506L
 
 #include <math.h>
 #include <time.h>
