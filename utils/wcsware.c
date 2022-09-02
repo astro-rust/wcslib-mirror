@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.11.1.1 2022/04/26 06:15:33 mcalabre Exp $
+  $Id: wcsware.c,v 7.11.1.2 2022/09/02 15:03:23 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -40,8 +40,9 @@ char usage[] =
 "including deprecated usage.  However, in \"lint\" mode, strict conformance\n"
 "to the standard is enforced.\n\n"
 "The FITS file may be specified according to the syntax understood by\n"
-"cfitsio, for example \"file.fits.gz+1\" refers to the first extension of\n"
-"a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
+"cfitsio, for example \"file.fits.gz+1\" refers to the first extension (the\n"
+"second HDU) of a gzip'd FITS file.  Use \"-\" or omit the file name for\n"
+"input from stdin.\n"
 "\n"
 "Options:\n"
 "  -a<alt>      Specify an alternate coordinate representation (ignored if\n"
@@ -157,7 +158,10 @@ int main(int argc, char **argv)
     case 'h':
       // Move to HDU number.
       hdunum = atoi(argv[iopt]+2);
-      if (hdunum < 0) hdunum = 0;
+      if (hdunum < 0) {
+        hdunum = 0;
+        wcsfprintf(stderr, "wcsware: Invalid HDU number ignored.\n");
+      }
       break;
 
     case 'i':
@@ -166,7 +170,7 @@ int main(int argc, char **argv)
       break;
 
     case 'l':
-      // Lint.
+      // WCS lint.
       strict = 1;
       relax  = WCSHDR_strict;
       ctrl   = 3;
@@ -216,14 +220,17 @@ int main(int argc, char **argv)
       break;
 
     case 'w':
+      // Convert world coordinates to pixel coordinates.
       dowrld = 1;
       break;
 
     case 'x':
+      // Convert pixel coordinates to world coordinates.
       dopix  = 1;
       break;
 
     case 'z':
+      // Print the full size of the wcsprm struct.
       dosize = 1;
       break;
 
@@ -257,9 +264,10 @@ int main(int argc, char **argv)
 
   // Open the FITS file and move to the required HDU.
   int status = 0;
-  int hdutype;
   fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
+
+  int hdutype;
   if (hdunum) {
     if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
   } else {
