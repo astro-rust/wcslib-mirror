@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 7.11.1.1 2022/04/26 06:15:33 mcalabre Exp $
+  $Id: wcsgrid.c,v 7.11.1.2 2022/09/02 15:04:59 mcalabre Exp $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -38,8 +38,9 @@ char usage[] =
 "file and uses pgsbox() to plot a 2-D coordinate graticule for each\n"
 "alternate representation found.\n\n"
 "The FITS file may be specified according to the syntax understood by\n"
-"cfitsio, for example \"file.fits.gz+1\" refers to the first extension of\n"
-"a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
+"cfitsio, for example \"file.fits.gz+1\" refers to the first extension (the\n"
+"second HDU) of a gzip'd FITS file.  Use \"-\" or omit the file name for\n"
+"input from stdin.\n"
 "\n"
 "Options:\n"
 "  -a<alt>      Plot a graticule only for the alternate representation\n"
@@ -60,6 +61,7 @@ char usage[] =
 
 #include <wcshdr.h>
 #include <wcsfix.h>
+#include <wcsprintf.h>
 #include <wcsutil.h>
 #include <wcs.h>
 #include <getwcstab.h>
@@ -70,7 +72,7 @@ int main(int argc, char **argv)
 {
   // Parse options.
   char alt = '\0', pgdev[16];
-  int  hdunum = 1;
+  int  hdunum = 0;
 
   strcpy(pgdev, "/XWINDOW");
 
@@ -80,10 +82,12 @@ int main(int argc, char **argv)
 
     switch (argv[iopt][1]) {
     case 'a':
+      // Select an alternate WCS.
       alt = toupper(argv[iopt][2]);
       break;
 
     case 'd':
+      // PGPLOT device.
       if (argv[iopt][2] == '?') {
         cpgldev();
         return 0;
@@ -99,7 +103,12 @@ int main(int argc, char **argv)
       break;
 
     case 'h':
+      // Move to HDU number.
       hdunum = atoi(argv[iopt]+2);
+      if (hdunum < 0) {
+        hdunum = 0;
+        wcsfprintf(stderr, "wcsgrid: Invalid HDU number ignored.\n");
+      }
       break;
 
     default:
@@ -120,19 +129,20 @@ int main(int argc, char **argv)
     infile = "-";
   }
 
-  // Check accessibility of the input file.
-  if (strcmp(infile, "-") && access(infile, R_OK) == -1) {
-    printf("wcsgrid: Cannot access %s.\n", infile);
-    return 1;
-  }
-
 
   // Open the FITS file and move to the required HDU.
-  int hdutype;
   int status = 0;
   fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
-  if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+
+  int hdutype;
+  if (hdunum) {
+    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+  } else {
+    fits_get_hdu_num(fptr, &hdunum);
+    if (fits_get_hdu_type(fptr, &hdutype, &status)) goto fitserr;
+  }
+
   if (hdutype != IMAGE_HDU) {
     fprintf(stderr, "ERROR, HDU number %d does not contain an image array.\n",
       hdunum);
