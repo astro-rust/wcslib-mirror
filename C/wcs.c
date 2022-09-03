@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.11.1.1 2022/04/26 06:15:32 mcalabre Exp $
+  $Id: wcs.c,v 7.11.1.2 2022/09/03 08:06:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -125,6 +125,7 @@ const int wcs_taberr[] = {
 // Internal helper functions, not for general use.
 static int wcs_types(struct wcsprm *);
 static int time_type(const char *);
+static int time_code(const char *ctype, int nc);
 static int wcs_units(struct wcsprm *);
 
 //----------------------------------------------------------------------------
@@ -837,11 +838,6 @@ int wcssub(
             continue;
           }
 
-        } else if (strcmp(ctypei, "CUBEFACE") == 0) {
-          if (!cubeface) {
-            continue;
-          }
-
         } else if ((
           strncmp(ctypei, "FREQ", 4) == 0 ||
           strncmp(ctypei, "ENER", 4) == 0 ||
@@ -858,13 +854,18 @@ int wcssub(
             continue;
           }
 
+        } else if (time_type(ctypei)) {
+          if (!time) {
+            continue;
+          }
+
         } else if (strcmp(ctypei, "STOKES") == 0) {
           if (!stokes) {
             continue;
           }
 
-        } else if (strcmp(ctypei, "TIME") == 0 || time_type(ctypei)) {
-          if (!time) {
+        } else if (strcmp(ctypei, "CUBEFACE") == 0) {
+          if (!cubeface) {
             continue;
           }
 
@@ -2974,7 +2975,7 @@ int wcs_types(struct wcsprm *wcs)
         if (wcs->spec < 0) wcs->spec = i;
         wcs->types[i] += 3000;
 
-      } else if (strcmp(ctypei, "TIME") == 0 || time_type(ctypei)) {
+      } else if (time_type(ctypei)) {
         // Time axis.
         wcs->types[i] += 4000;
       }
@@ -3129,20 +3130,45 @@ int time_type(const char *ctype)
 
 {
   // Is it a recognised time system as listed in Table 2 of WCS Paper VII?
-  if (strcmp(ctype, "UTC") == 0) return 1;
-  if (strcmp(ctype, "TAI") == 0) return 1;
-  if (strcmp(ctype, "IAT") == 0) return 1;
-  if (strcmp(ctype, "TT")  == 0) return 1;
-  if (strcmp(ctype, "TDB") == 0) return 1;
-  if (strcmp(ctype, "TDT") == 0) return 1;
-  if (strcmp(ctype, "GPS") == 0) return 1;
-  if (strcmp(ctype, "TCB") == 0) return 1;
-  if (strcmp(ctype, "TCG") == 0) return 1;
-  if (strcmp(ctype, "GMT") == 0) return 1;
-  if (strcmp(ctype, "UT1") == 0) return 1;
-  if (strcmp(ctype, "UT")  == 0) return 1;
-  if (strcmp(ctype, "ET")  == 0) return 1;
-  if (strcmp(ctype, "LOCAL") == 0) return 1;
+  if (strncmp(ctype, "TIME", 4) == 0) return time_code(ctype, 4);
+  if (strncmp(ctype, "UTC",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "TAI",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "IAT",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "TT",   2) == 0) return time_code(ctype, 2);
+  if (strncmp(ctype, "TDB",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "TDT",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "GPS",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "TCB",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "TCG",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "GMT",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "UT1",  3) == 0) return time_code(ctype, 3);
+  if (strncmp(ctype, "UT",   2) == 0) return time_code(ctype, 2);
+  if (strncmp(ctype, "ET",   2) == 0) return time_code(ctype, 2);
+  if (strncmp(ctype, "LOCAL",5) == 0) return 1;
+
+  return 0;
+}
+
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
+
+static int time_code(const char *ctype, int nc)
+
+{
+  // If no algorithm code then we're finished.
+  if (*(ctype+nc) == '\0') return 1;
+
+  // Check the correct number of hyphens for things like "TT---TAB".
+  while (nc < 4) {
+    if (*(ctype+nc) != '-') return 0;
+    nc++;
+  }
+
+  // Is it a code applicable to time-like axes?
+  const char *code = ctype + 4;
+  if (*code == '-') {
+    if (strncmp(code, "-LOG", 5) == 0) return 1;
+    if (strncmp(code, "-TAB", 5) == 0) return 1;
+  }
 
   return 0;
 }
