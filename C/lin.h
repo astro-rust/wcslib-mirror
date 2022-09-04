@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 7.11.1.1 2022/04/26 06:15:32 mcalabre Exp $
+  $Id: lin.h,v 7.11.1.2 2022/09/04 07:19:21 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.11 - C routines that implement the FITS World Coordinate System
@@ -343,6 +343,14 @@
 *                       For returns > 1, a detailed error message is set in
 *                       linprm::err if enabled, see wcserr_enable().
 *
+* Notes:
+*   1. Historically, the API to linp2x() did not have a stat[] vector because
+*      a valid linear transformation should always succeed.  However, now that
+*      it invokes disp2x() if distortions are present, it does have the
+*      potential to fail.  Consequently, when distortions are present and a
+*      status return (stat[]) is required for each coordinate, then linp2x()
+*      should be invoked separately for each of them.
+*
 *
 * linx2p() - World-to-pixel linear transformation
 * -----------------------------------------------
@@ -372,6 +380,14 @@
 *
 *                       For returns > 1, a detailed error message is set in
 *                       linprm::err if enabled, see wcserr_enable().
+*
+* Notes:
+*   1. Historically, the API to linx2p() did not have a stat[] vector because
+*      a valid linear transformation should always succeed.  However, now that
+*      it invokes disx2p() if distortions are present, it does have the
+*      potential to fail.  Consequently, when distortions are present and a
+*      status return (stat[]) is required for each coordinate, then linx2p()
+*      should be invoked separately for each of them.
 *
 *
 * linwarp() - Compute measures of distortion
