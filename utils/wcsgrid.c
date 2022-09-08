@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 7.11.1.2 2022/09/02 15:04:59 mcalabre Exp $
+  $Id: wcsgrid.c,v 7.11.1.3 2022/09/08 04:35:23 mcalabre Exp $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -131,59 +131,60 @@ int main(int argc, char **argv)
 
 
   // Open the FITS file and move to the required HDU.
-  int status = 0;
+  int fitstat = 0;
   fitsfile *fptr;
-  if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
+  if (fits_open_file(&fptr, infile, READONLY, &fitstat)) goto cleanup;
 
   int hdutype;
   if (hdunum) {
-    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &fitstat)) goto cleanup;
   } else {
     fits_get_hdu_num(fptr, &hdunum);
-    if (fits_get_hdu_type(fptr, &hdutype, &status)) goto fitserr;
+    if (fits_get_hdu_type(fptr, &hdutype, &fitstat)) goto cleanup;
   }
 
   if (hdutype != IMAGE_HDU) {
     fprintf(stderr, "ERROR, HDU number %d does not contain an image array.\n",
       hdunum);
-    return 1;
+    goto cleanup;
   }
 
   // Check that we have at least two image axes.
   int naxes;
-  if (fits_read_key(fptr, TINT, "NAXIS",  &naxes, NULL, &status)) {
-    goto fitserr;
+  if (fits_read_key(fptr, TINT, "NAXIS",  &naxes, NULL, &fitstat)) {
+    goto cleanup;
   }
 
   if (naxes < 2) {
     fprintf(stderr, "ERROR, HDU number %d does not contain a 2-D image.\n",
       hdunum);
-    return 1;
+    goto cleanup;
   } else if (naxes > 2) {
     printf("HDU number %d contains a %d-D image array.\n", hdunum, naxes);
   }
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
-  char *header;
+  char *header = 0x0;
   int  nkeyrec;
-  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
-    goto fitserr;
+  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &fitstat)) {
+    goto cleanup;
   }
 
 
   // Interpret the WCS keywords.
-  int nreject, nwcs;
+  int nreject, nwcs, status;
   struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, WCSHDR_all, -3, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcshdr_errmsg[status]);
-    return 1;
+    if (header) free(header);
+    goto cleanup;
   }
   free(header);
 
   // Read -TAB arrays from the binary table extension (if necessary).
-  if (fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb, &status)) {
-    goto fitserr;
+  if (fits_read_wcstab(fptr, wcs->nwtb, (wtbarr *)wcs->wtb, &fitstat)) {
+    goto cleanup;
   }
 
   // Translate non-standard WCS keyvalues.
@@ -200,7 +201,7 @@ int main(int argc, char **argv)
       }
     }
 
-    if (status) return 1;
+    if (status) goto cleanup;
   }
 
   // Sort out alternates.
@@ -233,17 +234,17 @@ int main(int argc, char **argv)
   char keyword[32];
   int  naxis[2];
   sprintf(keyword, "NAXIS%d", wcs->lng + 1);
-  fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &status);
+  fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &fitstat);
   sprintf(keyword, "NAXIS%d", wcs->lat + 1);
-  fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &status);
+  fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &fitstat);
 
   if ((naxis[0] < 2) || (naxis[1] < 2)) {
     fprintf(stderr, "ERROR, HDU number %d contains degenerate image axes.\n",
       hdunum);
-    return 1;
+    goto cleanup;
   }
 
-  fits_close_file(fptr, &status);
+  fits_close_file(fptr, &fitstat);
 
 
   // Plot setup.
@@ -255,7 +256,7 @@ int main(int argc, char **argv)
 
   if (cpgbeg(0, pgdev, 1, 1) != 1) {
     fprintf(stderr, "ERROR, failed to open PGPLOT device %s.\n", pgdev);
-    return 1;
+    goto cleanup;
   }
   cpgvstd();
 
@@ -350,8 +351,8 @@ int main(int argc, char **argv)
 
   return 0;
 
-fitserr:
-  fits_report_error(stderr, status);
-  fits_close_file(fptr, &status);
+cleanup:
+  if (fitstat) fits_report_error(stderr, fitstat);
+  fits_close_file(fptr, &fitstat);
   return 1;
 }
