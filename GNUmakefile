@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.11.1.1 2022/04/26 06:15:33 mcalabre Exp $
+# $Id: GNUmakefile,v 7.11.1.2 2022/09/08 03:58:55 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -205,6 +205,7 @@ dist :
 
 install_dist :
 	   scp -p $(WCSLIBPKG).tar.bz2 cal103@venice:/nfs/ftp/software/wcslib/
+	   cp -fp $(WCSLIBPKG).tar.bz2 ~/public_html/WCS/
 	   mv -f  $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
 	   ssh cal103@venice "cd /nfs/ftp/software/wcslib/ && \
 	     rm -f wcslib.tar.bz2 && \
