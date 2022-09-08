@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 7.11.1.2 2022/09/04 07:19:21 mcalabre Exp $
+  $Id: lin.h,v 7.11.1.3 2022/09/08 04:01:06 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.11 - C routines that implement the FITS World Coordinate System
@@ -308,6 +308,7 @@
 *                         1: Null linprm pointer passed.
 *                         2: Memory allocation failed.
 *                         3: PCi_ja matrix is singular.
+*                         4: Failed to initialise distortions.
 *
 *                       For returns > 1, a detailed error message is set in
 *                       linprm::err if enabled, see wcserr_enable().
@@ -339,6 +340,8 @@
 *                         1: Null linprm pointer passed.
 *                         2: Memory allocation failed.
 *                         3: PCi_ja matrix is singular.
+*                         4: Failed to initialise distortions.
+*                         5: Distort error.
 *
 *                       For returns > 1, a detailed error message is set in
 *                       linprm::err if enabled, see wcserr_enable().
@@ -377,6 +380,8 @@
 *                         1: Null linprm pointer passed.
 *                         2: Memory allocation failed.
 *                         3: PCi_ja matrix is singular.
+*                         4: Failed to initialise distortions.
+*                         6: De-distort error.
 *
 *                       For returns > 1, a detailed error message is set in
 *                       linprm::err if enabled, see wcserr_enable().
