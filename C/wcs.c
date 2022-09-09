@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.11.1.3 2022/09/08 04:03:12 mcalabre Exp $
+  $Id: wcs.c,v 7.11.1.4 2022/09/09 02:12:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3410,15 +3410,19 @@ int wcsp2s(
       }
 
       // Check for constant x and/or y.
-      int iso_x, iso_y;
+      int iso_x = 0;
+      int iso_y = 0;
       int nx = ncoord;
       int ny = 0;
-      if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
-        nx = 1;
-        ny = ncoord;
-      }
-      if ((iso_y = wcsutil_allEq(ncoord, nelem, imgcrd+wcs->lat))) {
-        ny = 1;
+
+      if (ncoord > 1) {
+        if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
+          nx = 1;
+          ny = ncoord;
+        }
+        if ((iso_y = wcsutil_allEq(ncoord, nelem, imgcrd+wcs->lat))) {
+          ny = 1;
+        }
       }
 
       // Transform projection plane coordinates to celestial coordinates.
@@ -3451,8 +3455,11 @@ int wcsp2s(
       // Spectral and logarithmic coordinates; check for constant x.
       int iso_x;
       int nx = ncoord;
-      if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
-        nx = 1;
+
+      if (ncoord > 1) {
+        if ((iso_x = wcsutil_allEq(ncoord, nelem, imgcrd+i))) {
+          nx = 1;
+        }
       }
 
       int istat = 0;
@@ -3584,16 +3591,19 @@ int wcss2p(
 
     } else if (wcs->types[i] == 2200) {
       // Celestial coordinates; check for constant lng and/or lat.
-      int isolng, isolat;
+      int isolng = 0;
+      int isolat = 0;
       int nlng = ncoord;
       int nlat = 0;
 
-      if ((isolng = wcsutil_allEq(ncoord, nelem, world+i))) {
-        nlng = 1;
-        nlat = ncoord;
-      }
-      if ((isolat = wcsutil_allEq(ncoord, nelem, world+wcs->lat))) {
-        nlat = 1;
+      if (ncoord > 1) {
+        if ((isolng = wcsutil_allEq(ncoord, nelem, world+i))) {
+          nlng = 1;
+          nlat = ncoord;
+        }
+        if ((isolat = wcsutil_allEq(ncoord, nelem, world+wcs->lat))) {
+          nlat = 1;
+        }
       }
 
       // Transform celestial coordinates to projection plane coordinates.
@@ -3660,10 +3670,13 @@ int wcss2p(
 
     } else if (type == 3 || type == 4) {
       // Spectral and logarithmic coordinates; check for constancy.
-      int isospec;
+      int isospec = 0;
       int nwrld = ncoord;
-      if ((isospec = wcsutil_allEq(ncoord, nelem, world+i))) {
-        nwrld = 1;
+
+      if (ncoord > 1) {
+        if ((isospec = wcsutil_allEq(ncoord, nelem, world+i))) {
+          nwrld = 1;
+        }
       }
 
       int istat = 0;
