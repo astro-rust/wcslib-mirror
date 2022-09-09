@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.11 - an implementation of the FITS WCS standard.
+  WCSLIB 7.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 7.11.1.1 2022/04/26 06:15:32 mcalabre Exp $
+  $Id: twcs.c,v 7.12 2022/09/09 04:57:58 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
