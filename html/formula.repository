@@ -17,7 +17,8 @@
 \_form#16=5x9:$i$
 \_form#17=6x11:$j$
 \_form#18=19x10:$90^\circ$
-\_form#19=91x14:$ (x,y) = f(\phi) g(\theta) $
+\_form#19=91x14:$ (x,y) =
+f(\phi) g(\theta) $
 \_form#20=6x10:$ \theta $
 \_form#21=23x14:$ g(\theta) $
 \_form#22=11x10:$1^\circ$

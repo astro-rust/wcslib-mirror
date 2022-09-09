@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 7.11 - an implementation of the FITS WCS standard.
+* WCSLIB 7.12 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2022, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsunits_data.f,v 7.11 2022/04/26 06:13:52 mcalabre Exp $
+* $Id: wcsunits_data.f,v 7.12 2022/09/09 04:57:58 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA WCSUNITS_BLOCK_DATA

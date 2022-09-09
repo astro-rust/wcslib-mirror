@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.11 - an implementation of the FITS WCS standard.
+  WCSLIB 7.12 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsware.c,v 7.11 2022/04/26 06:13:52 mcalabre Exp $
+  $Id: wcsware.c,v 7.12 2022/09/09 04:57:58 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -40,8 +40,9 @@ char usage[] =
 "including deprecated usage.  However, in \"lint\" mode, strict conformance\n"
 "to the standard is enforced.\n\n"
 "The FITS file may be specified according to the syntax understood by\n"
-"cfitsio, for example \"file.fits.gz+1\" refers to the first extension of\n"
-"a gzip'd FITS file.  Use \"-\" or omit the file name for input from stdin.\n"
+"cfitsio, for example \"file.fits.gz+1\" refers to the first extension (the\n"
+"second HDU) of a gzip'd FITS file.  Use \"-\" or omit the file name for\n"
+"input from stdin.\n"
 "\n"
 "Options:\n"
 "  -a<alt>      Specify an alternate coordinate representation (ignored if\n"
@@ -157,7 +158,10 @@ int main(int argc, char **argv)
     case 'h':
       // Move to HDU number.
       hdunum = atoi(argv[iopt]+2);
-      if (hdunum < 0) hdunum = 0;
+      if (hdunum < 0) {
+        hdunum = 0;
+        wcsfprintf(stderr, "wcsware: Invalid HDU number ignored.\n");
+      }
       break;
 
     case 'i':
@@ -166,7 +170,7 @@ int main(int argc, char **argv)
       break;
 
     case 'l':
-      // Lint.
+      // WCS lint.
       strict = 1;
       relax  = WCSHDR_strict;
       ctrl   = 3;
@@ -216,14 +220,17 @@ int main(int argc, char **argv)
       break;
 
     case 'w':
+      // Convert world coordinates to pixel coordinates.
       dowrld = 1;
       break;
 
     case 'x':
+      // Convert pixel coordinates to world coordinates.
       dopix  = 1;
       break;
 
     case 'z':
+      // Print the full size of the wcsprm struct.
       dosize = 1;
       break;
 
@@ -256,26 +263,27 @@ int main(int argc, char **argv)
 
 
   // Open the FITS file and move to the required HDU.
-  int status = 0;
-  int hdutype;
+  int fitstat = 0;
   fitsfile *fptr;
-  if (fits_open_file(&fptr, infile, READONLY, &status)) goto fitserr;
+  if (fits_open_file(&fptr, infile, READONLY, &fitstat)) goto cleanup;
+
+  int hdutype;
   if (hdunum) {
-    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &status)) goto fitserr;
+    if (fits_movabs_hdu(fptr, hdunum, &hdutype, &fitstat)) goto cleanup;
   } else {
-    if (fits_get_hdu_type(fptr, &hdutype, &status)) goto fitserr;
+    if (fits_get_hdu_type(fptr, &hdutype, &fitstat)) goto cleanup;
   }
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
   char *header;
   int nkeyrec;
-  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
-    goto fitserr;
+  if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &fitstat)) {
+    goto cleanup;
   }
 
 
   // Interpret the WCS keywords.
-  int keysel, nreject, nwcs;
+  int keysel, nreject, nwcs, status;
   struct wcsprm *wcs;
   if ((hdutype == BINARY_TBL) ||
      ((hdutype == IMAGE_HDU) && dobth)) {
@@ -284,18 +292,18 @@ int main(int argc, char **argv)
                     &nwcs, &wcs))) {
       wcsfprintf(stderr, "wcsbth ERROR %d: %s.\n", status,
                  wcshdr_errmsg[status]);
-      return 1;
+      goto cleanup;
     }
   } else if (hdutype == IMAGE_HDU) {
     if ((status = wcspih(header, nkeyrec, relax, ctrl, &nreject,
                     &nwcs, &wcs))) {
       wcsfprintf(stderr, "wcspih ERROR %d: %s.\n", status,
                  wcshdr_errmsg[status]);
-      return 1;
+      goto cleanup;
     }
   } else {
     wcsfprintf(stderr, "wcsware: Invalid FITS extension type.\n");
-    return 1;
+    goto cleanup;
   }
 
   free(header);
@@ -309,7 +317,7 @@ int main(int argc, char **argv)
   } else if (nwcs == 0) {
     if (2 < ctrl) wcsprintf("\n");
     wcsprintf("No world coordinate systems found.\n");
-    fits_close_file(fptr, &status);
+    fits_close_file(fptr, &fitstat);
     return 0;
 
   } else if (2 < ctrl) {
@@ -327,7 +335,7 @@ int main(int argc, char **argv)
       if ((i = atoi(alt)) > nwcs-1) {
         wcsfprintf(stderr, "WARNING, no alternate coordinate "
           "representation \"%s\".\n", alt);
-        return 1;
+        goto cleanup;
       }
 
     } else {
@@ -337,25 +345,25 @@ int main(int argc, char **argv)
       if (strlen(alt) > 1) {
         wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
           "invalid.\n", alt);
-        return 1;
+        goto cleanup;
 
       } else if (*alt == ' ') {
         if (alts[0] == -1) {
           wcsfprintf(stderr, "WARNING, no primary coordinate "
             "representation.\n");
-          return 1;
+          goto cleanup;
         }
 
       } else if (ialt < 'A' || ialt > 'Z') {
         wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
           "invalid.\n", alt);
-        return 1;
+        goto cleanup;
 
       } else {
         if ((i = alts[ialt - 'A' + 1]) == -1) {
           wcsfprintf(stderr, "WARNING, no alternate coordinate "
             "representation \"%s\".\n", alt);
-          return 1;
+          goto cleanup;
         }
       }
     }
@@ -379,8 +387,8 @@ int main(int argc, char **argv)
 
     // Read -TAB arrays from the binary table extension (if necessary).
     if (fits_read_wcstab(fptr, wcs[i].nwtb, (wtbarr *)wcs[i].wtb,
-                         &status)) {
-      goto fitserr;
+                         &fitstat)) {
+      goto cleanup;
     }
 
     // Translate non-standard WCS keyvalues?
@@ -394,7 +402,7 @@ int main(int argc, char **argv)
           }
         }
 
-        return 1;
+        goto cleanup;
       }
 
       free(stat);
@@ -663,15 +671,15 @@ int main(int argc, char **argv)
     }
   }
 
-  fits_close_file(fptr, &status);
+  fits_close_file(fptr, &fitstat);
 
   // Defeat spurious reporting of memory leaks.
   wcsvfree(&nwcs, &wcs);
 
   return 0;
 
-fitserr:
-  fits_report_error(stderr, status);
-  fits_close_file(fptr, &status);
+cleanup:
+  if (fitstat) fits_report_error(stderr, fitstat);
+  fits_close_file(fptr, &fitstat);
   return 1;
 }
