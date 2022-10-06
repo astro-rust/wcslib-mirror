@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 7.12.1.1 2022/09/09 05:00:36 mcalabre Exp $
+  $Id: dis.h,v 7.12.1.2 2022/10/06 04:17:53 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.12 - C routines that implement the FITS World Coordinate System
@@ -992,7 +992,7 @@
 *     (For internal use only.)
 *   int (**disx2p)(DISX2P_ARGS)
 *     (For internal use only.)
-*   double *tmpmem
+*   double *dummy
 *     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
@@ -1131,7 +1131,7 @@ struct disprm {
   int (**disp2x)(DISP2X_ARGS);	// For each axis, pointers to the
   int (**disx2p)(DISX2P_ARGS);	// distortion function and its inverse.
 
-  double *tmpmem;
+  double *dummy;		// Reserved for future use.
 
   int    m_flag, m_naxis;	// The remainder are for memory management.
   char   (*m_dtype)[72];
