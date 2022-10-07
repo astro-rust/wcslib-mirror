@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.12 - an implementation of the FITS WCS standard.
+  WCSLIB 7.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcsfix.c,v 7.12 2022/09/09 04:57:58 mcalabre Exp $
+  $Id: twcsfix.c,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the

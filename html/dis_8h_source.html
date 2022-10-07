@@ -18,7 +18,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">WCSLIB<span id="projectnumber">&#160;7.12</span>
+   <div id="projectname">WCSLIB<span id="projectnumber">&#160;7.13</span>
    </div>
   </td>
  </tr>
@@ -47,7 +47,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <a href="dis_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">/*============================================================================</span></div>
-<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">  WCSLIB 7.12 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">  WCSLIB 7.13 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">  Copyright (C) 1995-2022, Mark Calabretta</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment"></span> </div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">  This file is part of WCSLIB.</span></div>
@@ -67,10 +67,10 @@ $(function() {
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment"></span> </div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">  http://www.atnf.csiro.au/people/Mark.Calabretta</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">  $Id: dis.h,v 7.12 2022/09/09 04:57:58 mcalabre Exp $</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">  $Id: dis.h,v 7.13 2022/10/07 03:43:35 mcalabre Exp $</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">*=============================================================================</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">*</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">* WCSLIB 7.12 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">* WCSLIB 7.13 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">* overview of the library.</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">*</span></div>
@@ -1040,7 +1040,7 @@ $(function() {
 <div class="line"><a id="l00992" name="l00992"></a><span class="lineno">  992</span><span class="comment">*     (For internal use only.)</span></div>
 <div class="line"><a id="l00993" name="l00993"></a><span class="lineno">  993</span><span class="comment">*   int (**disx2p)(DISX2P_ARGS)</span></div>
 <div class="line"><a id="l00994" name="l00994"></a><span class="lineno">  994</span><span class="comment">*     (For internal use only.)</span></div>
-<div class="line"><a id="l00995" name="l00995"></a><span class="lineno">  995</span><span class="comment">*   double *tmpmem</span></div>
+<div class="line"><a id="l00995" name="l00995"></a><span class="lineno">  995</span><span class="comment">*   double *dummy</span></div>
 <div class="line"><a id="l00996" name="l00996"></a><span class="lineno">  996</span><span class="comment">*     (For internal use only.)</span></div>
 <div class="line"><a id="l00997" name="l00997"></a><span class="lineno">  997</span><span class="comment">*   int m_flag</span></div>
 <div class="line"><a id="l00998" name="l00998"></a><span class="lineno">  998</span><span class="comment">*     (For internal use only.)</span></div>
@@ -1179,7 +1179,7 @@ $(function() {
 <div class="line"><a id="l01131" name="l01131"></a><span class="lineno"><a class="line" href="structdisprm.html#a52c639193240123e66b75e68a9a26add"> 1131</a></span>  int (**<a class="code hl_variable" href="structdisprm.html#a52c639193240123e66b75e68a9a26add">disp2x</a>)(<a class="code hl_define" href="dis_8h.html#a23068602f42552a4257462b2875d8c51">DISP2X_ARGS</a>);  <span class="comment">// For each axis, pointers to the</span></div>
 <div class="line"><a id="l01132" name="l01132"></a><span class="lineno"><a class="line" href="structdisprm.html#ae438b6d2aaea0e6b97c3a3377d6904f3"> 1132</a></span>  int (**<a class="code hl_variable" href="structdisprm.html#ae438b6d2aaea0e6b97c3a3377d6904f3">disx2p</a>)(<a class="code hl_define" href="dis_8h.html#ac593cd79fb7f89b1c7395d0ecf2f7876">DISX2P_ARGS</a>);  <span class="comment">// distortion function and its inverse.</span></div>
 <div class="line"><a id="l01133" name="l01133"></a><span class="lineno"> 1133</span> </div>
-<div class="line"><a id="l01134" name="l01134"></a><span class="lineno"><a class="line" href="structdisprm.html#a7f80d2d542c266d14a336c13d2ebeab2"> 1134</a></span>  <span class="keywordtype">double</span> *<a class="code hl_variable" href="structdisprm.html#a7f80d2d542c266d14a336c13d2ebeab2">tmpmem</a>;</div>
+<div class="line"><a id="l01134" name="l01134"></a><span class="lineno"><a class="line" href="structdisprm.html#a607b373ad22d6569094029a0080747ff"> 1134</a></span>  <span class="keywordtype">double</span> *<a class="code hl_variable" href="structdisprm.html#a607b373ad22d6569094029a0080747ff">dummy</a>;                <span class="comment">// Reserved for future use.</span></div>
 <div class="line"><a id="l01135" name="l01135"></a><span class="lineno"> 1135</span> </div>
 <div class="line"><a id="l01136" name="l01136"></a><span class="lineno"><a class="line" href="structdisprm.html#afb5079136a7ec5ae4effef9790e31439"> 1136</a></span>  <span class="keywordtype">int</span>    <a class="code hl_variable" href="structdisprm.html#afb5079136a7ec5ae4effef9790e31439">m_flag</a>, <a class="code hl_variable" href="structdisprm.html#a6a8b2e3fc58d8f21668a82a93b199712">m_naxis</a>;       <span class="comment">// The remainder are for memory management.</span></div>
 <div class="line"><a id="l01137" name="l01137"></a><span class="lineno"><a class="line" href="structdisprm.html#a9649d0399d35dbad2c90127f8c7eeb75"> 1137</a></span>  char   (*<a class="code hl_variable" href="structdisprm.html#a9649d0399d35dbad2c90127f8c7eeb75">m_dtype</a>)[72];</div>
@@ -1270,10 +1270,10 @@ $(function() {
 <div class="ttc" id="astructdisprm_html_a4f692b3bb436ceab5861ec9566d127e4"><div class="ttname"><a href="structdisprm.html#a4f692b3bb436ceab5861ec9566d127e4">disprm::m_maxdis</a></div><div class="ttdeci">double * m_maxdis</div><div class="ttdef"><b>Definition:</b> dis.h:1139</div></div>
 <div class="ttc" id="astructdisprm_html_a51ff2cd3afbfdaed9da115f2f46f3ff9"><div class="ttname"><a href="structdisprm.html#a51ff2cd3afbfdaed9da115f2f46f3ff9">disprm::i_naxis</a></div><div class="ttdeci">int i_naxis</div><div class="ttdef"><b>Definition:</b> dis.h:1122</div></div>
 <div class="ttc" id="astructdisprm_html_a52c639193240123e66b75e68a9a26add"><div class="ttname"><a href="structdisprm.html#a52c639193240123e66b75e68a9a26add">disprm::disp2x</a></div><div class="ttdeci">int(** disp2x)(DISP2X_ARGS)</div><div class="ttdef"><b>Definition:</b> dis.h:1131</div></div>
+<div class="ttc" id="astructdisprm_html_a607b373ad22d6569094029a0080747ff"><div class="ttname"><a href="structdisprm.html#a607b373ad22d6569094029a0080747ff">disprm::dummy</a></div><div class="ttdeci">double * dummy</div><div class="ttdef"><b>Definition:</b> dis.h:1134</div></div>
 <div class="ttc" id="astructdisprm_html_a6307557409cf4679a176f16b7dc14b7f"><div class="ttname"><a href="structdisprm.html#a6307557409cf4679a176f16b7dc14b7f">disprm::ndpmax</a></div><div class="ttdeci">int ndpmax</div><div class="ttdef"><b>Definition:</b> dis.h:1104</div></div>
 <div class="ttc" id="astructdisprm_html_a6a8b2e3fc58d8f21668a82a93b199712"><div class="ttname"><a href="structdisprm.html#a6a8b2e3fc58d8f21668a82a93b199712">disprm::m_naxis</a></div><div class="ttdeci">int m_naxis</div><div class="ttdef"><b>Definition:</b> dis.h:1136</div></div>
 <div class="ttc" id="astructdisprm_html_a71567452603ef3effc07877e7366a5b2"><div class="ttname"><a href="structdisprm.html#a71567452603ef3effc07877e7366a5b2">disprm::dp</a></div><div class="ttdeci">struct dpkey * dp</div><div class="ttdef"><b>Definition:</b> dis.h:1105</div></div>
-<div class="ttc" id="astructdisprm_html_a7f80d2d542c266d14a336c13d2ebeab2"><div class="ttname"><a href="structdisprm.html#a7f80d2d542c266d14a336c13d2ebeab2">disprm::tmpmem</a></div><div class="ttdeci">double * tmpmem</div><div class="ttdef"><b>Definition:</b> dis.h:1134</div></div>
 <div class="ttc" id="astructdisprm_html_a7fae0b75ba71ee0eaafaa1d3a20cc6af"><div class="ttname"><a href="structdisprm.html#a7fae0b75ba71ee0eaafaa1d3a20cc6af">disprm::ndis</a></div><div class="ttdeci">int ndis</div><div class="ttdef"><b>Definition:</b> dis.h:1123</div></div>
 <div class="ttc" id="astructdisprm_html_a896bb8ce24e1b3cab7179eeaa0cfa2d4"><div class="ttname"><a href="structdisprm.html#a896bb8ce24e1b3cab7179eeaa0cfa2d4">disprm::docorr</a></div><div class="ttdeci">int * docorr</div><div class="ttdef"><b>Definition:</b> dis.h:1111</div></div>
 <div class="ttc" id="astructdisprm_html_a8b0ac30436d7bb3e12e0ca1c64fda337"><div class="ttname"><a href="structdisprm.html#a8b0ac30436d7bb3e12e0ca1c64fda337">disprm::offset</a></div><div class="ttdeci">double ** offset</div><div class="ttdef"><b>Definition:</b> dis.h:1116</div></div>
@@ -1297,7 +1297,7 @@ $(function() {
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Sep 9 2022 14:59:34 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.5
+Generated on Fri Oct 7 2022 14:44:50 for WCSLIB by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.5
 </small></address>
 </body>
 </html>

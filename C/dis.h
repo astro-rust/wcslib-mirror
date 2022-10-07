@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.12 - an implementation of the FITS WCS standard.
+  WCSLIB 7.13 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2022, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,10 +19,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 7.12 2022/09/09 04:57:58 mcalabre Exp $
+  $Id: dis.h,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 7.12 - C routines that implement the FITS World Coordinate System
+* WCSLIB 7.13 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
 *
@@ -992,7 +992,7 @@
 *     (For internal use only.)
 *   int (**disx2p)(DISX2P_ARGS)
 *     (For internal use only.)
-*   double *tmpmem
+*   double *dummy
 *     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
@@ -1131,7 +1131,7 @@ struct disprm {
   int (**disp2x)(DISP2X_ARGS);	// For each axis, pointers to the
   int (**disx2p)(DISX2P_ARGS);	// distortion function and its inverse.
 
-  double *tmpmem;
+  double *dummy;		// Reserved for future use.
 
   int    m_flag, m_naxis;	// The remainder are for memory management.
   char   (*m_dtype)[72];
