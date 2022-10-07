@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 7.12.1.2 2022/10/06 04:17:53 mcalabre Exp $
+  $Id: dis.c,v 7.12.1.3 2022/10/07 03:29:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1124,12 +1124,11 @@ int disp2x(
 {
   static const char *function = "disp2x";
 
-  int status;
-
   // Initialize.
   if (dis == 0x0) return DISERR_NULL_POINTER;
   struct wcserr **err = &(dis->err);
 
+  int status = DISERR_SUCCESS;
   if (dis->flag != DISSET) {
     if ((status = disset(dis))) return status;
   }
@@ -1138,7 +1137,8 @@ int disp2x(
 
   double *tmpcrd;
   if ((tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    goto cleanup;
   }
 
 
@@ -1207,17 +1207,21 @@ int disx2p(
 
   const double TOL = 1.0e-13;
 
-  int status = DISERR_SUCCESS;
-
   // Initialize.
   if (dis == 0x0) return DISERR_NULL_POINTER;
   struct wcserr **err = &(dis->err);
+
+  int status = DISERR_SUCCESS;
+  if (dis->flag != DISSET) {
+    if ((status = disset(dis))) return status;
+  }
 
   int naxis = dis->naxis;
 
   double *tmpmem;
   if ((tmpmem = calloc(5*naxis, sizeof(double))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    goto cleanup;
   }
 
   // Carve up working memory.
@@ -1428,7 +1432,8 @@ int diswarp(
 
   double *tmpmem;
   if ((tmpmem = calloc(4*naxis, sizeof(double))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    goto cleanup;
   }
 
   // Carve up working memory.
@@ -1457,7 +1462,8 @@ int diswarp(
   // Get some more memory for coordinate vectors.
   double *pix0, *pix1;
   if ((pix0 = calloc(2*naxis, sizeof(double))) == 0x0) {
-    return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    goto cleanup;
   }
 
   pix1 = pix0 + naxis;
@@ -1541,7 +1547,10 @@ int diswarp(
 
 
 cleanup:
-  free(pix0);
+  if (tmpmem) {
+    free(tmpmem);
+    if (pix0) free(pix0);
+  }
 
   return status;
 }
