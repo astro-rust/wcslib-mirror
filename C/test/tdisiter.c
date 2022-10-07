@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdisiter.c,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+  $Id: tdisiter.c,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
 *=============================================================================
 *
 * tdisiter tests the external setting of ITERMAX in disx2p(), particularly

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.c,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+  $Id: fitshdr.c,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
 *=============================================================================
 * Usage: fitshdr [<fitsfile>]
 *-----------------------------------------------------------------------------
