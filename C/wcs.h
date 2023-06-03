@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 7.13.1.2 2023/06/03 05:37:07 mcalabre Exp $
+  $Id: wcs.h,v 7.13.1.3 2023/06/03 08:24:14 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.13 - C routines that implement the FITS World Coordinate System
@@ -527,7 +527,7 @@
 *
 * auxsize() - Compute the size of a auxprm struct
 * -----------------------------------------------
-* auxsize() computes the full size of a auxprm struct, including allocated
+* auxsize() computes the full size of an auxprm struct, including allocated
 * memory.
 *
 * Given:
@@ -1959,6 +1959,28 @@
 *     (Given, auxiliary) Heliographic latitude (Carrington or Stonyhurst) of
 *     the observer (deg).
 *
+*   double a_radius
+*     Length of the semi-major axis of a triaxial ellipsoid approximating the
+*     shape of a body (e.g. planet) in the solar system (m).
+*
+*   double b_radius
+*     Length of the intermediate axis, normal to the semi-major and semi-minor
+*     axes, of a triaxial ellipsoid approximating the shape of a body (m).
+*
+*   double c_radius
+*     Length of the semi-minor axis, normal to the semi-major axis, of a
+*     triaxial ellipsoid approximating the shape of a body (m).
+*
+*   double plon_obs
+*     Planetocentric longitude of the observer in the coordinate system fixed
+*     to the planet or other solar system body (deg, in range 0 to 360).
+*
+*   double plat_obs
+*     Planetocentric latitude of the observer in the coordinate system fixed
+*     to the planet or other solar system body (deg).
+*
+*   double pdis_obs
+*     Planetocentric distance of the observer (m).
 *
 * Global variable: const char *wcs_errmsg[] - Status return messages
 * ------------------------------------------------------------------
@@ -2046,6 +2068,13 @@ struct auxprm {
   double crln_obs;              // Carrington heliographic lng of observer.
   double hgln_obs;              // Stonyhurst heliographic lng of observer.
   double hglt_obs;              // Heliographic latitude of observer.
+  double a_radius;              // Semi-major axis of solar system body.
+  double b_radius;              // Semi-intermediate axis of solar system body.
+  double c_radius;              // Semi-minor axis of solar system body.
+  double plon_obs;              // Planetocentric longitude of observer.
+  double plat_obs;              // Planetocentric latitude of observer.
+  double pdis_obs;              // Planetocentric distance of observer.
+  double dummy[2];              // Reserved for future use.
 };
 
 // Size of the auxprm struct in int units, used by the Fortran wrappers.

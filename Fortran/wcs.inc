@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.13.1.2 2023/06/03 06:00:50 mcalabre Exp $
+* $Id: wcs.inc,v 7.13.1.3 2023/06/03 08:26:19 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -65,7 +65,9 @@
      :          WCS_OBSGEO, WCS_OBSORBIT, WCS_RADESYS, WCS_EQUINOX,
      :          WCS_SPECSYS, WCS_SSYSOBS, WCS_VELOSYS, WCS_ZSOURCE,
      :          WCS_SSYSSRC, WCS_VELANGL, WCS_RSUN_REF, WCS_DSUN_OBS,
-     :          WCS_CRLN_OBS, WCS_HGLN_OBS, WCS_HGLT_OBS
+     :          WCS_CRLN_OBS, WCS_HGLN_OBS, WCS_HGLT_OBS,
+     :          WCS_A_RADIUS, WCS_B_RADIUS, WCS_C_RADIUS,
+     :          WCS_PLON_OBS, WCS_PLAT_OBS, WCS_PDIS_OBS
 
       PARAMETER (WCS_FLAG     = 100)
       PARAMETER (WCS_NAXIS    = 101)
@@ -147,6 +149,12 @@
       PARAMETER (WCS_CRLN_OBS = 169)
       PARAMETER (WCS_HGLN_OBS = 170)
       PARAMETER (WCS_HGLT_OBS = 171)
+      PARAMETER (WCS_A_RADIUS = 172)
+      PARAMETER (WCS_B_RADIUS = 173)
+      PARAMETER (WCS_C_RADIUS = 174)
+      PARAMETER (WCS_PLON_OBS = 175)
+      PARAMETER (WCS_PLAT_OBS = 176)
+      PARAMETER (WCS_PDIS_OBS = 177)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
       INTEGER   WCS_NTAB, WCS_NWTB, WCS_TAB, WCS_WTB, WCS_LNGTYP,

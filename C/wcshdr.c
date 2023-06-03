@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+  $Id: wcshdr.c,v 7.13.1.2 2023/06/03 08:24:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1379,6 +1379,48 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           keyvalue, "[deg] Heliographic latitude of observer", nkeyrec,
           header, &status);
       }
+    }
+
+    if (!undefined(aux->a_radius)) {
+      wcsutil_double2str(keyvalue, format, aux->a_radius);
+      wcshdo_util(ctrl, "A_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Object ellipsoid semi-major axis", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->b_radius)) {
+      wcsutil_double2str(keyvalue, format, aux->b_radius);
+      wcshdo_util(ctrl, "B_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Object ellipsoid semi-intermediate axis", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->c_radius)) {
+      wcsutil_double2str(keyvalue, format, aux->c_radius);
+      wcshdo_util(ctrl, "C_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Object ellipsoid semi-minor axis", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->plon_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->plon_obs);
+      wcshdo_util(ctrl, "PLON_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Planetocentric longitude of observer", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->plat_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->plat_obs);
+      wcshdo_util(ctrl, "PLAT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Planetocentric latitude of observer", nkeyrec,
+        header, &status);
+    }
+
+    if (!undefined(aux->pdis_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->pdis_obs);
+      wcshdo_util(ctrl, "PDIS_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Planetocentric distance of observer", nkeyrec,
+        header, &status);
     }
   }
 

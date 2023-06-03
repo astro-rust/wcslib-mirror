@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+  $Id: wcspih.l,v 7.13.1.2 2023/06/03 08:24:14 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -1088,6 +1088,60 @@ static int wcspih_timepixr(double timepixr);
 	  vptr    = &(auxtem.hglt_obs);
 	
 	  keyname = "HGLT_OBS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^A_RADIUS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.a_radius);
+	
+	  keyname = "A_RADIUS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^B_RADIUS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.b_radius);
+	
+	  keyname = "B_RADIUS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^C_RADIUS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.c_radius);
+	
+	  keyname = "C_RADIUS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^PLON_OBS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.plon_obs);
+	
+	  keyname = "PLON_OBS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^PLAT_OBS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.plat_obs);
+	
+	  keyname = "PLAT_OBS";
+	  BEGIN(CCCCCCCC);
+	}
+
+^PDIS_OBS {
+	  valtype = FLOAT;
+	  auxprm  = 1;
+	  vptr    = &(auxtem.pdis_obs);
+	
+	  keyname = "PDIS_OBS";
 	  BEGIN(CCCCCCCC);
 	}
 

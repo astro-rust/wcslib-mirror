@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 7.13.1.2 2023/06/03 06:00:50 mcalabre Exp $
+  $Id: wcs_f.c,v 7.13.1.3 2023/06/03 08:26:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -145,6 +145,12 @@
 #define WCS_CRLN_OBS 169
 #define WCS_HGLN_OBS 170
 #define WCS_HGLT_OBS 171
+#define WCS_A_RADIUS 172
+#define WCS_B_RADIUS 173
+#define WCS_C_RADIUS 174
+#define WCS_PLON_OBS 175
+#define WCS_PLAT_OBS 176
+#define WCS_PDIS_OBS 177
 
 #define WCS_NTAB     200
 #define WCS_NWTB     201
@@ -425,6 +431,12 @@ int wcsput_(
   case WCS_CRLN_OBS:
   case WCS_HGLN_OBS:
   case WCS_HGLT_OBS:
+  case WCS_A_RADIUS:
+  case WCS_B_RADIUS:
+  case WCS_C_RADIUS:
+  case WCS_PLON_OBS:
+  case WCS_PLAT_OBS:
+  case WCS_PDIS_OBS:
     if (wcsp->aux == 0x0) {
       if (wcsauxi(1, wcsp)) {
         return 2;
@@ -446,6 +458,24 @@ int wcsput_(
       break;
     case WCS_HGLT_OBS:
       wcsp->aux->hglt_obs = *dvalp;
+      break;
+    case WCS_A_RADIUS:
+      wcsp->aux->a_radius = *dvalp;
+      break;
+    case WCS_B_RADIUS:
+      wcsp->aux->b_radius = *dvalp;
+      break;
+    case WCS_C_RADIUS:
+      wcsp->aux->c_radius = *dvalp;
+      break;
+    case WCS_PLON_OBS:
+      wcsp->aux->plon_obs = *dvalp;
+      break;
+    case WCS_PLAT_OBS:
+      wcsp->aux->plat_obs = *dvalp;
+      break;
+    case WCS_PDIS_OBS:
+      wcsp->aux->pdis_obs = *dvalp;
       break;
     }
 
@@ -775,6 +805,24 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_HGLT_OBS:
     *dvalp = wcsp->aux ? wcsp->aux->hglt_obs : UNDEFINED;
+    break;
+  case WCS_A_RADIUS:
+    *dvalp = wcsp->aux ? wcsp->aux->a_radius : UNDEFINED;
+    break;
+  case WCS_B_RADIUS:
+    *dvalp = wcsp->aux ? wcsp->aux->b_radius : UNDEFINED;
+    break;
+  case WCS_C_RADIUS:
+    *dvalp = wcsp->aux ? wcsp->aux->c_radius : UNDEFINED;
+    break;
+  case WCS_PLON_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->plon_obs : UNDEFINED;
+    break;
+  case WCS_PLAT_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->plat_obs : UNDEFINED;
+    break;
+  case WCS_PDIS_OBS:
+    *dvalp = wcsp->aux ? wcsp->aux->pdis_obs : UNDEFINED;
     break;
 
   case WCS_NTAB:
