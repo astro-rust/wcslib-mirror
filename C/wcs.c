@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+  $Id: wcs.c,v 7.13.1.2 2023/06/03 05:37:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -674,7 +674,9 @@ int wcsinit(
   wcs->lng  = -1;
   wcs->lat  = -1;
   wcs->spec = -1;
+  wcs->time = -1;
   wcs->cubeface = -1;
+  wcs->dummy    =  0;
 
   celini(&(wcs->cel));
   spcini(&(wcs->spc));
@@ -2295,6 +2297,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("        lng: %d\n", wcs->lng);
   wcsprintf("        lat: %d\n", wcs->lat);
   wcsprintf("       spec: %d\n", wcs->spec);
+  wcsprintf("       time: %d\n", wcs->time);
   wcsprintf("   cubeface: %d\n", wcs->cubeface);
 
   WCSPRINTF_PTR("        err: ", wcs->err, "\n");
@@ -2869,6 +2872,7 @@ int wcs_types(struct wcsprm *wcs)
   wcs->lng  = -1;
   wcs->lat  = -1;
   wcs->spec = -1;
+  wcs->time = -1;
   wcs->cubeface = -1;
 
   const char *alt = "";
@@ -2977,6 +2981,7 @@ int wcs_types(struct wcsprm *wcs)
 
       } else if (time_type(ctypei)) {
         // Time axis.
+        if (wcs->time < 0) wcs->time = i;
         wcs->types[i] += 4000;
       }
 

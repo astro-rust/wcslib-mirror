@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+  $Id: wcs.h,v 7.13.1.2 2023/06/03 05:37:07 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.13 - C routines that implement the FITS World Coordinate System
@@ -679,7 +679,9 @@
 *                       imgcrd[][wcs.lat] are the projected x-, and
 *                       y-coordinates in pseudo "degrees".  For spectral
 *                       axes, imgcrd[][wcs.spec] is the intermediate spectral
-*                       coordinate, in SI units.
+*                       coordinate, in SI units.  For time axes,
+*                       imgcrd[][wcs.time] is the intermediate time
+*                       coordinate.
 *
 *   phi,theta double[ncoord]
 *                       Longitude and latitude in the native coordinate system
@@ -688,9 +690,10 @@
 *   world     double[ncoord][nelem]
 *                       Array of world coordinates.  For celestial axes,
 *                       world[][wcs.lng] and world[][wcs.lat] are the
-*                       celestial longitude and latitude [deg].  For
-*                       spectral axes, imgcrd[][wcs.spec] is the intermediate
-*                       spectral coordinate, in SI units.
+*                       celestial longitude and latitude [deg].  For spectral
+*                       axes, world[][wcs.spec] is the spectral coordinate, in
+*                       SI units.  For time axes, world[][wcs.time] is the
+*                       time coordinate.
 *
 *   stat      int[ncoord]
 *                       Status return value for each coordinate:
@@ -738,7 +741,8 @@
 *                       world[][wcs.lng] and world[][wcs.lat] are the
 *                       celestial longitude and latitude [deg]. For spectral
 *                       axes, world[][wcs.spec] is the spectral coordinate, in
-*                       SI units.
+*                       SI units.  For time axes, world[][wcs.time] is the
+*                       time coordinate.
 *
 * Returned:
 *   phi,theta double[ncoord]
@@ -753,7 +757,9 @@
 *                       projections with a CUBEFACE axis the face number is
 *                       also returned in imgcrd[][wcs.cubeface].  For
 *                       spectral axes, imgcrd[][wcs.spec] is the intermediate
-*                       spectral coordinate, in SI units.
+*                       spectral coordinate, in SI units.  For time axes,
+*                       imgcrd[][wcs.time] is the intermediate time
+*                       coordinate.
 *
 *   pixcrd    double[ncoord][nelem]
 *                       Array of pixel coordinates.
@@ -1784,7 +1790,9 @@
 *   int lat
 *     (Returned) ... index for the latitude coordinate, and ...
 *   int spec
-*     (Returned) ... index for the spectral coordinate in the imgcrd[][] and
+*     (Returned) ... index for the spectral coordinate, and ...
+*   int time
+*     (Returned) ... index for the time coordinate in the imgcrd[][] and
 *     world[][] arrays in the API of wcsp2s(), wcss2p() and wcsmix().
 *
 *     These may also serve as indices into the pixcrd[][] array provided that
@@ -2140,9 +2148,10 @@ struct wcsprm {
   // Information derived from the FITS header keyvalues by wcsset().
   //--------------------------------------------------------------------------
   char   lngtyp[8], lattyp[8];	// Celestial axis types, e.g. RA, DEC.
-  int    lng, lat, spec;	// Longitude, latitude and spectral axis
-				// indices (0-relative).
+  int    lng, lat, spec, time;	// Longitude, latitude, spectral, and time
+				// axis indices (0-relative).
   int    cubeface;		// True if there is a CUBEFACE axis.
+  int    dummy;			// Dummy for alignment purposes.
   int    *types;		// Coordinate type codes for each axis.
 
   struct linprm lin;		//    Linear transformation parameters.
