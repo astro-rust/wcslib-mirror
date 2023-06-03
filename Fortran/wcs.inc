@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+* $Id: wcs.inc,v 7.13.1.2 2023/06/03 06:00:50 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -44,9 +44,9 @@
 
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 622 on 32-bit machines.
+*     machines.  Only needs to be 624 on 32-bit machines.
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 688)
+      PARAMETER (WCSLEN = 690)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_FLAG, WCS_NAXIS, WCS_CRPIX, WCS_PC, WCS_CDELT,
@@ -149,9 +149,10 @@
       PARAMETER (WCS_HGLT_OBS = 171)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
-      INTEGER   WCS_NTAB,   WCS_NWTB, WCS_TAB,   WCS_WTB, WCS_LNGTYP,
-     :          WCS_LATTYP, WCS_LNG,   WCS_LAT, WCS_SPEC, WCS_CUBEFACE,
-     :          WCS_TYPES,   WCS_LIN, WCS_CEL,   WCS_SPC, WCS_ERR
+      INTEGER   WCS_NTAB, WCS_NWTB, WCS_TAB, WCS_WTB, WCS_LNGTYP,
+     :          WCS_LATTYP, WCS_LNG, WCS_LAT, WCS_SPEC, WCS_TIME,
+     :          WCS_CUBEFACE, WCS_TYPES, WCS_LIN, WCS_CEL, WCS_SPC,
+     :          WCS_ERR
 
       PARAMETER (WCS_NTAB     = 200)
       PARAMETER (WCS_NWTB     = 201)
@@ -162,12 +163,13 @@
       PARAMETER (WCS_LNG      = 206)
       PARAMETER (WCS_LAT      = 207)
       PARAMETER (WCS_SPEC     = 208)
-      PARAMETER (WCS_CUBEFACE = 209)
-      PARAMETER (WCS_TYPES    = 210)
-      PARAMETER (WCS_LIN      = 211)
-      PARAMETER (WCS_CEL      = 212)
-      PARAMETER (WCS_SPC      = 213)
-      PARAMETER (WCS_ERR      = 214)
+      PARAMETER (WCS_TIME     = 209)
+      PARAMETER (WCS_CUBEFACE = 210)
+      PARAMETER (WCS_TYPES    = 211)
+      PARAMETER (WCS_LIN      = 212)
+      PARAMETER (WCS_CEL      = 213)
+      PARAMETER (WCS_SPC      = 214)
+      PARAMETER (WCS_ERR      = 215)
 
 *     Flag bits for WCSSUB's AXES argument.
       INTEGER   WCSSUB_LONGITUDE, WCSSUB_LATITUDE, WCSSUB_CUBEFACE,

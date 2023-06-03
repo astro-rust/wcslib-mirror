@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+  $Id: wcs_f.c,v 7.13.1.2 2023/06/03 06:00:50 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -155,12 +155,13 @@
 #define WCS_LNG      206
 #define WCS_LAT      207
 #define WCS_SPEC     208
-#define WCS_CUBEFACE 209
-#define WCS_TYPES    210
-#define WCS_LIN      211
-#define WCS_CEL      212
-#define WCS_SPC      213
-#define WCS_ERR      214
+#define WCS_TIME     209
+#define WCS_CUBEFACE 210
+#define WCS_TYPES    211
+#define WCS_LIN      212
+#define WCS_CEL      213
+#define WCS_SPC      214
+#define WCS_ERR      215
 
 //----------------------------------------------------------------------------
 
@@ -802,6 +803,9 @@ int wcsget_(const int *wcs, const int *what, void *value)
     break;
   case WCS_SPEC:
     *ivalp = wcsp->spec + 1;
+    break;
+  case WCS_TIME:
+    *ivalp = wcsp->time + 1;
     break;
   case WCS_CUBEFACE:
     *ivalp = wcsp->cubeface;
