@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsbth.l,v 7.13.1.2 2023/06/03 08:24:14 mcalabre Exp $
+  $Id: wcsbth.l,v 7.13.1.3 2023/06/03 14:21:54 mcalabre Exp $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -2859,8 +2859,19 @@ static int wcsbth_timepixr(double timepixr);
 	    BEGIN(COMMENT);
 	
 	  } else {
-	    // Read the keyvalue.
-	    strcpy(strtmp, yytext+1);
+	    // Copy the keyvalue, skipping the initial quote.
+	    strncpy(strtmp, yytext+1, 80);
+	
+	    // Remove the terminating quote.
+	    strtmp[yyleng-2] = '\0';
+	
+	    // Strip off trailing blanks.
+	    for (int jx = yyleng-3; jx >= 0; jx--) {
+	      if (strtmp[jx] != ' ') {
+	        break;
+	      }
+	      strtmp[jx] = '\0';
+	    }
 	
 	    // Squeeze out repeated quotes.
 	    int ix = 0;
@@ -2870,7 +2881,6 @@ static int wcsbth_timepixr(double timepixr);
 	      }
 	
 	      if (strtmp[jx] == '\0') {
-	        if (ix) strtmp[ix-1] = '\0';
 	        break;
 	      } else if (strtmp[jx] == '\'' && strtmp[jx+1] == '\'') {
 	        jx++;
