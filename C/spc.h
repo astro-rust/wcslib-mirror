@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 7.13 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2022, Mark Calabretta
+  WCSLIB 8.0 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2023, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,10 +19,10 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+  $Id: spc.h,v 8.0 2023/06/15 04:18:49 mcalabre Exp $
 *=============================================================================
 *
-* WCSLIB 7.13 - C routines that implement the FITS World Coordinate System
+* WCSLIB 8.0 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
 *

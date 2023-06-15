@@ -111,6 +111,7 @@ Initial contents of wcsprm struct:
         lng: 0
         lat: 1
        spec: 2
+       time: 3
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -450,6 +451,7 @@ Extracted contents of wcsprm struct:
         lng: 2
         lat: 1
        spec: -1
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)

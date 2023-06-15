@@ -123,6 +123,7 @@ Initial contents of wcsprm struct:
         lng: 3
         lat: 2
        spec: 0
+       time: 1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -425,6 +426,7 @@ Extracted contents of wcsprm struct:
         lng: 0
         lat: 1
        spec: -1
+       time: 2
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -609,10 +611,10 @@ Testing invalid subimaging requests; ignore status 13 messages below.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 1319 of file wcs.c:
+  ERROR 13 in wcssub() at line 1321 of file wcs.c:
   Table with M>1 depends on axis excluded from the subimage.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 943 of file wcs.c:
+  ERROR 13 in wcssub() at line 945 of file wcs.c:
   Non-zero off-diagonal matrix elements excluded from the subimage.

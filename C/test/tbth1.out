@@ -1,7 +1,7 @@
 Testing WCSLIB parser for FITS binary table headers (tbth1.c)
 -------------------------------------------------------------
 
-Found 234 non-comment header keyrecords.
+Found 240 non-comment header keyrecords.
 
 
 Illegal or extraneous WCS header keyrecords rejected by wcsbth():
@@ -179,6 +179,7 @@ Extracted 5 coordinate descriptions:
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -413,6 +414,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -647,6 +649,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -890,6 +893,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: 3
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -1130,6 +1134,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)

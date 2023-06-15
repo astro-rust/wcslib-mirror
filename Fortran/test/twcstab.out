@@ -134,6 +134,7 @@ Testing WCSTAB and associated routines (twcstab.f)
         lng: 0
         lat: 1
        spec: 2
+       time: 3
    cubeface: -1
         err: 0x0
         lin: (see below)

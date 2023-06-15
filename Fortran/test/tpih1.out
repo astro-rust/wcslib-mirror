@@ -1,7 +1,7 @@
 Testing WCSLIB parser for FITS image headers (tpih1.f)
 ------------------------------------------------------
 
-Found 197 non-comment header keyrecords.
+Found 203 non-comment header keyrecords.
 
 
 Illegal or extraneous WCS header keyrecords rejected by WCSPIH:
@@ -164,6 +164,7 @@ Found 3 alternate coordinate descriptions with indices:
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -406,6 +407,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -651,6 +653,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
