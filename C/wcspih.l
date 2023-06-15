@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcspih.l,v 7.13.1.3 2023/06/03 14:21:54 mcalabre Exp $
+  $Id: wcspih.l,v 7.13.1.4 2023/06/15 03:58:10 mcalabre Exp $
 *=============================================================================
 *
 * wcspih.l is a Flex description file containing the definition of a lexical
@@ -1118,30 +1118,30 @@ static int wcspih_timepixr(double timepixr);
 	  BEGIN(CCCCCCCC);
 	}
 
-^PLON_OBS {
+^BLON_OBS {
 	  valtype = FLOAT;
 	  auxprm  = 1;
-	  vptr    = &(auxtem.plon_obs);
+	  vptr    = &(auxtem.blon_obs);
 	
-	  keyname = "PLON_OBS";
+	  keyname = "BLON_OBS";
 	  BEGIN(CCCCCCCC);
 	}
 
-^PLAT_OBS {
+^BLAT_OBS {
 	  valtype = FLOAT;
 	  auxprm  = 1;
-	  vptr    = &(auxtem.plat_obs);
+	  vptr    = &(auxtem.blat_obs);
 	
-	  keyname = "PLAT_OBS";
+	  keyname = "BLAT_OBS";
 	  BEGIN(CCCCCCCC);
 	}
 
-^PDIS_OBS {
+^BDIS_OBS {
 	  valtype = FLOAT;
 	  auxprm  = 1;
-	  vptr    = &(auxtem.pdis_obs);
+	  vptr    = &(auxtem.bdis_obs);
 	
-	  keyname = "PDIS_OBS";
+	  keyname = "BDIS_OBS";
 	  BEGIN(CCCCCCCC);
 	}
 

@@ -19,7 +19,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: pih.keyrec,v 7.13.1.2 2023/06/03 08:25:34 mcalabre Exp $
+# $Id: pih.keyrec,v 7.13.1.3 2023/06/15 03:59:29 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tpih1 and tpih2.  See also
@@ -404,8 +404,8 @@ HGLT_OBS=                 7.25 / [deg] Heliographic latitude of the observer
 A_RADIUS=              12.0E+7 / [m] Object ellipsoid semi-major axis
 B_RADIUS=              11.0E+7 / [m] Object ellipsoid semi-intermediate axis
 C_RADIUS=              10.0E+7 / [m] Object ellipsoid semi-minor axis
-PLON_OBS=               155.0  / [deg] Planetocentric longitude of observer
-PLAT_OBS=               -33.0  / [deg] Planetocentric latitude of observer
-PDIS_OBS=              137E+9  / [m]   Planetocentric distance of observer
+BLON_OBS=               155.0  / [deg] Bodycentric longitude of observer
+BLAT_OBS=               -33.0  / [deg] Bodycentric latitude of observer
+BDIS_OBS=              137E+9  / [m]   Bodycentric distance of observer
 
 END

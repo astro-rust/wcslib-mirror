@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 7.13.1.2 2023/06/03 08:24:14 mcalabre Exp $
+  $Id: wcshdr.c,v 7.13.1.3 2023/06/15 03:58:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1402,24 +1402,24 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         header, &status);
     }
 
-    if (!undefined(aux->plon_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->plon_obs);
-      wcshdo_util(ctrl, "PLON_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
-        keyvalue, "[deg] Planetocentric longitude of observer", nkeyrec,
+    if (!undefined(aux->blon_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->blon_obs);
+      wcshdo_util(ctrl, "BLON_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Bodycentric longitude of observer", nkeyrec,
         header, &status);
     }
 
-    if (!undefined(aux->plat_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->plat_obs);
-      wcshdo_util(ctrl, "PLAT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
-        keyvalue, "[deg] Planetocentric latitude of observer", nkeyrec,
+    if (!undefined(aux->blat_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->blat_obs);
+      wcshdo_util(ctrl, "BLAT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[deg] Bodycentric latitude of observer", nkeyrec,
         header, &status);
     }
 
-    if (!undefined(aux->pdis_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->pdis_obs);
-      wcshdo_util(ctrl, "PDIS_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
-        keyvalue, "[m] Planetocentric distance of observer", nkeyrec,
+    if (!undefined(aux->bdis_obs)) {
+      wcsutil_double2str(keyvalue, format, aux->bdis_obs);
+      wcshdo_util(ctrl, "BDIS_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+        keyvalue, "[m] Bodycentric distance of observer", nkeyrec,
         header, &status);
     }
   }
