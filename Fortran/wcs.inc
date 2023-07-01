@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 7.13 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2022, Mark Calabretta
+* WCSLIB 8.0 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2023, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+* $Id: wcs.inc,v 8.0 2023/07/01 06:15:05 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -44,9 +44,9 @@
 
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 622 on 32-bit machines.
+*     machines.  Only needs to be 624 on 32-bit machines.
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 688)
+      PARAMETER (WCSLEN = 690)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_FLAG, WCS_NAXIS, WCS_CRPIX, WCS_PC, WCS_CDELT,
@@ -65,7 +65,9 @@
      :          WCS_OBSGEO, WCS_OBSORBIT, WCS_RADESYS, WCS_EQUINOX,
      :          WCS_SPECSYS, WCS_SSYSOBS, WCS_VELOSYS, WCS_ZSOURCE,
      :          WCS_SSYSSRC, WCS_VELANGL, WCS_RSUN_REF, WCS_DSUN_OBS,
-     :          WCS_CRLN_OBS, WCS_HGLN_OBS, WCS_HGLT_OBS
+     :          WCS_CRLN_OBS, WCS_HGLN_OBS, WCS_HGLT_OBS,
+     :          WCS_A_RADIUS, WCS_B_RADIUS, WCS_C_RADIUS,
+     :          WCS_BLON_OBS, WCS_BLAT_OBS, WCS_BDIS_OBS
 
       PARAMETER (WCS_FLAG     = 100)
       PARAMETER (WCS_NAXIS    = 101)
@@ -147,11 +149,18 @@
       PARAMETER (WCS_CRLN_OBS = 169)
       PARAMETER (WCS_HGLN_OBS = 170)
       PARAMETER (WCS_HGLT_OBS = 171)
+      PARAMETER (WCS_A_RADIUS = 172)
+      PARAMETER (WCS_B_RADIUS = 173)
+      PARAMETER (WCS_C_RADIUS = 174)
+      PARAMETER (WCS_BLON_OBS = 175)
+      PARAMETER (WCS_BLAT_OBS = 176)
+      PARAMETER (WCS_BDIS_OBS = 177)
 
 *     Codes for WCS data structure elements used by WCSGET (only).
-      INTEGER   WCS_NTAB,   WCS_NWTB, WCS_TAB,   WCS_WTB, WCS_LNGTYP,
-     :          WCS_LATTYP, WCS_LNG,   WCS_LAT, WCS_SPEC, WCS_CUBEFACE,
-     :          WCS_TYPES,   WCS_LIN, WCS_CEL,   WCS_SPC, WCS_ERR
+      INTEGER   WCS_NTAB, WCS_NWTB, WCS_TAB, WCS_WTB, WCS_LNGTYP,
+     :          WCS_LATTYP, WCS_LNG, WCS_LAT, WCS_SPEC, WCS_TIME,
+     :          WCS_CUBEFACE, WCS_TYPES, WCS_LIN, WCS_CEL, WCS_SPC,
+     :          WCS_ERR
 
       PARAMETER (WCS_NTAB     = 200)
       PARAMETER (WCS_NWTB     = 201)
@@ -162,12 +171,13 @@
       PARAMETER (WCS_LNG      = 206)
       PARAMETER (WCS_LAT      = 207)
       PARAMETER (WCS_SPEC     = 208)
-      PARAMETER (WCS_CUBEFACE = 209)
-      PARAMETER (WCS_TYPES    = 210)
-      PARAMETER (WCS_LIN      = 211)
-      PARAMETER (WCS_CEL      = 212)
-      PARAMETER (WCS_SPC      = 213)
-      PARAMETER (WCS_ERR      = 214)
+      PARAMETER (WCS_TIME     = 209)
+      PARAMETER (WCS_CUBEFACE = 210)
+      PARAMETER (WCS_TYPES    = 211)
+      PARAMETER (WCS_LIN      = 212)
+      PARAMETER (WCS_CEL      = 213)
+      PARAMETER (WCS_SPC      = 214)
+      PARAMETER (WCS_ERR      = 215)
 
 *     Flag bits for WCSSUB's AXES argument.
       INTEGER   WCSSUB_LONGITUDE, WCSSUB_LATITUDE, WCSSUB_CUBEFACE,

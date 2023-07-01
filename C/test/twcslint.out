@@ -741,6 +741,7 @@ wcslint test header
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
