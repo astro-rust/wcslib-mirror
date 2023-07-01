@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tdis2.c,v 8.0 2023/07/01 06:15:05 mcalabre Exp $
+  $Id: tdis2.c,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
 *=============================================================================
 *
 * tdis2 tests wcssub()'s handling of distortion functions.  Input comes from
