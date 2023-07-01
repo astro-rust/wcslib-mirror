@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 7.13.1.5 2023/06/15 04:17:19 mcalabre Exp $
+  $Id: wcs.h,v 7.13.1.6 2023/07/01 06:09:15 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 7.13 - C routines that implement the FITS World Coordinate System
@@ -2068,6 +2068,7 @@ struct auxprm {
   double crln_obs;              // Carrington heliographic lng of observer.
   double hgln_obs;              // Stonyhurst heliographic lng of observer.
   double hglt_obs;              // Heliographic latitude of observer.
+
   double a_radius;              // Semi-major axis of solar system body.
   double b_radius;              // Semi-intermediate axis of solar system body.
   double c_radius;              // Semi-minor axis of solar system body.
