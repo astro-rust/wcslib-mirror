@@ -1,11 +1,11 @@
 /*============================================================================
 *
 * wcsconfig.h is generated from wcsconfig.h.in by 'configure'.  It contains
-* C preprocessor macro definitions for compiling WCSLIB 7.13
+* C preprocessor macro definitions for compiling WCSLIB 8.0
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig.h.in,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+* $Id: wcsconfig.h.in,v 8.0 2023/07/01 06:15:05 mcalabre Exp $
 *===========================================================================*/
 
 /* wcslib_version() is available (as of 5.0). */

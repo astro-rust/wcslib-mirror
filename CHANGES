@@ -1,10 +1,34 @@
-WCSLIB version 7.13 (2022/10/07)
---------------------------------
+WCSLIB version 8.0 beta (2023/07/01)
+------------------------------------
+
+Changes in the contents of the wcsprm struct necessitated incrementing
+the major version number from 7 to 8 (i.e. the ABI changed).
 
 * C library
 
+  - Added wcsprm::time to the wcsprm struct to record the TIME axis
+    number (along with lng, lat, and spec).
+
+  - Support planetary keywords A_RADIUS, B_RADIUS, C_RADIUS, BLON_OBS,
+    BLAT_OBS, and BDIS_OBS in auxprm by analogy with the Solar keywords
+    added at 7.1.  Requested by Chiara Marmo (Observatoire de Paris).
+
+  - Fixed a bug in wcspih() and wcsbth() where trailing blanks were not
+    stripped from string keyvalues.  Reported by Naveen Dukiya.
+
+    Changed test program tdis3 to test this.
+
   - Fixed a problem affecting thread safety in disp2x(), disx2p(), and
     diswarp().  Reported by Mohammad Akhlaghi.
+
+* Fortran wrappers
+
+  - Match changes to the C library supporting planetary keywords in
+    auxprm.
+
+* User manual
+
+  - Documentation generation moved to doxygen 1.9.7 (was 1.9.5).
 
 
 WCSLIB version 7.12 (2022/09/09)
@@ -3372,4 +3396,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+$Id: CHANGES,v 8.0 2023/07/01 06:15:05 mcalabre Exp $

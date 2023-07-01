@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 7.13 - an implementation of the FITS WCS standard.
+  WCSLIB 8.0 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2023, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 7.13.1.4 2023/07/01 06:07:46 mcalabre Exp $
+  $Id: wcs.c,v 8.0 2023/07/01 06:15:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>

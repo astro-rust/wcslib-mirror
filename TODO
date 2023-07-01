@@ -1,6 +1,6 @@
 Next time the wcsprm struct needs changing:
 -------------------------------------------
-- Add wcsprm::time to record the time axis number (along with lng,lat,spec).
+- ...
 
 
 
@@ -98,4 +98,4 @@ PGSBOX
   handling this.
 
 
-$Id: TODO,v 7.13.1.1 2022/10/07 03:45:47 mcalabre Exp $
+$Id: TODO,v 8.0 2023/07/01 06:15:05 mcalabre Exp $
