@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgtest.f,v 8.0.1.2 2023/07/04 12:59:10 mcalabre Exp $
+* $Id: pgtest.f,v 8.0.1.3 2023/07/04 15:15:23 mcalabre Exp $
 *=======================================================================
       PROGRAM PGTEST
 *=======================================================================
@@ -176,7 +176,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -244,7 +244,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -303,7 +303,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -385,7 +385,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -506,7 +506,7 @@
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -719,7 +719,7 @@
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -883,7 +883,7 @@
       CALL PGSCI (1)
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -961,7 +961,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -1043,7 +1043,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -1121,7 +1121,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -1252,7 +1252,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -1293,7 +1293,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
@@ -1361,7 +1361,7 @@
 *     Draw the frame.
       CALL PGBOX ('BC', 0.0, 0, 'BC', 0.0, 0)
 
-      CALL SLEEP (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE ()
 
 *-----------------------------------------------------------------------
