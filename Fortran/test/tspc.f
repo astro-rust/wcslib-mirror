@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+* $Id: tspc.f,v 8.0.1.2 2023/07/04 15:11:44 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -411,6 +411,7 @@
       CALL PGPT1(REAL(CRPIXJ), 0.0, 24)
       CALL PGEBUF()
 
+      CALL WCSLEEP (200)
       WRITE (*, '(A,$)') 'Type <RETURN> for next page: '
       READ (*, *, END=140)
  140  WRITE (*, *)
