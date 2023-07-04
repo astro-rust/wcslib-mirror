@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tpih2.f,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+* $Id: tpih2.f,v 8.0.1.2 2023/07/04 15:36:14 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -177,6 +177,8 @@
 
 *       Draw the frame.
         CALL PGBOX('BC', 0.0, 0, 'BC', 0.0, 0)
+
+        CALL WCSLEEP (500)
         CALL PGPAGE()
 
 *       Free memory (doesn't free memory allocated by WCSPIH).
