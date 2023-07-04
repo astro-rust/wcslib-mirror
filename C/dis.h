@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+  $Id: dis.h,v 8.0.1.2 2023/07/04 08:59:35 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.0 - C routines that implement the FITS World Coordinate System
@@ -1103,8 +1103,8 @@ struct disprm {
   int    ndp;			// Number of DPja or DQia keywords, and the
   int    ndpmax;		// number for which space was allocated.
   struct dpkey *dp;		// DPja or DQia keyvalues (not both).
-  double *maxdis;		// For each axis, the maximum distortion.
   double totdis;		// The maximum combined distortion.
+  double *maxdis;		// For each axis, the maximum distortion.
 
   // Information derived from the parameters supplied.
   //--------------------------------------------------------------------------
@@ -1130,8 +1130,6 @@ struct disprm {
   //--------------------------------------------------------------------------
   int (**disp2x)(DISP2X_ARGS);	// For each axis, pointers to the
   int (**disx2p)(DISX2P_ARGS);	// distortion function and its inverse.
-
-  double *dummy;		// Reserved for future use.
 
   int    m_flag, m_naxis;	// The remainder are for memory management.
   char   (*m_dtype)[72];
