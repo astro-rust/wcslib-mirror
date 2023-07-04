@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tprj2.f,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+* $Id: tprj2.f,v 8.0.1.2 2023/07/04 15:11:25 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ2
@@ -473,6 +473,7 @@
       CALL PGPT (1, XR, YR, 21)
 
       CALL PGASK (1)
+      CALL WCSLEEP (250)
       CALL PGPAGE()
 
 
