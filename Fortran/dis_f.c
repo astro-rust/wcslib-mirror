@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+  $Id: dis_f.c,v 8.0.1.2 2023/07/04 09:02:03 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -77,8 +77,8 @@
 #define DIS_NDP    103
 #define DIS_NDPMAX 104
 #define DIS_DP     105
-#define DIS_MAXDIS 106
-#define DIS_TOTDIS 107
+#define DIS_TOTDIS 106
+#define DIS_MAXDIS 107
 
 #define DIS_DOCORR 200
 #define DIS_NHAT   201
@@ -163,11 +163,11 @@ int disput_(
     (disp->ndp)++;
     disp->flag = 0;
     break;
-  case DIS_MAXDIS:
-    disp->maxdis[j0] = *dvalp;
-    break;
   case DIS_TOTDIS:
     disp->totdis = *dvalp;
+    break;
+  case DIS_MAXDIS:
+    disp->maxdis[j0] = *dvalp;
     break;
   default:
     return 1;
@@ -242,13 +242,13 @@ int disget_(const int *deref, const int *dis, const int *what, void *value)
   case DIS_DP:
     memcpy(cvalp, (char *)disp->dp, disp->ndp*DPLEN*sizeof(int));
     break;
+  case DIS_TOTDIS:
+    *dvalp = disp->totdis;
+    break;
   case DIS_MAXDIS:
     for (j = 0; j < naxis; j++) {
       *(dvalp++) = disp->maxdis[j];
     }
-    break;
-  case DIS_TOTDIS:
-    *dvalp = disp->totdis;
     break;
   case DIS_DOCORR:
     for (j = 0; j < naxis; j++) {
