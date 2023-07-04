@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+# $Id: GNUmakefile,v 8.0.1.2 2023/07/04 15:12:41 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -63,6 +63,9 @@ ifneq "$(SHRLIB)" ""
 endif
 
 CPPFLAGS += -I.. -I../C
+
+# Required by some test programs that use PGPLOT.
+WCSLEEP  := wcsleep_f.o
 
 vpath %.h  ..:../C
 vpath %.in ..
@@ -331,9 +334,9 @@ $(TEST_N) : % : test/%.f $(WCSLIB)
 	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-$(TEST_P) : % : test/%.f $(WCSLIB)
+$(TEST_P) : % : test/%.f $(WCSLIB) $(WCSLEEP)
 	-@ echo ''
-	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(PGPLOTLIB) $(LIBS)
+	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(WCSLEEP) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
@@ -351,11 +354,15 @@ twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
 
 getwcstab_f.o : getwcstab_f.c getwcstab.h
 	-@ echo ''
-	   $(CC) $(CPPFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
+	   $(CC) $(CPPFLAGS) $(CFLAGS) $(CFITSIO_CFLAGS) $(CFITSIOINC) -c $<
 
 ../C/getwcstab.o ::
 	-@ echo ''
 	   $(MAKE) -C ../C getwcstab.o
+
+$(WCSLEEP) : test/wcsleep_f.c
+	-@ echo ''
+	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
 
 $(PGSBOXLIB) :
 	-@ echo ''
