@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.0.1.1 2023/07/01 06:22:45 mcalabre Exp $
+# $Id: GNUmakefile,v 8.0.1.2 2023/07/04 15:17:14 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -47,14 +47,17 @@ WCSLIB  := ../C/$(WCSLIB)
 LIBLOCK := lib.lock
 
 # For building the sharable library.
-PICLIB := libpgsbox-PIC.a
-WCSSHR := ../C/$(SHRLIB)
-SHRLIB := $(subst libwcs,libpgsbox,$(SHRLIB))
-SONAME := $(subst libwcs,libpgsbox,$(SONAME))
-SHRLD  := $(subst libwcs,libpgsbox,$(SHRLD))
-SHRLN  := $(subst libwcs,libpgsbox,$(SHRLN))
+PICLIB  := libpgsbox-PIC.a
+WCSSHR  := ../C/$(SHRLIB)
+SHRLIB  := $(subst libwcs,libpgsbox,$(SHRLIB))
+SONAME  := $(subst libwcs,libpgsbox,$(SONAME))
+SHRLD   := $(subst libwcs,libpgsbox,$(SHRLD))
+SHRLN   := $(subst libwcs,libpgsbox,$(SHRLN))
 
 CPPFLAGS += -I. -I.. -I../C
+
+# Required by pgtest.
+WCSLEEP := ../Fortran/wcsleep_f.o
 
 vpath %.h   ..:../C
 vpath %.in  ..
@@ -234,7 +237,11 @@ $(WCSLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran lib
 
-pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB)
+$(WCSLEEP) :
+	-@ echo ''
+	   $(MAKE) -C ../Fortran $(@F)
+
+pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB) $(WCSLEEP)
 	-@ $(RM) $@
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) -o $@ $^ $(LDFLAGS) \
