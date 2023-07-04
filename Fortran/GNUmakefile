@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.0.1.2 2023/07/04 15:12:41 mcalabre Exp $
+# $Id: GNUmakefile,v 8.0.1.3 2023/07/04 15:36:47 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -339,10 +339,10 @@ $(TEST_P) : % : test/%.f $(WCSLIB) $(WCSLEEP)
 	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(WCSLIB) $(WCSLEEP) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
-tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB)
+tpih2 : % : test/%.f $(PGSBOXLIB) $(WCSLIB) $(WCSLEEP)
 	-@ echo ''
 	   $(FC) $(FFLAGS) -o $@ $< $(LDFLAGS) $(PGSBOXLIB) $(WCSLIB) \
-	     $(PGPLOTLIB) $(LIBS)
+	     $(WCSLEEP) $(PGPLOTLIB) $(LIBS)
 	-@ $(RM) $@.o
 
 twcstab : test/twcstab.f getwcstab_f.o getwcstab.inc $(FGETWCSTAB) \
