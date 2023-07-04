@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tdis2.f,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+* $Id: tdis2.f,v 8.0.1.2 2023/07/04 09:03:10 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TDIS2
@@ -145,11 +145,11 @@
 
 *     Add a little texture.  The first argument of DISPTD (and DISPRT,
 *     DISGET, etc.) is unity to indicate that DISP is a "pointer".
+      STATP = DISPTD (1, DISP, DIS_TOTDIS, 3.0000D0, 0, 0)
+      IF (STATP.NE.0) GO TO 998
       STATP = DISPTD (1, DISP, DIS_MAXDIS, 2.0010D0, 1, 0)
       IF (STATP.NE.0) GO TO 998
       STATP = DISPTD (1, DISP, DIS_MAXDIS, 2.0020D0, 2, 0)
-      IF (STATP.NE.0) GO TO 998
-      STATP = DISPTD (1, DISP, DIS_TOTDIS, 3.0000D0, 0, 0)
       IF (STATP.NE.0) GO TO 998
 
 *     Print its contents.
@@ -172,9 +172,9 @@
       IF (STATP.NE.0) GO TO 998
       STATP = DISGTI (1, DISP, DIS_DP,     DP(1))
       IF (STATP.NE.0) GO TO 998
-      STATP = DISGTD (1, DISP, DIS_MAXDIS, MAXDIS(1))
-      IF (STATP.NE.0) GO TO 998
       STATP = DISGTD (1, DISP, DIS_TOTDIS, TOTDIS)
+      IF (STATP.NE.0) GO TO 998
+      STATP = DISGTD (1, DISP, DIS_MAXDIS, MAXDIS(1))
       IF (STATP.NE.0) GO TO 998
 
 *     Initialize the destination.  The first argument of DISPUT (and
@@ -196,13 +196,13 @@
         STATL = DISPTI (0, DISL, DIS_DP, DP(K), 0, 0)
  120  CONTINUE
 
+      STATL = DISPTD (0, DISL, DIS_TOTDIS, TOTDIS, J, 0)
+      IF (STATL.NE.0) GO TO 997
+
       DO 130 J = 1, NAXIS
         STATL = DISPTD (0, DISL, DIS_MAXDIS, MAXDIS(J), J, 0)
         IF (STATL.NE.0) GO TO 997
  130  CONTINUE
-
-      STATL = DISPTD (0, DISL, DIS_TOTDIS, TOTDIS, J, 0)
-      IF (STATL.NE.0) GO TO 997
 
       STATL = DISSET (0, DISL)
       IF (STATL.NE.0) GO TO 997
