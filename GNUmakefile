@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+# $Id: GNUmakefile,v 8.0.1.2 2023/07/05 17:10:58 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -128,7 +128,7 @@ cleanest distclean realclean :
 	-  $(RM) *.log
 	-  $(RM) -r autom4te.cache autoscan.log
 	-  $(RM) -r api-sanity-check
-	-  $(RM) confdefs.h conftest.*
+	-  $(RM) configure~ confdefs.h conftest.*
 	-  $(RM) config.log config.status configure.lineno
 	-  $(RM) makedefs wcslib.pc
 	-  $(RM) wcsconfig.h wcsconfig_*.h
@@ -217,6 +217,7 @@ configure : configure.ac
 	-@ echo ''
 	-@ $(TIMER)
 	   autoconf
+	-@ $(RM) configure~
 
 # Code development overrides must be included specifically before 'configure'
 # generates makedefs.
