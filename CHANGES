@@ -1,17 +1,41 @@
-WCSLIB version 8.0 beta (2023/07/01)
-------------------------------------
+WCSLIB version 8.1 (2023/07/06)
+-------------------------------
 
-Changes in the contents of the wcsprm struct necessitated incrementing
-the major version number from 7 to 8 (i.e. the ABI changed).
+Changes in the contents of the auxprm struct (in 8.0 beta) necessitated
+incrementing the major version number from 7 to 8, i.e. the ABI changed.
+Took the opportunity for minor tweaks to wcsprm and disprm.
 
 * C library
 
-  - Added wcsprm::time to the wcsprm struct to record the TIME axis
-    number (along with lng, lat, and spec).
+  - In disprm, changed the order of maxdis and totdis to ensure correct
+    alignment of doubles on 32-bit machines.
+
+* Fortran wrappers
+
+  - Match changes to disprm in the C library.
+
+  - In the Fortran test suite, inserted a brief pause between plots in
+    tprj2, tspc, and tpih2, which have long been a blur.
+
+* PGSBOX
+
+  - Quell innocuous compiler warnings from gfortran 12.1.0.  Inserted a
+    brief pause between plots in pgtest and cpgtest.
+
+
+WCSLIB version 8.0 beta (2023/07/01)
+------------------------------------
+
+Beta test version, not publically released.
+
+* C library
 
   - Support planetary keywords A_RADIUS, B_RADIUS, C_RADIUS, BLON_OBS,
     BLAT_OBS, and BDIS_OBS in auxprm by analogy with the Solar keywords
     added at 7.1.  Requested by Chiara Marmo (Observatoire de Paris).
+
+  - Added wcsprm::time to the wcsprm struct to record the TIME axis
+    number (along with lng, lat, and spec).
 
   - Fixed a bug in wcspih() and wcsbth() where trailing blanks were not
     stripped from string keyvalues.  Reported by Naveen Dukiya.
@@ -24,7 +48,7 @@ the major version number from 7 to 8 (i.e. the ABI changed).
 * Fortran wrappers
 
   - Match changes to the C library supporting planetary keywords in
-    auxprm.
+    auxprm and the addition of wcsprm::time.
 
 * User manual
 
@@ -3396,4 +3420,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 8.0.1.1 2023/07/01 06:22:44 mcalabre Exp $
+$Id: CHANGES,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
