@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 7.13 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2022, Mark Calabretta
+  WCSLIB 8.1 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2023, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+  $Id: dis.c,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -207,7 +207,6 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
 
       dis->disp2x = 0x0;
       dis->disx2p = 0x0;
-      dis->dummy  = 0x0;
 
       dis->i_naxis = 0;
     }
@@ -312,10 +311,10 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
     memset(dis->dp, 0, ndpmax*sizeof(struct dpkey));
   }
 
+  dis->totdis = 0.0;
   if (naxis) {
     memset(dis->maxdis, 0, naxis*sizeof(double));
   }
-  dis->totdis = 0.0;
 
   return DISERR_SUCCESS;
 }
@@ -348,8 +347,8 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
   disdst->ndp = dissrc->ndp;
   memcpy(disdst->dp, dissrc->dp, dissrc->ndpmax*sizeof(struct dpkey));
 
-  memcpy(disdst->maxdis, dissrc->maxdis, naxis*sizeof(double));
   disdst->totdis = dissrc->totdis;
+  memcpy(disdst->maxdis, dissrc->maxdis, naxis*sizeof(double));
 
   return DISERR_SUCCESS;
 }
@@ -545,14 +544,14 @@ int disprt(const struct disprm *dis)
     }
   }
 
+  wcsprintf("     totdis:  %#- 11.5g\n", dis->totdis);
+
   WCSPRINTF_PTR("     maxdis: ", dis->maxdis, "\n");
   wcsprintf("            ");
   for (int j = 0; j < naxis; j++) {
     wcsprintf("  %#- 11.5g", dis->maxdis[j]);
   }
   wcsprintf("\n");
-
-  wcsprintf("     totdis:  %#- 11.5g\n", dis->totdis);
 
   // Derived values.
   WCSPRINTF_PTR("     docorr: ", dis->docorr, "\n");

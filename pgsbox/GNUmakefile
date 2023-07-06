@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 7.13
+# GNU makefile for building PGSBOX 8.1
 #
 # Summary of the main targets
 # ---------------------------
@@ -26,12 +26,12 @@
 #      instead and re-run configure.
 #
 #   2) In compiling the test programs, this makefile assumes that the
-#      WCSLIB 7.13 sources reside in ../C and ../Fortran (as in the
+#      WCSLIB 8.1 sources reside in ../C and ../Fortran (as in the
 #      distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+# $Id: GNUmakefile,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -47,14 +47,17 @@ WCSLIB  := ../C/$(WCSLIB)
 LIBLOCK := lib.lock
 
 # For building the sharable library.
-PICLIB := libpgsbox-PIC.a
-WCSSHR := ../C/$(SHRLIB)
-SHRLIB := $(subst libwcs,libpgsbox,$(SHRLIB))
-SONAME := $(subst libwcs,libpgsbox,$(SONAME))
-SHRLD  := $(subst libwcs,libpgsbox,$(SHRLD))
-SHRLN  := $(subst libwcs,libpgsbox,$(SHRLN))
+PICLIB  := libpgsbox-PIC.a
+WCSSHR  := ../C/$(SHRLIB)
+SHRLIB  := $(subst libwcs,libpgsbox,$(SHRLIB))
+SONAME  := $(subst libwcs,libpgsbox,$(SONAME))
+SHRLD   := $(subst libwcs,libpgsbox,$(SHRLD))
+SHRLN   := $(subst libwcs,libpgsbox,$(SHRLN))
 
 CPPFLAGS += -I. -I.. -I../C
+
+# Required by pgtest.
+WCSLEEP := ../Fortran/wcsleep_f.o
 
 vpath %.h   ..:../C
 vpath %.in  ..
@@ -234,7 +237,11 @@ $(WCSLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran lib
 
-pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB)
+$(WCSLEEP) :
+	-@ echo ''
+	   $(MAKE) -C ../Fortran $(@F)
+
+pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB) $(WCSLEEP)
 	-@ $(RM) $@
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) -o $@ $^ $(LDFLAGS) \

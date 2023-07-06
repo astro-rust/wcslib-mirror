@@ -1,6 +1,6 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 7.13 - an implementation of the FITS WCS standard.
-# Copyright (C) 1995-2022, Mark Calabretta
+# WCSLIB 8.1 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2023, Mark Calabretta
 #
 # This file is part of WCSLIB.
 #
@@ -19,7 +19,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: bth.keyrec,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+# $Id: bth.keyrec,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing by tbth1.
@@ -484,6 +484,12 @@ RSUN_REF=               696E+6 / [m] Solar radius
 DSUN_OBS=             150.7E+9 / [m] Distance from centre of Sun to observer
 CRLN_OBS=               120.0  / [deg] Carrington heliographic lng of observer
 HGLN_OBS=                 0.0  / [deg] Stonyhurst heliographic lng of observer
-HGLT_OBS=                 7.25 / [deg] heliographic latitude of the observer
+HGLT_OBS=                 7.25 / [deg] Heliographic latitude of the observer
+A_RADIUS=              12.0E+7 / [m] Object ellipsoid semi-major axis
+B_RADIUS=              11.0E+7 / [m] Object ellipsoid semi-intermediate axis
+C_RADIUS=              10.0E+7 / [m] Object ellipsoid semi-minor axis
+BLON_OBS=               155.0  / [deg] Bodycentric longitude of observer
+BLAT_OBS=               -33.0  / [deg] Bodycentric latitude of observer
+BDIS_OBS=              137E+9  / [m]   Bodycentric distance of observer
 
 END

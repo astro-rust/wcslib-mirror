@@ -110,6 +110,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)
@@ -330,6 +331,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
         lng: 0
         lat: 1
        spec: 2
+       time: -1
    cubeface: -1
         err: 0x0
         lin: (see below)

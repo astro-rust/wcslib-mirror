@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 7.13 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2022, Mark Calabretta
+* WCSLIB 8.1 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2023, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcshdr_data.f,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+* $Id: wcshdr_data.f,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA WCSHDR_BLOCK_DATA

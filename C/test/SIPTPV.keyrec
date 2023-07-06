@@ -1,6 +1,6 @@
 #-----------------------------------------------------------------------------
-# WCSLIB 7.13 - an implementation of the FITS WCS standard.
-# Copyright (C) 1995-2022, Mark Calabretta
+# WCSLIB 8.1 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2023, Mark Calabretta
 #
 # This file is part of WCSLIB.
 #
@@ -19,7 +19,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: SIPTPV.keyrec,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+# $Id: SIPTPV.keyrec,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the handling of the "SIP" (Simple
@@ -158,7 +158,7 @@ CRVAL2A =    -25.9746476963393 / [deg] Declination at the reference point
 CUNIT1A = 'deg     '           / Image axis-1 celestial-coordinate units
 CUNIT2A = 'deg     '           / Image axis-2 celestial-coordinate units
 
-CPDIS1A = 'SIP'                / P = prior distortion, Simple Imaging Polynomial
+CPDIS1A = 'SIP     '           / P = prior distortion, Simple Imaging Polynomial
 DP1A    = 'NAXES: 2'           / Two independent variables
 DP1A    = 'OFFSET.1: -3925.16'
 DP1A    = 'OFFSET.2:  4360.23'
@@ -191,7 +191,7 @@ DP1A    = 'SIP.REV.2_2: -6.3049777026371E-15' / SIP coefficient: xxyy
 DP1A    = 'SIP.REV.1_3: -4.0743135634870E-15' / SIP coefficient: xyyy
 DP1A    = 'SIP.REV.0_4:  1.3469594159815E-15' / SIP coefficient: yyyy
 
-CPDIS2A = 'SIP'                / P = prior distortion, Simple Imaging Polynomial
+CPDIS2A = 'SIP     '           / P = prior distortion, Simple Imaging Polynomial
 DP2A    = 'NAXES: 2'           / Two independent variables
 DP2A    = 'OFFSET.1: -3925.16'
 DP2A    = 'OFFSET.2:  4360.23'

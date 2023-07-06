@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 7.13 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2022, Mark Calabretta
+* WCSLIB 8.1 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2023, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 7.13 2022/10/07 03:43:35 mcalabre Exp $
+* $Id: dis.inc,v 8.1 2023/07/05 17:12:07 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -41,15 +41,15 @@
      :          DISSET, DISP2X,  DISX2P, DISWARP
 
 *     Length of the DISPRM and DPKEY data structures (INTEGER arrays)
-*     on 64-bit machines.  DISLEN only needs to be 27 on 32-bit
+*     on 64-bit machines.  DISLEN only needs to be 26 on 32-bit
 *     machines.  DPLEN does not differ.
       INTEGER   DISLEN, DPLEN
-      PARAMETER (DISLEN = 44)
+      PARAMETER (DISLEN = 42)
       PARAMETER (DPLEN  = 22)
 
 *     Codes for DIS data structure elements used by DISPUT and DISGET.
       INTEGER   DIS_FLAG, DIS_NAXIS, DIS_DTYPE, DIS_NDP, DIS_NDPMAX,
-     :          DIS_DP, DIS_MAXDIS, DIS_TOTDIS
+     :          DIS_DP, DIS_TOTDIS, DIS_MAXDIS
 
       PARAMETER (DIS_FLAG   = 100)
       PARAMETER (DIS_NAXIS  = 101)
@@ -57,8 +57,8 @@
       PARAMETER (DIS_NDP    = 103)
       PARAMETER (DIS_NDPMAX = 104)
       PARAMETER (DIS_DP     = 105)
-      PARAMETER (DIS_MAXDIS = 106)
-      PARAMETER (DIS_TOTDIS = 107)
+      PARAMETER (DIS_TOTDIS = 106)
+      PARAMETER (DIS_MAXDIS = 107)
 
 *     Codes for DIS data structure elements used by DISGET (only).
       INTEGER   DIS_DOCORR, DIS_NHAT, DIS_AXMAP, DIS_OFFSET, DIS_SCALE,
