@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 8.1.1.2 2023/11/14 06:06:05 mcalabre Exp $
+  $Id: wcshdr.c,v 8.1.1.3 2023/11/14 12:02:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -501,9 +501,9 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   const char axid[] = "xyxuvu", *cp;
   const int  nTPD[] = {1, 4, 7, 12, 17, 24, 31, 40, 49, 60};
 
-  char alt, comment[72], ctemp[32], *ctypei, format[16], fmt01[8],
+  char alt, comment[128], ctemp[32], *ctypei, format[16], fmt01[8],
        keyvalue[96], keyword[16], *kp, obsg[8] = "OBSG?",
-       obsgeo[8] = "OBSGEO-?", pq, ptype, xtype, term[16], timeunit[16],
+       obsgeo[16] = "OBSGEO-?", pq, ptype, xtype, term[16], timeunit[16],
        tpdsrc[24], xyz[] = "XYZ";
   int  *axmap, bintab, *colax, colnum, degree, direct = 0, doaux = 0, dofmt,
        dosip, dotpd, dotpv, i, idis, idp, *iparm, j, jhat, k, kp0, kpi, m,
@@ -774,23 +774,27 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
           switch (ctypei[0]) {
           case 'G':
-            strcpy(comment, "galactic ");
+            strcpy(comment, "Galactic l");
             break;
           case 'E':
-            strcpy(comment, "ecliptic ");
+            strcpy(comment, "Ecliptic l");
             break;
           case 'H':
-            strcpy(comment, "helioecliptic ");
+            strcpy(comment, "Helioecliptic l");
             break;
           case 'S':
-            strcpy(comment, "supergalactic ");
+            strcpy(comment, "Supergalactic l");
+            break;
+          default:
+	    // User-defined coordinate system.
+            strcpy(comment, "L");
             break;
           }
 
           if (i == wcs->lng) {
-            strcat(comment, "longitude, ");
+            strcat(comment, "ongitude, ");
           } else {
-            strcat(comment, "latitude, ");
+            strcat(comment, "atitude, ");
           }
         }
 
