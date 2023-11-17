@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2.1.2 2023/11/17 04:03:54 mcalabre Exp $
+# $Id: GNUmakefile,v 8.2.1.3 2023/11/17 04:28:55 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen
@@ -75,7 +75,7 @@ pdf : ../wcslib.pdf
 wcslib.h : $(DOXMARX) $(EXTRADOX)
 	 @ cat ../C/wcslib.h *.dox > $@
 
-install : build
+install :
 	-  if [ ! -d "$(PDFDIR)" ] ; then \
 	     $(INSTALL) -d -m 775 $(PDFDIR) ; \
 	   fi
@@ -83,9 +83,9 @@ install : build
 	-  if [ ! -d "$(HTMLDIR)/html/search" ] ; then \
 	     $(INSTALL) -d -m 775 $(HTMLDIR)/html/search ; \
 	   fi
-	   mv ../html/search ../html/.search
+	 @ mv ../html/search ../html/.search
 	   $(INSTALL) -m 444 ../html/* $(HTMLDIR)/html
-	   mv ../html/.search ../html/search
+	 @ mv ../html/.search ../html/search
 	   $(INSTALL) -m 444 ../html/search/* $(HTMLDIR)/html/search
 
 uninstall :
