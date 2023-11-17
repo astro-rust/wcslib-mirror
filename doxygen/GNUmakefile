@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2 2023/11/16 10:00:30 mcalabre Exp $
+# $Id: GNUmakefile,v 8.2.1.3 2023/11/17 04:28:55 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen
@@ -53,7 +53,8 @@ EXTRADOX := mainpage.dox $(wildcard *_extras.dox)
 # Static rules
 #-------------
 
-.PHONY : build clean cleaner cleanest distclean html pdf realclean
+.PHONY : build clean cleaner cleanest distclean html install pdf realclean \
+         uninstall
 
 build : doxextr html pdf
 
@@ -73,6 +74,23 @@ pdf : ../wcslib.pdf
 
 wcslib.h : $(DOXMARX) $(EXTRADOX)
 	 @ cat ../C/wcslib.h *.dox > $@
+
+install :
+	-  if [ ! -d "$(PDFDIR)" ] ; then \
+	     $(INSTALL) -d -m 775 $(PDFDIR) ; \
+	   fi
+	   $(INSTALL) -m 444 ../wcslib.pdf $(PDFDIR)
+	-  if [ ! -d "$(HTMLDIR)/html/search" ] ; then \
+	     $(INSTALL) -d -m 775 $(HTMLDIR)/html/search ; \
+	   fi
+	 @ mv ../html/search ../html/.search
+	   $(INSTALL) -m 444 ../html/* $(HTMLDIR)/html
+	 @ mv ../html/.search ../html/search
+	   $(INSTALL) -m 444 ../html/search/* $(HTMLDIR)/html/search
+
+uninstall :
+	-  $(RM) $(PDFDIR)
+	-  $(RM) $(HTMLDIR)
 
 clean :
 	- $(RM) core

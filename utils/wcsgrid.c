@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 8.2 2023/11/16 10:00:31 mcalabre Exp $
+  $Id: wcsgrid.c,v 8.2.1.1 2023/11/16 10:05:59 mcalabre Exp mcalabre $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------

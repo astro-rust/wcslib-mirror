@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['testing_20and_20verification_0',['Example code, testing and verification',['../testing.html',1,'index']]],
-  ['thread_20safety_1',['Thread-safety',['../threads.html',1,'index']]]
+  ['safety_0',['Thread-safety',['../threads.html',1,'index']]],
+  ['software_1',['FITS-WCS and related software',['../software.html',1,'index']]],
+  ['structures_2',['WCSLIB data structures',['../structs.html',1,'index']]]
 ];
