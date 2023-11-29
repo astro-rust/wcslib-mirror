@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['limits_0',['Limits',['../limits.html',1,'index']]],
-  ['list_1',['Deprecated List',['../deprecated.html',1,'']]]
+  ['management_0',['Memory management',['../memory.html',1,'index']]],
+  ['memory_20management_1',['Memory management',['../memory.html',1,'index']]]
 ];
