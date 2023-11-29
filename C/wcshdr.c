@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 8.2.1.1 2023/11/16 10:05:57 mcalabre Exp $
+  $Id: wcshdr.c,v 8.2.1.2 2023/11/29 07:42:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -36,10 +36,6 @@
 #include "tab.h"
 #include "dis.h"
 #include "wcs.h"
-
-extern const int WCSSET;
-
-extern const int DIS_DOTPD;
 
 // Map status return value to message.
 const char *wcshdr_errmsg[] = {
@@ -60,8 +56,9 @@ const int wcshdr_taberr[] = {
 				//  5: TABERR_BAD_WORLD
 };
 
-// Convenience macro for invoking wcserr_set().
-#define WCSHDR_ERRMSG(status) WCSERR_SET(status), wcshdr_errmsg[status]
+static const int WCSSET    =  137;	// Matching wcs.c
+
+static const int DIS_DOTPD = 1024;	// Matching dis.c
 
 // Internal helper functions, not for general use.
 static void wcshdo_format(int, int, const double [], char *);
@@ -69,6 +66,9 @@ static void wcshdo_tpdterm(int, int, char *);
 static void wcshdo_util(int, const char [], const char [], int, const char [],
   int, int, int, char, int, int [], char [], const char [], int *, char **,
   int *);
+
+// Convenience macro for invoking wcserr_set().
+#define WCSHDR_ERRMSG(status) WCSERR_SET(status), wcshdr_errmsg[status]
 
 //----------------------------------------------------------------------------
 
