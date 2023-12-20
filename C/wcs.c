@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.2 2023/11/29 07:41:57 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.3 2023/12/20 12:42:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3488,7 +3488,7 @@ int wcsp2s(
 
     } else if (type == 3 || type == 4) {
       // Spectral and logarithmic coordinates; check for constant x.
-      int iso_x;
+      int iso_x = 0;
       int nx = ncoord;
 
       if (ncoord > 1) {
