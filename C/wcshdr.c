@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 8.2.1.2 2023/11/29 07:42:43 mcalabre Exp $
+  $Id: wcshdr.c,v 8.2.1.3 2023/12/20 12:46:50 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1629,7 +1629,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           strcpy(comment, "Q = sequent, ");
         }
 
-        int direct = 0, doaux;
+        int direct = 0, doaux = 0;
         if (dotpd) {
           strcpy(keyvalue, "'TPD'");
           strcat(comment, "Template Polynomial Distortion");
