@@ -12,7 +12,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp $
+# $Id: flavours,v 8.2.1.2 2023/12/20 13:26:38 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 F :=
@@ -23,17 +23,22 @@ ifeq "$(FLAVOUR)" ""
 endif
 
 ifeq "$(FLAVOUR)" "dev"
-  # Currently gcc 11.3.0.
+  # Currently gcc 11.4.0.
   F   := development
   CC  := gcc
   F77 := gfortran
 endif
 
 ifeq "$(FLAVOUR)" "dev12"
-  # Currently gcc 12.1.0.
+  # Currently gcc 12.3.0.
   F   := development
   CC  := gcc-12
   F77 := gfortran-12
+endif
+
+# Compiler optimization level.
+ifndef OPT
+  OPT := 0
 endif
 
 
@@ -54,9 +59,9 @@ ifeq "$F" "development"
   FWARNINGS       := -Wall -Wno-surprising
   export CC       := $(CC) -std=c99 -pedantic
   export CPPFLAGS := -D_FORTIFY_SOURCE=2
-  export CFLAGS   := -g -O0 $(INSTRUMENT) $(CWARNINGS)
+  export CFLAGS   := -g -O$(OPT) $(INSTRUMENT) $(CWARNINGS)
   export F77      := $(F77)
-  export FFLAGS   := -g -O0 -fimplicit-none -I. $(INSTRUMENT) $(FWARNINGS)
+  export FFLAGS   := -g -O$(OPT) -fimplicit-none -I. $(INSTRUMENT) $(FWARNINGS)
   export LDFLAGS  := $(INSTRUMENT)
   ifdef VALGRIND
     override VALGRIND := valgrind -v --leak-check=full --show-leak-kinds=all
