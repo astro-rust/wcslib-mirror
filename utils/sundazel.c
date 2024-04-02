@@ -1,6 +1,6 @@
 /*============================================================================
   WCSLIB 8.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2023, Mark Calabretta
+  Copyright (C) 1995-2024, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sundazel.c,v 8.2.1.1 2023/11/16 10:05:59 mcalabre Exp $
+  $Id: sundazel.c,v 8.2.1.2 2024/04/02 14:06:12 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------

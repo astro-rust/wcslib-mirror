@@ -1,6 +1,6 @@
 /*============================================================================
   WCSLIB 8.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2023, Mark Calabretta
+  Copyright (C) 1995-2024, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.2.1.2 2023/11/29 07:43:49 mcalabre Exp $
+  $Id: dis.c,v 8.2.1.3 2024/04/02 14:01:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1276,7 +1276,7 @@ int disx2p(
 
 
   // Iteratively invert the (well-behaved!) distortion function.
-  int convergence, iter;
+  int convergence = 0, iter;
   for (iter = 0; iter < itermax; iter++) {
     if ((status = disp2x(dis, rawcrd, dcrd0))) {
       wcserr_set(DIS_ERRMSG(status));
