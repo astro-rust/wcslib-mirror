@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.2.1.3 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: dis.c,v 8.2.1.4 2024/05/05 04:41:03 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1430,7 +1430,7 @@ int diswarp(
   if (dis->ndis == 0) return DISERR_SUCCESS;
 
   double *tmpmem;
-  if ((tmpmem = calloc(4*naxis, sizeof(double))) == 0x0) {
+  if ((tmpmem = calloc(4*(size_t)naxis, sizeof(double))) == 0x0) {
     status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     goto cleanup;
   }
@@ -1460,7 +1460,7 @@ int diswarp(
 
   // Get some more memory for coordinate vectors.
   double *pix0, *pix1;
-  if ((pix0 = calloc(2*naxis, sizeof(double))) == 0x0) {
+  if ((pix0 = calloc(2*(size_t)naxis, sizeof(double))) == 0x0) {
     status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     goto cleanup;
   }
