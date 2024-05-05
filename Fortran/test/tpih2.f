@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tpih2.f,v 8.2.1.2 2024/04/02 14:06:12 mcalabre Exp $
+* $Id: tpih2.f,v 8.2.1.3 2024/05/05 09:49:31 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -40,7 +40,7 @@
       INTEGER   C0(7), GCODE(2), I, IC, IERR, J, K, NAXIS(2),
      :          NKEYRC, NREJECT, NWCS, RELAX, WCSP(2)
       REAL      BLC(2), TRC(2)
-      DOUBLE PRECISION CACHE(4,0:256), NLDPRM(8)
+      DOUBLE PRECISION CACHE(4,0:256), NLDPRM(1)
       CHARACTER KEYREC*80, DEVTYP*16, HEADER*28801, IDENTS(3)*80,
      :          INFILE*9, NLCPRM(1)*1, OPT(2)*1, WCSNAME*72
 
@@ -172,8 +172,8 @@
 *       world coordinate by specifying LABDEN = 1224.
         IC = -1
         CALL PGSBOX(BLC, TRC, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0,
-     :    0D0, 0, 0D0, 0, PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
-     :    256, IC, CACHE, IERR)
+     :    0D0, 0, 0D0, .FALSE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :    NLDPRM, 256, IC, CACHE, IERR)
 
 *       Draw the frame.
         CALL PGBOX('BC', 0.0, 0, 'BC', 0.0, 0)
