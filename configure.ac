@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.2.1.3 2023/11/29 08:05:55 mcalabre Exp $
+# $Id: configure.ac,v 8.2.1.4 2024/05/06 05:13:51 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.2.2],[mark@calabretta.id.au],[wcslib-8.2.2])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.2.1.3 $])
+AC_REVISION([$Revision: 8.2.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -57,6 +57,15 @@ fi
 # Look for an ANSI C compiler.
 AC_PROG_CPP
 AC_PROG_CC
+if test "x$ac_cv_c_compiler_gnu" = xyes ; then
+  # Get gcc version number.
+  GCC_VERSION=`$CC -dumpfullversion`
+  AC_MSG_NOTICE([Using gcc version $GCC_VERSION])
+else
+  GCC_VERSION=
+fi
+AC_SUBST([GCC_VERSION])
+
 AC_C_CONST
 AC_TYPE_SIZE_T
 if test "x$ac_cv_prog_cc_stdc" = xno -o \
@@ -245,6 +254,16 @@ else
 
     # F77 name mangling (defines the F77_FUNC preprocessor macro).
     AC_F77_WRAPPERS
+
+    BINDC=
+    AC_ARG_WITH([bindc], [AS_HELP_STRING([--with-bindc],
+            [use Fortran 2003 BIND(C) wrappers - recommended for Link Time
+             Optimization (LTO)])], [])
+    if test "x$with_bindc" = xyes ; then
+      BINDC=yes
+      AC_MSG_NOTICE([using Fortran 2003 BIND(C) wrappers.])
+    fi
+    AC_SUBST([BINDC])
 
     SUBDIRS="C Fortran"
     TSTDIRS="C Fortran"
