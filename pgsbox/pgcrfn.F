@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrfn.F,v 8.2.1.2 2024/04/02 13:43:15 mcalabre Exp $
+* $Id: pgcrfn.F,v 8.2.1.3 2024/05/06 14:29:58 mcalabre Exp $
 *=======================================================================
 *
 * PGCRFN defines separable pairs of non-linear coordinate systems for
@@ -93,6 +93,10 @@
 *   Where in each case S = NLDPRM(J,2)*(PIXEL(J) - NLDPRM(J,1))
 *
 *=======================================================================
+#ifdef BINDC
+#define PGCRFN PGCRFN_F
+#endif
+
       SUBROUTINE PGCRFN (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
 *-----------------------------------------------------------------------
