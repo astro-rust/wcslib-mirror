@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: makedefs.in,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp $
+# $Id: makedefs.in,v 8.2.1.2 2024/05/06 05:19:50 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -102,6 +102,9 @@
 # Fortran compiler and options.
   FC       := @F77@
   FFLAGS   := @FFLAGS@
+
+# Use the Fortran 2003 BIND(C) wrappers?  (Recommended for LTO.)
+  BINDC    := @BINDC@
 
 # Static object library.
   WCSLIB   := libwcs-$(LIBVER).a
@@ -212,9 +215,13 @@ show :: wcsconfig.h
 	-@ echo '  CPPFLAGS    := $(CPPFLAGS)'
 	-@ echo '  WCSTRIG     := $(WCSTRIG)'
 	-@ echo '  CC          := $(CC)'
+	-@ if [ "@GCC_VERSION@" ] ; then \
+	     echo '                 GCC version is @GCC_VERSION@' ; \
+	   fi
 	-@ echo '  CFLAGS      := $(CFLAGS)'
 	-@ echo '  FC          := $(FC)'
 	-@ echo '  FFLAGS      := $(FFLAGS)'
+	-@ echo '  BINDC       := $(BINDC)'
 	-@ echo '  WCSLIB      := $(WCSLIB)'
 	-@ echo '  ARFLAGS     := $(ARFLAGS)'
 	-@ echo '  RANLIB      := $(RANLIB)'
