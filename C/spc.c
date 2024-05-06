@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: spc.c,v 8.2.1.3 2024/05/06 08:15:02 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -767,6 +767,11 @@ int spctype(
   char ctype[9], ptype_t, sname_t[32], units_t[8], xtype_t;
   int  restreq_t = 0;
 
+  // Compiler balm for premature return on error.
+  if (ptype)   *ptype = ' ';
+  if (xtype)   *xtype = ' ';
+  if (restreq) *restreq = 0;
+
   if (err) *err = 0x0;
 
   // Copy with blank padding.
@@ -1125,6 +1130,10 @@ int spcxpse(
   double dPdX, dSdP;
   struct spxprm spx;
 
+  // Compiler balm for premature return on error.
+  *crvalS  = 0.0;
+  *dSdX    = 0.0;
+
   // Analyse the spectral axis type.
   if ((status = spctype(ctypeS, stype, scode, 0x0, 0x0, ptype, xtype, restreq,
                         err))) {
@@ -1298,6 +1307,10 @@ int spctrne(
   char *cp, ptype1, ptype2, stype1[5], stype2[5], xtype1, xtype2;
   int  restreq, status;
   double crvalX, dS2dX, dXdS1;
+
+  // Compiler balm for premature return on error.
+  *crvalS2 = 0.0;
+  *cdeltS2 = 0.0;
 
   if (restfrq == 0.0 && restwav == 0.0) {
     // If translating between two velocity-characteristic types, or between
