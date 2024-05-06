@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 8.2.1.2 2024/04/02 14:06:12 mcalabre Exp $
+* $Id: tspc.f,v 8.2.1.3 2024/05/06 15:33:00 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
@@ -330,7 +330,7 @@
 *     Test closure.
       NFAIL = 0
       RESIDMAX = 0D0
-      STATUS = SPCGTC (SPC, SPC_TYPE, STYPE, 0)
+      STATUS = SPCGTC (SPC, SPC_TYPE, STYPE)
       DO 90 J = 1, NAXISJ
         IF (STAT1(J).NE.0) THEN
           WRITE (*, 60) CTYPES, SPEC1(J), STYPE, STAT1(J)
