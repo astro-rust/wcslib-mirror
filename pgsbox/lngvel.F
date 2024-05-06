@@ -20,10 +20,12 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lngvel.F,v 8.2.1.2 2024/04/02 13:43:15 mcalabre Exp $
+* $Id: lngvel.F,v 8.2.1.3 2024/05/06 14:29:58 mcalabre Exp $
 *=======================================================================
 *
-* LNGVEL defines a longitude/velocity coordinate system for PGSBOX.
+* LNGVEL defines a longitude/velocity coordinate system for the PGSBOX
+* test programs (only).
+*
 * The second (Y) axis is assumed to be equispaced in frequency but
 * required to be labelled with the relativistic Doppler velocity.
 *
@@ -46,9 +48,9 @@
 *
 *   NLD       I         Number of elements in NLDPRM (=7).
 *
-*   NLCPRM    C(NLC)*1  Character array (ignored).
+*   NLCPRM    C(NLC)*1  Character array (not used).
 *
-*   NLIPRM    I(NLI)    Integer array (ignored).
+*   NLIPRM    I(NLI)    Integer array (not used).
 *
 * Given and/or returned:
 *   NLDPRM    D(NLD)    Double precision coefficients (see below).
@@ -82,13 +84,35 @@
 *     - (7)  Rest frequency (Hz)
 *
 *=======================================================================
-      SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
-     :  WORLD, PIXEL, CONTRL, CONTXT, IERR)
+#ifdef BINDC
+      SUBROUTINE LNGVEL_ (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :  NLDPRM, WORLD, PIXEL, CONTRL, CONTXT, IERR) BIND (C)
+
+      USE, INTRINSIC :: ISO_C_BINDING
+
+      INTEGER (KIND=C_INT) :: OPCODE, NLC, NLI, NLD
+      CHARACTER (KIND=C_CHAR, LEN=1) :: NLCPRM(NLC)
+      INTEGER (KIND=C_INT) :: NLIPRM(NLI)
+      REAL (KIND=C_DOUBLE) :: NLDPRM(NLD), WORLD(2), PIXEL(2)
+      INTEGER (KIND=C_INT) :: CONTRL
+      REAL (KIND=C_DOUBLE) :: CONTXT(20)
+      INTEGER (KIND=C_INT) :: IERR
+#else
+      SUBROUTINE LNGVEL (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :  NLDPRM, WORLD, PIXEL, CONTRL, CONTXT, IERR)
+
+      INTEGER OPCODE, NLC, NLI, NLD
+      CHARACTER NLCPRM(NLC)
+      INTEGER NLIPRM(NLI)
+      DOUBLE PRECISION NLDPRM(NLD), WORLD(2), PIXEL(2)
+      INTEGER CONTRL
+      DOUBLE PRECISION CONTXT(20)
+      INTEGER IERR
+#endif
 *-----------------------------------------------------------------------
-      INTEGER   CONTRL, IDUMMY, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
-      DOUBLE PRECISION CONTXT(20), CVEL, FREQ, NLDPRM(NLD), PIXEL(2), S,
-     :          WORLD(2)
-      CHARACTER CDUMMY, NLCPRM(NLC)*1
+      INTEGER   IDUMMY
+      DOUBLE PRECISION CVEL, FREQ, S
+      CHARACTER CDUMMY
 
       PARAMETER (CVEL = 2.99792458D8)
 *-----------------------------------------------------------------------
