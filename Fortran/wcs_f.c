@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: wcs_f.c,v 8.2.1.3 2024/05/06 15:15:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -63,6 +63,26 @@
 #define wcssptr_ F77_FUNC(wcssptr, WCSSPTR)
 #define wcscopy_ F77_FUNC(wcscopy, WCSCOPY)
 #define wcslib_version_ F77_FUNC(wcslib_version, WCSLIB_VERSION)
+
+#ifdef BINDC
+  #undef  wcsptc_
+  #define wcsptc_ wcsptc_c
+
+  #undef  wcsgtc_
+  #define wcsgtc_ wcsgtc_c
+
+  #undef  wcsperr_
+  #define wcsperr_ wcsperr_c
+
+  #undef  wcsccs_
+  #define wcsccs_ wcsccs_c
+
+  #undef  wcssptr_
+  #define wcssptr_ wcssptr_c
+
+  #undef  wcslib_version_
+  #define wcslib_version_ wcslib_version_c
+#endif
 
 // Must match the value set in wcs.inc.
 #define WCS_FLAG     100
@@ -1114,7 +1134,7 @@ int wcsmix_(
 //----------------------------------------------------------------------------
 
 int wcsccs_(
-  struct wcsprm *wcs,
+  int *wcs,
   const double *lng2p1,
   const double *lat2p1,
   const double *lng1p2,
@@ -1130,8 +1150,8 @@ int wcsccs_(
   wcsutil_strcvt(4,  '\0', 1, clat, clat_);
   wcsutil_strcvt(71, '\0', 1, radesys, radesys_);
 
-  int status = wcsccs(wcs, *lng2p1, *lat2p1, *lng1p2, clng_, clat_,
-                      radesys_, *equinox, alt);
+  int status = wcsccs((struct wcsprm *)wcs, *lng2p1, *lat2p1, *lng1p2, clng_,
+                      clat_, radesys_, *equinox, alt);
 
   return status;
 }
@@ -1139,7 +1159,7 @@ int wcsccs_(
 //----------------------------------------------------------------------------
 
 int wcssptr_(
-  struct wcsprm *wcs,
+  int *wcs,
   int *i,
   char ctype[8])
 
@@ -1147,7 +1167,7 @@ int wcssptr_(
   char ctype_[9];
   wcsutil_strcvt(8, ' ', 1, ctype, ctype_);
 
-  int status = wcssptr(wcs, i, ctype_);
+  int status = wcssptr((struct wcsprm *)wcs, i, ctype_);
 
   wcsutil_strcvt(8, ' ', 0, ctype_, ctype);
 
@@ -1168,8 +1188,8 @@ int wcscopy_(
 
 void wcslib_version_(
   char *wcsver,
-  int  nchr)
+  int  *nchr)
 
 {
-  wcsutil_strcvt(nchr, ' ', 0, wcslib_version(0x0), wcsver);
+  wcsutil_strcvt(*nchr, ' ', 0, wcslib_version(0x0), wcsver);
 }
