@@ -1,5 +1,4 @@
 *=======================================================================
-*
 * WCSLIB 8.2 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2024, Mark Calabretta
 *
@@ -20,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+* $Id: wcs.inc,v 8.2.1.3 2024/05/06 15:29:11 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -40,8 +39,6 @@
 
 *     Note that the Fortran API differs from that of the C function.
       EXTERNAL  WCSLIB_VERSION
-      CHARACTER WCSLIB_VERSION*8
-
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 624 on 32-bit machines.
