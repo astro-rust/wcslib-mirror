@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cpgsbox.c,v 8.2.1.2 2024/04/02 13:43:15 mcalabre Exp $
+  $Id: cpgsbox.c,v 8.2.1.3 2024/05/06 14:26:11 mcalabre Exp $
 *===========================================================================*/
 
 #include <string.h>
@@ -29,6 +29,14 @@
 #include <wcsconfig_f77.h>
 #define pgsbok_ F77_FUNC(pgsbok, PGSBOK)
 #define pglbok_ F77_FUNC(pglbok, PGLBOK)
+
+#ifdef BINDC
+  #undef  pgsbok_
+  #define pgsbok_ pgsbok_c
+
+  #undef  pglbok_
+  #define pglbok_ pglbok_c
+#endif
 
 void pgsbok_(const float blc[2], const float trc[2], char idents[3][80],
              const char opt[2], const int *labctl, const int *labden,
