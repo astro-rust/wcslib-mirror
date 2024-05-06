@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: cel_f.c,v 8.2.1.3 2024/05/06 15:12:28 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -48,6 +48,17 @@
 #define celset_  F77_FUNC(celset,  CELSET)
 #define celx2s_  F77_FUNC(celx2s,  CELX2S)
 #define cels2x_  F77_FUNC(cels2x,  CELS2X)
+
+#ifdef BINDC
+  #undef  celptc_
+  #define celptc_ celptc_c
+
+  #undef  celgtc_
+  #define celgtc_ celgtc_c
+
+  #undef  celperr_
+  #define celperr_ celperr_c
+#endif
 
 // Must match the values set in cel.inc.
 #define CEL_FLAG   100

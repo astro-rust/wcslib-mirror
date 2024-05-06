@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp $
+# $Id: GNUmakefile,v 8.2.1.2 2024/05/06 15:12:02 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -45,6 +45,12 @@ include ../makedefs
 
 MODULES := $(sort $(patsubst %.c,%.o,$(wildcard *.c)))
 MODULES += $(sort $(patsubst %.f,%.o,$(wildcard *.f)))
+
+ifdef BINDC
+  # Using Fortran 2003 BIND(C) interoperability mechanism.
+  MODULES  += $(sort $(patsubst %.f90,%.o,$(wildcard *.f90)))
+  CPPFLAGS += -DBINDC
+endif
 
 # Including getwcstab_f.c causes the sharable library to depend on CFITSIO.
 MODULES := $(filter-out getwcstab_f.o,$(MODULES))
@@ -139,6 +145,15 @@ $(WCSLIB)(%.o) : %.f
 	     $(RM) $% ; \
 	   fi
 
+$(WCSLIB)(%.o) : %.f90
+	-@ echo ''
+	   $(FC) $(FFLAGS) -c $<
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(WCSLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
+
 $(PICLIB)(%_f.o) : $(WCSLIB)(%_f.o)
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c)
@@ -151,6 +166,15 @@ $(PICLIB)(%_f.o) : $(WCSLIB)(%_f.o)
 $(PICLIB)(%_data.o) : $(WCSLIB)(%_data.o)
 	-@ echo ''
 	   $(FC) $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f)
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
+
+$(PICLIB)(%_bindc.o) : $(WCSLIB)(%_bindc.o)
+	-@ echo ''
+	   $(FC) $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f90)
 	 @ if [ ! -f $(LIBLOCK) ] ; then \
 	     echo $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
 	     $(AR) r$(ARFLAGS) $(PICLIB) $% ; \
@@ -171,6 +195,10 @@ $(PICLIB)(%_data.o) : $(WCSLIB)(%_data.o)
 	   sort -u
 
 %.o : %.f
+	-@ echo ''
+	   $(FC) $(FFLAGS) -c $<
+
+%.o : %.f90
 	-@ echo ''
 	   $(FC) $(FFLAGS) -c $<
 
@@ -381,6 +409,7 @@ GNUmakefile : ../makedefs ;
 	   cd .. && ./config.status
 
 show ::
+	-@ echo '  BINDC       := $(BINDC)'
 	-@ echo '  MODULES     := $(MODULES)'
 	-@ echo '  DO_CFITSIO  := $(DO_CFITSIO)'
 	-@ echo '  DO_PGPLOT   := $(DO_PGPLOT)'
