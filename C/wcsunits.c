@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits.c,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: wcsunits.c,v 8.2.1.3 2024/05/06 08:14:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -109,6 +109,11 @@ int wcsunitse(
 
   int status;
 
+  // Compiler balm for premature return on error.
+  *scale  = 0.0;
+  *offset = 0.0;
+  *power  = 1.0;
+
   int    func1;
   double scale1, units1[WCSUNITS_NTYPE];
   if ((status = wcsulexe(have, &func1, &scale1, units1, err))) {
@@ -129,10 +134,6 @@ int wcsunitse(
         wcsunits_types[i], have, want);
     }
   }
-
-  *scale  = 0.0;
-  *offset = 0.0;
-  *power  = 1.0;
 
   switch (func1) {
   case 0:
