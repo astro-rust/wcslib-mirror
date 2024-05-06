@@ -12,7 +12,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 8.2.1.2 2023/12/20 13:26:38 mcalabre Exp $
+# $Id: flavours,v 8.2.1.3 2024/05/06 05:49:30 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 F :=
@@ -67,6 +67,21 @@ ifeq "$F" "development"
     override VALGRIND := valgrind -v --leak-check=full --show-leak-kinds=all
     override VALGRIND += --track-origins=yes
   endif
+endif
+
+ifeq "$(FLAVOUR)" "lto"
+  # For LTO development.
+  F := $(FLAVOUR)
+  export BINDC    := yes
+  CWARNINGS       := -Wall -Wextra -Wno-clobbered -Wno-long-long
+  FWARNINGS       := -Wall -Wno-surprising
+  LTOFLAGS        := -O1 -flto=4 -Werror=odr -Werror=lto-type-mismatch -Werror=strict-aliasing
+  export CC       := $(CC) -std=c99 -pedantic
+  export CPPFLAGS := -D_FORTIFY_SOURCE=2
+  export CFLAGS   := $(LTOFLAGS) $(CWARNINGS)
+  export F77      := $(F77)
+  export FFLAGS   := -fimplicit-none -I. $(LTOFLAGS) $(FWARNINGS)
+  export LDFLAGS  := $(LTOFLAGS)
 endif
 
 ifeq "$(FLAVOUR)" "profile"
