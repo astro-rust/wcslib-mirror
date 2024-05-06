@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsunits_f.c,v 8.2.1.2 2024/04/02 14:06:12 mcalabre Exp $
+  $Id: wcsunits_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -38,6 +38,26 @@
 #define wcsunits_ F77_FUNC(wcsunits, WCSUNITS)
 #define wcsutrn_  F77_FUNC(wcsutrn,  WCSUTRN)
 #define wcsulex_  F77_FUNC(wcsulex,  WCSULEX)
+
+#ifdef BINDC
+  #undef  wcsunitse_
+  #define wcsunitse_ wcsunitse_c
+
+  #undef  wcsutrne_
+  #define wcsutrne_ wcsutrne_c
+
+  #undef  wcsulexe_
+  #define wcsulexe_ wcsulexe_c
+
+  #undef  wcsunits_
+  #define wcsunits_ wcsunits_c
+
+  #undef  wcsutrn_
+  #define wcsutrn_ wcsutrn_c
+
+  #undef  wcsulex_
+  #define wcsulex_ wcsulex_c
+#endif
 
 //----------------------------------------------------------------------------
 

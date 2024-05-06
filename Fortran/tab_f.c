@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: tab_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -49,6 +49,11 @@
 #define tabset_  F77_FUNC(tabset,  TABSET)
 #define tabx2s_  F77_FUNC(tabx2s,  TABX2S)
 #define tabs2x_  F77_FUNC(tabs2x,  TABS2X)
+
+#ifdef BINDC
+  #undef  tabperr_
+  #define tabperr_ tabperr_c
+#endif
 
 // Must match the value set in tab.inc.
 #define TAB_FLAG     100

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: dis_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *=============================================================================
 *
 * In these wrappers, if
@@ -69,6 +69,20 @@
 #define disp2x_   F77_FUNC(disp2x,   DISP2X)
 #define disx2p_   F77_FUNC(disx2p,   DISX2P)
 #define diswarp_  F77_FUNC(diswarp,  DISWARP)
+
+#ifdef BINDC
+  #undef  disptc_
+  #define disptc_ disptc_c
+
+  #undef  disgtc_
+  #define disgtc_ disgtc_c
+
+  #undef  dpfill_
+  #define dpfill_ dpfill_c
+
+  #undef  disperr_
+  #define disperr_ disperr_c
+#endif
 
 // Must match the values set in dis.inc.
 #define DIS_FLAG   100

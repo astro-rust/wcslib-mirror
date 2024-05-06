@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: spc_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -59,6 +59,40 @@
 #define spcspx_  F77_FUNC(spcspx,  SPCSPX)
 #define spcxps_  F77_FUNC(spcxps,  SPCXPS)
 #define spctrn_  F77_FUNC(spctrn,  SPCTRN)
+
+#ifdef BINDC
+  #undef  spcptc_
+  #define spcptc_ spcptc_c
+
+  #undef  spcgtc_
+  #define spcgtc_ spcgtc_c
+
+  #undef  spcperr_
+  #define spcperr_ spcperr_c
+
+  #undef  spctype_ 
+  #define spctype_ spctype_c
+  #undef  spctyp_ 
+  #define spctyp_  spctyp_c
+
+  #undef  spcspxe_ 
+  #define spcspxe_ spcspxe_c
+  #undef  spcspx_ 
+  #define spcspx_  spcspx_c
+
+  #undef  spcxpse_ 
+  #define spcxpse_ spcxpse_c
+  #undef  spcxps_ 
+  #define spcxps_  spcxps_c
+
+  #undef  spctrne_ 
+  #define spctrne_ spctrne_c
+  #undef  spctrn_ 
+  #define spctrn_  spctrn_c
+
+  #undef  spcaips_ 
+  #define spcaips_ spcaips_c
+#endif
 
 // Must match the values set in spc.inc.
 #define SPC_FLAG    100

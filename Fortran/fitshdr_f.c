@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: fitshdr_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -43,6 +43,20 @@
 #define freekeys_ F77_FUNC(freekeys, FREEKEYS)
 
 #define fitshdr_  F77_FUNC(fitshdr,  FITSHDR)
+
+#ifdef BINDC
+  #undef  keyidptc_
+  #define keyidptc_ keyidptc_c
+
+  #undef  keyidgtc_
+  #define keyidgtc_ keyidgtc_c
+
+  #undef  keygtc_
+  #define keygtc_ keygtc_c
+
+  #undef  fitshdr_
+  #define fitshdr_ fitshdr_c
+#endif
 
 // Must match the values set in fitshdr.inc.
 #define KEYID_NAME   100

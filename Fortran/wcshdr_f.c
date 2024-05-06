@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr_f.c,v 8.2.1.2 2024/04/02 14:06:11 mcalabre Exp $
+  $Id: wcshdr_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -36,6 +36,14 @@
 #define wcsbdx_   F77_FUNC(wcsbdx,   WCSBDX)
 #define wcsvcopy_ F77_FUNC(wcsvcopy, WCSVCOPY)
 #define wcsvfree_ F77_FUNC(wcsvfree, WCSVFREE)
+
+#ifdef BINDC
+  #undef  wcspih_
+  #define wcspih_ wcspih_c
+
+  #undef  wcsbth_
+  #define wcsbth_ wcsbth_c
+#endif
 
 //----------------------------------------------------------------------------
 
