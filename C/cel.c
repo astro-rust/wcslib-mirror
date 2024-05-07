@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.2.1.3 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: cel.c,v 8.2.1.4 2024/05/07 06:03:03 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -62,8 +62,6 @@ static const int CELSET = 137;
 int celini(struct celprm *cel)
 
 {
-  register int k;
-
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
   cel->flag = 0;
@@ -76,7 +74,7 @@ int celini(struct celprm *cel)
   cel->ref[2] = UNDEFINED;
   cel->ref[3] = +90.0;
 
-  for (k = 0; k < 5; cel->euler[k++] = 0.0);
+  for (int k = 0; k < 5; cel->euler[k++] = 0.0);
   cel->latpreq = -1;
   cel->isolat  =  0;
 
@@ -113,9 +111,8 @@ int celsize(const struct celprm *cel, int sizes[2])
   // Total size of allocated memory, in bytes.
   sizes[1] = 0;
 
-  int exsizes[2];
-
   // celprm::prj.
+  int exsizes[2];
   prjsize(&(cel->prj), exsizes);
   sizes[1] += exsizes[1];
 
@@ -131,8 +128,6 @@ int celsize(const struct celprm *cel, int sizes[2])
 int celprt(const struct celprm *cel)
 
 {
-  int i;
-
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
   wcsprintf("      flag: %d\n",  cel->flag);
@@ -148,14 +143,14 @@ int celprt(const struct celprm *cel)
     wcsprintf("     theta0: %9f\n", cel->theta0);
   }
   wcsprintf("        ref:");
-  for (i = 0; i < 4; i++) {
+  for (int i = 0; i < 4; i++) {
     wcsprintf("  %#- 11.5g", cel->ref[i]);
   }
   wcsprintf("\n");
   wcsprintf("        prj: (see below)\n");
 
   wcsprintf("      euler:");
-  for (i = 0; i < 5; i++) {
+  for (int i = 0; i < 5; i++) {
     wcsprintf("  %#- 11.5g", cel->euler[i]);
   }
   wcsprintf("\n");
@@ -207,17 +202,12 @@ int celset(struct celprm *cel)
 
   int status;
   const double tol = 1.0e-10;
-  double clat0, cphip, cthe0, lat0, lng0, phip, slat0, slz, sphip, sthe0;
-  double latp, latp1, latp2, lngp;
-  double u, v, x, y, z;
-  struct prjprm *celprj;
-  struct wcserr **err;
 
   if (cel == 0x0) return CELERR_NULL_POINTER;
-  err = &(cel->err);
+  struct wcserr **err = &(cel->err);
 
   // Initialize the projection driver routines.
-  celprj = &(cel->prj);
+  struct prjprm *celprj = &(cel->prj);
   if (cel->offset) {
     celprj->phi0   = cel->phi0;
     celprj->theta0 = cel->theta0;
@@ -253,10 +243,11 @@ int celset(struct celprm *cel)
   }
 
 
-  lng0 = cel->ref[0];
-  lat0 = cel->ref[1];
-  phip = cel->ref[2];
-  latp = cel->ref[3];
+  double lng0 = cel->ref[0];
+  double lat0 = cel->ref[1];
+  double phip = cel->ref[2];
+  double lngp;
+  double latp = cel->ref[3];
 
   // Set default for native longitude of the celestial pole?
   if (undefined(phip) || phip == 999.0) {
@@ -282,9 +273,11 @@ int celset(struct celprm *cel)
 
   } else {
     // Fiducial point away from the native pole.
+    double slat0, clat0, sthe0, cthe0;
     sincosd(lat0, &slat0, &clat0);
     sincosd(cel->theta0, &sthe0, &cthe0);
 
+    double cphip, sphip, u, v;
     if (phip == cel->phi0) {
       sphip = 0.0;
       cphip = 1.0;
@@ -295,9 +288,9 @@ int celset(struct celprm *cel)
     } else {
       sincosd(phip - cel->phi0, &sphip, &cphip);
 
-      x = cthe0*cphip;
-      y = sthe0;
-      z = sqrt(x*x + y*y);
+      double x = cthe0*cphip;
+      double y = sthe0;
+      double z = sqrt(x*x + y*y);
       if (z == 0.0) {
         if (slat0 != 0.0) {
           return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
@@ -317,7 +310,7 @@ int celset(struct celprm *cel)
 	u = v = 0.0;
 
       } else {
-        slz = slat0/z;
+        double slz = slat0/z;
         if (fabs(slz) > 1.0) {
           if ((fabs(slz) - 1.0) < tol) {
             if (slz > 0.0) {
@@ -338,14 +331,14 @@ int celset(struct celprm *cel)
     }
 
     if (cel->latpreq == 0) {
-      latp1 = u + v;
+      double latp1 = u + v;
       if (latp1 > 180.0) {
         latp1 -= 360.0;
       } else if (latp1 < -180.0) {
         latp1 += 360.0;
       }
 
-      latp2 = u - v;
+      double latp2 = u - v;
       if (latp2 > 180.0) {
         latp2 -= 360.0;
       } else if (latp2 < -180.0) {
@@ -382,7 +375,7 @@ int celset(struct celprm *cel)
       }
     }
 
-    z = cosd(latp)*clat0;
+    double z = cosd(latp)*clat0;
     if (fabs(z) < tol) {
       if (fabs(clat0) < tol) {
         // Celestial pole at the fiducial point.
@@ -398,8 +391,8 @@ int celset(struct celprm *cel)
       }
 
     } else {
-      x = (sthe0 - sind(latp)*slat0)/z;
-      y =  sphip*cthe0/clat0;
+      double x = (sthe0 - sind(latp)*slat0)/z;
+      double y =  sphip*cthe0/clat0;
       if (x == 0.0 && y == 0.0) {
         // Sanity check (shouldn't be possible).
         return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
@@ -465,20 +458,18 @@ int celx2s(
 {
   static const char *function = "celx2s";
 
-  int    istat, nphi, status = 0;
-  struct prjprm *celprj;
-  struct wcserr **err;
-
   // Initialize.
   if (cel == 0x0) return CELERR_NULL_POINTER;
-  err = &(cel->err);
+  struct wcserr **err = &(cel->err);
 
+  int status = 0;
   if (cel->flag != CELSET) {
     if ((status = celset(cel))) return status;
   }
 
   // Apply spherical deprojection.
-  celprj = &(cel->prj);
+  int istat;
+  struct prjprm *celprj = &(cel->prj);
   if ((istat = celprj->prjx2s(celprj, nx, ny, sxy, 1, x, y, phi, theta,
                                stat))) {
     if (istat) {
@@ -489,7 +480,7 @@ int celx2s(
     }
   }
 
-  nphi = (ny > 0) ? (nx*ny) : nx;
+  int nphi = (ny > 0) ? (nx*ny) : nx;
 
   // Compute celestial coordinates.
   sphx2s(cel->euler, nphi, 0, 1, sll, phi, theta, lng, lat);
@@ -516,14 +507,11 @@ int cels2x(
 {
   static const char *function = "cels2x";
 
-  int    istat, nphi, ntheta, status = 0;
-  struct prjprm *celprj;
-  struct wcserr **err;
-
   // Initialize.
   if (cel == 0x0) return CELERR_NULL_POINTER;
-  err = &(cel->err);
+  struct wcserr **err = &(cel->err);
 
+  int status = 0;
   if (cel->flag != CELSET) {
     if ((status = celset(cel))) return status;
   }
@@ -531,6 +519,7 @@ int cels2x(
   // Compute native coordinates.
   sphs2x(cel->euler, nlng, nlat, sll, 1, lng, lat, phi, theta);
 
+  int nphi, ntheta;
   if (cel->isolat) {
     // Constant celestial latitude -> constant native latitude.
     nphi   = nlng;
@@ -541,7 +530,8 @@ int cels2x(
   }
 
   // Apply the spherical projection.
-  celprj = &(cel->prj);
+  int istat;
+  struct prjprm *celprj = &(cel->prj);
   if ((istat = celprj->prjs2x(celprj, nphi, ntheta, 1, sxy, phi, theta, x, y,
                                stat))) {
     if (istat) {
