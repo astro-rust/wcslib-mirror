@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 8.2.1.3 2024/05/06 08:15:02 mcalabre Exp $
+  $Id: spc.c,v 8.2.1.4 2024/05/07 12:48:09 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -87,8 +87,6 @@ const int spc_spxerr[] = {
 int spcini(struct spcprm *spc)
 
 {
-  register int k;
-
   if (spc == 0x0) return SPCERR_NULL_POINTER;
 
   spc->flag = 0;
@@ -101,11 +99,11 @@ int spcini(struct spcprm *spc)
   spc->restfrq =  0.0;
   spc->restwav =  0.0;
 
-  for (k = 0; k < 7; k++) {
+  for (int k = 0; k < 7; k++) {
     spc->pv[k] = UNDEFINED;
   }
 
-  for (k = 0; k < 6; k++) {
+  for (int k = 0; k < 6; k++) {
     spc->w[k] = 0.0;
   }
 
@@ -151,9 +149,8 @@ int spcsize(const struct spcprm *spc, int sizes[2])
   // Total size of allocated memory, in bytes.
   sizes[1] = 0;
 
-  int exsizes[2];
-
   // spcprm::err.
+  int exsizes[2];
   wcserr_size(spc->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
@@ -165,9 +162,6 @@ int spcsize(const struct spcprm *spc, int sizes[2])
 int spcprt(const struct spcprm *spc)
 
 {
-  char hext[32];
-  int  i;
-
   if (spc == 0x0) return SPCERR_NULL_POINTER;
 
   wcsprintf("       flag: %d\n", spc->flag);
@@ -183,7 +177,7 @@ int spcprt(const struct spcprm *spc)
 
   wcsprintf("         pv:");
   if (spc->isGrism) {
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
       if (undefined(spc->pv[i])) {
         wcsprintf("  UNDEFINED   ");
       } else {
@@ -191,7 +185,7 @@ int spcprt(const struct spcprm *spc)
       }
     }
     wcsprintf("\n            ");
-    for (i = 5; i < 7; i++) {
+    for (int i = 5; i < 7; i++) {
       if (undefined(spc->pv[i])) {
         wcsprintf("  UNDEFINED   ");
       } else {
@@ -205,12 +199,12 @@ int spcprt(const struct spcprm *spc)
   }
 
   wcsprintf("          w:");
-  for (i = 0; i < 3; i++) {
+  for (int i = 0; i < 3; i++) {
     wcsprintf("  %#- 11.5g", spc->w[i]);
   }
   if (spc->isGrism) {
     wcsprintf("\n            ");
-    for (i = 3; i < 6; i++) {
+    for (int i = 3; i < 6; i++) {
       wcsprintf("  %#- 11.5g", spc->w[i]);
     }
     wcsprintf("\n");
@@ -225,6 +219,7 @@ int spcprt(const struct spcprm *spc)
     wcserr_prt(spc->err, "             ");
   }
 
+  char hext[32];
   wcsprintf("     spxX2P: %s\n",
     wcsutil_fptr2str((void (*)(void))spc->spxX2P, hext));
   wcsprintf("     spxP2S: %s\n",
@@ -258,14 +253,8 @@ int spcset(struct spcprm *spc)
 {
   static const char *function = "spcset";
 
-  char   ctype[9], ptype, xtype;
-  int    restreq, status;
-  double alpha, beta_r, crvalX, dn_r, dXdS, epsilon, G, m, lambda_r, n_r,
-         t, restfrq, restwav, theta;
-  struct wcserr **err;
-
   if (spc == 0x0) return SPCERR_NULL_POINTER;
-  err = &(spc->err);
+  struct wcserr **err = &(spc->err);
 
   if (undefined(spc->crval)) {
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
@@ -280,13 +269,18 @@ int spcset(struct spcprm *spc)
 
 
   // Analyse the spectral axis type.
+  char ctype[9];
   memset(ctype, 0, 9);
   memcpy(ctype, spc->type, 4);
   if (*(spc->code) != ' ') {
     sprintf(ctype+4, "-%s", spc->code);
   }
-  restfrq = spc->restfrq;
-  restwav = spc->restwav;
+
+  double restfrq = spc->restfrq;
+  double restwav = spc->restwav;
+  char   ptype, xtype;
+  int    restreq, status;
+  double crvalX, dXdS;
   if ((status = spcspxe(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
                         &restreq, &crvalX, &dXdS, &(spc->err)))) {
     return status;
@@ -505,7 +499,7 @@ int spcset(struct spcprm *spc)
   // Check for grism axes.
   if (spc->isGrism) {
     // Axis is linear in "grism parameter"; work in wavelength.
-    lambda_r = crvalX;
+    double lambda_r = crvalX;
 
     // Set defaults.
     if (undefined(spc->pv[0])) spc->pv[0] = 0.0;
@@ -517,16 +511,16 @@ int spcset(struct spcprm *spc)
     if (undefined(spc->pv[6])) spc->pv[6] = 0.0;
 
     // Compute intermediaries.
-    G       = spc->pv[0];
-    m       = spc->pv[1];
-    alpha   = spc->pv[2];
-    n_r     = spc->pv[3];
-    dn_r    = spc->pv[4];
-    epsilon = spc->pv[5];
-    theta   = spc->pv[6];
+    double G       = spc->pv[0];
+    double m       = spc->pv[1];
+    double alpha   = spc->pv[2];
+    double n_r     = spc->pv[3];
+    double dn_r    = spc->pv[4];
+    double epsilon = spc->pv[5];
+    double theta   = spc->pv[6];
 
-    t = G*m/cosd(epsilon);
-    beta_r = asind(t*lambda_r - n_r*sind(alpha));
+    double t = G*m/cosd(epsilon);
+    double beta_r = asind(t*lambda_r - n_r*sind(alpha));
 
     t -= dn_r*sind(alpha);
 
@@ -554,27 +548,20 @@ int spcx2s(
 {
   static const char *function = "spcx2s";
 
-  int statP2S, status = 0, statX2P;
-  double beta;
-  register int ix;
-  register int *statp;
-  register const double *xp;
-  register double *specp;
-  struct wcserr **err;
-
   // Initialize.
   if (spc == 0x0) return SPCERR_NULL_POINTER;
-  err = &(spc->err);
+  struct wcserr **err = &(spc->err);
 
+  int status = 0;
   if (spc->flag == 0) {
     if ((status = spcset(spc))) return status;
   }
 
   // Convert intermediate world coordinate x to X.
-  xp = x;
-  specp = spec;
-  statp = stat;
-  for (ix = 0; ix < nx; ix++, xp += sx, specp += sspec, statp++) {
+  const double *xp = x;
+  double *specp = spec;
+  int    *statp = stat;
+  for (int ix = 0; ix < nx; ix++, xp += sx, specp += sspec, statp++) {
     *specp = spc->w[1] + (*xp)*spc->w[2];
     *statp = 0;
   }
@@ -582,8 +569,8 @@ int spcx2s(
   // If X is the grism parameter then convert it to wavelength.
   if (spc->isGrism) {
     specp = spec;
-    for (ix = 0; ix < nx; ix++, specp += sspec) {
-      beta = atand(*specp) + spc->w[3];
+    for (int ix = 0; ix < nx; ix++, specp += sspec) {
+      double beta = atand(*specp) + spc->w[3];
       *specp = (sind(beta) + spc->w[4]) * spc->w[5];
     }
   }
@@ -591,6 +578,7 @@ int spcx2s(
   // Apply the non-linear step of the algorithm chain to convert the
   // X-type spectral variable to P-type intermediate spectral variable.
   if (spc->spxX2P) {
+    int statX2P;
     if ((statX2P = spc->spxX2P(spc->w[0], nx, sspec, sspec, spec, spec,
                                stat))) {
       if (statX2P == SPXERR_BAD_INSPEC_COORD) {
@@ -607,6 +595,7 @@ int spcx2s(
   // Apply the linear step of the algorithm chain to convert P-type
   // intermediate spectral variable to the required S-type variable.
   if (spc->spxP2S) {
+    int statP2S;
     if ((statP2S = spc->spxP2S(spc->w[0], nx, sspec, sspec, spec, spec,
                                stat))) {
       if (statP2S == SPXERR_BAD_INSPEC_COORD) {
@@ -640,18 +629,11 @@ int spcs2x(
 {
   static const char *function = "spcs2x";
 
-  int statP2X, status = 0, statS2P;
-  double beta, s;
-  register int ispec;
-  register int *statp;
-  register const double *specp;
-  register double *xp;
-  struct wcserr **err;
-
   // Initialize.
   if (spc == 0x0) return SPCERR_NULL_POINTER;
-  err = &(spc->err);
+  struct wcserr **err = &(spc->err);
 
+  int status = 0;
   if (spc->flag == 0) {
     if ((status = spcset(spc))) return status;
   }
@@ -659,6 +641,7 @@ int spcs2x(
   // Apply the linear step of the algorithm chain to convert the S-type
   // spectral variable to P-type intermediate spectral variable.
   if (spc->spxS2P) {
+    int statS2P;
     if ((statS2P = spc->spxS2P(spc->w[0], nspec, sspec, sx, spec, x, stat))) {
       if (statS2P == SPXERR_BAD_INSPEC_COORD) {
         status = SPCERR_BAD_SPEC;
@@ -672,10 +655,11 @@ int spcs2x(
 
   } else {
     // Just a copy.
-    xp = x;
-    specp = spec;
-    statp = stat;
-    for (ispec = 0; ispec < nspec; ispec++, specp += sspec, xp += sx, statp++) {
+    double *xp = x;
+    const double *specp = spec;
+    int *statp = stat;
+    for (int ispec = 0; ispec < nspec; ispec++, specp += sspec, xp += sx,
+         statp++) {
       *xp = *specp;
       *statp = 0;
     }
@@ -685,6 +669,7 @@ int spcs2x(
   // Apply the non-linear step of the algorithm chain to convert P-type
   // intermediate spectral variable to X-type spectral variable.
   if (spc->spxP2X) {
+    int statP2X;
     if ((statP2X = spc->spxP2X(spc->w[0], nspec, sx, sx, x, x, stat))) {
       if (statP2X == SPCERR_BAD_SPEC) {
         status = SPCERR_BAD_SPEC;
@@ -699,14 +684,14 @@ int spcs2x(
 
   if (spc->isGrism) {
     // Convert X-type spectral variable (wavelength) to grism parameter.
-    xp = x;
-    statp = stat;
-    for (ispec = 0; ispec < nspec; ispec++, xp += sx, statp++) {
+    double *xp = x;
+    int *statp = stat;
+    for (int ispec = 0; ispec < nspec; ispec++, xp += sx, statp++) {
       if (*statp) continue;
 
-      s = *xp/spc->w[5] - spc->w[4];
+      double s = *xp/spc->w[5] - spc->w[4];
       if (fabs(s) <= 1.0) {
-        beta = asind(s);
+        double beta = asind(s);
         *xp = tand(beta - spc->w[3]);
       } else {
         *statp = 1;
@@ -716,9 +701,9 @@ int spcs2x(
 
 
   // Convert X-type spectral variable to intermediate world coordinate x.
-  xp = x;
-  statp = stat;
-  for (ispec = 0; ispec < nspec; ispec++, xp += sx, statp++) {
+  double *xp = x;
+  int *statp = stat;
+  for (int ispec = 0; ispec < nspec; ispec++, xp += sx, statp++) {
     if (*statp) continue;
 
     *xp -= spc->w[1];
@@ -764,9 +749,6 @@ int spctype(
 {
   static const char *function = "spctype";
 
-  char ctype[9], ptype_t, sname_t[32], units_t[8], xtype_t;
-  int  restreq_t = 0;
-
   // Compiler balm for premature return on error.
   if (ptype)   *ptype = ' ';
   if (xtype)   *xtype = ' ';
@@ -775,9 +757,12 @@ int spctype(
   if (err) *err = 0x0;
 
   // Copy with blank padding.
+  char ctype[9];
   sprintf(ctype, "%-8.8s", ctypei);
   ctype[8] = '\0';
 
+  char sname_t[32], units_t[8], ptype_t;
+  int  restreq_t = 0;
   // Validate the S-type spectral variable.
   if (strncmp(ctype, "FREQ", 4) == 0) {
     strcpy(sname_t, "Frequency");
@@ -833,6 +818,7 @@ int spctype(
 
 
   // Determine X-type and validate the spectral algorithm code.
+  char xtype_t;
   if ((xtype_t = ctype[5]) == ' ') {
     // The algorithm code must be completely blank.
     if (strcmp(ctype+4, "    ") != 0) {
@@ -951,13 +937,9 @@ int spcspxe(
 {
   static const char *function = "spcspxe";
 
-  char scode[4], stype[5], type[8];
-  int  status;
-  double dPdS, dXdP;
-  struct spxprm spx;
-
-
   // Analyse the spectral axis code.
+  char stype[5], scode[4];
+  int  status;
   if ((status = spctype(ctypeS, stype, scode, 0x0, 0x0, ptype, xtype, restreq,
                         err))) {
     return status;
@@ -976,7 +958,10 @@ int spcspxe(
   }
 
   // Compute all spectral parameters and their derivatives.
+  char type[8];
   strcpy(type, stype);
+
+  struct spxprm spx;
   spx.err = (err ? *err : 0x0);
   if ((status = specx(type, crvalS, restfrq, restwav, &spx))) {
     status = spc_spxerr[status];
@@ -992,8 +977,8 @@ int spcspxe(
 
 
   // Transform S-P (linear) and P-X (non-linear).
-  dPdS = 0.0;
-  dXdP = 0.0;
+  double dPdS = 0.0;
+  double dXdP = 0.0;
   if (*ptype == 'F') {
     if (strcmp(stype, "FREQ") == 0) {
       dPdS = 1.0;
@@ -1125,16 +1110,13 @@ int spcxpse(
 {
   static const char *function = "spcxpse";
 
-  char scode[4], stype[5], type[8];
-  int  status;
-  double dPdX, dSdP;
-  struct spxprm spx;
-
   // Compiler balm for premature return on error.
   *crvalS  = 0.0;
   *dSdX    = 0.0;
 
   // Analyse the spectral axis type.
+  char stype[5], scode[4];
+  int status;
   if ((status = spctype(ctypeS, stype, scode, 0x0, 0x0, ptype, xtype, restreq,
                         err))) {
     return status;
@@ -1153,6 +1135,7 @@ int spcxpse(
   }
 
   // Compute all spectral parameters and their derivatives.
+  char type[8];
   if (*xtype == 'F') {
     strcpy(type, "FREQ");
   } else if (*xtype == 'W' || *xtype == 'w') {
@@ -1163,6 +1146,7 @@ int spcxpse(
     strcpy(type, "VELO");
   }
 
+  struct spxprm spx;
   spx.err = (err ? *err : 0x0);
   if (specx(type, crvalX, restfrq, restwav, &spx)) {
     status = spc_spxerr[status];
@@ -1178,8 +1162,8 @@ int spcxpse(
 
 
   // Transform X-P (non-linear) and P-S (linear).
-  dPdX = 0.0;
-  dSdP = 0.0;
+  double dPdX = 0.0;
+  double dSdP = 0.0;
   if (*ptype == 'F') {
     if (*xtype == 'F') {
       dPdX = 1.0;
@@ -1304,10 +1288,6 @@ int spctrne(
 {
   static const char *function = "spctrne";
 
-  char *cp, ptype1, ptype2, stype1[5], stype2[5], xtype1, xtype2;
-  int  restreq, status;
-  double crvalX, dS2dX, dXdS1;
-
   // Compiler balm for premature return on error.
   *crvalS2 = 0.0;
   *cdeltS2 = 0.0;
@@ -1316,6 +1296,7 @@ int spctrne(
     // If translating between two velocity-characteristic types, or between
     // two wave-characteristic types, then we may need to set a dummy rest
     // frequency or wavelength to perform the calculations.
+    char stype1[5], stype2[5];
     strncpy(stype1, ctypeS1, 4);
     strncpy(stype2, ctypeS2, 4);
     stype1[4] = stype2[4] = '\0';
@@ -1325,12 +1306,16 @@ int spctrne(
     }
   }
 
+  char   ptype1, xtype1;
+  int    status, restreq;
+  double crvalX, dXdS1;
   if ((status = spcspxe(ctypeS1, crvalS1, restfrq, restwav, &ptype1, &xtype1,
                         &restreq, &crvalX, &dXdS1, err))) {
     return status;
   }
 
   // Pad with blanks.
+  char *cp;
   ctypeS2[8] = '\0';
   for (cp = ctypeS2; *cp; cp++);
   while (cp < ctypeS2+8) *(cp++) = ' ';
@@ -1347,6 +1332,8 @@ int spctrne(
     }
   }
 
+  char   ptype2, xtype2;
+  double dS2dX;
   if ((status = spcxpse(ctypeS2, crvalX, restfrq, restwav, &ptype2, &xtype2,
                         &restreq, crvalS2, &dS2dX, err))) {
     return status;
@@ -1382,8 +1369,6 @@ int spcaips(
 {
   const char *frames[] = {"LSRK", "BARYCENT", "TOPOCENT",
                           "LSRD", "GEOCENTR", "SOURCE", "GALACTOC"};
-  char *fcode;
-  int  ivf, status;
 
   // Make a null-filled copy of ctypeA.
   if (ctype != ctypeA) strncpy(ctype, ctypeA, 8);
@@ -1392,11 +1377,12 @@ int spcaips(
   *specsys = '\0';
 
   // Is it a recognized AIPS-convention type?
-  status = SPCERR_NO_CHANGE;
+  int status = SPCERR_NO_CHANGE;
   if (strncmp(ctype, "FREQ", 4) == 0 ||
       strncmp(ctype, "VELO", 4) == 0 ||
       strncmp(ctype, "FELO", 4) == 0) {
     // Look for the Doppler frame.
+    char *fcode;
     if (*(fcode = ctype+4)) {
       if (strcmp(fcode, "-LSR") == 0) {
         strcpy(specsys, "LSRK");
@@ -1414,7 +1400,7 @@ int spcaips(
     }
 
     // VELREF takes precedence if present.
-    ivf = velref%256;
+    int ivf = velref%256;
     if (0 < ivf && ivf <= 7) {
       strcpy(specsys, frames[ivf-1]);
       status = 0;
