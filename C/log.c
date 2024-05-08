@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: log.c,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: log.c,v 8.2.1.3 2024/05/08 09:04:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -47,20 +47,14 @@ int logx2s(
   int stat[])
 
 {
-  register int ix;
-  register int *statp;
-  register const double *xp;
-  register double *logcp;
-
-
   if (crval <= 0.0) {
     return LOGERR_BAD_LOG_REF_VAL;
   }
 
-  xp = x;
-  logcp = logc;
-  statp = stat;
-  for (ix = 0; ix < nx; ix++, xp += sx, logcp += slogc, statp++) {
+  const double *xp = x;
+  double *logcp = logc;
+  int *statp = stat;
+  for (int ix = 0; ix < nx; ix++, xp += sx, logcp += slogc, statp++) {
     *logcp = crval * exp((*xp) / crval);
     *statp = 0;
   }
@@ -80,22 +74,16 @@ int logs2x(
   int stat[])
 
 {
-  int status;
-  register int ilogc;
-  register int *statp;
-  register const double *logcp;
-  register double *xp;
-
-
   if (crval <= 0.0) {
     return LOGERR_BAD_LOG_REF_VAL;
   }
 
-  xp = x;
-  logcp = logc;
-  statp = stat;
-  status = 0;
-  for (ilogc = 0; ilogc < nlogc; ilogc++, logcp += slogc, xp += sx, statp++) {
+  double *xp = x;
+  const double *logcp = logc;
+  int *statp = stat;
+  int status = 0;
+  for (int ilogc = 0; ilogc < nlogc; ilogc++, logcp += slogc, xp += sx,
+       statp++) {
     if (*logcp > 0.0) {
       *xp = crval * log(*logcp / crval);
       *statp = 0;
