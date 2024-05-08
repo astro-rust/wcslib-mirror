@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.2.1.4 2024/05/08 08:52:30 mcalabre Exp $
+  $Id: lin.c,v 8.2.1.5 2024/05/08 15:14:26 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -484,6 +484,36 @@ int linsize(const struct linprm *lin, int sizes[2])
   sizes[1] += naxis * sizeof(double);
 
   return 0;
+}
+
+//----------------------------------------------------------------------------
+
+int linenq(const struct linprm *lin, int enquiry)
+
+{
+  static const char *function = "linenq";
+
+  // Initialize.
+  if (lin == 0x0) return LINERR_NULL_POINTER;
+
+  int answer = 0;
+
+  if (enquiry & LINENQ_MEM) {
+    if (lin->m_flag != LINSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & LINENQ_SET) {
+    if (abs(lin->flag) != LINSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & LINENQ_BYP) {
+    if (lin->flag != -LINSET) return 0;
+    answer = 1;
+  }
+
+  return answer;
 }
 
 //----------------------------------------------------------------------------
