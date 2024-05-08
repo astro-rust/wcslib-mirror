@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 8.2.1.4 2024/05/07 12:15:44 mcalabre Exp $
+  $Id: prj.c,v 8.2.1.5 2024/05/08 08:47:50 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -143,8 +143,6 @@ int prjini(struct prjprm *prj)
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
-  prj->flag = 0;
-
   strcpy(prj->code, "   ");
   prj->pv[0]  = 0.0;
   prj->pv[1]  = UNDEFINED;
@@ -177,6 +175,8 @@ int prjini(struct prjprm *prj)
   prj->prjx2s = 0x0;
   prj->prjs2x = 0x0;
 
+  prj->flag = 0;
+
   return 0;
 }
 
@@ -199,7 +199,7 @@ int prjsize(const struct prjprm *prj, int sizes[2])
 {
   if (prj == 0x0) {
     sizes[0] = sizes[1] = 0;
-    return PRJERR_SUCCESS;
+    return 0;
   }
 
   // Base size, in bytes.
@@ -213,7 +213,7 @@ int prjsize(const struct prjprm *prj, int sizes[2])
   wcserr_size(prj->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
-  return PRJERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -223,8 +223,9 @@ int prjprt(const struct prjprm *prj)
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
+  // Parameters supplied.
   wcsprintf("       flag: %d\n",  prj->flag);
-  wcsprintf("       code: \"%s\"\n",  prj->code);
+  wcsprintf("       code: \"%s\"\n", prj->code);
   wcsprintf("         r0: %9f\n", prj->r0);
   wcsprintf("         pv:");
   if (prj->pvrange) {
@@ -264,6 +265,7 @@ int prjprt(const struct prjprm *prj)
   }
   wcsprintf("     bounds: %d\n",  prj->bounds);
 
+  // Derived values.
   wcsprintf("\n");
   wcsprintf("       name: \"%s\"\n", prj->name);
   wcsprintf("   category: %d (%s)\n", prj->category,
@@ -277,11 +279,13 @@ int prjprt(const struct prjprm *prj)
   wcsprintf("         x0: %f\n", prj->x0);
   wcsprintf("         y0: %f\n", prj->y0);
 
+  // Error handling.
   WCSPRINTF_PTR("        err: ", prj->err, "\n");
   if (prj->err) {
     wcserr_prt(prj->err, "             ");
   }
 
+  // Work arrays.
   wcsprintf("        w[]:");
   for (int i = 0; i < 5; i++) {
     wcsprintf("  %#- 11.5g", prj->w[i]);
@@ -294,6 +298,7 @@ int prjprt(const struct prjprm *prj)
   wcsprintf("          m: %d\n", prj->m);
   wcsprintf("          n: %d\n", prj->n);
 
+  // Pointers to projection functions.
   char hext[32];
   wcsprintf("     prjx2s: %s\n",
     wcsutil_fptr2str((void (*)(void))prj->prjx2s, hext));
@@ -384,6 +389,7 @@ int prjset(struct prjprm *prj)
   static const char *function = "prjset";
 
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag < 0) return 0;
   struct wcserr **err = &(prj->err);
 
   // Invoke the relevant initialization routine.
@@ -474,7 +480,7 @@ int prjx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag == 0) {
+  if (abs(prj->flag) < 100) {
     if ((status = prjset(prj))) return status;
   }
 
@@ -500,7 +506,7 @@ int prjs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag == 0) {
+  if (abs(prj->flag) < 100) {
     if ((status = prjset(prj))) return status;
   }
 
@@ -576,8 +582,8 @@ int azpset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -AZP) return 0;
 
-  prj->flag = AZP;
   strcpy(prj->code, "AZP");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
@@ -619,6 +625,8 @@ int azpset(struct prjprm *prj)
   prj->prjx2s = azpx2s;
   prj->prjs2x = azps2x;
 
+  prj->flag = (prj->flag == 1) ? -AZP : AZP;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -643,7 +651,7 @@ int azpx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AZP) {
+  if (abs(prj->flag) != AZP) {
     if ((status = azpset(prj))) return status;
   }
 
@@ -759,7 +767,7 @@ int azps2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AZP) {
+  if (abs(prj->flag) != AZP) {
     if ((status = azpset(prj))) return status;
   }
 
@@ -895,8 +903,8 @@ int szpset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -SZP) return 0;
 
-  prj->flag = SZP;
   strcpy(prj->code, "SZP");
 
   if (undefined(prj->pv[1])) prj->pv[1] =  0.0;
@@ -936,6 +944,8 @@ int szpset(struct prjprm *prj)
   prj->prjx2s = szpx2s;
   prj->prjs2x = szps2x;
 
+  prj->flag = (prj->flag == 1) ? -SZP : SZP;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -960,7 +970,7 @@ int szpx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SZP) {
+  if (abs(prj->flag) != SZP) {
     if ((status = szpset(prj))) return status;
   }
 
@@ -1095,7 +1105,7 @@ int szps2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SZP) {
+  if (abs(prj->flag) != SZP) {
     if ((status = szpset(prj))) return status;
   }
 
@@ -1218,8 +1228,8 @@ int tanset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -TAN) return 0;
 
-  prj->flag = TAN;
   strcpy(prj->code, "TAN");
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -1235,6 +1245,8 @@ int tanset(struct prjprm *prj)
 
   prj->prjx2s = tanx2s;
   prj->prjs2x = tans2x;
+
+  prj->flag = (prj->flag == 1) ? -TAN : TAN;
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -1258,7 +1270,7 @@ int tanx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != TAN) {
+  if (abs(prj->flag) != TAN) {
     if ((status = tanset(prj))) return status;
   }
 
@@ -1342,7 +1354,7 @@ int tans2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != TAN) {
+  if (abs(prj->flag) != TAN) {
     if ((status = tanset(prj))) return status;
   }
 
@@ -1439,8 +1451,8 @@ int stgset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -STG) return 0;
 
-  prj->flag = STG;
   strcpy(prj->code, "STG");
 
   strcpy(prj->name, "stereographic");
@@ -1464,6 +1476,8 @@ int stgset(struct prjprm *prj)
   prj->prjx2s = stgx2s;
   prj->prjs2x = stgs2x;
 
+  prj->flag = (prj->flag == 1) ? -STG : STG;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -1486,7 +1500,7 @@ int stgx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != STG) {
+  if (abs(prj->flag) != STG) {
     if ((status = stgset(prj))) return status;
   }
 
@@ -1562,7 +1576,7 @@ int stgs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != STG) {
+  if (abs(prj->flag) != STG) {
     if ((status = stgset(prj))) return status;
   }
 
@@ -1655,8 +1669,8 @@ int sinset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -SIN) return 0;
 
-  prj->flag = SIN;
   strcpy(prj->code, "SIN");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
@@ -1679,6 +1693,8 @@ int sinset(struct prjprm *prj)
 
   prj->prjx2s = sinx2s;
   prj->prjs2x = sins2x;
+
+  prj->flag = (prj->flag == 1) ? -SIN : SIN;
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -1704,7 +1720,7 @@ int sinx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SIN) {
+  if (abs(prj->flag) != SIN) {
     if ((status = sinset(prj))) return status;
   }
 
@@ -1868,7 +1884,7 @@ int sins2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SIN) {
+  if (abs(prj->flag) != SIN) {
     if ((status = sinset(prj))) return status;
   }
 
@@ -1991,8 +2007,8 @@ int arcset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -ARC) return 0;
 
-  prj->flag = ARC;
   strcpy(prj->code, "ARC");
 
   strcpy(prj->name, "zenithal/azimuthal equidistant");
@@ -2016,6 +2032,8 @@ int arcset(struct prjprm *prj)
   prj->prjx2s = arcx2s;
   prj->prjs2x = arcs2x;
 
+  prj->flag = (prj->flag == 1) ? -ARC : ARC;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -2038,7 +2056,7 @@ int arcx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ARC) {
+  if (abs(prj->flag) != ARC) {
     if ((status = arcset(prj))) return status;
   }
 
@@ -2123,7 +2141,7 @@ int arcs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ARC) {
+  if (abs(prj->flag) != ARC) {
     if ((status = arcset(prj))) return status;
   }
 
@@ -2204,9 +2222,9 @@ int zpnset(struct prjprm *prj)
   const double tol = 1.0e-13;
 
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -ZPN) return 0;
 
   strcpy(prj->code, "ZPN");
-  prj->flag = ZPN;
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
@@ -2298,6 +2316,8 @@ int zpnset(struct prjprm *prj)
   prj->prjx2s = zpnx2s;
   prj->prjs2x = zpns2x;
 
+  prj->flag = (prj->flag == 1) ? -ZPN : ZPN;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -2322,7 +2342,7 @@ int zpnx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ZPN) {
+  if (abs(prj->flag) != ZPN) {
     if ((status = zpnset(prj))) return status;
   }
 
@@ -2510,7 +2530,7 @@ int zpns2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ZPN) {
+  if (abs(prj->flag) != ZPN) {
     if ((status = zpnset(prj))) return status;
   }
 
@@ -2602,8 +2622,8 @@ int zeaset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -ZEA) return 0;
 
-  prj->flag = ZEA;
   strcpy(prj->code, "ZEA");
 
   strcpy(prj->name, "zenithal/azimuthal equal area");
@@ -2626,6 +2646,8 @@ int zeaset(struct prjprm *prj)
 
   prj->prjx2s = zeax2s;
   prj->prjs2x = zeas2x;
+
+  prj->flag = (prj->flag == 1) ? -ZEA : ZEA;
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -2651,7 +2673,7 @@ int zeax2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ZEA) {
+  if (abs(prj->flag) != ZEA) {
     if ((status = zeaset(prj))) return status;
   }
 
@@ -2748,7 +2770,7 @@ int zeas2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != ZEA) {
+  if (abs(prj->flag) != ZEA) {
     if ((status = zeaset(prj))) return status;
   }
 
@@ -2835,8 +2857,8 @@ int airset(struct prjprm *prj)
   const double tol = 1.0e-4;
 
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -AIR) return 0;
 
-  prj->flag = AIR;
   strcpy(prj->code, "AIR");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 90.0;
@@ -2871,6 +2893,8 @@ int airset(struct prjprm *prj)
   prj->prjx2s = airx2s;
   prj->prjs2x = airs2x;
 
+  prj->flag = (prj->flag == 1) ? -AIR : AIR;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -2895,7 +2919,7 @@ int airx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AIR) {
+  if (abs(prj->flag) != AIR) {
     if ((status = airset(prj))) return status;
   }
 
@@ -3042,7 +3066,7 @@ int airs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AIR) {
+  if (abs(prj->flag) != AIR) {
     if ((status = airset(prj))) return status;
   }
 
@@ -3145,8 +3169,8 @@ int cypset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -CYP) return 0;
 
-  prj->flag = CYP;
   strcpy(prj->code, "CYP");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
@@ -3196,6 +3220,8 @@ int cypset(struct prjprm *prj)
   prj->prjx2s = cypx2s;
   prj->prjs2x = cyps2x;
 
+  prj->flag = (prj->flag == 1) ? -CYP : CYP;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -3218,7 +3244,7 @@ int cypx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CYP) {
+  if (abs(prj->flag) != CYP) {
     if ((status = cypset(prj))) return status;
   }
 
@@ -3292,7 +3318,7 @@ int cyps2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CYP) {
+  if (abs(prj->flag) != CYP) {
     if ((status = cypset(prj))) return status;
   }
 
@@ -3379,8 +3405,8 @@ int ceaset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -CEA) return 0;
 
-  prj->flag = CEA;
   strcpy(prj->code, "CEA");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
@@ -3416,6 +3442,8 @@ int ceaset(struct prjprm *prj)
   prj->prjx2s = ceax2s;
   prj->prjs2x = ceas2x;
 
+  prj->flag = (prj->flag == 1) ? -CEA : CEA;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -3440,7 +3468,7 @@ int ceax2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CEA) {
+  if (abs(prj->flag) != CEA) {
     if ((status = ceaset(prj))) return status;
   }
 
@@ -3526,7 +3554,7 @@ int ceas2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CEA) {
+  if (abs(prj->flag) != CEA) {
     if ((status = ceaset(prj))) return status;
   }
 
@@ -3595,8 +3623,8 @@ int carset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -CAR) return 0;
 
-  prj->flag = CAR;
   strcpy(prj->code, "CAR");
 
   strcpy(prj->name, "plate caree");
@@ -3620,6 +3648,8 @@ int carset(struct prjprm *prj)
   prj->prjx2s = carx2s;
   prj->prjs2x = cars2x;
 
+  prj->flag = (prj->flag == 1) ? -CAR : CAR;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -3642,7 +3672,7 @@ int carx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CAR) {
+  if (abs(prj->flag) != CAR) {
     if ((status = carset(prj))) return status;
   }
 
@@ -3715,7 +3745,7 @@ int cars2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CAR) {
+  if (abs(prj->flag) != CAR) {
     if ((status = carset(prj))) return status;
   }
 
@@ -3784,8 +3814,8 @@ int merset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -MER) return 0;
 
-  prj->flag = MER;
   strcpy(prj->code, "MER");
 
   strcpy(prj->name, "Mercator's");
@@ -3809,6 +3839,8 @@ int merset(struct prjprm *prj)
   prj->prjx2s = merx2s;
   prj->prjs2x = mers2x;
 
+  prj->flag = (prj->flag == 1) ? -MER : MER;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -3831,7 +3863,7 @@ int merx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != MER) {
+  if (abs(prj->flag) != MER) {
     if ((status = merset(prj))) return status;
   }
 
@@ -3904,7 +3936,7 @@ int mers2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != MER) {
+  if (abs(prj->flag) != MER) {
     if ((status = merset(prj))) return status;
   }
 
@@ -3984,8 +4016,8 @@ int sflset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -SFL) return 0;
 
-  prj->flag = SFL;
   strcpy(prj->code, "SFL");
 
   strcpy(prj->name, "Sanson-Flamsteed");
@@ -4009,6 +4041,8 @@ int sflset(struct prjprm *prj)
   prj->prjx2s = sflx2s;
   prj->prjs2x = sfls2x;
 
+  prj->flag = (prj->flag == 1) ? -SFL : SFL;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -4031,7 +4065,7 @@ int sflx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SFL) {
+  if (abs(prj->flag) != SFL) {
     if ((status = sflset(prj))) return status;
   }
 
@@ -4117,7 +4151,7 @@ int sfls2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != SFL) {
+  if (abs(prj->flag) != SFL) {
     if ((status = sflset(prj))) return status;
   }
 
@@ -4191,8 +4225,8 @@ int parset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -PAR) return 0;
 
-  prj->flag = PAR;
   strcpy(prj->code, "PAR");
 
   strcpy(prj->name, "parabolic");
@@ -4220,6 +4254,8 @@ int parset(struct prjprm *prj)
   prj->prjx2s = parx2s;
   prj->prjs2x = pars2x;
 
+  prj->flag = (prj->flag == 1) ? -PAR : PAR;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -4244,7 +4280,7 @@ int parx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != PAR) {
+  if (abs(prj->flag) != PAR) {
     if ((status = parset(prj))) return status;
   }
 
@@ -4354,7 +4390,7 @@ int pars2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != PAR) {
+  if (abs(prj->flag) != PAR) {
     if ((status = parset(prj))) return status;
   }
 
@@ -4429,8 +4465,8 @@ int molset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -MOL) return 0;
 
-  prj->flag = MOL;
   strcpy(prj->code, "MOL");
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -4452,6 +4488,8 @@ int molset(struct prjprm *prj)
 
   prj->prjx2s = molx2s;
   prj->prjs2x = mols2x;
+
+  prj->flag = (prj->flag == 1) ? -MOL : MOL;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4477,7 +4515,7 @@ int molx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != MOL) {
+  if (abs(prj->flag) != MOL) {
     if ((status = molset(prj))) return status;
   }
 
@@ -4615,7 +4653,7 @@ int mols2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != MOL) {
+  if (abs(prj->flag) != MOL) {
     if ((status = molset(prj))) return status;
   }
 
@@ -4719,8 +4757,8 @@ int aitset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -AIT) return 0;
 
-  prj->flag = AIT;
   strcpy(prj->code, "AIT");
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -4741,6 +4779,8 @@ int aitset(struct prjprm *prj)
 
   prj->prjx2s = aitx2s;
   prj->prjs2x = aits2x;
+
+  prj->flag = (prj->flag == 1) ? -AIT : AIT;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4766,7 +4806,7 @@ int aitx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AIT) {
+  if (abs(prj->flag) != AIT) {
     if ((status = aitset(prj))) return status;
   }
 
@@ -4879,7 +4919,7 @@ int aits2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != AIT) {
+  if (abs(prj->flag) != AIT) {
     if ((status = aitset(prj))) return status;
   }
 
@@ -4967,10 +5007,9 @@ int copset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -COP) return 0;
 
-  prj->flag = COP;
   strcpy(prj->code, "COP");
-  strcpy(prj->name, "conic perspective");
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("copset");
@@ -4978,6 +5017,7 @@ int copset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
+  strcpy(prj->name, "conic perspective");
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5006,6 +5046,8 @@ int copset(struct prjprm *prj)
   prj->prjx2s = copx2s;
   prj->prjs2x = cops2x;
 
+  prj->flag = (prj->flag == 1) ? -COP : COP;
+
   return prjoff(prj, 0.0, prj->pv[1]);
 }
 
@@ -5028,7 +5070,7 @@ int copx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COP) {
+  if (abs(prj->flag) != COP) {
     if ((status = copset(prj))) return status;
   }
 
@@ -5116,7 +5158,7 @@ int cops2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COP) {
+  if (abs(prj->flag) != COP) {
     if ((status = copset(prj))) return status;
   }
 
@@ -5240,10 +5282,9 @@ int coeset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -COE) return 0;
 
-  prj->flag = COE;
   strcpy(prj->code, "COE");
-  strcpy(prj->name, "conic equal area");
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("coeset");
@@ -5251,6 +5292,7 @@ int coeset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
+  strcpy(prj->name, "conic equal area");
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5281,6 +5323,8 @@ int coeset(struct prjprm *prj)
   prj->prjx2s = coex2s;
   prj->prjs2x = coes2x;
 
+  prj->flag = (prj->flag == 1) ? -COE : COE;
+
   return prjoff(prj, 0.0, prj->pv[1]);
 }
 
@@ -5305,7 +5349,7 @@ int coex2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COE) {
+  if (abs(prj->flag) != COE) {
     if ((status = coeset(prj))) return status;
   }
 
@@ -5414,7 +5458,7 @@ int coes2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COE) {
+  if (abs(prj->flag) != COE) {
     if ((status = coeset(prj))) return status;
   }
 
@@ -5503,10 +5547,9 @@ int codset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -COD) return 0;
 
-  prj->flag = COD;
   strcpy(prj->code, "COD");
-  strcpy(prj->name, "conic equidistant");
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("codset");
@@ -5514,6 +5557,7 @@ int codset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
+  strcpy(prj->name, "conic equidistant");
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5539,6 +5583,8 @@ int codset(struct prjprm *prj)
   prj->prjx2s = codx2s;
   prj->prjs2x = cods2x;
 
+  prj->flag = (prj->flag == 1) ? -COD : COD;
+
   return prjoff(prj, 0.0, prj->pv[1]);
 }
 
@@ -5561,7 +5607,7 @@ int codx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COD) {
+  if (abs(prj->flag) != COD) {
     if ((status = codset(prj))) return status;
   }
 
@@ -5649,7 +5695,7 @@ int cods2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COD) {
+  if (abs(prj->flag) != COD) {
     if ((status = codset(prj))) return status;
   }
 
@@ -5736,10 +5782,9 @@ int cooset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -COO) return 0;
 
-  prj->flag = COO;
   strcpy(prj->code, "COO");
-  strcpy(prj->name, "conic orthomorphic");
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("cooset");
@@ -5747,6 +5792,7 @@ int cooset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
+  strcpy(prj->name, "conic orthomorphic");
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5784,6 +5830,8 @@ int cooset(struct prjprm *prj)
   prj->prjx2s = coox2s;
   prj->prjs2x = coos2x;
 
+  prj->flag = (prj->flag == 1) ? -COO : COO;
+
   return prjoff(prj, 0.0, prj->pv[1]);
 }
 
@@ -5806,7 +5854,7 @@ int coox2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COO) {
+  if (abs(prj->flag) != COO) {
     if ((status = cooset(prj))) return status;
   }
 
@@ -5908,7 +5956,7 @@ int coos2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != COO) {
+  if (abs(prj->flag) != COO) {
     if ((status = cooset(prj))) return status;
   }
 
@@ -6001,10 +6049,9 @@ int bonset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -BON) return 0;
 
-  prj->flag = BON;
   strcpy(prj->code, "BON");
-  strcpy(prj->name, "Bonne's");
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("bonset");
@@ -6015,6 +6062,7 @@ int bonset(struct prjprm *prj)
     return sflset(prj);
   }
 
+  strcpy(prj->name, "Bonne's");
   prj->category  = POLYCONIC;
   prj->pvrange   = 101;
   prj->simplezen = 0;
@@ -6034,6 +6082,8 @@ int bonset(struct prjprm *prj)
 
   prj->prjx2s = bonx2s;
   prj->prjs2x = bons2x;
+
+  prj->flag = (prj->flag == 1) ? -BON : BON;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -6061,7 +6111,7 @@ int bonx2s(
   }
 
   int status;
-  if (prj->flag != BON) {
+  if (abs(prj->flag) != BON) {
     if ((status = bonset(prj))) return status;
   }
 
@@ -6162,7 +6212,7 @@ int bons2x(
   }
 
   int status;
-  if (prj->flag != BON) {
+  if (abs(prj->flag) != BON) {
     if ((status = bonset(prj))) return status;
   }
 
@@ -6240,8 +6290,8 @@ int pcoset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -PCO) return 0;
 
-  prj->flag = PCO;
   strcpy(prj->code, "PCO");
 
   strcpy(prj->name, "polyconic");
@@ -6268,6 +6318,8 @@ int pcoset(struct prjprm *prj)
   prj->prjx2s = pcox2s;
   prj->prjs2x = pcos2x;
 
+  prj->flag = (prj->flag == 1) ? -PCO : PCO;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -6292,7 +6344,7 @@ int pcox2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != PCO) {
+  if (abs(prj->flag) != PCO) {
     if ((status = pcoset(prj))) return status;
   }
 
@@ -6435,7 +6487,7 @@ int pcos2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != PCO) {
+  if (abs(prj->flag) != PCO) {
     if ((status = pcoset(prj))) return status;
   }
 
@@ -6526,8 +6578,8 @@ int tscset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -TSC) return 0;
 
-  prj->flag = TSC;
   strcpy(prj->code, "TSC");
 
   strcpy(prj->name, "tangential spherical cube");
@@ -6551,6 +6603,8 @@ int tscset(struct prjprm *prj)
   prj->prjx2s = tscx2s;
   prj->prjs2x = tscs2x;
 
+  prj->flag = (prj->flag == 1) ? -TSC : TSC;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -6573,7 +6627,7 @@ int tscx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != TSC) {
+  if (abs(prj->flag) != TSC) {
     if ((status = tscset(prj))) return status;
   }
 
@@ -6718,7 +6772,7 @@ int tscs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != TSC) {
+  if (abs(prj->flag) != TSC) {
     if ((status = tscset(prj))) return status;
   }
 
@@ -6880,8 +6934,8 @@ int cscset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -CSC) return 0;
 
-  prj->flag = CSC;
   strcpy(prj->code, "CSC");
 
   strcpy(prj->name, "COBE quadrilateralized spherical cube");
@@ -6904,6 +6958,8 @@ int cscset(struct prjprm *prj)
 
   prj->prjx2s = cscx2s;
   prj->prjs2x = cscs2x;
+
+  prj->flag = (prj->flag == 1) ? -CSC : CSC;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -6956,7 +7012,7 @@ int cscx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CSC) {
+  if (abs(prj->flag) != CSC) {
     if ((status = cscset(prj))) return status;
   }
 
@@ -7163,7 +7219,7 @@ int cscs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != CSC) {
+  if (abs(prj->flag) != CSC) {
     if ((status = cscset(prj))) return status;
   }
 
@@ -7348,8 +7404,8 @@ int qscset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -QSC) return 0;
 
-  prj->flag = QSC;
   strcpy(prj->code, "QSC");
 
   strcpy(prj->name, "quadrilateralized spherical cube");
@@ -7372,6 +7428,8 @@ int qscset(struct prjprm *prj)
 
   prj->prjx2s = qscx2s;
   prj->prjs2x = qscs2x;
+
+  prj->flag = (prj->flag == 1) ? -QSC : QSC;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -7397,7 +7455,7 @@ int qscx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != QSC) {
+  if (abs(prj->flag) != QSC) {
     if ((status = qscset(prj))) return status;
   }
 
@@ -7649,7 +7707,7 @@ int qscs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != QSC) {
+  if (abs(prj->flag) != QSC) {
     if ((status = qscset(prj))) return status;
   }
 
@@ -7896,8 +7954,8 @@ int hpxset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -HPX) return 0;
 
-  prj->flag = HPX;
   strcpy(prj->code, "HPX");
 
   if (undefined(prj->pv[1])) prj->pv[1] = 4.0;
@@ -7940,6 +7998,8 @@ int hpxset(struct prjprm *prj)
   prj->prjx2s = hpxx2s;
   prj->prjs2x = hpxs2x;
 
+  prj->flag = (prj->flag == 1) ? -HPX : HPX;
+
   return prjoff(prj, 0.0, 0.0);
 }
 
@@ -7962,7 +8022,7 @@ int hpxx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != HPX) {
+  if (abs(prj->flag) != HPX) {
     if ((status = hpxset(prj))) return status;
   }
 
@@ -8116,7 +8176,7 @@ int hpxs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != HPX) {
+  if (abs(prj->flag) != HPX) {
     if ((status = hpxset(prj))) return status;
   }
 
@@ -8237,8 +8297,8 @@ int xphset(struct prjprm *prj)
 
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
+  if (prj->flag == -XPH) return 0;
 
-  prj->flag = XPH;
   strcpy(prj->code, "XPH");
 
   strcpy(prj->name, "butterfly");
@@ -8270,6 +8330,8 @@ int xphset(struct prjprm *prj)
   prj->prjx2s = xphx2s;
   prj->prjs2x = xphs2x;
 
+  prj->flag = (prj->flag == 1) ? -XPH : XPH;
+
   return prjoff(prj, 0.0, 90.0);
 }
 
@@ -8294,7 +8356,7 @@ int xphx2s(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != XPH) {
+  if (abs(prj->flag) != XPH) {
     if ((status = xphset(prj))) return status;
   }
 
@@ -8455,7 +8517,7 @@ int xphs2x(
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   int status;
-  if (prj->flag != XPH) {
+  if (abs(prj->flag) != XPH) {
     if ((status = xphset(prj))) return status;
   }
 
