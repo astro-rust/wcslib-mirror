@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.2.1.5 2024/05/08 08:54:23 mcalabre Exp $
+  $Id: cel.c,v 8.2.1.6 2024/05/08 15:13:23 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -125,6 +125,31 @@ int celsize(const struct celprm *cel, int sizes[2])
 
 //----------------------------------------------------------------------------
 
+int celenq(const struct celprm *cel, int enquiry)
+
+{
+  static const char *function = "celenq";
+
+  // Initialize.
+  if (cel == 0x0) return CELERR_NULL_POINTER;
+
+  int answer = 0;
+
+  if (enquiry & CELENQ_SET) {
+    if (abs(cel->flag) != CELSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & CELENQ_BYP) {
+    if (cel->flag != -CELSET) return 0;
+    answer = 1;
+  }
+
+  return answer;
+}
+
+//----------------------------------------------------------------------------
+
 int celprt(const struct celprm *cel)
 
 {
@@ -195,7 +220,6 @@ int celperr(const struct celprm *cel, const char *prefix)
 
   return 0;
 }
-
 
 //----------------------------------------------------------------------------
 
