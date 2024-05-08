@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.2.1.4 2024/05/07 06:03:03 mcalabre Exp $
+  $Id: cel.c,v 8.2.1.5 2024/05/08 08:54:23 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -64,8 +64,6 @@ int celini(struct celprm *cel)
 {
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
-  cel->flag = 0;
-
   cel->offset = 0;
   cel->phi0   = UNDEFINED;
   cel->theta0 = UNDEFINED;
@@ -79,6 +77,8 @@ int celini(struct celprm *cel)
   cel->isolat  =  0;
 
   cel->err = 0x0;
+
+  cel->flag = 0;
 
   return cel_prjerr[prjini(&(cel->prj))];
 }
@@ -102,7 +102,7 @@ int celsize(const struct celprm *cel, int sizes[2])
 {
   if (cel == 0x0) {
     sizes[0] = sizes[1] = 0;
-    return CELERR_SUCCESS;
+    return 0;
   }
 
   // Base size, in bytes.
@@ -120,7 +120,7 @@ int celsize(const struct celprm *cel, int sizes[2])
   wcserr_size(cel->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
-  return CELERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -130,8 +130,9 @@ int celprt(const struct celprm *cel)
 {
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
-  wcsprintf("      flag: %d\n",  cel->flag);
-  wcsprintf("     offset: %d\n",  cel->offset);
+  // Parameters supplied.
+  wcsprintf("       flag: %d\n", cel->flag);
+  wcsprintf("     offset: %d\n", cel->offset);
   if (undefined(cel->phi0)) {
     wcsprintf("       phi0: UNDEFINED\n");
   } else {
@@ -149,6 +150,7 @@ int celprt(const struct celprm *cel)
   wcsprintf("\n");
   wcsprintf("        prj: (see below)\n");
 
+  // Derived values.
   wcsprintf("      euler:");
   for (int i = 0; i < 5; i++) {
     wcsprintf("  %#- 11.5g", cel->euler[i]);
@@ -166,11 +168,13 @@ int celprt(const struct celprm *cel)
   }
   wcsprintf("     isolat: %d\n", cel->isolat);
 
+  // Error handling.
   WCSPRINTF_PTR("        err: ", cel->err, "\n");
   if (cel->err) {
     wcserr_prt(cel->err, "             ");
   }
 
+  // Projection parameters (from above).
   wcsprintf("\n");
   wcsprintf("   prj.*\n");
   prjprt(&(cel->prj));
@@ -204,6 +208,7 @@ int celset(struct celprm *cel)
   const double tol = 1.0e-10;
 
   if (cel == 0x0) return CELERR_NULL_POINTER;
+  if (cel->flag == -CELSET) return 0;
   struct wcserr **err = &(cel->err);
 
   // Initialize the projection driver routines.
@@ -427,7 +432,6 @@ int celset(struct celprm *cel)
   cel->euler[2] = phip;
   sincosd(cel->euler[1], &cel->euler[4], &cel->euler[3]);
   cel->isolat = (cel->euler[4] == 0.0);
-  cel->flag = CELSET;
 
   // Check for ill-conditioned parameters.
   if (fabs(latp) > 90.0+tol) {
@@ -435,6 +439,8 @@ int celset(struct celprm *cel)
       "Ill-conditioned coordinate transformation parameters\nNo valid "
       "solution for latp for these values of phip, phi0, and theta0");
   }
+
+  cel->flag = (cel->flag == 1) ? -CELSET : CELSET;
 
   return 0;
 }
@@ -463,7 +469,7 @@ int celx2s(
   struct wcserr **err = &(cel->err);
 
   int status = 0;
-  if (cel->flag != CELSET) {
+  if (abs(cel->flag) != CELSET) {
     if ((status = celset(cel))) return status;
   }
 
@@ -512,7 +518,7 @@ int cels2x(
   struct wcserr **err = &(cel->err);
 
   int status = 0;
-  if (cel->flag != CELSET) {
+  if (abs(cel->flag) != CELSET) {
     if ((status = celset(cel))) return status;
   }
 
