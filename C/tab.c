@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 8.2.1.5 2024/05/08 15:15:50 mcalabre Exp $
+  $Id: tab.c,v 8.2.1.6 2024/05/08 15:39:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -602,8 +602,6 @@ int tabsize(const struct tabprm *tab, int sizes[2])
 int tabenq(const struct tabprm *tab, int enquiry)
 
 {
-  static const char *function = "tabenq";
-
   // Initialize.
   if (tab == 0x0) return TABERR_NULL_POINTER;
 

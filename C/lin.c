@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.2.1.5 2024/05/08 15:14:26 mcalabre Exp $
+  $Id: lin.c,v 8.2.1.6 2024/05/08 15:39:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -491,8 +491,6 @@ int linsize(const struct linprm *lin, int sizes[2])
 int linenq(const struct linprm *lin, int enquiry)
 
 {
-  static const char *function = "linenq";
-
   // Initialize.
   if (lin == 0x0) return LINERR_NULL_POINTER;
 

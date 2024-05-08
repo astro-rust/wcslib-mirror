@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.2.1.6 2024/05/08 15:13:53 mcalabre Exp $
+  $Id: dis.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -512,8 +512,6 @@ int dissize(const struct disprm *dis, int sizes[2])
 int disenq(const struct disprm *dis, int enquiry)
 
 {
-  static const char *function = "disenq";
-
   // Initialize.
   if (dis == 0x0) return DISERR_NULL_POINTER;
 

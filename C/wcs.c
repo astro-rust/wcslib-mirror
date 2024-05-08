@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.6 2024/05/08 15:16:27 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2019,8 +2019,6 @@ int auxsize(const struct auxprm *aux, int sizes[2])
 int wcsenq(const struct wcsprm *wcs, int enquiry)
 
 {
-  static const char *function = "wcsenq";
-
   // Initialize.
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 

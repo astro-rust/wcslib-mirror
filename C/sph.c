@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sph.c,v 8.2.1.3 2024/05/08 09:22:53 mcalabre Exp $
+  $Id: sph.c,v 8.2.1.4 2024/05/08 15:39:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -305,7 +305,6 @@ int sphs2x(
     double dlng = *lngp - eul[0];
 
     double *phip = phi + rowoff;
-    double *thetap = theta;
     for (int ilat = 0; ilat < mlat; ilat++) {
       *phip = dlng;
       phip += rowlen;
