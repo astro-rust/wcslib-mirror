@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.5 2024/05/08 08:59:51 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.6 2024/05/08 15:16:27 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2014,6 +2014,35 @@ int auxsize(const struct auxprm *aux, int sizes[2])
   return 0;
 }
 
+//----------------------------------------------------------------------------
+
+int wcsenq(const struct wcsprm *wcs, int enquiry)
+
+{
+  static const char *function = "wcsenq";
+
+  // Initialize.
+  if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  int answer = 0;
+
+  if (enquiry & WCSENQ_MEM) {
+    if (wcs->m_flag != WCSSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & WCSENQ_SET) {
+    if (abs(wcs->flag) != WCSSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & WCSENQ_BYP) {
+    if (wcs->flag != -WCSSET) return 0;
+    answer = 1;
+  }
+
+  return answer;
+}
 
 //----------------------------------------------------------------------------
 
