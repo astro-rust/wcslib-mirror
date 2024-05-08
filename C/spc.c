@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 8.2.1.4 2024/05/07 12:48:09 mcalabre Exp $
+  $Id: spc.c,v 8.2.1.5 2024/05/08 08:55:55 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -68,7 +68,6 @@ const char *spc_errmsg[] = {
 // Map error returns for lower-level routines.  SPXERR_BAD_INSPEC_COORD
 // maps to either SPCERR_BAD_X or SPCERR_BAD_SPEC depending on context.
 const int spc_spxerr[] = {
-
   SPCERR_SUCCESS,		//  0: SPXERR_SUCCESS
   SPCERR_NULL_POINTER,		//  1: SPXERR_NULL_POINTER
   SPCERR_BAD_SPEC_PARAMS,	//  2: SPXERR_BAD_SPEC_PARAMS
@@ -88,8 +87,6 @@ int spcini(struct spcprm *spc)
 
 {
   if (spc == 0x0) return SPCERR_NULL_POINTER;
-
-  spc->flag = 0;
 
   memset(spc->type, 0, 8);
   strcpy(spc->type, "    ");
@@ -118,6 +115,8 @@ int spcini(struct spcprm *spc)
   spc->spxS2P = 0x0;
   spc->spxP2X = 0x0;
 
+  spc->flag = 0;
+
   return 0;
 }
 
@@ -140,7 +139,7 @@ int spcsize(const struct spcprm *spc, int sizes[2])
 {
   if (spc == 0x0) {
     sizes[0] = sizes[1] = 0;
-    return SPCERR_SUCCESS;
+    return 0;
   }
 
   // Base size, in bytes.
@@ -154,7 +153,7 @@ int spcsize(const struct spcprm *spc, int sizes[2])
   wcserr_size(spc->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
-  return SPCERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -164,6 +163,7 @@ int spcprt(const struct spcprm *spc)
 {
   if (spc == 0x0) return SPCERR_NULL_POINTER;
 
+  // Parameters supplied.
   wcsprintf("       flag: %d\n", spc->flag);
   wcsprintf("       type: \"%s\"\n", spc->type);
   wcsprintf("       code: \"%s\"\n", spc->code);
@@ -198,6 +198,7 @@ int spcprt(const struct spcprm *spc)
     wcsprintf(" (not used)\n");
   }
 
+  // Derived values.
   wcsprintf("          w:");
   for (int i = 0; i < 3; i++) {
     wcsprintf("  %#- 11.5g", spc->w[i]);
@@ -214,11 +215,13 @@ int spcprt(const struct spcprm *spc)
 
   wcsprintf("    isGrism: %d\n", spc->isGrism);
 
+  // Error handling.
   WCSPRINTF_PTR("        err: ", spc->err, "\n");
   if (spc->err) {
     wcserr_prt(spc->err, "             ");
   }
 
+  // Pointers to spectral functions.
   char hext[32];
   wcsprintf("     spxX2P: %s\n",
     wcsutil_fptr2str((void (*)(void))spc->spxX2P, hext));
@@ -254,6 +257,7 @@ int spcset(struct spcprm *spc)
   static const char *function = "spcset";
 
   if (spc == 0x0) return SPCERR_NULL_POINTER;
+  if (spc->flag < 0) return 0;
   struct wcserr **err = &(spc->err);
 
   if (undefined(spc->crval)) {
@@ -319,34 +323,35 @@ int spcset(struct spcprm *spc)
 
 
   // Set pointers-to-functions for the linear part of the transformation.
+  int flag = 0;
   if (ptype == 'F') {
     if (strcmp(spc->type, "FREQ") == 0) {
       // Frequency.
-      spc->flag = FREQ;
+      flag = FREQ;
       spc->spxP2S = 0x0;
       spc->spxS2P = 0x0;
 
     } else if (strcmp(spc->type, "AFRQ") == 0) {
       // Angular frequency.
-      spc->flag = AFRQ;
+      flag = AFRQ;
       spc->spxP2S = freqafrq;
       spc->spxS2P = afrqfreq;
 
     } else if (strcmp(spc->type, "ENER") == 0) {
       // Photon energy.
-      spc->flag = ENER;
+      flag = ENER;
       spc->spxP2S = freqener;
       spc->spxS2P = enerfreq;
 
     } else if (strcmp(spc->type, "WAVN") == 0) {
       // Wave number.
-      spc->flag = WAVN;
+      flag = WAVN;
       spc->spxP2S = freqwavn;
       spc->spxS2P = wavnfreq;
 
     } else if (strcmp(spc->type, "VRAD") == 0) {
       // Radio velocity.
-      spc->flag = VRAD;
+      flag = VRAD;
       spc->spxP2S = freqvrad;
       spc->spxS2P = vradfreq;
     }
@@ -354,19 +359,19 @@ int spcset(struct spcprm *spc)
   } else if (ptype == 'W') {
     if (strcmp(spc->type, "WAVE") == 0) {
       // Vacuum wavelengths.
-      spc->flag = WAVE;
+      flag = WAVE;
       spc->spxP2S = 0x0;
       spc->spxS2P = 0x0;
 
     } else if (strcmp(spc->type, "VOPT") == 0) {
       // Optical velocity.
-      spc->flag = VOPT;
+      flag = VOPT;
       spc->spxP2S = wavevopt;
       spc->spxS2P = voptwave;
 
     } else if (strcmp(spc->type, "ZOPT") == 0) {
       // Redshift.
-      spc->flag = ZOPT;
+      flag = ZOPT;
       spc->spxP2S = wavezopt;
       spc->spxS2P = zoptwave;
     }
@@ -374,7 +379,7 @@ int spcset(struct spcprm *spc)
   } else if (ptype == 'A') {
     if (strcmp(spc->type, "AWAV") == 0) {
       // Air wavelengths.
-      spc->flag = AWAV;
+      flag = AWAV;
       spc->spxP2S = 0x0;
       spc->spxS2P = 0x0;
     }
@@ -382,13 +387,13 @@ int spcset(struct spcprm *spc)
   } else if (ptype == 'V') {
     if (strcmp(spc->type, "VELO") == 0) {
       // Relativistic velocity.
-      spc->flag = VELO;
+      flag = VELO;
       spc->spxP2S = 0x0;
       spc->spxS2P = 0x0;
 
     } else if (strcmp(spc->type, "BETA") == 0) {
       // Velocity ratio (v/c).
-      spc->flag = BETA;
+      flag = BETA;
       spc->spxP2S = velobeta;
       spc->spxS2P = betavelo;
     }
@@ -417,7 +422,7 @@ int spcset(struct spcprm *spc)
       spc->spxP2X = velofreq;
     }
 
-    spc->flag += F2S;
+    flag += F2S;
 
   } else if (xtype == 'W' || xtype == 'w') {
     // Axis is linear in vacuum wavelengths.
@@ -439,11 +444,11 @@ int spcset(struct spcprm *spc)
     }
 
     if (xtype == 'W') {
-      spc->flag += W2S;
+      flag += W2S;
     } else {
       // Grism in vacuum.
       spc->isGrism = 1;
-      spc->flag += GRI;
+      flag += GRI;
     }
 
   } else if (xtype == 'A' || xtype == 'a') {
@@ -466,11 +471,11 @@ int spcset(struct spcprm *spc)
     }
 
     if (xtype == 'A') {
-      spc->flag += A2S;
+      flag += A2S;
     } else {
       // Grism in air.
       spc->isGrism = 2;
-      spc->flag += GRA;
+      flag += GRA;
     }
 
   } else if (xtype == 'V') {
@@ -492,7 +497,7 @@ int spcset(struct spcprm *spc)
       spc->spxP2X = 0x0;
     }
 
-    spc->flag += V2S;
+    flag += V2S;
   }
 
 
@@ -531,6 +536,8 @@ int spcset(struct spcprm *spc)
     spc->w[5] = 1.0 / t;
   }
 
+  spc->flag = (spc->flag == 1) ? -flag : flag;
+
   return 0;
 }
 
@@ -553,7 +560,7 @@ int spcx2s(
   struct wcserr **err = &(spc->err);
 
   int status = 0;
-  if (spc->flag == 0) {
+  if (abs(spc->flag) < 100) {
     if ((status = spcset(spc))) return status;
   }
 
@@ -634,7 +641,7 @@ int spcs2x(
   struct wcserr **err = &(spc->err);
 
   int status = 0;
-  if (spc->flag == 0) {
+  if (abs(spc->flag) < 100) {
     if ((status = spcset(spc))) return status;
   }
 
@@ -897,7 +904,6 @@ int spctype(
   if (ptype) *ptype = ptype_t;
   if (xtype) *xtype = xtype_t;
   if (restreq) *restreq = restreq_t;
-
 
   return 0;
 }
