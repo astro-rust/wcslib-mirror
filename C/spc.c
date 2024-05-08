@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 8.2.1.5 2024/05/08 08:55:55 mcalabre Exp $
+  $Id: spc.c,v 8.2.1.6 2024/05/08 15:15:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -154,6 +154,32 @@ int spcsize(const struct spcprm *spc, int sizes[2])
   sizes[1] += exsizes[0] + exsizes[1];
 
   return 0;
+}
+
+//----------------------------------------------------------------------------
+
+int spcenq(const struct spcprm *spc, int enquiry)
+
+{
+  static const char *function = "spcenq";
+
+  // Initialize.
+  if (spc == 0x0) return SPCERR_NULL_POINTER;
+
+  int absflag = abs(spc->flag);
+  int answer  = 0;
+
+  if (enquiry & SPCENQ_SET) {
+    if (absflag < 100 || 1000 < absflag) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & SPCENQ_BYP) {
+    if (0 < spc->flag || absflag < 100 || 1000 < absflag) return 0;
+    answer = 1;
+  }
+
+  return answer;
 }
 
 //----------------------------------------------------------------------------
