@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 8.2.1.5 2024/05/08 08:47:50 mcalabre Exp $
+  $Id: prj.c,v 8.2.1.6 2024/05/08 15:14:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -214,6 +214,32 @@ int prjsize(const struct prjprm *prj, int sizes[2])
   sizes[1] += exsizes[0] + exsizes[1];
 
   return 0;
+}
+
+//----------------------------------------------------------------------------
+
+int prjenq(const struct prjprm *prj, int enquiry)
+
+{
+  static const char *function = "prjenq";
+
+  // Initialize.
+  if (prj == 0x0) return PRJERR_NULL_POINTER;
+
+  int answer = 0;
+  int absflag = abs(prj->flag);
+
+  if (enquiry & PRJENQ_SET) {
+    if (absflag < 100 || 1000 < absflag) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & PRJENQ_BYP) {
+    if (0 < prj->flag || absflag < 100 || 1000 < absflag) return 0;
+    answer = 1;
+  }
+
+  return answer;
 }
 
 //----------------------------------------------------------------------------
