@@ -169,7 +169,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -390,7 +390,7 @@ WCSFIX status returns: (-1, 0, 0, 0, 0, 0,-1)
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

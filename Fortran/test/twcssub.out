@@ -182,7 +182,7 @@ imgpix[3][]:  -0.0000      -0.0000      -0.20408     -1.0204
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -418,7 +418,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

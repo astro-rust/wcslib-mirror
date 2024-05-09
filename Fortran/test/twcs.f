@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcs.f,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: twcs.f,v 8.3 2024/05/08 16:02:38 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -45,11 +45,12 @@
 
       INTEGER   CHECK_ERROR, ETEST, I, J, K, LAT, LATIDX, LNG, LNGIDX,
      :          NFAIL1, NFAIL2, SPCIDX, STAT(0:360), STATUS,
-     :          TEST_ERRORS, VERS(3)
+     :          TEST_ERRORS
       DOUBLE PRECISION FREQ, IMG(NELEM,0:360), LAT1, LNG1, PHI(0:360),
      :          PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360), R, RESID,
      :          RESMAX, THETA(0:360), TIME, WORLD1(NELEM,0:360),
      :          WORLD2(NELEM,0:360)
+      CHARACTER VERS*8
 
 *     On some systems, such as Sun Sparc, the struct MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
@@ -109,7 +110,8 @@
       COMMON /ERRTST/ ETEST
       DATA ETEST /0/
 *-----------------------------------------------------------------------
-      WRITE (*, 10) WCSLIB_VERSION(VERS)
+      CALL WCSLIB_VERSION (VERS, 8)
+      WRITE (*, 10) VERS
  10   FORMAT ('WCSLIB version number: ',A,/)
 
       WRITE (*, 20)
@@ -402,7 +404,7 @@
 *-----------------------------------------------------------------------
       IF (STATUS.NE.0) THEN
         ISTAT = WCSGTI (WCS, WCS_ERR, WCSERR(1))
-        ISTAT = WCSERR_GET (WCSERR, WCSERR_MSG, ERRMSG)
+        ISTAT = WCSERR_GTC (WCSERR, WCSERR_MSG, ERRMSG)
       ELSE
         ERRMSG = ' '
       END IF

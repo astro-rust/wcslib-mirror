@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tpih2.f,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: tpih2.f,v 8.3 2024/05/08 16:02:38 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPIH2
@@ -40,7 +40,7 @@
       INTEGER   C0(7), GCODE(2), I, IC, IERR, J, K, NAXIS(2),
      :          NKEYRC, NREJECT, NWCS, RELAX, WCSP(2)
       REAL      BLC(2), TRC(2)
-      DOUBLE PRECISION CACHE(4,0:256), NLDPRM(8)
+      DOUBLE PRECISION CACHE(4,0:256), NLDPRM(1)
       CHARACTER KEYREC*80, DEVTYP*16, HEADER*28801, IDENTS(3)*80,
      :          INFILE*9, NLCPRM(1)*1, OPT(2)*1, WCSNAME*72
 
@@ -172,8 +172,8 @@
 *       world coordinate by specifying LABDEN = 1224.
         IC = -1
         CALL PGSBOX(BLC, TRC, IDENTS, OPT, 0, 1224, C0, GCODE, 0D0, 0,
-     :    0D0, 0, 0D0, 0, PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS, NLDPRM,
-     :    256, IC, CACHE, IERR)
+     :    0D0, 0, 0D0, .FALSE., PGWCSL, 1, WCSLEN, 1, NLCPRM, WCS,
+     :    NLDPRM, 256, IC, CACHE, IERR)
 
 *       Draw the frame.
         CALL PGBOX('BC', 0.0, 0, 'BC', 0.0, 0)

@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 8.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2023, Mark Calabretta
+  WCSLIB 8.3 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2024, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.2 2023/11/29 07:41:57 mcalabre Exp mcalabre $
+  $Id: wcs.c,v 8.3 2024/05/08 16:02:37 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -534,9 +534,7 @@ int wcsinit(
   }
 
 
-  wcs->flag  = 0;
   wcs->naxis = naxis;
-
 
   // Set defaults for the linear transformation.
   wcs->lin.crpix  = wcs->crpix;
@@ -681,7 +679,9 @@ int wcsinit(
   celini(&(wcs->cel));
   spcini(&(wcs->spc));
 
-  return WCSERR_SUCCESS;
+  wcs->flag = 0;
+
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -726,7 +726,7 @@ int wcsauxi(
   aux->blat_obs = UNDEFINED;
   aux->bdis_obs = UNDEFINED;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -1765,13 +1765,13 @@ int wcsfree(struct wcsprm *wcs)
 
   wcserr_clear(&(wcs->err));
 
-  wcs->flag = 0;
-
   linfree(&(wcs->lin));
   celfree(&(wcs->cel));
   spcfree(&(wcs->spc));
 
-  return WCSERR_SUCCESS;
+  wcs->flag = 0;
+
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -1783,10 +1783,10 @@ int wcstrim(struct wcsprm *wcs)
 
   if (wcs->m_flag != WCSSET) {
     // Nothing to do.
-    return WCSERR_SUCCESS;
+    return 0;
   }
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     return WCSERR_UNSET;
   }
 
@@ -1876,7 +1876,7 @@ int wcstrim(struct wcsprm *wcs)
     }
   }
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -1886,7 +1886,7 @@ int wcssize(const struct wcsprm *wcs, int sizes[2])
 {
   if (wcs == 0x0) {
     sizes[0] = sizes[1] = 0;
-    return WCSERR_SUCCESS;
+    return 0;
   }
 
   // Base size, in bytes.
@@ -1992,7 +1992,7 @@ int wcssize(const struct wcsprm *wcs, int sizes[2])
   wcserr_size(wcs->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -2002,7 +2002,7 @@ int auxsize(const struct auxprm *aux, int sizes[2])
 {
   if (aux == 0x0) {
     sizes[0] = sizes[1] = 0;
-    return WCSERR_SUCCESS;
+    return 0;
   }
 
   // Base size, in bytes.
@@ -2011,9 +2011,36 @@ int auxsize(const struct auxprm *aux, int sizes[2])
   // Total size of allocated memory, in bytes.
   sizes[1] = 0;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
+//----------------------------------------------------------------------------
+
+int wcsenq(const struct wcsprm *wcs, int enquiry)
+
+{
+  // Initialize.
+  if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  int answer = 0;
+
+  if (enquiry & WCSENQ_MEM) {
+    if (wcs->m_flag != WCSSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & WCSENQ_SET) {
+    if (abs(wcs->flag) != WCSSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & WCSENQ_BYP) {
+    if (wcs->flag != -WCSSET) return 0;
+    answer = 1;
+  }
+
+  return answer;
+}
 
 //----------------------------------------------------------------------------
 
@@ -2040,11 +2067,12 @@ int wcsprt(const struct wcsprm *wcs)
 {
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     wcsprintf("The wcsprm struct is UNINITIALIZED.\n");
-    return WCSERR_SUCCESS;
+    return 0;
   }
 
+  // Parameters supplied...
   wcsprintf("       flag: %d\n", wcs->flag);
   wcsprintf("      naxis: %d\n", wcs->naxis);
   WCSPRINTF_PTR("      crpix: ", wcs->crpix, "\n");
@@ -2054,7 +2082,7 @@ int wcsprt(const struct wcsprm *wcs)
   }
   wcsprintf("\n");
 
-  // Linear transformation.
+  // ...linear transformation.
   int k = 0;
   WCSPRINTF_PTR("         pc: ", wcs->pc, "\n");
   for (int i = 0; i < wcs->naxis; i++) {
@@ -2065,7 +2093,7 @@ int wcsprt(const struct wcsprm *wcs)
     wcsprintf("\n");
   }
 
-  // Coordinate increment at reference point.
+  // ...coordinate increment at reference point.
   WCSPRINTF_PTR("      cdelt: ", wcs->cdelt, "\n");
   wcsprintf("            ");
   for (int i = 0; i < wcs->naxis; i++) {
@@ -2073,7 +2101,7 @@ int wcsprt(const struct wcsprm *wcs)
   }
   wcsprintf("\n");
 
-  // Coordinate value at reference point.
+  // ...coordinate value at reference point.
   WCSPRINTF_PTR("      crval: ", wcs->crval, "\n");
   wcsprintf("            ");
   for (int i = 0; i < wcs->naxis; i++) {
@@ -2081,7 +2109,7 @@ int wcsprt(const struct wcsprm *wcs)
   }
   wcsprintf("\n");
 
-  // Coordinate units and type.
+  // ...coordinate units and type.
   WCSPRINTF_PTR("      cunit: ", wcs->cunit, "\n");
   for (int i = 0; i < wcs->naxis; i++) {
     wcsprintf("             \"%s\"\n", wcs->cunit[i]);
@@ -2092,7 +2120,7 @@ int wcsprt(const struct wcsprm *wcs)
     wcsprintf("             \"%s\"\n", wcs->ctype[i]);
   }
 
-  // Celestial and spectral transformation parameters.
+  // ...celestial and spectral transformation parameters.
   if (undefined(wcs->lonpole)) {
     wcsprintf("    lonpole: UNDEFINED\n");
   } else {
@@ -2102,7 +2130,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("    restfrq: %f\n", wcs->restfrq);
   wcsprintf("    restwav: %f\n", wcs->restwav);
 
-  // Parameter values.
+  // ...parameter values.
   wcsprintf("        npv: %d\n", wcs->npv);
   wcsprintf("     npvmax: %d\n", wcs->npvmax);
   WCSPRINTF_PTR("         pv: ", wcs->pv, "\n");
@@ -2118,7 +2146,7 @@ int wcsprt(const struct wcsprm *wcs)
       (wcs->ps[k]).m, (wcs->ps[k]).value);
   }
 
-  // Alternate linear transformations.
+  // ...alternate linear transformations.
   k = 0;
   WCSPRINTF_PTR("         cd: ", wcs->cd, "\n");
   if (wcs->cd) {
@@ -2145,7 +2173,7 @@ int wcsprt(const struct wcsprm *wcs)
 
 
 
-  // Auxiliary coordinate system information.
+  // ...auxiliary coordinate system information.
   wcsprintf("        alt: '%c'\n", wcs->alt[0]);
   wcsprintf("     colnum: %d\n", wcs->colnum);
 
@@ -2289,7 +2317,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprt_auxc(" ssyssrc", wcs->ssyssrc);
   wcsprt_auxd(" velangl", wcs->velangl);
 
-  // Additional auxiliary coordinate system information.
+  // ...additional auxiliary coordinate system information.
   WCSPRINTF_PTR("        aux: ", wcs->aux, "\n");
   if (wcs->aux) {
     wcsprt_auxd("rsun_ref", wcs->aux->rsun_ref);
@@ -2330,11 +2358,13 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("       time: %d\n", wcs->time);
   wcsprintf("   cubeface: %d\n", wcs->cubeface);
 
+  // Error handling.
   WCSPRINTF_PTR("        err: ", wcs->err, "\n");
   if (wcs->err) {
     wcserr_prt(wcs->err, "             ");
   }
 
+  // Contained structs.
   wcsprintf("        lin: (see below)\n");
   wcsprintf("        cel: (see below)\n");
   wcsprintf("        spc: (see below)\n");
@@ -2445,7 +2475,7 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("   spc.*\n");
   spcprt(&(wcs->spc));
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -2466,7 +2496,7 @@ int wcsperr(const struct wcsprm *wcs, const char *prefix)
     }
   }
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -2476,14 +2506,14 @@ int wcsbchk(struct wcsprm *wcs, int bounds)
 {
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     int status;
     if ((status = wcsset(wcs))) return status;
   }
 
   wcs->cel.prj.bounds = bounds;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -2494,6 +2524,7 @@ int wcsset(struct wcsprm *wcs)
   static const char *function = "wcsset";
 
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
+  if (wcs->flag == -WCSSET) return 0;
   struct wcserr **err = &(wcs->err);
 
   // Determine axis types from CTYPEia.
@@ -2877,14 +2908,14 @@ int wcsset(struct wcsprm *wcs)
     }
   }
 
-  wcs->flag = WCSSET;
+  wcs->flag = (wcs->flag == 1) ? -WCSSET : WCSSET;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
-int wcs_types(struct wcsprm *wcs)
+static int wcs_types(struct wcsprm *wcs)
 
 {
   static const char *function = "wcs_types";
@@ -3156,12 +3187,12 @@ int wcs_types(struct wcsprm *wcs)
     }
   }
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
-int time_type(const char *ctype)
+static int time_type(const char *ctype)
 
 {
   // Is it a recognised time system as listed in Table 2 of WCS Paper VII?
@@ -3210,7 +3241,7 @@ static int time_code(const char *ctype, int nc)
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
-int wcs_units(struct wcsprm *wcs)
+static int wcs_units(struct wcsprm *wcs)
 
 {
   static const char *function = "wcs_units";
@@ -3277,7 +3308,7 @@ int wcs_units(struct wcsprm *wcs)
     }
   }
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -3301,7 +3332,7 @@ int wcsp2s(
   struct wcserr **err = &(wcs->err);
 
   int status = 0;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -3337,9 +3368,9 @@ int wcsp2s(
     // Distortions present, get the status return for each coordinate.
     int disaxes = 0;
 
-    register const double *pix = pixcrd;
-    register double *img = imgcrd;
-    register int *statp = stat;
+    const double *pix = pixcrd;
+    double *img = imgcrd;
+    int *statp = stat;
     for (int k = 0 ; k < ncoord; k++, pix += nelem, img += nelem, statp++) {
       int istat = linp2x(lin, 1, nelem, pix, img);
       if (istat) {
@@ -3380,7 +3411,7 @@ int wcsp2s(
     // Extract the second digit of the axis type code.
     int type = (wcs->types[i] / 100) % 10;
 
-    register double *img, *wrl;
+    double *img, *wrl;
     if (type <= 1) {
       // Linear or quantized coordinate axis.
       img = imgcrd + i;
@@ -3488,7 +3519,7 @@ int wcsp2s(
 
     } else if (type == 3 || type == 4) {
       // Spectral and logarithmic coordinates; check for constant x.
-      int iso_x;
+      int iso_x = 0;
       int nx = ncoord;
 
       if (ncoord > 1) {
@@ -3586,7 +3617,7 @@ int wcss2p(
   struct wcserr **err = &(wcs->err);
 
   int status = 0;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -3615,8 +3646,8 @@ int wcss2p(
 
     if (type <= 1) {
       // Linear or quantized coordinate axis.
-      register const double *wrl = world  + i;
-      register double *img = imgcrd + i;
+      const double *wrl = world  + i;
+      double *img = imgcrd + i;
       double crvali = wcs->crval[i];
       for (int k = 0; k < ncoord; k++) {
         *img = *wrl - crvali;
@@ -3678,7 +3709,7 @@ int wcss2p(
         }
 
         // Stack faces in a cube.
-        register double *img = imgcrd;
+        double *img = imgcrd;
         for (int k = 0; k < ncoord; k++) {
           if (*(img+wcs->lat) < -0.5*offset) {
             *(img+wcs->lat) += offset;
@@ -3792,9 +3823,9 @@ int wcss2p(
     // Distortions present, get the status return for each coordinate.
     int disaxes = 0;
 
-    register const double *img = imgcrd;
-    register double *pix = pixcrd;
-    register int *statp = stat;
+    const double *img = imgcrd;
+    double *pix = pixcrd;
+    int *statp = stat;
     for (int k = 0 ; k < ncoord; k++, pix += nelem, img += nelem, statp++) {
       int istat = linx2p(lin, 1, nelem, img, pix);
       if (istat) {
@@ -3859,7 +3890,7 @@ int wcsmix(
   struct wcserr **err = &(wcs->err);
 
   int status;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -3923,7 +3954,7 @@ int wcsmix(
       double d0 = pixcrd[mixpix] - pixmix;
 
       double dabs = fabs(d0);
-      if (dabs < tol) return WCSERR_SUCCESS;
+      if (dabs < tol) return 0;
 
       double lat1 = span[1];
       *worldlat = lat1;
@@ -3937,7 +3968,7 @@ int wcsmix(
       double d1 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d1);
-      if (dabs < tol) return WCSERR_SUCCESS;
+      if (dabs < tol) return 0;
 
       double lmin = lat1;
       double dmin = dabs;
@@ -3970,7 +4001,7 @@ int wcsmix(
 
           // Check for a solution.
           dabs = fabs(d0);
-          if (dabs < tol) return WCSERR_SUCCESS;
+          if (dabs < tol) return 0;
 
           // Record the point of closest approach.
           if (dabs < dmin) {
@@ -4015,11 +4046,11 @@ int wcsmix(
             // Check for a solution.
             double d = pixcrd[mixpix] - pixmix;
             dabs = fabs(d);
-            if (dabs < tol) return WCSERR_SUCCESS;
+            if (dabs < tol) return 0;
 
             if (dlat < tol) {
               // An artifact of numerical imprecision.
-              if (dabs < tol2) return WCSERR_SUCCESS;
+              if (dabs < tol2) return 0;
 
               // Must be a discontinuity.
               break;
@@ -4091,7 +4122,7 @@ int wcsmix(
             }
             double d0m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d0m < tol) return WCSERR_SUCCESS;
+            if (d0m < tol) return 0;
 
             double lat1m = (lat1 + lat)/2.0;
             *worldlat = lat1m;
@@ -4104,7 +4135,7 @@ int wcsmix(
             }
             double d1m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d1m < tol) return WCSERR_SUCCESS;
+            if (d1m < tol) return 0;
 
             if (d0m < d && d0m <= d1m) {
               lat1 = lat;
@@ -4143,7 +4174,7 @@ int wcsmix(
       double d0 = pixcrd[mixpix] - pixmix;
 
       double dabs = fabs(d0);
-      if (dabs < tol) return WCSERR_SUCCESS;
+      if (dabs < tol) return 0;
 
       double lng1 = span[1];
       *worldlng = lng1;
@@ -4157,7 +4188,7 @@ int wcsmix(
       double d1 = pixcrd[mixpix] - pixmix;
 
       dabs = fabs(d1);
-      if (dabs < tol) return WCSERR_SUCCESS;
+      if (dabs < tol) return 0;
       double lmin = lng1;
       double dmin = dabs;
 
@@ -4189,7 +4220,7 @@ int wcsmix(
 
           // Check for a solution.
           dabs = fabs(d0);
-          if (dabs < tol) return WCSERR_SUCCESS;
+          if (dabs < tol) return 0;
 
           // Record the point of closest approach.
           if (dabs < dmin) {
@@ -4234,11 +4265,11 @@ int wcsmix(
             // Check for a solution.
             double d = pixcrd[mixpix] - pixmix;
             dabs = fabs(d);
-            if (dabs < tol) return WCSERR_SUCCESS;
+            if (dabs < tol) return 0;
 
             if (dlng < tol) {
               // An artifact of numerical imprecision.
-              if (dabs < tol2) return WCSERR_SUCCESS;
+              if (dabs < tol2) return 0;
 
               // Must be a discontinuity.
               break;
@@ -4310,7 +4341,7 @@ int wcsmix(
             }
             double d0m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d0m < tol) return WCSERR_SUCCESS;
+            if (d0m < tol) return 0;
 
             double lng1m = (lng1 + lng)/2.0;
             *worldlng = lng1m;
@@ -4323,7 +4354,7 @@ int wcsmix(
             }
             double d1m = fabs(pixcrd[mixpix] - pixmix);
 
-            if (d1m < tol) return WCSERR_SUCCESS;
+            if (d1m < tol) return 0;
 
             if (d0m < d && d0m <= d1m) {
               lng1 = lng;
@@ -4404,7 +4435,7 @@ int wcsmix(
       // Recall saved world coordinates.
       *worldlng = lng;
       *worldlat = lat;
-      return WCSERR_SUCCESS;
+      return 0;
     }
 
     // Search for a crossing interval.
@@ -4430,7 +4461,7 @@ int wcsmix(
         // Recall saved world coordinates.
         *worldlng = lng;
         *worldlat = lat;
-        return WCSERR_SUCCESS;
+        return 0;
       }
 
       // Is it a crossing interval?
@@ -4468,7 +4499,7 @@ int wcsmix(
         // Recall saved world coordinates.
         *worldlng = lng;
         *worldlat = lat;
-        return WCSERR_SUCCESS;
+        return 0;
       }
 
       if (signbit(d0) == signbit(d)) {
@@ -4508,7 +4539,7 @@ int wcsccs(
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -4622,7 +4653,7 @@ int wcsccs(
   }
 
   // Update reference values in wcsprm.
-  wcs->flag = 0;
+  wcs->flag = (wcs->flag == WCSSET) ? 0 : 1;
   wcs->crval[wcs->lng] = lng2FP;
   wcs->crval[wcs->lat] = lat2FP;
   wcs->lonpole = phiP2;
@@ -4671,7 +4702,7 @@ int wcsccs(
   // Reset the struct.
   if ((status = wcsset(wcs))) return status;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -4690,7 +4721,7 @@ int wcssptr(
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
@@ -4724,7 +4755,7 @@ int wcssptr(
 
 
   // Translate keyvalues.
-  wcs->flag = 0;
+  wcs->flag = (wcs->flag == WCSSET) ? 0 : 1;
   wcs->cdelt[j] = cdelt;
   wcs->crval[j] = crval;
   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
@@ -4737,7 +4768,7 @@ int wcssptr(
   // Reset the struct.
   if ((status = wcsset(wcs))) return status;
 
-  return WCSERR_SUCCESS;
+  return 0;
 }
 
 //----------------------------------------------------------------------------

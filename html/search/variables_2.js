@@ -21,7 +21,7 @@ var searchData=
   ['crder_18',['crder',['../structwcsprm.html#a49eee6450b1a646d3fe01b8965a63af4',1,'wcsprm']]],
   ['crln_5fobs_19',['crln_obs',['../structauxprm.html#a8b058da5ec51c0521776cf96ce3a987a',1,'auxprm']]],
   ['crota_20',['crota',['../structwcsprm.html#af124a4259475ea355ced38e73a05363a',1,'wcsprm']]],
-  ['crpix_21',['crpix',['../structwcsprm.html#aadad828f07e3affd1511e533b00da19f',1,'wcsprm::crpix'],['../structlinprm.html#a3691ff3f40a0ba087637d30ffc87e6d0',1,'linprm::crpix']]],
+  ['crpix_21',['crpix',['../structlinprm.html#a3691ff3f40a0ba087637d30ffc87e6d0',1,'linprm::crpix'],['../structwcsprm.html#aadad828f07e3affd1511e533b00da19f',1,'wcsprm::crpix']]],
   ['crval_22',['crval',['../structspcprm.html#a2c5c2d97e6c5f617272834b1516c84de',1,'spcprm::crval'],['../structtabprm.html#a1ef3d0af652bb59fb838a6b01bb133e2',1,'tabprm::crval'],['../structwcsprm.html#a7a0a1ce2432cef9377f70367ea1fd18c',1,'wcsprm::crval']]],
   ['csyer_23',['csyer',['../structwcsprm.html#a15485177ea8bbacefc29a5a5cba98c8f',1,'wcsprm']]],
   ['ctype_24',['ctype',['../structwcsprm.html#ae1f462606974e1324cd38f143eda691e',1,'wcsprm']]],

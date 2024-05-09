@@ -180,7 +180,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -389,7 +389,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

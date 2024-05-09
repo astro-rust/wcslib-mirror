@@ -291,7 +291,7 @@ offset[3][]:   0.0000       0.0000       0.0000       0.0000
    m_maxdis: 0x<address>  (= maxdis)
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -624,7 +624,7 @@ offset[2][]:   124.00       132.00       0.0000
    m_maxdis: 0x<address>  (= maxdis)
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

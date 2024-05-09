@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* PGSBOX 8.2 - draw curvilinear coordinate axes for PGPLOT.
-* Copyright (C) 1997-2023, Mark Calabretta
+* PGSBOX 8.3 - draw curvilinear coordinate axes for PGPLOT.
+* Copyright (C) 1997-2024, Mark Calabretta
 *
 * This file is part of PGSBOX.
 *
@@ -20,10 +20,11 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: fscan.f,v 8.2.1.1 2023/11/16 10:05:59 mcalabre Exp mcalabre $
+* $Id: fscan.F,v 8.3 2024/05/08 16:02:38 mcalabre Exp $
 *=======================================================================
 *
-* FSCAN defines an azimuth/frequency coordinate system for PGSBOX.
+* FSCAN defines an azimuth/frequency coordinate system for the PGSBOX
+* test programs (only).
 *
 * Given:
 *   OPCODE    I         Transformation code:
@@ -44,9 +45,9 @@
 *
 *   NLD       I         Number of elements in NLDPRM (=7).
 *
-*   NLCPRM    C(NLC)*1  Character array (ignored).
+*   NLCPRM    C(NLC)*1  Character array (not used).
 *
-*   NLIPRM    I(NLI)    Integer array (ignored).
+*   NLIPRM    I(NLI)    Integer array (not used).
 *
 * Given and/or returned:
 *   NLDPRM    D(NLD)    Double precision coefficients (see below).
@@ -81,12 +82,35 @@
 *     - (7)  Rate of change of NLDPRM(4) with x-pixel
 *
 *=======================================================================
+#ifdef BINDC
+      SUBROUTINE FSCAN_ (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
+     :   WORLD, PIXEL, CONTRL, CONTXT, IERR) BIND (C)
+
+      USE, INTRINSIC :: ISO_C_BINDING
+
+      INTEGER (KIND=C_INT) :: OPCODE, NLC, NLI, NLD
+      CHARACTER (KIND=C_CHAR, LEN=1) :: NLCPRM(NLC)
+      INTEGER (KIND=C_INT) :: NLIPRM(NLI)
+      REAL (KIND=C_DOUBLE) :: NLDPRM(NLD), WORLD(2), PIXEL(2)
+      INTEGER (KIND=C_INT) :: CONTRL
+      REAL (KIND=C_DOUBLE) :: CONTXT(20)
+      INTEGER (KIND=C_INT) :: IERR
+#else
       SUBROUTINE FSCAN (OPCODE, NLC, NLI, NLD, NLCPRM, NLIPRM, NLDPRM,
      :   WORLD, PIXEL, CONTRL, CONTXT, IERR)
+
+      INTEGER OPCODE, NLC, NLI, NLD
+      CHARACTER NLCPRM(NLC)
+      INTEGER NLIPRM(NLI)
+      DOUBLE PRECISION NLDPRM(NLD), WORLD(2), PIXEL(2)
+      INTEGER CONTRL
+      DOUBLE PRECISION CONTXT(20)
+      INTEGER IERR
+#endif
 *-----------------------------------------------------------------------
-      INTEGER   CONTRL, IDUMMY, IERR, NLC, NLD, NLI, NLIPRM(NLI), OPCODE
-      DOUBLE PRECISION CONTXT(20), NLDPRM(NLD), PIXEL(2), S, WORLD(2)
-      CHARACTER CDUMMY, NLCPRM(NLC)*1
+      INTEGER   IDUMMY
+      DOUBLE PRECISION S
+      CHARACTER CDUMMY
 *-----------------------------------------------------------------------
 *     Circumvent "unused dummy argument" compiler warnings.
       CONTXT(1) = 0D0
