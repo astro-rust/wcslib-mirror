@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: spc.c,v 8.2.1.8 2024/05/10 14:35:39 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -173,7 +173,7 @@ int spcenq(const struct spcprm *spc, int enquiry)
   }
 
   if (enquiry & SPCENQ_BYP) {
-    if (0 < spc->flag || absflag < 100 || 1000 < absflag) return 0;
+    if (spc->flag != 1 && !(-1000 < spc->flag && spc->flag < -100)) return 0;
     answer = 1;
   }
 
