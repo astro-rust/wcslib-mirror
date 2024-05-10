@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcs.f,v 8.2.1.3 2024/05/06 15:34:47 mcalabre Exp $
+* $Id: twcs.f,v 8.2.1.4 2024/05/10 15:12:23 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -43,9 +43,9 @@
       INTEGER   NELEM
       PARAMETER (NELEM = 9)
 
+      LOGICAL   PASSED
       INTEGER   CHECK_ERROR, ETEST, I, J, K, LAT, LATIDX, LNG, LNGIDX,
-     :          NFAIL1, NFAIL2, SPCIDX, STAT(0:360), STATUS,
-     :          TEST_ERRORS
+     :          NFAIL(0:3), SPCIDX, STAT(0:360), STATUS, TEST_ERRORS
       DOUBLE PRECISION FREQ, IMG(NELEM,0:360), LAT1, LNG1, PHI(0:360),
      :          PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360), R, RESID,
      :          RESMAX, THETA(0:360), TIME, WORLD1(NELEM,0:360),
@@ -118,16 +118,40 @@
  20   FORMAT ('Testing closure of WCSLIB world coordinate ',
      :        'transformation routines (twcs.f)',/,
      :        '-------------------------------------------',
-     :        '--------------------------------')
+     :        '--------------------------------',/)
 
 
 *     This routine simulates the actions of a FITS header parser.
       STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
-      WRITE (*, 30) TOL
- 30   FORMAT (/,'Reporting tolerance',1PG8.1,' pixel.')
+*     Test WCSENQ - note that the struct is unset.
+      NFAIL(0) = 0
+      IF (WCSENQ(WCS, WCSENQ_MEM).EQ.0) THEN
+        NFAIL(0) = 1
+        WRITE (*, 30)
+ 30     FORMAT ('Unexpected result from WCSENQ: memory.')
+      END IF
 
+*     Put the struct in bypass mode (as a test).
+      STATUS = WCSPTI (WCS, WCS_FLAG, 1, 0, 0)
+      STATUS = WCSSET (WCS)
+      IF (STATUS.NE.0) THEN
+        WRITE (*, 40) STATUS
+ 40     FORMAT ('WCSSET ERROR',I3)
+      END IF
+
+*     Test WCSENQ.
+      IF (WCSENQ(WCS, WCSENQ_SET + WCSENQ_BYP).EQ.0) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 50)
+ 50     FORMAT ('Unexpected result from WCSENQ: set and bypass.')
+      END IF
+
+
+      IF (NFAIL(0).GT.0) WRITE (*, '()')
+      WRITE (*, 60) TOL
+ 60   FORMAT ('Reporting tolerance',1PG8.1,' pixel.')
 
 *     Get indices.
       STATUS = WCSGTI (WCS, WCS_LNG,  LNGIDX)
@@ -137,7 +161,7 @@
 *     Initialize non-celestial world coordinates.
       TIME = 1D0
       FREQ = 1.42040595D9 - 180D0 * 62500D0
-      DO 40 K = 0, 360
+      DO 70 K = 0, 360
         WORLD1(1,K) = 0D0
         WORLD1(2,K) = 0D0
         WORLD1(3,K) = 0D0
@@ -148,63 +172,63 @@
 
         WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
         FREQ = FREQ + 62500D0
- 40   CONTINUE
+ 70   CONTINUE
 
-      NFAIL1 = 0
+      NFAIL(1) = 0
       RESMAX = 0D0
-      DO 120 LAT = 90, -90, -1
+      DO 150 LAT = 90, -90, -1
         LAT1 = DBLE(LAT)
 
         K = 0
-        DO 50 LNG = -180, 180
+        DO 80 LNG = -180, 180
           LNG1 = DBLE(LNG)
 
           WORLD1(LNGIDX,K) = LNG1
           WORLD1(LATIDX,K) = LAT1
           K = K + 1
- 50     CONTINUE
+ 80     CONTINUE
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
      :                   PIXEL1, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 60) STATUS, LAT1
- 60       FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 90) STATUS, LAT1
+ 90       FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 150
         END IF
 
         STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
      :                   WORLD2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 70) STATUS, LAT1
- 70       FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 100) STATUS, LAT1
+ 100      FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 150
         END IF
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
      :                   PIXEL2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 80) STATUS, LAT1
- 80       FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 110) STATUS, LAT1
+ 110      FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 150
         END IF
 
-        DO 110 K = 0, 360
+        DO 140 K = 0, 360
           RESID = 0D0
-          DO 90 I = 1, NAXIS
+          DO 120 I = 1, NAXIS
             R = PIXEL2(I,K) - PIXEL1(I,K)
             RESID = RESID + R*R
- 90       CONTINUE
+ 120      CONTINUE
 
           RESID = SQRT(RESID)
           IF (RESID.GT.RESMAX) RESMAX = RESID
 
           IF (RESID.GT.TOL) THEN
-            NFAIL1 = NFAIL1 + 1
-            WRITE (*, 100) (WORLD1(I,K), I=1,NAXIS),
+            NFAIL(1) = NFAIL(1) + 1
+            WRITE (*, 130) (WORLD1(I,K), I=1,NAXIS),
      :                     (PIXEL1(I,K), I=1,NAXIS),
      :                     (WORLD2(I,K), I=1,NAXIS),
      :                     (PIXEL2(I,K), I=1,NAXIS)
- 100        FORMAT (/,'Closure error:',/,
+ 130        FORMAT (/,'Closure error:',/,
      :                'world1:',4F18.12,/,
      :                'pixel1:',4F18.12,/,
      :                'world2:',4F18.12,/,
@@ -212,46 +236,60 @@
           END IF
 
           LNG1 = LNG1 + 1D0
- 110    CONTINUE
- 120  CONTINUE
+ 140    CONTINUE
+ 150  CONTINUE
 
-      WRITE (*, 130) RESMAX
- 130  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
+      WRITE (*, 160) RESMAX
+ 160  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
      :        ' pixel.')
 
 
 *     Test WCSERR.
-      WRITE (*, 140)
- 140  FORMAT (//,'IGNORE messages marked with ''OK'', they test ',
-     :           'WCSERR: ')
+      WRITE (*, 170)
+ 170  FORMAT (/,'IGNORE messages marked with ''OK'', they test ',
+     :          'WCSERR: ')
 
       STATUS = WCSERR_ENABLE(1)
 
-*     Test 1.
+*     Test 1 - take it out of bypass mode, so now WCSSET should fail.
       STATUS = WCSPTD (WCS, WCS_PV, UNDEFINED, PVI(3), PVM(3))
+      STATUS = WCSPTI (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSSET (WCS)
-      NFAIL2 = CHECK_ERROR (WCS, STATUS, WCSERR_BAD_PARAM,
-     :                      'Invalid parameter value')
+      NFAIL(3) = CHECK_ERROR (WCS, STATUS, WCSERR_BAD_PARAM,
+     :                        'Invalid parameter value')
 
-      NFAIL2 = NFAIL2 + TEST_ERRORS()
+      NFAIL(3) = NFAIL(3) + TEST_ERRORS()
 
-      IF (NFAIL1.NE.0 .OR. NFAIL2.NE.0) THEN
-        IF (NFAIL1.NE.0) THEN
-          WRITE (*, 150) NFAIL1
- 150      FORMAT (/,'FAIL:',I5,' closure residuals exceed reporting ',
-     :      'tolerance.')
-        END IF
+      WRITE (*, '()')
 
-        IF (NFAIL2.NE.0) THEN
-          WRITE (*, 160) NFAIL2
- 160      FORMAT ('FAIL:',I5,' error messages differ from that ',
-     :      'expected.')
-        END IF
-      ELSE
-        WRITE (*, 170)
- 170    FORMAT (/,'PASS: All closure residuals are within reporting ',
-     :    'tolerance.',/,'PASS: All error messages reported as ',
+      PASSED = .TRUE.
+      IF (NFAIL(0).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 180)
+ 180    FORMAT ('FAIL: Unexpected result from WCSENQ.')
+      END IF
+
+      IF (NFAIL(1).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 190) NFAIL(1)
+ 190    FORMAT ('FAIL:',I5,' closure residuals exceed reporting ',
+     :    'tolerance.')
+      END IF
+
+      IF (NFAIL(3).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 200) NFAIL(3)
+ 200    FORMAT ('FAIL:',I5,' error messages differ from that ',
      :    'expected.')
+      END IF
+
+      IF (PASSED) THEN
+        WRITE (*, 210)
+ 210    FORMAT (
+     :    'PASS: Enquiry results returned as expected',/,
+     :    'PASS: All closure residuals are within reporting ',
+     :           'tolerance.',/,
+     :    'PASS: All error messages reported as expected.')
       END IF
 
 
@@ -309,13 +347,6 @@
       DO 30 K = 1, NPV
          STATUS = WCSPTD (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
  30   CONTINUE
-
-*     Extract information from the FITS header.
-      STATUS = WCSSET (WCS)
-      IF (STATUS.NE.0) THEN
-         WRITE (*, 40) STATUS
- 40      FORMAT ('WCSSET ERROR',I3)
-      END IF
 
       END
 
