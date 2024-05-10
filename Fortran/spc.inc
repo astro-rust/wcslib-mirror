@@ -19,19 +19,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: spc.inc,v 8.2.1.3 2024/05/06 15:30:39 mcalabre Exp $
+* $Id: spc.inc,v 8.2.1.4 2024/05/10 14:49:06 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
      :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
-     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCENQ,  SPCPRT,  SPCPERR,
      :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
       INTEGER   SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
      :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
-     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCENQ,  SPCPRT,  SPCPERR,
      :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
@@ -62,6 +62,12 @@
       PARAMETER (SPC_W       = 200)
       PARAMETER (SPC_ISGRISM = 201)
       PARAMETER (SPC_ERR     = 202)
+
+*     Codes used by SPCENQ.
+      INTEGER   SPCENQ_SET, SPCENQ_BYP
+
+      PARAMETER (SPCENQ_SET = 2)
+      PARAMETER (SPCENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   SPCERR_NO_CHANGE, SPCERR_SUCCESS, SPCERR_NULL_POINTER,
