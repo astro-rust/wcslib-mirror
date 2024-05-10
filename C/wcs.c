@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.8 2024/05/10 14:38:48 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2035,7 +2035,7 @@ int wcsenq(const struct wcsprm *wcs, int enquiry)
   }
 
   if (enquiry & WCSENQ_BYP) {
-    if (wcs->flag != -WCSSET) return 0;
+    if (wcs->flag != 1 && wcs->flag != -WCSSET) return 0;
     answer = 1;
   }
 
