@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.2.1.6 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: lin.c,v 8.2.1.7 2024/05/10 14:32:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -507,7 +507,7 @@ int linenq(const struct linprm *lin, int enquiry)
   }
 
   if (enquiry & LINENQ_BYP) {
-    if (lin->flag != -LINSET) return 0;
+    if (lin->flag != 1 && lin->flag != -LINSET) return 0;
     answer = 1;
   }
 
