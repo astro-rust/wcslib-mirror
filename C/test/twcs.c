@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 8.2.1.2 2024/04/02 14:06:10 mcalabre Exp $
+  $Id: twcs.c,v 8.2.1.3 2024/05/10 05:03:54 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -36,6 +36,8 @@
 #include <wcslib.h>
 #include <wcsconfig_tests.h>
 
+
+#define NELEM 9
 
 void parser(struct wcsprm *);
 int  check_error(struct wcsprm *, int, int, char *);
@@ -70,16 +72,7 @@ int itest = 0;
 int main()
 
 {
-#define NELEM 9
-
-  char   ok[] = "", mismatch[] = " (WARNING, mismatch)", *s;
-  int    i, k, lat, lng, nFail1 = 0, nFail2 = 0, stat[361], status, ver[3];
-  double freq, img[361][NELEM], lat1, lng1, phi[361], pixel1[361][NELEM],
-         pixel2[361][NELEM], r, resid, residmax, theta[361], time,
-         world1[361][NELEM], world2[361][NELEM];
-  struct wcsprm *wcs;
-
-
+  int ver[3];
   printf("WCSLIB version number: %s", wcslib_version(ver));
   printf(" (%d,%d,%d)\n\n", ver[0], ver[1], ver[2]);
 
@@ -89,6 +82,7 @@ int main()
          "-----------------\n");
 
   // List status return messages.
+  int status;
   printf("\nList of wcs status return values:\n");
   for (status = 1; status <= 13; status++) {
     printf("%4d: %s.\n", status, wcs_errmsg[status]);
@@ -113,7 +107,8 @@ int main()
 
   printf("\nSize of structs (bytes/ints):\n");
 
-  s = (sizeof(struct auxprm) == sizeof(int)*AUXLEN) ? ok : mismatch;
+  char ok[] = "", mismatch[] = " (WARNING, mismatch)";
+  char *s = (sizeof(struct auxprm) == sizeof(int)*AUXLEN) ? ok : mismatch;
   printf("         auxprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct auxprm),
          AUXLEN, s);
 
@@ -196,7 +191,7 @@ int main()
 
 
   // The following routine simulates the actions of a FITS header parser.
-  wcs = malloc(sizeof(struct wcsprm));
+  struct wcsprm *wcs = malloc(sizeof(struct wcsprm));
   wcs->flag = -1;
   parser(wcs);
 
@@ -204,9 +199,10 @@ int main()
 
 
   // Initialize non-celestial world coordinates.
-  time = 1.0;
-  freq = 1.42040595e9 - 180.0 * 62500.0;
-  for (k = 0; k < 361; k++) {
+  double time = 1.0;
+  double freq = 1.42040595e9 - 180.0 * 62500.0;
+  double world1[361][NELEM], world2[361][NELEM];
+  for (int k = 0; k < 361; k++) {
     world1[k][0] = 0.0;
     world1[k][1] = 0.0;
     world1[k][2] = 0.0;
@@ -219,12 +215,16 @@ int main()
     freq += 62500.0;
   }
 
-  residmax = 0.0;
-  for (lat = 90; lat >= -90; lat--) {
-    lat1 = (double)lat;
+  int nFail1 = 0, nFail2 = 0, stat[361];
+  double residmax = 0.0;
+  double img[361][NELEM], pixel1[361][NELEM], pixel2[361][NELEM];
+  double phi[361], theta[361];
+  for (int lat = 90; lat >= -90; lat--) {
+    double lat1 = (double)lat;
 
+    int k, lng;
     for (lng = -180, k = 0; lng <= 180; lng++, k++) {
-      lng1 = (double)lng;
+      double lng1 = (double)lng;
 
       world1[k][wcs->lng] = lng1;
       world1[k][wcs->lat] = lat1;
@@ -252,9 +252,9 @@ int main()
     }
 
     for (k = 0; k < 361; k++) {
-      resid = 0.0;
-      for (i = 0; i < NAXIS; i++) {
-        r = pixel2[k][i] - pixel1[k][i];
+      double resid = 0.0;
+      for (int i = 0; i < NAXIS; i++) {
+        double r = pixel2[k][i] - pixel1[k][i];
         resid += r*r;
       }
 
@@ -325,9 +325,6 @@ void parser(wcs)
 struct wcsprm *wcs;
 
 {
-  int i, j;
-  double *pcij;
-
   // In practice a parser would read the FITS header until it encountered
   // the NAXIS keyword which must occur near the start, before any of the
   // WCS keywords.  It would then use wcsini() to allocate memory for
@@ -340,26 +337,26 @@ struct wcsprm *wcs;
   // loading their values into the appropriate elements of the wcsprm
   // struct.
 
-  for (j = 0; j < NAXIS; j++) {
+  for (int j = 0; j < NAXIS; j++) {
     wcs->crpix[j] = CRPIX[j];
   }
 
-  pcij = wcs->pc;
-  for (i = 0; i < NAXIS; i++) {
-    for (j = 0; j < NAXIS; j++) {
+  double *pcij = wcs->pc;
+  for (int i = 0; i < NAXIS; i++) {
+    for (int j = 0; j < NAXIS; j++) {
       *(pcij++) = PC[i][j];
     }
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs->cdelt[i] = CDELT[i];
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     strcpy(wcs->ctype[i], &CTYPE[i][0]);
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs->crval[i] = CRVAL[i];
   }
 
@@ -370,7 +367,7 @@ struct wcsprm *wcs;
   wcs->restwav = RESTWAV;
 
   wcs->npv = NPV;
-  for (i = 0; i < NPV; i++) {
+  for (int i = 0; i < NPV; i++) {
     wcs->pv[i] = PV[i];
   }
 
@@ -386,10 +383,9 @@ struct wcsprm *wcs;
 
 int check_error(struct wcsprm *wcs, int status, int exstatus, char *exmsg)
 {
-  const char *errmsg = (status ? (wcs->err)->msg : "");
-
   wcsprintf("\nTest %d...\n", ++itest);
 
+  const char *errmsg = (status ? (wcs->err)->msg : "");
   if (status == exstatus && strcmp(errmsg, exmsg) == 0) {
     wcsperr(wcs, "OK: ");
     wcsprintf("...succeeded.\n");
@@ -408,10 +404,7 @@ int check_error(struct wcsprm *wcs, int status, int exstatus, char *exmsg)
 int test_errors()
 
 {
-  const char *(multiple_cubeface[2]) = {"CUBEFACE", "CUBEFACE"};
-  const char *(projection_code[2])   = {"RA---FOO", "DEC--BAR"};
-  const char *(unmatched[2])         = {"RA---TAN", "FREQ-LOG"};
-  int i, nFail = 0, status;
+  int nFail = 0, status;
   struct wcsprm wcs;
 
   // Test 2.
@@ -426,7 +419,8 @@ int test_errors()
   nFail += check_error(&wcs, status, WCSERR_SUCCESS, "");
 
   // Test 4.
-  for (i = 0; i < 2; i++) {
+  const char *(multiple_cubeface[2]) = {"CUBEFACE", "CUBEFACE"};
+  for (int i = 0; i < 2; i++) {
     strcpy(wcs.ctype[i], &multiple_cubeface[i][0]);
   }
   status = wcsset(&wcs);
@@ -434,9 +428,10 @@ int test_errors()
              "Multiple CUBEFACE axes (in CTYPE1 and CTYPE2)");
 
   // Test 5.
+  const char *(projection_code[2])   = {"RA---FOO", "DEC--BAR"};
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
-  for (i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; i++) {
     strcpy(wcs.ctype[i], &projection_code[i][0]);
   }
   status = wcsset(&wcs);
@@ -444,9 +439,10 @@ int test_errors()
              "Unrecognized projection code (FOO in CTYPE1)");
 
   // Test 6.
+  const char *(unmatched[2])         = {"RA---TAN", "FREQ-LOG"};
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
-  for (i = 0; i < 2; i++) {
+  for (int i = 0; i < 2; i++) {
     strcpy(wcs.ctype[i], &unmatched[i][0]);
   }
   status = wcsset(&wcs);
