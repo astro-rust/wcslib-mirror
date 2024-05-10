@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: cel.c,v 8.2.1.8 2024/05/10 14:30:01 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -139,7 +139,7 @@ int celenq(const struct celprm *cel, int enquiry)
   }
 
   if (enquiry & CELENQ_BYP) {
-    if (cel->flag != -CELSET) return 0;
+    if (cel->flag != 1 && cel->flag != -CELSET) return 0;
     answer = 1;
   }
 
