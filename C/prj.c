@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: prj.c,v 8.2.1.8 2024/05/10 14:34:04 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -233,7 +233,7 @@ int prjenq(const struct prjprm *prj, int enquiry)
   }
 
   if (enquiry & PRJENQ_BYP) {
-    if (0 < prj->flag || absflag < 100 || 1000 < absflag) return 0;
+    if (prj->flag != 1 && !(-1000 < prj->flag && prj->flag < -100)) return 0;
     answer = 1;
   }
 
