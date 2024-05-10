@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.2.1.7 2024/05/08 15:39:34 mcalabre Exp $
+  $Id: dis.c,v 8.2.1.8 2024/05/10 14:31:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -528,7 +528,7 @@ int disenq(const struct disprm *dis, int enquiry)
   }
 
   if (enquiry & DISENQ_BYP) {
-    if (dis->flag != -DISSET) return 0;
+    if (dis->flag != 1 && dis->flag != -DISSET) return 0;
     answer = 1;
   }
 
