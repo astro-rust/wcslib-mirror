@@ -19,19 +19,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: prj.inc,v 8.2.1.3 2024/05/06 15:30:39 mcalabre Exp $
+* $Id: prj.inc,v 8.2.1.4 2024/05/10 14:47:46 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
-     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
-     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
-     :          PRJSET, PRJX2S,  PRJS2X
+      EXTERNAL  PRJPUT,  PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET,  PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI,  PRJFREE, PRJSIZE, PRJENQ, PRJPRT, PRJPERR,
+     :          PRJBCHK, PRJSET,  PRJX2S,  PRJS2X
 
-      INTEGER   PRJPUT, PRJPTC,  PRJPTD,  PRJPTI,
-     :          PRJGET, PRJGTC,  PRJGTD,  PRJGTI,
-     :          PRJINI, PRJFREE, PRJSIZE, PRJPRT, PRJPERR, PRJBCHK,
-     :          PRJSET, PRJX2S,  PRJS2X
+      INTEGER   PRJPUT,  PRJPTC,  PRJPTD,  PRJPTI,
+     :          PRJGET,  PRJGTC,  PRJGTD,  PRJGTI,
+     :          PRJINI,  PRJFREE, PRJSIZE, PRJENQ, PRJPRT, PRJPERR,
+     :          PRJBCHK, PRJSET,  PRJX2S,  PRJS2X
 
       EXTERNAL  AZPSET, AZPX2S, AZPS2X,    PARSET, PARX2S, PARS2X,
      :          SZPSET, SZPX2S, SZPS2X,    MOLSET, MOLX2S, MOLS2X,
@@ -116,6 +116,12 @@
       PARAMETER (PRJ_POLYCONIC         = 6)
       PARAMETER (PRJ_QUADCUBE          = 7)
       PARAMETER (PRJ_HEALPIX           = 8)
+
+*     Codes used by PRJENQ.
+      INTEGER   PRJENQ_SET, PRJENQ_BYP
+
+      PARAMETER (PRJENQ_SET = 2)
+      PARAMETER (PRJENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   PRJERR_SUCCESS, PRJERR_NULL_POINTER, PRJERR_BAD_PARAM,
