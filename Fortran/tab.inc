@@ -19,17 +19,17 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tab.inc,v 8.2.1.3 2024/05/06 15:30:39 mcalabre Exp $
+* $Id: tab.inc,v 8.2.1.4 2024/05/10 14:50:24 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
-      EXTERNAL  TABPUT, TABPTD,  TABPTI, TABGET, TABGTD,  TABGTI,
-     :          TABINI, TABMEM,  TABCPY, TABCMP, TABFREE, TABSIZE,
-     :          TABPRT, TABPERR, TABSET, TABX2S, TABS2X
+      EXTERNAL  TABPUT, TABPTD, TABPTI,  TABGET, TABGTD,  TABGTI,
+     :          TABINI, TABMEM, TABCPY,  TABCMP, TABFREE, TABSIZE,
+     :          TABENQ, TABPRT, TABPERR, TABSET, TABX2S, TABS2X
 
-      INTEGER   TABPUT, TABPTD,  TABPTI, TABGET, TABGTD,  TABGTI,
-     :          TABINI, TABMEM,  TABCPY, TABCMP, TABFREE, TABSIZE,
-     :          TABPRT, TABPERR, TABSET, TABX2S, TABS2X
+      INTEGER   TABPUT, TABPTD, TABPTI,  TABGET, TABGTD,  TABGTI,
+     :          TABINI, TABMEM, TABCPY,  TABCMP, TABFREE, TABSIZE,
+     :          TABENQ, TABPRT, TABPERR, TABSET, TABX2S, TABS2X
 
 *     Length of the TABPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 24 on 32-bit machines.
@@ -58,6 +58,13 @@
       PARAMETER (TAB_DELTA   = 203)
       PARAMETER (TAB_EXTREMA = 204)
       PARAMETER (TAB_ERR     = 205)
+
+*     Codes used by TABENQ.
+      INTEGER   TABENQ_MEM, TABENQ_SET, TABENQ_BYP
+
+      PARAMETER (TABENQ_MEM = 1)
+      PARAMETER (TABENQ_SET = 2)
+      PARAMETER (TABENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   TABERR_SUCCESS, TABERR_NULL_POINTER, TABERR_MEMORY,
