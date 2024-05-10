@@ -19,18 +19,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: cel.inc,v 8.2.1.3 2024/05/06 15:30:39 mcalabre Exp $
+* $Id: cel.inc,v 8.2.1.4 2024/05/10 14:43:13 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  CELPUT, CELPTC,  CELPTD,  CELPTI,
      :          CELGET, CELGTC,  CELGTD,  CELGTI,
-     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
+     :          CELINI, CELFREE, CELSIZE, CELENQ, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
       INTEGER   CELPUT, CELPTC,  CELPTD,  CELPTI,
      :          CELGET, CELGTC,  CELGTD,  CELGTI,
-     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
+     :          CELINI, CELFREE, CELSIZE, CELENQ, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
 *     Length of the CELPRM data structure (INTEGER array) on 64-bit
@@ -56,6 +56,12 @@
       PARAMETER (CEL_LATPRQ = 201)
       PARAMETER (CEL_ISOLAT = 202)
       PARAMETER (CEL_ERR    = 203)
+
+*     Codes used by CELENQ.
+      INTEGER   CELENQ_SET, CELENQ_BYP
+
+      PARAMETER (CELENQ_SET = 2)
+      PARAMETER (CELENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   CELERR_SUCCESS, CELERR_NULL_POINTER, CELERR_BAD_PARAM,
