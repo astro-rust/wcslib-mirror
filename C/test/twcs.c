@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 8.2.1.3 2024/05/10 05:03:54 mcalabre Exp $
+  $Id: twcs.c,v 8.2.1.4 2024/05/10 14:25:46 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -168,6 +168,8 @@ int main()
   printf("         wcsprm:%5"MODZ"u /%4"MODZ"u%s\n", sizeof(struct wcsprm),
          WCSLEN, s);
 
+  printf("\n");
+
 
   // Set the PVi_ma keyvalues for the longitude axis.
   //------------------------------------------------------------
@@ -195,8 +197,28 @@ int main()
   wcs->flag = -1;
   parser(wcs);
 
-  printf("\nReporting tolerance %5.1g pixel.\n", tol);
+  // Test wcsenq() - note that the struct is unset.
+  int nFail0 = 0;
+  if (!wcsenq(wcs, WCSENQ_MEM)) {
+    nFail0++;
+    printf("Unexpected result from wcsenq(): memory.\n");
+  }
 
+  // Put the struct in bypass mode (as a test).
+  wcs->flag = 1;
+  if (wcsset(wcs)) {
+    wcsperr(wcs, "");
+  }
+
+  // Test wcsenq().
+  if (!wcsenq(wcs, WCSENQ_SET | WCSENQ_BYP)) {
+    nFail0++;
+    printf("Unexpected result from wcsenq(): set and bypass.\n");
+  }
+
+
+  if (nFail0) printf("\n");
+  printf("Reporting tolerance %5.1g pixel.\n", tol);
 
   // Initialize non-celestial world coordinates.
   double time = 1.0;
@@ -215,7 +237,7 @@ int main()
     freq += 62500.0;
   }
 
-  int nFail1 = 0, nFail2 = 0, stat[361];
+  int nFail1 = 0, stat[361];
   double residmax = 0.0;
   double img[361][NELEM], pixel1[361][NELEM], pixel2[361][NELEM];
   double phi[361], theta[361];
@@ -279,34 +301,62 @@ int main()
   printf("wcsp2s/wcss2p: Maximum closure residual = %.1e pixel.\n", residmax);
 
 
+  // The wcsprm is set in bypass mode (above), so wcsset() should return
+  // immediately and hence not fail.
+  int nFail2 = 0;
+  wcs->pv[2].value = UNDEFINED;
+  if (status = wcsset(wcs)) {
+    nFail2 = 1;
+    printf("\nBypass mode failure in wcsset().\n");
+  }
+
+
   // Test wcserr and wcsprintf() as well.
-  nFail2 = 0;
   wcsprintf_set(stdout);
-  wcsprintf("\n\nIGNORE messages marked with 'OK', they test wcserr "
+  wcsprintf("\nIGNORE messages marked with 'OK', they test wcserr "
     "(and wcsprintf):\n");
 
   wcserr_enable(1);
 
-  // Test 1.
+  // Test 1 - take it out of bypass mode, so now wcsset() should fail.
+  int nFail3 = 0;
   wcs->pv[2].value = UNDEFINED;
+  wcs->flag = 0;
   status = wcsset(wcs);
-  nFail2 += check_error(wcs, status, WCSERR_BAD_PARAM,
+  nFail3 += check_error(wcs, status, WCSERR_BAD_PARAM,
                         "Invalid parameter value");
 
-  nFail2 += test_errors();
+  nFail3 += test_errors();
 
 
-  if (nFail1 || nFail2) {
-    if (nFail1) {
-      printf("\nFAIL: %d closure residuals exceed reporting tolerance.\n",
-        nFail1);
-    }
+  printf("\n");
+  int success = 1;
+  if (nFail0) {
+    success = 0;
+    printf("FAIL: Unexpected result%s from wcsenq().\n",
+           (nFail0 = 1) ? "" : "s");
+  }
 
-    if (nFail2) {
-      printf("FAIL: %d error messages differ from that expected.\n", nFail2);
-    }
-  } else {
-    printf("\nPASS: All closure residuals are within reporting tolerance.\n");
+  if (nFail1) {
+    success = 0;
+    printf("FAIL: %d closure residuals exceed reporting tolerance.\n",
+      nFail1);
+  }
+
+  if (nFail2) {
+    success = 0;
+    printf("FAIL: Bypass mode failure in wcsset().\n");
+  }
+
+  if (nFail3) {
+    success = 0;
+    printf("FAIL: %d error messages differ from that expected.\n", nFail3);
+  }
+
+  if (success) {
+    printf("PASS: Enquiry results returned as expected.\n");
+    printf("PASS: All closure residuals are within reporting tolerance.\n");
+    printf("PASS: wcsset() in bypass mode operated as expected.\n");
     printf("PASS: All error messages reported as expected.\n");
   }
 
@@ -315,7 +365,7 @@ int main()
   wcsfree(wcs);
   free(wcs);
 
-  return nFail1 + nFail2;
+  return nFail0 + nFail1 + nFail2 + nFail3;
 }
 
 //----------------------------------------------------------------------------
@@ -369,11 +419,6 @@ struct wcsprm *wcs;
   wcs->npv = NPV;
   for (int i = 0; i < NPV; i++) {
     wcs->pv[i] = PV[i];
-  }
-
-  // Extract information from the FITS header.
-  if (wcsset(wcs)) {
-    wcsperr(wcs, "");
   }
 
   return;
