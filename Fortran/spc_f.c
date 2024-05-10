@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc_f.c,v 8.2.1.3 2024/05/06 15:17:33 mcalabre Exp $
+  $Id: spc_f.c,v 8.2.1.4 2024/05/10 15:03:53 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -43,6 +43,7 @@
 #define spcini_  F77_FUNC(spcini,  SPCINI)
 #define spcfree_ F77_FUNC(spcfree, SPCFREE)
 #define spcsize_ F77_FUNC(spcsize, SPCSIZE)
+#define spcenq_  F77_FUNC(spcenq,  SPCENQ)
 #define spcprt_  F77_FUNC(spcprt,  SPCPRT)
 #define spcperr_ F77_FUNC(spcperr, SPCPERR)
 #define spcset_  F77_FUNC(spcset,  SPCSET)
@@ -112,18 +113,18 @@
 int spcput_(int *spc, const int *what, const void *value, const int *m)
 
 {
-  const char *cvalp;
-  const int  *ivalp;
-  const double *dvalp;
-  struct spcprm *spcp;
-
   // Cast pointers.
-  spcp  = (struct spcprm *)spc;
-  cvalp = (const char *)value;
-  ivalp = (const int *)value;
-  dvalp = (const double *)value;
+  struct spcprm *spcp = (struct spcprm *)spc;
+  const char   *cvalp = (const char *)value;
+  const int    *ivalp = (const int *)value;
+  const double *dvalp = (const double *)value;
 
-  spcp->flag = 0;
+  if (spcp->flag == 1 || spcp->flag < 0) {
+    // Preserve bypass mode.
+    spcp->flag = 1;
+  } else {
+    spcp->flag = 0;
+  }
 
   switch (*what) {
   case SPC_FLAG:
@@ -178,19 +179,11 @@ int spcpti_(int *spc, const int *what, const int *value, const int *m)
 int spcget_(const int *spc, const int *what, void *value)
 
 {
-  unsigned int l;
-  int  m;
-  char *cvalp;
-  int  *ivalp;
-  double *dvalp;
-  const int *ispcp;
-  const struct spcprm *spcp;
-
   // Cast pointers.
-  spcp  = (const struct spcprm *)spc;
-  cvalp = (char *)value;
-  ivalp = (int *)value;
-  dvalp = (double *)value;
+  const struct spcprm *spcp = (const struct spcprm *)spc;
+  char   *cvalp = (char *)value;
+  int    *ivalp = (int *)value;
+  double *dvalp = (double *)value;
 
   switch (*what) {
   case SPC_FLAG:
@@ -212,12 +205,12 @@ int spcget_(const int *spc, const int *what, void *value)
     *dvalp = spcp->restwav;
     break;
   case SPC_PV:
-    for (m = 0; m < 7; m++) {
+    for (int m = 0; m < 7; m++) {
       *(dvalp++) = spcp->pv[m];
     }
     break;
   case SPC_W:
-    for (m = 0; m < 6; m++) {
+    for (int m = 0; m < 6; m++) {
       *(dvalp++) = spcp->w[m];
     }
     break;
@@ -227,12 +220,12 @@ int spcget_(const int *spc, const int *what, void *value)
   case SPC_ERR:
     // Copy the contents of the wcserr struct.
     if (spcp->err) {
-      ispcp = (int *)(spcp->err);
-      for (l = 0; l < ERRLEN; l++) {
+      const int *ispcp = (int *)(spcp->err);
+      for (size_t l = 0; l < ERRLEN; l++) {
         *(ivalp++) = *(ispcp++);
       }
     } else {
-      for (l = 0; l < ERRLEN; l++) {
+      for (size_t l = 0; l < ERRLEN; l++) {
         *(ivalp++) = 0;
       }
     }
@@ -285,6 +278,14 @@ int spcsize_(const int *spc, int sizes[2])
 
 //----------------------------------------------------------------------------
 
+int spcenq_(const int *spc, int *enquiry)
+
+{
+  return spcenq((const struct spcprm *)spc, *enquiry);
+}
+
+//----------------------------------------------------------------------------
+
 int spcprt_(const int *spc)
 
 {
@@ -304,13 +305,12 @@ int spcprt_(const int *spc)
 int spcperr_(int *spc, const char prefix[72])
 
 {
-  char prefix_[73];
-  wcsutil_strcvt(72, '\0', 1, prefix, prefix_);
-
   // This may or may not force the Fortran I/O buffers to be flushed.
   // If not, try CALL FLUSH(6) before calling SPCPERR in the Fortran code.
   fflush(NULL);
 
+  char prefix_[73];
+  wcsutil_strcvt(72, '\0', 1, prefix, prefix_);
   return wcserr_prt(((struct spcprm *)spc)->err, prefix_);
 }
 
