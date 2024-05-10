@@ -19,22 +19,22 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 8.2.1.3 2024/05/06 15:29:11 mcalabre Exp $
+* $Id: wcs.inc,v 8.2.1.4 2024/05/10 14:51:44 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
      :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
      :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
-     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
-     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSENQ, WCSPRT,
+     :          WCSPERR, WCSBCHK, WCSSET,  WCSP2S,  WCSS2P, WCSMIX,
      :          WCSCCS,  WCSSPTR, WCSCOPY
 
       INTEGER   WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
      :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
-     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB,  WCSCOMPARE,
-     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
-     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSENQ, WCSPRT,
+     :          WCSPERR, WCSBCHK, WCSSET,  WCSP2S,  WCSS2P, WCSMIX,
      :          WCSCCS,  WCSSPTR, WCSCOPY
 
 *     Note that the Fortran API differs from that of the C function.
@@ -193,6 +193,13 @@
       PARAMETER (WCSCOMPARE_ANCILLARY = 1)
       PARAMETER (WCSCOMPARE_TILING    = 2)
       PARAMETER (WCSCOMPARE_CRPIX     = 4)
+
+*     Codes used by WCSENQ.
+      INTEGER   WCSENQ_MEM, WCSENQ_SET, WCSENQ_BYP
+
+      PARAMETER (WCSENQ_MEM = 1)
+      PARAMETER (WCSENQ_SET = 2)
+      PARAMETER (WCSENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   WCSERR_SUCCESS, WCSERR_NULL_POINTER, WCSERR_MEMORY,
