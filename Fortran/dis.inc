@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 8.2.1.3 2024/05/06 15:30:39 mcalabre Exp $
+* $Id: dis.inc,v 8.2.1.4 2024/05/10 14:44:48 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -27,7 +27,7 @@
      :          DISPUT, DISPTC,  DISPTD,  DISPTI,
      :          DISGET, DISGTC,  DISGTD,  DISGTI,
      :          DISNDP, DPFILL,  DPKEYI,  DPKEYD,
-     :          DISINI, DISINIT, DISCPY,  DISFREE, DISSIZE,
+     :          DISINI, DISINIT, DISCPY,  DISFREE, DISSIZE, DISENQ,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P,  DISWARP
 
@@ -35,7 +35,7 @@
      :          DISPUT, DISPTC,  DISPTD, DISPTI,
      :          DISGET, DISGTC,  DISGTD, DISGTI,
      :          DISNDP, DPFILL,  DPKEYI, DPKEYD,
-     :          DISINI, DISINIT, DISCPY, DISFREE, DISSIZE,
+     :          DISINI, DISINIT, DISCPY, DISFREE, DISSIZE, DISENQ,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P, DISWARP
 
@@ -72,6 +72,13 @@
       PARAMETER (DIS_INAXIS = 207)
       PARAMETER (DIS_NDIS   = 208)
       PARAMETER (DIS_ERR    = 209)
+
+*     Codes used by DISENQ.
+      INTEGER   DISENQ_MEM, DISENQ_SET, DISENQ_BYP
+
+      PARAMETER (DISENQ_MEM = 1)
+      PARAMETER (DISENQ_SET = 2)
+      PARAMETER (DISENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   DISERR_SUCCESS, DISERR_NULL_POINTER, DISERR_MEMORY,
