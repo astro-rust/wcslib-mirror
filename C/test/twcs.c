@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 8.2.1.4 2024/05/10 14:25:46 mcalabre Exp $
+  $Id: twcs.c,v 8.2.1.5 2024/05/10 15:24:18 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -305,7 +305,7 @@ int main()
   // immediately and hence not fail.
   int nFail2 = 0;
   wcs->pv[2].value = UNDEFINED;
-  if (status = wcsset(wcs)) {
+  if ((status = wcsset(wcs))) {
     nFail2 = 1;
     printf("\nBypass mode failure in wcsset().\n");
   }
