@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.2.1.8 2024/05/10 14:30:01 mcalabre Exp $
+  $Id: cel.c,v 8.2.1.9 2024/05/13 04:57:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -244,6 +244,7 @@ int celset(struct celprm *cel)
     celprj->theta0 = UNDEFINED;
   }
 
+  celprj->flag = 0;
   if ((status = prjset(celprj))) {
     return wcserr_set(CEL_ERRMSG(cel_prjerr[status]));
   }
