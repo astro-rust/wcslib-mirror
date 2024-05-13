@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.h,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: wcsutil.h,v 8.2.1.3 2024/05/13 14:32:04 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -461,10 +461,31 @@
 *   value     double[2] The double value, split into integer and fractional
 *                       parts, parsed from the string.
 *
+*
+* wcsutil_fletcher32() - Compute the Fletcher-32 checksum
+* -------------------------------------------------------
+* INTERNAL USE ONLY.
+*
+* wcsutil_fletcher32() computes the Fletcher-32 checksum for a sequence of
+* 16-bit words.  The algorithm is described in a Wikipedia article
+* (https://en.wikipedia.org/wiki/Fletcher's_checksum).
+*
+* Given:
+*   data      const uint16_t *
+*                      The data as an array of 16-bit words.
+*
+*   len       size_t   Length of data (number of 16-bit words).  Must be less
+*                      than 129600 (no checks are made).
+*
+* Function return value:
+*             int      Fletcher-32 checksum.
+*
 *===========================================================================*/
 
 #ifndef WCSLIB_WCSUTIL
 #define WCSLIB_WCSUTIL
+
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -493,6 +514,7 @@ char *wcsutil_fptr2str(void (*fptr)(void), char hext[19]);
 void wcsutil_double2str(char *buf, const char *format, double value);
 int  wcsutil_str2double(const char *buf, double *value);
 int  wcsutil_str2double2(const char *buf, double *value);
+int  wcsutil_fletcher32(const uint16_t *data, size_t len);
 
 #ifdef __cplusplus
 }

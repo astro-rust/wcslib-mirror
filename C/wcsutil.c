@@ -19,12 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsutil.c,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: wcsutil.c,v 8.2.1.3 2024/05/13 14:32:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
 #include <locale.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -538,4 +539,21 @@ int wcsutil_str2double2(const char *buf, double *value)
   }
 
   return 0;
+}
+
+//----------------------------------------------------------------------------
+
+int wcsutil_fletcher32(const uint16_t *data, size_t len)
+
+{
+  uint32_t c0, c1;
+  for (c0 = c1 = 0; 0 < len; len--) {
+    c0 += *data++;
+    c1 += c0;
+  }
+
+  c0 %= 65535;
+  c1 %= 65535;
+
+  return (int)(c1 << 16 | c0);
 }
