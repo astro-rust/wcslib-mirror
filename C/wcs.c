@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.8 2024/05/10 14:38:48 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.9 2024/05/13 05:09:41 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -537,9 +537,9 @@ int wcsinit(
   wcs->naxis = naxis;
 
   // Set defaults for the linear transformation.
-  wcs->lin.crpix  = wcs->crpix;
-  wcs->lin.pc     = wcs->pc;
-  wcs->lin.cdelt  = wcs->cdelt;
+  wcs->lin.crpix = wcs->crpix;
+  wcs->lin.pc    = wcs->pc;
+  wcs->lin.cdelt = wcs->cdelt;
   if ((status = lininit(0, naxis, &(wcs->lin), ndpmax))) {
     return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
@@ -1560,7 +1560,7 @@ int wcscompare(
     }
   }
 
-  if (wcs1->flag != WCSSET || wcs2->flag != WCSSET) {
+  if (abs(wcs1->flag) != WCSSET || abs(wcs2->flag) != WCSSET) {
     if (!wcsutil_dblEq(naxis2, tol, wcs1->cd, wcs2->cd) ||
         !wcsutil_dblEq(naxis, tol, wcs1->crota, wcs2->crota) ||
         wcs1->altlin != wcs2->altlin ||
@@ -2720,6 +2720,7 @@ int wcsset(struct wcsprm *wcs)
 
     // Initialize the celestial transformation routines.
     wcsprj->r0 = 0.0;
+    wcscel->flag = 0;
     if ((status = celset(wcscel))) {
       return wcserr_set(WCS_ERRMSG(wcs_celerr[status]));
     }
@@ -2783,6 +2784,7 @@ int wcsset(struct wcsprm *wcs)
     }
 
     // Initialize the spectral transformation routines.
+    wcsspc->flag = 0;
     if ((status = spcset(wcsspc))) {
       return wcserr_set(WCS_ERRMSG(wcs_spcerr[status]));
     }
@@ -2791,6 +2793,7 @@ int wcsset(struct wcsprm *wcs)
 
   // Tabular axes present?
   for (int itab = 0; itab < wcs->ntab; itab++) {
+    wcs->tab[itab].flag = 0;
     if ((status = tabset(wcs->tab + itab))) {
       return wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
     }
@@ -2832,9 +2835,10 @@ int wcsset(struct wcsprm *wcs)
     }
   }
 
-  wcs->lin.crpix  = wcs->crpix;
-  wcs->lin.pc     = wcs->pc;
-  wcs->lin.cdelt  = wcs->cdelt;
+  wcs->lin.crpix = wcs->crpix;
+  wcs->lin.pc    = wcs->pc;
+  wcs->lin.cdelt = wcs->cdelt;
+  wcs->lin.flag  = 0;
   if ((status = linset(&(wcs->lin)))) {
     return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
   }
@@ -4653,7 +4657,6 @@ int wcsccs(
   }
 
   // Update reference values in wcsprm.
-  wcs->flag = (wcs->flag == WCSSET) ? 0 : 1;
   wcs->crval[wcs->lng] = lng2FP;
   wcs->crval[wcs->lat] = lat2FP;
   wcs->lonpole = phiP2;
@@ -4700,6 +4703,7 @@ int wcsccs(
   }
 
   // Reset the struct.
+  wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
   if ((status = wcsset(wcs))) return status;
 
   return 0;
@@ -4755,7 +4759,6 @@ int wcssptr(
 
 
   // Translate keyvalues.
-  wcs->flag = (wcs->flag == WCSSET) ? 0 : 1;
   wcs->cdelt[j] = cdelt;
   wcs->crval[j] = crval;
   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
@@ -4766,6 +4769,7 @@ int wcssptr(
   spcini(&(wcs->spc));
 
   // Reset the struct.
+  wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
   if ((status = wcsset(wcs))) return status;
 
   return 0;
