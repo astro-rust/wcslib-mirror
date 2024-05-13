@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr.c,v 8.2.1.4 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: wcshdr.c,v 8.2.1.5 2024/05/13 05:14:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -505,7 +505,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   if (wcs == 0x0) return WCSHDRERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return status;
   }
 
