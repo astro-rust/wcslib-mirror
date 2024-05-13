@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsfix.c,v 8.2.1.3 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: wcsfix.c,v 8.2.1.4 2024/05/13 05:14:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -922,7 +922,7 @@ int celfix(struct wcsprm *wcs)
 
   // Initialize if required.
   int status;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
 
@@ -1043,7 +1043,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
 
   // Initialize if required.
   int status;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
 
@@ -1137,6 +1137,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   wcs->crval[wcs->lat] = world[0][wcs->lat];
   wcs->lonpole = phi[0] - phi0;
 
+  wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
   return wcsset(wcs);
 }
 
@@ -1159,7 +1160,7 @@ int wcspcx(
   struct wcserr **err = &(wcs->err);
 
   int status;
-  if (wcs->flag != WCSSET) {
+  if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
 
@@ -1405,6 +1406,7 @@ int wcspcx(
   free(mapto);
 
   // Reset the struct.
+  wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
   if ((status = wcsset(wcs))) return fix_wcserr[status];
 
   return FIXERR_SUCCESS;
