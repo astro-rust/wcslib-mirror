@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tspc.f,v 8.2.1.3 2024/05/06 15:33:00 mcalabre Exp $
+* $Id: tspc.f,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TSPC
