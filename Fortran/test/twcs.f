@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcs.f,v 8.2.1.4 2024/05/10 15:12:23 mcalabre Exp $
+* $Id: twcs.f,v 8.2.1.5 2024/05/13 12:38:06 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -148,10 +148,23 @@
  50     FORMAT ('Unexpected result from WCSENQ: set and bypass.')
       END IF
 
+      IF (WCSENQ(WCS, WCSENQ_CHK).EQ.0) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 60) 'a'
+ 60     FORMAT ('Unexpected result from WCSENQ: checksum (',A,').')
+      END IF
+
+*     Further test for WCSENQ - an inconsequential change.
+      STATUS = WCSPTD (WCS, WCS_LATPOLE, 999.001D0, 0, 0)
+      IF (WCSENQ(WCS, WCSENQ_CHK).EQ.1) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 60) 'b'
+      END IF
+
 
       IF (NFAIL(0).GT.0) WRITE (*, '()')
-      WRITE (*, 60) TOL
- 60   FORMAT ('Reporting tolerance',1PG8.1,' pixel.')
+      WRITE (*, 70) TOL
+ 70   FORMAT ('Reporting tolerance',1PG8.1,' pixel.')
 
 *     Get indices.
       STATUS = WCSGTI (WCS, WCS_LNG,  LNGIDX)
@@ -161,7 +174,7 @@
 *     Initialize non-celestial world coordinates.
       TIME = 1D0
       FREQ = 1.42040595D9 - 180D0 * 62500D0
-      DO 70 K = 0, 360
+      DO 80 K = 0, 360
         WORLD1(1,K) = 0D0
         WORLD1(2,K) = 0D0
         WORLD1(3,K) = 0D0
@@ -172,63 +185,63 @@
 
         WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
         FREQ = FREQ + 62500D0
- 70   CONTINUE
+ 80   CONTINUE
 
       NFAIL(1) = 0
       RESMAX = 0D0
-      DO 150 LAT = 90, -90, -1
+      DO 160 LAT = 90, -90, -1
         LAT1 = DBLE(LAT)
 
         K = 0
-        DO 80 LNG = -180, 180
+        DO 90 LNG = -180, 180
           LNG1 = DBLE(LNG)
 
           WORLD1(LNGIDX,K) = LNG1
           WORLD1(LATIDX,K) = LAT1
           K = K + 1
- 80     CONTINUE
+ 90     CONTINUE
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
      :                   PIXEL1, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 90) STATUS, LAT1
- 90       FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 150
+          WRITE (*, 100) STATUS, LAT1
+ 100      FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
         STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
      :                   WORLD2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 100) STATUS, LAT1
- 100      FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 150
+          WRITE (*, 110) STATUS, LAT1
+ 110      FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
      :                   PIXEL2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 110) STATUS, LAT1
- 110      FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 150
+          WRITE (*, 120) STATUS, LAT1
+ 120      FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
-        DO 140 K = 0, 360
+        DO 150 K = 0, 360
           RESID = 0D0
-          DO 120 I = 1, NAXIS
+          DO 130 I = 1, NAXIS
             R = PIXEL2(I,K) - PIXEL1(I,K)
             RESID = RESID + R*R
- 120      CONTINUE
+ 130      CONTINUE
 
           RESID = SQRT(RESID)
           IF (RESID.GT.RESMAX) RESMAX = RESID
 
           IF (RESID.GT.TOL) THEN
             NFAIL(1) = NFAIL(1) + 1
-            WRITE (*, 130) (WORLD1(I,K), I=1,NAXIS),
+            WRITE (*, 140) (WORLD1(I,K), I=1,NAXIS),
      :                     (PIXEL1(I,K), I=1,NAXIS),
      :                     (WORLD2(I,K), I=1,NAXIS),
      :                     (PIXEL2(I,K), I=1,NAXIS)
- 130        FORMAT (/,'Closure error:',/,
+ 140        FORMAT (/,'Closure error:',/,
      :                'world1:',4F18.12,/,
      :                'pixel1:',4F18.12,/,
      :                'world2:',4F18.12,/,
@@ -236,17 +249,17 @@
           END IF
 
           LNG1 = LNG1 + 1D0
- 140    CONTINUE
- 150  CONTINUE
+ 150    CONTINUE
+ 160  CONTINUE
 
-      WRITE (*, 160) RESMAX
- 160  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
+      WRITE (*, 170) RESMAX
+ 170  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
      :        ' pixel.')
 
 
 *     Test WCSERR.
-      WRITE (*, 170)
- 170  FORMAT (/,'IGNORE messages marked with ''OK'', they test ',
+      WRITE (*, 180)
+ 180  FORMAT (/,'IGNORE messages marked with ''OK'', they test ',
      :          'WCSERR: ')
 
       STATUS = WCSERR_ENABLE(1)
@@ -265,28 +278,28 @@
       PASSED = .TRUE.
       IF (NFAIL(0).NE.0) THEN
         PASSED = .FALSE.
-        WRITE (*, 180)
- 180    FORMAT ('FAIL: Unexpected result from WCSENQ.')
+        WRITE (*, 190)
+ 190    FORMAT ('FAIL: Unexpected result from WCSENQ.')
       END IF
 
       IF (NFAIL(1).NE.0) THEN
         PASSED = .FALSE.
-        WRITE (*, 190) NFAIL(1)
- 190    FORMAT ('FAIL:',I5,' closure residuals exceed reporting ',
+        WRITE (*, 200) NFAIL(1)
+ 200    FORMAT ('FAIL:',I5,' closure residuals exceed reporting ',
      :    'tolerance.')
       END IF
 
       IF (NFAIL(3).NE.0) THEN
         PASSED = .FALSE.
-        WRITE (*, 200) NFAIL(3)
- 200    FORMAT ('FAIL:',I5,' error messages differ from that ',
+        WRITE (*, 210) NFAIL(3)
+ 210    FORMAT ('FAIL:',I5,' error messages differ from that ',
      :    'expected.')
       END IF
 
       IF (PASSED) THEN
-        WRITE (*, 210)
- 210    FORMAT (
-     :    'PASS: Enquiry results returned as expected',/,
+        WRITE (*, 220)
+ 220    FORMAT (
+     :    'PASS: All enquiry results returned as expected',/,
      :    'PASS: All closure residuals are within reporting ',
      :           'tolerance.',/,
      :    'PASS: All error messages reported as expected.')
