@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 8.2.1.3 2024/05/08 15:26:39 mcalabre Exp $
+  $Id: wcs.h,v 8.2.1.4 2024/05/13 14:28:50 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -559,17 +559,20 @@
 *                         WCSENQ_MEM: memory in the struct is being managed by
 *                                     WCSLIB (see wcsini()).
 *                         WCSENQ_SET: the struct has been set up by wcsset().
-*                         WCSENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         WCSENQ_BYP: the struct is in bypass mode (see
 *                                     wcsset()).
+*                         WCSENQ_CHK: the struct is self-consistent in that
+*                                     no changes have been made to any of the
+*                                     "parameters to be given" since the last
+*                                     call to wcsset().
 *                       These may be combined by logical OR, e.g.
 *                       WCSENQ_MEM | WCSENQ_SET.  The enquiry result will be
 *                       the logical AND of the individual results.
 *
 * Function return value:
 *             int       Enquiry result:
-*                         0: No.
-*                         1: Yes.
+*                         0: False.
+*                         1: True.
 *
 *
 * wcsprt() - Print routine for the wcsprm struct
@@ -1835,6 +1838,12 @@
 *     is used for quadcube projections where the cube faces are stored on a
 *     separate axis (see wcs.h).
 *
+*   int chksum
+*     (Returned) Checksum of keyvalues provided (see wcsprm::flag).  Used by
+*     wcsenq() to validate the self-consistency of the struct.  Note that
+*     the checksum incorporates addresses and is therefore highly specific to
+*     the instance of the wcsprm struct.
+*
 *   int *types
 *     (Returned) Address of the first element of an array of int containing a
 *     four-digit type code for each axis.
@@ -2036,6 +2045,7 @@ enum wcsenq_enum {
   WCSENQ_MEM = 1,		// wcsprm struct memory is managed by WCSLIB.
   WCSENQ_SET = 2,		// wcsprm struct has been set up.
   WCSENQ_BYP = 4,		// wcsprm struct is in bypass mode.
+  WCSENQ_CHK = 8,		// wcsprm struct is self-consistent.
 };
 
 #define WCSSUB_LONGITUDE 0x1001
@@ -2219,7 +2229,7 @@ struct wcsprm {
   int    lng, lat, spec, time;	// Longitude, latitude, spectral, and time
 				// axis indices (0-relative).
   int    cubeface;		// True if there is a CUBEFACE axis.
-  int    dummy;			// Dummy for alignment purposes.
+  int    chksum;		// Checksum of keyvalues provided.
   int    *types;		// Coordinate type codes for each axis.
 
   struct linprm lin;		//    Linear transformation parameters.
