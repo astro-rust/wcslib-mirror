@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 8.2.1.4 2024/05/13 14:28:50 mcalabre Exp $
+  $Id: wcs.h,v 8.2.1.5 2024/05/13 16:15:46 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -2022,6 +2022,7 @@
 *
 *   double bdis_obs
 *     Bodycentric distance of the observer (m).
+*
 *
 * Global variable: const char *wcs_errmsg[] - Status return messages
 * ------------------------------------------------------------------

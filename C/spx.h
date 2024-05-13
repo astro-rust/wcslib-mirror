@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spx.h,v 8.2.1.2 2024/04/02 14:01:58 mcalabre Exp $
+  $Id: spx.h,v 8.2.1.3 2024/05/13 16:15:46 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -457,6 +457,7 @@
 *
 *   void *padding
 *     (An unused variable inserted for alignment purposes only.)
+*
 *
 * Global variable: const char *spx_errmsg[] - Status return messages
 * ------------------------------------------------------------------

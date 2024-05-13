@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.h,v 8.2.1.4 2024/05/13 10:25:27 mcalabre Exp $
+  $Id: cel.h,v 8.2.1.5 2024/05/13 16:15:46 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -415,6 +415,7 @@
 *
 *   void *padding
 *     (An unused variable inserted for alignment purposes only.)
+*
 *
 * Global variable: const char *cel_errmsg[] - Status return messages
 * ------------------------------------------------------------------
