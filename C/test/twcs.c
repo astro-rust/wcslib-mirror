@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 8.2.1.5 2024/05/10 15:24:18 mcalabre Exp $
+  $Id: twcs.c,v 8.2.1.6 2024/05/13 12:39:14 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -210,10 +210,25 @@ int main()
     wcsperr(wcs, "");
   }
 
+  // Tidy up the wcsprm struct.
+  wcstrim(wcs);
+
   // Test wcsenq().
   if (!wcsenq(wcs, WCSENQ_SET | WCSENQ_BYP)) {
     nFail0++;
     printf("Unexpected result from wcsenq(): set and bypass.\n");
+  }
+
+  if (!wcsenq(wcs, WCSENQ_CHK)) {
+    nFail0++;
+    printf("Unexpected result from wcsenq(): checksum (a).\n");
+  }
+
+  // Further test for wcsenq() - an inconsequential change.
+  wcs->latpole = 999.001;
+  if (wcsenq(wcs, WCSENQ_CHK)) {
+    nFail0++;
+    printf("Unexpected result from wcsenq(): checksum (b).\n");
   }
 
 
@@ -354,7 +369,7 @@ int main()
   }
 
   if (success) {
-    printf("PASS: Enquiry results returned as expected.\n");
+    printf("PASS: All enquiry results returned as expected.\n");
     printf("PASS: All closure residuals are within reporting tolerance.\n");
     printf("PASS: wcsset() in bypass mode operated as expected.\n");
     printf("PASS: All error messages reported as expected.\n");
