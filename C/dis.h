@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 8.2.1.3 2024/05/08 15:24:41 mcalabre Exp $
+  $Id: dis.h,v 8.2.1.4 2024/05/13 10:26:23 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -607,8 +607,7 @@
 *                         DISENQ_MEM: memory in the struct is being managed by
 *                                     WCSLIB (see disinit()).
 *                         DISENQ_SET: the struct has been set up by disset().
-*                         DISENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         DISENQ_BYP: the struct is in bypass mode (see
 *                                     disset()).
 *                       These may be combined by logical OR, e.g.
 *                       DISENQ_MEM | DISENQ_SET.  The enquiry result will be
