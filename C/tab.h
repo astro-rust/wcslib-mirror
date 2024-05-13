@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.h,v 8.2.1.3 2024/05/08 15:26:18 mcalabre Exp $
+  $Id: tab.h,v 8.2.1.4 2024/05/13 10:28:24 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -276,8 +276,7 @@
 *                         TABENQ_MEM: memory in the struct is being managed by
 *                                     WCSLIB (see tabini()).
 *                         TABENQ_SET: the struct has been set up by tabset().
-*                         TABENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         TABENQ_BYP: the struct is in bypass mode (see
 *                                     tabset()).
 *                       These may be combined by logical OR, e.g.
 *                       TABENQ_MEM | TABENQ_SET.  The enquiry result will be
