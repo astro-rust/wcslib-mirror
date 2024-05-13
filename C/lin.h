@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 8.2.1.3 2024/05/08 15:25:07 mcalabre Exp $
+  $Id: lin.h,v 8.2.1.4 2024/05/13 10:26:59 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -267,8 +267,7 @@
 *                         LINENQ_MEM: memory in the struct is being managed by
 *                                     WCSLIB (see lininit()).
 *                         LINENQ_SET: the struct has been set up by linset().
-*                         LINENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         LINENQ_BYP: the struct is in bypass mode (see
 *                                     linset()).
 *                       These may be combined by logical OR, e.g.
 *                       LINENQ_MEM | LINENQ_SET.  The enquiry result will be
