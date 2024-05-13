@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 8.2.1.3 2024/05/08 15:25:29 mcalabre Exp $
+  $Id: prj.h,v 8.2.1.4 2024/05/13 10:27:26 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -222,8 +222,7 @@
 *
 *   enquiry   int       Enquiry according to the following parameters:
 *                         PRJENQ_SET: the struct has been set up by prjset().
-*                         PRJENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         PRJENQ_BYP: the struct is in bypass mode (see
 *                                     prjset()).
 *
 * Function return value:
