@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.9 2024/05/13 05:09:41 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.10 2024/05/13 14:33:51 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -120,6 +120,7 @@ static int wcs_types(struct wcsprm *);
 static int time_type(const char *);
 static int time_code(const char *ctype, int nc);
 static int wcs_units(struct wcsprm *);
+static int wcs_chksum(const struct wcsprm *wcs);
 
 // Convenience macro for invoking wcserr_set().
 #define WCS_ERRMSG(status) WCSERR_SET(status), wcs_errmsg[status]
@@ -674,7 +675,7 @@ int wcsinit(
   wcs->spec = -1;
   wcs->time = -1;
   wcs->cubeface = -1;
-  wcs->dummy    =  0;
+  wcs->chksum   =  0;
 
   celini(&(wcs->cel));
   spcini(&(wcs->spc));
@@ -1876,6 +1877,11 @@ int wcstrim(struct wcsprm *wcs)
     }
   }
 
+  // Reset the struct (to store the new checksum).
+  int status;
+  wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
+  if ((status = wcsset(wcs))) return status;
+
   return 0;
 }
 
@@ -2036,6 +2042,12 @@ int wcsenq(const struct wcsprm *wcs, int enquiry)
 
   if (enquiry & WCSENQ_BYP) {
     if (wcs->flag != 1 && wcs->flag != -WCSSET) return 0;
+    answer = 1;
+  }
+
+  if (enquiry & WCSENQ_CHK) {
+    if (abs(wcs->flag) != WCSSET) return 0;
+    if (wcs->chksum != wcs_chksum(wcs)) return 0;
     answer = 1;
   }
 
@@ -2344,12 +2356,6 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("\n");
 
   // Derived values.
-  WCSPRINTF_PTR("      types: ", wcs->types, "\n           ");
-  for (int i = 0; i < wcs->naxis; i++) {
-    wcsprintf("%5d", wcs->types[i]);
-  }
-  wcsprintf("\n");
-
   wcsprintf("     lngtyp: \"%s\"\n", wcs->lngtyp);
   wcsprintf("     lattyp: \"%s\"\n", wcs->lattyp);
   wcsprintf("        lng: %d\n", wcs->lng);
@@ -2357,6 +2363,13 @@ int wcsprt(const struct wcsprm *wcs)
   wcsprintf("       spec: %d\n", wcs->spec);
   wcsprintf("       time: %d\n", wcs->time);
   wcsprintf("   cubeface: %d\n", wcs->cubeface);
+  wcsprintf("     chksum:%12d\n", wcs->chksum);
+
+  WCSPRINTF_PTR("      types: ", wcs->types, "\n           ");
+  for (int i = 0; i < wcs->naxis; i++) {
+    wcsprintf("%5d", wcs->types[i]);
+  }
+  wcsprintf("\n");
 
   // Error handling.
   WCSPRINTF_PTR("        err: ", wcs->err, "\n");
@@ -2807,6 +2820,11 @@ int wcsset(struct wcsprm *wcs)
 
     if ((wcs->altlin & 2) && !(wcs->altlin & 8)) {
       // Copy CDi_ja to PCi_ja and reset CDELTia.
+      if (!wcs->cd) {
+        return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+          "ALTLIN == %d but CDij absent", wcs->altlin);
+      }
+
       double *cd = wcs->cd;
       for (int i = 0; i < naxis; i++) {
         for (int j = 0; j < naxis; j++) {
@@ -2817,6 +2835,11 @@ int wcsset(struct wcsprm *wcs)
 
     } else if (wcs->altlin & 4) {
       // Construct PCi_ja from CROTAia.
+      if (!wcs->crota) {
+        return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+          "ALTLIN == %d but CROTAj absent", wcs->altlin);
+      }
+
       int i, j;
       if ((i = wcs->lng) >= 0 && (j = wcs->lat) >= 0) {
         double rho = wcs->crota[j];
@@ -2882,8 +2905,10 @@ int wcsset(struct wcsprm *wcs)
   if (wcs->alt[0] == '\0') wcs->alt[0] = ' ';
   memset(wcs->alt+1, '\0', 3);
 
-  for (int i = 0; i < naxis; i++) {
-    wcsutil_null_fill(72, wcs->cname[i]);
+  if (wcs->cname) {
+    for (int i = 0; i < naxis; i++) {
+      wcsutil_null_fill(72, wcs->cname[i]);
+    }
   }
   wcsutil_null_fill(72, wcs->wcsname);
   wcsutil_null_fill(72, wcs->timesys);
@@ -2911,6 +2936,9 @@ int wcsset(struct wcsprm *wcs)
       wcs->mjdref[1] = 0.0;
     }
   }
+
+  // Compute and store the checksum.
+  wcs->chksum = wcs_chksum(wcs);
 
   wcs->flag = (wcs->flag == 1) ? -WCSSET : WCSSET;
 
@@ -3300,8 +3328,10 @@ static int wcs_units(struct wcsprm *wcs)
         wcs->cdelt[i] *= scale;
         wcs->crval[i] *= scale;
 
-        for (int j = 0; j < naxis; j++) {
-          *(wcs->cd + i*naxis + j) *= scale;
+        if (wcs->cd) {
+          for (int j = 0; j < naxis; j++) {
+            *(wcs->cd + i*naxis + j) *= scale;
+          }
         }
 
         strcpy(wcs->cunit[i], units);
@@ -3313,6 +3343,130 @@ static int wcs_units(struct wcsprm *wcs)
   }
 
   return 0;
+}
+
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
+
+static int wcs_chksum(const struct wcsprm *wcs)
+
+{
+  if (wcs == 0x0) return WCSERR_NULL_POINTER;
+
+  // data[] is treated as a byte-array.
+  uint16_t data[2048];
+  uint8_t *datap = (uint8_t *)data;
+
+  size_t  naxis = wcs->naxis;
+  size_t    szi = sizeof(int);
+  size_t    szd = sizeof(double);
+  size_t nszc72 = naxis * sizeof(char [72]);
+  size_t   nszd = naxis *  szd;
+  size_t  nnszd = naxis * nszd;
+
+  // wcsprm::naxis.
+  memcpy(datap, &wcs->naxis, szi);
+  datap += szi;
+
+  // wcsprm::crpix[].
+  memcpy(datap, wcs->crpix, nszd);
+  datap += nszd;
+
+  // wcsprm::pc[].
+  memcpy(datap, wcs->pc, nnszd);
+  datap += nnszd;
+
+  // wcsprm::cdelt[].
+  memcpy(datap, wcs->cdelt, nszd);
+  datap += nszd;
+
+  // wcsprm::crval[].
+  memcpy(datap, wcs->crval, nszd);
+  datap += nszd;
+
+  // wcsprm::cunit[].
+  memcpy(datap, wcs->cunit, nszc72);
+  datap += nszc72;
+
+  // wcsprm::ctype[].
+  memcpy(datap, wcs->ctype, nszc72);
+  datap += nszc72;
+
+  // wcsprm::lonpole.
+  memcpy(datap, &wcs->lonpole, szd);
+  datap += szd;
+
+  // wcsprm::latpole.
+  memcpy(datap, &wcs->latpole, szd);
+  datap += szd;
+
+  // wcsprm::restfrq.
+  memcpy(datap, &wcs->restfrq, szd);
+  datap += szd;
+
+  // wcsprm::restwav.
+  memcpy(datap, &wcs->restwav, szd);
+  datap += szd;
+
+  // wcsprm::npv.
+  memcpy(datap, &wcs->npv, szi);
+  datap += szi;
+
+  // wcsprm::pv[].
+  if (wcs->pv) {
+    size_t nszpv = wcs->npvmax * sizeof(struct pvcard);
+    memcpy(datap, &wcs->pv, nszpv);
+    datap += nszpv;
+  }
+
+  // wcsprm::nps.
+  memcpy(datap, &wcs->nps, szi);
+  datap += szi;
+
+  // wcsprm::ps[].
+  if (wcs->ps) {
+    size_t nszps = wcs->npsmax * sizeof(struct pscard);
+    memcpy(datap, &wcs->ps, nszps);
+    datap += nszps;
+  }
+
+  // wcsprm::cd.
+  if (wcs->cd) {
+    memcpy(datap, wcs->pc, nnszd);
+    datap += nnszd;
+  }
+
+  // wcsprm::crota[].
+  if (wcs->crota) {
+    memcpy(datap, wcs->crota, nszd);
+    datap += nszd;
+  }
+
+  // wcsprm::altlin.
+  memcpy(datap, &wcs->altlin, szi);
+  datap += szi;
+
+  // wcsprm::ntab.
+  memcpy(datap, &wcs->ntab, szi);
+  datap += szi;
+
+  // wcsprm::nwtb.
+  memcpy(datap, &wcs->nwtb, szi);
+  datap += szi;
+
+  // wcsprm::tab (an address).
+  size_t szp = sizeof(struct tabprm *);
+  memcpy(datap, &wcs->tab, szp);
+  datap += szp;
+
+  // wcsprm::wtb (an address).
+  szp = sizeof(struct wtbarr *);
+  memcpy(datap, &wcs->wtb, szp);
+  datap += szp;
+
+  // Count of 16-bit words.
+  size_t len = ((uint16_t *)datap - data);
+
+  return wcsutil_fletcher32(data, len);
 }
 
 //----------------------------------------------------------------------------
