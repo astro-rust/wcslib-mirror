@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 8.2.1.3 2024/05/08 15:25:52 mcalabre Exp $
+  $Id: spc.h,v 8.2.1.4 2024/05/13 10:27:56 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.2 - C routines that implement the FITS World Coordinate System
@@ -252,8 +252,7 @@
 *                         SPCENQ_MEM: memory in the struct is being managed by
 *                                     WCSLIB (see spcini()).
 *                         SPCENQ_SET: the struct has been set up by spcset().
-*                         SPCENQ_BYP: the struct is in bypass mode, which
-*                                     implies that it has been set up (see
+*                         SPCENQ_BYP: the struct is in bypass mode (see
 *                                     spcset()).
 *                       These may be combined by logical OR, e.g.
 *                       SPCENQ_MEM | SPCENQ_SET.  The enquiry result will be
