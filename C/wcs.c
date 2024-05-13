@@ -19,10 +19,11 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.2.1.10 2024/05/13 14:33:51 mcalabre Exp $
+  $Id: wcs.c,v 8.2.1.11 2024/05/13 16:07:43 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -121,6 +122,7 @@ static int time_type(const char *);
 static int time_code(const char *ctype, int nc);
 static int wcs_units(struct wcsprm *);
 static int wcs_chksum(const struct wcsprm *wcs);
+static int wcs_fletcher32(int chksum, const void *data, size_t len);
 
 // Convenience macro for invoking wcserr_set().
 #define WCS_ERRMSG(status) WCSERR_SET(status), wcs_errmsg[status]
@@ -3352,10 +3354,6 @@ static int wcs_chksum(const struct wcsprm *wcs)
 {
   if (wcs == 0x0) return WCSERR_NULL_POINTER;
 
-  // data[] is treated as a byte-array.
-  uint16_t data[2048];
-  uint8_t *datap = (uint8_t *)data;
-
   size_t  naxis = wcs->naxis;
   size_t    szi = sizeof(int);
   size_t    szd = sizeof(double);
@@ -3363,110 +3361,88 @@ static int wcs_chksum(const struct wcsprm *wcs)
   size_t   nszd = naxis *  szd;
   size_t  nnszd = naxis * nszd;
 
-  // wcsprm::naxis.
-  memcpy(datap, &wcs->naxis, szi);
-  datap += szi;
+  int chksum = 0;
 
-  // wcsprm::crpix[].
-  memcpy(datap, wcs->crpix, nszd);
-  datap += nszd;
+  // The checksum is computed incrementally - the result from one invokation
+  // forms the starting value for the next one.
+  chksum = wcs_fletcher32(chksum, &wcs->naxis,   szi);
+  chksum = wcs_fletcher32(chksum, wcs->crpix,   nszd);
+  chksum = wcs_fletcher32(chksum, wcs->pc,     nnszd);
+  chksum = wcs_fletcher32(chksum, wcs->cdelt,   nszd);
+  chksum = wcs_fletcher32(chksum, wcs->crval,   nszd);
+  chksum = wcs_fletcher32(chksum, wcs->cunit,   nszc72);
+  chksum = wcs_fletcher32(chksum, wcs->ctype,   nszc72);
+  chksum = wcs_fletcher32(chksum, &wcs->lonpole, szd);
+  chksum = wcs_fletcher32(chksum, &wcs->latpole, szd);
+  chksum = wcs_fletcher32(chksum, &wcs->restfrq, szd);
+  chksum = wcs_fletcher32(chksum, &wcs->restwav, szd);
+  chksum = wcs_fletcher32(chksum, &wcs->npv,     szi);
 
-  // wcsprm::pc[].
-  memcpy(datap, wcs->pc, nnszd);
-  datap += nnszd;
-
-  // wcsprm::cdelt[].
-  memcpy(datap, wcs->cdelt, nszd);
-  datap += nszd;
-
-  // wcsprm::crval[].
-  memcpy(datap, wcs->crval, nszd);
-  datap += nszd;
-
-  // wcsprm::cunit[].
-  memcpy(datap, wcs->cunit, nszc72);
-  datap += nszc72;
-
-  // wcsprm::ctype[].
-  memcpy(datap, wcs->ctype, nszc72);
-  datap += nszc72;
-
-  // wcsprm::lonpole.
-  memcpy(datap, &wcs->lonpole, szd);
-  datap += szd;
-
-  // wcsprm::latpole.
-  memcpy(datap, &wcs->latpole, szd);
-  datap += szd;
-
-  // wcsprm::restfrq.
-  memcpy(datap, &wcs->restfrq, szd);
-  datap += szd;
-
-  // wcsprm::restwav.
-  memcpy(datap, &wcs->restwav, szd);
-  datap += szd;
-
-  // wcsprm::npv.
-  memcpy(datap, &wcs->npv, szi);
-  datap += szi;
-
-  // wcsprm::pv[].
   if (wcs->pv) {
     size_t nszpv = wcs->npvmax * sizeof(struct pvcard);
-    memcpy(datap, &wcs->pv, nszpv);
-    datap += nszpv;
+    chksum = wcs_fletcher32(chksum, &wcs->pv, nszpv);
   }
 
-  // wcsprm::nps.
-  memcpy(datap, &wcs->nps, szi);
-  datap += szi;
+  chksum = wcs_fletcher32(chksum, &wcs->nps, szi);
 
-  // wcsprm::ps[].
   if (wcs->ps) {
     size_t nszps = wcs->npsmax * sizeof(struct pscard);
-    memcpy(datap, &wcs->ps, nszps);
-    datap += nszps;
+    chksum = wcs_fletcher32(chksum, &wcs->ps, nszps);
   }
 
-  // wcsprm::cd.
   if (wcs->cd) {
-    memcpy(datap, wcs->pc, nnszd);
-    datap += nnszd;
+    chksum = wcs_fletcher32(chksum, wcs->pc, nnszd);
   }
 
-  // wcsprm::crota[].
   if (wcs->crota) {
-    memcpy(datap, wcs->crota, nszd);
-    datap += nszd;
+    chksum = wcs_fletcher32(chksum, wcs->crota, nszd);
   }
 
-  // wcsprm::altlin.
-  memcpy(datap, &wcs->altlin, szi);
-  datap += szi;
+  chksum = wcs_fletcher32(chksum, &wcs->altlin, szi);
+  chksum = wcs_fletcher32(chksum, &wcs->ntab, szi);
+  chksum = wcs_fletcher32(chksum, &wcs->nwtb, szi);
+  chksum = wcs_fletcher32(chksum, &wcs->tab, sizeof(struct tabprm *));
+  chksum = wcs_fletcher32(chksum, &wcs->wtb, sizeof(struct wtbarr *));
 
-  // wcsprm::ntab.
-  memcpy(datap, &wcs->ntab, szi);
-  datap += szi;
+  return chksum;
+}
 
-  // wcsprm::nwtb.
-  memcpy(datap, &wcs->nwtb, szi);
-  datap += szi;
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
 
-  // wcsprm::tab (an address).
-  size_t szp = sizeof(struct tabprm *);
-  memcpy(datap, &wcs->tab, szp);
-  datap += szp;
+// Compute the Fletcher-32 checksum for a sequence of bytes.  The algorithm is
+// described in https://en.wikipedia.org/wiki/Fletcher's_checksum.
+//
+// Given:
+//   chksum    int      Checksum from a previous invokation, forming the
+//                      starting value for this one.
+//
+//   data      const void *
+//                      Data array, treated as an array of uint16_t.
+//
+//   len       size_t   Length of the data array in bytes.  Must be even and
+//                      less than 259200 (no checks are made).
+//
+// Function return value:
+//             int      Fletcher-32 checksum.
 
-  // wcsprm::wtb (an address).
-  szp = sizeof(struct wtbarr *);
-  memcpy(datap, &wcs->wtb, szp);
-  datap += szp;
+static int wcs_fletcher32(int chksum, const void *data, size_t len)
 
-  // Count of 16-bit words.
-  size_t len = ((uint16_t *)datap - data);
+{
+  const uint16_t *datap = (const uint16_t *)data;
 
-  return wcsutil_fletcher32(data, len);
+  uint32_t c0 = ((uint32_t)chksum & 65535);
+  uint32_t c1 = ((uint32_t)chksum >> 16);
+
+  while (len) {
+    c0 += *datap++;
+    c1 += c0;
+    len -= 2;
+  }
+
+  c0 &= 65535;
+  c1 &= 65535;
+
+  return (int)(c1 << 16 | c0);
 }
 
 //----------------------------------------------------------------------------
