@@ -20,7 +20,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs_locale.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: twcs_locale.c,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a

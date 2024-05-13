@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tpih_pthread.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: tpih_pthread.c,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
 *=============================================================================
 *
 * tpthreads tests the thread safety of wcspih(), the WCS FITS parser for image
