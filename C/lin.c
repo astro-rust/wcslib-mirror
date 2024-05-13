@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.2.1.7 2024/05/10 14:32:14 mcalabre Exp $
+  $Id: lin.c,v 8.2.1.8 2024/05/13 05:05:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -751,6 +751,7 @@ int linset(struct linprm *lin)
   // Set up the distortion functions.
   lin->affine = 1;
   if (lin->dispre) {
+    (lin->dispre)->flag = 0;
     int status = disset(lin->dispre);
     if (status) {
       return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
@@ -760,6 +761,7 @@ int linset(struct linprm *lin)
   }
 
   if (lin->disseq) {
+    (lin->disseq)->flag = 0;
     int status = disset(lin->disseq);
     if (status) {
       return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
