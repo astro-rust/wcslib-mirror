@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 8.2.1.4 2024/05/10 14:51:44 mcalabre Exp $
+* $Id: wcs.inc,v 8.2.1.5 2024/05/13 12:36:44 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -195,11 +195,12 @@
       PARAMETER (WCSCOMPARE_CRPIX     = 4)
 
 *     Codes used by WCSENQ.
-      INTEGER   WCSENQ_MEM, WCSENQ_SET, WCSENQ_BYP
+      INTEGER   WCSENQ_MEM, WCSENQ_SET, WCSENQ_BYP, WCSENQ_CHK
 
       PARAMETER (WCSENQ_MEM = 1)
       PARAMETER (WCSENQ_SET = 2)
       PARAMETER (WCSENQ_BYP = 4)
+      PARAMETER (WCSENQ_CHK = 8)
 
 *     Error codes and messages.
       INTEGER   WCSERR_SUCCESS, WCSERR_NULL_POINTER, WCSERR_MEMORY,
