@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2.1.2 2024/05/06 15:12:02 mcalabre Exp $
+# $Id: GNUmakefile,v 8.2.1.3 2024/05/13 14:15:24 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -123,6 +123,7 @@ endif
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 PGPLOTLIB := $(PGPLOTLIB)
 
+ADDRE := 0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*
 
 # Pattern rules
 #--------------
@@ -247,7 +248,8 @@ run_% : %
 	         echo 'PASS: Fortran/$<' >> test_results ; \
 	       elif [ -f 'test/$<.out' ] ; then \
 	         trap 'rm -f run_$<.tmp' 0 1 2 3 15 ; \
-	         sed -e 's/0x[0-9a-f][0-9a-f][0-9a-f]*/0x<address>/g' $<.out > \
+	         sed -e 's/$(ADDRE)/0x<address>/g' \
+	             -e 's/chksum:.*/chksum: <CHECKSUM>/' $<.out > \
 	           run_$<.tmp ; \
 	         mv -f run_$<.tmp $<.out ; \
 	         if cmp -s $<.out test/$<.out ; then \
