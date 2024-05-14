@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: twcs.f,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: twcs.f,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -43,13 +43,14 @@
       INTEGER   NELEM
       PARAMETER (NELEM = 9)
 
+      LOGICAL   PASSED
       INTEGER   CHECK_ERROR, ETEST, I, J, K, LAT, LATIDX, LNG, LNGIDX,
-     :          NFAIL1, NFAIL2, SPCIDX, STAT(0:360), STATUS,
-     :          TEST_ERRORS, VERS(3)
+     :          NFAIL(0:3), SPCIDX, STAT(0:360), STATUS, TEST_ERRORS
       DOUBLE PRECISION FREQ, IMG(NELEM,0:360), LAT1, LNG1, PHI(0:360),
      :          PIXEL1(NELEM,0:360), PIXEL2(NELEM,0:360), R, RESID,
      :          RESMAX, THETA(0:360), TIME, WORLD1(NELEM,0:360),
      :          WORLD2(NELEM,0:360)
+      CHARACTER VERS*8
 
 *     On some systems, such as Sun Sparc, the struct MUST be aligned
 *     on a double precision boundary, done here using an equivalence.
@@ -109,23 +110,61 @@
       COMMON /ERRTST/ ETEST
       DATA ETEST /0/
 *-----------------------------------------------------------------------
-      WRITE (*, 10) WCSLIB_VERSION(VERS)
+      CALL WCSLIB_VERSION (VERS, 8)
+      WRITE (*, 10) VERS
  10   FORMAT ('WCSLIB version number: ',A,/)
 
       WRITE (*, 20)
  20   FORMAT ('Testing closure of WCSLIB world coordinate ',
      :        'transformation routines (twcs.f)',/,
      :        '-------------------------------------------',
-     :        '--------------------------------')
+     :        '--------------------------------',/)
 
 
 *     This routine simulates the actions of a FITS header parser.
       STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       CALL PARSER (WCS)
 
-      WRITE (*, 30) TOL
- 30   FORMAT (/,'Reporting tolerance',1PG8.1,' pixel.')
+*     Test WCSENQ - note that the struct is unset.
+      NFAIL(0) = 0
+      IF (WCSENQ(WCS, WCSENQ_MEM).EQ.0) THEN
+        NFAIL(0) = 1
+        WRITE (*, 30)
+ 30     FORMAT ('Unexpected result from WCSENQ: memory.')
+      END IF
 
+*     Put the struct in bypass mode (as a test).
+      STATUS = WCSPTI (WCS, WCS_FLAG, 1, 0, 0)
+      STATUS = WCSSET (WCS)
+      IF (STATUS.NE.0) THEN
+        WRITE (*, 40) STATUS
+ 40     FORMAT ('WCSSET ERROR',I3)
+      END IF
+
+*     Test WCSENQ.
+      IF (WCSENQ(WCS, WCSENQ_SET + WCSENQ_BYP).EQ.0) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 50)
+ 50     FORMAT ('Unexpected result from WCSENQ: set and bypass.')
+      END IF
+
+      IF (WCSENQ(WCS, WCSENQ_CHK).EQ.0) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 60) 'a'
+ 60     FORMAT ('Unexpected result from WCSENQ: checksum (',A,').')
+      END IF
+
+*     Further test for WCSENQ - an inconsequential change.
+      STATUS = WCSPTD (WCS, WCS_LATPOLE, 999.001D0, 0, 0)
+      IF (WCSENQ(WCS, WCSENQ_CHK).EQ.1) THEN
+        NFAIL(0) = NFAIL(0) + 1
+        WRITE (*, 60) 'b'
+      END IF
+
+
+      IF (NFAIL(0).GT.0) WRITE (*, '()')
+      WRITE (*, 70) TOL
+ 70   FORMAT ('Reporting tolerance',1PG8.1,' pixel.')
 
 *     Get indices.
       STATUS = WCSGTI (WCS, WCS_LNG,  LNGIDX)
@@ -135,7 +174,7 @@
 *     Initialize non-celestial world coordinates.
       TIME = 1D0
       FREQ = 1.42040595D9 - 180D0 * 62500D0
-      DO 40 K = 0, 360
+      DO 80 K = 0, 360
         WORLD1(1,K) = 0D0
         WORLD1(2,K) = 0D0
         WORLD1(3,K) = 0D0
@@ -146,63 +185,63 @@
 
         WORLD1(SPCIDX,K) = 2.99792458D8 / FREQ
         FREQ = FREQ + 62500D0
- 40   CONTINUE
+ 80   CONTINUE
 
-      NFAIL1 = 0
+      NFAIL(1) = 0
       RESMAX = 0D0
-      DO 120 LAT = 90, -90, -1
+      DO 160 LAT = 90, -90, -1
         LAT1 = DBLE(LAT)
 
         K = 0
-        DO 50 LNG = -180, 180
+        DO 90 LNG = -180, 180
           LNG1 = DBLE(LNG)
 
           WORLD1(LNGIDX,K) = LNG1
           WORLD1(LATIDX,K) = LAT1
           K = K + 1
- 50     CONTINUE
+ 90     CONTINUE
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD1, PHI, THETA, IMG,
      :                   PIXEL1, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 60) STATUS, LAT1
- 60       FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 100) STATUS, LAT1
+ 100      FORMAT (3X,'WCSS2P(1) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
         STATUS = WCSP2S (WCS, 361, NELEM, PIXEL1, IMG, PHI, THETA,
      :                   WORLD2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 70) STATUS, LAT1
- 70       FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 110) STATUS, LAT1
+ 110      FORMAT (3X,'WCSP2S ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
         STATUS = WCSS2P (WCS, 361, NELEM, WORLD2, PHI, THETA, IMG,
      :                   PIXEL2, STAT)
         IF (STATUS.NE.0) THEN
-          WRITE (*, 80) STATUS, LAT1
- 80       FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
-          GO TO 120
+          WRITE (*, 120) STATUS, LAT1
+ 120      FORMAT (3X,'WCSS2P(2) ERROR',I3,' (LAT1 =',F20.15, ')')
+          GO TO 160
         END IF
 
-        DO 110 K = 0, 360
+        DO 150 K = 0, 360
           RESID = 0D0
-          DO 90 I = 1, NAXIS
+          DO 130 I = 1, NAXIS
             R = PIXEL2(I,K) - PIXEL1(I,K)
             RESID = RESID + R*R
- 90       CONTINUE
+ 130      CONTINUE
 
           RESID = SQRT(RESID)
           IF (RESID.GT.RESMAX) RESMAX = RESID
 
           IF (RESID.GT.TOL) THEN
-            NFAIL1 = NFAIL1 + 1
-            WRITE (*, 100) (WORLD1(I,K), I=1,NAXIS),
+            NFAIL(1) = NFAIL(1) + 1
+            WRITE (*, 140) (WORLD1(I,K), I=1,NAXIS),
      :                     (PIXEL1(I,K), I=1,NAXIS),
      :                     (WORLD2(I,K), I=1,NAXIS),
      :                     (PIXEL2(I,K), I=1,NAXIS)
- 100        FORMAT (/,'Closure error:',/,
+ 140        FORMAT (/,'Closure error:',/,
      :                'world1:',4F18.12,/,
      :                'pixel1:',4F18.12,/,
      :                'world2:',4F18.12,/,
@@ -210,46 +249,60 @@
           END IF
 
           LNG1 = LNG1 + 1D0
- 110    CONTINUE
- 120  CONTINUE
+ 150    CONTINUE
+ 160  CONTINUE
 
-      WRITE (*, 130) RESMAX
- 130  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
+      WRITE (*, 170) RESMAX
+ 170  FORMAT ('WCSP2S/WCSS2P: Maximum closure residual =',1P,G8.1,
      :        ' pixel.')
 
 
 *     Test WCSERR.
-      WRITE (*, 140)
- 140  FORMAT (//,'IGNORE messages marked with ''OK'', they test ',
-     :           'WCSERR: ')
+      WRITE (*, 180)
+ 180  FORMAT (/,'IGNORE messages marked with ''OK'', they test ',
+     :          'WCSERR: ')
 
       STATUS = WCSERR_ENABLE(1)
 
-*     Test 1.
+*     Test 1 - take it out of bypass mode, so now WCSSET should fail.
       STATUS = WCSPTD (WCS, WCS_PV, UNDEFINED, PVI(3), PVM(3))
+      STATUS = WCSPTI (WCS, WCS_FLAG, 0, 0, 0)
       STATUS = WCSSET (WCS)
-      NFAIL2 = CHECK_ERROR (WCS, STATUS, WCSERR_BAD_PARAM,
-     :                      'Invalid parameter value')
+      NFAIL(3) = CHECK_ERROR (WCS, STATUS, WCSERR_BAD_PARAM,
+     :                        'Invalid parameter value')
 
-      NFAIL2 = NFAIL2 + TEST_ERRORS()
+      NFAIL(3) = NFAIL(3) + TEST_ERRORS()
 
-      IF (NFAIL1.NE.0 .OR. NFAIL2.NE.0) THEN
-        IF (NFAIL1.NE.0) THEN
-          WRITE (*, 150) NFAIL1
- 150      FORMAT (/,'FAIL:',I5,' closure residuals exceed reporting ',
-     :      'tolerance.')
-        END IF
+      WRITE (*, '()')
 
-        IF (NFAIL2.NE.0) THEN
-          WRITE (*, 160) NFAIL2
- 160      FORMAT ('FAIL:',I5,' error messages differ from that ',
-     :      'expected.')
-        END IF
-      ELSE
-        WRITE (*, 170)
- 170    FORMAT (/,'PASS: All closure residuals are within reporting ',
-     :    'tolerance.',/,'PASS: All error messages reported as ',
+      PASSED = .TRUE.
+      IF (NFAIL(0).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 190)
+ 190    FORMAT ('FAIL: Unexpected result from WCSENQ.')
+      END IF
+
+      IF (NFAIL(1).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 200) NFAIL(1)
+ 200    FORMAT ('FAIL:',I5,' closure residuals exceed reporting ',
+     :    'tolerance.')
+      END IF
+
+      IF (NFAIL(3).NE.0) THEN
+        PASSED = .FALSE.
+        WRITE (*, 210) NFAIL(3)
+ 210    FORMAT ('FAIL:',I5,' error messages differ from that ',
      :    'expected.')
+      END IF
+
+      IF (PASSED) THEN
+        WRITE (*, 220)
+ 220    FORMAT (
+     :    'PASS: All enquiry results returned as expected',/,
+     :    'PASS: All closure residuals are within reporting ',
+     :           'tolerance.',/,
+     :    'PASS: All error messages reported as expected.')
       END IF
 
 
@@ -307,13 +360,6 @@
       DO 30 K = 1, NPV
          STATUS = WCSPTD (WCS, WCS_PV, PV(K), PVI(K), PVM(K))
  30   CONTINUE
-
-*     Extract information from the FITS header.
-      STATUS = WCSSET (WCS)
-      IF (STATUS.NE.0) THEN
-         WRITE (*, 40) STATUS
- 40      FORMAT ('WCSSET ERROR',I3)
-      END IF
 
       END
 
@@ -402,7 +448,7 @@
 *-----------------------------------------------------------------------
       IF (STATUS.NE.0) THEN
         ISTAT = WCSGTI (WCS, WCS_ERR, WCSERR(1))
-        ISTAT = WCSERR_GET (WCSERR, WCSERR_MSG, ERRMSG)
+        ISTAT = WCSERR_GTC (WCSERR, WCSERR_MSG, ERRMSG)
       ELSE
         ERRMSG = ' '
       END IF

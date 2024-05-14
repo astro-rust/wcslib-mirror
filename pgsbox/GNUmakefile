@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 8.2
+# GNU makefile for building PGSBOX 8.3
 #
 # Summary of the main targets
 # ---------------------------
@@ -26,12 +26,12 @@
 #      instead and re-run configure.
 #
 #   2) In compiling the test programs, this makefile assumes that the
-#      WCSLIB 8.2 sources reside in ../C and ../Fortran (as in the
+#      WCSLIB 8.3 sources reside in ../C and ../Fortran (as in the
 #      distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2.1.1 2023/11/16 10:05:59 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -42,6 +42,15 @@ MODULES   := pgsbox.o \
              cpgsbox.o \
              pgwcsl.o \
              pgcrfn.o
+
+ifdef BINDC
+  # Using Fortran 2003 BIND(C) interoperability mechanism.
+  MODULES  += pgsbox_bindc.o \
+              pgwcsl_bindc.o \
+              pgcrfn_bindc.o
+  CPPFLAGS += -DBINDC
+  FFLAGS   += -DBINDC
+endif
 
 WCSLIB  := ../C/$(WCSLIB)
 LIBLOCK := lib.lock
@@ -75,6 +84,25 @@ $(PGSBOXLIB)(%.o) : %.f
 	     $(RM) $% ; \
 	   fi
 
+# Fortran source files with .F suffix are preprocessed.
+$(PGSBOXLIB)(%.o) : %.F
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) -c $<
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
+
+$(PGSBOXLIB)(%.o) : %.f90
+	-@ echo ''
+	   $(FC) -I../Fortran $(FFLAGS) -c $<
+	 @ if [ ! -f $(LIBLOCK) ] ; then \
+	     echo $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(AR) r$(ARFLAGS) $(PGSBOXLIB) $% ; \
+	     $(RM) $% ; \
+	   fi
+
 $(PGSBOXLIB)(%.o) : %.c
 	-@ echo ''
 	   $(CC) $(CPPFLAGS) $(CFLAGS) -c $<
@@ -89,6 +117,12 @@ $(PICLIB)(%.o) : $(PGSBOXLIB)(%.o)
 	 @ if [ -f $(%:.o=.f) ] ; then \
 	     echo $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f) ; \
 	     $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f) ; \
+	   elif [ -f $(%:.o=.F) ] ; then \
+	     echo $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.F) ; \
+	     $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.F) ; \
+	   elif [ -f $(%:.o=.f90) ] ; then \
+	     echo $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f90) ; \
+	     $(FC) -I../Fortran $(FFLAGS) $(SHRFLAGS) -c $(%:.o=.f90) ; \
 	   else \
 	     echo $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c) ; \
 	     $(CC) $(CPPFLAGS) $(CFLAGS) $(SHRFLAGS) -c $(%:.o=.c) ; \
@@ -241,17 +275,17 @@ $(WCSLEEP) :
 	-@ echo ''
 	   $(MAKE) -C ../Fortran $(@F)
 
-pgtest : pgtest.f fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB) $(WCSLEEP)
+pgtest : pgtest.f fscan.F lngvel.F $(PGSBOXLIB) $(WCSLIB) $(WCSLEEP)
 	-@ $(RM) $@
 	-@ echo ''
 	   $(FC) -I../Fortran $(FFLAGS) -o $@ $^ $(LDFLAGS) \
 	     $(PGPLOTLIB) $(LIBS)
 
-cpgtest : cpgtest.c fscan.f lngvel.f $(PGSBOXLIB) $(WCSLIB)
+cpgtest : cpgtest.c fscan.F lngvel.F $(PGSBOXLIB) $(WCSLIB)
 	-@ $(RM) $@
 	-@ echo ''
-	   $(FC) -I../Fortran $(FFLAGS) -c fscan.f lngvel.f
-	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) -o $@ $(^:.f=.o) \
+	   $(FC) -I../Fortran $(FFLAGS) -c fscan.F lngvel.F
+	   $(CC) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) -o $@ $(^:.F=.o) \
 	     $(LDFLAGS) $(PGPLOTLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) fscan.o lngvel.o
 
@@ -273,6 +307,7 @@ show ::
 	-@ echo '  SHRLD       := $(SHRLD)'
 	-@ echo '  SHRLN       := $(SHRLN)'
 	-@ echo ''
+	-@ echo '  BINDC       := $(BINDC)'
 	-@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies

@@ -104,8 +104,6 @@ Initial contents of wcsprm struct:
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3000 4000
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -113,6 +111,9 @@ Initial contents of wcsprm struct:
        spec: 2
        time: 3
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3000 4000
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -291,7 +292,7 @@ offset[3][]:   0.0000       0.0000       0.0000       0.0000
    m_maxdis: 0x<address>  (= maxdis)
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -444,8 +445,6 @@ Extracted contents of wcsprm struct:
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-               0 2201 2200
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 2
@@ -453,6 +452,9 @@ Extracted contents of wcsprm struct:
        spec: -1
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+               0 2201 2200
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -624,7 +626,7 @@ offset[2][]:   124.00       132.00       0.0000
    m_maxdis: 0x<address>  (= maxdis)
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

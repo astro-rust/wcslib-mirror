@@ -1,7 +1,6 @@
 *=======================================================================
-*
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,18 +19,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: cel.inc,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: cel.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  CELPUT, CELPTC,  CELPTD,  CELPTI,
      :          CELGET, CELGTC,  CELGTD,  CELGTI,
-     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
+     :          CELINI, CELFREE, CELSIZE, CELENQ, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
       INTEGER   CELPUT, CELPTC,  CELPTD,  CELPTI,
      :          CELGET, CELGTC,  CELGTD,  CELGTI,
-     :          CELINI, CELFREE, CELSIZE, CELPRT, CELPERR,
+     :          CELINI, CELFREE, CELSIZE, CELENQ, CELPRT, CELPERR,
      :          CELSET, CELX2S,  CELS2X
 
 *     Length of the CELPRM data structure (INTEGER array) on 64-bit
@@ -57,6 +56,12 @@
       PARAMETER (CEL_LATPRQ = 201)
       PARAMETER (CEL_ISOLAT = 202)
       PARAMETER (CEL_ERR    = 203)
+
+*     Codes used by CELENQ.
+      INTEGER   CELENQ_SET, CELENQ_BYP
+
+      PARAMETER (CELENQ_SET = 2)
+      PARAMETER (CELENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   CELERR_SUCCESS, CELERR_NULL_POINTER, CELERR_BAD_PARAM,

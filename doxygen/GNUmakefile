@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the documentation for WCSLIB 8.2
+# GNU makefile for building the documentation for WCSLIB 8.3
 #
 # Summary of the main targets
 # ---------------------------
@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.2.1.3 2023/11/17 04:28:55 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen

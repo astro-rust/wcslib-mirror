@@ -127,8 +127,6 @@ Testing WCSTAB and associated routines (twcstab.f)
         tab: 0x<address>  (see below)
        nwtb: 7
         wtb: 0x<address>  (see below)
-      types: 0x<address>
-            2500 2501 3510 4520
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -136,6 +134,9 @@ Testing WCSTAB and associated routines (twcstab.f)
        spec: 2
        time: 3
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2500 2501 3510 4520
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -3270,7 +3271,7 @@ imgpix[3][]:   0.0000       0.0000      -1.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 0
+       flag: 0
      offset: 0
        phi0: UNDEFINED
      theta0: UNDEFINED

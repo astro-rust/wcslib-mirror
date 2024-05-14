@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 8.2 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2023, Mark Calabretta
+  WCSLIB 8.3 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2024, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: doxextr.l,v 8.2.1.1 2023/11/16 10:05:59 mcalabre Exp mcalabre $
+  $Id: doxextr.l,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition
@@ -225,8 +225,8 @@ DASH {WS1}-{WS1}
 	  }
 	}
 
-<*>^=/\n |
-<*>^=" ".* {
+<*>^=" ".* |
+<*>^=/\n {
 	  // Verbatim text (code).
 	  if (!pass1) {
 	    if (special != VERBATIM) {

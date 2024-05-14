@@ -31,7 +31,7 @@ var searchData=
   ['dparm_28',['dparm',['../structdisprm.html#a9775ace81c64bf04c0fbe5b750bc2a79',1,'disprm']]],
   ['dsun_5fobs_29',['dsun_obs',['../structauxprm.html#a0319d8103f0f0a166715e74e329ded2d',1,'auxprm']]],
   ['dtype_30',['dtype',['../structdisprm.html#a434f7952a43eba6485c03335179a25a7',1,'disprm']]],
-  ['dummy_31',['dummy',['../structauxprm.html#a87eb38047efbafe866142ea915bab39d',1,'auxprm::dummy'],['../structwcsprm.html#af0617abe8547c5861d30001da2a9121b',1,'wcsprm::dummy']]],
+  ['dummy_31',['dummy',['../structauxprm.html#a87eb38047efbafe866142ea915bab39d',1,'auxprm']]],
   ['dveloawav_32',['dveloawav',['../structspxprm.html#a5ab73474c2a6e92885c805cc017f6fbe',1,'spxprm']]],
   ['dvelobeta_33',['dvelobeta',['../structspxprm.html#a1d7633da24d461d6f791e003be2a508a',1,'spxprm']]],
   ['dvelofreq_34',['dvelofreq',['../structspxprm.html#a6300648f1270fbd6f45fefaac054db70',1,'spxprm']]],

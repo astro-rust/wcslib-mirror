@@ -1,7 +1,6 @@
 *=======================================================================
-*
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: dis.inc,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: dis.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
@@ -28,7 +27,7 @@
      :          DISPUT, DISPTC,  DISPTD,  DISPTI,
      :          DISGET, DISGTC,  DISGTD,  DISGTI,
      :          DISNDP, DPFILL,  DPKEYI,  DPKEYD,
-     :          DISINI, DISINIT, DISCPY,  DISFREE, DISSIZE,
+     :          DISINI, DISINIT, DISCPY,  DISFREE, DISSIZE, DISENQ,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P,  DISWARP
 
@@ -36,7 +35,7 @@
      :          DISPUT, DISPTC,  DISPTD, DISPTI,
      :          DISGET, DISGTC,  DISGTD, DISGTI,
      :          DISNDP, DPFILL,  DPKEYI, DPKEYD,
-     :          DISINI, DISINIT, DISCPY, DISFREE, DISSIZE,
+     :          DISINI, DISINIT, DISCPY, DISFREE, DISSIZE, DISENQ,
      :          DISPRT, DISPERR, DISHDO,
      :          DISSET, DISP2X,  DISX2P, DISWARP
 
@@ -73,6 +72,13 @@
       PARAMETER (DIS_INAXIS = 207)
       PARAMETER (DIS_NDIS   = 208)
       PARAMETER (DIS_ERR    = 209)
+
+*     Codes used by DISENQ.
+      INTEGER   DISENQ_MEM, DISENQ_SET, DISENQ_BYP
+
+      PARAMETER (DISENQ_MEM = 1)
+      PARAMETER (DISENQ_SET = 2)
+      PARAMETER (DISENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   DISERR_SUCCESS, DISERR_NULL_POINTER, DISERR_MEMORY,

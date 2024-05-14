@@ -178,8 +178,6 @@ Extracted 5 coordinate descriptions:
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3000 1100
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -187,6 +185,9 @@ Extracted 5 coordinate descriptions:
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3000 1100
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -251,7 +252,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -419,8 +420,6 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3000 1100
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -428,6 +427,9 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3000 1100
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -492,7 +494,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -660,8 +662,6 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3000 1100
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -669,6 +669,9 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3000 1100
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -733,7 +736,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -910,8 +913,6 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3300 4000
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -919,6 +920,9 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        spec: 2
        time: 3
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3300 4000
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -983,7 +987,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -1157,8 +1161,6 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3300
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -1166,6 +1168,9 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3300
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -1227,7 +1232,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000

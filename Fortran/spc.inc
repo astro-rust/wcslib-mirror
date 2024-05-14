@@ -1,7 +1,6 @@
 *=======================================================================
-*
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,19 +19,19 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: spc.inc,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: spc.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
      :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
-     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCENQ,  SPCPRT,  SPCPERR,
      :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
       INTEGER   SPCPUT,  SPCPTC,  SPCPTD,  SPCPTI,
      :          SPCGET,  SPCGTC,  SPCGTD,  SPCGTI,
-     :          SPCINI,  SPCFREE, SPCSIZE, SPCPRT,  SPCPERR,
+     :          SPCINI,  SPCFREE, SPCSIZE, SPCENQ,  SPCPRT,  SPCPERR,
      :          SPCSET,  SPCX2S,  SPCS2X,
      :          SPCTYPE, SPCSPXE, SPCXPSE, SPCTRNE, SPCAIPS
 
@@ -63,6 +62,12 @@
       PARAMETER (SPC_W       = 200)
       PARAMETER (SPC_ISGRISM = 201)
       PARAMETER (SPC_ERR     = 202)
+
+*     Codes used by SPCENQ.
+      INTEGER   SPCENQ_SET, SPCENQ_BYP
+
+      PARAMETER (SPCENQ_SET = 2)
+      PARAMETER (SPCENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   SPCERR_NO_CHANGE, SPCERR_SUCCESS, SPCERR_NULL_POINTER,

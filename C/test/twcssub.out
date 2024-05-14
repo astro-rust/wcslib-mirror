@@ -116,8 +116,6 @@ Initial contents of wcsprm struct:
         tab: 0x<address>  (see below)
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            3300 4000 2501 2500
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 3
@@ -125,6 +123,9 @@ Initial contents of wcsprm struct:
        spec: 0
        time: 1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            3300 4000 2501 2500
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -249,7 +250,7 @@ imgpix[3][]:  -0.0000      -0.0000      -0.20408     -1.0204
    m_disseq: 0x0
 
    cel.*
-      flag: 0
+       flag: 0
      offset: 0
        phi0: UNDEFINED
      theta0: UNDEFINED
@@ -419,8 +420,6 @@ Extracted contents of wcsprm struct:
         tab: 0x<address>  (see below)
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2500 2501 4000    0
      lngtyp: "XLON"
      lattyp: "XLAT"
         lng: 0
@@ -428,6 +427,9 @@ Extracted contents of wcsprm struct:
        spec: -1
        time: 2
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2500 2501 4000    0
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -552,7 +554,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
    m_disseq: 0x0
 
    cel.*
-      flag: 0
+       flag: 0
      offset: 0
        phi0: UNDEFINED
      theta0: UNDEFINED
@@ -611,10 +613,10 @@ Testing invalid subimaging requests; ignore status 13 messages below.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 1335 of file wcs.c:
+  ERROR 13 in wcssub() at line 1338 of file wcs.c:
   Table with M>1 depends on axis excluded from the subimage.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 952 of file wcs.c:
+  ERROR 13 in wcssub() at line 955 of file wcs.c:
   Non-zero off-diagonal matrix elements excluded from the subimage.

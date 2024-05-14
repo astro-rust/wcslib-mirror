@@ -1,7 +1,6 @@
 *=======================================================================
-*
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,18 +19,18 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: lin.inc,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: lin.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  LINPUT,  LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
      :          LININI,  LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
-     :          LINSIZE, LINPRT,  LINPERR,
+     :          LINSIZE, LINENQ,  LINPRT,  LINPERR,
      :          LINSET,  LINP2X,  LINX2P, LINWARP
 
       INTEGER   LINPUT,  LINPTD,  LINPTI, LINGET,  LINGTD, LINGTI,
      :          LININI,  LININIT, LINDIS, LINDIST, LINCPY, LINFREE,
-     :          LINSIZE, LINPRT,  LINPERR,
+     :          LINSIZE, LINENQ,  LINPRT,  LINPERR,
      :          LINSET,  LINP2X,  LINX2P, LINWARP
 
 *     Length of the LINPRM data structure (INTEGER array) on 64-bit
@@ -62,6 +61,13 @@
       PARAMETER (LIN_AFFINE = 204)
       PARAMETER (LIN_SIMPLE = 205)
       PARAMETER (LIN_ERR    = 206)
+
+*     Codes used by LINENQ.
+      INTEGER   LINENQ_MEM, LINENQ_SET, LINENQ_BYP
+
+      PARAMETER (LINENQ_MEM = 1)
+      PARAMETER (LINENQ_SET = 2)
+      PARAMETER (LINENQ_BYP = 4)
 
 *     Error codes and messages.
       INTEGER   LINERR_SUCCESS, LINERR_NULL_POINTER, LINERR_MEMORY,

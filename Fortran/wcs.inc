@@ -1,7 +1,6 @@
 *=======================================================================
-*
-* WCSLIB 8.2 - an implementation of the FITS WCS standard.
-* Copyright (C) 1995-2023, Mark Calabretta
+* WCSLIB 8.3 - an implementation of the FITS WCS standard.
+* Copyright (C) 1995-2024, Mark Calabretta
 *
 * This file is part of WCSLIB.
 *
@@ -20,28 +19,26 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 8.2.1.1 2023/11/16 10:05:58 mcalabre Exp mcalabre $
+* $Id: wcs.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
 *=======================================================================
 
 *     Functions.
       EXTERNAL  WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
      :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
      :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
-     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
-     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSENQ, WCSPRT,
+     :          WCSPERR, WCSBCHK, WCSSET,  WCSP2S,  WCSS2P, WCSMIX,
      :          WCSCCS,  WCSSPTR, WCSCOPY
 
       INTEGER   WCSPUT,  WCSPTC,  WCSPTD,  WCSPTI,
      :          WCSGET,  WCSGTC,  WCSGTD,  WCSGTI,
-     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB,  WCSCOMPARE,
-     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSPRT, WCSPERR,
-     :          WCSBCHK, WCSSET,  WCSP2S,  WCSS2P,  WCSMIX,
+     :          WCSNPV,  WCSNPS,  WCSINI,  WCSINIT, WCSSUB, WCSCOMPARE,
+     :          WCSFREE, WCSTRIM, WCSSIZE, AUXSIZE, WCSENQ, WCSPRT,
+     :          WCSPERR, WCSBCHK, WCSSET,  WCSP2S,  WCSS2P, WCSMIX,
      :          WCSCCS,  WCSSPTR, WCSCOPY
 
 *     Note that the Fortran API differs from that of the C function.
       EXTERNAL  WCSLIB_VERSION
-      CHARACTER WCSLIB_VERSION*8
-
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
 *     machines.  Only needs to be 624 on 32-bit machines.
@@ -196,6 +193,14 @@
       PARAMETER (WCSCOMPARE_ANCILLARY = 1)
       PARAMETER (WCSCOMPARE_TILING    = 2)
       PARAMETER (WCSCOMPARE_CRPIX     = 4)
+
+*     Codes used by WCSENQ.
+      INTEGER   WCSENQ_MEM, WCSENQ_SET, WCSENQ_BYP, WCSENQ_CHK
+
+      PARAMETER (WCSENQ_MEM = 1)
+      PARAMETER (WCSENQ_SET = 2)
+      PARAMETER (WCSENQ_BYP = 4)
+      PARAMETER (WCSENQ_CHK = 8)
 
 *     Error codes and messages.
       INTEGER   WCSERR_SUCCESS, WCSERR_NULL_POINTER, WCSERR_MEMORY,

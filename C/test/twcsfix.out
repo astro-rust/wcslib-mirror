@@ -114,8 +114,6 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3300
      lngtyp: "RA"
      lattyp: "DEC"
         lng: 0
@@ -123,6 +121,9 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3300
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -180,7 +181,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
@@ -323,8 +324,6 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
         tab: 0x0
        nwtb: 0
         wtb: 0x0
-      types: 0x<address>
-            2200 2201 3000
      lngtyp: "GLON"
      lattyp: "GLAT"
         lng: 0
@@ -332,6 +331,9 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
        spec: 2
        time: -1
    cubeface: -1
+     chksum: <CHECKSUM>
+      types: 0x<address>
+            2200 2201 3000
         err: 0x0
         lin: (see below)
         cel: (see below)
@@ -389,7 +391,7 @@ Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
    m_disseq: 0x0
 
    cel.*
-      flag: 137
+       flag: 137
      offset: 0
        phi0:  0.000000
      theta0: 90.000000
