@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: wcs.c,v 8.3.1.2 2024/05/20 08:57:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -3379,19 +3379,19 @@ static int wcs_chksum(const struct wcsprm *wcs)
   chksum = wcs_fletcher32(chksum, &wcs->npv,     szi);
 
   if (wcs->pv) {
-    size_t nszpv = wcs->npvmax * sizeof(struct pvcard);
-    chksum = wcs_fletcher32(chksum, &wcs->pv, nszpv);
+    size_t nszpv = wcs->npv * sizeof(struct pvcard);
+    chksum = wcs_fletcher32(chksum, wcs->pv, nszpv);
   }
 
   chksum = wcs_fletcher32(chksum, &wcs->nps, szi);
 
   if (wcs->ps) {
-    size_t nszps = wcs->npsmax * sizeof(struct pscard);
-    chksum = wcs_fletcher32(chksum, &wcs->ps, nszps);
+    size_t nszps = wcs->nps * sizeof(struct pscard);
+    chksum = wcs_fletcher32(chksum, wcs->ps, nszps);
   }
 
   if (wcs->cd) {
-    chksum = wcs_fletcher32(chksum, wcs->pc, nnszd);
+    chksum = wcs_fletcher32(chksum, wcs->cd, nnszd);
   }
 
   if (wcs->crota) {
@@ -3420,7 +3420,7 @@ static int wcs_chksum(const struct wcsprm *wcs)
 //                      Data array, treated as an array of uint16_t.
 //
 //   len       size_t   Length of the data array in bytes.  Must be even and
-//                      less than 259200 (no checks are made).
+//                      between 0 and 259200 inclusive (no checks are made).
 //
 // Function return value:
 //             int      Fletcher-32 checksum.
@@ -3439,8 +3439,8 @@ static int wcs_fletcher32(int chksum, const void *data, size_t len)
     len -= 2;
   }
 
-  c0 &= 65535;
-  c1 &= 65535;
+  c0 %= 65535;
+  c1 %= 65535;
 
   return (int)(c1 << 16 | c0);
 }
