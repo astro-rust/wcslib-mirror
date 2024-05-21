@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.3.1.2 2024/05/21 15:33:36 mcalabre Exp $
+# $Id: configure.ac,v 8.3.1.3 2024/05/21 15:52:47 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.3],[mark@calabretta.id.au],[wcslib-8.3])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.3.1.2 $])
+AC_REVISION([$Revision: 8.3.1.3 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -115,15 +115,8 @@ if test "x$ac_cv_c_compiler_gnu" = xyes ; then
 fi
 AC_SUBST([FLFLAGS])
 
-# Checks for ANSI C library functions (suggested by autoscan - fseeko and
-# stat are only required by fitshdr).
+# Check for libm.
 AC_CHECK_LIB([m], [floor])
-AC_FUNC_FSEEKO
-AC_FUNC_MALLOC
-AC_FUNC_REALLOC
-AC_FUNC_STAT
-AC_FUNC_VPRINTF
-AC_CHECK_FUNCS([floor memset pow setlocale sqrt strchr strstr])
 
 # System libraries that may be required by WCSLIB itself.
 # SunOS, extra maths functions.
@@ -393,10 +386,9 @@ if test "x$headers" = xno; then
     --------------------------------------------------------------------])
 fi
 
-# Large file support.
+# Large file support (only required by fitshdr utility).
 AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
-
 
 # Extra places to look for third-party libraries and header files.
 LIBDIRS=
