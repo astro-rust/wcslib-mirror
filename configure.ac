@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.3.1.3 2024/05/21 15:52:47 mcalabre Exp $
+# $Id: configure.ac,v 8.3.1.4 2024/05/21 16:31:57 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.3],[mark@calabretta.id.au],[wcslib-8.3])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.3.1.3 $])
+AC_REVISION([$Revision: 8.3.1.4 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -79,13 +79,7 @@ if test "x$ac_cv_prog_cc_stdc" = xno -o \
     -------------------------------------------------------], [1])
 fi
 
-# Check for data types (suggested by autoscan - off_t is only required by
-# fitshdr).
-AC_TYPE_OFF_T
-AC_TYPE_INT8_T
-AC_TYPE_INT16_T
-AC_TYPE_INT32_T
-AC_TYPE_UINT8_T
+# Data types used in wcs.c (results not currently used).
 AC_TYPE_UINT16_T
 AC_TYPE_UINT32_T
 
@@ -389,6 +383,7 @@ fi
 # Large file support (only required by fitshdr utility).
 AC_FUNC_FSEEKO
 AC_SYS_LARGEFILE
+AC_TYPE_OFF_T
 
 # Extra places to look for third-party libraries and header files.
 LIBDIRS=
