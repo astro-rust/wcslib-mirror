@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
+# $Id: configure.ac,v 8.3.1.2 2024/05/21 15:33:36 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.3],[mark@calabretta.id.au],[wcslib-8.3])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.3.1.1 $])
+AC_REVISION([$Revision: 8.3.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -89,13 +89,17 @@ AC_TYPE_UINT8_T
 AC_TYPE_UINT16_T
 AC_TYPE_UINT32_T
 
-AC_CHECK_HEADERS([ctype.h errno.h limits.h locale.h math.h setjmp.h stdarg.h \
-                  stdio.h stdlib.h string.h])
-if test "x$ac_cv_header_stdc" = xno; then
+# Check for standard C header files required to compile the library.
+headers=
+AC_CHECK_HEADERS([ctype.h inttypes.h limits.h locale.h math.h setjmp.h
+                  stdarg.h stddef.h stdint.h stdio.h stdlib.h string.h],
+                  [], [headers=no])
+if test "x$headers" = xno; then
   AC_MSG_ERROR([
     -------------------------------------------------------------------
     An ANSI standard C library is required to build WCSLIB.  One of the
-    ANSI C header files it requires is missing or unusable.
+    standard C header files it requires is missing or unusable.  Please
+    refer to the above log.
 
     ERROR: WCSLIB configuration failure.
     -------------------------------------------------------------------], [1])
@@ -375,8 +379,19 @@ AC_MSG_NOTICE([End of primary configuration.
 # ----------------------------------------------------------------
 AC_MSG_NOTICE([Looking for libraries etc. for utilities and test suite...])
 
-# Check for other quasi-standard header files.
-AC_CHECK_HEADERS([unistd.h])
+# Additional standard C header files required.
+headers=
+AC_CHECK_HEADERS([errno.h time.h], [], [headers=no])
+
+# Other header files required by *nix library functions.
+AC_CHECK_HEADERS([sys/stat.h sys/types.h unistd.h], [], [headers=no])
+if test "x$headers" = xno; then
+  AC_MSG_WARN([
+    --------------------------------------------------------------------
+    One or more of the header files required to compile the utilities
+    and/or test programs is missing.  Continuing on a best-effort basis.
+    --------------------------------------------------------------------])
+fi
 
 # Large file support.
 AC_FUNC_FSEEKO
