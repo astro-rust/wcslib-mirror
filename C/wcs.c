@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.3.1.2 2024/05/20 08:57:49 mcalabre Exp $
+  $Id: wcs.c,v 8.3.1.3 2024/07/09 09:12:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1766,11 +1766,11 @@ int wcsfree(struct wcsprm *wcs)
 
   wcs->types = 0x0;
 
-  wcserr_clear(&(wcs->err));
-
   linfree(&(wcs->lin));
   celfree(&(wcs->cel));
   spcfree(&(wcs->spc));
+
+  wcserr_clear(&(wcs->err));
 
   wcs->flag = 0;
 
@@ -2373,16 +2373,16 @@ int wcsprt(const struct wcsprm *wcs)
   }
   wcsprintf("\n");
 
+  // Contained structs.
+  wcsprintf("        lin: (see below)\n");
+  wcsprintf("        cel: (see below)\n");
+  wcsprintf("        spc: (see below)\n");
+
   // Error handling.
   WCSPRINTF_PTR("        err: ", wcs->err, "\n");
   if (wcs->err) {
     wcserr_prt(wcs->err, "             ");
   }
-
-  // Contained structs.
-  wcsprintf("        lin: (see below)\n");
-  wcsprintf("        cel: (see below)\n");
-  wcsprintf("        spc: (see below)\n");
 
   // Memory management.
   wcsprintf("     m_flag: %d\n", wcs->m_flag);
