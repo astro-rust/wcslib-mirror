@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: dis.h,v 8.3.1.2 2024/07/09 06:37:54 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.3 - C routines that implement the FITS World Coordinate System
@@ -587,7 +587,7 @@
 *
 *                       It is not an error for the struct not to have been set
 *                       up via tabset(), which normally results in additional
-*                       memory allocation. 
+*                       memory allocation.
 *
 * Function return value:
 *             int       Status return value:
@@ -1025,8 +1025,6 @@
 *     (For internal use only.)
 *   int (**disx2p)(DISX2P_ARGS)
 *     (For internal use only.)
-*   double *dummy
-*     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
 *   int m_naxis
@@ -1160,10 +1158,11 @@ struct disprm {
   int    i_naxis;		// Dimension of the internal arrays.
   int    ndis;			// The number of distortion functions.
 
-  // Error handling, if enabled.
+  // Error messaging, if enabled.
   //--------------------------------------------------------------------------
   struct wcserr *err;
 
+  //--------------------------------------------------------------------------
   // Private - the remainder are for internal use.
   //--------------------------------------------------------------------------
   int (**disp2x)(DISP2X_ARGS);	// For each axis, pointers to the
