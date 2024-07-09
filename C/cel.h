@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.h,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: cel.h,v 8.3.1.2 2024/07/09 06:43:31 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.3 - C routines that implement the FITS World Coordinate System
@@ -474,13 +474,14 @@ struct celprm {
   int    latpreq;		// LATPOLEa requirement.
   int    isolat;		// True if |latitude| is preserved.
 
-  // Error handling
+  // Error messaging, if enabled.
   //--------------------------------------------------------------------------
-  struct wcserr *err;
+  struct wcserr *err;		// Error handling, if enabled.
 
-  // Private
   //--------------------------------------------------------------------------
-  void   *padding;		// (Dummy inserted for alignment purposes.)
+  // Private - the remainder are for internal use.
+  //--------------------------------------------------------------------------
+  void *padding;		// (Dummy inserted for alignment purposes.)
 };
 
 // Size of the celprm struct in int units, used by the Fortran wrappers.
