@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.h,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: wcs.h,v 8.3.1.2 2024/07/09 06:25:46 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.3 - C routines that implement the FITS World Coordinate System
@@ -517,7 +517,7 @@
 *
 *                       It is not an error for the struct not to have been set
 *                       up via wcsset(), which normally results in additional
-*                       memory allocation. 
+*                       memory allocation.
 *
 * Function return value:
 *             int       Status return value:
@@ -2237,16 +2237,14 @@ struct wcsprm {
   struct celprm cel;		// Celestial transformation parameters.
   struct spcprm spc;		//  Spectral transformation parameters.
 
-  //--------------------------------------------------------------------------
-  //             THE REMAINDER OF THE WCSPRM STRUCT IS PRIVATE.
-  //--------------------------------------------------------------------------
-
-  // Error handling, if enabled.
+  // Error messaging, if enabled.
   //--------------------------------------------------------------------------
   struct wcserr *err;
 
-  // Memory management.
   //--------------------------------------------------------------------------
+  // Private - the remainder are for internal use.
+  //--------------------------------------------------------------------------
+				// Memory management.
   int    m_flag, m_naxis;
   double *m_crpix, *m_pc, *m_cdelt, *m_crval;
   char  (*m_cunit)[72], (*m_ctype)[72];
