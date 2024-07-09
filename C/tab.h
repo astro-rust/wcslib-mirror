@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.h,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: tab.h,v 8.3.1.2 2024/07/09 07:07:44 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.3 - C routines that implement the FITS World Coordinate System
@@ -644,12 +644,14 @@ struct tabprm {
   double *extrema;		// (1+M)-dimensional array of coordinate
 				// extrema.
 
-  // Error handling
+  // Error messaging, if enabled.
   //--------------------------------------------------------------------------
   struct wcserr *err;
 
-  // Private - the remainder are for memory management.
   //--------------------------------------------------------------------------
+  // Private - the remainder are for internal use.
+  //--------------------------------------------------------------------------
+                                // Memory management.
   int    m_flag, m_M, m_N;
   int    set_M;
   int    *m_K, *m_map;
