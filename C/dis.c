@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: dis.c,v 8.3.1.2 2024/07/09 08:23:44 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -666,7 +666,7 @@ int disprt(const struct disprm *dis)
     wcserr_prt(dis->err, "             ");
   }
 
-  // Work arrays.
+  // Pointers to distortion functions.
   char hext[32];
   WCSPRINTF_PTR("     disp2x: ", dis->disp2x, "\n");
   for (int j = 0; j < naxis; j++) {
@@ -697,7 +697,7 @@ int disprt(const struct disprm *dis)
     }
   }
 
-  // Pointers to distortion functions.
+  // Pointers to inverse distortion functions.
   WCSPRINTF_PTR("     disx2p: ", dis->disx2p, "\n");
   for (int j = 0; j < naxis; j++) {
     wcsprintf("  disx2p[%d]: %s\n", j,
@@ -775,16 +775,14 @@ int disset(struct disprm *dis)
   if (dis->flag == -DISSET) return 0;
   struct wcserr **err = &(dis->err);
 
-  int naxis = dis->naxis;
-
-
   // Do basic checks.
   if (dis->ndp < 0) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "disprm::ndp is negative (%d)", dis->ndp);
   }
 
-  int ndis = 0;
+  int naxis = dis->naxis;
+  int ndis  = 0;
   for (int j = 0; j < naxis; j++) {
     if (strlen(dis->dtype[j])) {
       ndis++;
