@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.3.1.4 2024/05/21 16:31:57 mcalabre Exp $
+# $Id: configure.ac,v 8.3.1.5 2024/07/09 05:51:04 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.3],[mark@calabretta.id.au],[wcslib-8.3])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.3.1.4 $])
+AC_REVISION([$Revision: 8.3.1.5 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -490,6 +490,10 @@ if test "x$with_cfitsio" != xno -o \
                         getwcstab.c to compile test programs.])
       fi
     fi
+
+    AC_SUBST([CFITSIOINC])
+    AC_SUBST([CFITSIOLIB])
+    AC_SUBST([GETWCSTAB])
   fi
 
   # PGPLOT.
@@ -566,6 +570,9 @@ if test "x$with_cfitsio" != xno -o \
       TSTDIRS="$TSTDIRS pgsbox"
     fi
   fi
+
+  AC_SUBST([PGPLOTINC])
+  AC_SUBST([PGPLOTLIB])
 fi
 
 
@@ -582,6 +589,11 @@ else
   INSTDIR="$INSTDIR utils"
 fi
 
+AC_SUBST([SUBDIRS])
+AC_SUBST([TSTDIRS])
+AC_SUBST([INSTDIR])
+
+
 # Default observer coordinates for sundazel.
 if test -f "$HOME/.sundazelrc"; then
   . "$HOME/.sundazelrc"
@@ -593,26 +605,26 @@ if test "x$OBSLNG" = x; then
   OBSTZ=0.0
 fi
 
-
-AC_SUBST([CFITSIOINC])
-AC_SUBST([CFITSIOLIB])
-AC_SUBST([GETWCSTAB])
-
-AC_SUBST([PGPLOTINC])
-AC_SUBST([PGPLOTLIB])
-
-AC_SUBST([SUBDIRS])
-AC_SUBST([TSTDIRS])
-AC_SUBST([INSTDIR])
-
 AC_SUBST([OBSLNG])
 AC_SUBST([OBSLAT])
 AC_SUBST([OBSTZ])
 
+
+# Tidy up incrementally defined variables.
+FLFLAGS=`echo $FLFLAGS`
+CPPFLAGS=`echo $CPPFLAGS`
+CFLAGS=`echo $CFLAGS`
+FFLAGS=`echo $FFLAGS`
+LDFLAGS=`echo $LDFLAGS`
+
 AC_MSG_NOTICE([End of auxiliary configuration.
 ])
 
+# Set from the environment for code development.
 AC_SUBST([FLAVOUR])
+AC_SUBST([MODE])
+AC_SUBST([VALGRIND])
+AC_SUBST([EXTRA_CLEAN])
 
 
 # Do it.
