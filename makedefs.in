@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: makedefs.in,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
+# $Id: makedefs.in,v 8.3.1.2 2024/07/09 06:09:12 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -92,7 +92,7 @@
 
 # C preprocessor and options.
   CPP      := @CPP@
-  CPPFLAGS := @CPPFLAGS@ @DEFS@
+  CPPFLAGS := @CPPFLAGS@
   WCSTRIG  := WRAPPER
 
 # C compiler and options.
@@ -263,7 +263,25 @@ show :: wcsconfig.h
 	-@ echo '  OBSLAT      := $(OBSLAT)'
 	-@ echo '  OBSTZ       := $(OBSTZ)'
 	-@ echo ''
+	-@ echo 'For code development...'
+	-@ echo '  FLAVOUR     := $(FLAVOUR)'
+	-@ echo '  MODE        := $(MODE)'
+	-@ echo '  VALGRIND    := $(VALGRIND)'
+	-@ echo '  EXTRA_CLEAN := $(EXTRA_CLEAN)'
+	-@ echo ''
 
-# Code development overrides, for use in the code subdirectories.
-FLAVOUR := @FLAVOUR@
--include ../flavours
+# For code development.
+FLAVOUR     := @FLAVOUR@
+MODE        := @MODE@
+VALGRIND    := @VALGRIND@
+EXTRA_CLEAN := @EXTRA_CLEAN@
+
+# Check MODE.
+ifeq "$(MODE)" "interactive"
+  # Important not to have output batched when running the test programs.
+  MAKEFLAGS := $(filter-out -Otarget,$(MAKEFLAGS)) -Onone
+endif
+
+ifneq "$(FLAVOUR)" "default"
+  TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
+endif
