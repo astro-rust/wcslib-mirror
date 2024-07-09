@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcs.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+* $Id: wcs.inc,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $
 *=======================================================================
 
 *     Functions.
@@ -41,9 +41,9 @@
       EXTERNAL  WCSLIB_VERSION
 
 *     Length of the WCSPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 624 on 32-bit machines.
+*     machines.  Only needs to be 625 on 32-bit machines.
       INTEGER   WCSLEN
-      PARAMETER (WCSLEN = 690)
+      PARAMETER (WCSLEN = 692)
 
 *     Codes for WCS data structure elements used by WCSPUT and WCSGET.
       INTEGER   WCS_FLAG, WCS_NAXIS, WCS_CRPIX, WCS_PC, WCS_CDELT,

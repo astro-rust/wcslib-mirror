@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tpih1.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: tpih1.c,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),

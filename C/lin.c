@@ -19,13 +19,17 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: lin.c,v 8.3.1.2 2024/07/09 08:49:16 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsprintf.h"
@@ -87,8 +91,9 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
     if (lin->flag == -1) {
       lin->dispre = 0x0;
       lin->disseq = 0x0;
-      lin->tmpcrd = 0x0;
     }
+
+    lin->mutex = 0x0;
 
     lin->m_flag   = 0;
     lin->m_naxis  = 0;
@@ -103,6 +108,13 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
     return wcserr_set(WCSERR_SET(LINERR_MEMORY),
       "naxis must not be negative (got %d)", naxis);
   }
+
+
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  lin->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(lin->mutex, NULL);
+#endif
 
 
   // Allocate memory for arrays if required.
@@ -183,7 +195,6 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
   if (abs(lin->flag) == LINSET) {
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
-    if (lin->tmpcrd) free(lin->tmpcrd);
   }
 
   lin->piximg  = 0x0;
@@ -192,7 +203,6 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
   lin->unity   = 0;
   lin->affine  = 0;
   lin->simple  = 0;
-  lin->tmpcrd  = 0x0;
 
 
   lin->naxis = naxis;
@@ -350,7 +360,7 @@ int lincpy(int alloc, const struct linprm *linsrc, struct linprm *lindst)
     }
   }
 
-cleanup:
+  cleanup:
   if (status) {
     if (lindst->m_dispre) {
       disfree(lindst->m_dispre);
@@ -404,7 +414,6 @@ int linfree(struct linprm *lin)
     // Allocated unconditionally by linset().
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
-    if (lin->tmpcrd) free(lin->tmpcrd);
   }
 
 
@@ -420,9 +429,16 @@ int linfree(struct linprm *lin)
   lin->imgpix   = 0x0;
   lin->i_naxis  = 0;
 
-  lin->tmpcrd   = 0x0;
-
   wcserr_clear(&(lin->err));
+
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (lin-> mutex) {
+    pthread_mutex_destroy(lin->mutex);
+    free(lin->mutex);
+    lin->mutex = 0x0;
+  }
+#endif
 
   lin->flag = 0;
 
@@ -469,6 +485,11 @@ int linsize(const struct linprm *lin, int sizes[2])
   wcserr_size(lin->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
 
+#ifdef WCS_PTHREADS
+  // linprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
+
   // The remaining arrays are allocated unconditionally by linset().
   if (abs(lin->flag) != LINSET) {
     return 0;
@@ -479,9 +500,6 @@ int linsize(const struct linprm *lin, int sizes[2])
 
   // linprm::imgpix[].
   sizes[1] += naxis*naxis * sizeof(double);
-
-  // linprm::tmpcrd[].
-  sizes[1] += naxis * sizeof(double);
 
   return 0;
 }
@@ -599,8 +617,8 @@ int linprt(const struct linprm *lin)
     wcserr_prt(lin->err, "             ");
   }
 
-  // Work arrays.
-  WCSPRINTF_PTR("     tmpcrd: ", lin->tmpcrd, "\n");
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", lin->mutex, "\n");
 
   // Memory management.
   wcsprintf("     m_flag: %d\n", lin->m_flag);
@@ -663,127 +681,137 @@ int linset(struct linprm *lin)
   if (lin->flag == -LINSET) return 0;
   struct wcserr **err = &(lin->err);
 
-  int naxis = lin->naxis;
+  int status = 0;
 
-  // Check for a unit matrix.
-  lin->unity = 1;
-  double *pc = lin->pc;
-  for (int i = 0; i < naxis; i++) {
-    for (int j = 0; j < naxis; j++) {
-      if (j == i) {
-        if (*(pc++) != 1.0) {
-          lin->unity = 0;
-          break;
-        }
-      } else {
-        if (*(pc++) != 0.0) {
-          lin->unity = 0;
-          break;
-        }
-      }
-    }
-  }
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(lin->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(lin->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    int naxis = lin->naxis;
 
-
-  if (lin->unity) {
-    if (abs(lin->flag) == LINSET) {
-      // Free memory that may have been allocated previously.
-      if (lin->piximg) free(lin->piximg);
-      if (lin->imgpix) free(lin->imgpix);
-    }
-
-    lin->piximg  = 0x0;
-    lin->imgpix  = 0x0;
-    lin->i_naxis = 0;
-
-    // Check cdelt.
+    // Check for a unit matrix.
+    lin->unity = 1;
+    double *pc = lin->pc;
     for (int i = 0; i < naxis; i++) {
-      if (lin->cdelt[i] == 0.0) {
-        return wcserr_set(LIN_ERRMSG(LINERR_SINGULAR_MTX));
+      for (int j = 0; j < naxis; j++) {
+        if (j == i) {
+          if (*(pc++) != 1.0) {
+            lin->unity = 0;
+            break;
+          }
+        } else {
+          if (*(pc++) != 0.0) {
+            lin->unity = 0;
+            break;
+          }
+        }
       }
     }
 
-  } else {
-    if (abs(lin->flag) != LINSET || lin->i_naxis < naxis) {
+
+    if (lin->unity) {
       if (abs(lin->flag) == LINSET) {
         // Free memory that may have been allocated previously.
         if (lin->piximg) free(lin->piximg);
         if (lin->imgpix) free(lin->imgpix);
       }
 
-      // Allocate memory for internal arrays.
-      if ((lin->piximg = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-        return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
-      }
+      lin->piximg  = 0x0;
+      lin->imgpix  = 0x0;
+      lin->i_naxis = 0;
 
-      if ((lin->imgpix = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-        free(lin->piximg);
-        return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
-      }
-
-      lin->i_naxis = naxis;
-    }
-
-    // Compute the pixel-to-image transformation matrix.
-    pc = lin->pc;
-    double *piximg = lin->piximg;
-    for (int i = 0; i < naxis; i++) {
-      if (lin->disseq == 0x0) {
-        // No sequent distortions.  Incorporate cdelt into piximg.
-        for (int j = 0; j < naxis; j++) {
-          *(piximg++) = lin->cdelt[i] * (*(pc++));
-        }
-      } else {
-        for (int j = 0; j < naxis; j++) {
-          *(piximg++) = *(pc++);
+      // Check cdelt.
+      for (int i = 0; i < naxis; i++) {
+        if (lin->cdelt[i] == 0.0) {
+          status = wcserr_set(LIN_ERRMSG(LINERR_SINGULAR_MTX));
+          goto cleanup;
         }
       }
+
+    } else {
+      if (abs(lin->flag) != LINSET || lin->i_naxis < naxis) {
+        if (abs(lin->flag) == LINSET) {
+          // Free memory that may have been allocated previously.
+          if (lin->piximg) free(lin->piximg);
+          if (lin->imgpix) free(lin->imgpix);
+        }
+
+        // Allocate memory for internal arrays.
+        if ((lin->piximg = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+          status = wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+          goto cleanup;
+        }
+
+        if ((lin->imgpix = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+          free(lin->piximg);
+          status = wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+          goto cleanup;
+        }
+
+        lin->i_naxis = naxis;
+      }
+
+      // Compute the pixel-to-image transformation matrix.
+      pc = lin->pc;
+      double *piximg = lin->piximg;
+      for (int i = 0; i < naxis; i++) {
+        if (lin->disseq == 0x0) {
+          // No sequent distortions.  Incorporate cdelt into piximg.
+          for (int j = 0; j < naxis; j++) {
+            *(piximg++) = lin->cdelt[i] * (*(pc++));
+          }
+        } else {
+          for (int j = 0; j < naxis; j++) {
+            *(piximg++) = *(pc++);
+          }
+        }
+      }
+
+      // Compute the image-to-pixel transformation matrix.
+      if ((status = matinv(naxis, lin->piximg, lin->imgpix))) {
+        wcserr_set(LIN_ERRMSG(status));
+        goto cleanup;
+      }
     }
 
-    // Compute the image-to-pixel transformation matrix.
-    int status = matinv(naxis, lin->piximg, lin->imgpix);
-    if (status) {
-      return wcserr_set(LIN_ERRMSG(status));
-    }
-  }
 
+    // Set up the distortion functions.
+    lin->affine = 1;
+    if (lin->dispre) {
+      (lin->dispre)->flag = 0;
+      if ((status = disset(lin->dispre))) {
+        wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        goto cleanup;
+      }
 
-  // Set up the distortion functions.
-  lin->affine = 1;
-  if (lin->dispre) {
-    (lin->dispre)->flag = 0;
-    int status = disset(lin->dispre);
-    if (status) {
-      return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      lin->affine = 0;
     }
 
-    lin->affine = 0;
-  }
+    if (lin->disseq) {
+      (lin->disseq)->flag = 0;
+      if ((status = disset(lin->disseq))) {
+        wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        goto cleanup;
+      }
 
-  if (lin->disseq) {
-    (lin->disseq)->flag = 0;
-    int status = disset(lin->disseq);
-    if (status) {
-      return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+      lin->affine = 0;
     }
 
-    lin->affine = 0;
+    lin->simple = lin->unity && lin->affine;
+
+    lin->flag = (lin->flag == 1) ? -LINSET : LINSET;
   }
 
-  lin->simple = lin->unity && lin->affine;
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(lin->mutex);
+#endif
 
-
-  // Create work arrays.
-  if (lin->tmpcrd) free(lin->tmpcrd);
-  if ((lin->tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
-    linfree(lin);
-    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
-  }
-
-
-  lin->flag = (lin->flag == 1) ? -LINSET : LINSET;
-
-  return 0;
+  return status;
 }
 
 //----------------------------------------------------------------------------
@@ -853,7 +881,10 @@ int linp2x(
   } else {
     // Distortions are present.
     int ndbl = naxis * sizeof(double);
-    double *tmp  = lin->tmpcrd;
+    double *tmp = calloc(naxis, sizeof(double));
+    if (tmp == 0x0) {
+      return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+    }
 
     for (int k = 0; k < ncoord; k++) {
       if (lin->dispre) {
@@ -887,6 +918,7 @@ int linp2x(
       if (lin->disseq) {
         int status = disp2x(lin->disseq, img, tmp);
         if (status) {
+          free(tmp);
           return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
         }
 
@@ -905,6 +937,8 @@ int linp2x(
       pix += nelem;
       img += nelem;
     }
+
+    free(tmp);
   }
 
   return 0;
@@ -922,13 +956,14 @@ int linx2p(
 {
   static const char *function = "linx2p";
 
+  int status = 0;
+
   // Initialize.
   if (lin == 0x0) return LINERR_NULL_POINTER;
   struct wcserr **err = &(lin->err);
 
   if (abs(lin->flag) != LINSET) {
-    int status = linset(lin);
-    if (status) {
+    if ((status = linset(lin))) {
       return status;
     }
   }
@@ -976,7 +1011,10 @@ int linx2p(
   } else {
     // Distortions are present.
     int ndbl = naxis * sizeof(double);
-    double *tmp  = lin->tmpcrd;
+    double *tmp = calloc(naxis, sizeof(double));
+    if (tmp == 0x0) {
+      return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+    }
 
     for (int k = 0; k < ncoord; k++) {
       if (lin->disseq) {
@@ -985,9 +1023,9 @@ int linx2p(
           tmp[i] = img[i] / lin->cdelt[i];
         }
 
-        int status = disx2p(lin->disseq, tmp, pix);
-        if (status) {
-          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        if ((status = disx2p(lin->disseq, tmp, pix))) {
+          wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+          goto cleanup;
         }
 
         memcpy(tmp, pix, ndbl);
@@ -1021,18 +1059,21 @@ int linx2p(
       if (lin->dispre) {
         memcpy(tmp, pix, ndbl);
 
-        int status = disx2p(lin->dispre, tmp, pix);
-        if (status) {
-          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+        if ((status = disx2p(lin->dispre, tmp, pix))) {
+          wcserr_set(LIN_ERRMSG(lin_diserr[status]));
+          goto cleanup;
         }
       }
 
       img += nelem;
       pix += nelem;
     }
+
+    cleanup:
+    free(tmp);
   }
 
-  return 0;
+  return status;
 }
 
 //----------------------------------------------------------------------------
@@ -1072,29 +1113,38 @@ int linwarp(
   // Quick return if no distortions.
   if (lin->affine) return 0;
 
+  int status = 0;
+
   // It's easier if there are no sequent distortions!
   if (lin->disseq == 0x0) {
-    int status = diswarp(lin->dispre, pixblc, pixtrc, pixsamp, nsamp,
-                         maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot);
+    status = diswarp(lin->dispre, pixblc, pixtrc, pixsamp, nsamp, maxdis,
+                     maxtot, avgdis, avgtot, rmsdis, rmstot);
     return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
   }
 
   // Make a reference copy of lin without distortions.
+  double *pixinc = 0x0;
+  double *pix0   = 0x0;
   struct linprm affine;
   affine.flag = -1;
 
-  int status = lincpy(1, lin, &affine) ||
-               lindist(1, &affine, 0x0, 0) ||
-               lindist(2, &affine, 0x0, 0) ||
-               linset(&affine);
+  status = lincpy(1, lin, &affine) ||
+           lindist(1, &affine, 0x0, 0) ||
+           lindist(2, &affine, 0x0, 0) ||
+           linset(&affine);
   if (status) {
-    return wcserr_set(LIN_ERRMSG(status));
+    wcserr_set(LIN_ERRMSG(status));
+    goto cleanup;
   }
 
   // Work out increments on each axis.
   int ncoord = 0;
+  if ((pixinc = calloc(naxis, sizeof(double))) == 0x0) { 
+    wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+    goto cleanup;
+  }
+
   for (int j = 0; j < naxis; j++) {
-    double *pixinc = lin->tmpcrd;
     double pixspan = pixtrc[j] - (pixblc ? pixblc[j] : 1.0);
 
     if (pixsamp == 0x0) {
@@ -1116,22 +1166,18 @@ int linwarp(
   }
 
   // Allocate memory in bulk for processing the image row by row.
-  double *pix0 = calloc((3*ncoord+4)*naxis, sizeof(double));
-  if (pix0 == 0x0) {
-    return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+  if ((pix0 = calloc((3*ncoord+3)*naxis, sizeof(double))) == 0x0) {
+    status = wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
+    goto cleanup;
   }
 
   // Carve up the allocated memory.
   double *img    = pix0 + naxis*ncoord;
   double *pix1   = img  + naxis*ncoord;
-  double *pixinc = pix1 + naxis*ncoord;
-  double *pixend = pixinc + naxis;
+  double *pixend = pix1 + naxis*ncoord;
   double *sumdis = pixend + naxis;
   double *ssqdis = sumdis + naxis;
 
-
-  // Copy tmpcrd since linp2x() will overwrite it.
-  memcpy(pixinc, lin->tmpcrd, naxis*sizeof(double));
 
   // Set up the array of pixel coordinates.
   for (int j = 0; j < naxis; j++) {
@@ -1160,7 +1206,6 @@ int linwarp(
   // Loop over N dimensions.
   int carry = 0;
   while (carry == 0) {
-    int status;
     if ((status = linp2x(lin, ncoord, naxis, pix0, img))) {
       // (Preserve the error message set by linp2x().)
       goto cleanup;
@@ -1229,9 +1274,10 @@ int linwarp(
   if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
 
 
-cleanup:
+  cleanup:
   linfree(&affine);
-  free(pix0);
+  if (pixinc) free(pixinc);
+  if (pix0) free(pix0);
 
   return status;
 }

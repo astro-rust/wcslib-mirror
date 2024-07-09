@@ -19,12 +19,16 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: cel.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: cel.c,v 8.3.1.2 2024/07/09 08:12:58 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsmath.h"
@@ -78,6 +82,14 @@ int celini(struct celprm *cel)
 
   cel->err = 0x0;
 
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  cel->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(cel->mutex, NULL);
+#else
+  cel->mutex = 0x0;
+#endif
+
   cel->flag = 0;
 
   return cel_prjerr[prjini(&(cel->prj))];
@@ -90,9 +102,20 @@ int celfree(struct celprm *cel)
 {
   if (cel == 0x0) return CELERR_NULL_POINTER;
 
+  prjfree(&(cel->prj));
+
   wcserr_clear(&(cel->err));
 
-  return cel_prjerr[prjfree(&(cel->prj))];
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (cel->mutex) {
+    pthread_mutex_destroy(cel->mutex);
+    free(cel->mutex);
+    cel->mutex = 0x0;
+  }
+#endif
+
+  return 0;
 }
 
 //----------------------------------------------------------------------------
@@ -119,6 +142,11 @@ int celsize(const struct celprm *cel, int sizes[2])
   // celprm::err.
   wcserr_size(cel->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
+
+#ifdef WCS_PTHREADS
+  // celprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
 
   return 0;
 }
@@ -197,6 +225,9 @@ int celprt(const struct celprm *cel)
     wcserr_prt(cel->err, "             ");
   }
 
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", cel->mutex, "\n");
+
   // Projection parameters (from above).
   wcsprintf("\n");
   wcsprintf("   prj.*\n");
@@ -226,246 +257,267 @@ int celset(struct celprm *cel)
 {
   static const char *function = "celset";
 
-  int status;
   const double tol = 1.0e-10;
 
   if (cel == 0x0) return CELERR_NULL_POINTER;
   if (cel->flag == -CELSET) return 0;
   struct wcserr **err = &(cel->err);
 
-  // Initialize the projection driver routines.
-  struct prjprm *celprj = &(cel->prj);
-  if (cel->offset) {
-    celprj->phi0   = cel->phi0;
-    celprj->theta0 = cel->theta0;
-  } else {
-    // Ensure that these are undefined - no fiducial offset.
-    celprj->phi0   = UNDEFINED;
-    celprj->theta0 = UNDEFINED;
-  }
+  int status = 0;
 
-  celprj->flag = 0;
-  if ((status = prjset(celprj))) {
-    return wcserr_set(CEL_ERRMSG(cel_prjerr[status]));
-  }
-
-  // Defaults set by the projection routines.
-  if (undefined(cel->phi0)) {
-    cel->phi0 = celprj->phi0;
-  }
-
-  if (undefined(cel->theta0)) {
-    cel->theta0 = celprj->theta0;
-
-  } else if (fabs(cel->theta0) > 90.0) {
-    if (fabs(cel->theta0) > 90.0 + tol) {
-      return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
-        "Invalid coordinate transformation parameters: theta0 > 90");
-    }
-
-    if (cel->theta0 > 90.0) {
-      cel->theta0 =  90.0;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(cel->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(cel->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    // Initialize the projection driver routines.
+    struct prjprm *celprj = &(cel->prj);
+    if (cel->offset) {
+      celprj->phi0   = cel->phi0;
+      celprj->theta0 = cel->theta0;
     } else {
-      cel->theta0 = -90.0;
-    }
-  }
-
-
-  double lng0 = cel->ref[0];
-  double lat0 = cel->ref[1];
-  double phip = cel->ref[2];
-  double lngp;
-  double latp = cel->ref[3];
-
-  // Set default for native longitude of the celestial pole?
-  if (undefined(phip) || phip == 999.0) {
-    phip = (lat0 < cel->theta0) ? 180.0 : 0.0;
-    phip += cel->phi0;
-
-    if (phip < -180.0) {
-      phip += 360.0;
-    } else if (phip > 180.0) {
-      phip -= 360.0;
+      // Ensure that these are undefined - no fiducial offset.
+      celprj->phi0   = UNDEFINED;
+      celprj->theta0 = UNDEFINED;
     }
 
-    cel->ref[2] = phip;
-  }
+    celprj->flag = 0;
+    if ((status = prjset(celprj))) {
+      wcserr_set(CEL_ERRMSG(cel_prjerr[status]));
+      goto cleanup;
+    }
+
+    // Defaults set by the projection routines.
+    if (undefined(cel->phi0)) {
+      cel->phi0 = celprj->phi0;
+    }
+
+    if (undefined(cel->theta0)) {
+      cel->theta0 = celprj->theta0;
+
+    } else if (fabs(cel->theta0) > 90.0) {
+      if (fabs(cel->theta0) > 90.0 + tol) {
+        status = wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
+          "Invalid coordinate transformation parameters: theta0 > 90");
+        goto cleanup;
+      }
+
+      if (cel->theta0 > 90.0) {
+        cel->theta0 =  90.0;
+      } else {
+        cel->theta0 = -90.0;
+      }
+    }
 
 
-  // Compute celestial coordinates of the native pole.
-  cel->latpreq = 0;
-  if (cel->theta0 == 90.0) {
-    // Fiducial point at the native pole.
-    lngp = lng0;
-    latp = lat0;
+    double lng0 = cel->ref[0];
+    double lat0 = cel->ref[1];
+    double phip = cel->ref[2];
+    double lngp;
+    double latp = cel->ref[3];
 
-  } else {
-    // Fiducial point away from the native pole.
-    double slat0, clat0, sthe0, cthe0;
-    sincosd(lat0, &slat0, &clat0);
-    sincosd(cel->theta0, &sthe0, &cthe0);
+    // Set default for native longitude of the celestial pole?
+    if (undefined(phip) || phip == 999.0) {
+      phip = (lat0 < cel->theta0) ? 180.0 : 0.0;
+      phip += cel->phi0;
 
-    double cphip, sphip, u, v;
-    if (phip == cel->phi0) {
-      sphip = 0.0;
-      cphip = 1.0;
+      if (phip < -180.0) {
+        phip += 360.0;
+      } else if (phip > 180.0) {
+        phip -= 360.0;
+      }
 
-      u = cel->theta0;
-      v = 90.0 - lat0;
+      cel->ref[2] = phip;
+    }
+
+
+    // Compute celestial coordinates of the native pole.
+    cel->latpreq = 0;
+    if (cel->theta0 == 90.0) {
+      // Fiducial point at the native pole.
+      lngp = lng0;
+      latp = lat0;
 
     } else {
-      sincosd(phip - cel->phi0, &sphip, &cphip);
+      // Fiducial point away from the native pole.
+      double slat0, clat0, sthe0, cthe0;
+      sincosd(lat0, &slat0, &clat0);
+      sincosd(cel->theta0, &sthe0, &cthe0);
 
-      double x = cthe0*cphip;
-      double y = sthe0;
-      double z = sqrt(x*x + y*y);
-      if (z == 0.0) {
-        if (slat0 != 0.0) {
-          return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
-            "Invalid coordinate description:\n"
-            "lat0 == 0 is required for |phip - phi0| = 90 and theta0 == 0");
-        }
+      double cphip, sphip, u, v;
+      if (phip == cel->phi0) {
+        sphip = 0.0;
+        cphip = 1.0;
 
-        // latp determined solely by LATPOLEa in this case.
-        cel->latpreq = 2;
-        if (latp > 90.0) {
-          latp = 90.0;
-        } else if (latp < -90.0) {
-          latp = -90.0;
-        }
-
-        // Avert a spurious compiler warning.
-	u = v = 0.0;
+        u = cel->theta0;
+        v = 90.0 - lat0;
 
       } else {
-        double slz = slat0/z;
-        if (fabs(slz) > 1.0) {
-          if ((fabs(slz) - 1.0) < tol) {
-            if (slz > 0.0) {
-              slz = 1.0;
+        sincosd(phip - cel->phi0, &sphip, &cphip);
+
+        double x = cthe0*cphip;
+        double y = sthe0;
+        double z = sqrt(x*x + y*y);
+        if (z == 0.0) {
+          if (slat0 != 0.0) {
+            status = wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
+              "Invalid coordinate description:\n"
+              "lat0 == 0 is required for |phip - phi0| = 90 and theta0 == 0");
+            goto cleanup;
+          }
+
+          // latp determined solely by LATPOLEa in this case.
+          cel->latpreq = 2;
+          if (latp > 90.0) {
+            latp = 90.0;
+          } else if (latp < -90.0) {
+            latp = -90.0;
+          }
+
+          // Avert a spurious compiler warning.
+          u = v = 0.0;
+
+        } else {
+          double slz = slat0/z;
+          if (fabs(slz) > 1.0) {
+            if ((fabs(slz) - 1.0) < tol) {
+              if (slz > 0.0) {
+                slz = 1.0;
+              } else {
+                slz = -1.0;
+              }
             } else {
-              slz = -1.0;
+              status = wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
+                "Invalid coordinate description:\n|lat0| <= %.3f is required "
+                "for these values of phip, phi0, and theta0", asind(z));
+              goto cleanup;
             }
+          }
+
+          u = atan2d(y,x);
+          v = acosd(slz);
+        }
+      }
+
+      if (cel->latpreq == 0) {
+        double latp1 = u + v;
+        if (latp1 > 180.0) {
+          latp1 -= 360.0;
+        } else if (latp1 < -180.0) {
+          latp1 += 360.0;
+        }
+
+        double latp2 = u - v;
+        if (latp2 > 180.0) {
+          latp2 -= 360.0;
+        } else if (latp2 < -180.0) {
+          latp2 += 360.0;
+        }
+
+        if (fabs(latp1) < 90.0+tol &&
+            fabs(latp2) < 90.0+tol) {
+          // There are two valid solutions for latp.
+          cel->latpreq = 1;
+        }
+
+        if (fabs(latp-latp1) < fabs(latp-latp2)) {
+          if (fabs(latp1) < 90.0+tol) {
+            latp = latp1;
           } else {
-            return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
-              "Invalid coordinate description:\n|lat0| <= %.3f is required "
-              "for these values of phip, phi0, and theta0", asind(z));
+            latp = latp2;
+          }
+        } else {
+          if (fabs(latp2) < 90.0+tol) {
+            latp = latp2;
+          } else {
+            latp = latp1;
           }
         }
 
-        u = atan2d(y,x);
-        v = acosd(slz);
-      }
-    }
-
-    if (cel->latpreq == 0) {
-      double latp1 = u + v;
-      if (latp1 > 180.0) {
-        latp1 -= 360.0;
-      } else if (latp1 < -180.0) {
-        latp1 += 360.0;
+        // Account for rounding error.
+        if (fabs(latp) < 90.0+tol) {
+          if (latp > 90.0) {
+            latp =  90.0;
+          } else if (latp < -90.0) {
+            latp = -90.0;
+          }
+        }
       }
 
-      double latp2 = u - v;
-      if (latp2 > 180.0) {
-        latp2 -= 360.0;
-      } else if (latp2 < -180.0) {
-        latp2 += 360.0;
-      }
+      double z = cosd(latp)*clat0;
+      if (fabs(z) < tol) {
+        if (fabs(clat0) < tol) {
+          // Celestial pole at the fiducial point.
+          lngp = lng0;
 
-      if (fabs(latp1) < 90.0+tol &&
-          fabs(latp2) < 90.0+tol) {
-        // There are two valid solutions for latp.
-        cel->latpreq = 1;
-      }
+        } else if (latp > 0.0) {
+          // Celestial north pole at the native pole.
+          lngp = lng0 + phip - cel->phi0 - 180.0;
 
-      if (fabs(latp-latp1) < fabs(latp-latp2)) {
-        if (fabs(latp1) < 90.0+tol) {
-          latp = latp1;
         } else {
-          latp = latp2;
+          // Celestial south pole at the native pole.
+          lngp = lng0 - phip + cel->phi0;
         }
-      } else {
-        if (fabs(latp2) < 90.0+tol) {
-          latp = latp2;
-        } else {
-          latp = latp1;
-        }
-      }
-
-      // Account for rounding error.
-      if (fabs(latp) < 90.0+tol) {
-        if (latp > 90.0) {
-          latp =  90.0;
-        } else if (latp < -90.0) {
-          latp = -90.0;
-        }
-      }
-    }
-
-    double z = cosd(latp)*clat0;
-    if (fabs(z) < tol) {
-      if (fabs(clat0) < tol) {
-        // Celestial pole at the fiducial point.
-        lngp = lng0;
-
-      } else if (latp > 0.0) {
-        // Celestial north pole at the native pole.
-        lngp = lng0 + phip - cel->phi0 - 180.0;
 
       } else {
-        // Celestial south pole at the native pole.
-        lngp = lng0 - phip + cel->phi0;
+        double x = (sthe0 - sind(latp)*slat0)/z;
+        double y =  sphip*cthe0/clat0;
+        if (x == 0.0 && y == 0.0) {
+          // Sanity check (shouldn't be possible).
+          status = wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
+            "Invalid coordinate transformation parameters, internal error");
+          goto cleanup;
+        }
+        lngp = lng0 - atan2d(y,x);
       }
 
-    } else {
-      double x = (sthe0 - sind(latp)*slat0)/z;
-      double y =  sphip*cthe0/clat0;
-      if (x == 0.0 && y == 0.0) {
-        // Sanity check (shouldn't be possible).
-        return wcserr_set(WCSERR_SET(CELERR_BAD_COORD_TRANS),
-          "Invalid coordinate transformation parameters, internal error");
-      }
-      lngp = lng0 - atan2d(y,x);
-    }
-
-    // Make celestial longitude of the native pole the same sign as at the
-    // fiducial point.
-    if (lng0 >= 0.0) {
-      if (lngp < 0.0) {
-        lngp += 360.0;
-      } else if (lngp > 360.0) {
-        lngp -= 360.0;
-      }
-    } else {
-      if (lngp > 0.0) {
-        lngp -= 360.0;
-      } else if (lngp < -360.0) {
-        lngp += 360.0;
+      // Make celestial longitude of the native pole the same sign as at the
+      // fiducial point.
+      if (lng0 >= 0.0) {
+        if (lngp < 0.0) {
+          lngp += 360.0;
+        } else if (lngp > 360.0) {
+          lngp -= 360.0;
+        }
+      } else {
+        if (lngp > 0.0) {
+          lngp -= 360.0;
+        } else if (lngp < -360.0) {
+          lngp += 360.0;
+        }
       }
     }
+
+    // Reset LATPOLEa.
+    cel->ref[3] = latp;
+
+    // Set the Euler angles.
+    cel->euler[0] = lngp;
+    cel->euler[1] = 90.0 - latp;
+    cel->euler[2] = phip;
+    sincosd(cel->euler[1], &cel->euler[4], &cel->euler[3]);
+    cel->isolat = (cel->euler[4] == 0.0);
+
+    // Check for ill-conditioned parameters.
+    if (fabs(latp) > 90.0+tol) {
+      status = wcserr_set(WCSERR_SET(CELERR_ILL_COORD_TRANS),
+        "Ill-conditioned coordinate transformation parameters\nNo valid "
+        "solution for latp for these values of phip, phi0, and theta0");
+      goto cleanup;
+    }
+
+    cel->flag = (cel->flag == 1) ? -CELSET : CELSET;
   }
 
-  // Reset LATPOLEa.
-  cel->ref[3] = latp;
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(cel->mutex);
+#endif
 
-  // Set the Euler angles.
-  cel->euler[0] = lngp;
-  cel->euler[1] = 90.0 - latp;
-  cel->euler[2] = phip;
-  sincosd(cel->euler[1], &cel->euler[4], &cel->euler[3]);
-  cel->isolat = (cel->euler[4] == 0.0);
-
-  // Check for ill-conditioned parameters.
-  if (fabs(latp) > 90.0+tol) {
-    return wcserr_set(WCSERR_SET(CELERR_ILL_COORD_TRANS),
-      "Ill-conditioned coordinate transformation parameters\nNo valid "
-      "solution for latp for these values of phip, phi0, and theta0");
-  }
-
-  cel->flag = (cel->flag == 1) ? -CELSET : CELSET;
-
-  return 0;
+  return status;
 }
 
 //----------------------------------------------------------------------------

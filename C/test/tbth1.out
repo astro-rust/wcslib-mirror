@@ -188,10 +188,11 @@ Extracted 5 coordinate descriptions:
      chksum: <CHECKSUM>
       types: 0x<address>
             2200 2201 3000 1100
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
+      mutex: 0x<address>
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -242,7 +243,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
+      mutex: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -262,6 +263,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     latpreq: 0 (not required)
      isolat: 0
         err: 0x0
+      mutex: 0x<address>
 
    prj.*
        flag: 103
@@ -283,6 +285,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
          x0: 0.000000
          y0: 0.000000
         err: 0x0
+      mutex: 0x<address>
         w[]:   0.0000       0.0000       0.0000       0.0000       0.0000    
                0.0000       0.0000       0.0000       0.0000       0.0000    
           m: 0
@@ -301,6 +304,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
           w:   0.0000       0.0000       0.0000      (remainder unused)
     isGrism: 0
         err: 0x0
+      mutex: 0x<address>
      spxX2P: 0x0
      spxP2S: 0x0
      spxS2P: 0x0
@@ -430,10 +434,11 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      chksum: <CHECKSUM>
       types: 0x<address>
             2200 2201 3000 1100
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
+      mutex: 0x<address>
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -484,7 +489,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
+      mutex: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -504,6 +509,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     latpreq: 0 (not required)
      isolat: 0
         err: 0x0
+      mutex: 0x<address>
 
    prj.*
        flag: 103
@@ -525,6 +531,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
          x0: 0.000000
          y0: 0.000000
         err: 0x0
+      mutex: 0x<address>
         w[]:   0.0000       0.0000       0.0000       0.0000       0.0000    
                0.0000       0.0000       0.0000       0.0000       0.0000    
           m: 0
@@ -543,6 +550,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
           w:   0.0000       0.0000       0.0000      (remainder unused)
     isGrism: 0
         err: 0x0
+      mutex: 0x<address>
      spxX2P: 0x0
      spxP2S: 0x0
      spxS2P: 0x0
@@ -672,10 +680,11 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      chksum: <CHECKSUM>
       types: 0x<address>
             2200 2201 3000 1100
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
+      mutex: 0x<address>
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -726,7 +735,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
+      mutex: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -746,6 +755,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     latpreq: 0 (not required)
      isolat: 0
         err: 0x0
+      mutex: 0x<address>
 
    prj.*
        flag: 105
@@ -768,6 +778,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
          x0: 0.000000
          y0: 0.000000
         err: 0x0
+      mutex: 0x<address>
         w[]:   0.017453     0.0000       1.0000      -1.0000       0.0000    
                0.0000       0.0000       0.0000       0.0000       0.0000    
           m: 0
@@ -786,6 +797,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
           w:   0.0000       0.0000       0.0000      (remainder unused)
     isGrism: 0
         err: 0x0
+      mutex: 0x<address>
      spxX2P: 0x0
      spxP2S: 0x0
      spxS2P: 0x0
@@ -923,10 +935,11 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      chksum: <CHECKSUM>
       types: 0x<address>
             2200 2201 3300 4000
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
+      mutex: 0x<address>
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -977,7 +990,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
+      mutex: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -997,6 +1010,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
     latpreq: 0 (not required)
      isolat: 0
         err: 0x0
+      mutex: 0x<address>
 
    prj.*
        flag: 102
@@ -1019,6 +1033,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
          x0: 0.000000
          y0: 0.000000
         err: 0x0
+      mutex: 0x<address>
         w[]:   0.017453    -0.0000      -0.0000       1.0000      -0.0000    
               -0.0000       57.296      -1.0000       0.0000       0.0000    
           m: 0
@@ -1037,6 +1052,7 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
           w:   0.0000       1.3945e+09  -6.4866e+09  (remainder unused)
     isGrism: 0
         err: 0x0
+      mutex: 0x<address>
      spxX2P: 0x<address>
      spxP2S: 0x0
      spxS2P: 0x0
@@ -1171,10 +1187,11 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      chksum: <CHECKSUM>
       types: 0x<address>
             2200 2201 3300
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
+      mutex: 0x<address>
      m_flag: 137
     m_naxis: 3
     m_crpix: 0x<address>  (= crpix)
@@ -1222,7 +1239,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
+      mutex: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -1242,6 +1259,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
     latpreq: 0 (not required)
      isolat: 0
         err: 0x0
+      mutex: 0x<address>
 
    prj.*
        flag: 107
@@ -1269,6 +1287,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
          x0: 0.000000
          y0: 0.000000
         err: 0x0
+      mutex: 0x<address>
         w[]:   3.1416       8.9006e+05   0.0000       0.0000       0.0000    
                0.0000       0.0000       0.0000       0.0000       0.0000    
           m: 0
@@ -1287,6 +1306,7 @@ imgpix[2][]:  -0.0000      -0.0000      -21905.
           w:   0.21106      1.3945e+09  -1.3691e+09  (remainder unused)
     isGrism: 0
         err: 0x0
+      mutex: 0x<address>
      spxX2P: 0x<address>
      spxP2S: 0x<address>
      spxS2P: 0x<address>

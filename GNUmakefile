@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+# $Id: GNUmakefile,v 8.3.1.2 2024/07/06 09:04:41 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -157,6 +157,7 @@ config.status : configure
 	-@ echo "  F77      = $${F77-(undefined)}"
 	-@ echo "  FFLAGS   = $${FFLAGS-(undefined)}"
 	-@ echo "  BINDC    = $${BINDC-(undefined)}"
+	-@ echo "  PTHREADS = $${PTHREADS-(undefined)}"
 	-@ echo "  ARFLAGS  = $${ARFLAGS-(undefined)}"
 	-@ echo "  LDFLAGS  = $${LDFLAGS-(undefined)}"
 	-@ echo ''
@@ -213,6 +214,5 @@ configure : configure.ac
 	   autoconf
 	-@ $(RM) configure~
 
-# Code development overrides must be included specifically before 'configure'
-# generates makedefs.
+# Code development settings exported for 'configure'.
 -include flavours

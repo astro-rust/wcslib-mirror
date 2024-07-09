@@ -19,13 +19,17 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: dis.c,v 8.3.1.2 2024/07/09 08:23:44 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsprintf.h"
@@ -211,6 +215,8 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
       dis->i_naxis = 0;
     }
 
+    dis->mutex = 0x0;
+
     // Initialize memory management.
     dis->m_flag   = 0;
     dis->m_naxis  = 0;
@@ -223,6 +229,13 @@ int disinit(int alloc, int naxis, struct disprm *dis, int ndpmax)
     return wcserr_set(WCSERR_SET(DISERR_MEMORY),
       "naxis must not be negative (got %d)", naxis);
   }
+
+
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  dis->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(dis->mutex, NULL);
+#endif
 
 
   // Allocate memory for arrays if required.
@@ -422,6 +435,15 @@ int disfree(struct disprm *dis)
 
   wcserr_clear(&(dis->err));
 
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (dis->mutex) {
+    pthread_mutex_destroy(dis->mutex);
+    free(dis->mutex);
+    dis->mutex = 0x0;
+  }
+#endif
+
   dis->flag = 0;
 
   return 0;
@@ -458,6 +480,11 @@ int dissize(const struct disprm *dis, int sizes[2])
   int exsizes[2];
   wcserr_size(dis->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
+
+#ifdef WCS_PTHREADS
+  // disprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
 
   // The remaining arrays are allocated by disset().
   if (abs(dis->flag) != DISSET) {
@@ -666,7 +693,7 @@ int disprt(const struct disprm *dis)
     wcserr_prt(dis->err, "             ");
   }
 
-  // Work arrays.
+  // Pointers to distortion functions.
   char hext[32];
   WCSPRINTF_PTR("     disp2x: ", dis->disp2x, "\n");
   for (int j = 0; j < naxis; j++) {
@@ -697,12 +724,15 @@ int disprt(const struct disprm *dis)
     }
   }
 
-  // Pointers to distortion functions.
+  // Pointers to inverse distortion functions.
   WCSPRINTF_PTR("     disx2p: ", dis->disx2p, "\n");
   for (int j = 0; j < naxis; j++) {
     wcsprintf("  disx2p[%d]: %s\n", j,
       wcsutil_fptr2str((void (*)(void))dis->disx2p[j], hext));
   }
+
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", dis->mutex, "\n");
 
   // Memory management.
   wcsprintf("     m_flag: %d\n", dis->m_flag);
@@ -775,374 +805,412 @@ int disset(struct disprm *dis)
   if (dis->flag == -DISSET) return 0;
   struct wcserr **err = &(dis->err);
 
-  int naxis = dis->naxis;
-
-
   // Do basic checks.
   if (dis->ndp < 0) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "disprm::ndp is negative (%d)", dis->ndp);
   }
 
-  int ndis = 0;
-  for (int j = 0; j < naxis; j++) {
-    if (strlen(dis->dtype[j])) {
-      ndis++;
-      break;
-    }
-  }
+  int status = 0;
 
-  char *dpq;
-  if (dis->ndp) {
-    // Is it prior or sequent?
-    if (dis->dp[0].field[1] == 'P') {
-      dpq = "DPja";
-    } else if (dis->dp[0].field[1] == 'Q') {
-      dpq = "DQia";
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(dis->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(dis->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    int naxis = dis->naxis;
+    int ndis  = 0;
+    for (int j = 0; j < naxis; j++) {
+      if (strlen(dis->dtype[j])) {
+        ndis++;
+        break;
+      }
+    }
+
+    char *dpq;
+    if (dis->ndp) {
+      // Is it prior or sequent?
+      if (dis->dp[0].field[1] == 'P') {
+        dpq = "DPja";
+      } else if (dis->dp[0].field[1] == 'Q') {
+        dpq = "DQia";
+      } else {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "disprm::dp[0].field (%s) is invalid", dis->dp[0].field);
+        goto cleanup;
+      }
+
     } else {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "disprm::dp[0].field (%s) is invalid", dis->dp[0].field);
+      if (ndis) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "No DPja or DQia keywords, NAXES at least is required for each "
+          "distortion");
+        goto cleanup;
+      }
+
+      // A Clayton's distortion.  Avert compiler warnings about possible use of
+      // uninitialized variables.
+      dpq = 0x0;
     }
 
-  } else {
-    if (ndis) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "No DPja or DQia keywords, NAXES at least is required for each "
-        "distortion");
+
+    // Free memory allocated separately for each axis.
+    for (int j = 0; j < dis->i_naxis; j++) {
+      if (dis->iparm[j]) free(dis->iparm[j]);
+      if (dis->dparm[j]) free(dis->dparm[j]);
+      dis->iparm[j] = 0x0;
+      dis->dparm[j] = 0x0;
     }
 
-    // A Clayton's distortion.  Avert compiler warnings about possible use of
-    // uninitialized variables.
-    dpq = 0x0;
-  }
+    // Allocate or reallocate memory, if necessary, for derived parameter and
+    // work arrays sized according to the number of axes.
+    if (dis->i_naxis < naxis) {
+      if (dis->i_naxis) {
+        free(dis->docorr);
+        free(dis->Nhat);
 
+        // Noting that axmap, offset, and scale are allocated in bulk.
+        free(dis->axmap[0]);
+        free(dis->axmap);
+        free(dis->offset[0]);
+        free(dis->offset);
+        free(dis->scale[0]);
+        free(dis->scale);
 
-  // Free memory allocated separately for each axis.
-  for (int j = 0; j < dis->i_naxis; j++) {
-    if (dis->iparm[j]) free(dis->iparm[j]);
-    if (dis->dparm[j]) free(dis->dparm[j]);
-    dis->iparm[j] = 0x0;
-    dis->dparm[j] = 0x0;
-  }
+        free(dis->iparm);
+        free(dis->dparm);
 
-  // Allocate or reallocate memory, if necessary, for derived parameter and
-  // work arrays sized according to the number of axes.
-  if (dis->i_naxis < naxis) {
-    if (dis->i_naxis) {
-      free(dis->docorr);
-      free(dis->Nhat);
+        free(dis->disp2x);
+        free(dis->disx2p);
+      }
 
-      // Noting that axmap, offset, and scale are allocated in bulk.
-      free(dis->axmap[0]);
-      free(dis->axmap);
-      free(dis->offset[0]);
-      free(dis->offset);
-      free(dis->scale[0]);
-      free(dis->scale);
+      if ((dis->docorr = calloc(naxis, sizeof(int *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
 
-      free(dis->iparm);
-      free(dis->dparm);
+      if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
 
-      free(dis->disp2x);
-      free(dis->disx2p);
+      // Allocate axmap[][] in bulk and then carve it up.
+      if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      for (int j = 1; j < naxis; j++) {
+        dis->axmap[j] = dis->axmap[j-1] + naxis;
+      }
+
+      // Allocate offset[][] in bulk and then carve it up.
+      if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      for (int j = 1; j < naxis; j++) {
+        dis->offset[j] = dis->offset[j-1] + naxis;
+      }
+
+      // Allocate scale[][] in bulk and then carve it up.
+      if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      for (int j = 1; j < naxis; j++) {
+        dis->scale[j] = dis->scale[j-1] + naxis;
+      }
+
+      if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
+        disfree(dis);
+        status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+        goto cleanup;
+      }
+
+      dis->i_naxis = naxis;
     }
 
-    if ((dis->docorr = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    // Start with a clean slate.
+    for (int j = 0; j < naxis; j++) {
+      dis->docorr[j] = 1;
     }
 
-    if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    memset(dis->Nhat, 0, naxis*sizeof(int));
+
+    for (int jhat = 0; jhat < naxis*naxis; jhat++) {
+      dis->axmap[0][jhat] = -1;
     }
 
-    // Allocate axmap[][] in bulk and then carve it up.
-    if ((dis->axmap = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
+    memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
+
+    for (int jhat = 0; jhat < naxis*naxis; jhat++) {
+      dis->scale[0][jhat] = 1.0;
     }
 
-    if ((dis->axmap[0] = calloc(naxis*naxis, sizeof(int))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    for (int j = 1; j < naxis; j++) {
-      dis->axmap[j] = dis->axmap[j-1] + naxis;
-    }
-
-    // Allocate offset[][] in bulk and then carve it up.
-    if ((dis->offset = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->offset[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    for (int j = 1; j < naxis; j++) {
-      dis->offset[j] = dis->offset[j-1] + naxis;
-    }
-
-    // Allocate scale[][] in bulk and then carve it up.
-    if ((dis->scale = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->scale[0] = calloc(naxis*naxis, sizeof(double))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    for (int j = 1; j < naxis; j++) {
-      dis->scale[j] = dis->scale[j-1] + naxis;
-    }
-
-    if ((dis->iparm = calloc(naxis, sizeof(int *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->dparm = calloc(naxis, sizeof(double *))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->disp2x = calloc(naxis, sizeof(int (*)(DISP2X_ARGS)))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
-
-    if ((dis->disx2p = calloc(naxis, sizeof(int (*)(DISX2P_ARGS)))) == 0x0) {
-      disfree(dis);
-      return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
-    }
+    // polyset() etc. must look after iparm[][] and dparm[][].
 
     dis->i_naxis = naxis;
-  }
+    dis->ndis    = 0;
 
-  // Start with a clean slate.
-  for (int j = 0; j < naxis; j++) {
-    dis->docorr[j] = 1;
-  }
-
-  memset(dis->Nhat, 0, naxis*sizeof(int));
-
-  for (int jhat = 0; jhat < naxis*naxis; jhat++) {
-    dis->axmap[0][jhat] = -1;
-  }
-
-  memset(dis->offset[0], 0, naxis*naxis*sizeof(double));
-
-  for (int jhat = 0; jhat < naxis*naxis; jhat++) {
-    dis->scale[0][jhat] = 1.0;
-  }
-
-  // polyset() etc. must look after iparm[][] and dparm[][].
-
-  dis->i_naxis = naxis;
-  dis->ndis    = 0;
-
-  memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
-  memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
+    memset(dis->disp2x, 0, naxis*sizeof(int (*)(DISP2X_ARGS)));
+    memset(dis->disx2p, 0, naxis*sizeof(int (*)(DISX2P_ARGS)));
 
 
-  // Handle DPja or DQia keywords common to all distortions.
-  struct dpkey *keyp = dis->dp;
-  for (int idp = 0; idp < dis->ndp; idp++, keyp++) {
-    // Check that they're all one kind or the other.
-    if (keyp->field[1] != dpq[1]) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "disprm::dp appears to contain a mix of DPja and DQia keys");
-    }
-
-    int j = keyp->j;
-
-    if (j < 1 || naxis < j) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid axis number (%d) in %s", j, keyp->field);
-    }
-
-    char *fp;
-    if ((fp = strchr(keyp->field, '.')) == 0x0) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid record field name: %s", j, keyp->field);
-    }
-    fp++;
-
-    // Convert to 0-relative axis number.
-    j--;
-
-    if (strncmp(fp, "DOCORR", 7) == 0) {
-      if (dpkeyi(keyp) == 0) {
-        dis->docorr[j] = 0;
+    // Handle DPja or DQia keywords common to all distortions.
+    struct dpkey *keyp = dis->dp;
+    for (int idp = 0; idp < dis->ndp; idp++, keyp++) {
+      // Check that they're all one kind or the other.
+      if (keyp->field[1] != dpq[1]) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "disprm::dp appears to contain a mix of DPja and DQia keys");
+        goto cleanup;
       }
 
-    } else if (strncmp(fp, "NAXES", 6) == 0) {
-      int Nhat = dpkeyi(keyp);
-      if (Nhat < 0 || naxis < Nhat) {
-        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-          "Invalid value of Nhat for %s distortion in %s: %d", dis->dtype[j],
-          keyp->field, Nhat);
+      int j = keyp->j;
+
+      if (j < 1 || naxis < j) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid axis number (%d) in %s", j, keyp->field);
+        goto cleanup;
       }
 
-      dis->Nhat[j] = Nhat;
-
-    } else if (strncmp(fp, "AXIS.", 5) == 0) {
-      int jhat;
-      sscanf(fp+5, "%d", &jhat);
-      if (jhat < 1 || naxis < jhat) {
-        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-          "Invalid axis in axis map for %s distortion in %s: %d",
-          dis->dtype[j], keyp->field, jhat);
+      char *fp;
+      if ((fp = strchr(keyp->field, '.')) == 0x0) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid record field name: %s", j, keyp->field);
+        goto cleanup;
       }
+      fp++;
 
-      // N.B. axis numbers in the map are 0-relative.
-      dis->axmap[j][jhat-1] = dpkeyi(keyp) - 1;
+      // Convert to 0-relative axis number.
+      j--;
 
-    } else if (strncmp(fp, "OFFSET.", 7) == 0) {
-      int jhat;
-      sscanf(fp+7, "%d", &jhat);
-      dis->offset[j][jhat-1] = dpkeyd(keyp);
+      if (strncmp(fp, "DOCORR", 7) == 0) {
+        if (dpkeyi(keyp) == 0) {
+          dis->docorr[j] = 0;
+        }
 
-    } else if (strncmp(fp, "SCALE.", 6) == 0) {
-      int jhat;
-      sscanf(fp+6, "%d", &jhat);
-      dis->scale[j][jhat-1] = dpkeyd(keyp);
+      } else if (strncmp(fp, "NAXES", 6) == 0) {
+        int Nhat = dpkeyi(keyp);
+        if (Nhat < 0 || naxis < Nhat) {
+          status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+            "Invalid value of Nhat for %s distortion in %s: %d", dis->dtype[j],
+            keyp->field, Nhat);
+          goto cleanup;
+        }
+
+        dis->Nhat[j] = Nhat;
+
+      } else if (strncmp(fp, "AXIS.", 5) == 0) {
+        int jhat;
+        sscanf(fp+5, "%d", &jhat);
+        if (jhat < 1 || naxis < jhat) {
+          status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+            "Invalid axis in axis map for %s distortion in %s: %d",
+            dis->dtype[j], keyp->field, jhat);
+          goto cleanup;
+        }
+
+        // N.B. axis numbers in the map are 0-relative.
+        dis->axmap[j][jhat-1] = dpkeyi(keyp) - 1;
+
+      } else if (strncmp(fp, "OFFSET.", 7) == 0) {
+        int jhat;
+        sscanf(fp+7, "%d", &jhat);
+        dis->offset[j][jhat-1] = dpkeyd(keyp);
+
+      } else if (strncmp(fp, "SCALE.", 6) == 0) {
+        int jhat;
+        sscanf(fp+6, "%d", &jhat);
+        dis->scale[j][jhat-1] = dpkeyd(keyp);
+      }
     }
-  }
 
-  // Set defaults and do sanity checks on axmap[][].
-  for (int j = 0; j < naxis; j++) {
-    if (strlen(dis->dtype[j]) == 0) {
-      // No distortion on this axis, check that there are no parameters.
-      keyp = dis->dp;
-      for (int idp = 0; idp < dis->ndp; idp++, keyp++) {
-        if (keyp->j == j+1) {
-          return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-            "No distortion type, yet %s keyvalues are present for axis %d",
-            dpq, j+1);
+    // Set defaults and do sanity checks on axmap[][].
+    for (int j = 0; j < naxis; j++) {
+      if (strlen(dis->dtype[j]) == 0) {
+        // No distortion on this axis, check that there are no parameters.
+        keyp = dis->dp;
+        for (int idp = 0; idp < dis->ndp; idp++, keyp++) {
+          if (keyp->j == j+1) {
+            status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+              "No distortion type, yet %s keyvalues are present for axis %d",
+              dpq, j+1);
+            goto cleanup;
+          }
+        }
+
+        continue;
+      }
+
+      // N.B. NAXES (Nhat) has no default value.
+      if (dis->Nhat[j] <= 0) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "%s.NAXES was not set (or bad) for %s distortion on axis %d",
+          dpq, dis->dtype[j], j+1);
+        goto cleanup;
+      }
+
+      // Set defaults for axmap[][].
+      int Nhat = dis->Nhat[j];
+      for (int jhat = 0; jhat < Nhat; jhat++) {
+        if (dis->axmap[j][jhat] == -1) {
+          dis->axmap[j][jhat] = jhat;
         }
       }
 
-      continue;
-    }
-
-    // N.B. NAXES (Nhat) has no default value.
-    if (dis->Nhat[j] <= 0) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "%s.NAXES was not set (or bad) for %s distortion on axis %d",
-        dpq, dis->dtype[j], j+1);
-    }
-
-    // Set defaults for axmap[][].
-    int Nhat = dis->Nhat[j];
-    for (int jhat = 0; jhat < Nhat; jhat++) {
-      if (dis->axmap[j][jhat] == -1) {
-        dis->axmap[j][jhat] = jhat;
+      // Sanity check on the length of the axis map.
+      Nhat = 0;
+      for (int jhat = 0; jhat < naxis; jhat++) {
+        if (dis->axmap[j][jhat] != -1) Nhat = jhat+1;
       }
-    }
 
-    // Sanity check on the length of the axis map.
-    Nhat = 0;
-    for (int jhat = 0; jhat < naxis; jhat++) {
-      if (dis->axmap[j][jhat] != -1) Nhat = jhat+1;
-    }
+      if (Nhat != dis->Nhat[j]) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Mismatch in length of axis map for %s distortion on axis %d",
+          dis->dtype[j], j+1);
+        goto cleanup;
+      }
 
-    if (Nhat != dis->Nhat[j]) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Mismatch in length of axis map for %s distortion on axis %d",
-        dis->dtype[j], j+1);
-    }
-
-    // Check uniqueness of entries in the axis map.
-    for (int jhat = 0; jhat < Nhat; jhat++) {
-      for (int k = 0; k < jhat; k++) {
-        if (dis->axmap[j][jhat] == dis->axmap[j][k]) {
-          return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-            "Duplicated entry in axis map for %s distortion on axis %d",
-            dis->dtype[j], j+1);
+      // Check uniqueness of entries in the axis map.
+      for (int jhat = 0; jhat < Nhat; jhat++) {
+        for (int k = 0; k < jhat; k++) {
+          if (dis->axmap[j][jhat] == dis->axmap[j][k]) {
+            status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+              "Duplicated entry in axis map for %s distortion on axis %d",
+              dis->dtype[j], j+1);
+            goto cleanup;
+          }
         }
       }
     }
+
+
+    // Identify the distortion functions.
+    ndis = 0;
+    for (int j = 0; j < naxis; j++) {
+      if (strlen(dis->dtype[j]) == 0) {
+        // No distortion on this axis.
+        continue;
+      }
+
+      if (dis->Nhat[j] == 0) {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Empty axis map for %s distortion on axis %d", dis->dtype[j], j+1);
+        goto cleanup;
+      }
+
+      // Invoke the specific setup functions for each distortion.
+      if (strcmp(dis->dtype[j], "TPD") == 0) {
+        // Template Polynomial Distortion.
+        if ((status = tpdset(j, dis))) {
+          // (Preserve the error message set by tpdset().)
+          goto cleanup;
+        }
+
+      } else if (strcmp(dis->dtype[j], "TPV") == 0) {
+        // TPV "projection".
+        if ((status = tpvset(j, dis))) {
+          // (Preserve the error message set by tpvset().)
+          goto cleanup;
+        }
+
+      } else if (strcmp(dis->dtype[j], "SIP") == 0) {
+        // Simple Imaging Polynomial (SIP).
+        if ((status = sipset(j, dis))) {
+          // (Preserve the error message set by sipset().)
+          goto cleanup;
+        }
+
+      } else if (strcmp(dis->dtype[j], "DSS") == 0) {
+        // Digitized Sky Survey (DSS).
+        if ((status = dssset(j, dis))) {
+          // (Preserve the error message set by dssset().)
+          goto cleanup;
+        }
+
+      } else if (strncmp(dis->dtype[j], "WAT", 3) == 0) {
+        // WAT (TNX or ZPX "projections").
+        if ((status = watset(j, dis))) {
+          // (Preserve the error message set by watset().)
+          goto cleanup;
+        }
+
+      } else if (strcmp(dis->dtype[j], "Polynomial")  == 0 ||
+                 strcmp(dis->dtype[j], "Polynomial*") == 0) {
+        // General polynomial distortion.
+        if ((status = polyset(j, dis))) {
+          // (Preserve the error message set by polyset().)
+          goto cleanup;
+        }
+
+      } else {
+        status = wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Unrecognized/unimplemented distortion function: %s", dis->dtype[j]);
+        goto cleanup;
+      }
+
+      ndis++;
+    }
+
+    dis->ndis = ndis;
+
+    dis->flag = (dis->flag == 1) ? -DISSET : DISSET;
   }
 
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(dis->mutex);
+#endif
 
-  // Identify the distortion functions.
-  ndis = 0;
-  for (int j = 0; j < naxis; j++) {
-    if (strlen(dis->dtype[j]) == 0) {
-      // No distortion on this axis.
-      continue;
-    }
-
-    if (dis->Nhat[j] == 0) {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Empty axis map for %s distortion on axis %d", dis->dtype[j], j+1);
-    }
-
-    // Invoke the specific setup functions for each distortion.
-    int status;
-    if (strcmp(dis->dtype[j], "TPD") == 0) {
-      // Template Polynomial Distortion.
-      if ((status = tpdset(j, dis))) {
-        // (Preserve the error message set by tpdset().)
-        return status;
-      }
-
-    } else if (strcmp(dis->dtype[j], "TPV") == 0) {
-      // TPV "projection".
-      if ((status = tpvset(j, dis))) {
-        // (Preserve the error message set by tpvset().)
-        return status;
-      }
-
-    } else if (strcmp(dis->dtype[j], "SIP") == 0) {
-      // Simple Imaging Polynomial (SIP).
-      if ((status = sipset(j, dis))) {
-        // (Preserve the error message set by sipset().)
-        return status;
-      }
-
-    } else if (strcmp(dis->dtype[j], "DSS") == 0) {
-      // Digitized Sky Survey (DSS).
-      if ((status = dssset(j, dis))) {
-        // (Preserve the error message set by dssset().)
-        return status;
-      }
-
-    } else if (strncmp(dis->dtype[j], "WAT", 3) == 0) {
-      // WAT (TNX or ZPX "projections").
-      if ((status = watset(j, dis))) {
-        // (Preserve the error message set by watset().)
-        return status;
-      }
-
-    } else if (strcmp(dis->dtype[j], "Polynomial")  == 0 ||
-               strcmp(dis->dtype[j], "Polynomial*") == 0) {
-      // General polynomial distortion.
-      if ((status = polyset(j, dis))) {
-        // (Preserve the error message set by polyset().)
-        return status;
-      }
-
-    } else {
-      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Unrecognized/unimplemented distortion function: %s", dis->dtype[j]);
-    }
-
-    ndis++;
-  }
-
-  dis->ndis = ndis;
-
-  dis->flag = (dis->flag == 1) ? -DISSET : DISSET;
-
-  return 0;
+  return status;
 }
 
 //----------------------------------------------------------------------------
@@ -1205,7 +1273,7 @@ int disp2x(
     }
   }
 
-cleanup:
+  cleanup:
   if (tmpcrd) free(tmpcrd);
   return status;
 }
@@ -1417,7 +1485,7 @@ int disx2p(
   }
 
 
-cleanup:
+  cleanup:
   if (tmpmem) free(tmpmem);
   return status;
 }
@@ -1577,7 +1645,7 @@ int diswarp(
   if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
 
 
-cleanup:
+  cleanup:
   if (tmpmem) {
     free(tmpmem);
     if (pix0) free(pix0);

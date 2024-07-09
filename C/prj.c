@@ -19,13 +19,17 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: prj.c,v 8.3.1.2 2024/07/09 09:03:22 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsmath.h"
@@ -168,7 +172,14 @@ int prjini(struct prjprm *prj)
 
   prj->err = 0x0;
 
-  prj->padding = 0x0;
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  prj->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(prj->mutex, NULL);
+#else
+  prj->mutex = 0x0;
+#endif
+
   for (int k = 0; k < 10; prj->w[k++] = 0.0);
   prj->m = 0;
   prj->n = 0;
@@ -188,6 +199,15 @@ int prjfree(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
   wcserr_clear(&(prj->err));
+
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (prj->mutex) {
+    pthread_mutex_destroy(prj->mutex);
+    free(prj->mutex);
+    prj->mutex = 0x0;
+  }
+#endif
 
   return 0;
 }
@@ -212,6 +232,11 @@ int prjsize(const struct prjprm *prj, int sizes[2])
   int exsizes[2];
   wcserr_size(prj->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
+
+#ifdef WCS_PTHREADS
+  // prjprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
 
   return 0;
 }
@@ -309,7 +334,10 @@ int prjprt(const struct prjprm *prj)
     wcserr_prt(prj->err, "             ");
   }
 
-  // Work arrays.
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", prj->mutex, "\n");
+
+  // Intermediate values set by prjset().
   wcsprintf("        w[]:");
   for (int i = 0; i < 5; i++) {
     wcsprintf("  %#- 11.5g", prj->w[i]);
@@ -322,7 +350,7 @@ int prjprt(const struct prjprm *prj)
   wcsprintf("          m: %d\n", prj->m);
   wcsprintf("          n: %d\n", prj->n);
 
-  // Pointers to projection functions.
+  // Pointers to projection and deprojection functions.
   char hext[32];
   wcsprintf("     prjx2s: %s\n",
     wcsutil_fptr2str((void (*)(void))prj->prjx2s, hext));
@@ -608,48 +636,70 @@ int azpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AZP) return 0;
 
-  strcpy(prj->code, "AZP");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "AZP");
 
-  strcpy(prj->name, "zenithal/azimuthal perspective");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 102;
-  prj->simplezen = prj->pv[2] == 0.0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = prj->pv[1] <= 1.0;
+    if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  prj->w[0] = prj->r0*(prj->pv[1] + 1.0);
-  if (prj->w[0] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("azpset");
+    strcpy(prj->name, "zenithal/azimuthal perspective");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 102;
+    prj->simplezen = prj->pv[2] == 0.0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = prj->pv[1] <= 1.0;
+
+    prj->w[0] = prj->r0*(prj->pv[1] + 1.0);
+    if (prj->w[0] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("azpset");
+      goto cleanup;
+    }
+
+    prj->w[3] = cosd(prj->pv[2]);
+    if (prj->w[3] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("azpset");
+      goto cleanup;
+    }
+
+    prj->w[2] = 1.0/prj->w[3];
+    prj->w[4] = sind(prj->pv[2]);
+    prj->w[1] = prj->w[4] / prj->w[3];
+
+    if (fabs(prj->pv[1]) > 1.0) {
+      prj->w[5] = asind(-1.0/prj->pv[1]);
+    } else {
+      prj->w[5] = -90.0;
+    }
+
+    prj->w[6] = prj->pv[1] * prj->w[3];
+    prj->w[7] = (fabs(prj->w[6]) < 1.0) ? 1.0 : 0.0;
+
+    prj->prjx2s = azpx2s;
+    prj->prjs2x = azps2x;
+
+    prj->flag = (prj->flag == 1) ? -AZP : AZP;
   }
 
-  prj->w[3] = cosd(prj->pv[2]);
-  if (prj->w[3] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("azpset");
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
+
+  if (status) {
+    return status;
   }
-
-  prj->w[2] = 1.0/prj->w[3];
-  prj->w[4] = sind(prj->pv[2]);
-  prj->w[1] = prj->w[4] / prj->w[3];
-
-  if (fabs(prj->pv[1]) > 1.0) {
-    prj->w[5] = asind(-1.0/prj->pv[1]);
-  } else {
-    prj->w[5] = -90.0;
-  }
-
-  prj->w[6] = prj->pv[1] * prj->w[3];
-  prj->w[7] = (fabs(prj->w[6]) < 1.0) ? 1.0 : 0.0;
-
-  prj->prjx2s = azpx2s;
-  prj->prjs2x = azps2x;
-
-  prj->flag = (prj->flag == 1) ? -AZP : AZP;
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -929,46 +979,67 @@ int szpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SZP) return 0;
 
-  strcpy(prj->code, "SZP");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] =  0.0;
-  if (undefined(prj->pv[2])) prj->pv[2] =  0.0;
-  if (undefined(prj->pv[3])) prj->pv[3] = 90.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "SZP");
 
-  strcpy(prj->name, "slant zenithal perspective");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 103;
-  prj->simplezen = prj->pv[3] == 90.0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = prj->pv[1] <= 1.0;
+    if (undefined(prj->pv[1])) prj->pv[1] =  0.0;
+    if (undefined(prj->pv[2])) prj->pv[2] =  0.0;
+    if (undefined(prj->pv[3])) prj->pv[3] = 90.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  prj->w[0] = 1.0/prj->r0;
+    strcpy(prj->name, "slant zenithal perspective");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 103;
+    prj->simplezen = prj->pv[3] == 90.0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = prj->pv[1] <= 1.0;
 
-  prj->w[3] = prj->pv[1] * sind(prj->pv[3]) + 1.0;
-  if (prj->w[3] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("szpset");
+    prj->w[0] = 1.0/prj->r0;
+
+    prj->w[3] = prj->pv[1] * sind(prj->pv[3]) + 1.0;
+    if (prj->w[3] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("szpset");
+      goto cleanup;
+    }
+
+    prj->w[1] = -prj->pv[1] * cosd(prj->pv[3]) * sind(prj->pv[2]);
+    prj->w[2] =  prj->pv[1] * cosd(prj->pv[3]) * cosd(prj->pv[2]);
+    prj->w[4] =  prj->r0 * prj->w[1];
+    prj->w[5] =  prj->r0 * prj->w[2];
+    prj->w[6] =  prj->r0 * prj->w[3];
+    prj->w[7] =  (prj->w[3] - 1.0) * prj->w[3] - 1.0;
+
+    if (fabs(prj->w[3] - 1.0) < 1.0) {
+      prj->w[8] = asind(1.0 - prj->w[3]);
+    } else {
+      prj->w[8] = -90.0;
+    }
+
+    prj->prjx2s = szpx2s;
+    prj->prjs2x = szps2x;
+
+    prj->flag = (prj->flag == 1) ? -SZP : SZP;
   }
 
-  prj->w[1] = -prj->pv[1] * cosd(prj->pv[3]) * sind(prj->pv[2]);
-  prj->w[2] =  prj->pv[1] * cosd(prj->pv[3]) * cosd(prj->pv[2]);
-  prj->w[4] =  prj->r0 * prj->w[1];
-  prj->w[5] =  prj->r0 * prj->w[2];
-  prj->w[6] =  prj->r0 * prj->w[3];
-  prj->w[7] =  (prj->w[3] - 1.0) * prj->w[3] - 1.0;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  if (fabs(prj->w[3] - 1.0) < 1.0) {
-    prj->w[8] = asind(1.0 - prj->w[3]);
-  } else {
-    prj->w[8] = -90.0;
+  if (status) {
+    return status;
   }
-
-  prj->prjx2s = szpx2s;
-  prj->prjs2x = szps2x;
-
-  prj->flag = (prj->flag == 1) ? -SZP : SZP;
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -1254,23 +1325,36 @@ int tanset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TAN) return 0;
 
-  strcpy(prj->code, "TAN");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "TAN");
 
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "gnomonic");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 1;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = 1;
+    strcpy(prj->name, "gnomonic");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 1;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = 1;
 
-  prj->prjx2s = tanx2s;
-  prj->prjs2x = tans2x;
+    prj->prjx2s = tanx2s;
+    prj->prjs2x = tans2x;
 
-  prj->flag = (prj->flag == 1) ? -TAN : TAN;
+    prj->flag = (prj->flag == 1) ? -TAN : TAN;
+  }
+
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -1477,30 +1561,43 @@ int stgset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -STG) return 0;
 
-  strcpy(prj->code, "STG");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "STG");
 
-  strcpy(prj->name, "stereographic");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 1;
-  prj->equiareal = 0;
-  prj->conformal = 1;
-  prj->global    = 0;
-  prj->divergent = 1;
+    strcpy(prj->name, "stereographic");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 1;
+    prj->equiareal = 0;
+    prj->conformal = 1;
+    prj->global    = 0;
+    prj->divergent = 1;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 360.0/PI;
-    prj->w[1] = PI/360.0;
-  } else {
-    prj->w[0] = 2.0*prj->r0;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 360.0/PI;
+      prj->w[1] = PI/360.0;
+    } else {
+      prj->w[0] = 2.0*prj->r0;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = stgx2s;
+    prj->prjs2x = stgs2x;
+
+    prj->flag = (prj->flag == 1) ? -STG : STG;
   }
 
-  prj->prjx2s = stgx2s;
-  prj->prjs2x = stgs2x;
-
-  prj->flag = (prj->flag == 1) ? -STG : STG;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -1695,30 +1792,43 @@ int sinset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SIN) return 0;
 
-  strcpy(prj->code, "SIN");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "SIN");
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+    if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "orthographic/synthesis");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 102;
-  prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = 0;
+    strcpy(prj->name, "orthographic/synthesis");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 102;
+    prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = 0;
 
-  prj->w[0] = 1.0/prj->r0;
-  prj->w[1] = prj->pv[1]*prj->pv[1] + prj->pv[2]*prj->pv[2];
-  prj->w[2] = prj->w[1] + 1.0;
-  prj->w[3] = prj->w[1] - 1.0;
+    prj->w[0] = 1.0/prj->r0;
+    prj->w[1] = prj->pv[1]*prj->pv[1] + prj->pv[2]*prj->pv[2];
+    prj->w[2] = prj->w[1] + 1.0;
+    prj->w[3] = prj->w[1] - 1.0;
 
-  prj->prjx2s = sinx2s;
-  prj->prjs2x = sins2x;
+    prj->prjx2s = sinx2s;
+    prj->prjs2x = sins2x;
 
-  prj->flag = (prj->flag == 1) ? -SIN : SIN;
+    prj->flag = (prj->flag == 1) ? -SIN : SIN;
+  }
+
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -2033,30 +2143,43 @@ int arcset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ARC) return 0;
 
-  strcpy(prj->code, "ARC");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "ARC");
 
-  strcpy(prj->name, "zenithal/azimuthal equidistant");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 1;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "zenithal/azimuthal equidistant");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 1;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = arcx2s;
+    prj->prjs2x = arcs2x;
+
+    prj->flag = (prj->flag == 1) ? -ARC : ARC;
   }
 
-  prj->prjx2s = arcx2s;
-  prj->prjs2x = arcs2x;
-
-  prj->flag = (prj->flag == 1) ? -ARC : ARC;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -2248,99 +2371,121 @@ int zpnset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZPN) return 0;
 
-  strcpy(prj->code, "ZPN");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (undefined(prj->pv[3])) prj->pv[3] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "ZPN");
 
-  strcpy(prj->name, "zenithal/azimuthal polynomial");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 30;
-  prj->simplezen = 1;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = 0;
+    if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (undefined(prj->pv[3])) prj->pv[3] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  // Find the highest non-zero coefficient.
-  int k;
-  for (k = PVN-1; k >= 0 && prj->pv[k] == 0.0; k--);
-  if (k < 0) {
-    return PRJERR_BAD_PARAM_SET("zpnset");
-  }
+    strcpy(prj->name, "zenithal/azimuthal polynomial");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 30;
+    prj->simplezen = 1;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = 0;
 
-  prj->n = k;
-
-  if (k < 2) {
-    // No point of inflection.
-    prj->w[0] = PI;
-
-  } else {
-    // Find the point of inflection closest to the pole.
-    double d, d1, d2;
-
-    d1 = prj->pv[1];
-    if (d1 <= 0.0) {
-      return PRJERR_BAD_PARAM_SET("zpnset");
+    // Find the highest non-zero coefficient.
+    int k;
+    for (k = PVN-1; k >= 0 && prj->pv[k] == 0.0; k--);
+    if (k < 0) {
+      status = PRJERR_BAD_PARAM_SET("zpnset");
+      goto cleanup;
     }
 
-    // Find the point where the derivative first goes negative.
-    int j;
-    double zd, zd1, zd2;
+    prj->n = k;
 
-    zd1 = 0.0;
-    for (j = 0; j < 180; j++) {
-      zd2 = j*D2R;
-      d2  = 0.0;
-      for (int m = k; m > 0; m--) {
-        d2 = d2*zd2 + m*prj->pv[m];
-      }
+    if (k < 2) {
+      // No point of inflection.
+      prj->w[0] = PI;
 
-      if (d2 <= 0.0) break;
-      zd1 = zd2;
-      d1  = d2;
-    }
-
-    if (j == 180) {
-      // No negative derivative -> no point of inflection.
-      zd = PI;
-      prj->global = 1;
     } else {
-      // Find where the derivative is zero.
-      for (j = 1; j <= 10; j++) {
-        zd = zd1 - d1*(zd2-zd1)/(d2-d1);
+      // Find the point of inflection closest to the pole.
+      double d, d1, d2;
 
-        d = 0.0;
+      d1 = prj->pv[1];
+      if (d1 <= 0.0) {
+        status = PRJERR_BAD_PARAM_SET("zpnset");
+        goto cleanup;
+      }
+
+      // Find the point where the derivative first goes negative.
+      int j;
+      double zd, zd1, zd2;
+
+      zd1 = 0.0;
+      for (j = 0; j < 180; j++) {
+        zd2 = j*D2R;
+        d2  = 0.0;
         for (int m = k; m > 0; m--) {
-          d = d*zd + m*prj->pv[m];
+          d2 = d2*zd2 + m*prj->pv[m];
         }
 
-        if (fabs(d) < tol) break;
+        if (d2 <= 0.0) break;
+        zd1 = zd2;
+        d1  = d2;
+      }
 
-        if (d < 0.0) {
-          zd2 = zd;
-          d2  = d;
-        } else {
-          zd1 = zd;
-          d1  = d;
+      if (j == 180) {
+        // No negative derivative -> no point of inflection.
+        zd = PI;
+        prj->global = 1;
+      } else {
+        // Find where the derivative is zero.
+        for (j = 1; j <= 10; j++) {
+          zd = zd1 - d1*(zd2-zd1)/(d2-d1);
+
+          d = 0.0;
+          for (int m = k; m > 0; m--) {
+            d = d*zd + m*prj->pv[m];
+          }
+
+          if (fabs(d) < tol) break;
+
+          if (d < 0.0) {
+            zd2 = zd;
+            d2  = d;
+          } else {
+            zd1 = zd;
+            d1  = d;
+          }
         }
       }
+
+      double r = 0.0;
+      for (int m = k; m >= 0; m--) {
+        r = r*zd + prj->pv[m];
+      }
+      prj->w[0] = zd;
+      prj->w[1] = r;
     }
 
-    double r = 0.0;
-    for (int m = k; m >= 0; m--) {
-      r = r*zd + prj->pv[m];
-    }
-    prj->w[0] = zd;
-    prj->w[1] = r;
+    prj->prjx2s = zpnx2s;
+    prj->prjs2x = zpns2x;
+
+    prj->flag = (prj->flag == 1) ? -ZPN : ZPN;
   }
 
-  prj->prjx2s = zpnx2s;
-  prj->prjs2x = zpns2x;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  prj->flag = (prj->flag == 1) ? -ZPN : ZPN;
+  if (status) {
+    return status;
+  }
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -2648,30 +2793,43 @@ int zeaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZEA) return 0;
 
-  strcpy(prj->code, "ZEA");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "ZEA");
 
-  strcpy(prj->name, "zenithal/azimuthal equal area");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 1;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "zenithal/azimuthal equal area");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 1;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 360.0/PI;
-    prj->w[1] = PI/360.0;
-  } else {
-    prj->w[0] = 2.0*prj->r0;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 360.0/PI;
+      prj->w[1] = PI/360.0;
+    } else {
+      prj->w[0] = 2.0*prj->r0;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = zeax2s;
+    prj->prjs2x = zeas2x;
+
+    prj->flag = (prj->flag == 1) ? -ZEA : ZEA;
   }
 
-  prj->prjx2s = zeax2s;
-  prj->prjs2x = zeas2x;
-
-  prj->flag = (prj->flag == 1) ? -ZEA : ZEA;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -2883,41 +3041,62 @@ int airset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIR) return 0;
 
-  strcpy(prj->code, "AIR");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 90.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "AIR");
 
-  strcpy(prj->name, "Airy's zenithal");
-  prj->category  = ZENITHAL;
-  prj->pvrange   = 101;
-  prj->simplezen = 1;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = 1;
+    if (undefined(prj->pv[1])) prj->pv[1] = 90.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  prj->w[0] = 2.0*prj->r0;
-  if (prj->pv[1] == 90.0) {
-    prj->w[1] = -0.5;
-    prj->w[2] =  1.0;
-  } else if (prj->pv[1] > -90.0) {
-    double cosxi = cosd((90.0 - prj->pv[1])/2.0);
-    prj->w[1] = log(cosxi)*(cosxi*cosxi)/(1.0-cosxi*cosxi);
-    prj->w[2] = 0.5 - prj->w[1];
-  } else {
-    return PRJERR_BAD_PARAM_SET("airset");
+    strcpy(prj->name, "Airy's zenithal");
+    prj->category  = ZENITHAL;
+    prj->pvrange   = 101;
+    prj->simplezen = 1;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = 1;
+
+    prj->w[0] = 2.0*prj->r0;
+    if (prj->pv[1] == 90.0) {
+      prj->w[1] = -0.5;
+      prj->w[2] =  1.0;
+    } else if (prj->pv[1] > -90.0) {
+      double cosxi = cosd((90.0 - prj->pv[1])/2.0);
+      prj->w[1] = log(cosxi)*(cosxi*cosxi)/(1.0-cosxi*cosxi);
+      prj->w[2] = 0.5 - prj->w[1];
+    } else {
+      status = PRJERR_BAD_PARAM_SET("airset");
+      goto cleanup;
+    }
+
+    prj->w[3] = prj->w[0] * prj->w[2];
+    prj->w[4] = tol;
+    prj->w[5] = prj->w[2]*tol;
+    prj->w[6] = R2D/prj->w[2];
+
+    prj->prjx2s = airx2s;
+    prj->prjs2x = airs2x;
+
+    prj->flag = (prj->flag == 1) ? -AIR : AIR;
   }
 
-  prj->w[3] = prj->w[0] * prj->w[2];
-  prj->w[4] = tol;
-  prj->w[5] = prj->w[2]*tol;
-  prj->w[6] = R2D/prj->w[2];
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  prj->prjx2s = airx2s;
-  prj->prjs2x = airs2x;
-
-  prj->flag = (prj->flag == 1) ? -AIR : AIR;
+  if (status) {
+    return status;
+  }
 
   return prjoff(prj, 0.0, 90.0);
 }
@@ -3195,56 +3374,80 @@ int cypset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CYP) return 0;
 
-  strcpy(prj->code, "CYP");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
-  if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "CYP");
 
-  strcpy(prj->name, "cylindrical perspective");
-  prj->category  = CYLINDRICAL;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = prj->pv[1] < -1.0 || 0.0 < prj->pv[1];
-  prj->divergent = !prj->global;
+    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
+    if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
+    strcpy(prj->name, "cylindrical perspective");
+    prj->category  = CYLINDRICAL;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = prj->pv[1] < -1.0 || 0.0 < prj->pv[1];
+    prj->divergent = !prj->global;
 
-    prj->w[0] = prj->pv[2];
-    if (prj->w[0] == 0.0) {
-      return PRJERR_BAD_PARAM_SET("cypset");
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+
+      prj->w[0] = prj->pv[2];
+      if (prj->w[0] == 0.0) {
+        status = PRJERR_BAD_PARAM_SET("cypset");
+        goto cleanup;
+      }
+
+      prj->w[1] = 1.0/prj->w[0];
+
+      prj->w[2] = R2D*(prj->pv[1] + prj->pv[2]);
+      if (prj->w[2] == 0.0) {
+        status = PRJERR_BAD_PARAM_SET("cypset");
+        goto cleanup;
+      }
+
+      prj->w[3] = 1.0/prj->w[2];
+    } else {
+      prj->w[0] = prj->r0*prj->pv[2]*D2R;
+      if (prj->w[0] == 0.0) {
+        status = PRJERR_BAD_PARAM_SET("cypset");
+        goto cleanup;
+      }
+
+      prj->w[1] = 1.0/prj->w[0];
+
+      prj->w[2] = prj->r0*(prj->pv[1] + prj->pv[2]);
+      if (prj->w[2] == 0.0) {
+        status = PRJERR_BAD_PARAM_SET("cypset");
+        goto cleanup;
+      }
+
+      prj->w[3] = 1.0/prj->w[2];
     }
 
-    prj->w[1] = 1.0/prj->w[0];
+    prj->prjx2s = cypx2s;
+    prj->prjs2x = cyps2x;
 
-    prj->w[2] = R2D*(prj->pv[1] + prj->pv[2]);
-    if (prj->w[2] == 0.0) {
-      return PRJERR_BAD_PARAM_SET("cypset");
-    }
-
-    prj->w[3] = 1.0/prj->w[2];
-  } else {
-    prj->w[0] = prj->r0*prj->pv[2]*D2R;
-    if (prj->w[0] == 0.0) {
-      return PRJERR_BAD_PARAM_SET("cypset");
-    }
-
-    prj->w[1] = 1.0/prj->w[0];
-
-    prj->w[2] = prj->r0*(prj->pv[1] + prj->pv[2]);
-    if (prj->w[2] == 0.0) {
-      return PRJERR_BAD_PARAM_SET("cypset");
-    }
-
-    prj->w[3] = 1.0/prj->w[2];
+    prj->flag = (prj->flag == 1) ? -CYP : CYP;
   }
 
-  prj->prjx2s = cypx2s;
-  prj->prjs2x = cyps2x;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  prj->flag = (prj->flag == 1) ? -CYP : CYP;
+  if (status) {
+    return status;
+  }
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -3431,42 +3634,64 @@ int ceaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CEA) return 0;
 
-  strcpy(prj->code, "CEA");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "CEA");
 
-  strcpy(prj->name, "cylindrical equal area");
-  prj->category  = CYLINDRICAL;
-  prj->pvrange   = 101;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-    if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
-      return PRJERR_BAD_PARAM_SET("ceaset");
+    strcpy(prj->name, "cylindrical equal area");
+    prj->category  = CYLINDRICAL;
+    prj->pvrange   = 101;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
+
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+      if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
+        status = PRJERR_BAD_PARAM_SET("ceaset");
+        goto cleanup;
+      }
+      prj->w[2] = prj->r0/prj->pv[1];
+      prj->w[3] = prj->pv[1]/prj->r0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = R2D/prj->r0;
+      if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
+        status = PRJERR_BAD_PARAM_SET("ceaset");
+        goto cleanup;
+      }
+      prj->w[2] = prj->r0/prj->pv[1];
+      prj->w[3] = prj->pv[1]/prj->r0;
     }
-    prj->w[2] = prj->r0/prj->pv[1];
-    prj->w[3] = prj->pv[1]/prj->r0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = R2D/prj->r0;
-    if (prj->pv[1] <= 0.0 || prj->pv[1] > 1.0) {
-      return PRJERR_BAD_PARAM_SET("ceaset");
-    }
-    prj->w[2] = prj->r0/prj->pv[1];
-    prj->w[3] = prj->pv[1]/prj->r0;
+
+    prj->prjx2s = ceax2s;
+    prj->prjs2x = ceas2x;
+
+    prj->flag = (prj->flag == 1) ? -CEA : CEA;
   }
 
-  prj->prjx2s = ceax2s;
-  prj->prjs2x = ceas2x;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  prj->flag = (prj->flag == 1) ? -CEA : CEA;
+  if (status) {
+    return status;
+  }
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -3649,30 +3874,43 @@ int carset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CAR) return 0;
 
-  strcpy(prj->code, "CAR");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "CAR");
 
-  strcpy(prj->name, "plate caree");
-  prj->category  = CYLINDRICAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "plate caree");
+    prj->category  = CYLINDRICAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = carx2s;
+    prj->prjs2x = cars2x;
+
+    prj->flag = (prj->flag == 1) ? -CAR : CAR;
   }
 
-  prj->prjx2s = carx2s;
-  prj->prjs2x = cars2x;
-
-  prj->flag = (prj->flag == 1) ? -CAR : CAR;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -3840,30 +4078,43 @@ int merset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MER) return 0;
 
-  strcpy(prj->code, "MER");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "MER");
 
-  strcpy(prj->name, "Mercator's");
-  prj->category  = CYLINDRICAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 1;
-  prj->global    = 0;
-  prj->divergent = 1;
+    strcpy(prj->name, "Mercator's");
+    prj->category  = CYLINDRICAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 1;
+    prj->global    = 0;
+    prj->divergent = 1;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = merx2s;
+    prj->prjs2x = mers2x;
+
+    prj->flag = (prj->flag == 1) ? -MER : MER;
   }
 
-  prj->prjx2s = merx2s;
-  prj->prjs2x = mers2x;
-
-  prj->flag = (prj->flag == 1) ? -MER : MER;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4042,30 +4293,43 @@ int sflset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SFL) return 0;
 
-  strcpy(prj->code, "SFL");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "SFL");
 
-  strcpy(prj->name, "Sanson-Flamsteed");
-  prj->category  = PSEUDOCYLINDRICAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "Sanson-Flamsteed");
+    prj->category  = PSEUDOCYLINDRICAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = sflx2s;
+    prj->prjs2x = sfls2x;
+
+    prj->flag = (prj->flag == 1) ? -SFL : SFL;
   }
 
-  prj->prjx2s = sflx2s;
-  prj->prjs2x = sfls2x;
-
-  prj->flag = (prj->flag == 1) ? -SFL : SFL;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4251,34 +4515,47 @@ int parset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PAR) return 0;
 
-  strcpy(prj->code, "PAR");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "PAR");
 
-  strcpy(prj->name, "parabolic");
-  prj->category  = PSEUDOCYLINDRICAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "parabolic");
+    prj->category  = PSEUDOCYLINDRICAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-    prj->w[2] = 180.0;
-    prj->w[3] = 1.0/prj->w[2];
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
-    prj->w[2] = PI*prj->r0;
-    prj->w[3] = 1.0/prj->w[2];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+      prj->w[2] = 180.0;
+      prj->w[3] = 1.0/prj->w[2];
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+      prj->w[2] = PI*prj->r0;
+      prj->w[3] = 1.0/prj->w[2];
+    }
+
+    prj->prjx2s = parx2s;
+    prj->prjs2x = pars2x;
+
+    prj->flag = (prj->flag == 1) ? -PAR : PAR;
   }
 
-  prj->prjx2s = parx2s;
-  prj->prjs2x = pars2x;
-
-  prj->flag = (prj->flag == 1) ? -PAR : PAR;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4491,29 +4768,42 @@ int molset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MOL) return 0;
 
-  strcpy(prj->code, "MOL");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "MOL");
 
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "Mollweide's");
-  prj->category  = PSEUDOCYLINDRICAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "Mollweide's");
+    prj->category  = PSEUDOCYLINDRICAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  prj->w[0] = SQRT2*prj->r0;
-  prj->w[1] = prj->w[0]/90.0;
-  prj->w[2] = 1.0/prj->w[0];
-  prj->w[3] = 90.0/prj->r0;
-  prj->w[4] = 2.0/PI;
+    prj->w[0] = SQRT2*prj->r0;
+    prj->w[1] = prj->w[0]/90.0;
+    prj->w[2] = 1.0/prj->w[0];
+    prj->w[3] = 90.0/prj->r0;
+    prj->w[4] = 2.0/PI;
 
-  prj->prjx2s = molx2s;
-  prj->prjs2x = mols2x;
+    prj->prjx2s = molx2s;
+    prj->prjs2x = mols2x;
 
-  prj->flag = (prj->flag == 1) ? -MOL : MOL;
+    prj->flag = (prj->flag == 1) ? -MOL : MOL;
+  }
+
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -4783,28 +5073,41 @@ int aitset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIT) return 0;
 
-  strcpy(prj->code, "AIT");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "AIT");
 
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "Hammer-Aitoff");
-  prj->category  = CONVENTIONAL;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "Hammer-Aitoff");
+    prj->category  = CONVENTIONAL;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  prj->w[0] = 2.0*prj->r0*prj->r0;
-  prj->w[1] = 1.0/(2.0*prj->w[0]);
-  prj->w[2] = prj->w[1]/4.0;
-  prj->w[3] = 1.0/(2.0*prj->r0);
+    prj->w[0] = 2.0*prj->r0*prj->r0;
+    prj->w[1] = 1.0/(2.0*prj->w[0]);
+    prj->w[2] = prj->w[1]/4.0;
+    prj->w[3] = 1.0/(2.0*prj->r0);
 
-  prj->prjx2s = aitx2s;
-  prj->prjs2x = aits2x;
+    prj->prjx2s = aitx2s;
+    prj->prjs2x = aits2x;
 
-  prj->flag = (prj->flag == 1) ? -AIT : AIT;
+    prj->flag = (prj->flag == 1) ? -AIT : AIT;
+  }
+
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -5032,44 +5335,67 @@ int copset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COP) return 0;
 
-  strcpy(prj->code, "COP");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) {
-    return PRJERR_BAD_PARAM_SET("copset");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "COP");
+
+    if (undefined(prj->pv[1])) {
+      status = PRJERR_BAD_PARAM_SET("copset");
+      goto cleanup;
+    }
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
+
+    strcpy(prj->name, "conic perspective");
+    prj->category  = CONIC;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 0;
+    prj->divergent = 1;
+
+    prj->w[0] = sind(prj->pv[1]);
+    if (prj->w[0] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("copset");
+      goto cleanup;
+    }
+
+    prj->w[1] = 1.0/prj->w[0];
+
+    prj->w[3] = prj->r0*cosd(prj->pv[2]);
+    if (prj->w[3] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("copset");
+      goto cleanup;
+    }
+
+    prj->w[4] = 1.0/prj->w[3];
+    prj->w[5] = 1.0/tand(prj->pv[1]);
+
+    prj->w[2] = prj->w[3]*prj->w[5];
+
+    prj->prjx2s = copx2s;
+    prj->prjs2x = cops2x;
+
+    prj->flag = (prj->flag == 1) ? -COP : COP;
   }
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic perspective");
-  prj->category  = CONIC;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 0;
-  prj->divergent = 1;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  prj->w[0] = sind(prj->pv[1]);
-  if (prj->w[0] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("copset");
+  if (status) {
+    return status;
   }
-
-  prj->w[1] = 1.0/prj->w[0];
-
-  prj->w[3] = prj->r0*cosd(prj->pv[2]);
-  if (prj->w[3] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("copset");
-  }
-
-  prj->w[4] = 1.0/prj->w[3];
-  prj->w[5] = 1.0/tand(prj->pv[1]);
-
-  prj->w[2] = prj->w[3]*prj->w[5];
-
-  prj->prjx2s = copx2s;
-  prj->prjs2x = cops2x;
-
-  prj->flag = (prj->flag == 1) ? -COP : COP;
 
   return prjoff(prj, 0.0, prj->pv[1]);
 }
@@ -5307,46 +5633,68 @@ int coeset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COE) return 0;
 
-  strcpy(prj->code, "COE");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) {
-    return PRJERR_BAD_PARAM_SET("coeset");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "COE");
+
+    if (undefined(prj->pv[1])) {
+      status = PRJERR_BAD_PARAM_SET("coeset");
+      goto cleanup;
+    }
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
+
+    strcpy(prj->name, "conic equal area");
+    prj->category  = CONIC;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
+
+    double theta1 = prj->pv[1] - prj->pv[2];
+    double theta2 = prj->pv[1] + prj->pv[2];
+
+    prj->w[0] = (sind(theta1) + sind(theta2))/2.0;
+    if (prj->w[0] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("coeset");
+      goto cleanup;
+    }
+
+    prj->w[1] = 1.0/prj->w[0];
+
+    prj->w[3] = prj->r0/prj->w[0];
+    prj->w[4] = 1.0 + sind(theta1)*sind(theta2);
+    prj->w[5] = 2.0*prj->w[0];
+    prj->w[6] = prj->w[3]*prj->w[3]*prj->w[4];
+    prj->w[7] = 1.0/(2.0*prj->r0*prj->w[3]);
+    prj->w[8] = prj->w[3]*sqrt(prj->w[4] + prj->w[5]);
+
+    prj->w[2] = prj->w[3]*sqrt(prj->w[4] - prj->w[5]*sind(prj->pv[1]));
+
+    prj->prjx2s = coex2s;
+    prj->prjs2x = coes2x;
+
+    prj->flag = (prj->flag == 1) ? -COE : COE;
   }
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic equal area");
-  prj->category  = CONIC;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  double theta1 = prj->pv[1] - prj->pv[2];
-  double theta2 = prj->pv[1] + prj->pv[2];
-
-  prj->w[0] = (sind(theta1) + sind(theta2))/2.0;
-  if (prj->w[0] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("coeset");
+  if (status) {
+    return status;
   }
-
-  prj->w[1] = 1.0/prj->w[0];
-
-  prj->w[3] = prj->r0/prj->w[0];
-  prj->w[4] = 1.0 + sind(theta1)*sind(theta2);
-  prj->w[5] = 2.0*prj->w[0];
-  prj->w[6] = prj->w[3]*prj->w[3]*prj->w[4];
-  prj->w[7] = 1.0/(2.0*prj->r0*prj->w[3]);
-  prj->w[8] = prj->w[3]*sqrt(prj->w[4] + prj->w[5]);
-
-  prj->w[2] = prj->w[3]*sqrt(prj->w[4] - prj->w[5]*sind(prj->pv[1]));
-
-  prj->prjx2s = coex2s;
-  prj->prjs2x = coes2x;
-
-  prj->flag = (prj->flag == 1) ? -COE : COE;
 
   return prjoff(prj, 0.0, prj->pv[1]);
 }
@@ -5572,41 +5920,63 @@ int codset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COD) return 0;
 
-  strcpy(prj->code, "COD");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) {
-    return PRJERR_BAD_PARAM_SET("codset");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "COD");
+
+    if (undefined(prj->pv[1])) {
+      status = PRJERR_BAD_PARAM_SET("codset");
+      goto cleanup;
+    }
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
+
+    strcpy(prj->name, "conic equidistant");
+    prj->category  = CONIC;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
+
+    if (prj->pv[2] == 0.0) {
+      prj->w[0] = prj->r0*sind(prj->pv[1])*D2R;
+    } else {
+      prj->w[0] = prj->r0*sind(prj->pv[1])*sind(prj->pv[2])/prj->pv[2];
+    }
+
+    if (prj->w[0] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("codset");
+      goto cleanup;
+    }
+
+    prj->w[1] = 1.0/prj->w[0];
+    prj->w[2] = prj->r0*cosd(prj->pv[2])*cosd(prj->pv[1])/prj->w[0];
+    prj->w[3] = prj->w[2] + prj->pv[1];
+
+    prj->prjx2s = codx2s;
+    prj->prjs2x = cods2x;
+
+    prj->flag = (prj->flag == 1) ? -COD : COD;
   }
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic equidistant");
-  prj->category  = CONIC;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  if (prj->pv[2] == 0.0) {
-    prj->w[0] = prj->r0*sind(prj->pv[1])*D2R;
-  } else {
-    prj->w[0] = prj->r0*sind(prj->pv[1])*sind(prj->pv[2])/prj->pv[2];
+  if (status) {
+    return status;
   }
-
-  if (prj->w[0] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("codset");
-  }
-
-  prj->w[1] = 1.0/prj->w[0];
-  prj->w[2] = prj->r0*cosd(prj->pv[2])*cosd(prj->pv[1])/prj->w[0];
-  prj->w[3] = prj->w[2] + prj->pv[1];
-
-  prj->prjx2s = codx2s;
-  prj->prjs2x = cods2x;
-
-  prj->flag = (prj->flag == 1) ? -COD : COD;
 
   return prjoff(prj, 0.0, prj->pv[1]);
 }
@@ -5807,53 +6177,76 @@ int cooset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COO) return 0;
 
-  strcpy(prj->code, "COO");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) {
-    return PRJERR_BAD_PARAM_SET("cooset");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "COO");
+
+    if (undefined(prj->pv[1])) {
+      status = PRJERR_BAD_PARAM_SET("cooset");
+      goto cleanup;
+    }
+    if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
+    if (prj->r0 == 0.0) prj->r0 = R2D;
+
+    strcpy(prj->name, "conic orthomorphic");
+    prj->category  = CONIC;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 1;
+    prj->global    = 0;
+    prj->divergent = 1;
+
+    double theta1 = prj->pv[1] - prj->pv[2];
+    double theta2 = prj->pv[1] + prj->pv[2];
+
+    double tan1 = tand((90.0 - theta1)/2.0);
+    double cos1 = cosd(theta1);
+
+    if (theta1 == theta2) {
+      prj->w[0] = sind(theta1);
+    } else {
+      double tan2 = tand((90.0 - theta2)/2.0);
+      double cos2 = cosd(theta2);
+      prj->w[0] = log(cos2/cos1)/log(tan2/tan1);
+    }
+    if (prj->w[0] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("cooset");
+      goto cleanup;
+    }
+
+    prj->w[1] = 1.0/prj->w[0];
+
+    prj->w[3] = prj->r0*(cos1/prj->w[0])/pow(tan1,prj->w[0]);
+    if (prj->w[3] == 0.0) {
+      status = PRJERR_BAD_PARAM_SET("cooset");
+      goto cleanup;
+    }
+    prj->w[2] = prj->w[3]*pow(tand((90.0 - prj->pv[1])/2.0),prj->w[0]);
+    prj->w[4] = 1.0/prj->w[3];
+
+    prj->prjx2s = coox2s;
+    prj->prjs2x = coos2x;
+
+    prj->flag = (prj->flag == 1) ? -COO : COO;
   }
-  if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic orthomorphic");
-  prj->category  = CONIC;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 1;
-  prj->global    = 0;
-  prj->divergent = 1;
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  double theta1 = prj->pv[1] - prj->pv[2];
-  double theta2 = prj->pv[1] + prj->pv[2];
-
-  double tan1 = tand((90.0 - theta1)/2.0);
-  double cos1 = cosd(theta1);
-
-  if (theta1 == theta2) {
-    prj->w[0] = sind(theta1);
-  } else {
-    double tan2 = tand((90.0 - theta2)/2.0);
-    double cos2 = cosd(theta2);
-    prj->w[0] = log(cos2/cos1)/log(tan2/tan1);
+  if (status) {
+    return status;
   }
-  if (prj->w[0] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("cooset");
-  }
-
-  prj->w[1] = 1.0/prj->w[0];
-
-  prj->w[3] = prj->r0*(cos1/prj->w[0])/pow(tan1,prj->w[0]);
-  if (prj->w[3] == 0.0) {
-    return PRJERR_BAD_PARAM_SET("cooset");
-  }
-  prj->w[2] = prj->w[3]*pow(tand((90.0 - prj->pv[1])/2.0),prj->w[0]);
-  prj->w[4] = 1.0/prj->w[3];
-
-  prj->prjx2s = coox2s;
-  prj->prjs2x = coos2x;
-
-  prj->flag = (prj->flag == 1) ? -COO : COO;
 
   return prjoff(prj, 0.0, prj->pv[1]);
 }
@@ -6074,39 +6467,65 @@ int bonset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -BON) return 0;
 
-  strcpy(prj->code, "BON");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) {
-    return PRJERR_BAD_PARAM_SET("bonset");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "BON");
+
+    if (undefined(prj->pv[1])) {
+      status = PRJERR_BAD_PARAM_SET("bonset");
+      goto cleanup;
+    }
+
+    if (prj->pv[1] == 0.0) {
+      // Sanson-Flamsteed.
+      goto cleanup;
+    }
+
+    strcpy(prj->name, "Bonne's");
+    prj->category  = POLYCONIC;
+    prj->pvrange   = 101;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
+
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[1] = 1.0;
+      prj->w[2] = prj->r0*cosd(prj->pv[1])/sind(prj->pv[1]) + prj->pv[1];
+    } else {
+      prj->w[1] = prj->r0*D2R;
+      prj->w[2] = prj->r0*(cosd(prj->pv[1])/sind(prj->pv[1]) + prj->pv[1]*D2R);
+    }
+
+    prj->prjx2s = bonx2s;
+    prj->prjs2x = bons2x;
+
+    prj->flag = (prj->flag == 1) ? -BON : BON;
   }
+
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   if (prj->pv[1] == 0.0) {
     // Sanson-Flamsteed.
-    return sflset(prj);
+    status = sflset(prj);
   }
 
-  strcpy(prj->name, "Bonne's");
-  prj->category  = POLYCONIC;
-  prj->pvrange   = 101;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
-
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[1] = 1.0;
-    prj->w[2] = prj->r0*cosd(prj->pv[1])/sind(prj->pv[1]) + prj->pv[1];
-  } else {
-    prj->w[1] = prj->r0*D2R;
-    prj->w[2] = prj->r0*(cosd(prj->pv[1])/sind(prj->pv[1]) + prj->pv[1]*D2R);
+  if (status) {
+    return status;
   }
-
-  prj->prjx2s = bonx2s;
-  prj->prjs2x = bons2x;
-
-  prj->flag = (prj->flag == 1) ? -BON : BON;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -6315,33 +6734,46 @@ int pcoset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PCO) return 0;
 
-  strcpy(prj->code, "PCO");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "PCO");
 
-  strcpy(prj->name, "polyconic");
-  prj->category  = POLYCONIC;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "polyconic");
+    prj->category  = POLYCONIC;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-    prj->w[2] = 360.0/PI;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = 1.0/prj->w[0];
-    prj->w[2] = 2.0*prj->r0;
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+      prj->w[2] = 360.0/PI;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = 1.0/prj->w[0];
+      prj->w[2] = 2.0*prj->r0;
+    }
+    prj->w[3] = D2R/prj->w[2];
+
+    prj->prjx2s = pcox2s;
+    prj->prjs2x = pcos2x;
+
+    prj->flag = (prj->flag == 1) ? -PCO : PCO;
   }
-  prj->w[3] = D2R/prj->w[2];
 
-  prj->prjx2s = pcox2s;
-  prj->prjs2x = pcos2x;
-
-  prj->flag = (prj->flag == 1) ? -PCO : PCO;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -6603,30 +7035,43 @@ int tscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TSC) return 0;
 
-  strcpy(prj->code, "TSC");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "TSC");
 
-  strcpy(prj->name, "tangential spherical cube");
-  prj->category  = QUADCUBE;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "tangential spherical cube");
+    prj->category  = QUADCUBE;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 45.0;
-    prj->w[1] = 1.0/45.0;
-  } else {
-    prj->w[0] = prj->r0*PI/4.0;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 45.0;
+      prj->w[1] = 1.0/45.0;
+    } else {
+      prj->w[0] = prj->r0*PI/4.0;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = tscx2s;
+    prj->prjs2x = tscs2x;
+
+    prj->flag = (prj->flag == 1) ? -TSC : TSC;
   }
 
-  prj->prjx2s = tscx2s;
-  prj->prjs2x = tscs2x;
-
-  prj->flag = (prj->flag == 1) ? -TSC : TSC;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -6959,30 +7404,43 @@ int cscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CSC) return 0;
 
-  strcpy(prj->code, "CSC");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "CSC");
 
-  strcpy(prj->name, "COBE quadrilateralized spherical cube");
-  prj->category  = QUADCUBE;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 0;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "COBE quadrilateralized spherical cube");
+    prj->category  = QUADCUBE;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 0;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 45.0;
-    prj->w[1] = 1.0/45.0;
-  } else {
-    prj->w[0] = prj->r0*PI/4.0;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 45.0;
+      prj->w[1] = 1.0/45.0;
+    } else {
+      prj->w[0] = prj->r0*PI/4.0;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = cscx2s;
+    prj->prjs2x = cscs2x;
+
+    prj->flag = (prj->flag == 1) ? -CSC : CSC;
   }
 
-  prj->prjx2s = cscx2s;
-  prj->prjs2x = cscs2x;
-
-  prj->flag = (prj->flag == 1) ? -CSC : CSC;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -7429,30 +7887,43 @@ int qscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -QSC) return 0;
 
-  strcpy(prj->code, "QSC");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "QSC");
 
-  strcpy(prj->name, "quadrilateralized spherical cube");
-  prj->category  = QUADCUBE;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "quadrilateralized spherical cube");
+    prj->category  = QUADCUBE;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 45.0;
-    prj->w[1] = 1.0/45.0;
-  } else {
-    prj->w[0] = prj->r0*PI/4.0;
-    prj->w[1] = 1.0/prj->w[0];
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 45.0;
+      prj->w[1] = 1.0/45.0;
+    } else {
+      prj->w[0] = prj->r0*PI/4.0;
+      prj->w[1] = 1.0/prj->w[0];
+    }
+
+    prj->prjx2s = qscx2s;
+    prj->prjs2x = qscs2x;
+
+    prj->flag = (prj->flag == 1) ? -QSC : QSC;
   }
 
-  prj->prjx2s = qscx2s;
-  prj->prjs2x = qscs2x;
-
-  prj->flag = (prj->flag == 1) ? -QSC : QSC;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -7979,49 +8450,70 @@ int hpxset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -HPX) return 0;
 
-  strcpy(prj->code, "HPX");
+  int status = 0;
 
-  if (undefined(prj->pv[1])) prj->pv[1] = 4.0;
-  if (undefined(prj->pv[2])) prj->pv[2] = 3.0;
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "HPX");
 
-  strcpy(prj->name, "HEALPix");
-  prj->category  = HEALPIX;
-  prj->pvrange   = 102;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    if (undefined(prj->pv[1])) prj->pv[1] = 4.0;
+    if (undefined(prj->pv[2])) prj->pv[2] = 3.0;
 
-  if (prj->pv[1] <= 0.0 || prj->pv[2] <= 0.0) {
-    return PRJERR_BAD_PARAM_SET("hpxset");
+    strcpy(prj->name, "HEALPix");
+    prj->category  = HEALPIX;
+    prj->pvrange   = 102;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
+
+    if (prj->pv[1] <= 0.0 || prj->pv[2] <= 0.0) {
+      status = PRJERR_BAD_PARAM_SET("hpxset");
+      goto cleanup;
+    }
+
+    prj->m = ((int)(prj->pv[1]+0.5))%2;
+    prj->n = ((int)(prj->pv[2]+0.5))%2;
+
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = R2D/prj->r0;
+    }
+
+    prj->w[2] = (prj->pv[2] - 1.0) / prj->pv[2];
+    prj->w[3] = 90.0 * prj->pv[2] / prj->pv[1];
+    prj->w[4] = (prj->pv[2] + 1.0) / 2.0;
+    prj->w[5] = 90.0 * (prj->pv[2] - 1.0) / prj->pv[1];
+    prj->w[6] = 180.0 / prj->pv[1];
+    prj->w[7] = prj->pv[1] / 360.0;
+    prj->w[8] = prj->w[3] * prj->w[0];
+    prj->w[9] = prj->w[6] * prj->w[0];
+
+    prj->prjx2s = hpxx2s;
+    prj->prjs2x = hpxs2x;
+
+    prj->flag = (prj->flag == 1) ? -HPX : HPX;
   }
 
-  prj->m = ((int)(prj->pv[1]+0.5))%2;
-  prj->n = ((int)(prj->pv[2]+0.5))%2;
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = R2D/prj->r0;
+  if (status) {
+    return status;
   }
-
-  prj->w[2] = (prj->pv[2] - 1.0) / prj->pv[2];
-  prj->w[3] = 90.0 * prj->pv[2] / prj->pv[1];
-  prj->w[4] = (prj->pv[2] + 1.0) / 2.0;
-  prj->w[5] = 90.0 * (prj->pv[2] - 1.0) / prj->pv[1];
-  prj->w[6] = 180.0 / prj->pv[1];
-  prj->w[7] = prj->pv[1] / 360.0;
-  prj->w[8] = prj->w[3] * prj->w[0];
-  prj->w[9] = prj->w[6] * prj->w[0];
-
-  prj->prjx2s = hpxx2s;
-  prj->prjs2x = hpxs2x;
-
-  prj->flag = (prj->flag == 1) ? -HPX : HPX;
 
   return prjoff(prj, 0.0, 0.0);
 }
@@ -8322,38 +8814,51 @@ int xphset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -XPH) return 0;
 
-  strcpy(prj->code, "XPH");
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(prj->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(prj->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    strcpy(prj->code, "XPH");
 
-  strcpy(prj->name, "butterfly");
-  prj->category  = HEALPIX;
-  prj->pvrange   = 0;
-  prj->simplezen = 0;
-  prj->equiareal = 1;
-  prj->conformal = 0;
-  prj->global    = 1;
-  prj->divergent = 0;
+    strcpy(prj->name, "butterfly");
+    prj->category  = HEALPIX;
+    prj->pvrange   = 0;
+    prj->simplezen = 0;
+    prj->equiareal = 1;
+    prj->conformal = 0;
+    prj->global    = 1;
+    prj->divergent = 0;
 
-  if (prj->r0 == 0.0) {
-    prj->r0 = R2D;
-    prj->w[0] = 1.0;
-    prj->w[1] = 1.0;
-  } else {
-    prj->w[0] = prj->r0*D2R;
-    prj->w[1] = R2D/prj->r0;
+    if (prj->r0 == 0.0) {
+      prj->r0 = R2D;
+      prj->w[0] = 1.0;
+      prj->w[1] = 1.0;
+    } else {
+      prj->w[0] = prj->r0*D2R;
+      prj->w[1] = R2D/prj->r0;
+    }
+
+    prj->w[0] /= sqrt(2.0);
+    prj->w[1] /= sqrt(2.0);
+    prj->w[2]  = 2.0/3.0;
+    prj->w[3]  = 1e-4;
+    prj->w[4]  = sqrt(prj->w[2])*R2D;
+    prj->w[5]  = 90.0 - prj->w[3]*prj->w[4];
+    prj->w[6]  = sqrt(1.5)*D2R;
+
+    prj->prjx2s = xphx2s;
+    prj->prjs2x = xphs2x;
+
+    prj->flag = (prj->flag == 1) ? -XPH : XPH;
   }
 
-  prj->w[0] /= sqrt(2.0);
-  prj->w[1] /= sqrt(2.0);
-  prj->w[2]  = 2.0/3.0;
-  prj->w[3]  = 1e-4;
-  prj->w[4]  = sqrt(prj->w[2])*R2D;
-  prj->w[5]  = 90.0 - prj->w[3]*prj->w[4];
-  prj->w[6]  = sqrt(1.5)*D2R;
-
-  prj->prjx2s = xphx2s;
-  prj->prjs2x = xphs2x;
-
-  prj->flag = (prj->flag == 1) ? -XPH : XPH;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(prj->mutex);
+#endif
 
   return prjoff(prj, 0.0, 90.0);
 }

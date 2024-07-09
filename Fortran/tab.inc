@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: tab.inc,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+* $Id: tab.inc,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $
 *=======================================================================
 
 *     Functions.
@@ -32,9 +32,9 @@
      :          TABENQ, TABPRT, TABPERR, TABSET, TABX2S, TABS2X
 
 *     Length of the TABPRM data structure (INTEGER array) on 64-bit
-*     machines.  Only needs to be 24 on 32-bit machines.
+*     machines.  Only needs to be 25 on 32-bit machines.
       INTEGER   TABLEN
-      PARAMETER (TABLEN = 40)
+      PARAMETER (TABLEN = 42)
 
 *     Codes for TAB data structure elements used by TABPUT and TABGET.
       INTEGER   TAB_FLAG, TAB_M, TAB_K, TAB_MAP, TAB_CRVAL, TAB_INDEX,

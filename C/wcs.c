@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcs.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: wcs.c,v 8.3.1.3 2024/07/09 09:12:30 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
@@ -27,6 +27,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsmath.h"
@@ -194,6 +198,8 @@ int wcsinit(
       wcs->lin.flag = -1;
     }
 
+    wcs->mutex = 0x0;
+
     // Initialize memory management.
     wcs->m_flag  = 0;
     wcs->m_naxis = 0;
@@ -222,6 +228,13 @@ int wcsinit(
     return wcserr_set(WCSERR_SET(WCSERR_MEMORY),
       "naxis must not be negative (got %d)", naxis);
   }
+
+
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  wcs->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcs->mutex, NULL);
+#endif
 
 
   // Allocate memory for arrays if required.
@@ -1321,7 +1334,7 @@ int wcssub(
       if (map[i]) {
         tab->flag = -1;
         if ((status = tabcpy(1, wcssrc->tab + itab, tab))) {
-          wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
+          status = wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
           goto cleanup;
         }
 
@@ -1454,7 +1467,7 @@ int wcssub(
   }
 
 
-cleanup:
+  cleanup:
   if (itmp) free(itmp);
   if (dealloc) {
     free(axes);
@@ -1766,11 +1779,20 @@ int wcsfree(struct wcsprm *wcs)
 
   wcs->types = 0x0;
 
-  wcserr_clear(&(wcs->err));
-
   linfree(&(wcs->lin));
   celfree(&(wcs->cel));
   spcfree(&(wcs->spc));
+
+  wcserr_clear(&(wcs->err));
+
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (wcs->mutex) {
+    pthread_mutex_destroy(wcs->mutex);
+    free(wcs->mutex);
+    wcs->mutex = 0x0;
+  }
+#endif
 
   wcs->flag = 0;
 
@@ -1999,6 +2021,11 @@ int wcssize(const struct wcsprm *wcs, int sizes[2])
   // wcsprm::err.
   wcserr_size(wcs->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
+
+#ifdef WCS_PTHREADS
+  // wcsprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
 
   return 0;
 }
@@ -2373,16 +2400,19 @@ int wcsprt(const struct wcsprm *wcs)
   }
   wcsprintf("\n");
 
+  // Contained structs.
+  wcsprintf("        lin: (see below)\n");
+  wcsprintf("        cel: (see below)\n");
+  wcsprintf("        spc: (see below)\n");
+
   // Error handling.
   WCSPRINTF_PTR("        err: ", wcs->err, "\n");
   if (wcs->err) {
     wcserr_prt(wcs->err, "             ");
   }
 
-  // Contained structs.
-  wcsprintf("        lin: (see below)\n");
-  wcsprintf("        cel: (see below)\n");
-  wcsprintf("        spc: (see below)\n");
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", wcs->mutex, "\n");
 
   // Memory management.
   wcsprintf("     m_flag: %d\n", wcs->m_flag);
@@ -2542,409 +2572,435 @@ int wcsset(struct wcsprm *wcs)
   if (wcs->flag == -WCSSET) return 0;
   struct wcserr **err = &(wcs->err);
 
-  // Determine axis types from CTYPEia.
-  int status;
-  if ((status = wcs_types(wcs))) {
-    return status;
-  }
+  int status = 0;
 
-  // Convert to canonical units.
-  if ((status = wcs_units(wcs))) {
-    return status;
-  }
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(wcs->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(wcs->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    // Determine axis types from CTYPEia.
+    if ((status = wcs_types(wcs))) {
+      goto cleanup;
+    }
 
-  int naxis = wcs->naxis;
-  if (32 < naxis) {
-    return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-      "naxis must not exceed 32 (got %d)", naxis);
-  }
+    // Convert to canonical units.
+    if ((status = wcs_units(wcs))) {
+      goto cleanup;
+    }
+
+    int naxis = wcs->naxis;
+    if (32 < naxis) {
+      status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+        "naxis must not exceed 32 (got %d)", naxis);
+      goto cleanup;
+    }
 
 
-  // Non-linear celestial axes present?
-  if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
-    struct celprm *wcscel = &(wcs->cel);
-    celini(wcscel);
+    // Non-linear celestial axes present?
+    if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
+      struct celprm *wcscel = &(wcs->cel);
+      celini(wcscel);
 
-    // CRVALia, LONPOLEa, and LATPOLEa keyvalues.
-    wcscel->ref[0] = wcs->crval[wcs->lng];
-    wcscel->ref[1] = wcs->crval[wcs->lat];
-    wcscel->ref[2] = wcs->lonpole;
-    wcscel->ref[3] = wcs->latpole;
+      // CRVALia, LONPOLEa, and LATPOLEa keyvalues.
+      wcscel->ref[0] = wcs->crval[wcs->lng];
+      wcscel->ref[1] = wcs->crval[wcs->lat];
+      wcscel->ref[2] = wcs->lonpole;
+      wcscel->ref[3] = wcs->latpole;
 
-    // Do alias translation for TPU/TPV before dealing with PVi_ma.
-    struct prjprm *wcsprj = &(wcscel->prj);
-    strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
-    wcsprj->code[3] = '\0';
-    if (strncmp(wcsprj->code, "TPU", 3) == 0 ||
-        strncmp(wcsprj->code, "TPV", 3) == 0) {
-      // Translate the PV parameters.
-      struct disprm *dis;
-      if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
-        return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+      // Do alias translation for TPU/TPV before dealing with PVi_ma.
+      struct prjprm *wcsprj = &(wcscel->prj);
+      strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
+      wcsprj->code[3] = '\0';
+      if (strncmp(wcsprj->code, "TPU", 3) == 0 ||
+          strncmp(wcsprj->code, "TPV", 3) == 0) {
+        // Translate the PV parameters.
+        struct disprm *dis;
+        if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
+          status = wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+          goto cleanup;
+        }
+
+        int ndpmax = 6 + wcs->npv;
+
+        // Attach it to linprm.  Also inits it.
+        char dpq[16];
+        struct linprm *wcslin = &(wcs->lin);
+        dis->flag = -1;
+        if (strncmp(wcsprj->code, "TPU", 3) == 0) {
+          // Prior distortion.
+          lindist(1, wcslin, dis, ndpmax);
+          strcpy(dpq, "DP");
+        } else {
+          // Sequent distortion.
+          lindist(2, wcslin, dis, ndpmax);
+          strcpy(dpq, "DQ");
+        }
+
+        // Yes, the distortion type is "TPV" even for TPU.
+        strcpy(dis->dtype[wcs->lng], "TPV");
+        strcpy(dis->dtype[wcs->lat], "TPV");
+
+        // Keep the keywords in axis-order to aid debugging.
+        struct dpkey *keyp = dis->dp;
+        dis->ndp = 0;
+
+        sprintf(dpq+2, "%d", wcs->lng+1);
+        dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
+        dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
+        dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
+        dis->ndp += 3;
+
+        // Copy distortion parameters for the longitude axis.
+        for (int k = 0; k < wcs->npv; k++) {
+          if (wcs->pv[k].i != wcs->lng+1) continue;
+          sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+          dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+          dis->ndp++;
+        }
+
+        // Now the latitude axis.
+        sprintf(dpq+2, "%d", wcs->lat+1);
+        dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
+        dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
+        dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
+        dis->ndp += 3;
+
+        for (int k = 0; k < wcs->npv; k++) {
+          if (wcs->pv[k].i != wcs->lat+1) continue;
+          sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+          dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+          dis->ndp++;
+        }
+
+        // Erase PVi_ma associated with the celestial axes.
+        int n = 0;
+        for (int k = 0; k < wcs->npv; k++) {
+          int i = wcs->pv[k].i - 1;
+          if (i == wcs->lng || i == wcs->lat) continue;
+
+          wcs->pv[n].i = wcs->pv[k].i;
+          wcs->pv[n].m = wcs->pv[k].m;
+          wcs->pv[n].value = wcs->pv[k].value;
+
+          n++;
+        }
+
+        wcs->npv = n;
+        strcpy(wcsprj->code, "TAN");
+
+        // As the PVi_ma have now been erased, ctype must be reset to prevent
+        // this translation from re-occurring if wcsset() is called again.
+        strcpy(wcs->ctype[wcs->lng]+5, "TAN");
+        strcpy(wcs->ctype[wcs->lat]+5, "TAN");
+
+      } else if (strncmp(wcsprj->code, "TNX", 3) == 0) {
+        // The WAT distortion should already have been encoded in disseq.
+        strcpy(wcsprj->code, "TAN");
+        strcpy(wcs->ctype[wcs->lng]+5, "TAN");
+        strcpy(wcs->ctype[wcs->lat]+5, "TAN");
+
+      } else if (strncmp(wcsprj->code, "ZPX", 3) == 0) {
+        // The WAT distortion should already have been encoded in disseq.
+        strcpy(wcsprj->code, "ZPN");
+        strcpy(wcs->ctype[wcs->lng]+5, "ZPN");
+        strcpy(wcs->ctype[wcs->lat]+5, "ZPN");
       }
 
-      int ndpmax = 6 + wcs->npv;
-
-      // Attach it to linprm.  Also inits it.
-      char dpq[16];
-      struct linprm *wcslin = &(wcs->lin);
-      dis->flag = -1;
-      if (strncmp(wcsprj->code, "TPU", 3) == 0) {
-        // Prior distortion.
-        lindist(1, wcslin, dis, ndpmax);
-        strcpy(dpq, "DP");
-      } else {
-        // Sequent distortion.
-        lindist(2, wcslin, dis, ndpmax);
-        strcpy(dpq, "DQ");
-      }
-
-      // Yes, the distortion type is "TPV" even for TPU.
-      strcpy(dis->dtype[wcs->lng], "TPV");
-      strcpy(dis->dtype[wcs->lat], "TPV");
-
-      // Keep the keywords in axis-order to aid debugging.
-      struct dpkey *keyp = dis->dp;
-      dis->ndp = 0;
-
-      sprintf(dpq+2, "%d", wcs->lng+1);
-      dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
-      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
-      dis->ndp += 3;
-
-      // Copy distortion parameters for the longitude axis.
+      // PVi_ma keyvalues.
       for (int k = 0; k < wcs->npv; k++) {
-        if (wcs->pv[k].i != wcs->lng+1) continue;
-        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
-        dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
-        dis->ndp++;
+        if (wcs->pv[k].i == 0) {
+          // From a PROJPn keyword.
+          wcs->pv[k].i = wcs->lat + 1;
+        }
+
+        int i = wcs->pv[k].i - 1;
+        int m = wcs->pv[k].m;
+
+        if (i == wcs->lat) {
+          // PVi_ma associated with latitude axis.
+          if (m < 30) {
+            wcsprj->pv[m] = wcs->pv[k].value;
+          }
+
+        } else if (i == wcs->lng) {
+          // PVi_ma associated with longitude axis.
+          switch (m) {
+          case 0:
+            wcscel->offset = (wcs->pv[k].value != 0.0);
+            break;
+          case 1:
+            wcscel->phi0   = wcs->pv[k].value;
+            break;
+          case 2:
+            wcscel->theta0 = wcs->pv[k].value;
+            break;
+          case 3:
+            // If present, overrides LONPOLEa.
+            wcscel->ref[2] = wcs->pv[k].value;
+            break;
+          case 4:
+            // If present, overrides LATPOLEa.
+            wcscel->ref[3] = wcs->pv[k].value;
+            break;
+          default:
+            status = wcserr_set(WCSERR_SET(WCSERR_BAD_COORD_TRANS),
+              "PV%i_%i%s: Unrecognized coordinate transformation parameter",
+              i+1, m, wcs->alt);
+            goto cleanup;
+            break;
+          }
+        }
       }
 
-      // Now the latitude axis.
-      sprintf(dpq+2, "%d", wcs->lat+1);
-      dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
-      dis->ndp += 3;
+      // Do simple alias translations.
+      if (strncmp(wcs->ctype[wcs->lng]+5, "GLS", 3) == 0) {
+        wcscel->offset = 1;
+        wcscel->phi0   = 0.0;
+        wcscel->theta0 = wcs->crval[wcs->lat];
+        strcpy(wcsprj->code, "SFL");
 
-      for (int k = 0; k < wcs->npv; k++) {
-        if (wcs->pv[k].i != wcs->lat+1) continue;
-        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
-        dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
-        dis->ndp++;
+      } else if (strncmp(wcs->ctype[wcs->lng]+5, "NCP", 3) == 0) {
+        // Convert NCP to SIN.
+        if (wcscel->ref[1] == 0.0) {
+          status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+            "Invalid projection: NCP blows up on the equator");
+          goto cleanup;
+        }
+
+        strcpy(wcsprj->code, "SIN");
+        wcsprj->pv[1] = 0.0;
+        wcsprj->pv[2] = cosd(wcscel->ref[1])/sind(wcscel->ref[1]);
       }
 
-      // Erase PVi_ma associated with the celestial axes.
-      int n = 0;
+      // Initialize the celestial transformation routines.
+      wcsprj->r0 = 0.0;
+      wcscel->flag = 0;
+      if ((status = celset(wcscel))) {
+        status = wcserr_set(WCS_ERRMSG(wcs_celerr[status]));
+        goto cleanup;
+      }
+
+      // Update LONPOLE, LATPOLE, and PVi_ma keyvalues.
+      wcs->lonpole = wcscel->ref[2];
+      wcs->latpole = wcscel->ref[3];
+
       for (int k = 0; k < wcs->npv; k++) {
         int i = wcs->pv[k].i - 1;
-        if (i == wcs->lng || i == wcs->lat) continue;
+        int m = wcs->pv[k].m;
 
-        wcs->pv[n].i = wcs->pv[k].i;
-        wcs->pv[n].m = wcs->pv[k].m;
-        wcs->pv[n].value = wcs->pv[k].value;
-
-        n++;
-      }
-
-      wcs->npv = n;
-      strcpy(wcsprj->code, "TAN");
-
-      // As the PVi_ma have now been erased, ctype must be reset to prevent
-      // this translation from re-occurring if wcsset() is called again.
-      strcpy(wcs->ctype[wcs->lng]+5, "TAN");
-      strcpy(wcs->ctype[wcs->lat]+5, "TAN");
-
-    } else if (strncmp(wcsprj->code, "TNX", 3) == 0) {
-      // The WAT distortion should already have been encoded in disseq.
-      strcpy(wcsprj->code, "TAN");
-      strcpy(wcs->ctype[wcs->lng]+5, "TAN");
-      strcpy(wcs->ctype[wcs->lat]+5, "TAN");
-
-    } else if (strncmp(wcsprj->code, "ZPX", 3) == 0) {
-      // The WAT distortion should already have been encoded in disseq.
-      strcpy(wcsprj->code, "ZPN");
-      strcpy(wcs->ctype[wcs->lng]+5, "ZPN");
-      strcpy(wcs->ctype[wcs->lat]+5, "ZPN");
-    }
-
-    // PVi_ma keyvalues.
-    for (int k = 0; k < wcs->npv; k++) {
-      if (wcs->pv[k].i == 0) {
-        // From a PROJPn keyword.
-        wcs->pv[k].i = wcs->lat + 1;
-      }
-
-      int i = wcs->pv[k].i - 1;
-      int m = wcs->pv[k].m;
-
-      if (i == wcs->lat) {
-        // PVi_ma associated with latitude axis.
-        if (m < 30) {
-          wcsprj->pv[m] = wcs->pv[k].value;
-        }
-
-      } else if (i == wcs->lng) {
-        // PVi_ma associated with longitude axis.
-        switch (m) {
-        case 0:
-          wcscel->offset = (wcs->pv[k].value != 0.0);
-          break;
-        case 1:
-          wcscel->phi0   = wcs->pv[k].value;
-          break;
-        case 2:
-          wcscel->theta0 = wcs->pv[k].value;
-          break;
-        case 3:
-          // If present, overrides LONPOLEa.
-          wcscel->ref[2] = wcs->pv[k].value;
-          break;
-        case 4:
-          // If present, overrides LATPOLEa.
-          wcscel->ref[3] = wcs->pv[k].value;
-          break;
-        default:
-          return wcserr_set(WCSERR_SET(WCSERR_BAD_COORD_TRANS),
-            "PV%i_%i%s: Unrecognized coordinate transformation parameter",
-            i+1, m, wcs->alt);
-          break;
+        if (i == wcs->lng) {
+          switch (m) {
+          case 1:
+            wcs->pv[k].value = wcscel->phi0;
+            break;
+          case 2:
+            wcs->pv[k].value = wcscel->theta0;
+            break;
+          case 3:
+            wcs->pv[k].value = wcscel->ref[2];
+            break;
+          case 4:
+            wcs->pv[k].value = wcscel->ref[3];
+            break;
+          }
         }
       }
     }
 
-    // Do simple alias translations.
-    if (strncmp(wcs->ctype[wcs->lng]+5, "GLS", 3) == 0) {
-      wcscel->offset = 1;
-      wcscel->phi0   = 0.0;
-      wcscel->theta0 = wcs->crval[wcs->lat];
-      strcpy(wcsprj->code, "SFL");
 
-    } else if (strncmp(wcs->ctype[wcs->lng]+5, "NCP", 3) == 0) {
-      // Convert NCP to SIN.
-      if (wcscel->ref[1] == 0.0) {
-        return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-          "Invalid projection: NCP blows up on the equator");
+    // Non-linear spectral axis present?
+    if (wcs->spec >= 0 && wcs->types[wcs->spec] == 3300) {
+      char scode[4], stype[5];
+      struct spcprm *wcsspc = &(wcs->spc);
+      spcini(wcsspc);
+      if ((status = spctype(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0,
+                            0x0, 0x0, 0x0, err))) {
+        goto cleanup;
+      }
+      strcpy(wcsspc->type, stype);
+      strcpy(wcsspc->code, scode);
+
+      // CRVALia, RESTFRQa, and RESTWAVa keyvalues.
+      wcsspc->crval = wcs->crval[wcs->spec];
+      wcsspc->restfrq = wcs->restfrq;
+      wcsspc->restwav = wcs->restwav;
+
+      // PVi_ma keyvalues.
+      for (int k = 0; k < wcs->npv; k++) {
+        int i = wcs->pv[k].i - 1;
+        int m = wcs->pv[k].m;
+
+        if (i == wcs->spec) {
+          // PVi_ma associated with grism axis.
+          if (m < 7) {
+            wcsspc->pv[m] = wcs->pv[k].value;
+          }
+        }
       }
 
-      strcpy(wcsprj->code, "SIN");
-      wcsprj->pv[1] = 0.0;
-      wcsprj->pv[2] = cosd(wcscel->ref[1])/sind(wcscel->ref[1]);
+      // Initialize the spectral transformation routines.
+      wcsspc->flag = 0;
+      if ((status = spcset(wcsspc))) {
+        status = wcserr_set(WCS_ERRMSG(wcs_spcerr[status]));
+        goto cleanup;
+      }
     }
 
-    // Initialize the celestial transformation routines.
-    wcsprj->r0 = 0.0;
-    wcscel->flag = 0;
-    if ((status = celset(wcscel))) {
-      return wcserr_set(WCS_ERRMSG(wcs_celerr[status]));
+
+    // Tabular axes present?
+    for (int itab = 0; itab < wcs->ntab; itab++) {
+      wcs->tab[itab].flag = 0;
+      if ((status = tabset(wcs->tab + itab))) {
+        status = wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
+        goto cleanup;
+      }
     }
 
-    // Update LONPOLE, LATPOLE, and PVi_ma keyvalues.
-    wcs->lonpole = wcscel->ref[2];
-    wcs->latpole = wcscel->ref[3];
 
-    for (int k = 0; k < wcs->npv; k++) {
-      int i = wcs->pv[k].i - 1;
-      int m = wcs->pv[k].m;
+    // Initialize the linear transformation.
+    wcs->altlin &= 15;
+    if (wcs->altlin > 1 && !(wcs->altlin & 1)) {
+      double *pc = wcs->pc;
 
-      if (i == wcs->lng) {
-        switch (m) {
-        case 1:
-          wcs->pv[k].value = wcscel->phi0;
-          break;
-        case 2:
-          wcs->pv[k].value = wcscel->theta0;
-          break;
-        case 3:
-          wcs->pv[k].value = wcscel->ref[2];
-          break;
-        case 4:
-          wcs->pv[k].value = wcscel->ref[3];
-          break;
+      if ((wcs->altlin & 2) && !(wcs->altlin & 8)) {
+        // Copy CDi_ja to PCi_ja and reset CDELTia.
+        if (!wcs->cd) {
+          status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+            "ALTLIN == %d but CDij absent", wcs->altlin);
+          goto cleanup;
+        }
+
+        double *cd = wcs->cd;
+        for (int i = 0; i < naxis; i++) {
+          for (int j = 0; j < naxis; j++) {
+            *(pc++) = *(cd++);
+          }
+          wcs->cdelt[i] = 1.0;
+        }
+
+      } else if (wcs->altlin & 4) {
+        // Construct PCi_ja from CROTAia.
+        if (!wcs->crota) {
+          status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+            "ALTLIN == %d but CROTAj absent", wcs->altlin);
+          goto cleanup;
+        }
+
+        int i, j;
+        if ((i = wcs->lng) >= 0 && (j = wcs->lat) >= 0) {
+          double rho = wcs->crota[j];
+
+          if (wcs->cdelt[i] == 0.0) {
+            status = wcserr_set(WCSERR_SET(WCSERR_SINGULAR_MTX),
+              "Singular transformation matrix, CDELT%d is zero", i+1);
+            goto cleanup;
+          }
+          double lambda = wcs->cdelt[j]/wcs->cdelt[i];
+
+          *(pc + i*naxis + i) = *(pc + j*naxis + j) = cosd(rho);
+          *(pc + i*naxis + j) = *(pc + j*naxis + i) = sind(rho);
+          *(pc + i*naxis + j) *= -lambda;
+          *(pc + j*naxis + i) /=  lambda;
         }
       }
     }
-  }
 
-
-  // Non-linear spectral axis present?
-  if (wcs->spec >= 0 && wcs->types[wcs->spec] == 3300) {
-    char scode[4], stype[5];
-    struct spcprm *wcsspc = &(wcs->spc);
-    spcini(wcsspc);
-    if ((status = spctype(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0, 0x0,
-                          0x0, 0x0, err))) {
-      return status;
+    wcs->lin.crpix = wcs->crpix;
+    wcs->lin.pc    = wcs->pc;
+    wcs->lin.cdelt = wcs->cdelt;
+    wcs->lin.flag  = 0;
+    if ((status = linset(&(wcs->lin)))) {
+      status = wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
+      goto cleanup;
     }
-    strcpy(wcsspc->type, stype);
-    strcpy(wcsspc->code, scode);
 
-    // CRVALia, RESTFRQa, and RESTWAVa keyvalues.
-    wcsspc->crval = wcs->crval[wcs->spec];
-    wcsspc->restfrq = wcs->restfrq;
-    wcsspc->restwav = wcs->restwav;
 
-    // PVi_ma keyvalues.
-    for (int k = 0; k < wcs->npv; k++) {
-      int i = wcs->pv[k].i - 1;
-      int m = wcs->pv[k].m;
+    // Set defaults for radesys and equinox for equatorial or ecliptic.
+    if (strcmp(wcs->lngtyp, "RA")   == 0 ||
+        strcmp(wcs->lngtyp, "ELON") == 0 ||
+        strcmp(wcs->lngtyp, "HLON") == 0) {
+      if (wcs->radesys[0] == '\0') {
+        if (undefined(wcs->equinox)) {
+          strcpy(wcs->radesys, "ICRS");
+        } else if (wcs->equinox < 1984.0) {
+          strcpy(wcs->radesys, "FK4");
+        } else {
+          strcpy(wcs->radesys, "FK5");
+        }
 
-      if (i == wcs->spec) {
-        // PVi_ma associated with grism axis.
-        if (m < 7) {
-          wcsspc->pv[m] = wcs->pv[k].value;
+      } else if (strcmp(wcs->radesys, "ICRS")  == 0 ||
+                 strcmp(wcs->radesys, "GAPPT") == 0) {
+        // Equinox is not applicable for these coordinate systems.
+        wcs->equinox = UNDEFINED;
+
+      } else if (undefined(wcs->equinox)) {
+        if (strcmp(wcs->radesys, "FK5") == 0) {
+          wcs->equinox = 2000.0;
+        } else if (strcmp(wcs->radesys, "FK4") == 0 ||
+                   strcmp(wcs->radesys, "FK4-NO-E") == 0) {
+          wcs->equinox = 1950.0;
         }
       }
-    }
 
-    // Initialize the spectral transformation routines.
-    wcsspc->flag = 0;
-    if ((status = spcset(wcsspc))) {
-      return wcserr_set(WCS_ERRMSG(wcs_spcerr[status]));
-    }
-  }
-
-
-  // Tabular axes present?
-  for (int itab = 0; itab < wcs->ntab; itab++) {
-    wcs->tab[itab].flag = 0;
-    if ((status = tabset(wcs->tab + itab))) {
-      return wcserr_set(WCS_ERRMSG(wcs_taberr[status]));
-    }
-  }
-
-
-  // Initialize the linear transformation.
-  wcs->altlin &= 15;
-  if (wcs->altlin > 1 && !(wcs->altlin & 1)) {
-    double *pc = wcs->pc;
-
-    if ((wcs->altlin & 2) && !(wcs->altlin & 8)) {
-      // Copy CDi_ja to PCi_ja and reset CDELTia.
-      if (!wcs->cd) {
-        return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-          "ALTLIN == %d but CDij absent", wcs->altlin);
-      }
-
-      double *cd = wcs->cd;
-      for (int i = 0; i < naxis; i++) {
-        for (int j = 0; j < naxis; j++) {
-          *(pc++) = *(cd++);
-        }
-        wcs->cdelt[i] = 1.0;
-      }
-
-    } else if (wcs->altlin & 4) {
-      // Construct PCi_ja from CROTAia.
-      if (!wcs->crota) {
-        return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-          "ALTLIN == %d but CROTAj absent", wcs->altlin);
-      }
-
-      int i, j;
-      if ((i = wcs->lng) >= 0 && (j = wcs->lat) >= 0) {
-        double rho = wcs->crota[j];
-
-        if (wcs->cdelt[i] == 0.0) {
-          return wcserr_set(WCSERR_SET(WCSERR_SINGULAR_MTX),
-            "Singular transformation matrix, CDELT%d is zero", i+1);
-        }
-        double lambda = wcs->cdelt[j]/wcs->cdelt[i];
-
-        *(pc + i*naxis + i) = *(pc + j*naxis + j) = cosd(rho);
-        *(pc + i*naxis + j) = *(pc + j*naxis + i) = sind(rho);
-        *(pc + i*naxis + j) *= -lambda;
-        *(pc + j*naxis + i) /=  lambda;
-      }
-    }
-  }
-
-  wcs->lin.crpix = wcs->crpix;
-  wcs->lin.pc    = wcs->pc;
-  wcs->lin.cdelt = wcs->cdelt;
-  wcs->lin.flag  = 0;
-  if ((status = linset(&(wcs->lin)))) {
-    return wcserr_set(WCS_ERRMSG(wcs_linerr[status]));
-  }
-
-
-  // Set defaults for radesys and equinox for equatorial or ecliptic.
-  if (strcmp(wcs->lngtyp, "RA")   == 0 ||
-      strcmp(wcs->lngtyp, "ELON") == 0 ||
-      strcmp(wcs->lngtyp, "HLON") == 0) {
-    if (wcs->radesys[0] == '\0') {
-      if (undefined(wcs->equinox)) {
-        strcpy(wcs->radesys, "ICRS");
-      } else if (wcs->equinox < 1984.0) {
-        strcpy(wcs->radesys, "FK4");
-      } else {
-        strcpy(wcs->radesys, "FK5");
-      }
-
-    } else if (strcmp(wcs->radesys, "ICRS")  == 0 ||
-               strcmp(wcs->radesys, "GAPPT") == 0) {
-      // Equinox is not applicable for these coordinate systems.
+    } else {
+      // No celestial axes, ensure that radesys and equinox are unset.
+      memset(wcs->radesys, 0, 72);
       wcs->equinox = UNDEFINED;
+    }
 
-    } else if (undefined(wcs->equinox)) {
-      if (strcmp(wcs->radesys, "FK5") == 0) {
-        wcs->equinox = 2000.0;
-      } else if (strcmp(wcs->radesys, "FK4") == 0 ||
-                 strcmp(wcs->radesys, "FK4-NO-E") == 0) {
-        wcs->equinox = 1950.0;
+
+    // Strip off trailing blanks and null-fill auxiliary string members.
+    if (wcs->alt[0] == '\0') wcs->alt[0] = ' ';
+    memset(wcs->alt+1, '\0', 3);
+
+    if (wcs->cname) {
+      for (int i = 0; i < naxis; i++) {
+        wcsutil_null_fill(72, wcs->cname[i]);
+      }
+    }
+    wcsutil_null_fill(72, wcs->wcsname);
+    wcsutil_null_fill(72, wcs->timesys);
+    wcsutil_null_fill(72, wcs->trefpos);
+    wcsutil_null_fill(72, wcs->trefdir);
+    wcsutil_null_fill(72, wcs->plephem);
+    wcsutil_null_fill(72, wcs->timeunit);
+    wcsutil_null_fill(72, wcs->dateref);
+    wcsutil_null_fill(72, wcs->dateobs);
+    wcsutil_null_fill(72, wcs->datebeg);
+    wcsutil_null_fill(72, wcs->dateavg);
+    wcsutil_null_fill(72, wcs->dateend);
+    wcsutil_null_fill(72, wcs->obsorbit);
+    wcsutil_null_fill(72, wcs->radesys);
+    wcsutil_null_fill(72, wcs->specsys);
+    wcsutil_null_fill(72, wcs->ssysobs);
+    wcsutil_null_fill(72, wcs->ssyssrc);
+
+    // MJDREF defaults to zero if no reference date keywords were defined.
+    if (wcs->dateref[0] == '\0') {
+      if (undefined(wcs->mjdref[0])) {
+        wcs->mjdref[0] = 0.0;
+      }
+      if (undefined(wcs->mjdref[1])) {
+        wcs->mjdref[1] = 0.0;
       }
     }
 
-  } else {
-    // No celestial axes, ensure that radesys and equinox are unset.
-    memset(wcs->radesys, 0, 72);
-    wcs->equinox = UNDEFINED;
+    // Compute and store the checksum.
+    wcs->chksum = wcs_chksum(wcs);
+
+    wcs->flag = (wcs->flag == 1) ? -WCSSET : WCSSET;
   }
 
+  cleanup:
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(wcs->mutex);
+#endif
 
-  // Strip off trailing blanks and null-fill auxiliary string members.
-  if (wcs->alt[0] == '\0') wcs->alt[0] = ' ';
-  memset(wcs->alt+1, '\0', 3);
-
-  if (wcs->cname) {
-    for (int i = 0; i < naxis; i++) {
-      wcsutil_null_fill(72, wcs->cname[i]);
-    }
-  }
-  wcsutil_null_fill(72, wcs->wcsname);
-  wcsutil_null_fill(72, wcs->timesys);
-  wcsutil_null_fill(72, wcs->trefpos);
-  wcsutil_null_fill(72, wcs->trefdir);
-  wcsutil_null_fill(72, wcs->plephem);
-  wcsutil_null_fill(72, wcs->timeunit);
-  wcsutil_null_fill(72, wcs->dateref);
-  wcsutil_null_fill(72, wcs->dateobs);
-  wcsutil_null_fill(72, wcs->datebeg);
-  wcsutil_null_fill(72, wcs->dateavg);
-  wcsutil_null_fill(72, wcs->dateend);
-  wcsutil_null_fill(72, wcs->obsorbit);
-  wcsutil_null_fill(72, wcs->radesys);
-  wcsutil_null_fill(72, wcs->specsys);
-  wcsutil_null_fill(72, wcs->ssysobs);
-  wcsutil_null_fill(72, wcs->ssyssrc);
-
-  // MJDREF defaults to zero if no reference date keywords were defined.
-  if (wcs->dateref[0] == '\0') {
-    if (undefined(wcs->mjdref[0])) {
-      wcs->mjdref[0] = 0.0;
-    }
-    if (undefined(wcs->mjdref[1])) {
-      wcs->mjdref[1] = 0.0;
-    }
-  }
-
-  // Compute and store the checksum.
-  wcs->chksum = wcs_chksum(wcs);
-
-  wcs->flag = (wcs->flag == 1) ? -WCSSET : WCSSET;
-
-  return 0;
+  return status;
 }
 
 // : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
@@ -3379,19 +3435,19 @@ static int wcs_chksum(const struct wcsprm *wcs)
   chksum = wcs_fletcher32(chksum, &wcs->npv,     szi);
 
   if (wcs->pv) {
-    size_t nszpv = wcs->npvmax * sizeof(struct pvcard);
-    chksum = wcs_fletcher32(chksum, &wcs->pv, nszpv);
+    size_t nszpv = wcs->npv * sizeof(struct pvcard);
+    chksum = wcs_fletcher32(chksum, wcs->pv, nszpv);
   }
 
   chksum = wcs_fletcher32(chksum, &wcs->nps, szi);
 
   if (wcs->ps) {
-    size_t nszps = wcs->npsmax * sizeof(struct pscard);
-    chksum = wcs_fletcher32(chksum, &wcs->ps, nszps);
+    size_t nszps = wcs->nps * sizeof(struct pscard);
+    chksum = wcs_fletcher32(chksum, wcs->ps, nszps);
   }
 
   if (wcs->cd) {
-    chksum = wcs_fletcher32(chksum, wcs->pc, nnszd);
+    chksum = wcs_fletcher32(chksum, wcs->cd, nnszd);
   }
 
   if (wcs->crota) {
@@ -3420,7 +3476,7 @@ static int wcs_chksum(const struct wcsprm *wcs)
 //                      Data array, treated as an array of uint16_t.
 //
 //   len       size_t   Length of the data array in bytes.  Must be even and
-//                      less than 259200 (no checks are made).
+//                      between 0 and 259200 inclusive (no checks are made).
 //
 // Function return value:
 //             int      Fletcher-32 checksum.
@@ -3439,8 +3495,8 @@ static int wcs_fletcher32(int chksum, const void *data, size_t len)
     len -= 2;
   }
 
-  c0 &= 65535;
-  c1 &= 65535;
+  c0 %= 65535;
+  c1 %= 65535;
 
   return (int)(c1 << 16 | c0);
 }
@@ -3725,7 +3781,7 @@ int wcsp2s(
     wcsutil_setAll(ncoord, nelem, world+i);
   }
 
-cleanup:
+  cleanup:
   free(istatp);
   return status;
 }
@@ -3992,7 +4048,7 @@ int wcss2p(
     }
   }
 
-cleanup:
+  cleanup:
   free(istatp);
   return status;
 }

@@ -19,13 +19,17 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: tab.c,v 8.3.1.2 2024/07/09 07:56:06 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include "wcserr.h"
 #include "wcsmath.h"
@@ -100,6 +104,8 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
       tab->set_M   = 0;
     }
 
+    tab->mutex = 0x0;
+
     tab->m_flag  = 0;
     tab->m_M     = 0;
     tab->m_N     = 0;
@@ -118,6 +124,13 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
 
     if (tab->m_coord == (double *)0x1) tab->m_coord = 0x0;
   }
+
+
+#ifdef WCS_PTHREADS
+  // Create and initialize a Pthread mutex.
+  tab->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(tab->mutex, NULL);
+#endif
 
 
   // Allocate memory for arrays if required.
@@ -520,6 +533,15 @@ int tabfree(struct tabprm *tab)
   tab->extrema = 0x0;
   tab->set_M   = 0;
 
+#ifdef WCS_PTHREADS
+  // Destroy and free the Pthread mutex (allocated unconditionally).
+  if (tab->mutex) {
+    pthread_mutex_destroy(tab->mutex);
+    free(tab->mutex);
+    tab->mutex = 0x0;
+  }
+#endif
+
   wcserr_clear(&(tab->err));
 
   tab->flag = 0;
@@ -569,6 +591,11 @@ int tabsize(const struct tabprm *tab, int sizes[2])
   // tab::err[].
   wcserr_size(tab->err, exsizes);
   sizes[1] += exsizes[0] + exsizes[1];
+
+#ifdef WCS_PTHREADS
+  // tabprm::mutex.
+  sizes[1] += sizeof(pthread_mutex_t);
+#endif
 
   // The remaining arrays are allocated by tabset().
   if (abs(tab->flag) != TABSET) {
@@ -763,6 +790,9 @@ int tabprt(const struct tabprm *tab)
     wcserr_prt(tab->err, "             ");
   }
 
+  // Pthread mutex.
+  WCSPRINTF_PTR("      mutex: ", tab->mutex, "\n");
+
   // Memory management.
   wcsprintf("     m_flag: %d\n", tab->m_flag);
   wcsprintf("        m_M: %d\n", tab->m_M);
@@ -822,226 +852,254 @@ int tabset(struct tabprm *tab)
   if (tab->flag == -TABSET) return 0;
   struct wcserr **err = &(tab->err);
 
-  // Check the number of tabular coordinate axes.
-  int M = tab->M;
-  if (M < 1) {
-    return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-      "Invalid tabular parameters: M must be positive, got %d", M);
-  }
+  int status = 0;
 
-  // Check the axis lengths.
-  if (!tab->K) {
-    return wcserr_set(WCSERR_SET(TABERR_MEMORY),
-      "Null pointers in tabprm struct");
-  }
-
-  tab->nc = 1;
-  for (int m = 0; m < M; m++) {
-    if (tab->K[m] < 1) {
-      return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-        "Invalid tabular parameters: Each element of K must be positive, "
-        "got %d", tab->K[m]);
+#ifdef WCS_PTHREADS
+  if (pthread_mutex_trylock(tab->mutex)) {
+    // Block, waiting for the active thread.
+    pthread_mutex_lock(tab->mutex);
+  } else
+    // We are the active thread.
+#endif
+  {
+    // Check the number of tabular coordinate axes.
+    int M = tab->M;
+    if (M < 1) {
+      status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+        "Invalid tabular parameters: M must be positive, got %d", M);
+      goto cleanup;
     }
 
-    // Number of coordinate vectors in the coordinate array.
-    tab->nc *= tab->K[m];
-  }
-
-  // Check that the map vector is sensible.
-  if (!tab->map) {
-    return wcserr_set(WCSERR_SET(TABERR_MEMORY),
-      "Null pointers in tabprm struct");
-  }
-
-  for (int m = 0; m < M; m++) {
-    int i = tab->map[m];
-    if (i < 0) {
-      return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-        "Invalid tabular parameters: Each element of map must be "
-        "non-negative, got %d", i);
+    // Check the axis lengths.
+    if (!tab->K) {
+      status = wcserr_set(WCSERR_SET(TABERR_MEMORY),
+        "Null pointers in tabprm struct");
+      goto cleanup;
     }
-  }
 
-  // Check memory allocation for the remaining vectors.
-  if (!tab->crval || !tab->index || !tab->coord) {
-    return wcserr_set(WCSERR_SET(TABERR_MEMORY),
-      "Null pointers in tabprm struct");
-  }
+    tab->nc = 1;
+    for (int m = 0; m < M; m++) {
+      if (tab->K[m] < 1) {
+        status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+          "Invalid tabular parameters: Each element of K must be positive, "
+          "got %d", tab->K[m]);
+        goto cleanup;
+      }
 
-  // Take memory if signalled to by wcstab().
-  for (int m = 0; m < tab->m_M; m++) {
-    if (tab->m_indxs[m] == (double *)0x1 &&
-      (tab->m_indxs[m] = tab->index[m])) {
+      // Number of coordinate vectors in the coordinate array.
+      tab->nc *= tab->K[m];
+    }
+
+    // Check that the map vector is sensible.
+    if (!tab->map) {
+      status = wcserr_set(WCSERR_SET(TABERR_MEMORY),
+        "Null pointers in tabprm struct");
+      goto cleanup;
+    }
+
+    for (int m = 0; m < M; m++) {
+      int i = tab->map[m];
+      if (i < 0) {
+        status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+          "Invalid tabular parameters: Each element of map must be "
+          "non-negative, got %d", i);
+        goto cleanup;
+      }
+    }
+
+    // Check memory allocation for the remaining vectors.
+    if (!tab->crval || !tab->index || !tab->coord) {
+      status = wcserr_set(WCSERR_SET(TABERR_MEMORY),
+        "Null pointers in tabprm struct");
+      goto cleanup;
+    }
+
+    // Take memory if signalled to by wcstab().
+    for (int m = 0; m < tab->m_M; m++) {
+      if (tab->m_indxs[m] == (double *)0x1 &&
+        (tab->m_indxs[m] = tab->index[m])) {
+        tab->m_flag = TABSET;
+      }
+    }
+
+    if (tab->m_coord == (double *)0x1 &&
+      (tab->m_coord = tab->coord)) {
       tab->m_flag = TABSET;
     }
-  }
-
-  if (tab->m_coord == (double *)0x1 &&
-    (tab->m_coord = tab->coord)) {
-    tab->m_flag = TABSET;
-  }
 
 
-  // Allocate memory for work vectors.
-  if (abs(tab->flag) != TABSET || tab->set_M < M) {
-    // Free memory that may have been allocated previously.
-    if (tab->sense)   free(tab->sense);
-    if (tab->p0)      free(tab->p0);
-    if (tab->delta)   free(tab->delta);
-    if (tab->extrema) free(tab->extrema);
+    // Allocate memory for work vectors.
+    if (abs(tab->flag) != TABSET || tab->set_M < M) {
+      // Free memory that may have been allocated previously.
+      if (tab->sense)   free(tab->sense);
+      if (tab->p0)      free(tab->p0);
+      if (tab->delta)   free(tab->delta);
+      if (tab->extrema) free(tab->extrema);
 
-    // Allocate memory for internal arrays.
-    if (!(tab->sense = calloc(M, sizeof(int)))) {
-      return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+      tab->sense   = 0x0;
+      tab->p0      = 0x0;
+      tab->delta   = 0x0;
+      tab->extrema = 0x0;
+
+      // Allocate memory for internal arrays.
+      if (!(tab->sense = calloc(M, sizeof(int)))) {
+        status = wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+        goto cleanup;
+      }
+
+      if (!(tab->p0 = calloc(M, sizeof(int)))) {
+        status = wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+        goto cleanup;
+      }
+
+      if (!(tab->delta = calloc(M, sizeof(double)))) {
+        status = wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+        goto cleanup;
+      }
+
+      int ne = (tab->nc / tab->K[0]) * 2 * M;
+      if (!(tab->extrema = calloc(ne, sizeof(double)))) {
+        status = wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+        goto cleanup;
+      }
+
+      tab->set_M = M;
     }
 
-    if (!(tab->p0 = calloc(M, sizeof(int)))) {
-      free(tab->sense);
-      return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
-    }
+    // Check that the index vectors are monotonic.
+    int *Km = tab->K;
+    for (int m = 0; m < M; m++, Km++) {
+      tab->sense[m] = 0;
 
-    if (!(tab->delta = calloc(M, sizeof(double)))) {
-      free(tab->sense);
-      free(tab->p0);
-      return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
-    }
+      if (*Km > 1) {
+        double *Psi;
+        if ((Psi = tab->index[m]) == 0x0) {
+          // Default indexing.
+          tab->sense[m] = 1;
 
-    int ne = (tab->nc / tab->K[0]) * 2 * M;
-    if (!(tab->extrema = calloc(ne, sizeof(double)))) {
-      free(tab->sense);
-      free(tab->p0);
-      free(tab->delta);
-      return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
-    }
+        } else {
+          for (int k = 0; k < *Km-1; k++) {
+            switch (tab->sense[m]) {
+            case 0:
+              if (Psi[k] < Psi[k+1]) {
+                // Monotonic increasing.
+                tab->sense[m] = 1;
+              } else if (Psi[k] > Psi[k+1]) {
+                // Monotonic decreasing.
+                tab->sense[m] = -1;
+              }
+              break;
 
-    tab->set_M = M;
-  }
+            case 1:
+              if (Psi[k] > Psi[k+1]) {
+                // Should be monotonic increasing.
+                status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+                  "Invalid tabular parameters: Index vectors are not "
+                  "monotonically increasing");
+                goto cleanup;
+              }
+              break;
 
-  // Check that the index vectors are monotonic.
-  int *Km = tab->K;
-  for (int m = 0; m < M; m++, Km++) {
-    tab->sense[m] = 0;
-
-    if (*Km > 1) {
-      double *Psi;
-      if ((Psi = tab->index[m]) == 0x0) {
-        // Default indexing.
-        tab->sense[m] = 1;
-
-      } else {
-        for (int k = 0; k < *Km-1; k++) {
-          switch (tab->sense[m]) {
-          case 0:
-            if (Psi[k] < Psi[k+1]) {
-              // Monotonic increasing.
-              tab->sense[m] = 1;
-            } else if (Psi[k] > Psi[k+1]) {
-              // Monotonic decreasing.
-              tab->sense[m] = -1;
+            case -1:
+              if (Psi[k] < Psi[k+1]) {
+                // Should be monotonic decreasing.
+                status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+                  "Invalid tabular parameters: Index vectors are not "
+                  "monotonically decreasing");
+                goto cleanup;
+              }
+              break;
             }
-            break;
-
-          case 1:
-            if (Psi[k] > Psi[k+1]) {
-              // Should be monotonic increasing.
-              free(tab->sense);
-              free(tab->p0);
-              free(tab->delta);
-              free(tab->extrema);
-              return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-                "Invalid tabular parameters: Index vectors are not "
-                "monotonically increasing");
-            }
-            break;
-
-          case -1:
-            if (Psi[k] < Psi[k+1]) {
-              // Should be monotonic decreasing.
-              free(tab->sense);
-              free(tab->p0);
-              free(tab->delta);
-              free(tab->extrema);
-              return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-                "Invalid tabular parameters: Index vectors are not "
-                "monotonically decreasing");
-            }
-            break;
           }
         }
-      }
 
-      if (tab->sense[m] == 0) {
-        free(tab->sense);
-        free(tab->p0);
-        free(tab->delta);
-        free(tab->extrema);
-        return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
-          "Invalid tabular parameters: Index vectors are not monotonic");
-      }
-    }
-  }
-
-  // Find the extremal values of the coordinate elements in each row.
-  double *dcrd = tab->coord;
-  double *dmin = tab->extrema;
-  double *dmax = tab->extrema + M;
-  for (int ic = 0; ic < tab->nc; ic += tab->K[0]) {
-    for (int m = 0; m < M; m++, dcrd++) {
-      if (tab->K[0] > 1) {
-        // Extrapolate a little before the start of the row.
-        double dPsi;
-        double *Psi = tab->index[0];
-        if (Psi == 0x0) {
-          dPsi = 1.0;
-        } else {
-          dPsi = Psi[1] - Psi[0];
+        if (tab->sense[m] == 0) {
+          status = wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+            "Invalid tabular parameters: Index vectors are not monotonic");
+          goto cleanup;
         }
-
-        double dval = *dcrd;
-        if (dPsi != 0.0) {
-          dval -= 0.5 * (*(dcrd+M) - *dcrd)/dPsi;
-        }
-
-        *(dmax+m) = *(dmin+m) = dval;
-      } else {
-        *(dmax+m) = *(dmin+m) = *dcrd;
       }
     }
 
-    dcrd -= M;
-    for (int i = 0; i < tab->K[0]; i++) {
+    // Find the extremal values of the coordinate elements in each row.
+    double *dcrd = tab->coord;
+    double *dmin = tab->extrema;
+    double *dmax = tab->extrema + M;
+    for (int ic = 0; ic < tab->nc; ic += tab->K[0]) {
       for (int m = 0; m < M; m++, dcrd++) {
-        if (*(dmax+m) < *dcrd) *(dmax+m) = *dcrd;
-        if (*(dmin+m) > *dcrd) *(dmin+m) = *dcrd;
-
-        if (tab->K[0] > 1 && i == tab->K[0]-1) {
-          // Extrapolate a little beyond the end of the row.
+        if (tab->K[0] > 1) {
+          // Extrapolate a little before the start of the row.
           double dPsi;
           double *Psi = tab->index[0];
           if (Psi == 0x0) {
             dPsi = 1.0;
           } else {
-            dPsi = Psi[i] - Psi[i-1];
+            dPsi = Psi[1] - Psi[0];
           }
 
           double dval = *dcrd;
           if (dPsi != 0.0) {
-            dval += 0.5 * (*dcrd - *(dcrd-M))/dPsi;
+            dval -= 0.5 * (*(dcrd+M) - *dcrd)/dPsi;
           }
 
-          if (*(dmax+m) < dval) *(dmax+m) = dval;
-          if (*(dmin+m) > dval) *(dmin+m) = dval;
+          *(dmax+m) = *(dmin+m) = dval;
+        } else {
+          *(dmax+m) = *(dmin+m) = *dcrd;
         }
       }
+
+      dcrd -= M;
+      for (int i = 0; i < tab->K[0]; i++) {
+        for (int m = 0; m < M; m++, dcrd++) {
+          if (*(dmax+m) < *dcrd) *(dmax+m) = *dcrd;
+          if (*(dmin+m) > *dcrd) *(dmin+m) = *dcrd;
+
+          if (tab->K[0] > 1 && i == tab->K[0]-1) {
+            // Extrapolate a little beyond the end of the row.
+            double dPsi;
+            double *Psi = tab->index[0];
+            if (Psi == 0x0) {
+              dPsi = 1.0;
+            } else {
+              dPsi = Psi[i] - Psi[i-1];
+            }
+
+            double dval = *dcrd;
+            if (dPsi != 0.0) {
+              dval += 0.5 * (*dcrd - *(dcrd-M))/dPsi;
+            }
+
+            if (*(dmax+m) < dval) *(dmax+m) = dval;
+            if (*(dmin+m) > dval) *(dmin+m) = dval;
+          }
+        }
+      }
+
+      dmin += 2*M;
+      dmax += 2*M;
     }
 
-    dmin += 2*M;
-    dmax += 2*M;
+    tab->flag = (tab->flag == 1) ? -TABSET : TABSET;
+
+    cleanup:
+    if (status) {
+      if (tab->sense)   free(tab->sense);
+      if (tab->p0)      free(tab->p0);
+      if (tab->delta)   free(tab->delta);
+      if (tab->extrema) free(tab->extrema);
+
+      tab->sense   = 0x0;
+      tab->p0      = 0x0;
+      tab->delta   = 0x0;
+      tab->extrema = 0x0;
+    }
   }
 
-  tab->flag = (tab->flag == 1) ? -TABSET : TABSET;
+#ifdef WCS_PTHREADS
+  pthread_mutex_unlock(tab->mutex);
+#endif
 
-  return 0;
+  return status;
 }
 
 //----------------------------------------------------------------------------

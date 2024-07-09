@@ -1,3 +1,31 @@
+WCSLIB version 9.0 beta (2024/??/??)
+------------------------------------
+
+* C library
+
+  - pthreads...
+
+  - units...
+
+  - 0-relative pixel coordinates...
+
+  - Support for the Greenbank Convention.
+
+* Fortran wrappers
+
+  -
+
+* Installation
+
+  - Added '--with-pthreads' as a new configure option (or PTHREADS=yes
+    from the environment) to signal the use of POSIX threads.  See
+    above.
+
+* User manual
+
+  - Documentation generation moved to doxygen 1.11.0 (was 1.10.0).
+
+
 WCSLIB version 8.3 (2024/05/14)
 -------------------------------
 
@@ -16,7 +44,7 @@ WCSLIB version 8.3 (2024/05/14)
 
   - A new function, wcsenq(), queries the state of the wcsprm struct,
     specifically whether WCSLIB is managing its memory, whether the
-    struct has been set, and whether or not it is in bypass mode, and
+    struct has been set, whether or not it is in bypass mode, and
     whether it is self-consistent.  There are corresponding functions
     for the other structs: celenq(), disenq(), linenq(), prjenq(),
     spcenq(), and tabenq().  Please refer to the WCSLIB manual.
@@ -3585,4 +3613,4 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
-$Id: CHANGES,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+$Id: CHANGES,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: lin.h,v 8.3.1.2 2024/07/09 06:56:43 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * WCSLIB 8.3 - C routines that implement the FITS World Coordinate System
@@ -666,7 +666,7 @@
 *     (Returned) If enabled, when an error status is returned, this struct
 *     contains detailed information about the error, see wcserr_enable().
 *
-*   double *tmpcrd
+*   double *mutex
 *     (For internal use only.)
 *   int m_flag
 *     (For internal use only.)
@@ -738,14 +738,16 @@ struct linprm {
   int    affine;		// True if there are no distortions.
   int    simple;		// True if unity and no distortions.
 
-  // Error handling, if enabled.
+  // Error messaging, if enabled.
   //--------------------------------------------------------------------------
   struct wcserr *err;
 
+  //--------------------------------------------------------------------------
   // Private - the remainder are for internal use.
   //--------------------------------------------------------------------------
-  double *tmpcrd;
+  void *mutex;			// Pthread mutex used by linset(), if enabled.
 
+				// The remainder are for memory management.
   int    m_flag, m_naxis;
   double *m_crpix, *m_pc, *m_cdelt;
   struct disprm *m_dispre, *m_disseq;

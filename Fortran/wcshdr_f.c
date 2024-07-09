@@ -19,10 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr_f.c,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+  $Id: wcshdr_f.c,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdio.h>
+#include <stdlib.h>
+
+#ifdef WCS_PTHREADS
+#include <pthread.h>
+#endif
 
 #include <wcshdr.h>
 #include <wcs.h>
@@ -170,8 +175,25 @@ int wcsvcopy_(const iptr wcspp, const int *i, int *wcs)
   // ...or by linset().
   wcsdst->lin.piximg   = 0x0;
   wcsdst->lin.imgpix   = 0x0;
-  wcsdst->lin.tmpcrd   = 0x0;
   wcsdst->lin.flag     = 0;
+
+#ifdef WCS_PTHREADS
+  // Create mutexes for our own use.
+  wcsdst->mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcsdst->mutex, NULL);
+
+  wcsdst->lin.mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcsdst->lin.mutex, NULL);
+
+  wcsdst->cel.mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcsdst->cel.mutex, NULL);
+
+  wcsdst->cel.prj.mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcsdst->cel.prj.mutex, NULL);
+
+  wcsdst->spc.mutex = (pthread_mutex_t *)malloc(sizeof(pthread_mutex_t));
+  pthread_mutex_init(wcsdst->spc.mutex, NULL);
+#endif
 
   return 0;
 }

@@ -19,12 +19,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tpthreads.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: tpih_pthread.c,v 8.3.1.2 2024/07/09 09:37:42 mcalabre Exp mcalabre $
 *=============================================================================
 *
-* tpthreads tests the thread safety of wcspih(), the WCS FITS parser for image
-* headers.  It closely follows tpih1.c, launching multiple threads in rapid
-* succession to read a test header.
+* tpih_pthread tests the thread safety of wcspih(), the WCS FITS parser for
+* image headers.  It closely follows tpih1.c, launching multiple threads in
+* rapid succession to read a test header.
 *
 * Input comes from file "pih.fits" read directly using fgets().
 *
@@ -68,8 +68,8 @@ int main(void)
   // Set for unbuffered output so messages are printed immediately.
   setvbuf(stdout, NULL, _IONBF, 0);
 
-  printf("Testing WCSLIB header parser for thread safety (tpthreads.c)\n"
-         "------------------------------------------------------------\n\n");
+  printf("Testing WCSLIB header parser for thread safety (tpih_pthread.c)\n"
+         "---------------------------------------------------------------\n\n");
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
   FILE *fptr;

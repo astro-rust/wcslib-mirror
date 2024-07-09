@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.3 2024/05/13 16:33:01 mcalabre Exp $
+# $Id: GNUmakefile,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -249,6 +249,7 @@ run_% : %
 	       elif [ -f 'test/$<.out' ] ; then \
 	         trap 'rm -f run_$<.tmp' 0 1 2 3 15 ; \
 	         sed -e 's/$(ADDRE)/0x<address>/g' \
+	             -e 's/mutex: 0x0/mutex: 0x<address>/' \
 	             -e 's/chksum:.*/chksum: <CHECKSUM>/' $<.out > \
 	           run_$<.tmp ; \
 	         mv -f run_$<.tmp $<.out ; \
