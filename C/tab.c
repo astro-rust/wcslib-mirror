@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: tab.c,v 8.3.1.1 2024/05/13 16:35:39 mcalabre Exp $
+  $Id: tab.c,v 8.3.1.2 2024/07/09 07:56:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -889,6 +889,11 @@ int tabset(struct tabprm *tab)
     if (tab->p0)      free(tab->p0);
     if (tab->delta)   free(tab->delta);
     if (tab->extrema) free(tab->extrema);
+
+    tab->sense   = 0x0;
+    tab->p0      = 0x0;
+    tab->delta   = 0x0;
+    tab->extrema = 0x0;
 
     // Allocate memory for internal arrays.
     if (!(tab->sense = calloc(M, sizeof(int)))) {
