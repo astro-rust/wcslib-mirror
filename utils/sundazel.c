@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: sundazel.c,v 8.3.1.1 2024/05/13 16:35:41 mcalabre Exp $
+  $Id: sundazel.c,v 8.3.1.2 2024/09/30 14:38:40 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
@@ -152,7 +152,7 @@ int main(int argc, char **argv)
 
 {
   // Parse options.
-  char   *ident, mode[16];
+  char   *ident = 0x0, mode[16];
   int    date = 0, verbose = 0;
   double obslng = OBSLNG, obslat = OBSLAT, obstz = OBSTZ;
   double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
