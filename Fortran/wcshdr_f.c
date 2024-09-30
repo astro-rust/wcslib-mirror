@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcshdr_f.c,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
+  $Id: wcshdr_f.c,v 8.3.1.2 2024/09/30 14:28:18 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -170,7 +170,6 @@ int wcsvcopy_(const iptr wcspp, const int *i, int *wcs)
   // ...or by linset().
   wcsdst->lin.piximg   = 0x0;
   wcsdst->lin.imgpix   = 0x0;
-  wcsdst->lin.tmpcrd   = 0x0;
   wcsdst->lin.flag     = 0;
 
   return 0;
