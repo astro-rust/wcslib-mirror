@@ -41,7 +41,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 8.3.1.1 2024/05/13 16:35:40 mcalabre Exp $
+  $Id: mainpage.dox,v 8.3.1.2 2024/10/28 13:55:03 mcalabre Exp $
 @endverbatim
 */
 
@@ -771,33 +771,39 @@ may be set to 0.
 
 /** @page threads Thread-safety
 
-Thanks to feedback and patches provided by Rodrigo Tobar Carrizo, as of
-release 5.18, WCSLIB is now completely thread-safe, with only a couple of
-minor provisos.
+WCSLIB is thread-safe as long as the following provisos are observed:
 
-In particular, a number of new routines were introduced to preclude altering
-the global variables NPVMAX, NPSMAX, and NDPMAX, which determine how much
-memory to allocate for storing PVi_ma, PSi_ma, DPja, and DQia keyvalues:
-wcsinit(), lininit(), lindist(), and disinit().  Specifically, these new
-routines are now used by various WCSLIB routines, such as the header parsers,
-which previously temporarily altered the global variables, thus posing a
-thread hazard.
+- The WCSLIB structs - wcsprm, linprm, disprm, tabprm, spcprm, celprm, and
+  prjprm - contain parameter values that must be provided by the user and
+  intermediate values that are computed from them by the setup routines -
+  wcsset(), linset(), disset(), tabset(), spcset(), celset(), and prjset().
 
-In addition, the Flex scanners were made reentrant and consequently should
-now be thread-safe.  This was achieved by rewriting them as thin wrappers
-(with the same API) over scanners that were modified (with changed API), as
-required to use Flex's "reentrant" option.
+  Once the structs have been set up they essentially become read-only objects
+  as far as the WCSLIB routines are concerned.  This must be done once and for
+  all before threaded execution commences.  Note that the setup routines
+  themselves are not thread-safe unless the struct has been put into "bypass"
+  mode.
 
-For complete thread-safety, please observe the following provisos:
+  Thus, if, for some reason, calls to a setup routine, for example wcsset(),
+  can't be avoided during threaded execution, then the struct must be put into
+  bypass mode.  This is done by setting the flag member to 1, e.g.
+  wcsprm::flag = 1 (rather than 0) before calling wcsset().  Then, after
+  setting up the struct, wcsset() will reset the flag to a special value that
+  causes it to return immediately if reinvoked on that struct.
+
+  To take a struct out of bypass mode, simply reset the flag member to zero.
+  This, of course, must be done during non-threaded execution.  See also
+  wcsenq().
 
 - The low-level routines wcsnpv(), wcsnps(), and disndp() are not thread-safe,
   but they are not used within WCSLIB itself other than to get (not set) the
   values of the global variables NPVMAX, NPSMAX, and NDPMAX.
 
-  wcsinit() and disinit() only do so to get default values if the relevant
-  parameters are not provided as function arguments.  Note that wcsini()
-  invokes wcsinit() with defaults which cause this behavior, as does disini()
-  invoking disinit().
+  wcsinit(), lininit, lindist(), and disinit() only do so to get default
+  values if the relevant parameters are not provided as function arguments.
+  Note that wcsini() invokes wcsinit() with defaults which cause this
+  behavior, as does linini() invoking lininit(), lindis() invoking lindist(),
+  and disini() invoking disinit().
 
   The preset values of NPVMAX(=64), NPSMAX(=8), and NDPMAX(=256) are large
   enough to cover most practical cases.  However, it may be desirable to
@@ -810,6 +816,11 @@ For complete thread-safety, please observe the following provisos:
   the error reporting facility is not intended to be used dynamically.  If
   detailed error messages are required, enable wcserr when execution starts
   and don't change it.
+
+- The Flex scanners were made reentrant at release 5.18 and consequently
+  should be thread-safe.  This was achieved by rewriting them as thin wrappers
+  (with the same API) over scanners that were modified (with changed API), as
+  required to use Flex's "reentrant" option.
 
 Note that diagnostic routines that print the contents of the various structs,
 namely celprt(), disprt(), linprt(), prjprt(), spcprt(), tabprt(), wcsprt(),
