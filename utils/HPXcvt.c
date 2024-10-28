@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 8.4 2024/10/28 13:56:18 mcalabre Exp $
+  $Id: HPXcvt.c,v 8.4.1.1 2024/10/28 13:58:43 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]

@@ -19,7 +19,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/people/Mark.Calabretta
-! $Id: spx_bindc.f90,v 8.4 2024/10/28 13:56:17 mcalabre Exp $
+! $Id: spx_bindc.f90,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
 !=============================================================================
 
 INTEGER FUNCTION SPECX (TYPE, SPEC, RESTFRQ, RESTWAV, SPECS)

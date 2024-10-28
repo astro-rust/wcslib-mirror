@@ -20,7 +20,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/people/Mark.Calabretta
-! $Id: pgcrfn_bindc.f90,v 8.4 2024/10/28 13:56:18 mcalabre Exp $
+! $Id: pgcrfn_bindc.f90,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
 !=============================================================================
 
 SUBROUTINE PGCRFN_ (OPCODE, NLC, NLI, NLD, FCODE, NLIPRM, NLDPRM, &
