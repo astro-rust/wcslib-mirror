@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.3 - an implementation of the FITS WCS standard.
+  WCSLIB 8.4 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2024, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: twcs.c,v 8.3 2024/05/13 16:33:00 mcalabre Exp $
+  $Id: twcs.c,v 8.4 2024/10/28 13:56:17 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -204,6 +204,9 @@ int main()
     printf("Unexpected result from wcsenq(): memory.\n");
   }
 
+  // Enable error messaging.
+  wcserr_enable(1);
+
   // Put the struct in bypass mode (as a test).
   wcs->flag = 1;
   if (wcsset(wcs)) {
@@ -330,8 +333,6 @@ int main()
   wcsprintf_set(stdout);
   wcsprintf("\nIGNORE messages marked with 'OK', they test wcserr "
     "(and wcsprintf):\n");
-
-  wcserr_enable(1);
 
   // Test 1 - take it out of bypass mode, so now wcsset() should fail.
   int nFail3 = 0;

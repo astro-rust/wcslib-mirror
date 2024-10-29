@@ -37,7 +37,7 @@ var searchData=
   ['wcsperr_34',['wcsperr',['../wcs_8h.html#a8fe5dcd9927240dc0348b850ee662367',1,'wcs.h']]],
   ['wcspih_35',['wcspih',['../wcshdr_8h.html#ac75623ee805ab7d43b0bba684c719a60',1,'wcshdr.h']]],
   ['wcsprintf_36',['wcsprintf',['../wcsprintf_8h.html#a46950abaf5a27347da8160741f98f973',1,'wcsprintf.h']]],
-  ['wcsprintf_5fbuf_37',['wcsprintf_buf',['../wcsprintf_8h.html#ab8a869f35385b17a26cb5070ab63e5d5',1,'wcsprintf.h']]],
+  ['wcsprintf_5fbuf_37',['wcsprintf_buf',['../wcsprintf_8h.html#a94720aff01cfea32630eab9e6448ffd9',1,'wcsprintf.h']]],
   ['wcsprintf_5fset_38',['wcsprintf_set',['../wcsprintf_8h.html#a5c6f91916a0b8f8c2d85274c0ba130f6',1,'wcsprintf.h']]],
   ['wcsprt_39',['wcsprt',['../wcs_8h.html#ab9aeb8cf1afb1bfb22e989580d90fca8',1,'wcs.h']]],
   ['wcss2p_40',['wcss2p',['../wcs_8h.html#a60673d05a3513659ac848a9cb3d0cb07',1,'wcs.h']]],

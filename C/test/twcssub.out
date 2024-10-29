@@ -126,10 +126,10 @@ Initial contents of wcsprm struct:
      chksum: <CHECKSUM>
       types: 0x<address>
             3300 4000 2501 2500
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -240,7 +240,6 @@ imgpix[3][]:  -0.0000      -0.0000      -0.20408     -1.0204
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -430,10 +429,10 @@ Extracted contents of wcsprm struct:
      chksum: <CHECKSUM>
       types: 0x<address>
             2500 2501 4000    0
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
      m_flag: 137
     m_naxis: 4
     m_crpix: 0x<address>  (= crpix)
@@ -544,7 +543,6 @@ imgpix[3][]:   0.0000       0.0000       0.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0

@@ -137,10 +137,10 @@ Testing WCSTAB and associated routines (twcstab.f)
      chksum: <CHECKSUM>
       types: 0x<address>
             2500 2501 3510 4520
-        err: 0x0
         lin: (see below)
         cel: (see below)
         spc: (see below)
+        err: 0x0
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
@@ -3261,7 +3261,6 @@ imgpix[3][]:   0.0000       0.0000      -1.0000       1.0000
      affine: 1
      simple: 0
         err: 0x0
-     tmpcrd: 0x<address>
      m_flag: 0
     m_naxis: 0
     m_crpix: 0x0
