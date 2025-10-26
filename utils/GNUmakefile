@@ -17,7 +17,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:43 mcalabre Exp $
+# $Id: GNUmakefile,v 8.4.1.2 2025/10/26 11:23:09 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -100,6 +100,11 @@ wcsgrid : wcsgrid.c $(GETWCSTAB) $(PGSBOXLIB) $(WCSLIB)
 	     $(PGPLOTLIB) $(CFITSIOLIB) $(WCSLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
+WCSlogo : WCSlogo.c
+	   $(CC) $(CPPFLAGS) -I../C $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
+	   $(LD) -o $@ $@.o $(LDFLAGS) $(PGPLOTLIB) $(WCSLIB) $(FLIBS) $(LIBS)
+	-@ $(RM) $@.o
+
 ../C/getwcstab.o :
 	   $(MAKE) -C ../C $(@F)
 
@@ -107,7 +112,7 @@ clean cleaner :
 	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 distclean realclean : cleaner
-	-  $(RM) $(UTILS)
+	-  $(RM) $(UTILS) WCSlogo
 
 cleanest : distclean
 	-  $(RM) $(MAN)
