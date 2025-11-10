@@ -16,15 +16,67 @@ Autoconf
 * Function definitions (autoconf book, Sect. 7.1.4).
 
 
-C library
----------
-*** Implement DSS projection.
+C library (defects)
+-------------------
+** wcshdo(): Handle CUBEFACE and STOKES axes.
 
-*** Support for distortions in wcsbth() and wcscompare().
+* wcsmix(): Fix polar case.
 
-** Implement Lookup distortion type from Paper IV.
+* wcsbth(): Flag axis or column numbers with leading 0, e.g. 0CRPX03?
 
-** CUBEFACE and STOKES handling in wcshdo().
+* awavwave() and waveawav(): Check the range of validity of the refraction
+  equations when computing to/from AWAV.
+
+
+C library (components of the standard yet to be implemented)
+------------------------------------------------------------
+Paper I:   Sect. 3.5: Coordinate system cross references for bintable image
+           arrays - wcsbth().  WCSXna -> WCSTna, e.g. WCSX13A -> WCST12B
+           Straightforward in principle.  Requires that wcsbth() match the
+           WCSXna keyvalue with the (arbitrary) WCSTna keyvalue and create a
+           copy for WCSXna of the wcsprm struct created for WCSTna.
+
+Paper II:  Complete.
+
+Paper III: Appendix A: Implement VELANGLa.  While it should be straightforward
+           to implement the equations, changes are required to the API of some
+           spc and spx functions.  Also how to handle multiple roots?
+
+Paper IV:  Support for distortions in bintables - wcsbth().  Straightforward
+           in principle.  Requires parsing distortion keywords for bintable
+           image arrays and pixel lists.
+
+           Support for distortions in wcscompare().  Testing for an exact
+           match should be straightforward.
+
+           Sect. 3.4: Implement Lookup distortion type.  Implementation is
+           similar to -TAB coordinates but the distortion array must be read
+           from an image extension so requires help from CFITSIO or similar.
+
+Paper V:   Complete.
+
+Paper VI:  Complete.
+
+Paper VII: Sect 4.1.4: TREFDIR/TRDIRn is only partially implemented.  TREFDIR
+           contains references to (i.e. the names of) two other, arbitrary
+           keywords (e.g. RA_NOM and DEC_NOM) that contain the reference
+           longitude and latitude.  Currently, a user would have to parse the
+           TREFDIR keyvalue returned by wcspih() and then use fitshdr()
+           subsequently to retrieve the keyvalues.  Probably best left as is
+           with a comment added to the prologue of wcs.h.
+
+
+C library (extensions)
+----------------------
+* Investigate the possibility of allowing output arrays to be set to input
+  arrays, e.g. prjs2x(prj, nx, ny, sxy, sxy, x, y, x, y, stat).
+
+* Deal with r0 < 0.
+
+* C++ wrapper classes.
+
+* Interface to SoFA for rewriting WCS keywords to change coordinate systems
+  and Doppler frames.
 
 * Routine returning, for any projection, the sky solid angle subtended by a
   pixel (Patrick Sizun, email 2005-01-04; Jürgen Knödlseder, email
@@ -33,34 +85,11 @@ C library
 * Routine returning, for any projection, the value of the Jacobian at any
   point.
 
-* Fix wcsmix() polar case.
-
-* wcsbth
-  + Implement bintable cross-references:
-    WCSXna -> WCSTna, e.g. WCSX13A -> WCST12B (fully specified)
-  + Flag axis or column numbers with leading 0, e.g. 0CRPX03?
-
-* Check the range of validity of the refraction equations when computing
-  AWAV.
-
-* Implement VELANGLa from Paper III - requires changes to the interfaces
-  of some spc and spx functions.  Also how to handle multiple roots?
-
-* Interface to SoFA for rewriting WCS keywords to change coordinate systems
-  and Doppler frames.
-
-* Investigate the possibility of allowing output arrays to be set to input
-  arrays, e.g. prjs2x(prj, nx, ny, sxy, sxy, x, y, x, y, stat).
-
-* Deal with r0 < 0.
-
 * cutfwd() & cutrev(): given a path defined by a (possibly parameterized)
   function of pixel coordinates (for example, a slice) cutfwd() accepts either
   longitude or latitude and returns the pixel coordinates, cutrev() accepts
   one or other element of the pixel coordinate and returns the longitude and
   latitude.
-
-* C++ wrapper classes.
 
 
 Testing
@@ -78,11 +107,8 @@ Testing
 * Write a C++ test program.
 
 
-PGSBOX
-------
-* Generalise pgwcsl to 2-D slices of an N-D image, e.g. an RA-Vel slice
-  through an RA-Dec-Vel cube.
-
+PGSBOX (defects)
+----------------
 *** Part of the graticule is missing from the first plate carrée test.
 
 *** Fix gaps in pgtest CYP grid lines at +/-180.
@@ -98,4 +124,10 @@ PGSBOX
   handling this.
 
 
-$Id: TODO,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
+PGSBOX (extensions)
+-------------------
+* Generalise pgwcsl to 2-D slices of an N-D image, e.g. an RA-Vel slice
+  through an RA-Dec-Vel cube.
+
+
+$Id: TODO,v 8.4.1.2 2025/11/10 13:18:01 mcalabre Exp $
