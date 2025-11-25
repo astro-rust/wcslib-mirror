@@ -44,4 +44,4 @@ s|dn/dlambda|@f$dn/d\\lambda@f$|g
 s|dX/dS|@f$dX/dS@f$|g
 s|dS/dX|@f$dS/dX@f$|g
 
-s|restreq%3 != 0|\\code & \\endcode|g
+s|restreq%3 != 0|<TT>&</TT>|g
