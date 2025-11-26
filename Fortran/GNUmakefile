@@ -37,7 +37,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
+# $Id: GNUmakefile,v 8.4.1.2 2025/11/26 14:47:38 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
@@ -276,7 +276,7 @@ run_% : %
 	       if [ '$<' = tcel2 ] ; then \
 	         echo N | ./$< ; \
 	       else \
-	         yes | ./$< 2>&1 ; \
+	         yes 2>/dev/null | ./$< 2>&1 ; \
 	       fi ; \
 	     fi ; \
 	   fi
