@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.h,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp $
+  $Id: lin.h,v 8.4.1.2 2025/11/26 13:55:15 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.4 - C routines that implement the FITS World Coordinate System
@@ -213,7 +213,7 @@
 * PLEASE NOTE: linfree() must not be invoked on a linprm struct that was not
 * initialized by lininit().
 *
-* Given:
+* Given and returned:
 *   lin       struct linprm*
 *                       Linear transformation parameters.
 *
