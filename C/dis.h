@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: dis.h,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp $
+  $Id: dis.h,v 8.4.1.2 2025/11/26 13:55:35 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.4 - C routines that implement the FITS World Coordinate System
@@ -555,7 +555,7 @@
 * PLEASE NOTE: disfree() must not be invoked on a disprm struct that was not
 * initialized by disinit().
 *
-* Given:
+* Given and returned:
 *   dis       struct disprm*
 *                       Distortion function parameters.
 *
