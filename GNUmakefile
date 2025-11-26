@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
+# $Id: GNUmakefile,v 8.4.1.2 2025/11/26 14:16:48 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -172,18 +172,8 @@ dist :
 	   $(MAKE) -C doxygen cleanest build
 	   $(MAKE) -C utils man
 	   $(MAKE) distclean
-	-@ echo $(WCSLIBPKG)/C/RCS        >  wcslib.X
-	-@ echo $(WCSLIBPKG)/C/flexed/RCS >> wcslib.X
-	-@ echo $(WCSLIBPKG)/C/test/RCS   >> wcslib.X
-	-@ echo $(WCSLIBPKG)/doxygen/RCS  >> wcslib.X
-	-@ echo $(WCSLIBPKG)/Fortran/RCS  >> wcslib.X
-	-@ echo $(WCSLIBPKG)/Fortran/test/RCS >> wcslib.X
 	-@ echo $(WCSLIBPKG)/makedefs     >> wcslib.X
-	-@ echo $(WCSLIBPKG)/other        >> wcslib.X
-	-@ echo $(WCSLIBPKG)/pgsbox/RCS   >> wcslib.X
-	-@ echo $(WCSLIBPKG)/RCS          >> wcslib.X
 	-@ echo $(WCSLIBPKG)/TODO         >> wcslib.X
-	-@ echo $(WCSLIBPKG)/utils/RCS    >> wcslib.X
 	-@ echo $(WCSLIBPKG)/wcslib.T     >> wcslib.X
 	-@ echo $(WCSLIBPKG)/wcslib.X     >> wcslib.X
 	   rm -f $(WCSLIBPKG).tar.bz2
