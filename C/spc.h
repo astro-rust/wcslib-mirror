@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: spc.h,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp $
+  $Id: spc.h,v 8.4.1.2 2025/11/26 13:53:47 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.4 - C routines that implement the FITS World Coordinate System
@@ -182,10 +182,9 @@
 * spcini() sets all members of a spcprm struct to default values.  It should
 * be used to initialize every spcprm struct.
 *
-* PLEASE NOTE: If the spcprm struct has already been initialized, then before
-* reinitializing, it spcfree() should be used to free any memory that may have
-* been allocated to store an error message.  A memory leak may otherwise
-* result.
+* PLEASE NOTE: If the spcprm struct has already been initialized then, before
+* reinitializing it, spcfree() should be used to free any memory that may have
+* been allocated to store an error message.  Else a memory leak may result.
 *
 * Given and returned:
 *   spc       struct spcprm*
@@ -202,7 +201,7 @@
 * spcfree() frees any memory that may have been allocated to store an error
 * message in the spcprm struct.
 *
-* Given:
+* Given and returned:
 *   spc       struct spcprm*
 *                       Spectral transformation parameters.
 *
@@ -711,8 +710,8 @@
 *                       VELREF takes precedence over CTYPEia in defining the
 *                       Doppler frame, e.g.
 *
-=                         ctypeA = 'VELO-HEL'
-=                         velref = 1
+=                         ctypeA = 'VELO-HEL';
+=                         velref = 1;
 *
 *                       returns ctype = 'VOPT' with specsys set to 'LSRK'.
 *
