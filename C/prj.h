@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj.h,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp $
+  $Id: prj.h,v 8.4.1.2 2025/11/26 13:54:57 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.4 - C routines that implement the FITS World Coordinate System
@@ -174,7 +174,7 @@
 * prjfree() frees any memory that may have been allocated to store an error
 * message in the prjprm struct.
 *
-* Given:
+* Given and returned:
 *   prj       struct prjprm*
 *                       Projection parameters.
 *
