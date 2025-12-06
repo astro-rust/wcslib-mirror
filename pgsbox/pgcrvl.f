@@ -1,5 +1,5 @@
 *=======================================================================
-*                              PGSBOX 8.4
+*                              PGSBOX 8.5
 *-----------------------------------------------------------------------
 *
 * ATTENTION!
@@ -21,7 +21,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrvl.f,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp $
+* $Id: pgcrvl.f,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
