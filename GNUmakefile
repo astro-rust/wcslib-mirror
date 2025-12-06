@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp $
+# $Id: GNUmakefile,v 8.5.1.2 2025/12/06 15:09:07 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -188,14 +188,14 @@ dist :
 	   chmod 444 $(WCSLIBPKG).tar.bz2
 
 install_dist :
-	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
-	   cd ../wcslib-releases/ && ./mkindex
-	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
-	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
 	   scp -p $(WCSLIBPKG).tar.bz2 cal103@venice:/nfs/ftp/software/wcslib/
 	   ssh cal103@venice "cd /nfs/ftp/software/wcslib/ && \
 	     rm -f wcslib.tar.bz2 && \
 	     ln -s $(WCSLIBPKG).tar.bz2 wcslib.tar.bz2"
+	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
+	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
+	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
+	   cd ../wcslib-releases/ && ./mkindex > index.html
 
 configure : configure.ac
 	-@ echo ''
