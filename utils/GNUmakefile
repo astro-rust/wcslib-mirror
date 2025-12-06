@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 8.4 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 8.5 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -12,12 +12,12 @@
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.4
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.5
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4 2024/10/28 13:56:18 mcalabre Exp $
+# $Id: GNUmakefile,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -100,6 +100,11 @@ wcsgrid : wcsgrid.c $(GETWCSTAB) $(PGSBOXLIB) $(WCSLIB)
 	     $(PGPLOTLIB) $(CFITSIOLIB) $(WCSLIB) $(FLIBS) $(LIBS)
 	-@ $(RM) $@.o
 
+WCSlogo : WCSlogo.c
+	   $(CC) $(CPPFLAGS) -I../C $(PGPLOTINC) $(CFLAGS) -c -o $@.o $<
+	   $(LD) -o $@ $@.o $(LDFLAGS) $(PGPLOTLIB) $(WCSLIB) $(FLIBS) $(LIBS)
+	-@ $(RM) $@.o
+
 ../C/getwcstab.o :
 	   $(MAKE) -C ../C $(@F)
 
@@ -107,7 +112,7 @@ clean cleaner :
 	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
 
 distclean realclean : cleaner
-	-  $(RM) $(UTILS)
+	-  $(RM) $(UTILS) WCSlogo
 
 cleanest : distclean
 	-  $(RM) $(MAN)

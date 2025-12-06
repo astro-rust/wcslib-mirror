@@ -1,5 +1,5 @@
 #-----------------------------------------------------------------------------
-# GNU makefile for building the documentation for WCSLIB 8.4
+# GNU makefile for building the documentation for WCSLIB 8.5
 #
 # Summary of the main targets
 # ---------------------------
@@ -15,7 +15,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4 2024/10/28 13:56:17 mcalabre Exp $
+# $Id: GNUmakefile,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen
@@ -64,13 +64,15 @@ pdf : ../wcslib.pdf
 
 ../wcslib.pdf : latex/refman.tex
 	-  $(MAKE) -C latex refman.pdf
-	   cd latex ; pdflatex refman ; pdflatex refman
 	-@ $(RM) $@
 	   mv latex/refman.pdf $@
 
 ../html/index.html latex/refman.tex : doxextr wcslib.h
 	-@ echo ''
 	   doxygen
+	   sed -e 's/let~}}/let~}\\relax}/' latex/doxygen.sty > doxygen.sty
+	   mv latex/doxygen.sty latex/doxygen.sty.bak
+	   mv doxygen.sty latex/
 
 wcslib.h : $(DOXMARX) $(EXTRADOX)
 	 @ cat ../C/wcslib.h *.dox > $@

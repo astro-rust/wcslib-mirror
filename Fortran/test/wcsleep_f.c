@@ -5,7 +5,7 @@
 // function takes a whole number of seconds, which slows the test suite too
 // much.
 //
-// $Id: wcsleep_f.c,v 8.4 2024/10/28 13:56:17 mcalabre Exp $
+// $Id: wcsleep_f.c,v 8.5 2025/12/06 13:47:41 mcalabre Exp $
 //----------------------------------------------------------------------------
 
 // Needed to get nanosleep() from time.h.
