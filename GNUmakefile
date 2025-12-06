@@ -34,7 +34,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.2 2025/11/26 14:16:48 mcalabre Exp $
+# $Id: GNUmakefile,v 8.4.1.3 2025/12/06 13:40:44 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -172,10 +172,10 @@ dist :
 	   $(MAKE) -C doxygen cleanest build
 	   $(MAKE) -C utils man
 	   $(MAKE) distclean
-	-@ echo $(WCSLIBPKG)/makedefs     >> wcslib.X
-	-@ echo $(WCSLIBPKG)/TODO         >> wcslib.X
-	-@ echo $(WCSLIBPKG)/wcslib.T     >> wcslib.X
-	-@ echo $(WCSLIBPKG)/wcslib.X     >> wcslib.X
+	-@ echo $(WCSLIBPKG)/makedefs >> wcslib.X
+	-@ echo $(WCSLIBPKG)/TODO     >> wcslib.X
+	-@ echo $(WCSLIBPKG)/wcslib.T >> wcslib.X
+	-@ echo $(WCSLIBPKG)/wcslib.X >> wcslib.X
 	   rm -f $(WCSLIBPKG).tar.bz2
 	   tar cf - -C .. -X wcslib.X $(WCSLIBPKG) | \
 	     tar t | \
@@ -188,14 +188,14 @@ dist :
 	   chmod 444 $(WCSLIBPKG).tar.bz2
 
 install_dist :
+	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
+	   cd ../wcslib-releases/ && ./mkindex
+	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
+	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
 	   scp -p $(WCSLIBPKG).tar.bz2 cal103@venice:/nfs/ftp/software/wcslib/
-	   cp -fp $(WCSLIBPKG).tar.bz2 ~/public_html/WCS/
-	   mv -f  $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
 	   ssh cal103@venice "cd /nfs/ftp/software/wcslib/ && \
 	     rm -f wcslib.tar.bz2 && \
 	     ln -s $(WCSLIBPKG).tar.bz2 wcslib.tar.bz2"
-	   cp -fp CHANGES wcslib.pdf ~/public_html/WCS/
-	   rsync --archive --delete html/ ~/public_html/WCS/wcslib/
 
 configure : configure.ac
 	-@ echo ''
