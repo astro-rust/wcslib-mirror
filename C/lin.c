@@ -18,8 +18,8 @@
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: lin.c,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: lin.c,v 8.5.1.2 2026/03/26 12:24:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -992,8 +992,8 @@ int linx2p(
         }
 
         if ((status = disx2p(lin->disseq, tmp, pix))) {
-          wcserr_set(LIN_ERRMSG(lin_diserr[status]));
-          goto cleanup;
+          free(tmp);
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
         }
 
         memcpy(tmp, pix, ndbl);
@@ -1032,8 +1032,8 @@ int linx2p(
         memcpy(tmp, pix, ndbl);
 
         if ((status = disx2p(lin->dispre, tmp, pix))) {
-          wcserr_set(LIN_ERRMSG(lin_diserr[status]));
-          goto cleanup;
+          free(tmp);
+          return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
         }
       }
 
@@ -1041,11 +1041,10 @@ int linx2p(
       pix += nelem;
     }
 
-    cleanup:
     free(tmp);
   }
 
-  return status;
+  return 0;
 }
 
 //----------------------------------------------------------------------------
