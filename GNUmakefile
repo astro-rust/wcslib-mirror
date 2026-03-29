@@ -33,8 +33,8 @@
 #      C/GNUmakefile.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.5.1.2 2025/12/06 15:09:07 mcalabre Exp $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.3 2026/03/29 13:38:00 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .

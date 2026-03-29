@@ -2,13 +2,13 @@
 # Process this file with autoconf-2.53 or later to produce a configure script.
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: configure.ac,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: configure.ac,v 8.5.1.2 2026/03/29 13:42:06 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.5],[mark@calabretta.id.au],[wcslib-8.5])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.5.1.1 $])
+AC_REVISION([$Revision: 8.5.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 

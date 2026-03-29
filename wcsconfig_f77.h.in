@@ -4,8 +4,8 @@
 * wrappers.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig_f77.h.in,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig_f77.h.in,v 8.5.1.2 2026/03/29 13:43:26 mcalabre Exp $
 *===========================================================================*/
 
 // Integer array type large enough to hold an address.  Set here to int[2] for
