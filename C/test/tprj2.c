@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj2.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tprj2.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.

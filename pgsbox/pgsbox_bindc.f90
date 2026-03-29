@@ -20,7 +20,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/computing/software/wcs
-! $Id: pgsbox_bindc.f90,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+! $Id: pgsbox_bindc.f90,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
 !=============================================================================
 
 SUBROUTINE PGSBOK_C (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE, &

@@ -7170,7 +7170,7 @@ static const yy_state_type yy_NUL_trans[375] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsulex.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: wcsulex.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a

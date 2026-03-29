@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: doxextr.l,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+  $Id: doxextr.l,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
 *=============================================================================
 *
 * doxextr.l is a Flex description file containing a lexical scanner definition

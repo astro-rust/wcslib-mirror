@@ -20,7 +20,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/computing/software/wcs
-! $Id: pgwcsl_bindc.f90,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+! $Id: pgwcsl_bindc.f90,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
 !=============================================================================
 
 SUBROUTINE PGWCSL_ (OPCODE, NLC, NLI, NLD, NLCPRM, WCS, NLDPRM, &

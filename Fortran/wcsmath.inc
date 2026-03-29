@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: wcsmath.inc,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+* $Id: wcsmath.inc,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
 *=======================================================================
 
 *     The value used to represent an undefined parameter.

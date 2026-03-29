@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: WCSlogo.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+  $Id: WCSlogo.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
 *=============================================================================
 *
 * Draws the WCSLIB logo.  Derived from tcel1.

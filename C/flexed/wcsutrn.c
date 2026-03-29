@@ -4402,7 +4402,7 @@ static const yy_state_type yy_NUL_trans[217] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsutrn.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: wcsutrn.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical

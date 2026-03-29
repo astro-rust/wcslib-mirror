@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: pgcrfn.F,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+* $Id: pgcrfn.F,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
 *=======================================================================
 *
 * PGCRFN defines separable pairs of non-linear coordinate systems for
