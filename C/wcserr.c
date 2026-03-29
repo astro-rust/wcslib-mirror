@@ -1,6 +1,6 @@
 /*============================================================================
   WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,8 +19,8 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcserr.c,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: wcserr.c,v 8.5.1.2 2026/03/29 13:36:16 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>

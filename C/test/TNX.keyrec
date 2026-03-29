@@ -1,6 +1,6 @@
 #-----------------------------------------------------------------------------
 # WCSLIB 8.5 - an implementation of the FITS WCS standard.
-# Copyright (C) 1995-2025, Mark Calabretta
+# Copyright (C) 1995-2026, Mark Calabretta
 #
 # This file is part of WCSLIB.
 #
@@ -18,7 +18,7 @@
 # along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
+# http://www.atnf.csiro.au/computing/software/wcs
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the "TNX" projection.
