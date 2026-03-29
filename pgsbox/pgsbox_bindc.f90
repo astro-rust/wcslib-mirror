@@ -1,6 +1,6 @@
 !=============================================================================
 !
-! PGSBOX 8.5 - draw curvilinear coordinate axes for PGPLOT.
+! PGSBOX 8.6 - draw curvilinear coordinate axes for PGPLOT.
 ! Copyright (C) 1997-2026, Mark Calabretta
 !
 ! This file is part of PGSBOX.
@@ -20,7 +20,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/computing/software/wcs
-! $Id: pgsbox_bindc.f90,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp $
+! $Id: pgsbox_bindc.f90,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
 !=============================================================================
 
 SUBROUTINE PGSBOK_C (BLC, TRC, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE, &

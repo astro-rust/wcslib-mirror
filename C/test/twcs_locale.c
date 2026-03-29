@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20,7 +20,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs_locale.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp $
+  $Id: twcs_locale.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a
