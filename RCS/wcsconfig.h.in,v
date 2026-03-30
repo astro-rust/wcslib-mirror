@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -792,6 +798,16 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.42.56;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Prototype for config.h used by configure.  config.h contains general-purpose
@@ -799,18 +815,18 @@ C preprocessor definitions.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
 * wcsconfig.h is generated from wcsconfig.h.in by 'configure'.  It contains
-* C preprocessor macro definitions for compiling WCSLIB 8.5
+* C preprocessor macro definitions for compiling WCSLIB 8.6
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig.h.in,v 8.5.1.2 2026/03/29 13:42:56 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 // wcslib_version() is available (as of 5.0).
@@ -824,6 +840,44 @@ text
 
 // 64-bit integer data type.
 #undef WCSLIB_INT64
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d3 1
+a3 1
+* C preprocessor macro definitions for compiling WCSLIB 8.5
+d6 2
+a7 2
+* http://www.atnf.csiro.au/people/Mark.Calabretta
+* $Id: wcsconfig.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d7 1
+a7 1
+* $Id: wcsconfig.h.in,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d6 2
+a7 2
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig.h.in,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

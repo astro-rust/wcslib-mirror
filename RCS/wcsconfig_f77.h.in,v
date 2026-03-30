@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -767,6 +773,16 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.43.26;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Prototype for config_f77.h used by configure.  config_77.h contains C
@@ -774,19 +790,19 @@ preprocessor definitions for use by the Fortran wrappers.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
 * wcsconfig_f77.h is generated from wcsconfig_f77.h.in by 'configure'.  It
-* contains C preprocessor definitions for building the WCSLIB 8.5 Fortran
+* contains C preprocessor definitions for building the WCSLIB 8.6 Fortran
 * wrappers.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig_f77.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig_f77.h.in,v 8.5.1.2 2026/03/29 13:43:26 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 // Integer array type large enough to hold an address.  Set here to int[2] for
@@ -799,6 +815,44 @@ typedef int iptr[2];
 // written in C, are preprocessed into names that match the latter.  The macro
 // takes two arguments which specify the name in lower and upper case.
 #undef F77_FUNC
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d3 1
+a3 1
+* contains C preprocessor definitions for building the WCSLIB 8.5 Fortran
+d7 2
+a8 2
+* http://www.atnf.csiro.au/people/Mark.Calabretta
+* $Id: wcsconfig_f77.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d8 1
+a8 1
+* $Id: wcsconfig_f77.h.in,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d7 2
+a8 2
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig_f77.h.in,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

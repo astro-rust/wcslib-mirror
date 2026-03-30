@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -1007,18 +1013,28 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.17;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.45.30;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @@
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for building PGSBOX 8.5
+# GNU makefile for building PGSBOX 8.6
 #
 # Summary of the main targets
 # ---------------------------
@@ -1045,12 +1061,12 @@ text
 #      instead and re-run configure.
 #
 #   2) In compiling the test programs, this makefile assumes that the
-#      WCSLIB 8.5 sources reside in ../C and ../Fortran (as in the
+#      WCSLIB 8.6 sources reside in ../C and ../Fortran (as in the
 #      distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.2 2026/03/29 13:45:30 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
@@ -1339,6 +1355,47 @@ $(PGSBOXLIB)(pgwcsl.o)  : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h \
 pgtest.o  : wcs.inc
 cpgtest.o : cel.h cpgsbox.h lin.h prj.h spc.h spx.h wcs.h wcsconfig_f77.h \
             wcserr.h wcsfix.h
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 1
+a2 1
+# GNU makefile for building PGSBOX 8.5
+d29 1
+a29 1
+#      WCSLIB 8.5 sources reside in ../C and ../Fortran (as in the
+d33 2
+a34 2
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d34 1
+a34 1
+# $Id: GNUmakefile,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d33 2
+a34 2
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.1 2025/12/06 14:05:17 mcalabre Exp mcalabre $
 @
 
 

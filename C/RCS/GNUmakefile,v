@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.41;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -1337,19 +1343,29 @@ date	2024.10.28.13.58.41;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.15;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.39.58;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU makefile for WCSLIB.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 8.5 and its test suite.
+# GNU makefile for building WCSLIB 8.6 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -1380,8 +1396,8 @@ text
 #      instead and re-run configure.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp mcalabre $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.2 2026/03/29 13:39:58 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -1915,6 +1931,44 @@ run_tpih1 run_tpih1_cfitsio : pih.fits
 run_tpih2 run_tpih2_cfitsio : pih.fits
 run_twcslint : wcslint.fits
 run_twcs_locale : pih.fits
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 1
+a2 1
+# GNU makefile for building WCSLIB 8.5 and its test suite.
+d33 2
+a34 2
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d34 1
+a34 1
+# $Id: GNUmakefile,v 8.5 2025/12/06 13:47:41 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d33 2
+a34 2
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
 @
 
 

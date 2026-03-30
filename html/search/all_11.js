@@ -12,7 +12,7 @@ var searchData=
   ['pcoset_9',['pcoset',['../prj_8h.html#aabdc7abc8b7c80187770cfd12c63f700',1,'prj.h']]],
   ['pcox2s_10',['pcox2s',['../prj_8h.html#a28b623c88d38ab711fc61f36a97d0b27',1,'prj.h']]],
   ['pgsbox_11',['PGSBOX',['../pgsbox.html',1,'index']]],
-  ['pgsbox_208_205_12',['WCSLIB 8.5 and PGSBOX 8.5',['../index.html',1,'']]],
+  ['pgsbox_208_206_12',['WCSLIB 8.6 and PGSBOX 8.6',['../index.html',1,'']]],
   ['phi0_13',['phi0',['../structcelprm.html#ab034f85dc785113c396c9864cdddfe52',1,'celprm::phi0'],['../structprjprm.html#a699ad609ff7c1935d8fb6a457a5b8164',1,'prjprm::phi0']]],
   ['pi_14',['PI',['../wcsmath_8h.html#a598a3330b3c21701223ee0ca14316eca',1,'wcsmath.h']]],
   ['piximg_15',['piximg',['../structlinprm.html#a5c20925d14f2dfe94a4c2e88b0f8fc59',1,'linprm']]],

@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.41;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -987,20 +993,30 @@ date	2025.12.06.13.37.18;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.36.18;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @FORTRAN wrappers for the WCSLIB C routines in prj.c.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -1018,8 +1034,8 @@ text
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: prj_f.c,v 8.4.1.2 2025/12/06 13:37:18 mcalabre Exp mcalabre $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: prj_f.c,v 8.5.1.2 2026/03/29 13:36:18 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -1405,6 +1421,48 @@ PRJ_FWRAP(csc, CSC)
 PRJ_FWRAP(qsc, QSC)
 PRJ_FWRAP(hpx, HPX)
 PRJ_FWRAP(xph, XPH)
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 2
+a3 2
+  WCSLIB 8.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: prj_f.c,v 8.4.1.2 2025/12/06 13:37:18 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: prj_f.c,v 8.5 2025/12/06 13:47:41 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated date in copyright notice.
+@
+text
+@d3 1
+a3 1
+  Copyright (C) 1995-2026, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: prj_f.c,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

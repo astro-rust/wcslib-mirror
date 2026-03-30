@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -830,18 +836,46 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @WCSLIB change log.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
-@WCSLIB version 8.5 (2025/12/06)
+@WCSLIB version 8.6 (2026/03/30)
+-------------------------------
+
+* C library
+
+  - In linx2p(), replaced two uses of goto statements to work around an
+    apparent compiler bug.  Reported by Cyril Richard.
+
+* PGSBOX
+
+  - PGSBOX now accounts for the possibility that the coordinate system
+    is not defined outside the frame.  Previously this was important for
+    determining axis crossings and hence axis labelling.  However, it is
+    not valid for -TAB coordinates in FITS for which extrapolation is
+    strictly limited to half a pixel.  
+
+* User manual
+
+  - Documentation generation moved to Doxygen 1.16.0 (was 1.15.0).
+    While the Doxygen bug reported in version 8.5 has now been fixed,
+    the makefile patch has been left in place for the time being.
+
+
+WCSLIB version 8.5 (2025/12/06)
 -------------------------------
 
 WCSLIB's RCS version files are now included in the distribution thereby
@@ -861,7 +895,7 @@ having a ',x' suffix instead of ',v'.
 
 * User manual
 
-  - Documentation generation moved to doxygen 1.15.0 (was 1.12.0).
+  - Documentation generation moved to Doxygen 1.15.0 (was 1.12.0).
     The makefile patches doxygen.sty as per my Doxygen bug report 11881.
 
 
@@ -4467,7 +4501,33 @@ WCSLIB version 1.0 (1995/01/31)
   Initial release.
 
 ------------------------------------------------------------------------
+$Id: CHANGES,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d1 23
+d44 1
+a44 1
+  - Documentation generation moved to doxygen 1.15.0 (was 1.12.0).
+d3650 1
+a3650 1
 $Id: CHANGES,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d3627 1
+a3627 1
+$Id: CHANGES,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
 @
 
 

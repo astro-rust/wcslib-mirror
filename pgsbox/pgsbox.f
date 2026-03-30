@@ -1,7 +1,7 @@
 *=======================================================================
 *
-* PGSBOX 8.5 - draw curvilinear coordinate axes for PGPLOT.
-* Copyright (C) 1997-2025, Mark Calabretta
+* PGSBOX 8.6 - draw curvilinear coordinate axes for PGPLOT.
+* Copyright (C) 1997-2026, Mark Calabretta
 *
 * This file is part of PGSBOX.
 *
@@ -19,8 +19,8 @@
 * License along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgsbox.f,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: pgsbox.f,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller
@@ -460,14 +460,15 @@
      :          K, KX, L, LABCTL, LABDEN, LDIV(2), LTABL(6,2:6), NC,
      :          NG(2), NG1, NG2, NLC, NLD, NLI, NLIPRM(NLI), NP,
      :          NSTEP(2), NWJ, NX, NY, TCODE(2,4)
-      REAL      BLC(2), BLC_(2), RTIKLN, S, TRC(2), TRC_(2), WXY(4), X1,
-     :          X2, XPOINT, XR(BUFSIZ), XSCL, XSPAN, XTOL, XVP1, XVP2,
-     :          Y1, Y2, YR(BUFSIZ), YSCL, YSPAN, YTOL, YVP1, YVP2
+      REAL      BLC(2), BLC_(2), RHO, RTIKLN, S, TAU, TRC(2), TRC_(2),
+     :          WXY(4), X1, X2, XPOINT, XR(BUFSIZ), XSCL, XSPAN, xSTEP,
+     :          XTOL, XVP1, XVP2, Y1, Y2, YR(BUFSIZ), YSCL, YSPAN,
+     :          YSTEP, YTOL, YVP1, YVP2
       DOUBLE PRECISION CONTXT(20), CACHE(4,0:NC), DW(2), DX, DY, FACT,
      :          G0(2), GSTEP(2), GRID1(0:NG1), GRID2(0:NG2),
      :          NLDPRM(NLD), STEP, SW(2), TIKLEN, TMP, VMAX(2,2),
      :          VMIN(2,2), W1PREV, W1X0, W2PREV, W2X0, WJUMP, WMAX(2),
-     :          WMIN(2), WORLD(9), XY(9)
+     :          WMIN(2), WORLD(9), WRLD(9), XY(9)
       CHARACTER FTYPE(2), IDENTS(3)*(*), NLCPRM(NLC)*1, OPT(2)*(*)
 
       EXTERNAL NLFUNC
@@ -1250,8 +1251,87 @@
               IF (IERR.LE.0) THEN
                 X1 = REAL(XY(1))
                 Y1 = REAL(XY(2))
+
+*               On the frame is outside; gives a crossing-point.
                 INSIDE = X1.GT.BLC(1) .AND. X1.LT.TRC(1) .AND.
      :                   Y1.GT.BLC(2) .AND. Y1.LT.TRC(2)
+
+*               Account for coordinate systems that are not defined
+*               outside the frame.
+                IF (INSIDE .AND. IWK.GT.0) THEN
+*                 If the first point (IWK.EQ.0) is valid and already
+*                 inside the frame, then the grid line begins inside
+*                 the frame.  However, if there were invalid points
+*                 before it (IWK.GT.0) and the first valid point is
+*                 already inside the frame then look for a crossing
+*                 point.
+                  WRLD(J) = WORLD(J)
+                  WRLD(K) = WORLD(K) + SW(K)
+
+                  IF (DOLBOX) THEN
+                    XY(1) = (WRLD(1) - WXY(1))/XSPAN
+                    XY(2) = (WRLD(2) - WXY(3))/YSPAN
+                  ELSE
+                    CALL NLFUNC (1, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :                NLDPRM, WRLD, XY, CONTRL, CONTXT, IERR)
+                  END IF
+
+                  IF (IERR.LE.0) THEN
+                    X2 = REAL(XY(1))
+                    Y2 = REAL(XY(2))
+
+                    RHO = 999.0
+                    XSTEP = X2 - X1
+                    YSTEP = Y2 - Y1
+
+                    IF (XSTEP.NE.0.0) THEN
+*                     Proximity to left edge of frame.
+                      TAU = (X1 - BLC(1)) / XSTEP
+                      IF (ABS(TAU).LT.RHO) THEN
+                        XY(1) = BLC(1)
+                        XY(2) = Y1 - TAU*YSTEP
+                        RHO = ABS(TAU)
+                      END IF
+
+*                     Proximity to right edge of frame.
+                      TAU = (X1 - TRC(1)) / XSTEP
+                      IF (ABS(TAU).LT.RHO) THEN
+                        XY(1) = TRC(1)
+                        XY(2) = Y1 - TAU*YSTEP
+                        RHO = ABS(TAU)
+                      END IF
+                    END IF
+
+                    IF (YSTEP.NE.0.0) THEN
+*                     Proximity to bottom edge of frame.
+                      TAU = (Y1 - BLC(2)) / YSTEP
+                      IF (ABS(TAU).LT.RHO) THEN
+                        XY(1) = X1 - TAU*XSTEP
+                        XY(2) = BLC(2)
+                        RHO = ABS(TAU)
+                      END IF
+
+*                     Proximity to top edge of frame.
+                      TAU = (Y1 - TRC(2)) / YSTEP
+                      IF (ABS(TAU).LT.RHO) THEN
+                        XY(1) = X1 - TAU*XSTEP
+                        XY(2) = TRC(2)
+                        RHO = ABS(TAU)
+                      END IF
+                    END IF
+
+*                   Check that it really is a crossing point.
+                    IF (RHO.LT.3.0) THEN
+                      CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :                  NLDPRM, WRLD, XY, CONTRL, CONTXT, IERR)
+                      IF (IERR.LE.0) THEN
+                        X1 = REAL(XY(1))
+                        Y1 = REAL(XY(2))
+                        INSIDE = .FALSE.
+                      END IF
+                    END IF
+                  END IF
+                END IF
 
                 NP = 1
                 XR(1) = X1
@@ -1275,6 +1355,62 @@
               END IF
 
               IF (IERR.GT.0) THEN
+*               Account for coordinate systems that are not defined
+*               outside the frame.
+                IF (NP.GT.1 .AND. .NOT.GETEND) THEN
+*                 Look for a crossing point.
+                  RHO = 999.0
+                  XSTEP = XR(NP) - XR(NP-1)
+                  YSTEP = YR(NP) - YR(NP-1)
+
+                  IF (XSTEP.NE.0.0) THEN
+*                   Proximity to left edge of frame.
+                    TAU = (BLC(1) - XR(NP)) / XSTEP
+                    IF (ABS(TAU).LT.RHO) THEN
+                      XY(1) = BLC(1)
+                      XY(2) = YR(NP) + TAU*YSTEP
+                      RHO = ABS(TAU)
+                    END IF
+
+*                   Proximity to right edge of frame.
+                    TAU = (TRC(1) - XR(NP)) / XSTEP
+                    IF (ABS(TAU).LT.RHO) THEN
+                      XY(1) = TRC(1)
+                      XY(2) = YR(NP) + TAU*YSTEP
+                      RHO = ABS(TAU)
+                    END IF
+                  END IF
+
+                  IF (YSTEP.NE.0.0) THEN
+*                   Proximity to bottom edge of frame.
+                    TAU = (BLC(2) - YR(NP)) / YSTEP
+                    IF (ABS(TAU).LT.RHO) THEN
+                      XY(1) = XR(NP) + TAU*XSTEP
+                      XY(2) = BLC(2)
+                      RHO = ABS(TAU)
+                    END IF
+
+*                   Proximity to top edge of frame.
+                    TAU = (TRC(2) - YR(NP)) / YSTEP
+                    IF (ABS(TAU).LT.RHO) THEN
+                      XY(1) = XR(NP) + TAU*XSTEP
+                      XY(2) = TRC(2)
+                      RHO = ABS(TAU)
+                    END IF
+                  END IF
+
+*                 Check that it really is a crossing point.
+                  IF (RHO.LT.3.0) THEN
+                    CALL NLFUNC (-1, NLC, NLI, NLD, NLCPRM, NLIPRM,
+     :                NLDPRM, WRLD, XY, CONTRL, CONTXT, IERR)
+                    IF (IERR.LE.0) THEN
+                      NP = NP + 1
+                      XR(NP) = REAL(XY(1))
+                      YR(NP) = REAL(XY(2))
+                    END IF
+                  END IF
+                END IF
+
 *               Flush buffer.
                 IF (NP.GT.1) CALL PGLINE(NP, XR, YR)
                 NP = 0

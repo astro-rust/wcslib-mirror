@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.41;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -493,6 +499,11 @@ date	2024.10.28.13.58.41;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Shell script for exercising 'wcslint', i.e. 'wcsware -l'.  Input comes from
@@ -500,9 +511,9 @@ wcslint.fits which is derived from wcslint.keyrec.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#!/bin/sh
@@ -511,6 +522,22 @@ text
   echo "----------------------------------------------------------------"
   ../utils/wcsware -l -p -v wcslint.fits
 @
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@@
 
 
 8.4

@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.41;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -455,6 +461,16 @@ date	2025.12.06.13.37.16;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @FITS header keyrecords used for testing the "TNX" projection.  This file
@@ -462,14 +478,14 @@ must be processed by utility 'tofits' to produce a valid FITS file.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
-# WCSLIB 8.5 - an implementation of the FITS WCS standard.
-# Copyright (C) 1995-2025, Mark Calabretta
+# WCSLIB 8.6 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2026, Mark Calabretta
 #
 # This file is part of WCSLIB.
 #
@@ -487,7 +503,7 @@ text
 # along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
+# http://www.atnf.csiro.au/computing/software/wcs
 #-----------------------------------------------------------------------------
 #
 # FITS header keyrecords used for testing the "TNX" projection.
@@ -532,6 +548,43 @@ WAT2_004= '02E-6 -5.527174083684728E-5 -3.848408247593560E-4 -1.042206172116658'
 WAT2_005= 'E-4 -9.938238339522108E-5 1.44544039115055E-5 -1.55190291513441E-5 "'
 
 END
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 2
+a3 2
+# WCSLIB 8.5 - an implementation of the FITS WCS standard.
+# Copyright (C) 1995-2025, Mark Calabretta
+d21 1
+a21 1
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@@
+
+
+8.5.1.2
+log
+@Updated date in copyright notice.
+@
+text
+@d3 1
+a3 1
+# Copyright (C) 1995-2026, Mark Calabretta
+d21 1
+a21 1
+# http://www.atnf.csiro.au/computing/software/wcs
 @
 
 

@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -1100,18 +1106,28 @@ date	2025.12.06.13.37.19;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.36.20;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @The introduction and additional sections of the doxygen manual.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
-@/** @@mainpage WCSLIB 8.5 and PGSBOX 8.5
+@/** @@mainpage WCSLIB 8.6 and PGSBOX 8.6
 
 @@image html Bonne.gif "Bonne's projection"
 
@@ -1134,8 +1150,8 @@ text
 @@section copyright Copyright
 
 @@verbatim
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   WCSLIB is free software: you can redistribute it and/or modify it under the
   terms of the GNU Lesser General Public License as published by the Free
@@ -1153,8 +1169,8 @@ text
   Direct correspondence concerning WCSLIB to mark@@calabretta.id.au
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: mainpage.dox,v 8.4.1.2 2025/12/06 13:37:19 mcalabre Exp mcalabre $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: mainpage.dox,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
 @@endverbatim
 */
 
@@ -1189,7 +1205,7 @@ The FITS WCS standard is described in
 
 - "Representations of distortions in FITS world coordinate systems",
    Calabretta, M.R. et al. (WCS Paper IV, draft dated 2004/04/22),
-   available from http://www.atnf.csiro.au/people/Mark.Calabretta
+   available from http://www.atnf.csiro.au/computing/software/wcs
 
 - "Mapping on the HEALPix Grid" (HPX, Paper V),
    Calabretta, M.R., & Roukema, B.F. 2007, MNRAS, 381, 865
@@ -1204,7 +1220,7 @@ The FITS WCS standard is described in
 Reprints of all published papers may be obtained from NASA's Astrophysics
 Data System (ADS), http://adsabs.harvard.edu/.  Reprints of Papers I, II
 (including HPX & XPH), and III are available from
-http://www.atnf.csiro.au/people/Mark.Calabretta.  This site also includes
+http://www.atnf.csiro.au/computing/software/wcs.  This site also includes
 errata and supplementary material for Papers I, II and III.
 
 Additional information on all aspects of FITS and its various software
@@ -1219,7 +1235,7 @@ Several implementations of the FITS WCS standards are available:
 
   - The @@ref overview "WCSLIB" software distribution (i.e. this library) may
     be obtained from
-    http://www.atnf.csiro.au/people/Mark.Calabretta/WCS/<I></I>.  The
+    http://www.atnf.csiro.au/computing/software/wcs<I></I>.  The
     remainder of this manual describes its use.
 
     WCSLIB is included in the Astrophysics Source Code Library (@@b ASCL
@@ -2274,7 +2290,7 @@ less than half the size of a @@c DOUBLE @@c PRECISION.
 @@c PGSBOX, which is provided as a separate part of WCSLIB, is a @@ref software
 "PGPLOT" routine (PGPLOT being a Fortran graphics library) that draws and
 labels curvilinear coordinate grids.  Example @@c PGSBOX grids can be seen at
-http://www.atnf.csiro.au/people/Mark.Calabretta/WCS/PGSBOX/index.html.
+http://www.atnf.csiro.au/computing/software/wcs/PGSBOX/index.html.
 
 The prologue to pgsbox.f contains usage instructions.  pgtest.f and cpgtest.c
 serve as test and demonstration programs in Fortran and C and also as well-
@@ -2405,6 +2421,75 @@ them:
   libwcs.so.5.5
 @@endverbatim
 */
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d1 1
+a1 1
+/** @@mainpage WCSLIB 8.5 and PGSBOX 8.5
+d24 2
+a25 2
+  WCSLIB 8.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d43 2
+a44 2
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: mainpage.dox,v 8.4.1.2 2025/12/06 13:37:19 mcalabre Exp mcalabre $
+d79 1
+a79 1
+   available from http://www.atnf.csiro.au/people/Mark.Calabretta
+d94 1
+a94 1
+http://www.atnf.csiro.au/people/Mark.Calabretta.  This site also includes
+d109 1
+a109 1
+    http://www.atnf.csiro.au/people/Mark.Calabretta/WCS/<I></I>.  The
+d1164 1
+a1164 1
+http://www.atnf.csiro.au/people/Mark.Calabretta/WCS/PGSBOX/index.html.
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d44 1
+a44 1
+  $Id: mainpage.dox,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated date in copyright notice.
+@
+text
+@d25 1
+a25 1
+  Copyright (C) 1995-2026, Mark Calabretta
+d43 2
+a44 2
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: mainpage.dox,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
+d79 1
+a79 1
+   available from http://www.atnf.csiro.au/computing/software/wcs
+d94 1
+a94 1
+http://www.atnf.csiro.au/computing/software/wcs.  This site also includes
+d109 1
+a109 1
+    http://www.atnf.csiro.au/computing/software/wcs<I></I>.  The
+d1164 1
+a1164 1
+http://www.atnf.csiro.au/computing/software/wcs/PGSBOX/index.html.
 @
 
 

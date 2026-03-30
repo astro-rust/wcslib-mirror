@@ -13,7 +13,7 @@ var searchData=
   ['aitx2s_10',['aitx2s',['../prj_8h.html#a2da3bbd3c42c6ad324117cc5f249a834',1,'prj.h']]],
   ['alt_11',['alt',['../structwcsprm.html#a59ef09c97f78ac1e8cfb841bd5214331',1,'wcsprm']]],
   ['altlin_12',['altlin',['../structwcsprm.html#a8b3a65921acc0dabfa4efd19a003ea6e',1,'wcsprm']]],
-  ['and_20pgsbox_208_205_13',['WCSLIB 8.5 and PGSBOX 8.5',['../index.html',1,'']]],
+  ['and_20pgsbox_208_206_13',['WCSLIB 8.6 and PGSBOX 8.6',['../index.html',1,'']]],
   ['and_20related_20software_14',['FITS-WCS and related software',['../software.html',1,'index']]],
   ['and_20verification_15',['Example code, testing and verification',['../testing.html',1,'index']]],
   ['api_16',['Vector API',['../vector.html',1,'index']]],

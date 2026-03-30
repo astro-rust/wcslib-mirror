@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -927,6 +933,16 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.42.32;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU autoconf template for "makedefs" which defines makefile variables and
@@ -934,13 +950,13 @@ rules common to each makefile.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile definitions for building WCSLIB 8.5
+# GNU makefile definitions for building WCSLIB 8.6
 #
 # makedefs is generated from makedefs.in by configure.  It contains variable
 # definitions and some general-purpose rules for building WCSLIB.
@@ -980,11 +996,11 @@ text
 #      compiled separately without this option.
 #
 #      The shared library will be installed with version number, e.g. as
-#      libwcs.so.8.5 or libwcs.8.5.dylib with or without the symlink
+#      libwcs.so.8.6 or libwcs.8.6.dylib with or without the symlink
 #      required to make it visible to the linker (controlled by the SHRLN
 #      variable).  On Macs it is deliberately not created because its very
 #      existence precludes static linking with the cctools linker.  You can
-#      still link dynamically by using -lwcs.8.5.
+#      still link dynamically by using -lwcs.8.6.
 #
 #   4) PGPLOT is Tim Pearson's Fortran graphics library with separate C
 #      interface available from astro.caltech.edu.  It is only required by
@@ -1014,8 +1030,8 @@ text
 #      -DDO_CFITSIO.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: makedefs.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: makedefs.in,v 8.5.1.2 2026/03/29 13:42:32 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @@LIBVER@@
@@ -1226,6 +1242,50 @@ endif
 ifneq "$(FLAVOUR)" "default"
   TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
 endif
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 1
+a2 1
+# GNU makefile definitions for building WCSLIB 8.5
+d42 1
+a42 1
+#      libwcs.so.8.5 or libwcs.8.5.dylib with or without the symlink
+d46 1
+a46 1
+#      still link dynamically by using -lwcs.8.5.
+d76 2
+a77 2
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: makedefs.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d77 1
+a77 1
+# $Id: makedefs.in,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d76 2
+a77 2
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: makedefs.in,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

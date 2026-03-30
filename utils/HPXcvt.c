@@ -1,6 +1,6 @@
 /*============================================================================
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -18,8 +18,8 @@
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: HPXcvt.c,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: HPXcvt.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -904,7 +904,7 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
     "described in \"Mapping on the HEALPix grid\" by Mark Calabretta and",
     &status);
   fits_write_comment(fptr,
-    "Boud Roukema.  See http://www.atnf.csiro.au/people/Mark.Calabretta",
+    "Boud Roukema.  See http://www.atnf.csiro.au/computing/software/wcs",
     &status);
 
   return status;

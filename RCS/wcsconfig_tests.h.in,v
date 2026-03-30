@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -767,6 +773,16 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.43.49;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Prototype for config_tests.h used by configure.  config_tests.h contains C
@@ -774,19 +790,19 @@ preprocessor definitions for use by the C test/demo programs.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
 * wcsconfig_test.h is generated from wcsconfig_test.h.in by 'configure'.  It
-* contains C preprocessor definitions for compiling the WCSLIB 8.5 test/demo
+* contains C preprocessor definitions for compiling the WCSLIB 8.6 test/demo
 * programs.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: wcsconfig_tests.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig_tests.h.in,v 8.5.1.2 2026/03/29 13:43:49 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <wcsconfig.h>
@@ -796,6 +812,44 @@ text
 
 // Define to the printf format modifier for size_t type.
 #undef MODZ
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d3 1
+a3 1
+* contains C preprocessor definitions for compiling the WCSLIB 8.5 test/demo
+d7 2
+a8 2
+* http://www.atnf.csiro.au/people/Mark.Calabretta
+* $Id: wcsconfig_tests.h.in,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d8 1
+a8 1
+* $Id: wcsconfig_tests.h.in,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d7 2
+a8 2
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: wcsconfig_tests.h.in,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

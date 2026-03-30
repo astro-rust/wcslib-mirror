@@ -18,7 +18,7 @@
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
+  http://www.atnf.csiro.au/computing/software/wcs
   $Id$
 *=============================================================================
 *

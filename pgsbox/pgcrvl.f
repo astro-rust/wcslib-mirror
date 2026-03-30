@@ -1,5 +1,5 @@
 *=======================================================================
-*                              PGSBOX 8.5
+*                              PGSBOX 8.6
 *-----------------------------------------------------------------------
 *
 * ATTENTION!
@@ -20,8 +20,8 @@
 * New applications should use PGSBOX directly.
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-* http://www.atnf.csiro.au/people/Mark.Calabretta
-* $Id: pgcrvl.f,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+* http://www.atnf.csiro.au/computing/software/wcs
+* $Id: pgcrvl.f,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,

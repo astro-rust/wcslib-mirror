@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -787,19 +793,29 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.41.23;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Installation instructions for WCSLIB and PGSBOX.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @------------------------------------------------------------------------------
-WCSLIB 8.5 and PGSBOX 8.5 INSTALLATION
+WCSLIB 8.6 and PGSBOX 8.6 INSTALLATION
 --------------------------------------
 
 WCSLIB requires an ANSI C compiler with standard ANSI C environment, that is,
@@ -809,8 +825,8 @@ Ritchie, 2nd ed.
 If you are running a typical Linux distro and have installed WCSLIB before,
 then all you should need to do is
 
-  tar pxvf wcslib-8.5.tar.bz2
-  cd wcslib-8.5
+  tar pxvf wcslib-8.6.tar.bz2
+  cd wcslib-8.6
   make install
 
 Otherwise, read on.
@@ -819,8 +835,8 @@ Installation of WCSLIB is handled by GNU autoconf; GNU make (referred to here
 as 'gmake') must be used.  The WCSLIB distribution also includes PGSBOX (refer
 to the README file).  To unpack the tar file, type
 
-  bzcat wcslib-8.5.tar.bz2 | tar pvxf -
-  cd wcslib-8.5
+  bzcat wcslib-8.6.tar.bz2 | tar pvxf -
+  cd wcslib-8.6
 
 then if you do not need to specify any configuration options, simply run
 
@@ -901,8 +917,8 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 
 Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-http://www.atnf.csiro.au/people/Mark.Calabretta
-$Id: INSTALL,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+http://www.atnf.csiro.au/computing/software/wcs
+$Id: INSTALL,v 8.5.1.2 2026/03/29 13:41:23 mcalabre Exp mcalabre $
 
 ==============================================================================
 
@@ -1134,6 +1150,52 @@ operates.
 `configure' also accepts some other, not widely useful, options.  Run
 `configure --help' for more details.
 
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 1
+a2 1
+WCSLIB 8.5 and PGSBOX 8.5 INSTALLATION
+d12 2
+a13 2
+  tar pxvf wcslib-8.5.tar.bz2
+  cd wcslib-8.5
+d22 2
+a23 2
+  bzcat wcslib-8.5.tar.bz2 | tar pvxf -
+  cd wcslib-8.5
+d104 2
+a105 2
+http://www.atnf.csiro.au/people/Mark.Calabretta
+$Id: INSTALL,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d105 1
+a105 1
+$Id: INSTALL,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d104 2
+a105 2
+http://www.atnf.csiro.au/computing/software/wcs
+$Id: INSTALL,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 @
 
 

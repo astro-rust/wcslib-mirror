@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -897,20 +903,30 @@ date	2025.12.06.13.37.20;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.17;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.36.20;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Header file and usage notes for pgwcsl_() (mainly for C++ usage).
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
-  PGSBOX 8.5 - draw curvilinear coordinate axes for PGPLOT.
-  Copyright (C) 1997-2025, Mark Calabretta
+  PGSBOX 8.6 - draw curvilinear coordinate axes for PGPLOT.
+  Copyright (C) 1997-2026, Mark Calabretta
 
   This file is part of PGSBOX.
 
@@ -928,8 +944,8 @@ text
   along with PGSBOX.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: pgwcsl.h,v 8.4.1.2 2025/12/06 13:37:20 mcalabre Exp mcalabre $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: pgwcsl.h,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
@@ -1039,6 +1055,48 @@ nlfunc_t pgwcsl_c;
 #endif
 
 #endif // PGSBOX_PGWCSL
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 2
+a3 2
+  PGSBOX 8.5 - draw curvilinear coordinate axes for PGPLOT.
+  Copyright (C) 1997-2025, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: pgwcsl.h,v 8.4.1.2 2025/12/06 13:37:20 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: pgwcsl.h,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated date in copyright notice.
+@
+text
+@d3 1
+a3 1
+  Copyright (C) 1997-2026, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: pgwcsl.h,v 8.5.1.1 2025/12/06 14:05:17 mcalabre Exp mcalabre $
 @
 
 

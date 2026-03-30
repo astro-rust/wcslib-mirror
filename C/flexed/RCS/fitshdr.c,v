@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.41;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -760,15 +766,20 @@ date	2024.10.28.13.58.41;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.15;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @C source generated from fitshdr.l by flex.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#line 2 "fitshdr.c"
@@ -11006,8 +11017,8 @@ static const yy_state_type yy_NUL_trans[551] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "fitshdr.l"
 /*============================================================================
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2024, Mark Calabretta
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -11025,8 +11036,8 @@ static const yy_state_type yy_NUL_trans[551] =
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: fitshdr.l,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp mcalabre $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: fitshdr.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -13143,6 +13154,33 @@ void nullfill(char cptr[], int len)
   return;
 }
 
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d10236 2
+a10237 2
+  WCSLIB 8.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2024, Mark Calabretta
+d10255 2
+a10256 2
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: fitshdr.l,v 8.4.1.1 2024/10/28 13:58:41 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d10256 1
+a10256 1
+  $Id: fitshdr.c,v 8.5 2025/12/06 13:47:41 mcalabre Exp $
 @
 
 

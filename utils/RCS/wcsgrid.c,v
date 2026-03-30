@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -907,6 +913,16 @@ date	2025.12.06.13.37.20;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.17;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2026.03.29.13.36.20;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Extract the WCS keywords for an image from the specified FITS file and use
@@ -914,14 +930,14 @@ pgsbox() to plot a 2-D coordinate graticule for it.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @/*============================================================================
-  WCSLIB 8.5 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -939,8 +955,8 @@ text
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-  http://www.atnf.csiro.au/people/Mark.Calabretta
-  $Id: wcsgrid.c,v 8.4.1.2 2025/12/06 13:37:20 mcalabre Exp mcalabre $
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: wcsgrid.c,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -1229,19 +1245,34 @@ int main(int argc, char **argv)
     }
 
     // Formatting control for celestial coordinates.
-    char opt[2];
-    if (strncmp((wcs+i)->ctype[0], "RA", 2) == 0) {
-      // Right ascension in HMS, declination in DMS.
-      opt[0] = 'G';
-      opt[1] = 'E';
+    char opt[2] = {' ', ' '};
+    int celestial = 1;
+    if (wcs->lng == 0 || wcs->lng == 1) {
+      if (strncmp((wcs+i)->ctype[wcs->lng], "RA--", 4) == 0) {
+        // Right ascension in HMS.
+        opt[wcs->lng] = 'G';
+      } else {
+        // Other angles in decimal degrees.
+        opt[wcs->lng] = 'A';
+      }
     } else {
-      // Other angles in decimal degrees.
-      opt[0] = 'A';
-      opt[1] = 'B';
+      celestial = 0;
     }
 
-    // Draw the celestial grid.  The grid density is set for each world
-    // coordinate by specifying LABDEN = 1224.
+    if (wcs->lat == 0 || wcs->lat == 1) {
+      if (strncmp((wcs+i)->ctype[wcs->lat], "DEC-", 4) == 0) {
+        // Declination in DMS.
+        opt[wcs->lat] = 'E';
+      } else {
+        // Other angles in decimal degrees.
+        opt[wcs->lat] = 'B';
+      }
+    } else {
+      celestial = 0;
+    }
+
+    // Draw the grid.  The grid density is set for each world coordinate by
+    // specifying LABDEN = 1224.
     char   nlcprm[1];
     int    c0[] = {-1, -1, -1, -1, -1, -1, -1}, ic = -1;
     double cache[257][4], nldprm[1];
@@ -1250,19 +1281,21 @@ int main(int argc, char **argv)
       grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm, 256,
       &ic, cache, &status);
 
-    // Delimit the projection boundary.
-    if ((wcs+i)->cel.prj.category != ZENITHAL) {
-      // Reset to the native coordinate graticule.
-      (wcs+i)->crval[0] = (wcs+i)->cel.prj.phi0;
-      (wcs+i)->crval[1] = (wcs+i)->cel.prj.theta0;
-      (wcs+i)->lonpole  = 999.0;
-      (wcs+i)->latpole  = 999.0;
-      status = wcsset(wcs+i);
+    if (celestial) {
+      // Delimit the projection boundary.
+      if ((wcs+i)->cel.prj.category != ZENITHAL) {
+        // Reset to the native coordinate graticule.
+        (wcs+i)->crval[wcs->lng] = (wcs+i)->cel.prj.phi0;
+        (wcs+i)->crval[wcs->lat] = (wcs+i)->cel.prj.theta0;
+        (wcs+i)->lonpole  = 999.0;
+        (wcs+i)->latpole  = 999.0;
+        status = wcsset(wcs+i);
 
-      ic = -1;
-      cpgsbox(blc, trc, idents, opt, -1, 0, c0, gcode, 0.0, 2, grid1, 2,
-        grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm, 256,
-        &ic, cache, &status);
+        ic = -1;
+        cpgsbox(blc, trc, idents, opt, -1, 0, c0, gcode, 0.0, 2, grid1, 2,
+          grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm,
+          256, &ic, cache, &status);
+      }
     }
 
     cpgpage();
@@ -1277,6 +1310,127 @@ cleanup:
   fits_close_file(fptr, &fitstat);
   return 1;
 }
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 2
+a3 2
+  WCSLIB 8.5 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/people/Mark.Calabretta
+  $Id: wcsgrid.c,v 8.4.1.2 2025/12/06 13:37:20 mcalabre Exp mcalabre $
+d311 22
+a332 5
+    char opt[2];
+    if (strncmp((wcs+i)->ctype[0], "RA", 2) == 0) {
+      // Right ascension in HMS, declination in DMS.
+      opt[0] = 'G';
+      opt[1] = 'E';
+d334 1
+a334 3
+      // Other angles in decimal degrees.
+      opt[0] = 'A';
+      opt[1] = 'B';
+d337 2
+a338 2
+    // Draw the celestial grid.  The grid density is set for each world
+    // coordinate by specifying LABDEN = 1224.
+d347 15
+a361 13
+    // Delimit the projection boundary.
+    if ((wcs+i)->cel.prj.category != ZENITHAL) {
+      // Reset to the native coordinate graticule.
+      (wcs+i)->crval[0] = (wcs+i)->cel.prj.phi0;
+      (wcs+i)->crval[1] = (wcs+i)->cel.prj.theta0;
+      (wcs+i)->lonpole  = 999.0;
+      (wcs+i)->latpole  = 999.0;
+      status = wcsset(wcs+i);
+
+      ic = -1;
+      cpgsbox(blc, trc, idents, opt, -1, 0, c0, gcode, 0.0, 2, grid1, 2,
+        grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm, 256,
+        &ic, cache, &status);
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsgrid.c,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Updated date in copyright notice.
+@
+text
+@d3 1
+a3 1
+  Copyright (C) 1995-2026, Mark Calabretta
+d21 2
+a22 2
+  http://www.atnf.csiro.au/computing/software/wcs
+  $Id: wcsgrid.c,v 8.5.1.1 2025/12/06 14:05:17 mcalabre Exp mcalabre $
+d311 5
+a315 22
+    char opt[2] = {' ', ' '};
+    int celestial = 1;
+    if (wcs->lng == 0 || wcs->lng == 1) {
+      if (strncmp((wcs+i)->ctype[wcs->lng], "RA--", 4) == 0) {
+        // Right ascension in HMS.
+        opt[wcs->lng] = 'G';
+      } else {
+        // Other angles in decimal degrees.
+        opt[wcs->lng] = 'A';
+      }
+    } else {
+      celestial = 0;
+    }
+
+    if (wcs->lat == 0 || wcs->lat == 1) {
+      if (strncmp((wcs+i)->ctype[wcs->lat], "DEC-", 4) == 0) {
+        // Declination in DMS.
+        opt[wcs->lat] = 'E';
+      } else {
+        // Other angles in decimal degrees.
+        opt[wcs->lat] = 'B';
+      }
+d317 3
+a319 1
+      celestial = 0;
+d322 2
+a323 2
+    // Draw the grid.  The grid density is set for each world coordinate by
+    // specifying LABDEN = 1224.
+d332 13
+a344 15
+    if (celestial) {
+      // Delimit the projection boundary.
+      if ((wcs+i)->cel.prj.category != ZENITHAL) {
+        // Reset to the native coordinate graticule.
+        (wcs+i)->crval[wcs->lng] = (wcs+i)->cel.prj.phi0;
+        (wcs+i)->crval[wcs->lat] = (wcs+i)->cel.prj.theta0;
+        (wcs+i)->lonpole  = 999.0;
+        (wcs+i)->latpole  = 999.0;
+        status = wcsset(wcs+i);
+
+        ic = -1;
+        cpgsbox(blc, trc, idents, opt, -1, 0, c0, gcode, 0.0, 2, grid1, 2,
+          grid2, 0, pgwcsl_, 1, WCSLEN, 1, nlcprm, (int *)(wcs+i), nldprm,
+          256, &ic, cache, &status);
+      }
 @
 
 

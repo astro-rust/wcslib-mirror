@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -917,15 +923,20 @@ date	2024.10.28.13.58.42;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @FLAVOUR overrides of makedefs variables used for code development.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
@@ -948,7 +959,7 @@ text
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+# $Id: flavours,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 
 F :=
@@ -1065,6 +1076,28 @@ export FLAVOUR
 export VALGRIND
 export MODE
 export EXTRA_CLEAN
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d21 1
+a21 1
+# $Id: flavours,v 8.4.1.1 2024/10/28 13:58:42 mcalabre Exp mcalabre $
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d21 1
+a21 1
+# $Id: flavours,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
 @
 
 

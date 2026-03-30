@@ -1,13 +1,19 @@
-head	8.5;
+head	8.6;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.6
+date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
+branches;
+next	8.5;
+
 8.5
 date	2025.12.06.13.47.42;	author mcalabre;	state Exp;
-branches;
+branches
+	8.5.1.1;
 next	8.4;
 
 8.4
@@ -997,19 +1003,34 @@ date	2025.12.06.13.40.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.5.1.1
+date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.2;
+
+8.5.1.2
+date	2025.12.06.15.09.07;	author mcalabre;	state Exp;
+branches;
+next	8.5.1.3;
+
+8.5.1.3
+date	2026.03.29.13.38.00;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Top-level GNU makefile for WCSLIB and PGSBOX.
 @
 
 
-8.5
+8.6
 log
-@WCSLIB 8.5
+@WCSLIB 8.6
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 8.5
+# GNU makefile for building WCSLIB 8.6
 #
 # Summary of the main targets
 # ---------------------------
@@ -1043,8 +1064,8 @@ text
 #      C/GNUmakefile.
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
-# http://www.atnf.csiro.au/people/Mark.Calabretta
-# $Id: GNUmakefile,v 8.4.1.3 2025/12/06 13:40:44 mcalabre Exp mcalabre $
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.3 2026/03/29 13:38:00 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := .
@@ -1198,14 +1219,14 @@ dist :
 	   chmod 444 $(WCSLIBPKG).tar.bz2
 
 install_dist :
-	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
-	   cd ../wcslib-releases/ && ./mkindex
-	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
-	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
 	   scp -p $(WCSLIBPKG).tar.bz2 cal103@@venice:/nfs/ftp/software/wcslib/
 	   ssh cal103@@venice "cd /nfs/ftp/software/wcslib/ && \
 	     rm -f wcslib.tar.bz2 && \
 	     ln -s $(WCSLIBPKG).tar.bz2 wcslib.tar.bz2"
+	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
+	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
+	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
+	   cd ../wcslib-releases/ && ./mkindex > index.html
 
 configure : configure.ac
 	-@@ echo ''
@@ -1215,6 +1236,67 @@ configure : configure.ac
 
 # Code development settings exported for 'configure'.
 -include flavours
+@
+
+
+8.5
+log
+@WCSLIB 8.5
+@
+text
+@d2 1
+a2 1
+# GNU makefile for building WCSLIB 8.5
+d36 2
+a37 2
+# http://www.atnf.csiro.au/people/Mark.Calabretta
+# $Id: GNUmakefile,v 8.4.1.3 2025/12/06 13:40:44 mcalabre Exp mcalabre $
+a190 4
+	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
+	   cd ../wcslib-releases/ && ./mkindex
+	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
+	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
+d195 4
+@
+
+
+8.5.1.1
+log
+@WCSLIB 8.5 development branch.
+@
+text
+@d37 1
+a37 1
+# $Id: GNUmakefile,v 8.5 2025/12/06 13:47:42 mcalabre Exp $
+@
+
+
+8.5.1.2
+log
+@Further changes to install_dist.
+@
+text
+@d37 1
+a37 1
+# $Id: GNUmakefile,v 8.5.1.1 2025/12/06 14:05:16 mcalabre Exp mcalabre $
+d191 4
+a198 4
+	   rsync --archive --delete html/ ../wwwatdocs/wcs/wcslib/
+	   cp -fp CHANGES wcslib.pdf ../wwwatdocs/wcs/
+	   mv -f $(WCSLIBPKG).tar.bz2 ../wcslib-releases/
+	   cd ../wcslib-releases/ && ./mkindex > index.html
+@
+
+
+8.5.1.3
+log
+@Updated the URL for WCSLIB on ATNF's website.
+@
+text
+@d36 2
+a37 2
+# http://www.atnf.csiro.au/computing/software/wcs
+# $Id: GNUmakefile,v 8.5.1.2 2025/12/06 15:09:07 mcalabre Exp mcalabre $
 @
 
 
