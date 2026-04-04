@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcshdr.c,v 8.6.1.2 2026/04/04 13:05:27 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -2245,7 +2245,7 @@ void wcshdo_util(
   }
 
   int nc = 47, nv;
-  if ((nv = strlen(keyvalue) > 20)) {
+  if ((nv = strlen(keyvalue)) > 20) {
     // Rob the keycomment to make space for the keyvalue.
     nc -= (nv - 20);
   }
