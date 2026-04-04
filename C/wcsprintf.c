@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsprintf.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcsprintf.c,v 8.6.1.2 2026/04/04 13:36:42 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -82,29 +82,26 @@ const char *wcsprintf_buf(void)
 int wcsprintf(const char *format, ...)
 
 {
-  char *realloc_buff;
-  int  nbytes;
-  size_t  used;
-  va_list arg_list;
-
   if (wcsprintf_buff == 0x0 && wcsprintf_file == 0x0) {
     // Send output to stdout if wcsprintf_set() hasn't been called.
     wcsprintf_file = stdout;
   }
 
+  va_list arg_list;
   va_start(arg_list, format);
 
+  int  nbytes;
   if (wcsprintf_file) {
     // Output to file.
     nbytes = vfprintf(wcsprintf_file, format, arg_list);
 
   } else {
     // Output to buffer.
-    used = wcsprintf_bufp - wcsprintf_buff;
+    size_t  used = wcsprintf_bufp - wcsprintf_buff;
     if (wcsprintf_size - used < 128) {
       // Expand the buffer.
       wcsprintf_size += 1024;
-      realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
+      char *realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
@@ -114,7 +111,8 @@ int wcsprintf(const char *format, ...)
       wcsprintf_bufp = wcsprintf_buff + used;
     }
 
-    nbytes = vsprintf(wcsprintf_bufp, format, arg_list);
+    size_t size = wcsprintf_size - used;
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
     wcsprintf_bufp += nbytes;
   }
 
@@ -128,29 +126,26 @@ int wcsprintf(const char *format, ...)
 int wcsfprintf(FILE *stream, const char *format, ...)
 
 {
-  char *realloc_buff;
-  int  nbytes;
-  size_t  used;
-  va_list arg_list;
-
   if (wcsprintf_buff == 0x0 && wcsprintf_file == 0x0) {
     // Send output to stream if wcsprintf_set() hasn't been called.
     wcsprintf_file = stream;
   }
 
+  va_list arg_list;
   va_start(arg_list, format);
 
+  int  nbytes;
   if (wcsprintf_file) {
     // Output to file.
     nbytes = vfprintf(wcsprintf_file, format, arg_list);
 
   } else {
     // Output to buffer.
-    used = wcsprintf_bufp - wcsprintf_buff;
+    size_t used = wcsprintf_bufp - wcsprintf_buff;
     if (wcsprintf_size - used < 128) {
       // Expand the buffer.
       wcsprintf_size += 1024;
-      realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
+      char *realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
@@ -160,7 +155,8 @@ int wcsfprintf(FILE *stream, const char *format, ...)
       wcsprintf_bufp = wcsprintf_buff + used;
     }
 
-    nbytes = vsprintf(wcsprintf_bufp, format, arg_list);
+    size_t size = wcsprintf_size - used;
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
     wcsprintf_bufp += nbytes;
   }
 
