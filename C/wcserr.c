@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcserr.c,v 8.6.1.2 2026/04/04 13:47:07 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -101,7 +101,7 @@ int wcserr_prt(const struct wcserr *err, const char *prefix)
 int wcserr_clear(struct wcserr **errp)
 
 {
-  if (*errp) {
+  if (errp && *errp) {
     if ((*errp)->msg) {
       free((*errp)->msg);
     }
@@ -124,16 +124,12 @@ int wcserr_set(
   ...)
 
 {
-  int  msglen;
-  struct wcserr *err;
-  va_list argp;
-
   if (!wcserr_enabled) return status;
 
   if (errp == 0x0) {
     return status;
   }
-  err = *errp;
+  struct wcserr *err = *errp;
 
   if (status) {
     if (err == 0x0) {
@@ -151,8 +147,9 @@ int wcserr_set(
     err->msg      = 0x0;
 
     // Determine the required message buffer size.
+    va_list argp;
     va_start(argp, format);
-    msglen = vsnprintf(0x0, 0, format, argp) + 1;
+    int msglen = vsnprintf(0x0, 0, format, argp) + 1;
     va_end(argp);
 
     if (msglen <= 0 || (err->msg = malloc(msglen)) == 0x0) {
@@ -178,8 +175,6 @@ int wcserr_set(
 int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
 
 {
-  size_t msglen;
-
   if (src == 0x0) {
     if (dst) {
       memset(dst, 0, sizeof(struct wcserr));
@@ -191,7 +186,7 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
     memcpy(dst, src, sizeof(struct wcserr));
 
     if (src->msg) {
-      msglen = strlen(src->msg) + 1;
+      size_t msglen = strlen(src->msg) + 1;
       if ((dst->msg = malloc(msglen))) {
         strcpy(dst->msg, src->msg);
       }
