@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsfix.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcsfix.c,v 8.6.1.2 2026/04/05 08:35:50 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -33,14 +33,12 @@
 #include "wcs.h"
 #include "wcserr.h"
 #include "wcsfix.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcstrig.h"
 #include "wcsunits.h"
 #include "wcsutil.h"
 #include "wtbarr.h"
-
-// Maximum number of coordinate axes that can be handled.
-#define NMAX 16
 
 // Map status return value to message.
 const char *wcsfix_errmsg[] = {
@@ -1055,13 +1053,13 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   // Compute the native longitude in each corner of the image.
   unsigned short ncnr = 1 << wcs->naxis;
 
-  unsigned short indx[NMAX];
-  for (int k = 0; k < NMAX; k++) {
+  unsigned short indx[NAXMAX];
+  for (int k = 0; k < NAXMAX; k++) {
     indx[k] = 1 << k;
   }
 
   int    stat[4];
-  double img[4][NMAX], phi[4], pix[4][NMAX], theta[4], world[4][NMAX];
+  double img[4][NAXMAX], phi[4], pix[4][NAXMAX], theta[4], world[4][NAXMAX];
 
   double phimin =  1.0e99;
   double phimax = -1.0e99;
@@ -1079,8 +1077,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
       }
     }
 
-    if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
-                          stat))) {
+    if (!(status = wcsp2s(wcs, 4, NAXMAX, pix[0], img[0], phi, theta,
+                          world[0], stat))) {
       for (int j = 0; j < 4; j++) {
         if (phi[j] < phimin) phimin = phi[j];
         if (phi[j] > phimax) phimax = phi[j];
