@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: lin.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: lin.c,v 8.6.1.2 2026/04/05 08:25:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsprintf.h"
 #include "lin.h"
 #include "dis.h"
@@ -37,6 +38,7 @@ const char *lin_errmsg[] = {
   "Success",
   "Null linprm pointer passed",
   "Memory allocation failed",
+  "Invalid parameter value",
   "PCi_ja matrix is singular",
   "Failed to initialize distortion functions",
   "Distort error",
@@ -99,9 +101,15 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
     lin->m_disseq = 0x0;
   }
 
+  // Sanity check on naxis.
   if (naxis < 0) {
-    return wcserr_set(WCSERR_SET(LINERR_MEMORY),
+    return wcserr_set(WCSERR_SET(LINERR_BAD_PARAM),
       "naxis must not be negative (got %d)", naxis);
+  }
+
+  if (NAXMAX < naxis) {
+    return wcserr_set(WCSERR_SET(LINERR_BAD_PARAM),
+      "naxis exceeds %d (got %d)", NAXMAX, naxis);
   }
 
 
