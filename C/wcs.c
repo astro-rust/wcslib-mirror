@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.2 2026/04/05 08:43:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -30,6 +30,7 @@
 
 #include "wcserr.h"
 #include "wcsmath.h"
+#include "wcslimits.h"
 #include "wcsprintf.h"
 #include "wcstrig.h"
 #include "wcsunits.h"
@@ -45,9 +46,15 @@
 #include "tab.h"
 #include "wcs.h"
 
-// Maximum number of PVi_ma and PSi_ma keywords.
+// Maximum number of image axes, NAXIS.
+const int NAXMAX = 32;
+
+// Maximum number of PVi_ma and PSi_ma keywords.  May be changed by wcsnpv().
 int NPVMAX = 64;
 int NPSMAX =  8;
+
+// Maximum number of DPja or DQia keywords.  May be changed by disndp().
+int NDPMAX = 256;
 
 // Map status return value to message.
 const char *wcs_errmsg[] = {
@@ -218,9 +225,15 @@ int wcsinit(
     wcs->m_wtb   = 0x0;
   }
 
+  // Sanity check on naxis.
   if (naxis < 0) {
-    return wcserr_set(WCSERR_SET(WCSERR_MEMORY),
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
       "naxis must not be negative (got %d)", naxis);
+  }
+
+  if (NAXMAX < naxis) {
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+      "naxis exceeds %d (got %d)", NAXMAX, naxis);
   }
 
 
@@ -978,8 +991,8 @@ int wcssub(
         if (map[j] == 0) continue;
 
         // Axis numbers in axmap[] are 0-relative.
-        int axmap[32];
-        for (int jhat = 0; jhat < 32; jhat++) {
+        int axmap[NAXMAX];
+        for (int jhat = 0; jhat < NAXMAX; jhat++) {
           axmap[jhat] = -1;
         }
 
@@ -1004,7 +1017,7 @@ int wcssub(
           }
         }
 
-        if (Nhat < 0 || (Nhat == 0 && 1 < ndp) || naxis < Nhat || 32 < Nhat) {
+        if (Nhat < 0 || (Nhat == 0 && 1 < ndp) || naxis < Nhat) {
           status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
             "NAXES was not set (or bad) for %s distortion on axis %d",
             dissrc->dtype[j], j+1);
@@ -1380,8 +1393,8 @@ int wcssub(
         if (axes[j] == 0) continue;
 
         // Determine the axis mapping.
-        int axmap[32];
-        for (int jhat = 0; jhat < 32; jhat++) {
+        int axmap[NAXMAX];
+        for (int jhat = 0; jhat < NAXMAX; jhat++) {
           axmap[jhat] = -1;
         }
 
@@ -2554,9 +2567,9 @@ int wcsset(struct wcsprm *wcs)
   }
 
   int naxis = wcs->naxis;
-  if (32 < naxis) {
+  if (NAXMAX < naxis) {
     return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
-      "naxis must not exceed 32 (got %d)", naxis);
+      "naxis must not exceed %d (got %d)", NAXMAX, naxis);
   }
 
 
