@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: lin.h,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: lin.h,v 8.6.1.2 2026/04/05 08:30:08 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.6 - C routines that implement the FITS World Coordinate System
@@ -709,10 +709,11 @@ enum lin_errmsg_enum {
   LINERR_SUCCESS      = 0,	// Success.
   LINERR_NULL_POINTER = 1,	// Null linprm pointer passed.
   LINERR_MEMORY       = 2,	// Memory allocation failed.
-  LINERR_SINGULAR_MTX = 3,	// PCi_ja matrix is singular.
-  LINERR_DISTORT_INIT = 4,	// Failed to initialise distortions.
-  LINERR_DISTORT      = 5,	// Distort error.
-  LINERR_DEDISTORT    = 6	// De-distort error.
+  LINERR_BAD_PARAM    = 3,	// Invalid parameter value.
+  LINERR_SINGULAR_MTX = 4,	// PCi_ja matrix is singular.
+  LINERR_DISTORT_INIT = 5,	// Failed to initialise distortions.
+  LINERR_DISTORT      = 6,	// Distort error.
+  LINERR_DEDISTORT    = 7	// De-distort error.
 };
 
 struct linprm {
