@@ -27,6 +27,8 @@ C library (defects)
 * awavwave() and waveawav(): Check the range of validity of the refraction
   equations when computing to/from AWAV.
 
+* tabs2x() extrapolation for multi-dimensional tables.
+
 
 C library (components of the standard yet to be implemented)
 ------------------------------------------------------------
@@ -130,4 +132,4 @@ PGSBOX (extensions)
   through an RA-Dec-Vel cube.
 
 
-$Id: TODO,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+$Id: TODO,v 8.6.1.2 2026/04/05 13:07:41 mcalabre Exp $
