@@ -31,7 +31,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/05 08:18:17 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -481,9 +481,9 @@ show ::
 
 $(WCSLIB)(cel.o)      : cel.h prj.h sph.h wcsconfig.h wcserr.h wcsmath.h \
                         wcsprintf.h wcstrig.h
-$(WCSLIB)(dis.o)      : dis.h wcserr.h wcsprintf.h wcsutil.h
+$(WCSLIB)(dis.o)      : dis.h wcserr.h wcslimits.h wcsprintf.h wcsutil.h
 $(WCSLIB)(fitshdr.o)  : fitshdr.h wcsconfig.h wcsutil.h
-$(WCSLIB)(lin.o)      : dis.h lin.h wcserr.h wcsprintf.h
+$(WCSLIB)(lin.o)      : dis.h lin.h wcserr.h wcslimits.h wcsprintf.h
 $(WCSLIB)(log.o)      : log.h
 $(WCSLIB)(prj.o)      : prj.h wcsconfig.h wcserr.h wcsmath.h wcsprintf.h \
                         wcstrig.h wcsutil.h
@@ -493,13 +493,13 @@ $(WCSLIB)(sph.o)      : sph.h wcsconfig.h wcstrig.h
 $(WCSLIB)(spx.o)      : spx.h wcserr.h wcsmath.h
 $(WCSLIB)(tab.o)      : tab.h wcserr.h wcsmath.h wcsprintf.h wcsutil.h
 $(WCSLIB)(wcs.o)      : cel.h dis.h lin.h log.h prj.h spc.h sph.h spx.h \
-                        tab.h wcs.h wcsconfig.h wcserr.h wcsmath.h \
-                        wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
+                        tab.h wcs.h wcsconfig.h wcserr.h wcslimits.h \
+                        wcsmath.h wcsprintf.h wcstrig.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcsbth.o)   : cel.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h \
                         wcsmath.h wcsprintf.h wcsutil.h
 $(WCSLIB)(wcserr.o)   : wcserr.h wcsprintf.h
 $(WCSLIB)(wcsfix.o)   : cel.h lin.h prj.h spc.h sph.h spx.h wcs.h wcserr.h \
-                        wcsfix.h wcsmath.h wcsunits.h wcsutil.h
+                        wcsfix.h wcslimits.h wcsmath.h wcsunits.h wcsutil.h
 $(WCSLIB)(wcshdr.o)   : cel.h dis.h lin.h prj.h spc.h spx.h tab.h wcs.h \
                         wcserr.h wcshdr.h wcsmath.h wcsutil.h
 $(WCSLIB)(wcspih.o)   : cel.h dis.h lin.h prj.h spc.h spx.h wcs.h wcshdr.h \
