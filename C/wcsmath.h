@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsmath.h,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcsmath.h,v 8.6.1.2 2026/04/05 13:46:31 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.6 - C routines that implement the FITS World Coordinate System
@@ -57,10 +57,10 @@
 #endif
 
 #define PI 3.141592653589793238462643
-#define D2R PI/180.0
-#define R2D 180.0/PI
+#define D2R (PI/180.0)
+#define R2D (180.0/PI)
 #define SQRT2 1.4142135623730950488
-#define SQRT2INV 1.0/SQRT2
+#define SQRT2INV (1.0/SQRT2)
 
 #ifdef UNDEFINED
 #undef UNDEFINED
