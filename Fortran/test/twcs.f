@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: twcs.f,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+* $Id: twcs.f,v 8.6.1.2 2026/04/05 08:34:34 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TWCS
@@ -387,7 +387,7 @@
 *     Test 2.
       STATUS = WCSPTI (WCS, WCS_FLAG, -1, 0, 0)
       STATUS = WCSINI (-32, WCS)
-      NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_MEMORY,
+      NFAIL = NFAIL + CHECK_ERROR (WCS, STATUS, WCSERR_BAD_PARAM,
      :          'naxis must not be negative (got -32)')
 
 *     Test 3.
