@@ -19,14 +19,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: sph.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: sph.c,v 8.6.1.2 2026/04/05 14:02:10 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
 #include "wcstrig.h"
 #include "sph.h"
-
-#define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
 
 #define tol 1.0e-5
 
@@ -63,8 +61,8 @@ int sphx2s(
 
       int jphi = 0;
       const double *thetap = theta;
-      double *lngp   = lng;
-      double *latp   = lat;
+      double *lngp = lng;
+      double *latp = lat;
       for (int itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
         const double *phip = phi + (jphi%nphi)*spt;
         for (int iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {
@@ -95,8 +93,8 @@ int sphx2s(
 
       int jphi = 0;
       const double *thetap = theta;
-      double *lngp   = lng;
-      double *latp   = lat;
+      double *lngp = lng;
+      double *latp = lat;
       for (int itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
         const double *phip = phi + (jphi%nphi)*spt;
         for (int iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {

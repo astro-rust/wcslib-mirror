@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: prj.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: prj.c,v 8.6.1.2 2026/04/05 14:03:29 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -108,8 +108,6 @@ static const int XPH = 802;
   wcserr_set(&(prj->err), PRJERR_BAD_WORLD, function, __FILE__, __LINE__, \
     "One or more of the (lat, lng) coordinates were invalid for " \
     "%s projection", prj->name);
-
-#define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
 
 
 /*============================================================================
