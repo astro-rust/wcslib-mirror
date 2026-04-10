@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.2 2026/04/05 08:23:54 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.3 2026/04/10 03:40:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -100,23 +100,23 @@ int dpfill(
       if (j && 2 <= strlen(keyword)) {
         // Fill in the axis number from the value given.
         if (keyword[2] == '\0') {
-          sprintf(dp->field, "%s%d.%s", keyword, j, field);
+          snprintf(dp->field, 72, "%s%d.%s", keyword, j, field);
         } else {
           // Take care not to overwrite any alternate code.
           char axno[8];
-          sprintf(dp->field, "%s.%s", keyword, field);
-          sprintf(axno, "%d", j);
+          snprintf(dp->field, 72, "%s.%s", keyword, field);
+          snprintf(axno, 8, "%d", j);
           dp->field[2] = axno[0];
         }
 
       } else {
-        sprintf(dp->field, "%s.%s", keyword, field);
+        snprintf(dp->field, 72, "%s.%s", keyword, field);
       }
     } else {
-      strcpy(dp->field, keyword);
+      strncpy(dp->field, keyword, 72);
     }
   } else if (field) {
-    strcpy(dp->field, field);
+    strncpy(dp->field, field, 72);
   }
 
   if (j) {
@@ -1601,8 +1601,8 @@ int polyset(int j, struct disprm *dis)
 
   int naxis = dis->naxis;
 
-  char   id[32];
-  sprintf(id, "Polynomial on axis %d", j+1);
+  char id[32];
+  snprintf(id, 32, "Polynomial on axis %d", j+1);
 
 
   // Find the number of auxiliary variables and terms.
@@ -1917,7 +1917,7 @@ int tpdset(int j, struct disprm *dis)
   struct wcserr **err = &(dis->err);
 
   char id[32];
-  sprintf(id, "TPD on axis %d", j+1);
+  snprintf(id, 32, "TPD on axis %d", j+1);
 
 
   // TPD distortion.
@@ -2340,7 +2340,7 @@ int tpvset(int j, struct disprm *dis)
 
   // TPV "projection".
   char id[32];
-  sprintf(id, "TPV on axis %d", j+1);
+  snprintf(id, 32, "TPV on axis %d", j+1);
 
   // TPV is a sequent distortion, applied to intermediate world coordinates
   // (normally used with CDi_ja).  It computes corrected coordinates directly.
@@ -2491,7 +2491,7 @@ int sipset(int j, struct disprm *dis)
 
   // Simple Imaging Polynomial.
   char id[32];
-  sprintf(id, "SIP on axis %d", j+1);
+  snprintf(id, 32, "SIP on axis %d", j+1);
 
 
   // SIP is a prior distortion that computes an additive correction.
@@ -2658,7 +2658,7 @@ int dssset(int j, struct disprm *dis)
 
   // Digitized Sky Survey.
   char id[32];
-  sprintf(id, "DSS on axis %d", j+1);
+  snprintf(id, 32, "DSS on axis %d", j+1);
 
 
   // DSS is translated into a sequent distortion, applied to intermediate
@@ -2877,7 +2877,7 @@ int watset(int j, struct disprm *dis)
 
   // WAT (TNX or ZPX) Polynomial.
   char id[32];
-  sprintf(id, "WAT (%s) on axis %d", dis->dtype[0]+4, j+1);
+  snprintf(id, 32, "WAT (%s) on axis %d", dis->dtype[0]+4, j+1);
 
 
   // WAT is a sequent distortion, applied to intermediate world coordinates
