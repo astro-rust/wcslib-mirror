@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj1.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tprj1.c,v 8.6.1.2 2026/04/10 14:56:15 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -40,9 +40,7 @@ int projex(char pcode[4], struct prjprm *prj, int north, int south,
 int main()
 
 {
-  int  nFail = 0, status;
   const double tol = 1.0e-9;
-  struct prjprm prj;
 
 
   printf(
@@ -51,14 +49,17 @@ int main()
 
   // List status return messages.
   printf("\nList of prj status return values:\n");
-  for (status = 1; status <= 4; status++) {
+  for (int status = 1; status <= 4; status++) {
     printf("%4d: %s.\n", status, prj_errmsg[status]);
   }
 
   printf("\n");
 
 
+  struct prjprm prj;
   prjini(&prj);
+
+  int nFail = 0;
 
   // AZP: zenithal/azimuthal perspective.
   prj.pv[1] =   0.5;
@@ -212,31 +213,26 @@ int projex(
   double tol)
 
 {
-  int    lat, lng, nFail = 0, stat1[361], stat2[361], statr[25][25], status;
-  register int i, j;
-  double dlat, dlatmx, dlng, dlngmx, dr, drmax, dx, dy;
-  double lat1, lat2[361], lng1[361], lng2[361], x[361], y[361];
-  double latr[25][25], lngr[25][25], r, x1[25], x2[25][25], y1[25],
-         y2[25][25];
-
-
-  strcpy(prj->code, pcode);
-
   // Uncomment the next line to test alternative initializations of
   // projection parameters.
   // prj->r0 = R2D;
 
+  strcpy(prj->code, pcode);
   printf("Testing %s; latitudes%3d to%4d, reporting tolerance%8.1e deg.\n",
     prj->code, north, south, tol);
 
-  dlngmx = 0.0;
-  dlatmx = 0.0;
+  double dlngmx = 0.0;
+  double dlatmx = 0.0;
 
   prjset(prj);
-  for (lat = north; lat >= south; lat--) {
-    lat1 = (double)lat;
 
-    for (j = 0, lng = -180; lng <= 180; lng++, j++) {
+  int    nFail = 0;
+  int    stat1[361], stat2[361];
+  double lat2[361], lng1[361], lng2[361], x[361], y[361];
+  for (int lat = north; lat >= south; lat--) {
+    double lat1 = (double)lat;
+
+    for (int j = 0, lng = -180; lng <= 180; lng++, j++) {
       lng1[j] = (double)lng;
     }
 
@@ -250,7 +246,7 @@ int projex(
       continue;
     }
 
-    for (j = 0; j < 361; j++) {
+    for (int j = 0; j < 361; j++) {
       if (stat1[j]) continue;
 
       if (stat2[j]) {
@@ -264,10 +260,10 @@ int projex(
         continue;
       }
 
-      dlng = fabs(lng2[j] - lng1[j]);
+      double dlng = fabs(lng2[j] - lng1[j]);
       if (dlng > 180.0) dlng = fabs(dlng-360.0);
       if (abs(lat) != 90 && dlng > dlngmx) dlngmx = dlng;
-      dlat = fabs(lat2[j] - lat1);
+      double dlat = fabs(lat2[j] - lat1);
       if (dlat > dlatmx) dlatmx = dlat;
 
       if (dlat > tol) {
@@ -297,9 +293,9 @@ int projex(
 
 
   // Test closure in the neighbourhood of the reference point.
-  r = 1.0;
+  double r = 1.0, x1[25], y1[25];
   x1[12] = y1[12] = 0.0;
-  for (i = 0; i < 12; i++) {
+  for (int i = 0; i < 12; i++) {
     x1[i] = -r;
     y1[i] = -r;
     x1[24-i] = r;
@@ -308,6 +304,8 @@ int projex(
     r /= 10.0;
   }
 
+  int    statr[25][25], status;
+  double latr[25][25], lngr[25][25], x2[25][25], y2[25][25];
   if ((status = prj->prjx2s(prj, 25, 25, 1, 1, x1, y1, lngr[0], latr[0],
                             statr[0]))) {
     printf("   %3s(X2S) ERROR: %s\n", pcode, prj_errmsg[status]);
@@ -317,12 +315,12 @@ int projex(
     printf("   %3s(S2X) ERROR: %s\n", pcode, prj_errmsg[status]);
 
   } else {
-    drmax = 0.0;
-    for (j = 0; j < 25; j++) {
-      for (i = 0; i < 25; i++) {
-        dx = x2[j][i] - x1[i];
-        dy = y2[j][i] - y1[j];
-        dr = sqrt(dx*dx + dy*dy);
+    double drmax = 0.0;
+    for (int j = 0; j < 25; j++) {
+      for (int i = 0; i < 25; i++) {
+        double dx = x2[j][i] - x1[i];
+        double dy = y2[j][i] - y1[j];
+        double dr = sqrt(dx*dx + dy*dy);
 
         if (dr > drmax) drmax = dr;
         if (dr > tol) {
