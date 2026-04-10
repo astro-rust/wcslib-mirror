@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel2.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tcel2.c,v 8.6.1.2 2026/04/10 13:10:44 mcalabre Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -42,21 +42,13 @@
 int main()
 
 {
-  char   answer[16], ctrl, text[128];
-  int    ci, crval1, crval1_j, crval2, crval2_i, first, ilat, ilng, iprj, j,
-         k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361], status;
-  float  xr[512], yr[512];
-  double alpha_p, lat[181], lng[361], phi[361], theta[361], x[361], y[361];
-  struct celprm native, celestial;
-
-
   printf(
   "Testing WCSLIB celestial coordinate transformation routines (tcel2.c)\n"
   "---------------------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of cel status return values:\n");
-  for (status = 1; status <= 6; status++) {
+  for (int status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, cel_errmsg[status]);
   }
 
@@ -103,6 +95,7 @@ int main()
 
 
   // PGPLOT initialization.
+  char text[128];
   strcpy(text, "/xwindow");
   cpgbeg(0, text, 1, 1);
 
@@ -124,9 +117,10 @@ int main()
   cpgsch(0.8f);
 
 
-  ctrl = 'n';
-  for (iprj = 0; iprj < 4; iprj++) {
+  char ctrl = 'n';
+  for (int iprj = 0; iprj < 4; iprj++) {
     // Initialize.
+    struct celprm native, celestial;
     celini(&native);
     celini(&celestial);
 
@@ -185,16 +179,17 @@ int main()
     celestial.prj.pv[2] = native.prj.pv[2];
 
     // Loop over CRVAL2, CRVAL1 and LONPOLE.
-    crval1_j  = -180;
-    crval2_i  =   45;
-    lonpole_i =   15;
-    lonpole_j = -180;
+    int crval1_j  = -180;
+    int crval2_i  =   45;
+    int lonpole_i =   15;
+    int lonpole_j = -180;
+    int crval1, crval2, lonpole;
     for (crval2 = -90; crval2 <=  90; crval2 += crval2_i) {
       for (crval1 = -180; crval1 <= 180; crval1 += 90) {
-        first = 1;
+        int first = 1;
         for (lonpole = -180; lonpole <= 180; lonpole += lonpole_i) {
           // lonpole = 999;
-          latpole = 999;
+          int latpole = 999;
 
           // if (crval2 < 0) latpole = -999;
           // if (crval2 > 0) latpole =  999;
@@ -267,17 +262,20 @@ int main()
           }
           cpgtext(-40.0f, -239.0f, text);
 
-
           // Draw the native graticule in the background (dark green).
           cpgsci(8);
 
+          int    stat[361];
+          float  xr[512], yr[512];
+          double lat[181], lng[361], phi[361], theta[361], x[361], y[361];
+
           // Draw native meridians of longitude.
-          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
             lat[j] = (double)ilat;
           }
 
-          phi_p = nint(celestial.ref[2]);
-          for (ilng = -180; ilng <= 180; ilng += 15) {
+          int phi_p = nint(celestial.ref[2]);
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
             lng[0] = (double)ilng;
             if (ilng == -180) lng[0] = -179.99;
             if (ilng ==  180) lng[0] =  179.99;
@@ -290,8 +288,8 @@ int main()
 
             cels2x(&native, 1, 181, 1, 1, lng, lat, phi, theta, x, y, stat);
 
-            k = 0;
-            for (j = 0; j < 181; j++) {
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -311,17 +309,17 @@ int main()
           // Draw native parallels of latitude.
           lng[0]   = -179.99;
           lng[360] =  179.99;
-          for (j = 1, ilng = -179; ilng < 180; ilng++, j++) {
+          for (int j = 1, ilng = -179; ilng < 180; ilng++, j++) {
             lng[j] = (double)ilng;
           }
 
-          for (ilat = -90; ilat <= 90; ilat += 15) {
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
             lat[0] = (double)ilat;
 
             cels2x(&native, 361, 1, 1, 1, lng, lat, phi, theta, x, y, stat);
 
-            k = 0;
-            for (j = 0; j < 361; j++) {
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -351,14 +349,14 @@ int main()
 
 
           // Draw a colour-coded celestial coordinate graticule.
-          ci = 1;
+          int ci = 1;
 
           // Draw celestial meridians of longitude.
-          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
             lat[j] = (double)ilat;
           }
 
-          for (ilng = -180; ilng <= 180; ilng += 15) {
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
             lng[0] = (double)ilng;
 
             // Cycle through colours with the prime meridian in yellow.
@@ -374,8 +372,8 @@ int main()
             cels2x(&celestial, 1, 181, 1, 1, lng, lat, phi, theta, x, y,
                    stat);
 
-            k = 0;
-            for (j = 0; j < 181; j++) {
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -401,12 +399,12 @@ int main()
           }
 
           // Draw celestial parallels of latitude.
-          for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+          for (int j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
             lng[j] = (double)ilng;
           }
 
           ci = 1;
-          for (ilat = -90; ilat <= 90; ilat += 15) {
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
             lat[0] = (double)ilat;
 
             // Cycle through colours with the prime meridian in yellow.
@@ -422,8 +420,8 @@ int main()
             cels2x(&celestial, 361, 1, 1, 1, lng, lat, phi, theta, x, y,
                    stat);
 
-            k = 0;
-            for (j = 0; j < 361; j++) {
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -479,6 +477,7 @@ int main()
           // Mark zero celestial longitude expected for "change of origin"
           // case with a thick yellow circle.
           if (celestial.euler[1] == 0.0 || celestial.euler[1] == 180.0) {
+            double alpha_p;
             if (celestial.theta0 == 90.0) {
               alpha_p = celestial.ref[0];
             } else if (fabs(celestial.ref[1]) == 90.0) {
@@ -525,6 +524,7 @@ int main()
 
           } else {
             printf("Next, skip, break, continue, exit [%c]: ", ctrl);
+            char answer[16];
             if (fgets(answer, 16, stdin) == 0) answer[0] = 0;
 
             if (strchr("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
