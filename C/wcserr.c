@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.c,v 8.6.1.2 2026/04/04 13:47:07 mcalabre Exp $
+  $Id: wcserr.c,v 8.6.1.3 2026/04/10 03:58:24 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -188,7 +188,7 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
     if (src->msg) {
       size_t msglen = strlen(src->msg) + 1;
       if ((dst->msg = malloc(msglen))) {
-        strcpy(dst->msg, src->msg);
+        strncpy(dst->msg, src->msg, msglen);
       }
     }
   }
