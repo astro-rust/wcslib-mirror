@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tfitshdr.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tfitshdr.c,v 8.6.1.2 2026/04/10 13:25:51 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -51,24 +51,6 @@
 int main()
 
 {
-  char infile[] = "fitshdr.fits";
-  char text[80];
-  int  i, j, k, nkeyrec, nkeyids, nreject, status;
-  struct fitskey *keys, *kptr;
-  struct fitskeyid keyids[8];
-#if defined HAVE_CFITSIO && defined DO_CFITSIO
-  char *header;
-  fitsfile *fptr;
-#else
-  char keyrec[81], header[288001];
-  int  end;
-  FILE *fptr;
-#endif
-
-  struct wcsprm *wcs;
-  int  ctrl, nwcs, relax;
-
-
   // Set line buffering in case stdout is redirected to a file, otherwise
   // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
@@ -77,14 +59,17 @@ int main()
          "---------------------------------------------\n\n");
 
   // Read in the FITS header.
-#if defined HAVE_CFITSIO && defined DO_CFITSIO
-  status = 0;
+  char infile[] = "fitshdr.fits";
+  int nkeyrec, status = 0;
 
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
+  fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) {
     fits_report_error(stderr, status);
     return 1;
   }
 
+  char *header;
   if (fits_hdr2str(fptr, 0, NULL, 0, &header, &nkeyrec, &status)) {
     fits_report_error(stderr, status);
     return 1;
@@ -92,16 +77,18 @@ int main()
 
   fits_close_file(fptr, &status);
 #else
+  FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     printf("ERROR opening %s\n", infile);
     return 1;
   }
 
-  k = 0;
-  end = 0;
+  char keyrec[81], header[288001];
+  int k = 0;
+  int end = 0;
   nkeyrec = 0;
-  for (j = 0; j < 100; j++) {
-    for (i = 0; i < 36; i++) {
+  for (int j = 0; j < 100; j++) {
+    for (int i = 0; i < 36; i++) {
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -125,8 +112,10 @@ int main()
 
 
   // Cull recognized, syntactically valid WCS keyrecords from the header.
-  relax = WCSHDR_all;
-  ctrl = -1;
+  int relax = WCSHDR_all;
+  int ctrl = -1;
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, relax, ctrl, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
@@ -139,6 +128,8 @@ int main()
 
 
   // Specific keywords to be located or culled.
+  int nkeyids = 7;
+  struct fitskeyid keyids[8];
   strcpy(keyids[0].name, "SIMPLE  ");
   strcpy(keyids[1].name, "BITPIX  ");
   strcpy(keyids[2].name, "NAXIS   ");
@@ -146,17 +137,17 @@ int main()
   strcpy(keyids[4].name, "HISTORY ");
   strcpy(keyids[5].name, "        ");
   strcpy(keyids[6].name, "END     ");
-  nkeyids = 7;
 
   if (nkeyids) {
     printf("\nThe following keyrecords will not be listed:\n");
-    for (i = 0; i < nkeyids; i++) {
+    for (int i = 0; i < nkeyids; i++) {
       printf("  \"%8s\"\n", keyids[i].name);
     }
   }
 
 
   // Parse the header.
+  struct fitskey *keys;
   if ((status = fitshdr(header, nkeyrec, nkeyids, keyids, &nreject, &keys))) {
     printf("fitskey ERROR %d: %s.\n", status, fitshdr_errmsg[status]);
   }
@@ -167,8 +158,8 @@ int main()
   // Report the results.
   printf("\n%d header keyrecords parsed by fitshdr(), %d rejected:\n\n",
     nkeyrec, nreject);
-  kptr = keys;
-  for (i = 0; i < nkeyrec; i++, kptr++) {
+  struct fitskey *kptr = keys;
+  for (int i = 0; i < nkeyrec; i++, kptr++) {
     // Skip syntactically valid keyrecords that were indexed.
     if (kptr->keyno < 0 && !kptr->status) continue;
 
@@ -177,6 +168,7 @@ int main()
                               kptr->type);
 
     // Format the keyvalue for output.
+    char text[80];
     switch (abs(kptr->type)%10) {
     case 1:
       // Logical.
@@ -203,8 +195,8 @@ int main()
        break;
     case 4:
       // Very long integer.
-      k = 0;
-      for (j = 7; j > 0; j--) {
+      int k = 0;
+      for (int j = 7; j > 0; j--) {
         if (kptr->keyvalue.l[j]) {
           k = j;
           break;
@@ -212,7 +204,7 @@ int main()
       }
 
       sprintf(text, "%+d", kptr->keyvalue.l[k]);
-      for (j = k-1; j >= 0; j--) {
+      for (int j = k-1; j >= 0; j--) {
         sprintf(text+strlen(text), "%09d", abs(kptr->keyvalue.l[j]));
       }
 
@@ -261,7 +253,7 @@ int main()
 
   // Print indexes.
   printf("\n\nIndexes of selected keywords:\n");
-  for (i = 0; i < nkeyids; i++) {
+  for (int i = 0; i < nkeyids; i++) {
     printf("%-8s%5d%5d%5d", keyids[i].name, keyids[i].count, keyids[i].idx[0],
       keyids[i].idx[1]);
 
