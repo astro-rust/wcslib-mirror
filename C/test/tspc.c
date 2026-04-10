@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspc.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tspc.c,v 8.6.1.2 2026/04/10 15:40:33 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
@@ -66,9 +66,9 @@ int main()
 
 
   // PGPLOT initialization.
-  char text[80];
-  strcpy(text, "/xwindow");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[16];
+  strncpy(devtyp, "/xwindow", 16);
+  cpgbeg(0, devtyp, 1, 1);
 
   int    naxisj = NSPEC;
   double crpixj = naxisj/2 + 1;
@@ -253,7 +253,7 @@ int closure (
   spc.restwav = restwav;
   strncpy(spc.type, ctypeS, 4);
   spc.type[4] = '\0';
-  strcpy(spc.code, ctypeS+5);
+  strncpy(spc.code, ctypeS+5, 4);
 
   // Convert the first to the second.
   int    stat1[NSPEC], stat2[NSPEC];
@@ -329,8 +329,8 @@ int closure (
   cpgsci(1);
   cpgbox("ABNTS", 0.0f, 0, "BNTS", 0.0f, 0);
   spctyp(ctypeS, 0x0, 0x0, sname, units, 0x0, 0x0, 0x0);
-  sprintf(ylab, "%s - correction [%s]", sname, units);
-  sprintf(title, "%s:  CRVALk + w [%s]", ctypeS, units);
+  snprintf(ylab, 80, "%s - correction [%s]", sname, units);
+  snprintf(title, 80, "%s:  CRVALk + w [%s]", ctypeS, units);
   cpglab("Pixel coordinate", ylab, title);
 
   cpgaxis("N", 0.0f, ymax, (float)naxisj, ymax, xmin, xmax, 0.0f, 0, -0.5f,
