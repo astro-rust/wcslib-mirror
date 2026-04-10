@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsfix.c,v 8.6.1.3 2026/04/10 09:03:47 mcalabre Exp $
+  $Id: wcsfix.c,v 8.6.1.4 2026/04/10 09:23:11 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -267,7 +267,7 @@ static void write_date(char buf[32], int hour, int minute, double sec)
 
 {
   char ctmp[32];
-  wcsutil_double2str(ctmp, "%04.1f", sec);
+  wcsutil_double2str(ctmp, 32, "%04.1f", sec);
   snprintf(buf, 32, "T%.2d:%.2d:%.5s", hour, minute, ctmp);
 }
 

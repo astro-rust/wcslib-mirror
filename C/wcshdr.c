@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.6.1.3 2026/04/10 09:07:46 mcalabre Exp $
+  $Id: wcshdr.c,v 8.6.1.4 2026/04/10 09:23:47 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -571,7 +571,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Reference pixel coordinates.
   if (dofmt) wcshdo_format('G', naxis, wcs->crpix, format);
   for (int j = 0; j < naxis; j++) {
-    wcsutil_double2str(keyvalue, format, wcs->crpix[j]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->crpix[j]);
     wcshdo_util(ctrl, "CRPIX", "CRP", WCSHDO_CRPXna, "CRPX", 0, j+1, 0, alt,
       colnum, colax, keyvalue, "Pixel coordinate of reference point", nkeyrec,
       header, &status);
@@ -588,7 +588,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         if (wcs->pc[k] == 0.0) continue;
       }
 
-      wcsutil_double2str(keyvalue, format, wcs->pc[k]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->pc[k]);
       wcshdo_util(ctrl, "PC", bintab ? "PC" : "P", WCSHDO_TPCn_ka,
         bintab ? 0x0 : "PC", i+1, j+1, 0, alt, colnum, colax,
         keyvalue, "Coordinate transformation matrix element",
@@ -599,7 +599,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Coordinate increment at reference point.
   if (dofmt) wcshdo_format('G', naxis, wcs->cdelt, format);
   for (int i = 0; i < naxis; i++) {
-    wcsutil_double2str(keyvalue, format, wcs->cdelt[i]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->cdelt[i]);
     comment[0] = '\0';
     if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
     strcat(comment, "Coordinate increment at reference point");
@@ -816,7 +816,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Coordinate value at reference point.
   for (int i = 0; i < naxis; i++) {
     if (dofmt) wcshdo_format('G', 1, wcs->crval+i, format);
-    wcsutil_double2str(keyvalue, format, wcs->crval[i]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->crval[i]);
     comment[0] = '\0';
     if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
     strcat(comment, "Coordinate value at reference point");
@@ -827,7 +827,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Parameter values.
   if (dofmt) strncpy(format, "%20.12G", 16);
   for (int k = 0; k < wcs->npv; k++) {
-    wcsutil_double2str(keyvalue, format, (wcs->pv[k]).value);
+    wcsutil_double2str(keyvalue, 96, format, (wcs->pv[k]).value);
     if ((wcs->pv[k]).i == (wcs->lng + 1)) {
       switch ((wcs->pv[k]).m) {
       case 1:
@@ -881,27 +881,27 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Celestial and spectral transformation parameters.
   if (!undefined(wcs->lonpole)) {
-    wcsutil_double2str(keyvalue, format, wcs->lonpole);
+    wcsutil_double2str(keyvalue, 96, format, wcs->lonpole);
     wcshdo_util(ctrl, "LONPOLE", "LONP", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[deg] Native longitude of celestial pole", nkeyrec, header,
       &status);
   }
 
   if (!undefined(wcs->latpole)) {
-    wcsutil_double2str(keyvalue, format, wcs->latpole);
+    wcsutil_double2str(keyvalue, 96, format, wcs->latpole);
     wcshdo_util(ctrl, "LATPOLE", "LATP", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[deg] Native latitude of celestial pole", nkeyrec, header,
       &status);
   }
 
   if (wcs->restfrq != 0.0) {
-    wcsutil_double2str(keyvalue, format, wcs->restfrq);
+    wcsutil_double2str(keyvalue, 96, format, wcs->restfrq);
     wcshdo_util(ctrl, "RESTFRQ", "RFRQ", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[Hz] Line rest frequency", nkeyrec, header, &status);
   }
 
   if (wcs->restwav != 0.0) {
-    wcsutil_double2str(keyvalue, format, wcs->restwav);
+    wcsutil_double2str(keyvalue, 96, format, wcs->restwav);
     wcshdo_util(ctrl, "RESTWAV", "RWAV", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[Hz] Line rest wavelength", nkeyrec, header, &status);
   }
@@ -927,7 +927,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     for (int i = 0; i < naxis; i++) {
       if (undefined(wcs->crder[i])) continue;
 
-      wcsutil_double2str(keyvalue, format, wcs->crder[i]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->crder[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Random error in coordinate");
@@ -941,7 +941,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     for (int i = 0; i < naxis; i++) {
       if (undefined(wcs->csyer[i])) continue;
 
-      wcsutil_double2str(keyvalue, format, wcs->csyer[i]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->csyer[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
       strcat(comment, "Systematic error in coordinate");
@@ -955,7 +955,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     for (int i = 0; i < naxis; i++) {
       if (undefined(wcs->czphs[i])) continue;
 
-      wcsutil_double2str(keyvalue, format, wcs->czphs[i]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->czphs[i]);
       snprintf(comment, 128, "[%s] Time at zero point of phase axis",
         timeunit);
       wcshdo_util(ctrl, "CZPHS", "CZP", WCSHDO_CNAMna, "CZPH", i+1, 0, 0,
@@ -968,7 +968,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     for (int i = 0; i < naxis; i++) {
       if (undefined(wcs->cperi[i])) continue;
 
-      wcsutil_double2str(keyvalue, format, wcs->cperi[i]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->cperi[i]);
       snprintf(comment, 128, "[%s] Period of phase axis", timeunit);
       wcshdo_util(ctrl, "CPERI", "CPR", WCSHDO_CNAMna, "CPER", i+1, 0, 0,
         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
@@ -1032,7 +1032,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Fiducial (reference) time.
   if (wcs->mjdref[0] == 0.0 && wcs->mjdref[1] == 0.0) {
     // MJD of fiducial time (simplified if it takes its default value).
-    wcsutil_double2str(keyvalue, format, 0.0);
+    wcsutil_double2str(keyvalue, 96, format, 0.0);
     wcshdo_util(ctrl, "MJDREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[d] MJD of fiducial time", nkeyrec, header, &status);
 
@@ -1047,7 +1047,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     if (wcs->mjdref[1] == 0.0) {
       // MJD of fiducial time (no fractional part).
       if (!undefined(wcs->mjdref[0])) {
-        wcsutil_double2str(keyvalue, format, wcs->mjdref[0]);
+        wcsutil_double2str(keyvalue, 96, format, wcs->mjdref[0]);
         wcshdo_util(ctrl, "MJDREF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "[d] MJD of fiducial time", nkeyrec, header, &status);
       }
@@ -1055,7 +1055,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     } else {
       // MJD of fiducial time, integer part.
       if (!undefined(wcs->mjdref[0])) {
-        wcsutil_double2str(keyvalue, format, wcs->mjdref[0]);
+        wcsutil_double2str(keyvalue, 96, format, wcs->mjdref[0]);
         wcshdo_util(ctrl, "MJDREFI", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "[d] MJD of fiducial time, integer part", nkeyrec,
           header, &status);
@@ -1063,7 +1063,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
       // MJD of fiducial time, fractional part.
       if (!undefined(wcs->mjdref[1])) {
-        wcsutil_double2str(keyvalue, format, wcs->mjdref[1]);
+        wcsutil_double2str(keyvalue, 96, format, wcs->mjdref[1]);
         wcshdo_util(ctrl, "MJDREFF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "[d] MJD of fiducial time, fractional part", nkeyrec,
           header, &status);
@@ -1073,7 +1073,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Clock correction.
   if (!undefined(wcs->timeoffs)) {
-    wcsutil_double2str(keyvalue, format, wcs->timeoffs);
+    wcsutil_double2str(keyvalue, 96, format, wcs->timeoffs);
     snprintf(comment, 128, "[%s] Clock correction", timeunit);
     wcshdo_util(ctrl, "TIMEOFFS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, comment, nkeyrec, header, &status);
@@ -1099,21 +1099,21 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // MJD of observation.
   if (!undefined(wcs->mjdobs)) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdobs);
+    wcsutil_double2str(keyvalue, 96, format, wcs->mjdobs);
     wcshdo_util(ctrl, "MJD-OBS", "MJDOB", 0, 0x0, 0, 0, 0, ' ', colnum, colax,
       keyvalue, "[d] MJD of observation", nkeyrec, header, &status);
   }
 
   // Julian epoch of observation.
   if (!undefined(wcs->jepoch)) {
-    wcsutil_double2str(keyvalue, format, wcs->jepoch);
+    wcsutil_double2str(keyvalue, 96, format, wcs->jepoch);
     wcshdo_util(ctrl, "JEPOCH", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[a] Julian epoch of observation", nkeyrec, header, &status);
   }
 
   // Besselian epoch of observation.
   if (!undefined(wcs->bepoch)) {
-    wcsutil_double2str(keyvalue, format, wcs->bepoch);
+    wcsutil_double2str(keyvalue, 96, format, wcs->bepoch);
     wcshdo_util(ctrl, "BEPOCH", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[a] Besselian epoch of observation", nkeyrec, header,
       &status);
@@ -1129,14 +1129,14 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // MJD at start of observation.
   if (!undefined(wcs->mjdbeg)) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdbeg);
+    wcsutil_double2str(keyvalue, 96, format, wcs->mjdbeg);
     wcshdo_util(ctrl, "MJD-BEG", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[d] MJD at start of observation", nkeyrec, header, &status);
   }
 
   // Time elapsed at start since fiducial time.
   if (!undefined(wcs->tstart)) {
-    wcsutil_double2str(keyvalue, format, wcs->tstart);
+    wcsutil_double2str(keyvalue, 96, format, wcs->tstart);
     snprintf(comment, 128, "[%s] Time elapsed since fiducial time at start",
       timeunit);
     wcshdo_util(ctrl, "TSTART", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
@@ -1153,7 +1153,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // MJD at midpoint of observation.
   if (!undefined(wcs->mjdavg)) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdavg);
+    wcsutil_double2str(keyvalue, 96, format, wcs->mjdavg);
     wcshdo_util(ctrl, "MJD-AVG", "MJDA", 0, 0x0, 0, 0, 0, ' ', colnum, colax,
       keyvalue, "[d] MJD at midpoint of observation", nkeyrec, header,
       &status);
@@ -1169,14 +1169,14 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // MJD at end of observation.
   if (!undefined(wcs->mjdend)) {
-    wcsutil_double2str(keyvalue, format, wcs->mjdend);
+    wcsutil_double2str(keyvalue, 96, format, wcs->mjdend);
     wcshdo_util(ctrl, "MJD-END", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[d] MJD at end of observation", nkeyrec, header, &status);
   }
 
   // Time elapsed at end since fiducial time.
   if (!undefined(wcs->tstop)) {
-    wcsutil_double2str(keyvalue, format, wcs->tstop);
+    wcsutil_double2str(keyvalue, 96, format, wcs->tstop);
     snprintf(comment, 128, "[%s] Time elapsed since fiducial time at end",
       timeunit);
     wcshdo_util(ctrl, "TSTOP", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
@@ -1185,7 +1185,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Exposure (integration) time.
   if (!undefined(wcs->xposure)) {
-    wcsutil_double2str(keyvalue, format, wcs->xposure);
+    wcsutil_double2str(keyvalue, 96, format, wcs->xposure);
     snprintf(comment, 128, "[%s] Exposure (integration) time", timeunit);
     wcshdo_util(ctrl, "XPOSURE", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, comment, nkeyrec, header, &status);
@@ -1193,7 +1193,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Elapsed time (start to stop).
   if (!undefined(wcs->telapse)) {
-    wcsutil_double2str(keyvalue, format, wcs->telapse);
+    wcsutil_double2str(keyvalue, 96, format, wcs->telapse);
     snprintf(comment, 128, "[%s] Elapsed time (start to stop)", timeunit);
     wcshdo_util(ctrl, "TELAPSE", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, comment, nkeyrec, header, &status);
@@ -1203,7 +1203,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Systematic error in time measurements.
   if (!undefined(wcs->timsyer)) {
-    wcsutil_double2str(keyvalue, format, wcs->timsyer);
+    wcsutil_double2str(keyvalue, 96, format, wcs->timsyer);
     snprintf(comment, 128, "[%s] Systematic error in time measurements",
       timeunit);
     wcshdo_util(ctrl, "TIMSYER", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
@@ -1212,7 +1212,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Relative error in time measurements.
   if (!undefined(wcs->timrder)) {
-    wcsutil_double2str(keyvalue, format, wcs->timrder);
+    wcsutil_double2str(keyvalue, 96, format, wcs->timrder);
     snprintf(comment, 128, "[%s] Relative error in time measurements",
       timeunit);
     wcshdo_util(ctrl, "TIMRDER", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
@@ -1221,7 +1221,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Time resolution.
   if (!undefined(wcs->timedel)) {
-    wcsutil_double2str(keyvalue, format, wcs->timedel);
+    wcsutil_double2str(keyvalue, 96, format, wcs->timedel);
     snprintf(comment, 128, "[%s] Time resolution", timeunit);
     wcshdo_util(ctrl, "TIMEDEL", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, comment, nkeyrec, header, &status);
@@ -1229,7 +1229,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Reference position of timestamp in binned data.
   if (!undefined(wcs->timepixr)) {
-    wcsutil_double2str(keyvalue, format, wcs->timepixr);
+    wcsutil_double2str(keyvalue, 96, format, wcs->timepixr);
     wcshdo_util(ctrl, "TIMEPIXR", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "Reference position of timestamp in binned data", nkeyrec,
       header, &status);
@@ -1244,7 +1244,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
     char obsgeo[16] = "OBSGEO-?", obsg[8] = "OBSG?", xyz[] = "XYZ";
     for (int k = 0; k < 3; k++) {
-      wcsutil_double2str(keyvalue, format, wcs->obsgeo[k]);
+      wcsutil_double2str(keyvalue, 96, format, wcs->obsgeo[k]);
       snprintf(comment, 128, "[m] observatory %c-coordinate", xyz[k]);
       obsgeo[7] = xyz[k];
       obsg[4]   = xyz[k];
@@ -1257,17 +1257,17 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       !undefined(wcs->obsgeo[4]) &&
       !undefined(wcs->obsgeo[5])) {
 
-    wcsutil_double2str(keyvalue, format, wcs->obsgeo[3]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->obsgeo[3]);
     wcshdo_util(ctrl, "OBSGEO-L", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[deg] IAU(1976) observatory longitude", nkeyrec, header,
       &status);
 
-    wcsutil_double2str(keyvalue, format, wcs->obsgeo[4]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->obsgeo[4]);
     wcshdo_util(ctrl, "OBSGEO-B", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[deg] IAU(1976) observatory latitude", nkeyrec, header,
       &status);
 
-    wcsutil_double2str(keyvalue, format, wcs->obsgeo[5]);
+    wcsutil_double2str(keyvalue, 96, format, wcs->obsgeo[5]);
     wcshdo_util(ctrl, "OBSGEO-L", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[m]   IAU(1976) observatory height", nkeyrec, header,
       &status);
@@ -1289,7 +1289,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Equinox of equatorial coordinate system.
   if (!undefined(wcs->equinox)) {
-    wcsutil_double2str(keyvalue, format, wcs->equinox);
+    wcsutil_double2str(keyvalue, 96, format, wcs->equinox);
     wcshdo_util(ctrl, "EQUINOX", "EQUI", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[yr] Equinox of equatorial coordinates", nkeyrec, header,
       &status);
@@ -1313,14 +1313,14 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Observer's velocity towards source.
   if (!undefined(wcs->velosys)) {
-    wcsutil_double2str(keyvalue, format, wcs->velosys);
+    wcsutil_double2str(keyvalue, 96, format, wcs->velosys);
     wcshdo_util(ctrl, "VELOSYS", "VSYS", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[m/s] Velocity towards source", nkeyrec, header, &status);
   }
 
   // Redshift of the source.
   if (!undefined(wcs->zsource)) {
-    wcsutil_double2str(keyvalue, format, wcs->zsource);
+    wcsutil_double2str(keyvalue, 96, format, wcs->zsource);
     wcshdo_util(ctrl, "ZSOURCE", "ZSOU", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "Redshift of the source", nkeyrec, header, &status);
   }
@@ -1335,7 +1335,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   // Velocity orientation angle.
   if (!undefined(wcs->velangl)) {
-    wcsutil_double2str(keyvalue, format, wcs->velangl);
+    wcsutil_double2str(keyvalue, 96, format, wcs->velangl);
     wcshdo_util(ctrl, "VELANGL", "VANG", 0, 0x0, 0, 0, 0, alt, colnum, colax,
       keyvalue, "[deg] Velocity orientation angle", nkeyrec, header, &status);
   }
@@ -1345,26 +1345,26 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   struct auxprm *aux;
   if ((aux = wcs->aux)) {
     if (!undefined(aux->rsun_ref)) {
-      wcsutil_double2str(keyvalue, format, aux->rsun_ref);
+      wcsutil_double2str(keyvalue, 96, format, aux->rsun_ref);
       wcshdo_util(ctrl, "RSUN_REF", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Solar radius", nkeyrec, header, &status);
     }
 
     if (!undefined(aux->dsun_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->dsun_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->dsun_obs);
       wcshdo_util(ctrl, "DSUN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Distance from centre of Sun to observer", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->crln_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->crln_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->crln_obs);
       wcshdo_util(ctrl, "CRLN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[deg] Carrington heliographic lng of observer", nkeyrec,
         header, &status);
 
       if (!undefined(aux->hglt_obs)) {
-        wcsutil_double2str(keyvalue, format, aux->hglt_obs);
+        wcsutil_double2str(keyvalue, 96, format, aux->hglt_obs);
         wcshdo_util(ctrl, "CRLT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "[deg] Heliographic latitude of observer", nkeyrec,
           header, &status);
@@ -1372,13 +1372,13 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     }
 
     if (!undefined(aux->hgln_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->hgln_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->hgln_obs);
       wcshdo_util(ctrl, "HGLN_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[deg] Stonyhurst heliographic lng of observer", nkeyrec,
         header, &status);
 
       if (!undefined(aux->hglt_obs)) {
-        wcsutil_double2str(keyvalue, format, aux->hglt_obs);
+        wcsutil_double2str(keyvalue, 96, format, aux->hglt_obs);
         wcshdo_util(ctrl, "HGLT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "[deg] Heliographic latitude of observer", nkeyrec,
           header, &status);
@@ -1386,42 +1386,42 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     }
 
     if (!undefined(aux->a_radius)) {
-      wcsutil_double2str(keyvalue, format, aux->a_radius);
+      wcsutil_double2str(keyvalue, 96, format, aux->a_radius);
       wcshdo_util(ctrl, "A_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Object ellipsoid semi-major axis", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->b_radius)) {
-      wcsutil_double2str(keyvalue, format, aux->b_radius);
+      wcsutil_double2str(keyvalue, 96, format, aux->b_radius);
       wcshdo_util(ctrl, "B_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Object ellipsoid semi-intermediate axis", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->c_radius)) {
-      wcsutil_double2str(keyvalue, format, aux->c_radius);
+      wcsutil_double2str(keyvalue, 96, format, aux->c_radius);
       wcshdo_util(ctrl, "C_RADIUS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Object ellipsoid semi-minor axis", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->blon_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->blon_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->blon_obs);
       wcshdo_util(ctrl, "BLON_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[deg] Bodycentric longitude of observer", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->blat_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->blat_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->blat_obs);
       wcshdo_util(ctrl, "BLAT_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[deg] Bodycentric latitude of observer", nkeyrec,
         header, &status);
     }
 
     if (!undefined(aux->bdis_obs)) {
-      wcsutil_double2str(keyvalue, format, aux->bdis_obs);
+      wcsutil_double2str(keyvalue, 96, format, aux->bdis_obs);
       wcshdo_util(ctrl, "BDIS_OBS", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         keyvalue, "[m] Bodycentric distance of observer", nkeyrec,
         header, &status);
@@ -1445,7 +1445,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       for (int idp = 0; idp < dis->ndp; idp++, ikeyp++) {
         cp = strchr(ikeyp->field, '.') + 1;
         if (strncmp(cp, "SIP.", 4) != 0) continue;
-        wcsutil_double2str(keyvalue, "%20.13E", dpkeyd(ikeyp));
+        wcsutil_double2str(keyvalue, 96, "%20.13E", dpkeyd(ikeyp));
 
         int kpi = 15;
         while (kp0 < kpi && keyvalue[kpi] == '0') kpi--;
@@ -1498,7 +1498,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         strncpy(term+p, "yyyyyyyyy", q);
         term[p+q] = '\0';
 
-        wcsutil_double2str(keyvalue, format, keyval);
+        wcsutil_double2str(keyvalue, 96, format, keyval);
         snprintf(comment, 128, "SIP distortion coefficient: %s", term);
         wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, comment, nkeyrec, header, &status);
@@ -1506,7 +1506,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
       if (dis->maxdis[j] != 0.0) {
         strncpy(keyword+2, "DMAX", 14);
-        wcsutil_double2str(keyvalue, "%20.3f", dis->maxdis[j]);
+        wcsutil_double2str(keyvalue, 96, "%20.3f", dis->maxdis[j]);
         wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, "Maximum value of distortion function", nkeyrec,
           header, &status);
@@ -1551,7 +1551,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         strncpy(term+p, "yyyyyyyyy", q);
         term[p+q] = '\0';
 
-        wcsutil_double2str(keyvalue, format, keyval);
+        wcsutil_double2str(keyvalue, 96, format, keyval);
         snprintf(comment, 128, "SIP inverse coefficient: %s", term);
         wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
           keyvalue, comment, nkeyrec, header, &status);
@@ -1607,7 +1607,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           if (keyval == 1.0) {
             snprintf(keyvalue, 96, fmt01, "1.0");
           } else {
-            wcsutil_double2str(keyvalue, format, keyval);
+            wcsutil_double2str(keyvalue, 96, format, keyval);
           }
           wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
             keyvalue, comment, nkeyrec, header, &status);
@@ -1717,7 +1717,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         for (int jhat = 0; jhat < Nhat; jhat++) {
           if (dis->offset[j][jhat] == 0.0) continue;
 
-          wcsutil_double2str(ctemp, format, dis->offset[j][jhat]);
+          wcsutil_double2str(ctemp, 32, format, dis->offset[j][jhat]);
           snprintf(keyvalue, 96, "'OFFSET.%d: %s'", jhat+1, ctemp);
           snprintf(comment, 128, "Variable %d renormalization offset",
             jhat+1);
@@ -1731,7 +1731,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         for (int jhat = 0; jhat < Nhat; jhat++) {
           if (dis->scale[j][jhat] == 1.0) continue;
 
-          wcsutil_double2str(ctemp, format, dis->scale[j][jhat]);
+          wcsutil_double2str(ctemp, 32, format, dis->scale[j][jhat]);
           snprintf(keyvalue, 96, "'SCALE.%d: %s'", jhat+1, ctemp);
           snprintf(comment, 128, "Variable %d renormalization scale", jhat+1);
 
@@ -1767,7 +1767,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               } else if (dparm[idp] == 1.0) {
                 snprintf(ctemp, 32, fmt01, "1.0");
               } else {
-                wcsutil_double2str(ctemp, format, dparm[idp]);
+                wcsutil_double2str(ctemp, 32, format, dparm[idp]);
               }
 
               if (idp < 3) {
@@ -1793,7 +1793,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             if (dparm[idp] == 1.0) {
               snprintf(ctemp, 32, fmt01, "1.0");
             } else {
-              wcsutil_double2str(ctemp, format, dparm[idp]);
+              wcsutil_double2str(ctemp, 32, format, dparm[idp]);
             }
 
             int m = idp;
@@ -1827,7 +1827,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           for (int idp = iparm[I_TPDNCO]; idp < iparm[I_NDPARM]; idp++) {
             if (dparm[idp] == 0.0) continue;
 
-            wcsutil_double2str(ctemp, format, dparm[idp]);
+            wcsutil_double2str(ctemp, 32, format, dparm[idp]);
             int m = idp - iparm[I_TPDNCO];
             snprintf(keyvalue, 96, "'TPD.REV.%d:%s %s'", m, (m<10)?" ":"",
               ctemp);
@@ -1877,7 +1877,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               } else if (keyval == 0.5) {
                 strcat(kp, " 0.5'");
               } else {
-                wcsutil_double2str(kp, "%21.13E", keyval);
+                size_t ksize = (keyvalue + 96) - kp;
+                wcsutil_double2str(kp, ksize, "%21.13E", keyval);
                 strcat(keyvalue, "'");
               }
 
@@ -1938,7 +1939,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
                 size_t ksize = (keyvalue + 96) - kp;
                 snprintf(kp, ksize, "%20d", (int)keyval);
               } else {
-                wcsutil_double2str(kp, "%20.13f", keyval);
+                size_t ksize = (keyvalue + 96) - kp;
+                wcsutil_double2str(kp, ksize, "%20.13f", keyval);
               }
 
               int p;
@@ -1951,7 +1953,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               }
 
             } else {
-              wcsutil_double2str(kp, "%20.13E", keyval);
+                size_t ksize = (keyvalue + 96) - kp;
+              wcsutil_double2str(kp, ksize, "%20.13E", keyval);
               snprintf(comment, 128, "Poly term %d: coefficient", m);
             }
             strcat(keyvalue, "'");
@@ -2023,7 +2026,7 @@ static void wcshdo_format(
     // Double precision has at least 15 significant digits, and up to 17:
     // http://en.wikipedia.org/wiki/Double-precision_floating-point_format
     char cval[24];
-    wcsutil_double2str(cval, "%21.14E", val[i]);
+    wcsutil_double2str(cval, 24, "%21.14E", val[i]);
 
     int cpi = 16;
     while (2 < cpi && cval[cpi] == '0') cpi--;
