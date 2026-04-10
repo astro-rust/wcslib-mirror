@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj1.c,v 8.6.1.2 2026/04/10 14:56:15 mcalabre Exp $
+  $Id: tprj1.c,v 8.6.1.3 2026/04/10 14:59:14 mcalabre Exp $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -217,7 +217,7 @@ int projex(
   // projection parameters.
   // prj->r0 = R2D;
 
-  strcpy(prj->code, pcode);
+  strncpy(prj->code, pcode, 4);
   printf("Testing %s; latitudes%3d to%4d, reporting tolerance%8.1e deg.\n",
     prj->code, north, south, tol);
 
