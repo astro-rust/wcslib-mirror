@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.2 2026/04/05 08:43:34 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.3 2026/04/10 06:38:13 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -683,8 +683,8 @@ int wcsinit(
   wcs->wtb  = 0x0;
 
   // Reset derived values.
-  strcpy(wcs->lngtyp, "    ");
-  strcpy(wcs->lattyp, "    ");
+  strncpy(wcs->lngtyp, "    ", 8);
+  strncpy(wcs->lattyp, "    ", 8);
   wcs->lng  = -1;
   wcs->lat  = -1;
   wcs->spec = -1;
@@ -1438,7 +1438,7 @@ int wcssub(
 
           *dpdst = *dpsrc;
           char ctmp[16];
-          sprintf(ctmp, "%d", j+1);
+          snprintf(ctmp, 16, "%d", j+1);
           dpdst->field[2] = ctmp[0];
           dpdst->j = j+1;
 
@@ -1447,10 +1447,11 @@ int wcssub(
 
           if (strncmp(fp, "NAXES", 6) == 0) {
             for (int jhat = 0; jhat < Nhat; jhat++) {
-              strcpy(dpdst->field, dpsrc->field);
+              strncpy(dpdst->field, dpsrc->field, 72);
               dpdst->field[2] = ctmp[0];
               fp = strchr(dpdst->field, '.') + 1;
-              sprintf(fp, "AXIS.%d", jhat+1);
+              size_t fsize = (dpdst->field + 72) - fp;
+              snprintf(fp, fsize, "AXIS.%d", jhat+1);
               dpdst->j = j+1;
               dpdst->type = 0;
               dpdst->value.i = map[axmap[jhat]];
@@ -2605,22 +2606,22 @@ int wcsset(struct wcsprm *wcs)
       if (strncmp(wcsprj->code, "TPU", 3) == 0) {
         // Prior distortion.
         lindist(1, wcslin, dis, ndpmax);
-        strcpy(dpq, "DP");
+        strncpy(dpq, "DP", 16);
       } else {
         // Sequent distortion.
         lindist(2, wcslin, dis, ndpmax);
-        strcpy(dpq, "DQ");
+        strncpy(dpq, "DQ", 16);
       }
 
       // Yes, the distortion type is "TPV" even for TPU.
-      strcpy(dis->dtype[wcs->lng], "TPV");
-      strcpy(dis->dtype[wcs->lat], "TPV");
+      strncpy(dis->dtype[wcs->lng], "TPV", 72);
+      strncpy(dis->dtype[wcs->lat], "TPV", 72);
 
       // Keep the keywords in axis-order to aid debugging.
       struct dpkey *keyp = dis->dp;
       dis->ndp = 0;
 
-      sprintf(dpq+2, "%d", wcs->lng+1);
+      snprintf(dpq+2, 14, "%d", wcs->lng+1);
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
@@ -2629,13 +2630,13 @@ int wcsset(struct wcsprm *wcs)
       // Copy distortion parameters for the longitude axis.
       for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lng+1) continue;
-        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+        snprintf(keyp->field, 72, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
         dis->ndp++;
       }
 
       // Now the latitude axis.
-      sprintf(dpq+2, "%d", wcs->lat+1);
+      snprintf(dpq+2, 14, "%d", wcs->lat+1);
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
@@ -2643,7 +2644,7 @@ int wcsset(struct wcsprm *wcs)
 
       for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lat+1) continue;
-        sprintf(keyp->field, "%s.TPV.%d", dpq, wcs->pv[k].m);
+        snprintf(keyp->field, 72, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
         dis->ndp++;
       }
@@ -2662,24 +2663,24 @@ int wcsset(struct wcsprm *wcs)
       }
 
       wcs->npv = n;
-      strcpy(wcsprj->code, "TAN");
+      strncpy(wcsprj->code, "TAN", 4);
 
       // As the PVi_ma have now been erased, ctype must be reset to prevent
       // this translation from re-occurring if wcsset() is called again.
-      strcpy(wcs->ctype[wcs->lng]+5, "TAN");
-      strcpy(wcs->ctype[wcs->lat]+5, "TAN");
+      strncpy(wcs->ctype[wcs->lng]+5, "TAN", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "TAN", 4);
 
     } else if (strncmp(wcsprj->code, "TNX", 3) == 0) {
       // The WAT distortion should already have been encoded in disseq.
-      strcpy(wcsprj->code, "TAN");
-      strcpy(wcs->ctype[wcs->lng]+5, "TAN");
-      strcpy(wcs->ctype[wcs->lat]+5, "TAN");
+      strncpy(wcsprj->code, "TAN", 4);
+      strncpy(wcs->ctype[wcs->lng]+5, "TAN", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "TAN", 4);
 
     } else if (strncmp(wcsprj->code, "ZPX", 3) == 0) {
       // The WAT distortion should already have been encoded in disseq.
-      strcpy(wcsprj->code, "ZPN");
-      strcpy(wcs->ctype[wcs->lng]+5, "ZPN");
-      strcpy(wcs->ctype[wcs->lat]+5, "ZPN");
+      strncpy(wcsprj->code, "ZPN", 4);
+      strncpy(wcs->ctype[wcs->lng]+5, "ZPN", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "ZPN", 4);
     }
 
     // PVi_ma keyvalues.
@@ -2732,7 +2733,7 @@ int wcsset(struct wcsprm *wcs)
       wcscel->offset = 1;
       wcscel->phi0   = 0.0;
       wcscel->theta0 = wcs->crval[wcs->lat];
-      strcpy(wcsprj->code, "SFL");
+      strncpy(wcsprj->code, "SFL", 4);
 
     } else if (strncmp(wcs->ctype[wcs->lng]+5, "NCP", 3) == 0) {
       // Convert NCP to SIN.
@@ -2741,7 +2742,7 @@ int wcsset(struct wcsprm *wcs)
           "Invalid projection: NCP blows up on the equator");
       }
 
-      strcpy(wcsprj->code, "SIN");
+      strncpy(wcsprj->code, "SIN", 4);
       wcsprj->pv[1] = 0.0;
       wcsprj->pv[2] = cosd(wcscel->ref[1])/sind(wcscel->ref[1]);
     }
@@ -2790,8 +2791,8 @@ int wcsset(struct wcsprm *wcs)
                           0x0, 0x0, err))) {
       return status;
     }
-    strcpy(wcsspc->type, stype);
-    strcpy(wcsspc->code, scode);
+    strncpy(wcsspc->type, stype, 8);
+    strncpy(wcsspc->code, scode, 4);
 
     // CRVALia, RESTFRQa, and RESTWAVa keyvalues.
     wcsspc->crval = wcs->crval[wcs->spec];
@@ -2888,11 +2889,11 @@ int wcsset(struct wcsprm *wcs)
       strcmp(wcs->lngtyp, "HLON") == 0) {
     if (wcs->radesys[0] == '\0') {
       if (undefined(wcs->equinox)) {
-        strcpy(wcs->radesys, "ICRS");
+        strncpy(wcs->radesys, "ICRS", 72);
       } else if (wcs->equinox < 1984.0) {
-        strcpy(wcs->radesys, "FK4");
+        strncpy(wcs->radesys, "FK4", 72);
       } else {
-        strcpy(wcs->radesys, "FK5");
+        strncpy(wcs->radesys, "FK5", 72);
       }
 
     } else if (strcmp(wcs->radesys, "ICRS")  == 0 ||
@@ -3039,8 +3040,8 @@ static int wcs_types(struct wcsprm *wcs)
     // Translate AIPS spectral types for spctyp().
     char specsys[9];
     if (spcaips(ctypei, wcs->velref, ctypei, specsys) == 0) {
-      strcpy(wcs->ctype[i], ctypei);
-      if (wcs->specsys[0] == '\0') strcpy(wcs->specsys, specsys);
+      strncpy(wcs->ctype[i], ctypei, 72);
+      if (wcs->specsys[0] == '\0') strncpy(wcs->specsys, specsys, 72);
     }
 
     // Process linear axes.
@@ -3057,7 +3058,7 @@ static int wcs_types(struct wcsprm *wcs)
         wcs->types[i] += 2000;
         if (wcs->lng < 0) {
           wcs->lng = i;
-          strcpy(wcs->lngtyp, ctypei);
+          strncpy(wcs->lngtyp, ctypei, 8);
         }
 
       } else if (strcmp(ctypei,   "DEC") == 0 ||
@@ -3067,7 +3068,7 @@ static int wcs_types(struct wcsprm *wcs)
         wcs->types[i] += 2001;
         if (wcs->lat < 0) {
           wcs->lat = i;
-          strcpy(wcs->lattyp, ctypei);
+          strncpy(wcs->lattyp, ctypei, 8);
         }
 
       } else if (strcmp(ctypei, "CUBEFACE") == 0) {
@@ -3141,44 +3142,44 @@ static int wcs_types(struct wcsprm *wcs)
     wcs->types[i] = 2200;
     if (*pcode == '\0') {
       // The first of the two celestial axes.
-      sprintf(pcode, "%.3s", ctypei+5);
+      snprintf(pcode, 4, "%.3s", ctypei+5);
 
       if (strncmp(ctypei, "RA--", 4) == 0) {
         wcs->lng = i;
-        strcpy(wcs->lngtyp, "RA");
-        strcpy(wcs->lattyp, "DEC");
+        strncpy(wcs->lngtyp, "RA", 8);
+        strncpy(wcs->lattyp, "DEC", 8);
         ndx = &wcs->lat;
-        sprintf(requir, "DEC--%s", pcode);
+        snprintf(requir, 16, "DEC--%s", pcode);
       } else if (strncmp(ctypei, "DEC-", 4) == 0) {
         wcs->lat = i;
-        strcpy(wcs->lngtyp, "RA");
-        strcpy(wcs->lattyp, "DEC");
+        strncpy(wcs->lngtyp, "RA", 8);
+        strncpy(wcs->lattyp, "DEC", 8);
         ndx = &wcs->lng;
-        sprintf(requir, "RA---%s", pcode);
+        snprintf(requir, 16, "RA---%s", pcode);
       } else if (strncmp(ctypei+1, "LON", 3) == 0) {
         wcs->lng = i;
-        sprintf(wcs->lngtyp, "%cLON", ctypei[0]);
-        sprintf(wcs->lattyp, "%cLAT", ctypei[0]);
+        snprintf(wcs->lngtyp, 8, "%cLON", ctypei[0]);
+        snprintf(wcs->lattyp, 8, "%cLAT", ctypei[0]);
         ndx = &wcs->lat;
-        sprintf(requir, "%s-%s", wcs->lattyp, pcode);
+        snprintf(requir, 16, "%s-%s", wcs->lattyp, pcode);
       } else if (strncmp(ctypei+1, "LAT", 3) == 0) {
         wcs->lat = i;
-        sprintf(wcs->lngtyp, "%cLON", ctypei[0]);
-        sprintf(wcs->lattyp, "%cLAT", ctypei[0]);
+        snprintf(wcs->lngtyp, 8, "%cLON", ctypei[0]);
+        snprintf(wcs->lattyp, 8, "%cLAT", ctypei[0]);
         ndx = &wcs->lng;
-        sprintf(requir, "%s-%s", wcs->lngtyp, pcode);
+        snprintf(requir, 16, "%s-%s", wcs->lngtyp, pcode);
       } else if (strncmp(ctypei+2, "LN", 2) == 0) {
         wcs->lng = i;
-        sprintf(wcs->lngtyp, "%c%cLN", ctypei[0], ctypei[1]);
-        sprintf(wcs->lattyp, "%c%cLT", ctypei[0], ctypei[1]);
+        snprintf(wcs->lngtyp, 8, "%c%cLN", ctypei[0], ctypei[1]);
+        snprintf(wcs->lattyp, 8, "%c%cLT", ctypei[0], ctypei[1]);
         ndx = &wcs->lat;
-        sprintf(requir, "%s-%s", wcs->lattyp, pcode);
+        snprintf(requir, 16, "%s-%s", wcs->lattyp, pcode);
       } else if (strncmp(ctypei+2, "LT", 2) == 0) {
         wcs->lat = i;
-        sprintf(wcs->lngtyp, "%c%cLN", ctypei[0], ctypei[1]);
-        sprintf(wcs->lattyp, "%c%cLT", ctypei[0], ctypei[1]);
+        snprintf(wcs->lngtyp, 8, "%c%cLN", ctypei[0], ctypei[1]);
+        snprintf(wcs->lattyp, 8, "%c%cLT", ctypei[0], ctypei[1]);
         ndx = &wcs->lng;
-        sprintf(requir, "%s-%s", wcs->lngtyp, pcode);
+        snprintf(requir, 16, "%s-%s", wcs->lngtyp, pcode);
       } else {
         // Unrecognized celestial type.
         wcs->types[i] = -1;
@@ -3306,12 +3307,12 @@ static int wcs_units(struct wcsprm *wcs)
     switch (wcs->types[i]/1000) {
     case 2:
       // Celestial axis.
-      strcpy(units, "deg");
+      strncpy(units, "deg", 16);
       break;
 
     case 3:
       // Spectral axis.
-      strncpy(ctype, wcs->ctype[i], 8);
+      strncpy(ctype, wcs->ctype[i], 9);
       ctype[8] = '\0';
       spctyp(ctype, 0x0, 0x0, 0x0, units, 0x0, 0x0, 0x0);
       break;
@@ -3349,11 +3350,11 @@ static int wcs_units(struct wcsprm *wcs)
           }
         }
 
-        strcpy(wcs->cunit[i], units);
+        strncpy(wcs->cunit[i], units, 72);
       }
 
     } else {
-      strcpy(wcs->cunit[i], units);
+      strncpy(wcs->cunit[i], units, 72);
     }
   }
 
@@ -4905,7 +4906,7 @@ int wcssptr(
   wcs->cdelt[j] = cdelt;
   wcs->crval[j] = crval;
   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
-  strcpy(wcs->ctype[j], ctype);
+  strncpy(wcs->ctype[j], ctype, 72);
 
   // This keeps things tidy if the spectral axis is linear.
   spcfree(&(wcs->spc));
