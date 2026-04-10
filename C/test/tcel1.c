@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel1.c,v 8.6.1.2 2026/04/10 12:51:02 mcalabre Exp $
+  $Id: tcel1.c,v 8.6.1.3 2026/04/10 13:29:43 mcalabre Exp $
 *=============================================================================
 *
 * tcel1 tests the spherical projection driver routines supplied with WCSLIB by
@@ -60,7 +60,7 @@ int main()
   native.ref[1] = 0.0;
 
   // Set up Bonne's projection with conformal latitude at +35.
-  strcpy(native.prj.code, "BON");
+  strncpy(native.prj.code, "BON", 4);
   native.prj.pv[1] = 35.0;
 
 
@@ -72,7 +72,7 @@ int main()
 
   // PGPLOT initialization.
   char text[80];
-  strcpy(text, "/xwindow");
+  strncpy(text, "/xwindow", 80);
   cpgbeg(0, text, 1, 1);
 
   // Define pen colours.
@@ -125,16 +125,16 @@ int main()
         cpgeras();
 
         // Write a descriptive title.
-        sprintf(text, "Bonne's projection (BON) - 15 degree graticule");
+        snprintf(text, 80, "Bonne's projection (BON) - 15 degree graticule");
         printf("\n%s\n", text);
         cpgtext(-180.0f, -100.0f, text);
 
-        sprintf(text, "centred on celestial coordinates (%7.2f,%6.2f)",
+        snprintf(text, 80, "centred on celestial coordinates (%7.2f,%6.2f)",
           celestial.ref[0], celestial.ref[1]);
         printf("%s\n", text);
         cpgtext (-180.0f, -110.0f, text);
 
-        sprintf(text, "with north celestial pole at native coordinates "
+        snprintf(text, 80, "with north celestial pole at native coordinates "
           "(%7.2f,%7.2f)", celestial.ref[2], celestial.ref[3]);
         printf("%s\n", text);
         cpgtext(-180.0f, -120.0f, text);

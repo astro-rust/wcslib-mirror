@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel2.c,v 8.6.1.2 2026/04/10 13:10:44 mcalabre Exp $
+  $Id: tcel2.c,v 8.6.1.3 2026/04/10 13:33:56 mcalabre Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -96,7 +96,7 @@ int main()
 
   // PGPLOT initialization.
   char text[128];
-  strcpy(text, "/xwindow");
+  strncpy(text, "/xwindow", 128);
   cpgbeg(0, text, 1, 1);
 
   // Define pen colours.
@@ -127,7 +127,7 @@ int main()
     // Reference coordinates for the native graticule.
     if (iprj == 0) {
       // Set up a zenithal equidistant projection.
-      strcpy(native.prj.code, "ARC");
+      strncpy(native.prj.code, "ARC", 4);
 
       native.ref[0] =   0.0;
       native.ref[1] =  90.0;
@@ -138,7 +138,7 @@ int main()
 
     } else if (iprj == 1) {
       // Set up a conic equidistant projection.
-      strcpy(native.prj.code, "COD");
+      strncpy(native.prj.code, "COD", 4);
       native.prj.pv[1] = 45.0;
       native.prj.pv[2] = 25.0;
 
@@ -151,7 +151,7 @@ int main()
 
     } else if (iprj == 2) {
       // Set up a Sanson-Flamsteed projection as Bonne's equatorial.
-      strcpy(native.prj.code, "BON");
+      strncpy(native.prj.code, "BON", 4);
       native.prj.pv[1] = 0.0;
 
       native.ref[0] = 0.0;
@@ -163,7 +163,7 @@ int main()
 
     } else if (iprj == 3) {
       // Set up a polyconic projection.
-      strcpy(native.prj.code, "PCO");
+      strncpy(native.prj.code, "PCO", 4);
 
       native.ref[0] = 0.0;
       native.ref[1] = 0.0;
@@ -174,7 +174,7 @@ int main()
     }
 
     // Copy projection parameters.
-    strcpy(celestial.prj.code, native.prj.code);
+    strncpy(celestial.prj.code, native.prj.code, 4);
     celestial.prj.pv[1] = native.prj.pv[1];
     celestial.prj.pv[2] = native.prj.pv[2];
 
@@ -211,18 +211,19 @@ int main()
           cpgsci(2);
 
           // Write parameter summary.
-          sprintf(text, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, %+3.3d)",
-            crval1, crval2, lonpole);
+          snprintf(text, 128, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, "
+            "%+3.3d)", crval1, crval2, lonpole);
           cpgtext(-180.0f, 200.0f, text);
 
           // Skip invalid values of LONPOLE.
           if (celset(&celestial)) {
-            sprintf(text, "INVALID VALUE OF LONPOLE (= %+3.3d)", lonpole);
+            snprintf(text, 128, "INVALID VALUE OF LONPOLE (= %+3.3d)",
+              lonpole);
             cpgtext(-90.0f, 0.0f, text);
 
-            sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
-               "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
-               nint(celestial.theta0));
+            snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+              "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
+              nint(celestial.theta0));
             cpgtext(-180.0f, -200.0f, text);
 
             if (ctrl == 's' || ctrl == 'S') {
@@ -234,31 +235,31 @@ int main()
           }
 
           // Write parameters.
-          sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+          snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
             "(%+3.3d, %+2.2d) - green circle with red centre",
             native.prj.code, nint(celestial.phi0),
             nint(celestial.theta0));
           cpgtext(-180.0f, -200.0f, text);
 
-          sprintf(text, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed grid"
-            " lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
+          snprintf(text, 128, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed "
+            "grid lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
           cpgtext(-180.0f, -213.0f, text);
 
-          sprintf(text, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
+          snprintf(text, 128, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
             "(%+3.3d, %+2.2d) - open green circle", lonpole, latpole,
             nint(celestial.ref[2]), nint(celestial.ref[3]));
           cpgtext(-180.0f, -226.0f, text);
 
-          sprintf(text, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
+          snprintf(text, 128, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
             nint(celestial.euler[0]), nint(90.0-celestial.euler[1]));
           cpgtext(-180.0f, -239.0f, text);
 
           if (celestial.latpreq == 0) {
-            sprintf(text, "(LATPOLE not required.)");
+            snprintf(text, 128, "(LATPOLE not required.)");
           } else if (celestial.latpreq == 1) {
-            sprintf(text, "(LATPOLE disambiguates.)");
+            snprintf(text, 128, "(LATPOLE disambiguates.)");
           } else if (celestial.latpreq == 2) {
-            sprintf(text, "(LATPOLE IS DEFINITIVE.)");
+            snprintf(text, 128, "(LATPOLE IS DEFINITIVE.)");
           }
           cpgtext(-40.0f, -239.0f, text);
 
