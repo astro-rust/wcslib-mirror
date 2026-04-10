@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspcaips.c,v 8.6.1.2 2026/04/10 15:45:26 mcalabre Exp $
+  $Id: tspcaips.c,v 8.6.1.3 2026/04/10 15:46:06 mcalabre Exp $
 *=============================================================================
 *
 * tspcaips does a quick test of spcaips().  Not part of the official test
@@ -40,7 +40,7 @@ int main()
 
   for (int i = 0; i < 3; i++) {
     for (int j = 0; j < 4; j++) {
-      sprintf(ctypeA, "%s%s", ctypes[i], frames[j]);
+      snprintf(ctypeA, 9, "%s%s", ctypes[i], frames[j]);
 
       for (int v1 = 0; v1 <= 8; v1++) {
         int velref = v1;
