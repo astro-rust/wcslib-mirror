@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj2.c,v 8.6.1.2 2026/04/10 15:16:10 mcalabre Exp $
+  $Id: tprj2.c,v 8.6.1.3 2026/04/10 15:19:46 mcalabre Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.
@@ -60,7 +60,7 @@ int main()
 
   // PGPLOT initialization.
   char devtyp[16];
-  strcpy(devtyp, "/xwindow");
+  strncpy(devtyp, "/xwindow", 16);
   cpgbeg(0, devtyp, 1, 1);
 
   // Define pen colours.
@@ -75,8 +75,8 @@ int main()
   cpgscr(8, 0.30f, 0.50f, 0.30f);
 
   char fmt1[80], fmt2[80];
-  strcpy(fmt1, "\n%s projection\n");
-  strcpy(fmt2, "\n%s projection\nParameters:");
+  strncpy(fmt1, "\n%s projection\n", 80);
+  strncpy(fmt2, "\n%s projection\nParameters:", 80);
 
   struct prjprm prj;
   prjini(&prj);
@@ -266,7 +266,7 @@ void prjplt(
   struct prjprm *prj)
 
 {
-  strcpy(prj->code, pcode);
+  strncpy(prj->code, pcode, 4);
   printf("Plotting %s; latitudes%3d to%4d.\n", prj->code, north, south);
 
   cpgask(0);
@@ -282,7 +282,7 @@ void prjplt(
     cpgenv(-335.0f, 65.0f, -200.0f, 200.0f, 1, -2);
     cpgsci(2);
 
-    sprintf(text,"%s - 15 degree graticule", pcode);
+    snprintf(text, 80, "%s - 15 degree graticule", pcode);
     cpgtext(-340.0f, -220.0f, text);
 
     cpgsci(8);
@@ -310,7 +310,7 @@ void prjplt(
   } else {
     cpgenv(-200.0f, 200.0f, -200.0f, 200.0f, 1, -2);
     cpgsci(2);
-    sprintf(text,"%s - 15 degree graticule", pcode);
+    snprintf(text, 80, "%s - 15 degree graticule", pcode);
     cpgtext(-240.0f, -220.0f, text);
 
     if (prj->category == HEALPIX) {
