@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: fitshdr_f.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: fitshdr_f.c,v 8.6.1.2 2026/04/10 11:19:32 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -195,7 +195,7 @@ int keyget_(
       // 64-bit integer.
       *nc = 3;
 #ifdef WCSLIB_INT64
-      sprintf(text, "%28.27lld", keyp->keyvalue.k);
+      snprintf(text, 32, "%28.27lld", keyp->keyvalue.k);
       sscanf(text+1, "%9d%9d%9d", ivalp+2, ivalp+1, ivalp);
       if (*text == '-') {
         ivalp[0] *= -1;
