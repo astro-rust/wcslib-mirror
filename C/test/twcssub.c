@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcssub.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcssub.c,v 8.6.1.2 2026/04/11 16:02:39 mcalabre Exp $
 *=============================================================================
 *
 * twcssub tests wcssub() which extracts the coordinate description for a
@@ -68,27 +68,27 @@ int main()
   struct pscard PS[NPS];
   PS[0].i = 3;				// Table latitude on axis 3.
   PS[0].m = 0;				// Parameter number 0.
-  strcpy(PS[0].value, "WCSTAB");	// PS3_0 (EXTNAME).
+  strncpy(PS[0].value, "WCSTAB", 72);	// PS3_0 (EXTNAME).
 
   PS[1].i = 3;				// Table latitude on axis 3.
   PS[1].m = 1;				// Parameter number 1.
-  strcpy(PS[1].value, "COORDS");	// PS3_1 (TTYPEn for coord array).
+  strncpy(PS[1].value, "COORDS", 72);	// PS3_1 (TTYPEn for coord array).
 
   PS[2].i = 3;				// Table latitude on axis 3.
   PS[2].m = 2;				// Parameter number 2.
-  strcpy(PS[2].value, "LATIDX");	// PS3_2 (TTYPEn for index array).
+  strncpy(PS[2].value, "LATIDX", 72);	// PS3_2 (TTYPEn for index array).
 
   PS[3].i = 4;				// Table latitude on axis 4.
   PS[3].m = 0;				// Parameter number 0.
-  strcpy(PS[3].value, "WCSTAB");	// PS4_0 (EXTNAME).
+  strncpy(PS[3].value, "WCSTAB", 72);	// PS4_0 (EXTNAME).
 
   PS[4].i = 4;				// Table latitude on axis 4.
   PS[4].m = 1;				// Parameter number 1.
-  strcpy(PS[4].value, "COORDS");	// PS4_1 (TTYPEn for coord array).
+  strncpy(PS[4].value, "COORDS", 72);	// PS4_1 (TTYPEn for coord array).
 
   PS[5].i = 4;				// Table latitude on axis 4.
   PS[5].m = 2;				// Parameter number 2.
-  strcpy(PS[5].value, "LNGIDX");	// PS4_2 (TTYPEn for index array).
+  strncpy(PS[5].value, "LNGIDX", 72);	// PS4_2 (TTYPEn for index array).
 
   struct pvcard PV[NPV];
   PV[0].i = 3;				// Table latitude on axis 3.
@@ -176,9 +176,9 @@ int main()
   }
 
   for (int i = 0; i < NAXIS; i++) {
-    strcpy(wcs.cunit[i], &CUNIT[i][0]);
-    strcpy(wcs.ctype[i], &CTYPE[i][0]);
-    strcpy(wcs.cname[i], &CNAME[i][0]);
+    strncpy(wcs.cunit[i], &CUNIT[i][0], 72);
+    strncpy(wcs.ctype[i], &CTYPE[i][0], 72);
+    strncpy(wcs.cname[i], &CNAME[i][0], 72);
   }
 
   for (int i = 0; i < NAXIS; i++) {
