@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tdis1.c,v 8.6.1.2 2026/04/11 14:58:11 mcalabre Exp $
+  $Id: tdis1.c,v 8.6.1.3 2026/04/11 15:01:20 mcalabre Exp $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -544,8 +544,8 @@ int tpv2poly(struct wcsprm *wcs)
 
 
   // The asterisk after the name prevents translation to TPD.
-  sprintf(dis->dtype[0], "Polynomial*");
-  sprintf(dis->dtype[1], "Polynomial*");
+  strncpy(dis->dtype[0], "Polynomial*", 72);
+  strncpy(dis->dtype[1], "Polynomial*", 72);
 
   struct dpkey *keyp = dis->dp;
   for (int i = 1; i <= 2; i++) {
@@ -562,7 +562,7 @@ int tpv2poly(struct wcsprm *wcs)
 
     // Distortion parameters for axis i.
     char dqi[16];
-    sprintf(dqi, "DQ%d", i);
+    snprintf(dqi, 16, "DQ%d", i);
     dpfill(keyp++, dqi, "NAXES",  i, 0, 2, 0.0);
     dpfill(keyp++, dqi, "AXIS.1", i, 0, (i==1)?1:2, 0.0);
     dpfill(keyp++, dqi, "AXIS.2", i, 0, (i==1)?2:1, 0.0);
@@ -584,7 +584,7 @@ int tpv2poly(struct wcsprm *wcs)
     for (int k = 0; k < wcs->npv; k++) {
       if (wcs->pv[k].i != i) continue;
 
-      sprintf(dqifield, "%s.TERM.%d", dqi, ++nterms);
+      snprintf(dqifield, 40, "%s.TERM.%d", dqi, ++nterms);
       dpfill(keyp++, dqifield, "COEFF", i, 1, 0, wcs->pv[k].value);
 
       int m = wcs->pv[k].m;
@@ -606,8 +606,8 @@ int tpv2poly(struct wcsprm *wcs)
 
 
   // TPV now becomes TAN.
-  strcpy(wcs->ctype[0]+5, "TAN");
-  strcpy(wcs->ctype[1]+5, "TAN");
+  strncpy(wcs->ctype[0]+5, "TAN", 4);
+  strncpy(wcs->ctype[1]+5, "TAN", 4);
   wcs->npv = 0;
 
   return 0;
