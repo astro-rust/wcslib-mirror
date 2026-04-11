@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcstab.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcstab.c,v 8.6.1.2 2026/04/11 16:23:38 mcalabre Exp $
 *=============================================================================
 *
 * twcstab tests wcstab() and also provides sample code for using it in
@@ -49,12 +49,6 @@ double lcprng();
 int main()
 
 {
-  char *header;
-  int  i, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
-  fitsfile *fptr;
-  struct wcsprm *wcs;
-
-
   // Set line buffering in case stdout is redirected to a file, otherwise
   // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
@@ -69,7 +63,12 @@ int main()
   }
 
   // Open the FITS test file and read the primary header.
+  int status = 0;
+  fitsfile *fptr;
   fits_open_file(&fptr, "wcstab.fits", READONLY, &status);
+
+  int  nkeyrec;
+  char *header;
   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec,
                              &status))) {
     fits_report_error(stderr, status);
@@ -82,6 +81,8 @@ int main()
   //-------------------------------------------------------------------------
 
   // Parse the primary header of the FITS file.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, WCSHDR_all, 2, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
@@ -95,8 +96,9 @@ int main()
   }
 
   // Translate non-standard WCS keyvalues.
+  int stat[NWCSFIX];
   if ((status = wcsfix(7, 0, wcs, stat))) {
-    for (i = 0; i < NWCSFIX; i++) {
+    for (int i = 0; i < NWCSFIX; i++) {
       if (stat[i] > 0) {
         fprintf(stderr, "wcsfix ERROR %d: %s.\n", status,
                 wcsfix_errmsg[stat[i]]);
@@ -161,16 +163,8 @@ int create_input()
                      2001.59234, 2001.59239, 2002.18265, 2002.18301};
   double tindex[] = {0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0};
 
-  char   keyrec[84];
-  int    status;
-  size_t iz;
-  long   dummy, firstelem, k1, k2, p1, p2, p3;
-  float  array[2*K1*K2], *fp, image[256];
-  double s, t, x1, x2, z, z1, z2;
-  FILE   *stream;
-  fitsfile *fptr;
-
   // Look for the input header keyrecords.
+  FILE *stream;
   if ((stream = fopen(infile+5, "r")) == 0x0) {
     if ((stream = fopen(infile, "r")) == 0x0) {
       printf("ERROR opening %s\n", infile);
@@ -179,16 +173,18 @@ int create_input()
   }
 
   // Create the FITS output file, deleting any pre-existing file.
-  status = 0;
+  int status = 0;
+  fitsfile *fptr;
   fits_create_file(&fptr, "!wcstab.fits", &status);
 
   // Convert header keyrecords to FITS.
+  char keyrec[84];
   while (fgets(keyrec, 82, stream) != NULL) {
     // Ignore meta-comments (copyright information, etc.).
     if (keyrec[0] == '#') continue;
 
     // Strip off the newline.
-    iz = strlen(keyrec) - 1;
+    size_t iz = strlen(keyrec) - 1;
     if (keyrec[iz] == '\n') keyrec[iz] = '\0';
 
     fits_write_record(fptr, keyrec, &status);
@@ -196,13 +192,14 @@ int create_input()
   fclose(stream);
 
   // Create and write some phoney image data.
-  firstelem = 1;
-  for (p3 = 0; p3 < NAXIS3; p3++) {
-    for (p2 = 0; p2 < NAXIS2; p2++) {
+  long firstelem = 1;
+  float image[256], *fp;
+  for (long p3 = 0; p3 < NAXIS3; p3++) {
+    for (long p2 = 0; p2 < NAXIS2; p2++) {
       fp = image;
-      s = (p3 + 1) * cos(0.2 * p2);
-      t = cos(0.8*p2);
-      for (p1 = 0; p1 < NAXIS1; p1++) {
+      double s = (p3 + 1) * cos(0.2 * p2);
+      double t = cos(0.8*p2);
+      for (long p1 = 0; p1 < NAXIS1; p1++) {
         // Do not adjust your set!
         *(fp++) = sin(0.1*(p1+p2) + s) * cos(0.4*p1) * t;
       }
@@ -218,6 +215,7 @@ int create_input()
      (char **)tunit1, NULL, &status);
 
   // Write EXTNAME and EXTVER near the top, after TFIELDS.
+  long dummy;
   fits_read_key_lng(fptr, "TFIELDS", &dummy, NULL, &status);
   fits_insert_key_str(fptr, "EXTNAME", "WCS-TABLE",
     "WCS Coordinate lookup table", &status);
@@ -230,17 +228,18 @@ int create_input()
     &status);
 
   // Plate carrée projection with a bit of noise for the sake of realism.
+  float array[2*K1*K2];
   fp = array;
-  for (k2 = 0; k2 < K2; k2++) {
-    for (k1 = 0; k1 < K1; k1++) {
+  for (long k2 = 0; k2 < K2; k2++) {
+    for (long k1 = 0; k1 < K1; k1++) {
       // Box-Muller transformation: uniform -> normal distribution.
-      x1 = lcprng();
-      x2 = lcprng();
+      double x1 = lcprng();
+      double x2 = lcprng();
       if (x1 == 0.0) x1 = 1.0;
-      z  = sqrt(-2.0 * log(x1));
+      double z  = sqrt(-2.0 * log(x1));
       x2 *= TWOPI;
-      z1 = z * cos(x2);
-      z2 = z * sin(x2);
+      double z1 = z * cos(x2);
+      double z2 = z * sin(x2);
 
       *(fp++) = refval[0] + span[0] * (k1/(K1-1.0) - 0.5) + z1 * sigma[0];
       *(fp++) = refval[1] + span[1] * (k2/(K2-1.0) - 0.5) + z2 * sigma[1];
@@ -249,13 +248,13 @@ int create_input()
   fits_write_col_flt(fptr, 1, 1L, 1L, 2*K1*K2, array, &status);
 
   fp = array;
-  for (k1 = 0; k1 < K1; k1++) {
+  for (long k1 = 0; k1 < K1; k1++) {
     *(fp++) = 4.0f * k1;
   }
   fits_write_col_flt(fptr, 2, 1L, 1L, K1, array, &status);
 
   fp = array;
-  for (k2 = 0; k2 < K2; k2++) {
+  for (long k2 = 0; k2 < K2; k2++) {
     *(fp++) = 4.0f * k2;
   }
   fits_write_col_flt(fptr, 3, 1L, 1L, K2, array, &status);
@@ -320,12 +319,9 @@ double lcprng()
 int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs)
 
 {
-  int    i1, i2, i3, k, naxis1, naxis2, naxis3, stat[8], status;
-  double phi[8], pixcrd[8][4], imgcrd[8][4], theta[8], world[8][4],
-         x1, x2, x3;
-
   // Initialize the wcsprm struct, also taking control of memory allocated by
   // fits_read_wcstab().
+  int status;
   if ((status = wcsset(wcs))) {
     fprintf(stderr, "wcsset ERROR %d: %s.\n", status, wcs_errmsg[status]);
     return 1;
@@ -335,19 +331,21 @@ int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs)
   if ((status = wcsprt(wcs))) return status;
 
   // Compute coordinates in the corners.
+  int naxis1, naxis2, naxis3;
   fits_read_key(fptr, TINT, "NAXIS1", &naxis1, NULL, &status);
   fits_read_key(fptr, TINT, "NAXIS2", &naxis2, NULL, &status);
   fits_read_key(fptr, TINT, "NAXIS3", &naxis3, NULL, &status);
 
-  k = 0;
-  x3 = 1.0f;
-  for (i3 = 0; i3 < 2; i3++) {
-    x2 = 0.5f;
+  int k = 0;
+  double x3 = 1.0f;
+  double pixcrd[8][4];
+  for (int i3 = 0; i3 < 2; i3++) {
+    double x2 = 0.5f;
 
-    for (i2 = 0; i2 < 2; i2++) {
-      x1 = 0.5f;
+    for (int i2 = 0; i2 < 2; i2++) {
+      double x1 = 0.5f;
 
-      for (i1 = 0; i1 < 2; i1++) {
+      for (int i1 = 0; i1 < 2; i1++) {
         pixcrd[k][0] = x1;
         pixcrd[k][1] = x2;
         pixcrd[k][2] = x3;
@@ -363,6 +361,8 @@ int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs)
     x3 = naxis3;
   }
 
+  int stat[8];
+  double imgcrd[8][4], phi[8], theta[8], world[8][4];
   if ((status = wcsp2s(wcs, 8, 4, pixcrd[0], imgcrd[0], phi, theta, world[0],
                        stat))) {
     fprintf(stderr, "\n\nwcsp2s ERROR %d: %s.\n", status,
