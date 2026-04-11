@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcsmix.c,v 8.6.1.2 2026/04/11 15:55:28 mcalabre Exp $
+  $Id: twcsmix.c,v 8.6.1.3 2026/04/11 15:59:40 mcalabre Exp $
 *=============================================================================
 *
 * twcsmix tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -86,8 +86,8 @@ int main()
 
 
   // PGPLOT initialization.
-  char devtyp[80];
-  strcpy(devtyp, "/xwindow");
+  char devtyp[16];
+  strncpy(devtyp, "/xwindow", 16);
   cpgbeg(0, devtyp, 1, 1);
 
   // Define pen colours.
@@ -735,19 +735,20 @@ double imax, imin, jmax, jmin;
 
   // Write a descriptive title.
   cpgsci(1);
+
   char text[80];
-  sprintf(text, "%s projection - 15 degree graticule", wcsprj->code);
+  snprintf(text, 80, "%s projection - 15 degree graticule", wcsprj->code);
   printf("\n\n%s\n", text);
   fjmin = jmin - 10.0;
   cpgtext(fimin, fjmin, text);
 
-  sprintf(text, "centered on celestial coordinates (%6.2f,%6.2f)",
+  snprintf(text, 80, "centered on celestial coordinates (%6.2f,%6.2f)",
     wcscel->ref[0], wcscel->ref[1]);
   printf("%s\n", text);
   fjmin = jmin - 20.0;
   cpgtext(fimin, fjmin, text);
 
-  sprintf(text, "with celestial pole at native coordinates (%7.2f,%7.2f)",
+  snprintf(text, 80, "with celestial pole at native coordinates (%7.2f,%7.2f)",
     wcscel->ref[2], wcscel->ref[3]);
   printf("%s\n", text);
   fjmin = jmin - 30.0;
@@ -794,7 +795,7 @@ struct wcsprm *wcs;
   }
 
   for (int i = 0; i < NAXIS; i++) {
-    strcpy(wcs->ctype[i], &CTYPE[i][0]);
+    strncpy(wcs->ctype[i], &CTYPE[i][0], 72);
   }
 
   for (int i = 0; i < NAXIS; i++) {
