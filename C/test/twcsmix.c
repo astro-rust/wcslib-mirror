@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcsmix.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcsmix.c,v 8.6.1.2 2026/04/11 15:55:28 mcalabre Exp $
 *=============================================================================
 *
 * twcsmix tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -75,23 +75,20 @@ struct pvcard PV[10];		// Projection parameters are set in main().
 int main()
 
 {
-  char   text[80];
-  register int status;
-
-
   printf("Testing WCSLIB wcsmix() routine (twcsmix.c)\n"
          "-------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of wcs status return values:\n");
-  for (status = 1; status <= 13; status++) {
+  for (int status = 1; status <= 13; status++) {
     printf("%4d: %s.\n", status, wcs_errmsg[status]);
   }
 
 
   // PGPLOT initialization.
-  strcpy(text, "/xwindow");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[80];
+  strcpy(devtyp, "/xwindow");
+  cpgbeg(0, devtyp, 1, 1);
 
   // Define pen colours.
   cpgscr(0, 0.00f, 0.00f, 0.00f);
@@ -244,17 +241,8 @@ void mixex(imin, imax, jmin, jmax)
 double imax, imin, jmax, jmin;
 
 {
-  int    doid, lat, lng, wcslat, wcslng, stat, status;
-  float  ipt[1], jpt[1];
-  double lng1, lat1, phi, theta;
-  double latspan[2], lngspan[2];
-  double img[4], pix1[4], pix2[4], pix3[4], world[4];
-  double pixlng, pixlat, *worldlat, *worldlng;
-  struct wcsprm wcs;
-  struct prjprm *wcsprj = &(wcs.cel.prj);
-
-
   // This routine simulates the actions of a FITS header parser.
+  struct wcsprm wcs;
   wcs.flag = -1;
   parser(&wcs);
 
@@ -264,13 +252,15 @@ double imax, imin, jmax, jmin;
   if (skip_wcsmix) return;
 
 
+  struct prjprm *wcsprj = &(wcs.cel.prj);
   printf("Testing %s; reporting tolerance %5.1g deg.\n", wcsprj->code, tol);
 
   // Cache frequently used values.
-  wcslng = wcs.lng;
-  wcslat = wcs.lat;
-  worldlng = world + wcslng;
-  worldlat = world + wcslat;
+  int wcslng = wcs.lng;
+  int wcslat = wcs.lat;
+  double world[4];
+  double *worldlng = world + wcslng;
+  double *worldlat = world + wcslat;
 
   world[0] = 0.0;
   world[1] = 0.0;
@@ -279,14 +269,16 @@ double imax, imin, jmax, jmin;
 
   world[wcs.spec] = 2.99792458e8 / RESTFRQ;
 
-  for (lat = 90; lat >= -90; lat--) {
-    lat1 = (double)lat;
+  for (int lat = 90; lat >= -90; lat--) {
+    double lat1 = (double)lat;
 
-    for (lng = -180; lng <= 180; lng+=15) {
-      lng1 = (double)lng;
+    for (int lng = -180; lng <= 180; lng+=15) {
+      double lng1 = (double)lng;
 
       *worldlng = lng1;
       *worldlat = lat1;
+      int stat, status;
+      double phi, theta, img[4], pix1[4];
       if ((status = wcss2p(&wcs, 1, 4, world, &phi, &theta, img, pix1,
                            &stat))) {
         printf("%3s(s2x): lng1 =%20.15f  lat1 =%20.15f  ERROR %3d\n",
@@ -294,13 +286,15 @@ double imax, imin, jmax, jmin;
         continue;
       }
 
-      pixlng = pix1[wcslng];
-      pixlat = pix1[wcslat];
+      double pixlng = pix1[wcslng];
+      double pixlat = pix1[wcslat];
 
+      float ipt[1], jpt[1];
       ipt[0] = pixlng;
       jpt[0] = pixlat;
       cpgpt(1, ipt, jpt, -1);
 
+      double lngspan[2], latspan[2];
       lngspan[0] = lng1 - 9.3;
       if (lngspan[0] < -180.0) lngspan[0] = -180.0;
       lngspan[1] = lng1 + 4.1;
@@ -310,8 +304,9 @@ double imax, imin, jmax, jmin;
       latspan[1] = lat1 + 7.2;
       if (latspan[1] >   90.0) latspan[1] =   90.0;
 
-      doid = 1;
+      int doid = 1;
 
+      double pix2[4], pix3[4];
       pix2[wcslng] = pixlng;
       if ((status = wcsmix(&wcs, wcslng, 1, latspan, 1.0, 0, world, &phi,
                            &theta, img, pix2))) {
@@ -421,15 +416,13 @@ int    *doid;
 double lng1, lat1, pixlng, pixlat;
 
 {
-  float  ipt[1], jpt[1];
-  double phi, theta;
-  struct celprm *wcscel = &(wcs->cel);
-  struct prjprm *wcsprj = &(wcscel->prj);
-
   if (*doid) {
     // Compute native coordinates.
+    double phi, theta;
+    struct celprm *wcscel = &(wcs->cel);
     sphs2x(wcscel->euler, 1, 1, 1, 1, &lng1, &lat1, &phi, &theta);
 
+    struct prjprm *wcsprj = &(wcscel->prj);
     printf("\n%3s:  lng1  =%20.15f   lat1  =%20.15f\n", wcsprj->code, lng1,
       lat1);
     printf(  "       phi  =%20.15f  theta  =%20.15f\n", phi, theta);
@@ -437,6 +430,8 @@ double lng1, lat1, pixlng, pixlat;
     *doid = 0;
 
     cpgsci(9);
+
+    float ipt[1], jpt[1];
     ipt[0] = pixlng;
     jpt[0] = pixlat;
     cpgpt(1, ipt, jpt, 21);
@@ -456,21 +451,10 @@ double imax, imin, jmax, jmin;
 {
 #define NELEM 9
 
-  char   text[80];
-  int    ci, ilat, ilng, j, k, stat[361];
-  float  fimax, fimin, fjmax, fjmin, ir[1024], jr[1024];
-  double freq, img[361][NELEM], lat, lng, phi[361], pix[361][NELEM], step,
-         theta[361], world[361][NELEM];
-  double *pixlat, *pixlng, *worldlat, *worldlng;
-  struct wcsprm native;
-  struct celprm *wcscel = &(wcs->cel);
-  struct prjprm *wcsprj = &(wcscel->prj);
-  struct prjprm *ntvprj = &(native.cel.prj);
-
-
   // Initialize non-celestial world coordinates.
-  freq = 1.42040595e9 - 180.0 * 62500.0;
-  for (j = 0; j < 361; j++) {
+  double freq = 1.42040595e9 - 180.0 * 62500.0;
+  double world[361][NELEM];
+  for (int j = 0; j < 361; j++) {
     world[j][0] = 0.0;
     world[j][1] = 0.0;
     world[j][2] = 0.0;
@@ -482,18 +466,22 @@ double imax, imin, jmax, jmin;
 
 
   // Define PGPLOT viewport.
-  fimax = (float)imax;
-  fimin = (float)imin;
-  fjmax = (float)jmax;
-  fjmin = (float)jmin;
+  float fimax = (float)imax;
+  float fimin = (float)imin;
+  float fjmax = (float)jmax;
+  float fjmin = (float)jmin;
   cpgenv(fimin, fimax, fjmin, fjmax, 1, -2);
 
   // Draw face boundaries of the quad-cube projections.
+  float  ir[1024], jr[1024];
+  double img[361][NELEM], pix[361][NELEM];
+  struct celprm *wcscel = &(wcs->cel);
+  struct prjprm *wcsprj = &(wcscel->prj);
   if (wcsprj->category == QUADCUBE) {
     cpgsci(8);
 
     // Draw the map boundary.
-    for (j = 0; j < 9; j++) {
+    for (int j = 0; j < 9; j++) {
       img[j][0] = 0.0;
       img[j][1] = 0.0;
       img[j][2] = 0.0;
@@ -521,7 +509,7 @@ double imax, imin, jmax, jmin;
 
     linx2p(&(wcs->lin), 9, NELEM, img[0], pix[0]);
 
-    for (j = 0; j < 9; j++) {
+    for (int j = 0; j < 9; j++) {
       ir[j] = pix[j][wcs->lng];
       jr[j] = pix[j][wcs->lat];
     }
@@ -529,6 +517,7 @@ double imax, imin, jmax, jmin;
     cpgline(9, ir, jr);
   }
 
+  double step;
   if (wcsprj->category == POLYCONIC) {
     step = 10.0;
   } else {
@@ -537,6 +526,7 @@ double imax, imin, jmax, jmin;
 
 
   // Draw the native coordinate graticule faintly in the background.
+  struct wcsprm native;
   native.flag = -1;
   (void)wcscopy(1, wcs, &native);
   native.crval[wcs->lng] =  0.0;
@@ -547,14 +537,17 @@ double imax, imin, jmax, jmin;
   cpgsci(8);
 
   // Draw native meridians of longitude.
-  for (ilng = -180; ilng <= 180; ilng += 15) {
-    lng = (double)ilng;
+  int stat[361];
+  double phi[361], theta[361];
+  struct prjprm *ntvprj = &(native.cel.prj);
+  for (int ilng = -180; ilng <= 180; ilng += 15) {
+    double lng = (double)ilng;
     if (ilng == -180) lng = -179.99;
     if (ilng ==  180) lng =  179.99;
 
-    worldlng = world[0] + native.lng;
-    worldlat = world[0] + native.lat;
-    for (ilat = -90; ilat <= 90; ilat++) {
+    double *worldlng = world[0] + native.lng;
+    double *worldlat = world[0] + native.lat;
+    for (int ilat = -90; ilat <= 90; ilat++) {
       *worldlng = lng;
       *worldlat = (double)ilat;
 
@@ -567,10 +560,10 @@ double imax, imin, jmax, jmin;
       continue;
     }
 
-    k = 0;
-    pixlng = pix[0] + native.lng;
-    pixlat = pix[0] + native.lat;
-    for (ilat = -90; ilat <= 90; ilat++) {
+    int k = 0;
+    double *pixlng = pix[0] + native.lng;
+    double *pixlat = pix[0] + native.lat;
+    for (int ilat = -90; ilat <= 90; ilat++) {
       if (ntvprj->category == QUADCUBE && k > 0) {
         if (fabs(*pixlng - ir[k-1]) > 2.0 ||
           fabs(*pixlat - jr[k-1]) > 5.0) {
@@ -591,13 +584,13 @@ double imax, imin, jmax, jmin;
   }
 
   // Draw native parallels of latitude.
-  for (ilat = -90; ilat <= 90; ilat += 15) {
-    lat = (double)ilat;
+  for (int ilat = -90; ilat <= 90; ilat += 15) {
+    double lat = (double)ilat;
 
-    worldlng = world[0] + native.lng;
-    worldlat = world[0] + native.lat;
-    for (ilng = -180; ilng <= 180; ilng++) {
-      lng = (double)ilng;
+    double *worldlng = world[0] + native.lng;
+    double *worldlat = world[0] + native.lat;
+    for (int ilng = -180; ilng <= 180; ilng++) {
+      double lng = (double)ilng;
       if (ilng == -180) lng = -179.99;
       if (ilng ==  180) lng =  179.99;
 
@@ -613,10 +606,10 @@ double imax, imin, jmax, jmin;
       continue;
     }
 
-    k = 0;
-    pixlng = pix[0] + native.lng;
-    pixlat = pix[0] + native.lat;
-    for (ilng = -180; ilng <= 180; ilng++) {
+    int k = 0;
+    double *pixlng = pix[0] + native.lng;
+    double *pixlat = pix[0] + native.lat;
+    for (int ilng = -180; ilng <= 180; ilng++) {
       if (ntvprj->category == QUADCUBE && k > 0) {
         if (fabs(*pixlng - ir[k-1]) > 2.0 ||
           fabs(*pixlat - jr[k-1]) > 5.0) {
@@ -640,19 +633,19 @@ double imax, imin, jmax, jmin;
 
 
   // Draw a colour-coded celestial coordinate graticule.
-  ci = 1;
+  int ci = 1;
 
   // Draw celestial meridians of longitude.
-  for (ilng = -180; ilng <= 180; ilng += 15) {
-    lng = (double)ilng;
+  for (int ilng = -180; ilng <= 180; ilng += 15) {
+    double lng = (double)ilng;
 
     if (++ci > 7) ci = 2;
     cpgsci(ilng?ci:1);
 
-    worldlng = world[0] + wcs->lng;
-    worldlat = world[0] + wcs->lat;
-    for (ilat = -90; ilat <= 90; ilat++) {
-      lat = (double)ilat;
+    double *worldlng = world[0] + wcs->lng;
+    double *worldlat = world[0] + wcs->lat;
+    for (int ilat = -90; ilat <= 90; ilat++) {
+      double lat = (double)ilat;
 
       *worldlng = lng;
       *worldlat = lat;
@@ -666,10 +659,10 @@ double imax, imin, jmax, jmin;
       continue;
     }
 
-    k = 0;
-    pixlng = pix[0] + wcs->lng;
-    pixlat = pix[0] + wcs->lat;
-    for (ilat = -90; ilat <= 90; ilat++) {
+    int k = 0;
+    double *pixlng = pix[0] + wcs->lng;
+    double *pixlat = pix[0] + wcs->lat;
+    for (int ilat = -90; ilat <= 90; ilat++) {
       // Test for discontinuities.
       if (k > 0) {
         if (fabs(*pixlng - ir[k-1]) > step ||
@@ -692,16 +685,16 @@ double imax, imin, jmax, jmin;
 
   // Draw celestial parallels of latitude.
   ci = 1;
-  for (ilat = -90; ilat <= 90; ilat += 15) {
-    lat = (double)ilat;
+  for (int ilat = -90; ilat <= 90; ilat += 15) {
+    double lat = (double)ilat;
 
     if (++ci > 7) ci = 2;
     cpgsci(ilat?ci:1);
 
-    worldlng = world[0] + wcs->lng;
-    worldlat = world[0] + wcs->lat;
-    for (ilng = -180; ilng <= 180; ilng++) {
-      lng = (double)ilng;
+    double *worldlng = world[0] + wcs->lng;
+    double *worldlat = world[0] + wcs->lat;
+    for (int ilng = -180; ilng <= 180; ilng++) {
+      double lng = (double)ilng;
 
       *worldlng = lng;
       *worldlat = lat;
@@ -715,10 +708,10 @@ double imax, imin, jmax, jmin;
       continue;
     }
 
-    k = 0;
-    pixlng = pix[0] + wcs->lng;
-    pixlat = pix[0] + wcs->lat;
-    for (ilng = -180; ilng <= 180; ilng++) {
+    int k = 0;
+    double *pixlng = pix[0] + wcs->lng;
+    double *pixlat = pix[0] + wcs->lat;
+    for (int ilng = -180; ilng <= 180; ilng++) {
       // Test for discontinuities.
       if (k > 0) {
         if (fabs(*pixlng - ir[k-1]) > step ||
@@ -742,6 +735,7 @@ double imax, imin, jmax, jmin;
 
   // Write a descriptive title.
   cpgsci(1);
+  char text[80];
   sprintf(text, "%s projection - 15 degree graticule", wcsprj->code);
   printf("\n\n%s\n", text);
   fjmin = jmin - 10.0;
@@ -772,9 +766,6 @@ void parser(wcs)
 struct wcsprm *wcs;
 
 {
-  int i, j, status;
-  double *pcij;
-
   // In practice a parser would read the FITS header until it encountered
   // the NAXIS keyword which must occur near the start, before any of the
   // WCS keywords.  It would then use wcsini() to allocate memory for
@@ -787,26 +778,26 @@ struct wcsprm *wcs;
   // loading their values into the appropriate elements of the wcsprm
   // struct.
 
-  for (j = 0; j < NAXIS; j++) {
+  for (int j = 0; j < NAXIS; j++) {
     wcs->crpix[j] = CRPIX[j];
   }
 
-  pcij = wcs->pc;
-  for (i = 0; i < NAXIS; i++) {
-    for (j = 0; j < NAXIS; j++) {
+  double *pcij = wcs->pc;
+  for (int i = 0; i < NAXIS; i++) {
+    for (int j = 0; j < NAXIS; j++) {
       *(pcij++) = PC[i][j];
     }
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs->cdelt[i] = CDELT[i];
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     strcpy(wcs->ctype[i], &CTYPE[i][0]);
   }
 
-  for (i = 0; i < NAXIS; i++) {
+  for (int i = 0; i < NAXIS; i++) {
     wcs->crval[i] = CRVAL[i];
   }
 
@@ -817,11 +808,12 @@ struct wcsprm *wcs;
   wcs->restwav = RESTWAV;
 
   wcs->npv = NPV;
-  for (i = 0; i < NPV; i++) {
+  for (int i = 0; i < NPV; i++) {
     wcs->pv[i] = PV[i];
   }
 
   // Extract information from the FITS header.
+  int status;
   if ((status = wcsset(wcs))) {
     printf("wcsset ERROR%3d\n", status);
   }
