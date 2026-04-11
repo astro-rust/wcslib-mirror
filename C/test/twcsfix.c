@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcsfix.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcsfix.c,v 8.6.1.2 2026/04/11 15:21:34 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -155,7 +155,7 @@ int main()
 
   // Should now have a 'VOPT-F2W' axis, translate it to frequency.
   char ctypeS[9];
-  strcpy(ctypeS, "FREQ-???");
+  strncpy(ctypeS, "FREQ-???", 9);
   int i = -1;
   if (wcssptr(&wcs1, &i, ctypeS)) {
     wcsperr(&wcs1, 0x0);
@@ -246,11 +246,11 @@ struct wcsprm *wcs;
   }
 
   for (i = 0; i < NAXIS; i++) {
-    strcpy(wcs->cunit[i], &CUNIT[i][0]);
+    strncpy(wcs->cunit[i], &CUNIT[i][0], 72);
   }
 
   for (i = 0; i < NAXIS; i++) {
-    strcpy(wcs->ctype[i], &CTYPE[i][0]);
+    strncpy(wcs->ctype[i], &CTYPE[i][0], 72);
   }
 
   for (i = 0; i < NAXIS; i++) {
@@ -268,8 +268,8 @@ struct wcsprm *wcs;
   wcs->velref = VELREF;
 
   // dateobs and datebeg will be set by datfix().
-  strcpy(wcs->dateavg, DATEAVG);
-  strcpy(wcs->dateend, DATEEND);
+  strncpy(wcs->dateavg, DATEAVG, 72);
+  strncpy(wcs->dateend, DATEEND, 72);
   wcs->bepoch = BEPOCH;
   wcs->mjdbeg = MJDBEG;
 
@@ -279,7 +279,7 @@ struct wcsprm *wcs;
 
   wcs->equinox = EQUINOX;
 
-  strcpy(wcs->specsys, SPECSYS);
+  strncpy(wcs->specsys, SPECSYS, 72);
 
   return;
 }
