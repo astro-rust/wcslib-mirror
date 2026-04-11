@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: ttab2.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: ttab2.c,v 8.6.1.2 2026/04/11 15:12:29 mcalabre Exp $
 *=============================================================================
 *
 * ttab2 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -67,7 +67,7 @@ int main()
 
   // PGPLOT initialization.
   char text[80];
-  strcpy(text, "/xwindow");
+  strncpy(text, "/xwindow", 80);
   cpgbeg(0, text, 1, 1);
   cpgvstd();
   cpgsch(0.7f);
@@ -175,28 +175,27 @@ int main()
         cpgdraw( 0.0f, -0.5f);
 
         // Label the value of the coordinate element in each corner.
-        sprintf(text, "%.1f", tab.coord[1]);
+        snprintf(text, 80, "%.1f", tab.coord[1]);
         cpgtext(-0.09f, -0.05f, text);
-        sprintf(text, "%.2f", tab.coord[3]);
+        snprintf(text, 80, "%.2f", tab.coord[3]);
         cpgtext( 1.02f, -0.05f, text);
-        sprintf(text, "%.1f", tab.coord[5]);
+        snprintf(text, 80, "%.1f", tab.coord[5]);
         cpgtext(-0.13f,  1.02f, text);
-        sprintf(text, "%.1f", tab.coord[7]);
+        snprintf(text, 80, "%.1f", tab.coord[7]);
         cpgtext( 1.02f,  1.02f, text);
 
         cpgsci(1);
-        float v0, v1;
 
         // Contour labelling: bottom.
-        v0 = world[0][0][1];
-        v1 = world[0][NP-1][1];
+        float v0 = world[0][0][1];
+        float v1 = world[0][NP-1][1];
         if (v0 != v1) {
           int lstep = (abs((int)((v1-v0)/0.2f)) < 10) ? 20 : 40;
           for (int l = -200; l <= 300; l += lstep) {
             float w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
             if (w < -0.5 || w > 1.5) continue;
 
-            sprintf(text, "%4.1f", l*0.01f);
+            snprintf(text, 80, "%4.1f", l*0.01f);
             cpgptxt(w+0.04f, -0.56f, 0.0f, 1.0f, text);
           }
         }
@@ -210,7 +209,7 @@ int main()
             float w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
             if (w < -0.5 || w > 1.5) continue;
 
-            sprintf(text, "%4.1f", l*0.01f);
+            snprintf(text, 80, "%4.1f", l*0.01f);
             cpgptxt(-0.52f, w-0.02f, 0.0f, 1.0f, text);
           }
         }
@@ -224,7 +223,7 @@ int main()
             float w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
             if (w < -0.5 || w > 1.5) continue;
 
-            sprintf(text, "%.1f", l*0.01f);
+            snprintf(text, 80, "%.1f", l*0.01f);
             cpgptxt(1.52f, w-0.02f, 0.0f, 0.0f, text);
           }
         }
@@ -238,7 +237,7 @@ int main()
             float w = -0.5f + 2.0f * (l*0.01f - v0) / (v1 - v0);
             if (w < -0.5 || w > 1.5) continue;
 
-            sprintf(text, "%4.1f", l*0.01f);
+            snprintf(text, 80, "%4.1f", l*0.01f);
             cpgptxt(w+0.04f, 1.52f, 0.0f, 1.0f, text);
           }
         }
