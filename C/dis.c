@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.5 2026/04/12 07:40:09 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.6 2026/04/12 07:47:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -864,12 +864,12 @@ int disset(struct disprm *dis)
       dis->disx2p = 0x0;
     }
 
-    if ((dis->docorr = calloc(naxis, sizeof(int *))) == 0x0) {
+    if ((dis->docorr = calloc(naxis, sizeof(int))) == 0x0) {
       disfree(dis);
       return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     }
 
-    if ((dis->Nhat = calloc(naxis, sizeof(int *))) == 0x0) {
+    if ((dis->Nhat = calloc(naxis, sizeof(int))) == 0x0) {
       disfree(dis);
       return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     }
