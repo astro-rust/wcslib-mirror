@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.3 2026/04/10 06:38:13 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.4 2026/04/12 11:41:38 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1815,7 +1815,9 @@ int wcstrim(struct wcsprm *wcs)
       } else {
         size_t size = wcs->npv * sizeof(struct pvcard);
         // No error if realloc() fails, it will leave the array untouched.
-        if ((wcs->pv = wcs->m_pv = realloc(wcs->m_pv, size))) {
+        struct pvcard *pvp = realloc(wcs->m_pv, size);
+        if (pvp != 0x0) {
+          wcs->pv = wcs->m_pv = pvp;
           wcs->npvmax = wcs->npv;
         }
       }
@@ -1830,7 +1832,9 @@ int wcstrim(struct wcsprm *wcs)
       } else {
         size_t size = wcs->nps * sizeof(struct pscard);
         // No error if realloc() fails, it will leave the array untouched.
-        if ((wcs->ps = wcs->m_ps = realloc(wcs->m_ps, size))) {
+        struct pscard *psp = realloc(wcs->m_ps, size);
+        if (psp != 0x0) {
+          wcs->ps = wcs->m_ps = psp;
           wcs->npsmax = wcs->nps;
         }
       }
