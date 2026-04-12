@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.6 2026/04/12 07:47:35 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.7 2026/04/12 11:33:34 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1605,7 +1605,7 @@ cleanup:
 
 //----------------------------------------------------------------------------
 
-int polyset(int j, struct disprm *dis)
+static int polyset(int j, struct disprm *dis)
 
 {
   static const char *function = "polyset";
@@ -1923,7 +1923,7 @@ int polyset(int j, struct disprm *dis)
 
 //----------------------------------------------------------------------------
 
-int tpdset(int j, struct disprm *dis)
+static int tpdset(int j, struct disprm *dis)
 
 {
   static const char *function = "tpdset";
@@ -2149,7 +2149,7 @@ int tpdset(int j, struct disprm *dis)
 
 //----------------------------------------------------------------------------
 
-int pol2tpd(int j, struct disprm *dis)
+static int pol2tpd(int j, struct disprm *dis)
 
 {
   static const char *function = "pol2tpd";
@@ -2220,6 +2220,7 @@ int pol2tpd(int j, struct disprm *dis)
 
         // Can't have even powers of the radial variable.
         deg = *ipowp;
+        if (9 < deg)    return -1;
         if (!(deg%2))   return -1;
       }
       iflgp++;
@@ -2259,6 +2260,9 @@ int pol2tpd(int j, struct disprm *dis)
   } else if (degree == 9) {
     ndparm = 60;
     dis->disp2x[j] = tpd9;
+  } else {
+    // Can't happen; this is just to appease clang-tidy.
+    return -1;
   }
 
   // No specialist de-distortions.
@@ -2344,7 +2348,7 @@ int pol2tpd(int j, struct disprm *dis)
 
 //----------------------------------------------------------------------------
 
-int tpvset(int j, struct disprm *dis)
+static int tpvset(int j, struct disprm *dis)
 
 {
   static const char *function = "tpvset";
@@ -2484,7 +2488,7 @@ int tpvset(int j, struct disprm *dis)
 
 //----------------------------------------------------------------------------
 
-int sipset(int j, struct disprm *dis)
+static int sipset(int j, struct disprm *dis)
 
 {
   static const char *function = "sipset";
@@ -2593,6 +2597,10 @@ int sipset(int j, struct disprm *dis)
     } else if (degree[idis] == 9) {
       ncoeff[idis] = 60;
       distpd[idis] = tpd9;
+    } else {
+      // Can't happen; this is just to appease clang-tidy.
+      return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+        "Degree must not exceed 9, got %d", degree[idis]);
     }
   }
 
@@ -2662,7 +2670,7 @@ int sipset(int j, struct disprm *dis)
 
 //----------------------------------------------------------------------------
 
-int dssset(int j, struct disprm *dis)
+static int dssset(int j, struct disprm *dis)
 
 {
   static const char *function = "dssset";
@@ -2870,7 +2878,7 @@ int dssset(int j, struct disprm *dis)
 #define LEGENDRE  2
 #define MONOMIAL  3
 
-int watset(int j, struct disprm *dis)
+static int watset(int j, struct disprm *dis)
 
 {
   static const char *function = "watset";
@@ -3115,19 +3123,22 @@ int watset(int j, struct disprm *dis)
 // Compute the coefficients of Chebyshev or Legendre polynomials of degree
 // m and n.
 
-int cheleg(int kind, int m, int n, double coeffm[], double coeffn[])
+static int cheleg(int kind, int m, int n, double coeffm[], double coeffn[])
 
 {
   int N = (m > n) ? m : n;
 
   // Allocate work arrays.
-  double *coeff[3];
-  coeff[0] = calloc(3*(N+1), sizeof(double));
+  double *coeff[3], *dp;
+  if ((dp = calloc(3*(N+1), sizeof(double))) == 0x0) {
+    return 1;
+  }
+  coeff[0] = dp;
   coeff[1] = coeff[0] + (N+1);
   coeff[2] = coeff[1] + (N+1);
 
   for (int j = 0; j <= N; j++) {
-    int j0 =  j%3;
+    int j0 = j%3;
 
     if (j == 0) {
       coeff[0][0] = 1.0;
@@ -3158,14 +3169,14 @@ int cheleg(int kind, int m, int n, double coeffm[], double coeffn[])
     if (j == n) memcpy(coeffn, coeff[j0], (n+1)*sizeof(double));
   }
 
-  free(coeff[0]);
+  free(dp);
 
   return 0;
 }
 
 //----------------------------------------------------------------------------
 
-int dispoly(
+static int dispoly(
   int dummy,
   const int iparm[],
   const double dparm[],
@@ -3278,7 +3289,7 @@ int dispoly(
 
 //----------------------------------------------------------------------------
 
-int tpd1(
+static int tpd1(
   int inverse,
   const int i[],
   const double p[],
@@ -3325,7 +3336,7 @@ int tpd1(
 
 //----------------------------------------------------------------------------
 
-int tpd2(
+static int tpd2(
   int inverse,
   const int i[],
   const double p[],
@@ -3374,7 +3385,7 @@ int tpd2(
 
 //----------------------------------------------------------------------------
 
-int tpd3(
+static int tpd3(
   int inverse,
   const int i[],
   const double p[],
@@ -3424,7 +3435,7 @@ int tpd3(
 
 //----------------------------------------------------------------------------
 
-int tpd4(
+static int tpd4(
   int inverse,
   const int i[],
   const double p[],
@@ -3475,7 +3486,7 @@ int tpd4(
 
 //----------------------------------------------------------------------------
 
-int tpd5(
+static int tpd5(
   int inverse,
   const int i[],
   const double p[],
@@ -3527,7 +3538,7 @@ int tpd5(
 
 //----------------------------------------------------------------------------
 
-int tpd6(
+static int tpd6(
   int inverse,
   const int i[],
   const double p[],
@@ -3580,7 +3591,7 @@ int tpd6(
 
 //----------------------------------------------------------------------------
 
-int tpd7(
+static int tpd7(
   int inverse,
   const int i[],
   const double p[],
@@ -3634,7 +3645,7 @@ int tpd7(
 
 //----------------------------------------------------------------------------
 
-int tpd8(
+static int tpd8(
   int inverse,
   const int i[],
   const double p[],
@@ -3689,7 +3700,7 @@ int tpd8(
 
 //----------------------------------------------------------------------------
 
-int tpd9(
+static int tpd9(
   int inverse,
   const int i[],
   const double p[],
