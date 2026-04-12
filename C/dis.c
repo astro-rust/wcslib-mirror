@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.3 2026/04/10 03:40:30 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.4 2026/04/12 07:04:13 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -834,6 +834,9 @@ int disset(struct disprm *dis)
       free(dis->docorr);
       free(dis->Nhat);
 
+      dis->docorr = 0x0;
+      dis->Nhat   = 0x0;
+
       // Noting that axmap, offset, and scale are allocated in bulk.
       free(dis->axmap[0]);
       free(dis->axmap);
@@ -842,11 +845,21 @@ int disset(struct disprm *dis)
       free(dis->scale[0]);
       free(dis->scale);
 
+      dis->axmap  = 0x0;
+      dis->offset = 0x0;
+      dis->scale  = 0x0;
+
       free(dis->iparm);
       free(dis->dparm);
 
+      dis->iparm  = 0x0;
+      dis->dparm  = 0x0;
+
       free(dis->disp2x);
       free(dis->disx2p);
+
+      dis->disp2x = 0x0;
+      dis->disx2p = 0x0;
     }
 
     if ((dis->docorr = calloc(naxis, sizeof(int *))) == 0x0) {
