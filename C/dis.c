@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.4 2026/04/12 07:04:13 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.5 2026/04/12 07:40:09 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -350,7 +350,9 @@ int discpy(int alloc, const struct disprm *dissrc, struct disprm *disdst)
   memcpy(disdst->dtype, dissrc->dtype, naxis*sizeof(char [72]));
 
   disdst->ndp = dissrc->ndp;
-  memcpy(disdst->dp, dissrc->dp, dissrc->ndpmax*sizeof(struct dpkey));
+  if (disdst->dp) {
+    memcpy(disdst->dp, dissrc->dp, dissrc->ndpmax*sizeof(struct dpkey));
+  }
 
   disdst->totdis = dissrc->totdis;
   memcpy(disdst->maxdis, dissrc->maxdis, naxis*sizeof(double));
