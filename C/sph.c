@@ -19,10 +19,12 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: sph.c,v 8.6.1.2 2026/04/05 14:02:10 mcalabre Exp $
+  $Id: sph.c,v 8.6.1.3 2026/04/13 03:12:13 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
+#include <stddef.h>
+
 #include "wcstrig.h"
 #include "sph.h"
 
@@ -64,7 +66,7 @@ int sphx2s(
       double *lngp = lng;
       double *latp = lat;
       for (int itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-        const double *phip = phi + (jphi%nphi)*spt;
+        const double *phip = phi + (ptrdiff_t)((jphi%nphi)*spt);
         for (int iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {
           *lngp = *phip + dlng;
           *latp = *thetap;
@@ -96,7 +98,7 @@ int sphx2s(
       double *lngp = lng;
       double *latp = lat;
       for (int itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-        const double *phip = phi + (jphi%nphi)*spt;
+        const double *phip = phi + (ptrdiff_t)((jphi%nphi)*spt);
         for (int iphi = 0; iphi < mphi; iphi++, phip += spt, jphi++) {
           *lngp = dlng - *phip;
           *latp = -(*thetap);
@@ -247,7 +249,7 @@ int sphs2x(
       double *phip   = phi;
       double *thetap = theta;
       for (int ilat = 0; ilat < nlat; ilat++, latp += sll) {
-        const double *lngp = lng + (jlng%nlng)*sll;
+        const double *lngp = lng + (ptrdiff_t)((jlng%nlng)*sll);
         for (int ilng = 0; ilng < mlng; ilng++, lngp += sll, jlng++) {
           *phip = fmod(*lngp + dphi, 360.0);
           *thetap = *latp;
@@ -273,7 +275,7 @@ int sphs2x(
       double *phip   = phi;
       double *thetap = theta;
       for (int ilat = 0; ilat < nlat; ilat++, latp += sll) {
-        const double *lngp = lng + (jlng%nlng)*sll;
+        const double *lngp = lng + (ptrdiff_t)((jlng%nlng)*sll);
         for (int ilng = 0; ilng < mlng; ilng++, lngp += sll, jlng++) {
           *phip = fmod(dphi - *lngp, 360.0);
           *thetap = -(*latp);
