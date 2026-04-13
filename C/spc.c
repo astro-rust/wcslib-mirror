@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: spc.c,v 8.6.1.2 2026/04/10 03:45:50 mcalabre Exp $
+  $Id: spc.c,v 8.6.1.3 2026/04/13 03:32:35 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -306,9 +306,13 @@ int spcset(struct spcprm *spc)
 
   double restfrq = spc->restfrq;
   double restwav = spc->restwav;
-  char   ptype, xtype;
-  int    restreq, status;
-  double crvalX, dXdS;
+
+  // The initialisations here are solely to appease clang-tidy.
+  char   ptype = ' ', xtype = ' ';
+  int    restreq = 0;
+  double crvalX = 0.0, dXdS = 0.0;
+
+  int status;
   if ((status = spcspxe(ctype, spc->crval, restfrq, restwav, &ptype, &xtype,
                         &restreq, &crvalX, &dXdS, &(spc->err)))) {
     return status;
