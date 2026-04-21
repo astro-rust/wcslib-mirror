@@ -19,12 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.4 2026/04/12 11:41:38 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.5 2026/04/21 08:36:22 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -236,6 +237,9 @@ int wcsinit(
       "naxis exceeds %d (got %d)", NAXMAX, naxis);
   }
 
+  // Balm for clang-tidy.
+  size_t naxszt = naxis;
+
 
   // Allocate memory for arrays if required.
   if (alloc ||
@@ -271,7 +275,7 @@ int wcsinit(
         wcs->crpix = wcs->m_crpix;
 
       } else {
-        if ((wcs->crpix = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->crpix = calloc(naxszt, sizeof(double))) == 0x0) {
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
 
@@ -287,7 +291,7 @@ int wcsinit(
         wcs->pc = wcs->m_pc;
 
       } else {
-        if ((wcs->pc = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+        if ((wcs->pc = calloc(naxszt*naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -304,7 +308,7 @@ int wcsinit(
         wcs->cdelt = wcs->m_cdelt;
 
       } else {
-        if ((wcs->cdelt = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->cdelt = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -321,7 +325,7 @@ int wcsinit(
         wcs->crval = wcs->m_crval;
 
       } else {
-        if ((wcs->crval = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->crval = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -338,7 +342,7 @@ int wcsinit(
         wcs->cunit = wcs->m_cunit;
 
       } else {
-        if ((wcs->cunit = calloc(naxis, sizeof(char [72]))) == 0x0) {
+        if ((wcs->cunit = calloc(naxszt, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -355,7 +359,7 @@ int wcsinit(
         wcs->ctype = wcs->m_ctype;
 
       } else {
-        if ((wcs->ctype = calloc(naxis, sizeof(char [72]))) == 0x0) {
+        if ((wcs->ctype = calloc(naxszt, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -418,7 +422,7 @@ int wcsinit(
         wcs->cd = wcs->m_cd;
 
       } else {
-        if ((wcs->cd = calloc(naxis*naxis, sizeof(double))) == 0x0) {
+        if ((wcs->cd = calloc(naxszt*naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -435,7 +439,7 @@ int wcsinit(
         wcs->crota = wcs->m_crota;
 
       } else {
-        if ((wcs->crota = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->crota = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -452,7 +456,7 @@ int wcsinit(
         wcs->colax = wcs->m_colax;
 
       } else {
-        if ((wcs->colax = calloc(naxis, sizeof(int))) == 0x0) {
+        if ((wcs->colax = calloc(naxszt, sizeof(int))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -469,7 +473,7 @@ int wcsinit(
         wcs->cname = wcs->m_cname;
 
       } else {
-        if ((wcs->cname = calloc(naxis, sizeof(char [72]))) == 0x0) {
+        if ((wcs->cname = calloc(naxszt, sizeof(char [72]))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -486,7 +490,7 @@ int wcsinit(
         wcs->crder = wcs->m_crder;
 
       } else {
-        if ((wcs->crder = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->crder = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -503,7 +507,7 @@ int wcsinit(
         wcs->csyer = wcs->m_csyer;
 
       } else {
-        if ((wcs->csyer = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->csyer = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -520,7 +524,7 @@ int wcsinit(
         wcs->czphs = wcs->m_czphs;
 
       } else {
-        if ((wcs->czphs = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->czphs = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -537,7 +541,7 @@ int wcsinit(
         wcs->cperi = wcs->m_cperi;
 
       } else {
-        if ((wcs->cperi = calloc(naxis, sizeof(double))) == 0x0) {
+        if ((wcs->cperi = calloc(naxszt, sizeof(double))) == 0x0) {
           wcsfree(wcs);
           return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
         }
@@ -1008,7 +1012,7 @@ int wcssub(
 
           ndp++;
 
-          if (strncmp(fp, "NAXES", 6) == 0) {
+          if (strcmp(fp, "NAXES") == 0) {
             Nhat = dpkeyi(dpsrc);
           } else if (strncmp(fp, "AXIS.", 5) == 0) {
             int jhat;
@@ -1079,7 +1083,8 @@ int wcssub(
 
     if (dissrc && !disdst) {
       if ((disdst = calloc(1, sizeof(struct disprm))) == 0x0) {
-        return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+        status = wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
+        goto cleanup;
       }
 
       // Also inits disdst.
@@ -1407,7 +1412,7 @@ int wcssub(
           if ((fp = strchr(dpsrc->field, '.')) == 0x0) continue;
           fp++;
 
-          if (strncmp(fp, "NAXES", 6) == 0) {
+          if (strcmp(fp, "NAXES") == 0) {
             Nhat = dpkeyi(dpsrc);
           } else if (strncmp(fp, "AXIS.", 5) == 0) {
             int jhat;
@@ -1445,7 +1450,7 @@ int wcssub(
           ndp++;
           dpdst++;
 
-          if (strncmp(fp, "NAXES", 6) == 0) {
+          if (strcmp(fp, "NAXES") == 0) {
             for (int jhat = 0; jhat < Nhat; jhat++) {
               strncpy(dpdst->field, dpsrc->field, 72);
               dpdst->field[2] = ctmp[0];
@@ -1565,7 +1570,7 @@ int wcscompare(
     for (j = 0; j < wcs2->nps; ++j) {
       if (wcs1->ps[i].i == wcs2->ps[j].i &&
           wcs1->ps[i].m == wcs2->ps[j].m) {
-        if (strncmp(wcs1->ps[i].value, wcs2->ps[j].value, 72)) {
+        if (strncmp(wcs1->ps[i].value, wcs2->ps[j].value, 72) != 0) {
           return 0;
         }
         break;
@@ -1587,7 +1592,7 @@ int wcscompare(
   }
 
   if (!(cmp & WCSCOMPARE_ANCILLARY)) {
-    if (strncmp(wcs1->alt, wcs2->alt, 4) ||
+    if (strncmp(wcs1->alt, wcs2->alt, 4) != 0 ||
         wcs1->colnum != wcs2->colnum ||
         !wcsutil_intEq(naxis, wcs1->colax, wcs2->colax) ||
         !wcsutil_strEq(naxis, wcs1->cname, wcs2->cname) ||
@@ -1595,19 +1600,19 @@ int wcscompare(
         !wcsutil_dblEq(naxis, tol, wcs1->csyer, wcs2->csyer) ||
         !wcsutil_dblEq(naxis, tol, wcs1->czphs, wcs2->czphs) ||
         !wcsutil_dblEq(naxis, tol, wcs1->cperi, wcs2->cperi) ||
-        strncmp(wcs1->wcsname,  wcs2->wcsname,  72) ||
-        strncmp(wcs1->timesys,  wcs2->timesys,  72) ||
-        strncmp(wcs1->trefpos,  wcs2->trefpos,  72) ||
-        strncmp(wcs1->trefdir,  wcs2->trefdir,  72) ||
-        strncmp(wcs1->plephem,  wcs2->plephem,  72) ||
-        strncmp(wcs1->timeunit, wcs2->timeunit, 72) ||
-        strncmp(wcs1->dateref,  wcs2->dateref,  72) ||
+        strncmp(wcs1->wcsname,  wcs2->wcsname,  72) != 0 ||
+        strncmp(wcs1->timesys,  wcs2->timesys,  72) != 0 ||
+        strncmp(wcs1->trefpos,  wcs2->trefpos,  72) != 0 ||
+        strncmp(wcs1->trefdir,  wcs2->trefdir,  72) != 0 ||
+        strncmp(wcs1->plephem,  wcs2->plephem,  72) != 0 ||
+        strncmp(wcs1->timeunit, wcs2->timeunit, 72) != 0 ||
+        strncmp(wcs1->dateref,  wcs2->dateref,  72) != 0 ||
         !wcsutil_dblEq(2, tol,  wcs1->mjdref,    wcs2->mjdref)   ||
         !wcsutil_dblEq(1, tol, &wcs1->timeoffs, &wcs2->timeoffs) ||
-        strncmp(wcs1->dateobs,  wcs2->dateobs, 72) ||
-        strncmp(wcs1->datebeg,  wcs2->datebeg, 72) ||
-        strncmp(wcs1->dateavg,  wcs2->dateavg, 72) ||
-        strncmp(wcs1->dateend,  wcs2->dateend, 72) ||
+        strncmp(wcs1->dateobs,  wcs2->dateobs, 72) != 0 ||
+        strncmp(wcs1->datebeg,  wcs2->datebeg, 72) != 0 ||
+        strncmp(wcs1->dateavg,  wcs2->dateavg, 72) != 0 ||
+        strncmp(wcs1->dateend,  wcs2->dateend, 72) != 0 ||
         !wcsutil_dblEq(1, tol, &wcs1->mjdobs,   &wcs2->mjdobs)   ||
         !wcsutil_dblEq(1, tol, &wcs1->mjdbeg,   &wcs2->mjdbeg)   ||
         !wcsutil_dblEq(1, tol, &wcs1->mjdavg,   &wcs2->mjdavg)   ||
@@ -1623,14 +1628,14 @@ int wcscompare(
         !wcsutil_dblEq(1, tol, &wcs1->timedel,  &wcs2->timedel)  ||
         !wcsutil_dblEq(1, tol, &wcs1->timepixr, &wcs2->timepixr) ||
         !wcsutil_dblEq(6, tol,  wcs1->obsgeo,    wcs2->obsgeo)   ||
-        strncmp(wcs1->obsorbit, wcs2->obsorbit, 72) ||
-        strncmp(wcs1->radesys,  wcs2->radesys,  72) ||
+        strncmp(wcs1->obsorbit, wcs2->obsorbit, 72) != 0 ||
+        strncmp(wcs1->radesys,  wcs2->radesys,  72) != 0 ||
         !wcsutil_dblEq(1, tol, &wcs1->equinox,  &wcs2->equinox)  ||
-        strncmp(wcs1->specsys,  wcs2->specsys,  72) ||
-        strncmp(wcs1->ssysobs,  wcs2->ssysobs,  72) ||
+        strncmp(wcs1->specsys,  wcs2->specsys,  72) != 0 ||
+        strncmp(wcs1->ssysobs,  wcs2->ssysobs,  72) != 0 ||
         !wcsutil_dblEq(1, tol, &wcs1->velosys,  &wcs2->velosys)  ||
         !wcsutil_dblEq(1, tol, &wcs1->zsource,  &wcs2->zsource)  ||
-        strncmp(wcs1->ssyssrc,  wcs2->ssyssrc,  72) ||
+        strncmp(wcs1->ssyssrc,  wcs2->ssyssrc,  72) != 0 ||
         !wcsutil_dblEq(1, tol, &wcs1->velangl,  &wcs2->velangl)) {
       return 0;
     }
@@ -1925,78 +1930,78 @@ int wcssize(const struct wcsprm *wcs, int sizes[2])
   int naxis = wcs->naxis;
 
   // wcsprm::crpix[].
-  sizes[1] += naxis * sizeof(double);
+  sizes[1] += naxis * (int)sizeof(double);
 
   // wcsprm::pc[].
-  sizes[1] += naxis*naxis * sizeof(double);
+  sizes[1] += naxis*naxis * (int)sizeof(double);
 
   // wcsprm::cdelt[].
-  sizes[1] += naxis * sizeof(double);
+  sizes[1] += naxis * (int)sizeof(double);
 
   // wcsprm::crval[].
-  sizes[1] += naxis * sizeof(double);
+  sizes[1] += naxis * (int)sizeof(double);
 
   // wcsprm::cunit[].
   if (wcs->cunit) {
-    sizes[1] += naxis * sizeof(char [72]);
+    sizes[1] += naxis * (int)sizeof(char [72]);
   }
 
   // wcsprm::ctype[].
-  sizes[1] += naxis * sizeof(char [72]);
+  sizes[1] += naxis * (int)sizeof(char [72]);
 
   // wcsprm::pv[].
   if (wcs->pv) {
-    sizes[1] += wcs->npvmax * sizeof(struct pvcard);
+    sizes[1] += wcs->npvmax * (int)sizeof(struct pvcard);
   }
 
   // wcsprm::ps[].
   if (wcs->ps) {
-    sizes[1] += wcs->npsmax * sizeof(struct pscard);
+    sizes[1] += wcs->npsmax * (int)sizeof(struct pscard);
   }
 
   // wcsprm::cd[].
   if (wcs->cd) {
-    sizes[1] += naxis*naxis * sizeof(double);
+    sizes[1] += naxis*naxis * (int)sizeof(double);
   }
 
   // wcsprm::crota[].
   if (wcs->crota) {
-    sizes[1] += naxis * sizeof(double);
+    sizes[1] += naxis * (int)sizeof(double);
   }
 
   // wcsprm::colax[].
   if (wcs->colax) {
-    sizes[1] += naxis * sizeof(int);
+    sizes[1] += naxis * (int)sizeof(int);
   }
 
   // wcsprm::cname[].
   if (wcs->cname) {
-    sizes[1] += naxis * sizeof(char [72]);
+    sizes[1] += naxis * (int)sizeof(char [72]);
   }
 
   // wcsprm::crder[].
   if (wcs->crder) {
-    sizes[1] += naxis * sizeof(double);
+    sizes[1] += naxis * (int)sizeof(double);
   }
 
   // wcsprm::csyer[].
   if (wcs->csyer) {
-    sizes[1] += naxis * sizeof(double);
+    sizes[1] += naxis * (int)sizeof(double);
   }
 
   // wcsprm::czphs[].
   if (wcs->czphs) {
-    sizes[1] += naxis * sizeof(double);
+    sizes[1] += naxis * (int)sizeof(double);
   }
 
   // wcsprm::cperi[].
   if (wcs->cperi) {
-    sizes[1] += naxis * sizeof(double);
+    sizes[1] += naxis * (int)sizeof(double);
   }
 
   // wcsprm::aux.
   if (wcs->aux) {
-    sizes[1] += sizeof(struct auxprm);
+    sizes[1] += (int)sizeof(struct auxprm);
   }
 
   // wcsprm::tab.
@@ -2007,7 +2012,7 @@ int wcssize(const struct wcsprm *wcs, int sizes[2])
 
   // wcsprm::wtb.
   if (wcs->wtb) {
-    sizes[1] += wcs->nwtb * sizeof(struct wtbarr);
+    sizes[1] += wcs->nwtb * (int)sizeof(struct wtbarr);
   }
 
   // wcsprm::lin.
@@ -2032,7 +2037,7 @@ int auxsize(const struct auxprm *aux, int sizes[2])
   }
 
   // Base size, in bytes.
-  sizes[0] = sizeof(struct auxprm);
+  sizes[0] = (int)sizeof(struct auxprm);
 
   // Total size of allocated memory, in bytes.
   sizes[1] = 0;
@@ -2480,8 +2485,12 @@ int wcsprt(const struct wcsprm *wcs)
       wcsprintf("        row: %ld\n", wtbp->row);
       wcsprintf("       ndim: %d\n", wtbp->ndim);
       WCSPRINTF_PTR("     dimlen: ", wtbp->dimlen, "\n");
-      WCSPRINTF_PTR("     arrayp: ", wtbp->arrayp, " -> ");
-      WCSPRINTF_PTR("", *(wtbp->arrayp), "\n");
+      WCSPRINTF_PTR("     arrayp: ", wtbp->arrayp, "");
+      if (wtbp->arrayp) {
+        WCSPRINTF_PTR(" -> ", *(wtbp->arrayp), "\n");
+      } else {
+        wcsprintf("\n");
+      }
     }
   }
 
@@ -2780,6 +2789,8 @@ int wcsset(struct wcsprm *wcs)
         case 4:
           wcs->pv[k].value = wcscel->ref[3];
           break;
+        default:
+          // Ignore it.
         }
       }
     }
@@ -2860,7 +2871,7 @@ int wcsset(struct wcsprm *wcs)
           "ALTLIN == %d but CROTAj absent", wcs->altlin);
       }
 
-      int i, j;
+      ptrdiff_t i, j;
       if ((i = wcs->lng) >= 0 && (j = wcs->lat) >= 0) {
         double rho = wcs->crota[j];
 
@@ -3216,7 +3227,7 @@ static int wcs_types(struct wcsprm *wcs)
   }
 
   // Do we have a complementary pair of celestial axes?
-  if (strcmp(requir, "")) {
+  if (strcmp(requir, "") != 0) {
     // Unmatched celestial axis.
     wcs->lng = -1;
     wcs->lat = -1;
@@ -3284,8 +3295,8 @@ static int time_code(const char *ctype, int nc)
   // Is it a code applicable to time-like axes?
   const char *code = ctype + 4;
   if (*code == '-') {
-    if (strncmp(code, "-LOG", 5) == 0) return 1;
-    if (strncmp(code, "-TAB", 5) == 0) return 1;
+    if (strcmp(code, "-LOG") == 0) return 1;
+    if (strcmp(code, "-TAB") == 0) return 1;
   }
 
   return 0;
@@ -3350,7 +3361,8 @@ static int wcs_units(struct wcsprm *wcs)
 
         if (wcs->cd) {
           for (int j = 0; j < naxis; j++) {
-            *(wcs->cd + i*naxis + j) *= scale;
+            ptrdiff_t cdij = i*naxis + j;
+            *(wcs->cd + cdij) *= scale;
           }
         }
 
@@ -3416,11 +3428,13 @@ static int wcs_chksum(const struct wcsprm *wcs)
     chksum = wcs_fletcher32(chksum, wcs->crota, nszd);
   }
 
-  chksum = wcs_fletcher32(chksum, &wcs->altlin, szi);
-  chksum = wcs_fletcher32(chksum, &wcs->ntab, szi);
-  chksum = wcs_fletcher32(chksum, &wcs->nwtb, szi);
-  chksum = wcs_fletcher32(chksum, &wcs->tab, sizeof(struct tabprm *));
-  chksum = wcs_fletcher32(chksum, &wcs->wtb, sizeof(struct wtbarr *));
+  chksum = wcs_fletcher32(chksum, (const void *)(&wcs->altlin), szi);
+  chksum = wcs_fletcher32(chksum, (const void *)(&wcs->ntab), szi);
+  chksum = wcs_fletcher32(chksum, (const void *)(&wcs->nwtb), szi);
+  chksum = wcs_fletcher32(chksum, (const void *)(&wcs->tab),
+                          sizeof(struct tabprm *));
+  chksum = wcs_fletcher32(chksum, (const void *)(&wcs->wtb),
+                          sizeof(struct wtbarr *));
 
   return chksum;
 }
@@ -3536,9 +3550,8 @@ int wcsp2s(
           struct disprm *dispre = lin->dispre;
           struct disprm *disseq = lin->disseq;
           for (int i = 0; i < wcs->naxis; i++) {
-            if (dispre && dispre->disp2x[i]) {
-              disaxes |= (1 << i);
-            } else if (disseq && disseq->disp2x[i]) {
+            if (dispre && dispre->disp2x[i] ||
+                disseq && disseq->disp2x[i]) {
               disaxes |= (1 << i);
             }
           }
@@ -3991,9 +4004,8 @@ int wcss2p(
           struct disprm *dispre = lin->dispre;
           struct disprm *disseq = lin->disseq;
           for (int i = 0; i < wcs->naxis; i++) {
-            if (dispre && dispre->disp2x[i]) {
-              disaxes |= (1 << i);
-            } else if (disseq && disseq->disp2x[i]) {
+            if (dispre && dispre->disp2x[i] ||
+                disseq && disseq->disp2x[i]) {
               disaxes |= (1 << i);
             }
           }
