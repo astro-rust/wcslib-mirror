@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsprintf.c,v 8.6.1.2 2026/04/04 13:36:42 mcalabre Exp $
+  $Id: wcsprintf.c,v 8.6.1.3 2026/04/21 09:03:16 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -90,14 +90,14 @@ int wcsprintf(const char *format, ...)
   va_list arg_list;
   va_start(arg_list, format);
 
-  int  nbytes;
+  int nbytes;
   if (wcsprintf_file) {
     // Output to file.
     nbytes = vfprintf(wcsprintf_file, format, arg_list);
 
   } else {
     // Output to buffer.
-    size_t  used = wcsprintf_bufp - wcsprintf_buff;
+    size_t used = wcsprintf_bufp - wcsprintf_buff;
     if (wcsprintf_size - used < 128) {
       // Expand the buffer.
       wcsprintf_size += 1024;
@@ -105,6 +105,7 @@ int wcsprintf(const char *format, ...)
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
+        va_end(arg_list);
         return 1;
       }
       wcsprintf_buff = realloc_buff;
@@ -134,7 +135,7 @@ int wcsfprintf(FILE *stream, const char *format, ...)
   va_list arg_list;
   va_start(arg_list, format);
 
-  int  nbytes;
+  int nbytes;
   if (wcsprintf_file) {
     // Output to file.
     nbytes = vfprintf(wcsprintf_file, format, arg_list);
@@ -149,6 +150,7 @@ int wcsfprintf(FILE *stream, const char *format, ...)
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
+        va_end(arg_list);
         return 1;
       }
       wcsprintf_buff = realloc_buff;
