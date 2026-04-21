@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.c,v 8.6.1.3 2026/04/10 03:58:24 mcalabre Exp $
+  $Id: wcserr.c,v 8.6.1.4 2026/04/21 08:50:08 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -52,13 +52,13 @@ int wcserr_size(const struct wcserr *err, int sizes[2])
   }
 
   // Base size, in bytes.
-  sizes[0] = sizeof(struct wcserr);
+  sizes[0] = (int)sizeof(struct wcserr);
 
   // Total size of allocated memory, in bytes.
   sizes[1] = 0;
 
   if (err->msg) {
-    sizes[1] += strlen(err->msg) + 1;
+    sizes[1] += (int)(strlen(err->msg) + 1);
   }
 
   return 0;
