@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcstrig.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp $
+  $Id: wcstrig.c,v 8.6.1.2 2026/04/21 09:25:36 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -43,6 +43,8 @@ double cosd(double angle)
       return -1.0;
     case 3:
       return 0.0;
+    default:
+      // Fall-through.
     }
   }
 
@@ -67,6 +69,8 @@ double sind(double angle)
       return -1.0;
     case 3:
       return 0.0;
+    default:
+      // Fall-through.
     }
   }
 
@@ -99,6 +103,8 @@ void sincosd(double angle, double *s, double *c)
       *s = (angle > 0.0) ? -1.0 : 1.0;
       *c = 0.0;
       return;
+    default:
+      // Fall-through.
     }
   }
 
