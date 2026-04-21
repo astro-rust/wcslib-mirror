@@ -19,12 +19,13 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.6.1.4 2026/04/10 09:23:47 mcalabre Exp $
+  $Id: wcshdr.c,v 8.6.1.5 2026/04/21 06:46:49 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -171,6 +172,8 @@ int wcstab(struct wcsprm *wcs)
         strncpy(PSi_2a[itabax], wcs->ps[ip].value, 72);
         wcsutil_null_fill(72, PSi_2a[itabax]);
         break;
+      default:
+        // Undefined (ignored).
       }
     }
   }
@@ -191,6 +194,8 @@ int wcstab(struct wcsprm *wcs)
         // Table axis number.
         PVi_3a[itabax] = (int)(wcs->pv[ip].value + 0.5);
         break;
+      default:
+        // Undefined (ignored).
       }
     }
   }
@@ -404,7 +409,9 @@ int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
 int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
 
 {
-  for (short *ip = alts[0]; ip < alts[0] + 28*1000; ip++) {
+  // End of the array.
+  short *ipend = alts[0] + (ptrdiff_t)(28*1000);
+  for (short *ip = alts[0]; ip < ipend; ip++) {
     *ip = -1;
   }
 
@@ -417,7 +424,7 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
   }
 
   struct wcsprm *wcsp = *wcs;
-  for (int iwcs = 0; iwcs < nwcs; iwcs++, wcsp++) {
+  for (short iwcs = 0; iwcs < (short)nwcs; iwcs++, wcsp++) {
     int a;
     if (wcsp->alt[0] == ' ') {
       a = 0;
@@ -429,11 +436,11 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
       // Pixel list.
       if (wcsp->colax[0]) {
         for (int i = 0; i < wcsp->naxis; i++) {
-          alts[wcsp->colax[i]][a]  = iwcs;
+          alts[wcsp->colax[i]][a] = iwcs;
           alts[wcsp->colax[i]][27]++;
         }
       } else if (!wcsp->colnum) {
-        alts[0][a]  = iwcs;
+        alts[0][a] = iwcs;
         alts[0][27]++;
       }
 
@@ -443,7 +450,7 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
         alts[wcsp->colnum][a] = iwcs;
         alts[wcsp->colnum][27]++;
       } else if (!wcsp->colax[0]) {
-        alts[0][a]  = iwcs;
+        alts[0][a] = iwcs;
         alts[0][27]++;
       }
     }
@@ -602,7 +609,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     wcsutil_double2str(keyvalue, 96, format, wcs->cdelt[i]);
     comment[0] = '\0';
     if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
-    strcat(comment, "Coordinate increment at reference point");
+    strncat(comment, "Coordinate increment at reference point", 128);
     wcshdo_util(ctrl, "CDELT", "CDE", WCSHDO_CRPXna, "CDLT", i+1, 0, 0, alt,
       colnum, colax, keyvalue, comment, nkeyrec, header, &status);
   }
@@ -631,7 +638,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         // if possible, unless specifically requested to write it as TPD.
         dotpd = (dis->iparm[i][I_DTYPE] & DIS_DOTPD);
 
-        if (!dotpd) {;
+        if (!dotpd) {
           if (alt ||
               dis->Nhat[0]      != 2 ||
               dis->Nhat[1]      != 2 ||
@@ -650,8 +657,10 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             // Must have been read as a 'SIP' distortion, CPDISja = 'SIP'.
             // Cannot be written as native SIP so write it as TPD.
             dotpd = DIS_DOTPD;
-          } else if (strncmp(wcs->ctype[0], "RA---TAN", 8) ||
-                     strncmp(wcs->ctype[1], "DEC--TAN", 8)) {
+          }
+
+          if (strncmp(wcs->ctype[0], "RA---TAN", 8) != 0 ||
+              strncmp(wcs->ctype[1], "DEC--TAN", 8) != 0) {
             // Must have been permuted by wcssub().
             // Native SIP doesn't have axis mapping so write it as TPD.
             dotpd = DIS_DOTPD;
@@ -716,7 +725,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         if (strcmp(dis->dtype[i], "DSS") == 0) {
           strncpy(tpdsrc, wcs->wcsname, 24);
         } else {
-          strcat(tpdsrc, " \"projection\"");
+          strncat(tpdsrc, " \"projection\"", 24);
         }
 
         break;
@@ -757,7 +766,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
         } else if (strncmp(ctypei+1, "LON", 3) == 0 ||
                    strncmp(ctypei+1, "LAT", 3) == 0) {
-          ctypei[0] = toupper(ctypei[0]);
+          ctypei[0] = (char)toupper((unsigned char)ctypei[0]);
 
           switch (ctypei[0]) {
           case 'G':
@@ -779,32 +788,34 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           }
 
           if (i == wcs->lng) {
-            strcat(comment, "ongitude, ");
+            strncat(comment, "ongitude, ", 128);
           } else {
-            strcat(comment, "atitude, ");
+            strncat(comment, "atitude, ", 128);
           }
         }
 
-        strcat(comment, wcs->cel.prj.name);
-        strcat(comment, " projection");
+        strncat(comment, wcs->cel.prj.name, 128);
+        strncat(comment, " projection", 128);
       }
 
     } else if (i == wcs->spec) {
       char ptype, xtype;
       spctyp(wcs->ctype[i], 0x0, 0x0, comment, 0x0, &ptype, &xtype, 0x0);
       if (ptype == xtype) {
-        strcat(comment, " (linear)");
+        strncat(comment, " (linear)", 128);
       } else {
         switch (xtype) {
         case 'F':
-          strcat(comment, " (linear in frequency)");
+          strncat(comment, " (linear in frequency)", 128);
           break;
         case 'V':
-          strcat(comment, " (linear in velocity)");
+          strncat(comment, " (linear in velocity)", 128);
           break;
         case 'W':
-          strcat(comment, " (linear in wavelength)");
+          strncat(comment, " (linear in wavelength)", 128);
           break;
+        default:
+          strncat(comment, " (not recognised)", 128);
         }
       }
     }
@@ -819,7 +830,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     wcsutil_double2str(keyvalue, 96, format, wcs->crval[i]);
     comment[0] = '\0';
     if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
-    strcat(comment, "Coordinate value at reference point");
+    strncat(comment, "Coordinate value at reference point", 128);
     wcshdo_util(ctrl, "CRVAL", "CRV", WCSHDO_CRPXna, "CRVL", i+1, 0, 0, alt,
       colnum, colax, keyvalue, comment, nkeyrec, header, &status);
   }
@@ -860,6 +871,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         snprintf(comment, 128, "[deg] alias for %s (has precedence)",
           keyword);
         break;
+      default:
+        strncat(comment, " (not recognised)", 128);
       }
     } else if ((wcs->pv[k]).i == (wcs->lat + 1)) {
       snprintf(comment, 128, "%s projection parameter", wcs->cel.prj.code);
@@ -930,7 +943,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       wcsutil_double2str(keyvalue, 96, format, wcs->crder[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
-      strcat(comment, "Random error in coordinate");
+      strncat(comment, "Random error in coordinate", 128);
       wcshdo_util(ctrl, "CRDER", "CRD", WCSHDO_CNAMna, "CRDE", i+1, 0, 0,
         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
     }
@@ -944,7 +957,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       wcsutil_double2str(keyvalue, 96, format, wcs->csyer[i]);
       comment[0] = '\0';
       if (wcs->cunit[i][0]) snprintf(comment, 128, "[%s] ", wcs->cunit[i]);
-      strcat(comment, "Systematic error in coordinate");
+      strncat(comment, "Systematic error in coordinate", 128);
       wcshdo_util(ctrl, "CSYER", "CSY", WCSHDO_CNAMna, "CSYE", i+1, 0, 0,
         alt, colnum, colax, keyvalue, comment, nkeyrec, header, &status);
     }
@@ -1643,7 +1656,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         int direct = 0, doaux = 0;
         if (dotpd) {
           strncpy(keyvalue, "'TPD'", 96);
-          strcat(comment, "Template Polynomial Distortion");
+          strncat(comment, "Template Polynomial Distortion", 128);
 
           // For identifying terms of the TPD polynomial.
           int *axmap = dis->axmap[j];
@@ -1662,7 +1675,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           }
         } else {
           strncpy(keyvalue, "'Polynomial'", 96);
-          strcat(comment, "general Polynomial distortion");
+          strncat(comment, "general Polynomial distortion", 128);
         }
 
         wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
@@ -1871,15 +1884,14 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               cp = strchr(cp+4, '.') + 1;
               char *kp = keyvalue + strlen(keyvalue);
 
+              size_t ksize = (keyvalue + 96) - kp;
               if ((double)((int)keyval) == keyval) {
-                size_t ksize = (keyvalue + 96) - kp;
                 snprintf(kp, ksize, "%4d'", (int)keyval);
               } else if (keyval == 0.5) {
-                strcat(kp, " 0.5'");
+                strncat(kp, " 0.5'", ksize);
               } else {
-                size_t ksize = (keyvalue + 96) - kp;
                 wcsutil_double2str(kp, ksize, "%21.13E", keyval);
-                strcat(keyvalue, "'");
+                strncat(keyvalue, "'", ksize);
               }
 
               int p;
@@ -1957,7 +1969,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               wcsutil_double2str(kp, ksize, "%20.13E", keyval);
               snprintf(comment, 128, "Poly term %d: coefficient", m);
             }
-            strcat(keyvalue, "'");
+            strncat(keyvalue, "'", 96);
 
             wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
               keyvalue, comment, nkeyrec, header, &status);
@@ -2268,12 +2280,12 @@ static void wcshdo_util(
   }
 
   int nc = 47, nv;
-  if ((nv = strlen(keyvalue)) > 20) {
+  if ((nv = (int)strlen(keyvalue)) > 20) {
     // Rob the keycomment to make space for the keyvalue.
     nc -= (nv - 20);
   }
 
-  hptr = *header + (80 * ((*nkeyrec)++));
+  hptr = *header + (ptrdiff_t)(80*((*nkeyrec)++));
   if (*keyword == '\0') {
     snprintf(hptr, 81, "%80.80s", " ");
   } else if (strcmp(keyword, "COMMENT") == 0) {
