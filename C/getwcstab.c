@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: getwcstab.c,v 8.6.1.2 2026/04/13 02:59:31 mcalabre Exp $
+  $Id: getwcstab.c,v 8.6.1.3 2026/04/21 09:21:03 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdlib.h>
@@ -105,7 +105,7 @@ int fits_read_wcstab(
       // Coordinate array; calculate the array size.
       nelem = naxes[0];
       for (int m = 0; m < naxis-1; m++) {
-        *(wtbp->dimlen + m) = naxes[m+1];
+        *(wtbp->dimlen + m) = (int)naxes[m+1];
         nelem *= naxes[m+1];
       }
     } else {
