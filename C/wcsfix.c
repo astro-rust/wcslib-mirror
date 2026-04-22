@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsfix.c,v 8.6.1.5 2026/04/22 13:13:01 mcalabre Exp $
+  $Id: wcsfix.c,v 8.6.1.6 2026/04/22 15:15:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -278,7 +278,7 @@ static char *newline(char **cp, char *cpe)
   size_t k = strlen(*cp);
   if (k) {
     *cp += k;
-    strncat(*cp, ".\n", cpe - *cp);
+    strncpy(*cp, ".\n", cpe - *cp);
     *cp += 2;
   }
 
@@ -710,7 +710,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
         if ((k = strlen(cp))) {
           cp += k;
-          strncat(cp, ".\n", cpe - cp);
+          strncpy(cp, ".\n", cpe - cp);
           cp += 2;
         }
 
@@ -723,7 +723,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
         wcs->obsgeo[2] = z;
         if ((k = strlen(cp))) {
           cp += k;
-          strncat(cp, ".\n", cpe - cp);
+          strncpy(cp, ".\n", cpe - cp);
           cp += 2;
         }
 
@@ -777,7 +777,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
         wcs->obsgeo[4] = lat;
         if ((k = strlen(cp))) {
           cp += k;
-          strncat(cp, ".\n", cpe - cp);
+          strncpy(cp, ".\n", cpe - cp);
           cp += 2;
         }
 
@@ -790,7 +790,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
         wcs->obsgeo[5] = hgt;
         if ((k = strlen(cp))) {
           cp += k;
-          strncat(cp, ".\n", cpe - cp);
+          strncpy(cp, ".\n", cpe - cp);
           cp += 2;
         }
 
