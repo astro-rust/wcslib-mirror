@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.5 2026/04/21 08:36:22 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.6 2026/04/22 15:11:39 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -46,9 +46,6 @@
 #include "cel.h"
 #include "tab.h"
 #include "wcs.h"
-
-// Maximum number of image axes, NAXIS.
-const int NAXMAX = 32;
 
 // Maximum number of PVi_ma and PSi_ma keywords.  May be changed by wcsnpv().
 int NPVMAX = 64;
