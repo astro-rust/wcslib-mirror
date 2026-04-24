@@ -17,21 +17,25 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 13:49:18 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
+
+CFILES := $(wildcard *.c)
 
 UTILS := tofits fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
   UTILS += HPXcvt wcsware
+  DPINC += $(CFITSIOINC)
 
   ifneq "$(PGPLOTINC)" ""
   ifneq "$(PGPLOTLIB)" ""
     UTILS += wcsgrid
+    DPINC += -I../pgsbox $(PGPLOTINC)
   endif
   endif
 endif
@@ -53,12 +57,27 @@ OBSFLAGS := -DOBSLNG=$(OBSLNG) -DOBSLAT=$(OBSLAT) -DOBSTZ=$(OBSTZ)
 vpath %.h  ..:../C:../pgsbox
 vpath %.in ..
 
+# Pattern rules-
+#---------------
 
-# Static and static pattern rules
-#--------------------------------
+# Print out include file dependencies.
+%.d : %.c
+	-@ echo ''
+	-@ $(CPP) $(CPPFLAGS) $(DPINC) $(CFLAGS) $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sed -e 's|.*/||' | \
+	   sort -u
 
-.PHONY : build clean cleaner cleanest distclean install man realclean \
-         uninstall
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@
+
+# Static and static pattern rules.
+#---------------------------------
+
+.PHONY : analyse build clean cleaner cleanest distclean install man \
+         realclean uninstall
 
 build : $(UTILS)
 
@@ -109,7 +128,7 @@ WCSlogo : WCSlogo.c
 	   $(MAKE) -C ../C $(@F)
 
 clean cleaner :
-	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) -r *.o *.i a.out core *.dSYM *.sca $(EXTRA_CLEAN)
 
 distclean realclean : cleaner
 	-  $(RM) $(UTILS) WCSlogo
@@ -124,6 +143,8 @@ $(PGSBOXLIB) :
 $(WCSLIB) :
 	-@ echo ''
 	   $(MAKE) -C ../C lib
+
+analyse : $(CFILES:%.c=%.sca)
 
 install : build
 	-  if [ ! -d "$(BINDIR)" ] ; then \
@@ -172,7 +193,16 @@ HPXcvt.1 : HPXcvt
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
 	  -n "Reorganise HEALPix data into a 2-D FITS image" -N ./$< > $@
 
-# Dependency lists.
+show ::
+	-@ echo '  CFILES      := $(CFILES)'
+	-@ echo '  UTILS       := $(UTILS)'
+
+# Dependencies (use the %.d pattern rule to list them).
+#------------------------------------------------------
+
 fitshdr : wcsconfig.h wcsconfig_utils.h
-wcsware : getwcstab.h wcs.h wcsfix.h wcshdr.h
-wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h
+wcslogo : cel.h prj.h
+wcsgrid : cel.h cpgsbox.h getwcstab.h lin.h prj.h spc.h spx.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h wcsutil.h
+wcsware : cel.h getwcstab.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h
