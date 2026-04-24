@@ -31,17 +31,17 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 14:43:13 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := pgsbox
 include ../makedefs
 
-PGSBOXLIB := libpgsbox-$(LIBVER).a
-MODULES   := pgsbox.o \
-             cpgsbox.o \
-             pgwcsl.o \
-             pgcrfn.o
+CFILES  = $(wildcard *.c)
+MODULES := pgsbox.o \
+           cpgsbox.o \
+           pgwcsl.o \
+           pgcrfn.o
 
 ifdef BINDC
   # Using Fortran 2003 BIND(C) interoperability mechanism.
@@ -51,6 +51,8 @@ ifdef BINDC
   CPPFLAGS += -DBINDC
   FFLAGS   += -DBINDC
 endif
+
+PGSBOXLIB := libpgsbox-$(LIBVER).a
 
 WCSLIB  := ../C/$(WCSLIB)
 LIBLOCK := lib.lock
@@ -141,16 +143,21 @@ $(PICLIB)(%.o) : $(PGSBOXLIB)(%.o)
 # Print out include file dependencies.
 %.d : %.c
 	-@ echo ''
-	-@ $(CPP) $(CPPFLAGS) $(CFLAGS) $< | \
+	-@ $(CPP) $(CPPFLAGS) $(PGPLOTINC) $(CFLAGS) $< | \
 	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
 	   sed -e 's|.*/||' | \
 	   sort -u
 
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@
+
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build check clean cleaner cleanest distclean install realclean test \
-         tests uninstall wcslib
+.PHONY : analyse build check clean cleaner cleanest distclean install \
+         realclean test tests uninstall wcslib
 
 build : lib
 
@@ -198,6 +205,8 @@ $(LIBLOCK) : FORCE
 	 @ $(RM) *.o
 	 @ touch $@
 
+analyse : $(CFILES:%.c=%.sca)
+
 install : build
 	   $(MAKE) -C ../Fortran install
 	   if [ "$(ARFLAGS)" = U ] ; then \
@@ -235,7 +244,7 @@ uninstall :
 	-  cd $(LIBDIR) && $(RM) $(PGSBOXLIB) $(SHRLN) $(SONAME) $(SHRLIB)
 
 clean :
-	-  $(RM) *.o $(LIBLOCK) *.i a.out core *.dSYM
+	-  $(RM) *.o $(LIBLOCK) *.i a.out core *.dSYM *.sca
 	-  $(RM) -r $(EXTRA_CLEAN)
 
 cleaner : clean
@@ -298,7 +307,11 @@ GNUmakefile : ../makedefs ;
 
 show ::
 	-@ echo 'For building libpgsbox...'
+	-@ echo '  BINDC       := $(BINDC)'
+	-@ echo '  CFILES      := $(CFILES)'
+	-@ echo '  MODULES     := $(MODULES)'
 	-@ echo '  PGSBOXLIB   := $(PGSBOXLIB)'
+	-@ echo ''
 	-@ echo '  PICLIB      := $(PICLIB)'
 	-@ echo '  WCSSHR      := $(WCSSHR)'
 	-@ echo '  SHRLIB      := $(SHRLIB)'
@@ -306,9 +319,6 @@ show ::
 	-@ echo '  SHRFLAGS    := $(SHRFLAGS)'
 	-@ echo '  SHRLD       := $(SHRLD)'
 	-@ echo '  SHRLN       := $(SHRLN)'
-	-@ echo ''
-	-@ echo '  BINDC       := $(BINDC)'
-	-@ echo '  MODULES     := $(MODULES)'
 
 # Dependencies
 #-------------
