@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: makedefs.in,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+# $Id: makedefs.in,v 8.6.1.2 2026/04/24 05:46:44 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -265,6 +265,7 @@ show :: wcsconfig.h
 	-@ echo ''
 	-@ echo 'For code development...'
 	-@ echo '  FLAVOUR     := $(FLAVOUR)'
+	-@ echo '  ANALYSE     := $(ANALYSE)'
 	-@ echo '  MODE        := $(MODE)'
 	-@ echo '  VALGRIND    := $(VALGRIND)'
 	-@ echo '  EXTRA_CLEAN := $(EXTRA_CLEAN)'
@@ -272,6 +273,7 @@ show :: wcsconfig.h
 
 # For code development.
 FLAVOUR     := @FLAVOUR@
+ANALYSE     := @ANALYSE@
 MODE        := @MODE@
 VALGRIND    := @VALGRIND@
 EXTRA_CLEAN := @EXTRA_CLEAN@
