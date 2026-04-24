@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: cpgtest.c,v 8.6.1.2 2026/04/10 12:07:20 mcalabre Exp $
+  $Id: cpgtest.c,v 8.6.1.3 2026/04/24 14:39:27 mcalabre Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -64,8 +64,8 @@ int main()
 
   float blc[2] = {0.5f, 0.5f};
   float trc[2];
-  trc[0] = naxis[0] + 0.5f;
-  trc[1] = naxis[1] + 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   char devtyp[16];
   strncpy(devtyp, "/XWINDOW", 16);
@@ -758,10 +758,10 @@ int main()
   naxis[0] = 181;
   naxis[1] =  91;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   // Reset viewport for rectangular image.
   if (large) {
@@ -911,10 +911,10 @@ int main()
 
   printf("\nPlate Carree projection\n");
 
-  blc[0] = -180.0;
-  blc[1] =  -90.0;
-  trc[0] =  180.0;
-  trc[1] =  +90.0;
+  blc[0] = -180.0f;
+  blc[1] =  -90.0f;
+  trc[0] =  180.0f;
+  trc[1] =  +90.0f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -986,10 +986,10 @@ int main()
 
   printf("\nCylindrical perspective projection\n");
 
-  blc[0] = -180.0;
-  blc[1] =  -90.0;
-  trc[0] =  180.0;
-  trc[1] =  +90.0;
+  blc[0] = -180.0f;
+  blc[1] =  -90.0f;
+  trc[0] =  180.0f;
+  trc[1] =  +90.0f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -1073,10 +1073,10 @@ int main()
   naxis[0] = 100;
   naxis[1] = 100;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -1160,10 +1160,10 @@ int main()
   naxis[0] = 512;
   naxis[1] = 512;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   // Function types.
   memcpy(fcode[0], "Lin ", 4);
@@ -1318,10 +1318,10 @@ int main()
   naxis[0] = 3;
   naxis[1] = 3;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   wcsini(1, 2, &wcs);
 
