@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tlin.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tlin.c,v 8.6.1.2 2026/04/24 16:01:51 mcalabre Exp $
 *=============================================================================
 *
 *  tlin tests the linear transformation routines supplied with WCSLIB.
@@ -53,75 +53,74 @@ const double tol = 1.0e-13;
 int main()
 
 {
-  int i, j, k, nFail, status;
-  double img[2][9], *pcij, pix[2][9], resid, residmax;
-  struct linprm lin;
-
-
   printf("Testing WCSLIB linear transformation routines (tlin.c)\n"
          "------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of lin status return values:\n");
+  int status;
   for (status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, lin_errmsg[status]);
   }
 
 
+  struct linprm lin;
   lin.flag = -1;
   linini(1, NAXIS, &lin);
 
-  pcij = lin.pc;
-  for (i = 0; i < lin.naxis; i++) {
+  double *pcij = lin.pc;
+  for (int i = 0; i < lin.naxis; i++) {
     lin.crpix[i] = CRPIX[i];
 
-    for (j = 0; j < lin.naxis; j++) {
+    for (int j = 0; j < lin.naxis; j++) {
       *(pcij++) = PC[i][j];
     }
 
     lin.cdelt[i] = CDELT[i];
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nPIX %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", pix0[k][j]);
     }
   }
   printf("\n");
 
+  double img[2][9];
   if ((status = linp2x(&lin, NCOORD, NELEM, pix0[0], img[0]))) {
     printf("linp2x ERROR %d\n", status);
     return 1;
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nIMG %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", img[k][j]);
     }
   }
   printf("\n");
 
+  double pix[2][9];
   if ((status = linx2p(&lin, NCOORD, NELEM, img[0], pix[0]))) {
     printf("linx2p ERROR %d\n", status);
     return 1;
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nPIX %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", pix[k][j]);
     }
   }
   printf("\n");
 
   // Check closure.
-  nFail = 0;
-  residmax = 0.0;
-  for (k = 0; k < NCOORD; k++) {
-    for (j = 0; j < NAXIS; j++) {
-      resid = fabs(pix[k][j] - pix0[k][j]);
+  int nFail = 0;
+  double residmax = 0.0;
+  for (int k = 0; k < NCOORD; k++) {
+    for (int j = 0; j < NAXIS; j++) {
+      double resid = fabs(pix[k][j] - pix0[k][j]);
       if (residmax < resid) residmax = resid;
       if (resid > tol) nFail++;
     }

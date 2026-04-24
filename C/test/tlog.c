@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tlog.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tlog.c,v 8.6.1.2 2026/04/24 16:07:25 mcalabre Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
@@ -40,11 +40,7 @@ const double tol = 2.0e-13;
 int main()
 
 {
-  register int j, k;
-  int    nFail = 0, stat1[NCRD], stat2[NCRD], status;
-  double logc[NCRD], resid, residmax, step, x0[NCRD], x1[NCRD];
-  double crval = 3.3;
-
+  const double crval = 3.3;
 
   printf(
     "Testing closure of WCSLIB logarithmic coordinate routines (tlog.c)\n"
@@ -52,33 +48,40 @@ int main()
 
   // List status return messages.
   printf("\nList of log status return values:\n");
+  int status;
   for (status = 2; status <= 3; status++) {
     printf("%4d: %s.\n", status, log_errmsg[status]);
   }
 
 
   // Construct a logarithmic axis and test closure.
-  step = (40.0/NCRD) / 2.0;
-  for (j = 0, k = -NCRD; j < NCRD; j++, k += 2) {
+  double step = (40.0/NCRD) / 2.0;
+  double x0[NCRD];
+  for (int j = 0, k = -NCRD; j < NCRD; j++, k += 2) {
     x0[j] = k*step;
   }
   printf("\nLogarithmic range: %.1f to %.1f, step: %.4f\n", x0[0], x0[NCRD-1],
     x0[1] - x0[0]);
 
   // Convert the first to the second.
+  int stat1[NCRD];
+  double logc[NCRD];
   if ((status = logx2s(crval, NCRD, 1, 1, x0, logc, stat1))) {
     printf("logx2s ERROR %d: %s.\n", status, log_errmsg[status]);
   }
 
   // Convert the second back to the first.
+  int stat2[NCRD];
+  double x1[NCRD];
   if ((status = logs2x(crval, NCRD, 1, 1, logc, x1, stat2))) {
     printf("logs2x ERROR %d: %s.\n", status, log_errmsg[status]);
   }
 
-  residmax = 0.0;
+  double residmax = 0.0;
 
   // Test closure.
-  for (j = 0; j < NCRD; j++) {
+  int nFail = 0;
+  for (int j = 0; j < NCRD; j++) {
     if (stat1[j]) {
       printf("logx2s: x =%20.12e -> log = ???, stat = %d\n", x0[j], stat1[j]);
       continue;
@@ -90,6 +93,7 @@ int main()
       continue;
     }
 
+    double resid;
     if (x0[j] == 0.0) {
       resid = fabs(x1[j] - x0[j]);
     } else {
