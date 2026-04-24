@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs_f.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: wcs_f.c,v 8.6.1.2 2026/04/24 07:37:02 mcalabre Exp $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -502,6 +502,8 @@ int wcsput_(
     case WCS_BDIS_OBS:
       wcsp->aux->bdis_obs = *dvalp;
       break;
+    default:
+      return 1;
     }
 
     break;
