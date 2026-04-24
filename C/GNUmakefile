@@ -31,16 +31,17 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.2 2026/04/05 08:18:17 mcalabre Exp $
+# $Id: GNUmakefile,v 8.6.1.3 2026/04/24 05:34:44 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
 include ../makedefs
 
 FLEXMODS := $(patsubst %.l,%.c,$(wildcard *.l))
+CFILES   := $(filter-out $(FLEXMODS), $(wildcard *.c))
 MODULES  := $(sort \
               $(patsubst %.c,%.o, \
-                $(filter-out getwcstab.c,$(wildcard *.c)) $(FLEXMODS)))
+                $(filter-out getwcstab.c,$(CFILES)) $(FLEXMODS)))
 
 ifeq "$(WCSTRIG)" "MACRO"
   CPPFLAGS += -DWCSTRIG_MACRO
@@ -184,6 +185,11 @@ $(PICLIB)(%.o) : $(WCSLIB)(%.o)
 %.fits : test/%.keyrec ../utils/tofits
 	   ../utils/tofits < $< > $@
 
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@
+
 # Use 'make VALGRIND=T run_%' to have VALGRIND defined (from flavours).
 # Use 'make VALGRIND=T check < /dev/null |& tee check_valgrind.log' to run
 # valgrind on the lot.
@@ -266,8 +272,8 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build check clean cleaner cleanest distclean install lib realclean \
-         run_% test tests uninstall
+.PHONY : analyse build check clean cleaner cleanest distclean install lib \
+         realclean run_% test tests uninstall
 
 build : lib
 
@@ -314,6 +320,8 @@ $(PICLIB) : $(LIBLOCK) $(MODULES:%=$(PICLIB)(%))
 $(LIBLOCK) : FORCE
 	 @ $(RM) *.o
 	 @ touch $@
+
+analyse : $(CFILES:%.c=%.sca)
 
 install : build
 	-  if [ ! -d "$(LIBDIR)" ] ; then \
@@ -363,7 +371,7 @@ uninstall :
 	-  $(RM) $(INCLINK)
 
 clean :
-	- $(RM) *.o $(LIBLOCK) *.i a.out t*.out core *.dSYM
+	- $(RM) *.o $(LIBLOCK) *.i a.out t*.out core *.dSYM *.sca
 	- $(RM) -r $(EXTRA_CLEAN)
 
 cleaner : clean
@@ -470,6 +478,7 @@ GNUmakefile : ../makedefs ;
 
 show ::
 	-@ echo '  FLEXMODS    := $(FLEXMODS)'
+	-@ echo '  CFILES      := $(CFILES)'
 	-@ echo '  MODULES     := $(MODULES)'
 	-@ echo '  DO_CFITSIO  := $(DO_CFITSIO)'
 	-@ echo '  DO_PGPLOT   := $(DO_PGPLOT)'
