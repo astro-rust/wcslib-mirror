@@ -37,13 +37,14 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 07:44:18 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := Fortran
 include ../makedefs
 
-MODULES := $(sort $(patsubst %.c,%.o,$(wildcard *.c)))
+CFILES  := $(sort $(wildcard *.c))
+MODULES := $(sort $(patsubst %.c,%.o,$(CFILES)))
 MODULES += $(sort $(patsubst %.f,%.o,$(wildcard *.f)))
 
 ifdef BINDC
@@ -206,6 +207,11 @@ $(PICLIB)(%_bindc.o) : $(WCSLIB)(%_bindc.o)
 %.fits : ../C/test/%.keyrec ../utils/tofits
 	   ../utils/tofits < $< > $@
 
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@
+
 run_% : %
 	-@ echo ''
 	-@ $(TIMER)
@@ -285,8 +291,8 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : build check clean cleaner cleanest distclean install lib realclean \
-         test tests uninstall
+.PHONY : analyse build check clean cleaner cleanest distclean install lib \
+         realclean test tests uninstall
 
 build : lib
 
@@ -335,6 +341,8 @@ $(LIBLOCK) : FORCE
 	 @ $(RM) *.o
 	 @ touch $@
 
+analyse : $(CFILES:%.c=%.sca)
+
 install : build
 	$(MAKE) -C ../C install
 	$(INSTALL) -m 444 *.inc $(INCDIR)
@@ -343,7 +351,7 @@ uninstall :
 	$(MAKE) -C ../C uninstall
 
 clean :
-	-  $(RM) *.o $(LIBLOCK) *.i a.out t*.out core fort.* *.dSYM
+	-  $(RM) *.o $(LIBLOCK) *.i a.out t*.out core fort.* *.dSYM *.sca
 	-  $(RM) -r $(EXTRA_CLEAN)
 
 cleaner : clean
@@ -412,6 +420,7 @@ GNUmakefile : ../makedefs ;
 
 show ::
 	-@ echo '  BINDC       := $(BINDC)'
+	-@ echo '  CFILES      := $(CFILES)'
 	-@ echo '  MODULES     := $(MODULES)'
 	-@ echo '  DO_CFITSIO  := $(DO_CFITSIO)'
 	-@ echo '  DO_PGPLOT   := $(DO_PGPLOT)'
