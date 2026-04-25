@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsgrid.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+  $Id: wcsgrid.c,v 8.6.1.2 2026/04/25 07:19:53 mcalabre Exp $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -71,10 +71,11 @@ int main(int argc, char **argv)
 
 {
   // Parse options.
-  char alt = '\0', pgdev[16];
-  int  hdunum = 0;
+  char pgdev[16];
+  int alt = '\0';
+  int hdunum = 0;
 
-  strcpy(pgdev, "/XWINDOW");
+  strncpy(pgdev, "/XWINDOW", 16);
 
   int iopt;
   for (iopt = 1; iopt < argc && argv[iopt][0] == '-'; iopt++) {
@@ -233,9 +234,9 @@ int main(int argc, char **argv)
   // Get image dimensions from the header.
   char keyword[32];
   int  naxis[2];
-  sprintf(keyword, "NAXIS%d", wcs->lng + 1);
+  snprintf(keyword, 32, "NAXIS%d", wcs->lng + 1);
   fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &fitstat);
-  sprintf(keyword, "NAXIS%d", wcs->lat + 1);
+  snprintf(keyword, 32, "NAXIS%d", wcs->lat + 1);
   fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &fitstat);
 
   if ((naxis[0] < 2) || (naxis[1] < 2)) {
@@ -251,8 +252,8 @@ int main(int argc, char **argv)
   float blc[2], trc[2];
   blc[0] = 0.5f;
   blc[1] = 0.5f;
-  trc[0] = naxis[0] + 0.5f;
-  trc[1] = naxis[1] + 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   if (cpgbeg(0, pgdev, 1, 1) != 1) {
     fprintf(stderr, "ERROR, failed to open PGPLOT device %s.\n", pgdev);
@@ -290,19 +291,19 @@ int main(int argc, char **argv)
     // Axis labels; use CNAMEia in preference to CTYPEia.
     char idents[3][80];
     if ((wcs+i)->cname[0][0]) {
-      strcpy(idents[0], (wcs+i)->cname[0]);
+      strncpy(idents[0], (wcs+i)->cname[0], 80);
     } else {
-      strcpy(idents[0], (wcs+i)->ctype[0]);
+      strncpy(idents[0], (wcs+i)->ctype[0], 80);
     }
 
     if ((wcs+i)->cname[1][0]) {
-      strcpy(idents[1], (wcs+i)->cname[1]);
+      strncpy(idents[1], (wcs+i)->cname[1], 80);
     } else {
-      strcpy(idents[1], (wcs+i)->ctype[1]);
+      strncpy(idents[1], (wcs+i)->ctype[1], 80);
     }
 
     // Title; use WCSNAME.
-    strcpy(idents[2], (wcs+i)->wcsname);
+    strncpy(idents[2], (wcs+i)->wcsname, 80);
     if (strlen(idents[2])) {
       printf("\n%s\n", idents[2]);
     }
