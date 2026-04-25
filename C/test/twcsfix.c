@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcsfix.c,v 8.6.1.2 2026/04/11 15:21:34 mcalabre Exp $
+  $Id: twcsfix.c,v 8.6.1.3 2026/04/25 08:45:56 mcalabre Exp $
 *=============================================================================
 *
 * twcsfix tests the translation routines for non-standard WCS keyvalues, the
@@ -209,9 +209,7 @@ int main()
 
 //----------------------------------------------------------------------------
 
-void parser(wcs)
-
-struct wcsprm *wcs;
+void parser(struct wcsprm *wcs)
 
 {
   int i, j;
