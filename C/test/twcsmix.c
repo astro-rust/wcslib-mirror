@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcsmix.c,v 8.6.1.3 2026/04/11 15:59:40 mcalabre Exp $
+  $Id: twcsmix.c,v 8.6.1.4 2026/04/25 08:51:08 mcalabre Exp $
 *=============================================================================
 *
 * twcsmix tests wcsmix() for closure on the 1 degree celestial graticule for
@@ -29,19 +29,26 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <sph.h>
 #include <wcs.h>
 
 
-void mixex(double, double, double, double);
-void id(struct wcsprm *, int *, double, double, double, double);
-void grdplt(struct wcsprm *, double, double, double, double);
-void parser(struct wcsprm *);
+void mixex(double imin, double imax, double jmin, double jmax);
+void id(struct wcsprm *wcs, int *doid, double lng1, double lat1,
+        double pixlng, double pixlat);
+void grdplt(struct wcsprm *wcs, double imin, double imax, double jmin,
+            double jmax);
+void parser(struct wcsprm *wcs);
 
 // Set to 1 to skip wcsmix(), primarily for debugging purposes.
 const int skip_wcsmix = 0;
@@ -236,9 +243,11 @@ int main()
 *   mixex() tests wcsmix().
 *---------------------------------------------------------------------------*/
 
-void mixex(imin, imax, jmin, jmax)
-
-double imax, imin, jmax, jmin;
+void mixex(
+  double imin,
+  double imax,
+  double jmin,
+  double jmax)
 
 {
   // This routine simulates the actions of a FITS header parser.
@@ -398,22 +407,27 @@ double imax, imin, jmax, jmin;
         printf("        i2  =%20.15f    (j2) =%20.15f\n", pix2[wcslng],
           pix2[wcslat]);
       }
-
     }
   }
 
   wcsfree(&wcs);
+
+  // Allow 250ms to view the plot on fast machines.
+  struct timespec nano = {(time_t)0, 250000000L};
+  nanosleep(&nano, 0x0);
 
   return;
 }
 
 //----------------------------------------------------------------------------
 
-void id(wcs, doid, lng1, lat1, pixlng, pixlat)
-
-struct wcsprm *wcs;
-int    *doid;
-double lng1, lat1, pixlng, pixlat;
+void id(
+  struct wcsprm *wcs,
+  int *doid,
+  double lng1,
+  double lat1,
+  double pixlng,
+  double pixlat)
 
 {
   if (*doid) {
@@ -443,10 +457,12 @@ double lng1, lat1, pixlng, pixlat;
 
 //----------------------------------------------------------------------------
 
-void grdplt(wcs, imin, imax, jmin, jmax)
-
-struct wcsprm *wcs;
-double imax, imin, jmax, jmin;
+void grdplt(
+  struct wcsprm *wcs,
+  double imin,
+  double imax,
+  double jmin,
+  double jmax)
 
 {
 #define NELEM 9
@@ -762,9 +778,7 @@ double imax, imin, jmax, jmin;
 
 //----------------------------------------------------------------------------
 
-void parser(wcs)
-
-struct wcsprm *wcs;
+void parser(struct wcsprm *wcs)
 
 {
   // In practice a parser would read the FITS header until it encountered
