@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsware.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+  $Id: wcsware.c,v 8.6.1.2 2026/04/25 07:37:51 mcalabre Exp $
 *=============================================================================
 * Usage: wcsware [<option>]... [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -284,7 +284,7 @@ int main(int argc, char **argv)
 
   // Interpret the WCS keywords.
   int keysel, nreject, nwcs, status;
-  struct wcsprm *wcs;
+  struct wcsprm *wcs = 0x0;
   if ((hdutype == BINARY_TBL) ||
      ((hdutype == IMAGE_HDU) && dobth)) {
     keysel = (hdutype == BINARY_TBL) ? 0 : WCSHDR_IMGHEAD;
@@ -346,8 +346,9 @@ int main(int argc, char **argv)
         wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
           "invalid.\n", alt);
         goto cleanup;
+      }
 
-      } else if (*alt == ' ') {
+      if (*alt == ' ') {
         if (alts[0] == -1) {
           wcsfprintf(stderr, "WARNING, no primary coordinate "
             "representation.\n");
@@ -369,6 +370,11 @@ int main(int argc, char **argv)
     }
 
     wcsi = wcs + i;
+  }
+
+  if (wcs == 0x0) {
+    // Balm for clang-tidy.  wcs should have been set by wcspih() or wcsbth().
+    goto cleanup;
   }
 
 
@@ -408,7 +414,7 @@ int main(int argc, char **argv)
       free(stat);
     }
 
-    if ((status = wcsset(wcs+i))) {
+    if (wcsset(wcs+i)) {
       wcsperr(wcs+i, "");
       continue;
     }
@@ -446,7 +452,7 @@ int main(int argc, char **argv)
 
     // Extract WCSNAME from the wcsprm struct.
     char wcsname[72];
-    strcpy(wcsname, wcs[i].wcsname);
+    strncpy(wcsname, wcs[i].wcsname, 72);
 
     // Print the struct as a FITS header?
     if (dohdr) {
@@ -466,7 +472,7 @@ int main(int argc, char **argv)
 
     // Print the struct?
     if (doprt) {
-      if (doprt == 1 || strcmp(wcsname, "DEFAULTS")) {
+      if (doprt == 1 || strcmp(wcsname, "DEFAULTS") != 0) {
         if (strlen(wcsname)) {
           wcsprintf("\n%s\n", wcsname);
         }
@@ -522,16 +528,11 @@ int main(int argc, char **argv)
         wcsprintf("\n%s\n", wcsname);
       }
 
-      double *world  = 0x0;
-      double *imgcrd = 0x0;
-      double *pixcrd = 0x0;
-      int    *stat   = 0x0;
-
       int nelem = wcs[i].naxis;
-      world  = realloc(world,  nelem * sizeof(double));
-      imgcrd = realloc(imgcrd, nelem * sizeof(double));
-      pixcrd = realloc(pixcrd, nelem * sizeof(double));
-      stat   = realloc(stat,   nelem * sizeof(int));
+      double *world  = calloc(nelem, sizeof(double));
+      double *imgcrd = calloc(nelem, sizeof(double));
+      double *pixcrd = calloc(nelem, sizeof(double));
+      int    *stat   = calloc(nelem, sizeof(int));
 
       if (dopix) {
         // Transform pixel coordinates.
@@ -569,8 +570,8 @@ int main(int argc, char **argv)
           wcsprintf("\n");
 
           double phi, theta;
-          if ((status = wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta,
-                               world, stat))) {
+          if (wcsp2s(wcs+i, 1, nelem, pixcrd, imgcrd, &phi, &theta, world,
+                     stat)) {
             wcsperr(wcs+i, "");
 
           } else {
@@ -640,8 +641,8 @@ int main(int argc, char **argv)
           wcsprintf("\n");
 
           double phi, theta;
-          if ((status = wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd,
-                               pixcrd, stat))) {
+          if (wcss2p(wcs+i, 1, nelem, world, &phi, &theta, imgcrd, pixcrd,
+                     stat)) {
             wcsperr(wcs+i, "");
 
           } else {
@@ -664,10 +665,10 @@ int main(int argc, char **argv)
         }
       }
 
-      free(world);
-      free(imgcrd);
-      free(pixcrd);
-      free(stat);
+      if (world)  free(world);
+      if (imgcrd) free(imgcrd);
+      if (pixcrd) free(pixcrd);
+      if (stat)   free(stat);
     }
   }
 
