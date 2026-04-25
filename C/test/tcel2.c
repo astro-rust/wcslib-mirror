@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel2.c,v 8.6.1.3 2026/04/10 13:33:56 mcalabre Exp $
+  $Id: tcel2.c,v 8.6.1.4 2026/04/25 08:00:11 mcalabre Exp $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -29,11 +29,16 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <cel.h>
 
@@ -519,6 +524,11 @@ int main()
           // Flush PGPLOT buffer.
         skip:
           cpgebuf();
+
+          // Allow 50ms to view the plot on fast machines.
+          struct timespec nano = {(time_t)0, 50000000L};
+          nanosleep(&nano, 0x0);
+
           if ((ctrl >= 'A' && ctrl <= 'Z') ||
              ((ctrl == 'c' || ctrl == 'b' || ctrl == 'j') && !first)) {
             // Keep going.
