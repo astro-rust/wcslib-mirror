@@ -19,15 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj2.c,v 8.6.1.3 2026/04/10 15:19:46 mcalabre Exp $
+  $Id: tprj2.c,v 8.6.1.4 2026/04/25 08:25:02 mcalabre Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
 *---------------------------------------------------------------------------*/
 
-// Needed to get nanosleep() from time.h.
-#define _POSIX_C_SOURCE 199309L
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -40,12 +40,11 @@
 #include <prj.h>
 
 
+void prjplt(char pcode[4], int north, int south, struct prjprm *prj);
+
 int main()
 
 {
-  void prjplt();
-
-
   printf("Testing WCSLIB spherical projection routines (tprj2.c)\n"
          "------------------------------------------------------\n");
 
