@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspcspxe.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tspcspxe.c,v 8.6.1.2 2026/04/25 08:26:52 mcalabre Exp $
 *=============================================================================
 *
 * tspcspxe tests function spcspxe() by deliberately generating an error.
@@ -34,13 +34,12 @@
 
 int main()
 {
+  wcserr_enable(1);
+
   char   ptype, xtype;
   int    restreq;
   double crvalX, dXdS;
   struct wcserr *err;
-
-  wcserr_enable(1);
-
   if (spcspxe("WAVE-F2W", 0.0, 1.420e9, 0.0, &ptype, &xtype, &restreq,
         &crvalX, &dXdS, &(err))) {
     wcserr_prt(err, '\0');
