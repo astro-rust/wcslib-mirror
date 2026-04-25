@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tpih_pthread.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tpih_pthread.c,v 8.6.1.2 2026/04/25 08:17:21 mcalabre Exp $
 *=============================================================================
 *
 * tpih_pthread tests the thread safety of wcspih(), the WCS FITS parser for
@@ -29,8 +29,6 @@
 * Input comes from file "pih.fits" read directly using fgets().
 *
 *---------------------------------------------------------------------------*/
-
-#include <wcsconfig_tests.h>
 
 #include<pthread.h>
 #include<stdio.h>
@@ -62,9 +60,6 @@ struct threadRet {
 
 int main(void)
 {
-  char infile[] = "pih.fits";
-  int nkeyrec = 0;
-
   // Set for unbuffered output so messages are printed immediately.
   setvbuf(stdout, NULL, _IONBF, 0);
 
@@ -72,17 +67,20 @@ int main(void)
          "---------------------------------------------------------------\n\n");
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  const char infile[] = "pih.fits";
   FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     fprintf(stderr, "ERROR opening %s\n", infile);
     return 1;
   }
 
-  char keyrec[81], header[288001];
-  int k = 0;
+  char header[288001];
+  int hp = 0;
   int gotend = 0;
+  int nkeyrec = 0;
   for (int iblock = 0; iblock < 100; iblock++) {
     for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -92,8 +90,8 @@ int main(void)
       if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END     ", 8) == 0) {
@@ -146,6 +144,7 @@ int main(void)
 ----------------------------------------------------------------------------*/
 
 void *threadFn(void *threadarg)
+
 {
   // Determine our thread index.
   pthread_t selfId = pthread_self();
