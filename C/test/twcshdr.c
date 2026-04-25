@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcshdr.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcshdr.c,v 8.6.1.2 2026/04/25 08:48:42 mcalabre Exp $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -61,15 +61,10 @@
 int main(int argc, char *argv[])
 
 {
-  char *alt = 0x0, *header, *hptr;
-  int  dohdr = 0, dopixel = 0, doworld = 0;
-  int  alts[27], i, ialt, nkeyrec, nreject, nwcs, stat[NWCSFIX], status = 0;
-  double imgcrd[2], phi, pixcrd[2], theta, world[2];
-  fitsfile *fptr;
-  struct wcsprm *wcs, *wcsi;
-
-
   // Parse options.
+  int i;
+  char *alt = 0x0;
+  int dohdr = 0, dopixel = 0, doworld = 0;
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
     if (!argv[i][1]) break;
 
@@ -106,7 +101,12 @@ int main(int argc, char *argv[])
   }
 
   // Open the FITS test file and read the primary header.
+  int status = 0;
+  fitsfile *fptr;
   fits_open_file(&fptr, argv[i], READONLY, &status);
+
+  char *header;
+  int nkeyrec;
   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status))) {
     fits_report_error(stderr, status);
     return 1;
@@ -118,6 +118,8 @@ int main(int argc, char *argv[])
   //-------------------------------------------------------------------------
 
   // Parse the primary header of the FITS file.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, WCSHDR_all, -3, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status,wcshdr_errmsg[status]);
@@ -131,6 +133,7 @@ int main(int argc, char *argv[])
   }
 
   // Translate non-standard WCS keyvalues.
+  int stat[NWCSFIX];
   if ((status = wcsfix(7, 0, wcs, stat))) {
     for (i = 0; i < NWCSFIX; i++) {
       if (stat[i] > 0) {
@@ -153,9 +156,10 @@ int main(int argc, char *argv[])
       }
 
     } else {
+      int alts[27];
       wcsidx(nwcs, &wcs, alts);
 
-      ialt = toupper(*alt);
+      int ialt = toupper(*alt);
       if (strlen(alt) > 1) {
         wcsfprintf(stderr, "WARNING, alternate specifier \"%s\" is "
           "invalid.\n", alt);
@@ -183,7 +187,7 @@ int main(int argc, char *argv[])
     }
   }
 
-  wcsi = wcs + i;
+  struct wcsprm *wcsi = wcs + i;
 
   //-------------------------------------------------------------------------
   // The wcsprm struct is now ready for use.
@@ -205,7 +209,7 @@ int main(int argc, char *argv[])
       return 1;
     }
 
-    hptr = header;
+    char *hptr = header;
     printf("\n");
     for (i = 0; i < nkeyrec; i++, hptr += 80) {
       printf("%.80s\n", hptr);
@@ -213,22 +217,26 @@ int main(int argc, char *argv[])
 
     wcsdealloc(header);
 
-  } else if (dopixel) {
-    while (1) {
-      printf("Enter pixel coordinates: ");
-      if (scanf("%lf%*[ ,]%lf", pixcrd, pixcrd+1) != wcsi->naxis) break;
-      status = wcsp2s(wcsi, 1, 2, pixcrd, imgcrd, &phi, &theta, world, stat);
-      printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
-        pixcrd[0], pixcrd[1], world[0], world[1]);
-    }
+  } else if (dopixel || doworld) {
+    double imgcrd[2], phi, pixcrd[2], theta, world[2];
 
-  } else if (doworld) {
-    while (1) {
-      printf("Enter world coordinates: ");
-      if (scanf("%lf%*[ ,]%lf", world, world+1) != wcsi->naxis) break;
-      status = wcss2p(wcsi, 1, 2, world, &phi, &theta, imgcrd, pixcrd, stat);
-      printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
-        world[0], world[1], pixcrd[0], pixcrd[1]);
+    if (dopixel) {
+      while (1) {
+        printf("Enter pixel coordinates: ");
+        if (scanf("%lf%*[ ,]%lf", pixcrd, pixcrd+1) != wcsi->naxis) break;
+        status = wcsp2s(wcsi, 1, 2, pixcrd, imgcrd, &phi, &theta, world, stat);
+        printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
+          pixcrd[0], pixcrd[1], world[0], world[1]);
+      }
+
+    } else if (doworld) {
+      while (1) {
+        printf("Enter world coordinates: ");
+        if (scanf("%lf%*[ ,]%lf", world, world+1) != wcsi->naxis) break;
+        status = wcss2p(wcsi, 1, 2, world, &phi, &theta, imgcrd, pixcrd, stat);
+        printf("  (%20.15f, %20.15f) ->\n  (%20.15f, %20.15f)\n\n",
+          world[0], world[1], pixcrd[0], pixcrd[1]);
+      }
     }
 
   } else {
