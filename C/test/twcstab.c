@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcstab.c,v 8.6.1.2 2026/04/11 16:23:38 mcalabre Exp $
+  $Id: twcstab.c,v 8.6.1.3 2026/04/25 08:58:14 mcalabre Exp $
 *=============================================================================
 *
 * twcstab tests wcstab() and also provides sample code for using it in
@@ -43,8 +43,8 @@
 #include <getwcstab.h>
 
 int create_input();
-int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs);
 double lcprng();
+int do_wcs_stuff(fitsfile *fptr, struct wcsprm *wcs);
 
 int main()
 
@@ -67,7 +67,7 @@ int main()
   fitsfile *fptr;
   fits_open_file(&fptr, "wcstab.fits", READONLY, &status);
 
-  int  nkeyrec;
+  int nkeyrec;
   char *header;
   if ((status = fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec,
                              &status))) {
@@ -223,7 +223,7 @@ int create_input()
 
   // Write the TDIM1 keyrecord after TFORM1.
   fits_read_key_str(fptr, "TFORM1", keyrec, NULL, &status);
-  sprintf(keyrec, "(2,%ld,%ld)", K1, K2);
+  snprintf(keyrec, 84, "(2,%ld,%ld)", K1, K2);
   fits_insert_key_str(fptr, "TDIM1", keyrec, "Dimensions of 3-D array",
     &status);
 
@@ -307,6 +307,7 @@ int create_input()
 *---------------------------------------------------------------------------*/
 
 double lcprng()
+
 {
   static unsigned long next = 137UL;
 
