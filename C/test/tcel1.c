@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel1.c,v 8.6.1.3 2026/04/10 13:29:43 mcalabre Exp $
+  $Id: tcel1.c,v 8.6.1.4 2026/04/25 07:56:50 mcalabre Exp $
 *=============================================================================
 *
 * tcel1 tests the spherical projection driver routines supplied with WCSLIB by
@@ -27,11 +27,16 @@
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <cel.h>
 
@@ -305,6 +310,11 @@ int main()
 
         // Flush PGPLOT buffer.
         cpgebuf();
+
+        // Allow 250ms to view the plot on fast machines.
+        struct timespec nano = {(time_t)0, 250000000L};
+        nanosleep(&nano, 0x0);
+
         printf(" Type <RETURN> for next page: ");
         getc(stdin);
 
