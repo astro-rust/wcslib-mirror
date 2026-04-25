@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tdis2.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tdis2.c,v 8.6.1.2 2026/04/25 08:01:44 mcalabre Exp $
 *=============================================================================
 *
 * tdis2 tests wcssub()'s handling of distortion functions.  Input comes from
@@ -43,47 +43,40 @@
 int main(int argc, char *argv[])
 
 {
-  char *infile = "SIP.fits";
-
-  char keyrec[81], header[288001];
-  int  axes[4], gotend, iblock, ikeyrec, j, k, n, naxis[4], nkeyrec, nreject,
-       nsamp, nsub, nwcs, status;
-  double pixblc[4], pixsamp[4], pixtrc[4];
-  double *avgdis, *avgtot, *maxdis, *maxtot, *rmsdis, *rmstot, stats[15];
-  FILE   *fptr;
-  struct linprm *lin;
-  struct wcsprm *wcs, wcsext;
-
-
-  wcserr_enable(1);
-  wcsprintf_set(stdout);
-
   // Set line buffering in case stdout is redirected to a file, otherwise
   // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
+
+  wcserr_enable(1);
+  wcsprintf_set(stdout);
 
   wcsprintf("Testing wcssub() with distortions (tdis2.c)\n"
             "-------------------------------------------\n");
 
   // Optional file name specified?
+  const char *infile = "SIP.fits";
   if (1 < argc) {
     infile = argv[1];
   }
 
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     wcsprintf("ERROR opening %s\n", infile);
     return 1;
   }
 
+  int naxis[4];
   memset(naxis, 0, 2*sizeof(int));
 
-  k = 0;
-  nkeyrec = 0;
-  gotend = 0;
-  for (iblock = 0; iblock < 100; iblock++) {
-    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+  char header[288001];
+  int hp = 0;
+  int nkeyrec = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -94,6 +87,7 @@ int main(int argc, char *argv[])
 
       if (strncmp(keyrec, "NAXIS", 5) == 0) {
         if (keyrec[5] == ' ') {
+          int n;
           sscanf(keyrec+10, "%d", &n);
           if (4 < n) {
             wcsprintf("ERROR, can't handle more than 4 axes.\n");
@@ -102,13 +96,14 @@ int main(int argc, char *argv[])
           continue;
         }
 
+        int j, n;
         sscanf(keyrec+5, "%d = %d", &j, &n);
         naxis[j-1] = n;
         continue;
       }
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END       ", 10) == 0) {
@@ -123,6 +118,8 @@ int main(int argc, char *argv[])
 
 
   // Parse the header.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((wcspih(header, nkeyrec, WCSHDR_none, 2, &nreject, &nwcs, &wcs))) {
     wcsperr(wcs, 0x0);
     return 1;
@@ -130,11 +127,14 @@ int main(int argc, char *argv[])
 
   // Extract the coordinate description for a transposed subimage and prepend
   // a new axis.  Also tests wcssub() on a struct that hasn't been set up.
-  nsub = 3;
+  int nsub = 3;
+  int axes[4];
   axes[0] = 0;
   axes[1] = WCSSUB_LATITUDE;
   axes[2] = WCSSUB_LONGITUDE;
 
+  int status;
+  struct wcsprm wcsext;
   wcsext.flag = -1;
   if ((status = wcssub(1, wcs, &nsub, axes, &wcsext))) {
     wcsperr(&wcsext, "");
@@ -164,34 +164,28 @@ int main(int argc, char *argv[])
 
 
   // Compute distortion statistics in the initial struct.
-  maxdis = stats;
-  maxtot = maxdis + 4;
-  avgdis = maxtot + 1;
-  avgtot = avgdis + 4;
-  rmsdis = avgtot + 1;
-  rmstot = rmsdis + 4;
+  double pixblc[]  = {  1.0,   1.0, 1.0, 1.0};
+  double pixtrc[]  = {256.0, 256.0, 1.0, 1.0};
+  double pixsamp[] = {  1.0,   1.0, 1.0, 1.0};
 
-  pixblc[0]  =   1.0;
-  pixblc[1]  =   1.0;
-  pixblc[2]  =   1.0;
-  pixblc[3]  =   1.0;
-  pixtrc[0]  = 256.0;
-  pixtrc[1]  = 256.0;
-  pixtrc[2]  =   1.0;
-  pixtrc[3]  =   1.0;
-  pixsamp[0] =   1.0;
-  pixsamp[1] =   1.0;
-  pixsamp[2] =   1.0;
-  pixsamp[3] =   1.0;
+  int nsamp;
 
-  lin = &(wcs->lin);
+  double stats[15];
+  double *maxdis = stats;
+  double *maxtot = maxdis + 4;
+  double *avgdis = maxtot + 1;
+  double *avgtot = avgdis + 4;
+  double *rmsdis = avgtot + 1;
+  double *rmstot = rmsdis + 4;
+
+  struct linprm *lin = &(wcs->lin);
   if (linwarp(lin, pixblc, pixtrc, pixsamp, &nsamp,
               maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot)) {
     linperr(lin, 0x0);
     return 1;
   }
 
-  for (k = 0; k < 12; k++) {
+  for (int k = 0; k < 12; k++) {
     if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
   }
 
@@ -229,7 +223,7 @@ int main(int argc, char *argv[])
     return 1;
   }
 
-  for (k = 0; k < 12; k++) {
+  for (int k = 0; k < 12; k++) {
     if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
   }
 
