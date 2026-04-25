@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspctrne.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tspctrne.c,v 8.6.1.2 2026/04/25 08:29:57 mcalabre Exp $
 *=============================================================================
 *
 * tspctrne does a quick test of spctrne().  Not part of the official test
@@ -36,20 +36,19 @@
 int main()
 
 {
+  wcserr_enable(1);
+
   const char ctypeS1[] = "VOPT-F2W";
   const double crvalS1 = 1e6;
   const double cdeltS1 = 1e3;
   const double restfrq = 0.0;
   const double restwav = 0.0;
 
-  int    status;
   char   ctypeS2[9];
   double cdeltS2, crvalS2;
   struct wcserr *err;
 
-  strcpy(ctypeS2, "VRAD-???");
-
-  wcserr_enable(1);
+  strncpy(ctypeS2, "VRAD-???", 9);
   if (spctrne(ctypeS1, crvalS1, cdeltS1, restfrq, restwav,
               ctypeS2, &crvalS2, &cdeltS2, &err)) {
     wcserr_prt(err, 0x0);
