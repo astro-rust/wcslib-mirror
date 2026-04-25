@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: WCSlogo.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp $
+  $Id: WCSlogo.c,v 8.6.1.2 2026/04/25 07:30:16 mcalabre Exp $
 *=============================================================================
 *
 * Draws the WCSLIB logo.  Derived from tcel1.
@@ -46,7 +46,7 @@ int main()
   native.ref[1] = 0.0;
 
   // Set up Bonne's projection with conformal latitude at +35.
-  strcpy(native.prj.code, "BON");
+  strncpy(native.prj.code, "BON", 4);
   native.prj.pv[1] = 35.0;
 
   // Other parameters for the logo.
@@ -71,9 +71,9 @@ int main()
 
 
   // PGPLOT initialization.
-  char text[80];
-  strcpy(text, "WCSlogo.eps/vcps");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[80];
+  strncpy(devtyp, "WCSlogo.eps/vcps", 80);
+  cpgbeg(0, devtyp, 1, 1);
   cpgpap(size/25.4f, 1.0f);
 
   // Define PGPLOT viewport.
@@ -113,8 +113,8 @@ int main()
 
   float xr[512], yr[512];
   for (int j = 0; j <= 360; j++) {
-    xr[j] = -1.03 * x[j];
-    yr[j] =  1.03 * y[j];
+    xr[j] = -1.03f * (float)x[j];
+    yr[j] =  1.03f * (float)y[j];
   }
 
   cpgsci(0);
@@ -150,8 +150,8 @@ int main()
         continue;
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -180,8 +180,8 @@ int main()
         continue;
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -227,8 +227,8 @@ int main()
         }
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -273,8 +273,8 @@ int main()
         }
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
