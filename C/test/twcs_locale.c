@@ -20,7 +20,7 @@
   Author: Michael Droetboom, Space Telescope Science Institute,
      and: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs_locale.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcs_locale.c,v 8.6.1.2 2026/04/25 09:02:27 mcalabre Exp $
 *=============================================================================
 *
 * twcs_locale tests wcslib's handling of locales, such as fr_FR, that use a
@@ -44,17 +44,10 @@
 int main()
 
 {
-  struct wcsprm *wcs, *wcsp;
-  char header[HEADER_SIZE];
-  size_t real_size;
-  FILE *fd;
-  int nreject, nwcs;
-  int nkeyrec;
-  char *gen_header;
-
   wcserr_enable(1);
   wcsprintf_set(stderr);
 
+  FILE *fd;
   if ((fd = fopen("pih.fits", "r")) == 0x0) {
     wcsprintf("\nFailed to open pih.fits, abort.\n");
     return 1;
@@ -63,16 +56,19 @@ int main()
   setlocale(LC_NUMERIC, "fr_FR");
   wcsprintf("Parsing pih.fits with locale set to fr_FR.\n");
 
-  real_size = fread(header, 1, HEADER_SIZE, fd);
+  char header[HEADER_SIZE];
+  size_t real_size = fread(header, 1, HEADER_SIZE, fd);
   fclose(fd);
 
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if (wcspih(header, real_size / 80, WCSHDR_all, 0, &nreject, &nwcs, &wcs)) {
     wcsperr(wcs, 0x0);
     return 1;
   }
 
   // Choose one of the three WCS in this header.
-  wcsp = wcs + 1;
+  struct wcsprm *wcsp = wcs + 1;
 
   if (wcsset(wcsp)) {
     wcsperr(wcsp, 0x0);
@@ -86,6 +82,8 @@ int main()
 
   wcsprintf("Output from wcshdo() with the same locale\n"
             "-----------------------------------------\n");
+  int nkeyrec;
+  char *gen_header;
   wcshdo(1, wcsp, &nkeyrec, &gen_header);
   printf("%s", gen_header);
 
