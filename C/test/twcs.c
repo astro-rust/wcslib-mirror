@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs.c,v 8.6.1.2 2026/04/05 08:32:33 mcalabre Exp $
+  $Id: twcs.c,v 8.6.1.3 2026/04/25 09:00:53 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -28,13 +28,15 @@
 *
 *---------------------------------------------------------------------------*/
 
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
 #include <wcslib.h>
-#include <wcsconfig_tests.h>
 
 
 #define NELEM 9
@@ -419,7 +421,7 @@ struct wcsprm *wcs;
   }
 
   for (int i = 0; i < NAXIS; i++) {
-    strcpy(wcs->ctype[i], &CTYPE[i][0]);
+    strncpy(wcs->ctype[i], &CTYPE[i][0], 72);
   }
 
   for (int i = 0; i < NAXIS; i++) {
@@ -482,7 +484,7 @@ int test_errors()
   // Test 4.
   const char *(multiple_cubeface[2]) = {"CUBEFACE", "CUBEFACE"};
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &multiple_cubeface[i][0]);
+    strncpy(wcs.ctype[i], &multiple_cubeface[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
@@ -493,7 +495,7 @@ int test_errors()
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &projection_code[i][0]);
+    strncpy(wcs.ctype[i], &projection_code[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
@@ -504,7 +506,7 @@ int test_errors()
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &unmatched[i][0]);
+    strncpy(wcs.ctype[i], &unmatched[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
