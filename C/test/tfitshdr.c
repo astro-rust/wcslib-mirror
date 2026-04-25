@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tfitshdr.c,v 8.6.1.2 2026/04/10 13:25:51 mcalabre Exp $
+  $Id: tfitshdr.c,v 8.6.1.3 2026/04/25 08:09:42 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -34,6 +34,7 @@
 *
 *---------------------------------------------------------------------------*/
 
+// Must be included before anything else.
 #include <wcsconfig_tests.h>
 
 #include <stdio.h>
@@ -60,7 +61,7 @@ int main()
 
   // Read in the FITS header.
   char infile[] = "fitshdr.fits";
-  int nkeyrec, status = 0;
+  int  nkeyrec, status = 0;
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
   fitsfile *fptr;
@@ -84,8 +85,7 @@ int main()
   }
 
   char keyrec[81], header[288001];
-  int k = 0;
-  int end = 0;
+  int k = 0, gotend = 0;
   nkeyrec = 0;
   for (int j = 0; j < 100; j++) {
     for (int i = 0; i < 36; i++) {
@@ -99,11 +99,11 @@ int main()
 
       if (strncmp(keyrec, "END       ", 10) == 0) {
         // An END keyrecord was read, but read the rest of the block.
-        end = 1;
+        gotend = 1;
       }
     }
 
-    if (end) break;
+    if (gotend) break;
   }
   fclose(fptr);
 #endif
@@ -130,13 +130,13 @@ int main()
   // Specific keywords to be located or culled.
   int nkeyids = 7;
   struct fitskeyid keyids[8];
-  strcpy(keyids[0].name, "SIMPLE  ");
-  strcpy(keyids[1].name, "BITPIX  ");
-  strcpy(keyids[2].name, "NAXIS   ");
-  strcpy(keyids[3].name, "COMMENT ");
-  strcpy(keyids[4].name, "HISTORY ");
-  strcpy(keyids[5].name, "        ");
-  strcpy(keyids[6].name, "END     ");
+  strncpy(keyids[0].name, "SIMPLE  ", 12);
+  strncpy(keyids[1].name, "BITPIX  ", 12);
+  strncpy(keyids[2].name, "NAXIS   ", 12);
+  strncpy(keyids[3].name, "COMMENT ", 12);
+  strncpy(keyids[4].name, "HISTORY ", 12);
+  strncpy(keyids[5].name, "        ", 12);
+  strncpy(keyids[6].name, "END     ", 12);
 
   if (nkeyids) {
     printf("\nThe following keyrecords will not be listed:\n");
@@ -172,24 +172,24 @@ int main()
     switch (abs(kptr->type)%10) {
     case 1:
       // Logical.
-      sprintf(text, "%c", kptr->keyvalue.i?'T':'F');
+      snprintf(text, 80, "%c", kptr->keyvalue.i?'T':'F');
       break;
     case 2:
       // 32-bit signed integer.
-      sprintf(text, "%d", kptr->keyvalue.i);
+      snprintf(text, 80, "%d", kptr->keyvalue.i);
       break;
     case 3:
       // 64-bit signed integer.
 #ifdef WCSLIB_INT64
-         sprintf(text, "%+lld", kptr->keyvalue.k);
+         snprintf(text, 80, "%+lld", kptr->keyvalue.k);
 #else
          if (kptr->keyvalue.k[2]) {
-           sprintf(text, "%+d%09d%09d", kptr->keyvalue.k[2],
-                                    abs(kptr->keyvalue.k[1]),
-                                    abs(kptr->keyvalue.k[0]));
+           snprintf(text, 80, "%+d%09d%09d", kptr->keyvalue.k[2],
+                                         abs(kptr->keyvalue.k[1]),
+                                         abs(kptr->keyvalue.k[0]));
          } else {
-           sprintf(text, "%+d%09d",     kptr->keyvalue.k[1],
-                                    abs(kptr->keyvalue.k[0]));
+           snprintf(text, 80, "%+d%09d",     kptr->keyvalue.k[1],
+                                         abs(kptr->keyvalue.k[0]));
          }
 #endif
        break;
@@ -203,29 +203,32 @@ int main()
         }
       }
 
-      sprintf(text, "%+d", kptr->keyvalue.l[k]);
+      snprintf(text, 80, "%+d", kptr->keyvalue.l[k]);
+      char *tp = text + strlen(text);
       for (int j = k-1; j >= 0; j--) {
-        sprintf(text+strlen(text), "%09d", abs(kptr->keyvalue.l[j]));
+        size_t tsize = (text + 80) - tp;
+        snprintf(tp, tsize, "%09d", abs(kptr->keyvalue.l[j]));
+        tp += strlen(tp);
       }
 
       break;
     case 5:
       // Float.
-      sprintf(text, "%+13.6e", kptr->keyvalue.f);
+      snprintf(text, 80, "%+13.6e", kptr->keyvalue.f);
       break;
     case 6:
       // Int complex.
-      sprintf(text, "%.0f  %.0f", kptr->keyvalue.c[0],
-                                  kptr->keyvalue.c[1]);
+      snprintf(text, 80, "%.0f  %.0f", kptr->keyvalue.c[0],
+                                       kptr->keyvalue.c[1]);
       break;
     case 7:
       // Float complex.
-      sprintf(text, "%+13.6e  %+13.6e", kptr->keyvalue.c[0],
-                                        kptr->keyvalue.c[1]);
+      snprintf(text, 80, "%+13.6e  %+13.6e", kptr->keyvalue.c[0],
+                                             kptr->keyvalue.c[1]);
       break;
     case 8:
       // String.
-      sprintf(text, "\"%s\"", kptr->keyvalue.s);
+      snprintf(text, 80, "\"%s\"", kptr->keyvalue.s);
       break;
     default:
       // No value.
