@@ -19,15 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspc.c,v 8.6.1.2 2026/04/10 15:40:33 mcalabre Exp $
+  $Id: tspc.c,v 8.6.1.3 2026/04/25 08:34:54 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
 *
 *---------------------------------------------------------------------------*/
 
-// Needed to get nanosleep() from time.h.
-#define _POSIX_C_SOURCE 199309L
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
 
 #include <math.h>
 #include <stdio.h>
