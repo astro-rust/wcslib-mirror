@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcscompare.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: twcscompare.c,v 8.6.1.2 2026/04/25 08:42:55 mcalabre Exp $
 *=============================================================================
 *
 * Test wcscompare().
@@ -36,18 +36,17 @@
 int main()
 
 {
-  int    cmp, equal, status;
-  struct wcsprm a, b;
-
   printf(
     "Testing WCSLIB comparison routine (twcscompare.c)\n"
     "-------------------------------------------------\n");
 
+  struct wcsprm a, b;
   a.flag = -1;
   b.flag = -1;
   wcsini(1, 2, &a);
   wcsini(1, 2, &b);
 
+  int equal, status;
   if ((status = wcscompare(0, 0.0, &a, &b, &equal))) {
     printf("wcscompare ERROR %d: %s.\n", status, wcs_errmsg[status]);
     return 1;
@@ -84,6 +83,8 @@ int main()
     printf("FAIL: Unequal wcsprms tested equal.\n");
     return 1;
   }
+
+  int cmp;
 
   cmp = WCSCOMPARE_ANCILLARY | WCSCOMPARE_TILING;
   if ((status = wcscompare(cmp, 0.0, &a, &b, &equal))) {

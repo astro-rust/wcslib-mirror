@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tunits.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+  $Id: tunits.c,v 8.6.1.2 2026/04/25 08:41:56 mcalabre Exp $
 *=============================================================================
 *
 * tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units
@@ -37,23 +37,21 @@
 int main()
 
 {
-  char   have[80], want[80];
-  int    func, i, interactive, status;
-  double offset, power, scale, units[WCSUNITS_NTYPE];
-
-  interactive = isatty(0);
-
   printf("Testing FITS unit specification parser (tunits.c)\n"
          "-------------------------------------------------\n");
+
+  int interactive = isatty(0);
   if (interactive) printf("\nTo test wcsulex(), enter <CR> when prompted "
                           "with \"Unit string (want):\".\n");
 
   while (1) {
+    char have[80];
     if (interactive) printf("\nUnit string (have): ");
     if (!fgets(have, 80, stdin)) break;
     have[strlen(have)-1] = '\0';
     if (!interactive) printf("\nUnit string (have): %s\n", have);
 
+    int status;
     if ((status = wcsutrn(7, have)) >= 0) {
       printf("       Translation: %s", have);
       if (status == 0) {
@@ -63,6 +61,7 @@ int main()
       }
     }
 
+    char want[80];
     if (interactive) printf("Unit string (want): ");
     if (!fgets(want, 80, stdin)) break;
     want[strlen(want)-1] = '\0';
@@ -81,6 +80,7 @@ int main()
 
       printf("Conversion: \"%s\" -> \"%s\"\n", have, want);
 
+      double scale, offset, power;
       if ((status = wcsunits(have, want, &scale, &offset, &power))) {
         printf("wcsunits ERROR %d: %s.\n", status,
                wcsunits_errmsg[status]);
@@ -109,6 +109,8 @@ int main()
       // Parse the unit string.
       printf("   Parsing: \"%s\"\n", have);
 
+      int func;
+      double scale, units[WCSUNITS_NTYPE];
       if ((status = wcsulex(have, &func, &scale, units))) {
         printf("wcsulex ERROR %d: %s.\n", status,
                wcsunits_errmsg[status]);
@@ -116,7 +118,7 @@ int main()
       }
 
       printf("%15.8g *\n", scale);
-      for (i = 0; i < WCSUNITS_NTYPE; i++) {
+      for (int i = 0; i < WCSUNITS_NTYPE; i++) {
         if (units[i] != 0.0) {
           printf("%11.2f %s", units[i], wcsunits_types[i]);
           if (strlen(wcsunits_units[i])) {
