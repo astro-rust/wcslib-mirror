@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tpih2.c,v 8.6.1.2 2026/04/10 14:35:28 mcalabre Exp $
+  $Id: tpih2.c,v 8.6.1.3 2026/04/25 08:14:35 mcalabre Exp $
 *=============================================================================
 *
 * tpih2 tests wcspih(), the WCS FITS parser for image headers, by reading a
@@ -32,9 +32,7 @@
 *
 *---------------------------------------------------------------------------*/
 
-// Needed to get nanosleep() from time.h.
-#define _POSIX_C_SOURCE 199309L
-
+// Must be included before anything else.
 #include <wcsconfig_tests.h>
 
 #include <stdio.h>
@@ -64,7 +62,7 @@ int main()
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
   char infile[] = "pih.fits";
-  int nkeyrec, status = 0;
+  int  nkeyrec = 0, status = 0;
 
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
   fitsfile *fptr;
@@ -87,12 +85,11 @@ int main()
     return 1;
   }
 
-  char keyrec[81], header[28801];
-  int k = 0;
-  int gotend = 0;
-  nkeyrec = 0;
+  char header[28801];
+  int hp = 0, gotend = 0;
   for (int j = 0; j < 10; j++) {
     for (int i = 0; i < 36; i++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -101,8 +98,8 @@ int main()
       if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END     ", 8) == 0) {
@@ -130,7 +127,7 @@ int main()
 
   // Plot setup.
   char devtyp[16];
-  strcpy(devtyp, "/XWINDOW");
+  strncpy(devtyp, "/XWINDOW", 16);
   cpgbeg(0, devtyp, 1, 1);
   cpgvstd();
 
@@ -153,8 +150,8 @@ int main()
 
   // Annotation.
   char idents[3][80];
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
+  strncpy(idents[0], "Right ascension", 80);
+  strncpy(idents[1], "Declination", 80);
 
   char opt[] = {'G', 'E'};
   int  c0[]  = {-1, -1, -1, -1, -1, -1, -1};
@@ -176,7 +173,7 @@ int main()
     }
 
     // Get WCSNAME out of the wcsprm struct.
-    strcpy(idents[2], (wcs+i)->wcsname);
+    strncpy(idents[2], (wcs+i)->wcsname, 80);
     printf("\n%s\n", idents[2]);
 
     // Draw the celestial grid.  The grid density is set for each world
