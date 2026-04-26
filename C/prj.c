@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: prj.c,v 8.6.1.3 2026/04/21 13:07:15 mcalabre Exp $
+  $Id: prj.c,v 8.6.1.4 2026/04/26 08:59:55 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -141,7 +141,7 @@ int prjini(struct prjprm *prj)
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
-  strcpy(prj->code, "   ");
+  strncpy(prj->code, "   ", 4);
   prj->pv[0]  = 0.0;
   prj->pv[1]  = UNDEFINED;
   prj->pv[2]  = UNDEFINED;
@@ -606,7 +606,7 @@ int azpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AZP) return 0;
 
-  strcpy(prj->code, "AZP");
+  strncpy(prj->code, "AZP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
@@ -927,7 +927,7 @@ int szpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SZP) return 0;
 
-  strcpy(prj->code, "SZP");
+  strncpy(prj->code, "SZP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] =  0.0;
   if (undefined(prj->pv[2])) prj->pv[2] =  0.0;
@@ -1252,7 +1252,7 @@ int tanset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TAN) return 0;
 
-  strcpy(prj->code, "TAN");
+  strncpy(prj->code, "TAN", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
@@ -1475,7 +1475,7 @@ int stgset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -STG) return 0;
 
-  strcpy(prj->code, "STG");
+  strncpy(prj->code, "STG", 4);
 
   strncpy(prj->name, "stereographic", 40);
   prj->category  = ZENITHAL;
@@ -1693,7 +1693,7 @@ int sinset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SIN) return 0;
 
-  strcpy(prj->code, "SIN");
+  strncpy(prj->code, "SIN", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
@@ -2031,7 +2031,7 @@ int arcset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ARC) return 0;
 
-  strcpy(prj->code, "ARC");
+  strncpy(prj->code, "ARC", 4);
 
   strncpy(prj->name, "zenithal/azimuthal equidistant", 40);
   prj->category  = ZENITHAL;
@@ -2246,7 +2246,7 @@ int zpnset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZPN) return 0;
 
-  strcpy(prj->code, "ZPN");
+  strncpy(prj->code, "ZPN", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
@@ -2646,7 +2646,7 @@ int zeaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZEA) return 0;
 
-  strcpy(prj->code, "ZEA");
+  strncpy(prj->code, "ZEA", 4);
 
   strncpy(prj->name, "zenithal/azimuthal equal area", 40);
   prj->category  = ZENITHAL;
@@ -2881,7 +2881,7 @@ int airset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIR) return 0;
 
-  strcpy(prj->code, "AIR");
+  strncpy(prj->code, "AIR", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 90.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
@@ -3193,7 +3193,7 @@ int cypset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CYP) return 0;
 
-  strcpy(prj->code, "CYP");
+  strncpy(prj->code, "CYP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
@@ -3429,7 +3429,7 @@ int ceaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CEA) return 0;
 
-  strcpy(prj->code, "CEA");
+  strncpy(prj->code, "CEA", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
 
@@ -3647,7 +3647,7 @@ int carset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CAR) return 0;
 
-  strcpy(prj->code, "CAR");
+  strncpy(prj->code, "CAR", 4);
 
   strncpy(prj->name, "plate caree", 40);
   prj->category  = CYLINDRICAL;
@@ -3838,7 +3838,7 @@ int merset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MER) return 0;
 
-  strcpy(prj->code, "MER");
+  strncpy(prj->code, "MER", 4);
 
   strncpy(prj->name, "Mercator's", 40);
   prj->category  = CYLINDRICAL;
@@ -4040,7 +4040,7 @@ int sflset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SFL) return 0;
 
-  strcpy(prj->code, "SFL");
+  strncpy(prj->code, "SFL", 4);
 
   strncpy(prj->name, "Sanson-Flamsteed", 40);
   prj->category  = PSEUDOCYLINDRICAL;
@@ -4249,7 +4249,7 @@ int parset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PAR) return 0;
 
-  strcpy(prj->code, "PAR");
+  strncpy(prj->code, "PAR", 4);
 
   strncpy(prj->name, "parabolic", 40);
   prj->category  = PSEUDOCYLINDRICAL;
@@ -4489,7 +4489,7 @@ int molset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MOL) return 0;
 
-  strcpy(prj->code, "MOL");
+  strncpy(prj->code, "MOL", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
@@ -4781,7 +4781,7 @@ int aitset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIT) return 0;
 
-  strcpy(prj->code, "AIT");
+  strncpy(prj->code, "AIT", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
@@ -5030,7 +5030,7 @@ int copset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COP) return 0;
 
-  strcpy(prj->code, "COP");
+  strncpy(prj->code, "COP", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("copset");
@@ -5305,7 +5305,7 @@ int coeset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COE) return 0;
 
-  strcpy(prj->code, "COE");
+  strncpy(prj->code, "COE", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("coeset");
@@ -5570,7 +5570,7 @@ int codset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COD) return 0;
 
-  strcpy(prj->code, "COD");
+  strncpy(prj->code, "COD", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("codset");
@@ -5805,7 +5805,7 @@ int cooset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COO) return 0;
 
-  strcpy(prj->code, "COO");
+  strncpy(prj->code, "COO", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("cooset");
@@ -6072,7 +6072,7 @@ int bonset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -BON) return 0;
 
-  strcpy(prj->code, "BON");
+  strncpy(prj->code, "BON", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("bonset");
@@ -6313,7 +6313,7 @@ int pcoset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PCO) return 0;
 
-  strcpy(prj->code, "PCO");
+  strncpy(prj->code, "PCO", 4);
 
   strncpy(prj->name, "polyconic", 40);
   prj->category  = POLYCONIC;
@@ -6601,7 +6601,7 @@ int tscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TSC) return 0;
 
-  strcpy(prj->code, "TSC");
+  strncpy(prj->code, "TSC", 4);
 
   strncpy(prj->name, "tangential spherical cube", 40);
   prj->category  = QUADCUBE;
@@ -6957,7 +6957,7 @@ int cscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CSC) return 0;
 
-  strcpy(prj->code, "CSC");
+  strncpy(prj->code, "CSC", 4);
 
   strncpy(prj->name, "COBE quadrilateralized spherical cube", 40);
   prj->category  = QUADCUBE;
@@ -7427,7 +7427,7 @@ int qscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -QSC) return 0;
 
-  strcpy(prj->code, "QSC");
+  strncpy(prj->code, "QSC", 4);
 
   strncpy(prj->name, "quadrilateralized spherical cube", 40);
   prj->category  = QUADCUBE;
@@ -7976,7 +7976,7 @@ int hpxset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -HPX) return 0;
 
-  strcpy(prj->code, "HPX");
+  strncpy(prj->code, "HPX", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 4.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 3.0;
@@ -8319,7 +8319,7 @@ int xphset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -XPH) return 0;
 
-  strcpy(prj->code, "XPH");
+  strncpy(prj->code, "XPH", 4);
 
   strncpy(prj->name, "butterfly", 40);
   prj->category  = HEALPIX;
