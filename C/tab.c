@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tab.c,v 8.6.1.2 2026/04/24 04:00:32 mcalabre Exp $
+  $Id: tab.c,v 8.6.1.3 2026/04/26 12:45:56 mcalabre Exp $
 *===========================================================================*/
 
 #include <limits.h>
@@ -291,7 +291,7 @@ int tabmem(struct tabprm *tab)
 
 
   int M = tab->M;
-  int N = tab->M;
+  int N = M;
   for (int m = 0; m < M; m++) {
     if (tab->K[m] < 0) {
       return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
