@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsfix.c,v 8.6.1.6 2026/04/22 15:15:05 mcalabre Exp $
+  $Id: wcsfix.c,v 8.6.1.7 2026/05/11 11:31:14 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -342,6 +342,7 @@ int datfix(struct wcsprm *wcs)
 
     char orig_date[72];
     strncpy(orig_date, date, 72);
+    orig_date[71] = '\0';
 
     if (date[0] == '\0') {
       // Fill in DATE from MJD if possible.
