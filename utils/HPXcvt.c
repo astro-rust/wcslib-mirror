@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: HPXcvt.c,v 8.6.1.2 2026/04/25 07:26:18 mcalabre Exp $
+  $Id: HPXcvt.c,v 8.6.1.3 2026/05/11 09:38:30 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -119,6 +119,7 @@ int main(int argc, char **argv)
       case 'E':
       case 'Q':
         hpxdat.crdsys = (char)crdsys;
+        break;
       default:
         fprintf(stderr, "%s", usage);
         return 1;
