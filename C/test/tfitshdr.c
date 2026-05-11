@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tfitshdr.c,v 8.6.1.3 2026/04/25 08:09:42 mcalabre Exp $
+  $Id: tfitshdr.c,v 8.6.1.4 2026/05/11 09:37:34 mcalabre Exp $
 *=============================================================================
 *
 * tfitshdr tests fitshdr(), the FITS parser for image headers, by reading a
@@ -193,7 +193,7 @@ int main()
          }
 #endif
        break;
-    case 4:
+    case 4:;
       // Very long integer.
       int k = 0;
       for (int j = 7; j > 0; j--) {
