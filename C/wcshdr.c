@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.6.1.6 2026/04/22 15:18:58 mcalabre Exp $
+  $Id: wcshdr.c,v 8.6.1.7 2026/05/11 11:25:46 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -174,6 +174,7 @@ int wcstab(struct wcsprm *wcs)
         break;
       default:
         // Undefined (ignored).
+        break;
       }
     }
   }
@@ -196,6 +197,7 @@ int wcstab(struct wcsprm *wcs)
         break;
       default:
         // Undefined (ignored).
+        break;
       }
     }
   }
@@ -833,6 +835,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           break;
         default:
           strncpy(cm, " (not recognised)", csize);
+          break;
         }
       }
     }
@@ -890,10 +893,11 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         snprintf(comment, 128, "[deg] alias for %s (has precedence)",
           keyword);
         break;
-      default:
+      default:;
         char *cm = comment + strlen(comment);
         size_t csize = cme - cm;
         strncpy(cm, " (not recognised)", csize);
+        break;
       }
     } else if ((wcs->pv[k]).i == (wcs->lat + 1)) {
       snprintf(comment, 128, "%s projection parameter", wcs->cel.prj.code);

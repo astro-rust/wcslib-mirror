@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.6.1.6 2026/04/22 15:11:39 mcalabre Exp $
+  $Id: wcs.c,v 8.6.1.7 2026/05/11 11:27:06 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2788,6 +2788,7 @@ int wcsset(struct wcsprm *wcs)
           break;
         default:
           // Ignore it.
+          break;
         }
       }
     }
@@ -3547,8 +3548,8 @@ int wcsp2s(
           struct disprm *dispre = lin->dispre;
           struct disprm *disseq = lin->disseq;
           for (int i = 0; i < wcs->naxis; i++) {
-            if (dispre && dispre->disp2x[i] ||
-                disseq && disseq->disp2x[i]) {
+            if ((dispre && dispre->disp2x[i]) ||
+                (disseq && disseq->disp2x[i])) {
               disaxes |= (1 << i);
             }
           }
@@ -3630,6 +3631,7 @@ int wcsp2s(
             default:
               *statp |= bits;
               status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
+              break;
             }
           }
 
@@ -4001,8 +4003,8 @@ int wcss2p(
           struct disprm *dispre = lin->dispre;
           struct disprm *disseq = lin->disseq;
           for (int i = 0; i < wcs->naxis; i++) {
-            if (dispre && dispre->disp2x[i] ||
-                disseq && disseq->disp2x[i]) {
+            if ((dispre && dispre->disp2x[i]) ||
+                (disseq && disseq->disp2x[i])) {
               disaxes |= (1 << i);
             }
           }
