@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: ttab2.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
+  $Id: ttab2.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp $
 *=============================================================================
 *
 * ttab2 tests the -TAB routines using PGPLOT for graphical display.  It

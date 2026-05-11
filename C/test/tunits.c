@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tunits.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
+  $Id: tunits.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp $
 *=============================================================================
 *
 * tunits tests wcsulex(), wcsutrn(), and wcsunits() the FITS units

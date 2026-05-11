@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: sundazel.c,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
+  $Id: sundazel.c,v 8.7.1.1 2026/05/11 12:18:46 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
