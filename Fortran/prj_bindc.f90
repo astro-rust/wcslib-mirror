@@ -1,5 +1,5 @@
 !=============================================================================
-! WCSLIB 8.6 - an implementation of the FITS WCS standard.
+! WCSLIB 8.7 - an implementation of the FITS WCS standard.
 ! Copyright (C) 1995-2026, Mark Calabretta
 !
 ! This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/computing/software/wcs
-! $Id: prj_bindc.f90,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp $
+! $Id: prj_bindc.f90,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 !=============================================================================
 
 INTEGER FUNCTION PRJPTC (PRJ, WHAT, VALUE, M)

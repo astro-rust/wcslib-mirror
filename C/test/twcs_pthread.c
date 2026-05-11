@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs_pthread.c,v 0.1 2026/05/11 11:57:23 mcalabre Exp $
+  $Id: twcs_pthread.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * twcs_pthread tests the thread safety of wcsset() when invoked explicitly

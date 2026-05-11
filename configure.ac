@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: configure.ac,v 8.6.1.2 2026/04/24 05:40:34 mcalabre Exp $
+# $Id: configure.ac,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB],[8.6],[mark@calabretta.id.au],[wcslib-8.6])
+AC_INIT([WCSLIB],[8.7],[mark@calabretta.id.au],[wcslib-8.7])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.6.1.2 $])
+AC_REVISION([$Revision: 8.7 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
