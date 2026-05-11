@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -1068,19 +1074,29 @@ date	2026.03.29.13.36.19;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.24.07.37.02;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @FORTRAN wrappers for the WCSLIB C routines in wcs.c.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1100,7 +1116,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs_f.c,v 8.5.1.2 2026/03/29 13:36:19 mcalabre Exp mcalabre $
+  $Id: wcs_f.c,v 8.6.1.2 2026/04/24 07:37:02 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdio.h>
@@ -1583,6 +1599,8 @@ int wcsput_(
     case WCS_BDIS_OBS:
       wcsp->aux->bdis_obs = *dvalp;
       break;
+    default:
+      return 1;
     }
 
     break;
@@ -2279,6 +2297,48 @@ void wcslib_version_(
 {
   wcsutil_strcvt(*nchr, ' ', 0, wcslib_version(0x0), wcsver);
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcs_f.c,v 8.5.1.2 2026/03/29 13:36:19 mcalabre Exp mcalabre $
+d505 2
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcs_f.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Inconsequential change prompted by clang-tidy:
+ - Added (empty) default case to a switch statement in wcsput_()
+   (bugprone-switch-missing-default-case).
+@
+text
+@d22 1
+a22 1
+  $Id: wcs_f.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+a504 2
+    default:
+      return 1;
 @
 
 

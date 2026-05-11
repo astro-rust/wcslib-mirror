@@ -7,12 +7,15 @@ var searchData=
   ['ndim_4',['ndim',['../structwtbarr.html#af862b4f90b0406ed8dd0c240768d4bd3',1,'wtbarr']]],
   ['ndis_5',['ndis',['../structdisprm.html#a7fae0b75ba71ee0eaafaa1d3a20cc6af',1,'disprm']]],
   ['ndp_6',['ndp',['../structdisprm.html#acac42172b4486502e27e1b6e198c557f',1,'disprm']]],
-  ['ndpmax_7',['ndpmax',['../structdisprm.html#a6307557409cf4679a176f16b7dc14b7f',1,'disprm']]],
-  ['nhat_8',['Nhat',['../structdisprm.html#ab85d978b9863beb61afda08d1cdda55a',1,'disprm']]],
-  ['nps_9',['nps',['../structwcsprm.html#a4c89dafecd036e169f96cb84d53ace65',1,'wcsprm']]],
-  ['npsmax_10',['npsmax',['../structwcsprm.html#a42052d557bdef2c5640a6d19b6d9ed8b',1,'wcsprm']]],
-  ['npv_11',['npv',['../structwcsprm.html#a0e31f1eef036258c2957da9b985945dd',1,'wcsprm']]],
-  ['npvmax_12',['npvmax',['../structwcsprm.html#a912eed291f15134e8cfb8750acc6c4bc',1,'wcsprm']]],
-  ['ntab_13',['ntab',['../structwcsprm.html#a94c26ce331cc876d63baeeada9820241',1,'wcsprm']]],
-  ['nwtb_14',['nwtb',['../structwcsprm.html#a8625c0a6ff99c754566c46c2372df801',1,'wcsprm']]]
+  ['ndpmax_7',['NDPMAX',['../wcslimits_8h.html#a32d4f3069ce2e7dfccd0e38f194a1012',1,'wcslimits.h']]],
+  ['ndpmax_8',['ndpmax',['../structdisprm.html#a6307557409cf4679a176f16b7dc14b7f',1,'disprm']]],
+  ['nhat_9',['Nhat',['../structdisprm.html#ab85d978b9863beb61afda08d1cdda55a',1,'disprm']]],
+  ['nps_10',['nps',['../structwcsprm.html#a4c89dafecd036e169f96cb84d53ace65',1,'wcsprm']]],
+  ['npsmax_11',['NPSMAX',['../wcslimits_8h.html#a988bc5915722cdc0f6f5eac6ac1517be',1,'wcslimits.h']]],
+  ['npsmax_12',['npsmax',['../structwcsprm.html#a42052d557bdef2c5640a6d19b6d9ed8b',1,'wcsprm']]],
+  ['npv_13',['npv',['../structwcsprm.html#a0e31f1eef036258c2957da9b985945dd',1,'wcsprm']]],
+  ['npvmax_14',['NPVMAX',['../wcslimits_8h.html#a782088feac339692cf21617252f5408d',1,'wcslimits.h']]],
+  ['npvmax_15',['npvmax',['../structwcsprm.html#a912eed291f15134e8cfb8750acc6c4bc',1,'wcsprm']]],
+  ['ntab_16',['ntab',['../structwcsprm.html#a94c26ce331cc876d63baeeada9820241',1,'wcsprm']]],
+  ['nwtb_17',['nwtb',['../structwcsprm.html#a8625c0a6ff99c754566c46c2372df801',1,'wcsprm']]]
 ];

@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -624,19 +630,34 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.11.14.58.11;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.3;
+
+8.6.1.3
+date	2026.04.11.15.01.20;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program to test closure of the WCSLIB distortion routines.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -656,7 +677,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tdis1.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: tdis1.c,v 8.6.1.3 2026/04/11 15:01:20 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tdis1 tests the WCSLIB distortion functions for closure.  Input comes from
@@ -691,21 +712,6 @@ const double FTOL = 1.0e-10;
 int main(int argc, char *argv[])
 
 {
-  char *infile = "TPV7.fits";
-
-  char keyrec[81], header[288001], *disfn;
-  int  dopoly, gotend, iblock, ikeyrec, inc, itest, j, k, n, naxis[2], naxis1,
-       naxis2, nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2,
-       status;
-  clock_t t0, tp2x, tx2p;
-  double absmax, dp1, dp2, *img, *img1, *img2, pix[8], pixblc[2], pixsamp[2],
-         pixtrc[2], px, *px0, *px1, pxi[8], rel, resid, relmax;
-  double *avgdis, *avgtot, *maxdis, *maxtot, *rmsdis, *rmstot, stats[9];
-  FILE   *fptr;
-  struct linprm affine, *lin, *linpol, *lintpv;
-  struct wcsprm *wcs, wcspol;
-
-
   wcserr_enable(1);
   wcsprintf_set(stdout);
 
@@ -718,30 +724,34 @@ int main(int argc, char *argv[])
 
   // List status return messages.
   wcsprintf("\nList of dis status return values:\n");
-  for (status = 1; status <= 5; status++) {
+  for (int status = 1; status <= 5; status++) {
     wcsprintf("%4d: %s.\n", status, dis_errmsg[status]);
   }
   wcsprintf("\n");
 
   // Optional file name specified?
+  char *infile = "TPV7.fits";
   if (1 < argc) {
     infile = argv[1];
   }
 
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     wcsprintf("ERROR opening %s\n", infile);
     return 1;
   }
 
+  int naxis[2];
   memset(naxis, 0, 2*sizeof(int));
 
-  k = 0;
-  nkeyrec = 0;
-  gotend = 0;
-  for (iblock = 0; iblock < 100; iblock++) {
-    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+  char keyrec[81], header[288001];
+  int hk = 0;
+  int nkeyrec = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -751,6 +761,7 @@ int main(int argc, char *argv[])
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
       if (strncmp(keyrec, "NAXIS", 5) == 0) {
+        int n;
         if (keyrec[5] == ' ') {
           sscanf(keyrec+10, "%d", &n);
           if (n != 2) {
@@ -760,13 +771,14 @@ int main(int argc, char *argv[])
           continue;
         }
 
+        int j;
         sscanf(keyrec+5, "%d = %d", &j, &n);
         naxis[j-1] = n;
         continue;
       }
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hk, keyrec, 80);
+      hk += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END       ", 10) == 0) {
@@ -781,13 +793,16 @@ int main(int argc, char *argv[])
 
 
   // Parse the header.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((wcspih(header, nkeyrec, WCSHDR_none, 2, &nreject, &nwcs, &wcs))) {
     wcsperr(wcs, 0x0);
     return 1;
   }
 
   // Is it TPV?
-  dopoly = 0;
+  int dopoly = 0;
+  struct wcsprm wcspol;
   if (strcmp(wcs->ctype[0], "RA---TPV") == 0) {
     // Copy it and translate to Polynomial for later use.
     wcspol.flag = -1;
@@ -816,16 +831,18 @@ int main(int argc, char *argv[])
   }
 
   // Henceforth, we will work with linprm.
-  lin = &(wcs->lin);
+  struct linprm *lin = &(wcs->lin);
 
   // Get statistics on the distortion in the inner quarter of the image.
-  maxdis = stats;
-  maxtot = maxdis + 2;
-  avgdis = maxtot + 1;
-  avgtot = avgdis + 2;
-  rmsdis = avgtot + 1;
-  rmstot = rmsdis + 2;
+  double stats[9];
+  double *maxdis = stats;
+  double *maxtot = maxdis + 2;
+  double *avgdis = maxtot + 1;
+  double *avgtot = avgdis + 2;
+  double *rmsdis = avgtot + 1;
+  double *rmstot = rmsdis + 2;
 
+  double pixblc[2], pixtrc[2], pixsamp[2];
   pixblc[0]  = 0.25 * naxis[0];
   pixblc[1]  = 0.25 * naxis[1];
   pixtrc[0]  = 0.75 * naxis[0];
@@ -835,13 +852,14 @@ int main(int argc, char *argv[])
   if (pixsamp[0] < 1.0) pixsamp[0] = 1.0;
   if (pixsamp[1] < 1.0) pixsamp[1] = 1.0;
 
+  int nsamp;
   if (linwarp(lin, pixblc, pixtrc, pixsamp, &nsamp,
               maxdis, maxtot, avgdis, avgtot, rmsdis, rmstot)) {
     linperr(lin, 0x0);
     return 1;
   }
 
-  for (k = 0; k < 9; k++) {
+  for (int k = 0; k < 9; k++) {
     if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
   }
 
@@ -866,7 +884,9 @@ int main(int argc, char *argv[])
     // Define a rectangle in intermediate pixel coordinates that just
     // encompasses the inner quarter of the image.  For this we need
     // to switch off CDELTia scaling and all distortions.
+    struct linprm affine;
     affine.flag = -1;
+    int status;
     if ((status = lincpy(1, lin, &affine))) {
       linperr(lin, 0x0);
       return 1;
@@ -881,6 +901,7 @@ int main(int argc, char *argv[])
       return 1;
     }
 
+    double pix[8], pxi[8];
     pix[0] = pixblc[0];
     pix[1] = pixblc[1];
     pix[2] = pixtrc[0];
@@ -900,8 +921,8 @@ int main(int argc, char *argv[])
     pixblc[1] = pxi[1];
     pixtrc[0] = pxi[0];
     pixtrc[1] = pxi[1];
-    k = 2;
-    for (j = 1; j < 4; j++) {
+    int k = 2;
+    for (int j = 1; j < 4; j++) {
       if (pixblc[0] > pxi[k]) pixblc[0] = pxi[k];
       if (pixtrc[0] < pxi[k]) pixtrc[0] = pxi[k];
       k++;
@@ -919,7 +940,7 @@ int main(int argc, char *argv[])
       return 1;
     }
 
-    for (k = 0; k < 9; k++) {
+    for (int k = 0; k < 9; k++) {
       if (fabs(stats[k]) < 0.0005) stats[k] = 0.0;
     }
 
@@ -940,6 +961,7 @@ int main(int argc, char *argv[])
 
 
   // The image size determines the test domain.
+  int naxis1, naxis2;
   if ((naxis1 = naxis[0]) == 0) {
     naxis1 = 2*wcs->crpix[0] + 1;
   }
@@ -948,25 +970,27 @@ int main(int argc, char *argv[])
   }
 
   // Limit the number of tests.
-  inc = 1;
+  int inc = 1;
   while ((naxis1/inc)*(naxis2/inc) > 800000) {
     inc *= 2;
   }
 
-  n   = naxis1 / inc;
-  px0 = calloc(4*(2*n), sizeof(double));
-  px1 = px0 + 2*n ;
-  img = px1 + 2*n ;
-  img1 = img;
-  img2 = img + 2*n;
+  int n   = naxis1 / inc;
+  double *px0 = calloc(4*(2*n), sizeof(double));
+  double *px1 = px0 + 2*n ;
+  double *img  = px1 + 2*n ;
+  double *img1 = img;
+  double *img2 = img + 2*n;
 
-  for (itest = 0; itest < 2; itest++) {
+  int nClosure, nFail, nTest;
+  for (int itest = 0; itest < 2; itest++) {
     if (itest) {
       if (!dopoly) break;
 
       lin = &(wcspol.lin);
     }
 
+    char *disfn;
     if (lin->dispre) {
       disfn = lin->dispre->dtype[0];
     } else if (lin->disseq) {
@@ -978,21 +1002,21 @@ int main(int argc, char *argv[])
     wcsprintf("\n");
 
     // Now the closure test.
-    tp2x  = 0;
-    tx2p  = 0;
+    clock_t tp2x  = 0;
+    clock_t tx2p  = 0;
     nTest = 0;
     nFail = 0;
     nClosure = 0;
-    absmax = 0.0;
-    relmax = 0.0;
-    for (p2 = 1; p2 <= naxis2; p2 += inc) {
-      k = 0;
-      for (p1 = 1; p1 <= naxis1; p1 += inc) {
+    double absmax = 0.0;
+    double relmax = 0.0;
+    for (int p2 = 1; p2 <= naxis2; p2 += inc) {
+      int k = 0;
+      for (int p1 = 1; p1 <= naxis1; p1 += inc) {
         px0[k++] = (double)p1;
         px0[k++] = (double)p2;
       }
 
-      t0 = clock();
+      clock_t t0 = clock();
       if (linp2x(lin, n, 2, px0, img)) {
         linperr(lin, 0x0);
         nFail = 1;
@@ -1011,10 +1035,10 @@ int main(int argc, char *argv[])
       // Check closure.
       k = 0;
       for (k = 0; k < 2*n ; k += 2) {
-        dp1 = fabs(px1[k]   - px0[k]);
-        dp2 = fabs(px1[k+1] - px0[k+1]);
+        double dp1 = fabs(px1[k]   - px0[k]);
+        double dp2 = fabs(px1[k+1] - px0[k+1]);
 
-        resid = (dp1 > dp2) ? dp1 : dp2;
+        double resid = (dp1 > dp2) ? dp1 : dp2;
         if (resid > absmax) absmax = resid;
 
         if (resid > ATOL) {
@@ -1028,6 +1052,7 @@ int main(int argc, char *argv[])
         }
 
         resid = 0.0;
+        double px, rel;
         if ((px = fabs(px0[k]))   > 1.0) resid = dp1/px;
         if ((px = fabs(px0[k+1])) > 1.0) {
           if ((rel = dp2/px) > resid) resid = rel;
@@ -1080,12 +1105,12 @@ int main(int argc, char *argv[])
 
     nTest  = 0;
     nFail  = 0;
-    absmax = 0.0;
-    lintpv = &(wcs->lin);
-    linpol = &(wcspol.lin);
-    for (p2 = 1; p2 <= naxis2; p2 += inc) {
-      k = 0;
-      for (p1 = 1; p1 <= naxis1; p1 += inc) {
+    double absmax = 0.0;
+    struct linprm *lintpv = &(wcs->lin);
+    struct linprm *linpol = &(wcspol.lin);
+    for (int p2 = 1; p2 <= naxis2; p2 += inc) {
+      int k = 0;
+      for (int p1 = 1; p1 <= naxis1; p1 += inc) {
         px0[k++] = (double)p1;
         px0[k++] = (double)p2;
       }
@@ -1103,10 +1128,10 @@ int main(int argc, char *argv[])
       // Check agreement.
       k = 0;
       for (k = 0; k < 2*n ; k += 2) {
-        dp1 = fabs(img2[k]   - img1[k]);
-        dp2 = fabs(img2[k+1] - img1[k+1]);
+        double dp1 = fabs(img2[k]   - img1[k]);
+        double dp2 = fabs(img2[k+1] - img1[k+1]);
 
-        resid = (dp1 > dp2) ? dp1 : dp2;
+        double resid = (dp1 > dp2) ? dp1 : dp2;
         if (resid > absmax) absmax = resid;
 
         if (resid > ATOL) {
@@ -1164,12 +1189,8 @@ int tpv2poly(struct wcsprm *wcs)
     {0, 6, 0}, {7, 0, 0}, {6, 1, 0}, {5, 2, 0}, {4, 3, 0},	// 30 - 34
     {3, 4, 0}, {2, 5, 0}, {1, 6, 0}, {0, 7, 0}, {0, 0, 7}};	// 35 - 39
 
-  char dqi[16], dqifield[40];
-  int  i, k, m, naux, nterms;
-  struct disprm *dis;
-  struct dpkey  *keyp;
-
   // Attach a disprm struct to linprm.  Also inits it.
+  struct disprm *dis;
   if ((dis = calloc(1, sizeof(struct disprm))) == 0x0) {
     return 1;
   }
@@ -1181,24 +1202,25 @@ int tpv2poly(struct wcsprm *wcs)
 
 
   // The asterisk after the name prevents translation to TPD.
-  sprintf(dis->dtype[0], "Polynomial*");
-  sprintf(dis->dtype[1], "Polynomial*");
+  strncpy(dis->dtype[0], "Polynomial*", 72);
+  strncpy(dis->dtype[1], "Polynomial*", 72);
 
-  keyp = dis->dp;
-  for (i = 1; i <= 2; i++) {
+  struct dpkey *keyp = dis->dp;
+  for (int i = 1; i <= 2; i++) {
     // Glean essential information from the PVi_ma.
-    naux   = 0;
-    nterms = 0;
-    for (k = 0; k < wcs->npv; k++) {
+    int naux   = 0;
+    int nterms = 0;
+    for (int k = 0; k < wcs->npv; k++) {
       if (wcs->pv[k].i != i) continue;
 
-      m = wcs->pv[k].m;
+      int m = wcs->pv[k].m;
       if (tpvpow[m][2]) naux = 1;
       nterms++;
     }
 
     // Distortion parameters for axis i.
-    sprintf(dqi, "DQ%d", i);
+    char dqi[16];
+    snprintf(dqi, 16, "DQ%d", i);
     dpfill(keyp++, dqi, "NAXES",  i, 0, 2, 0.0);
     dpfill(keyp++, dqi, "AXIS.1", i, 0, (i==1)?1:2, 0.0);
     dpfill(keyp++, dqi, "AXIS.2", i, 0, (i==1)?2:1, 0.0);
@@ -1215,14 +1237,15 @@ int tpv2poly(struct wcsprm *wcs)
     }
     dpfill(keyp++, dqi, "NTERMS", i, 0, nterms, 0.0);
 
+    char dqifield[40];
     nterms = 0;
-    for (k = 0; k < wcs->npv; k++) {
+    for (int k = 0; k < wcs->npv; k++) {
       if (wcs->pv[k].i != i) continue;
 
-      sprintf(dqifield, "%s.TERM.%d", dqi, ++nterms);
+      snprintf(dqifield, 40, "%s.TERM.%d", dqi, ++nterms);
       dpfill(keyp++, dqifield, "COEFF", i, 1, 0, wcs->pv[k].value);
 
-      m = wcs->pv[k].m;
+      int m = wcs->pv[k].m;
       if (tpvpow[m][0]) {
         dpfill(keyp++, dqifield, "VAR.1", i, 1, 0, (double)tpvpow[m][0]);
       }
@@ -1241,12 +1264,379 @@ int tpv2poly(struct wcsprm *wcs)
 
 
   // TPV now becomes TAN.
-  strcpy(wcs->ctype[0]+5, "TAN");
-  strcpy(wcs->ctype[1]+5, "TAN");
+  strncpy(wcs->ctype[0]+5, "TAN", 4);
+  strncpy(wcs->ctype[1]+5, "TAN", 4);
   wcs->npv = 0;
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tdis1.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+a56 15
+  char *infile = "TPV7.fits";
+
+  char keyrec[81], header[288001], *disfn;
+  int  dopoly, gotend, iblock, ikeyrec, inc, itest, j, k, n, naxis[2], naxis1,
+       naxis2, nClosure, nFail, nkeyrec, nsamp, nreject, nTest, nwcs, p1, p2,
+       status;
+  clock_t t0, tp2x, tx2p;
+  double absmax, dp1, dp2, *img, *img1, *img2, pix[8], pixblc[2], pixsamp[2],
+         pixtrc[2], px, *px0, *px1, pxi[8], rel, resid, relmax;
+  double *avgdis, *avgtot, *maxdis, *maxtot, *rmsdis, *rmstot, stats[9];
+  FILE   *fptr;
+  struct linprm affine, *lin, *linpol, *lintpv;
+  struct wcsprm *wcs, wcspol;
+
+
+d69 1
+a69 1
+  for (status = 1; status <= 5; status++) {
+d75 1
+d82 1
+d88 1
+d91 6
+a96 5
+  k = 0;
+  nkeyrec = 0;
+  gotend = 0;
+  for (iblock = 0; iblock < 100; iblock++) {
+    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+d106 1
+d116 1
+d122 2
+a123 2
+      memcpy(header+k, keyrec, 80);
+      k += 80;
+d138 2
+d146 2
+a147 1
+  dopoly = 0;
+d176 1
+a176 1
+  lin = &(wcs->lin);
+d179 7
+a185 6
+  maxdis = stats;
+  maxtot = maxdis + 2;
+  avgdis = maxtot + 1;
+  avgtot = avgdis + 2;
+  rmsdis = avgtot + 1;
+  rmstot = rmsdis + 2;
+d187 1
+d197 1
+d204 1
+a204 1
+  for (k = 0; k < 9; k++) {
+d229 1
+d231 1
+d246 1
+d266 2
+a267 2
+    k = 2;
+    for (j = 1; j < 4; j++) {
+d285 1
+a285 1
+    for (k = 0; k < 9; k++) {
+d306 1
+d315 1
+a315 1
+  inc = 1;
+d320 6
+a325 6
+  n   = naxis1 / inc;
+  px0 = calloc(4*(2*n), sizeof(double));
+  px1 = px0 + 2*n ;
+  img = px1 + 2*n ;
+  img1 = img;
+  img2 = img + 2*n;
+d327 2
+a328 1
+  for (itest = 0; itest < 2; itest++) {
+d335 1
+d347 2
+a348 2
+    tp2x  = 0;
+    tx2p  = 0;
+d352 5
+a356 5
+    absmax = 0.0;
+    relmax = 0.0;
+    for (p2 = 1; p2 <= naxis2; p2 += inc) {
+      k = 0;
+      for (p1 = 1; p1 <= naxis1; p1 += inc) {
+d361 1
+a361 1
+      t0 = clock();
+d380 2
+a381 2
+        dp1 = fabs(px1[k]   - px0[k]);
+        dp2 = fabs(px1[k+1] - px0[k+1]);
+d383 1
+a383 1
+        resid = (dp1 > dp2) ? dp1 : dp2;
+d397 1
+d450 6
+a455 6
+    absmax = 0.0;
+    lintpv = &(wcs->lin);
+    linpol = &(wcspol.lin);
+    for (p2 = 1; p2 <= naxis2; p2 += inc) {
+      k = 0;
+      for (p1 = 1; p1 <= naxis1; p1 += inc) {
+d473 2
+a474 2
+        dp1 = fabs(img2[k]   - img1[k]);
+        dp2 = fabs(img2[k+1] - img1[k+1]);
+d476 1
+a476 1
+        resid = (dp1 > dp2) ? dp1 : dp2;
+d534 1
+a534 2
+  char dqi[16], dqifield[40];
+  int  i, k, m, naux, nterms;
+a535 3
+  struct dpkey  *keyp;
+
+  // Attach a disprm struct to linprm.  Also inits it.
+d547 2
+a548 2
+  sprintf(dis->dtype[0], "Polynomial*");
+  sprintf(dis->dtype[1], "Polynomial*");
+d550 2
+a551 2
+  keyp = dis->dp;
+  for (i = 1; i <= 2; i++) {
+d553 3
+a555 3
+    naux   = 0;
+    nterms = 0;
+    for (k = 0; k < wcs->npv; k++) {
+d558 1
+a558 1
+      m = wcs->pv[k].m;
+d564 2
+a565 1
+    sprintf(dqi, "DQ%d", i);
+d582 1
+d584 1
+a584 1
+    for (k = 0; k < wcs->npv; k++) {
+d587 1
+a587 1
+      sprintf(dqifield, "%s.TERM.%d", dqi, ++nterms);
+d590 1
+a590 1
+      m = wcs->pv[k].m;
+d609 2
+a610 2
+  strcpy(wcs->ctype[0]+5, "TAN");
+  strcpy(wcs->ctype[1]+5, "TAN");
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tdis1.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Converted to C99-style intermingled variable declarations.
+@
+text
+@d22 1
+a22 1
+  $Id: tdis1.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+d57 15
+d84 1
+a84 1
+  for (int status = 1; status <= 5; status++) {
+a89 1
+  char *infile = "TPV7.fits";
+a95 1
+  FILE *fptr;
+a100 1
+  int naxis[2];
+d103 5
+a107 6
+  char keyrec[81], header[288001];
+  int hk = 0;
+  int nkeyrec = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+a116 1
+        int n;
+a125 1
+        int j;
+d131 2
+a132 2
+      memcpy(header+hk, keyrec, 80);
+      hk += 80;
+a146 2
+  int nreject, nwcs;
+  struct wcsprm *wcs;
+d153 1
+a153 2
+  int dopoly = 0;
+  struct wcsprm wcspol;
+d182 1
+a182 1
+  struct linprm *lin = &(wcs->lin);
+d185 6
+a190 7
+  double stats[9];
+  double *maxdis = stats;
+  double *maxtot = maxdis + 2;
+  double *avgdis = maxtot + 1;
+  double *avgtot = avgdis + 2;
+  double *rmsdis = avgtot + 1;
+  double *rmstot = rmsdis + 2;
+a191 1
+  double pixblc[2], pixtrc[2], pixsamp[2];
+a200 1
+  int nsamp;
+d207 1
+a207 1
+  for (int k = 0; k < 9; k++) {
+a231 1
+    struct linprm affine;
+a232 1
+    int status;
+a246 1
+    double pix[8], pxi[8];
+d266 2
+a267 2
+    int k = 2;
+    for (int j = 1; j < 4; j++) {
+d285 1
+a285 1
+    for (int k = 0; k < 9; k++) {
+a305 1
+  int naxis1, naxis2;
+d314 1
+a314 1
+  int inc = 1;
+d319 6
+a324 6
+  int n   = naxis1 / inc;
+  double *px0 = calloc(4*(2*n), sizeof(double));
+  double *px1 = px0 + 2*n ;
+  double *img  = px1 + 2*n ;
+  double *img1 = img;
+  double *img2 = img + 2*n;
+d326 1
+a326 2
+  int nClosure, nFail, nTest;
+  for (int itest = 0; itest < 2; itest++) {
+a332 1
+    char *disfn;
+d344 2
+a345 2
+    clock_t tp2x  = 0;
+    clock_t tx2p  = 0;
+d349 5
+a353 5
+    double absmax = 0.0;
+    double relmax = 0.0;
+    for (int p2 = 1; p2 <= naxis2; p2 += inc) {
+      int k = 0;
+      for (int p1 = 1; p1 <= naxis1; p1 += inc) {
+d358 1
+a358 1
+      clock_t t0 = clock();
+d377 2
+a378 2
+        double dp1 = fabs(px1[k]   - px0[k]);
+        double dp2 = fabs(px1[k+1] - px0[k+1]);
+d380 1
+a380 1
+        double resid = (dp1 > dp2) ? dp1 : dp2;
+a393 1
+        double px, rel;
+d446 6
+a451 6
+    double absmax = 0.0;
+    struct linprm *lintpv = &(wcs->lin);
+    struct linprm *linpol = &(wcspol.lin);
+    for (int p2 = 1; p2 <= naxis2; p2 += inc) {
+      int k = 0;
+      for (int p1 = 1; p1 <= naxis1; p1 += inc) {
+d469 2
+a470 2
+        double dp1 = fabs(img2[k]   - img1[k]);
+        double dp2 = fabs(img2[k+1] - img1[k+1]);
+d472 1
+a472 1
+        double resid = (dp1 > dp2) ? dp1 : dp2;
+d530 5
+a535 1
+  struct disprm *dis;
+d550 2
+a551 2
+  struct dpkey *keyp = dis->dp;
+  for (int i = 1; i <= 2; i++) {
+d553 3
+a555 3
+    int naux   = 0;
+    int nterms = 0;
+    for (int k = 0; k < wcs->npv; k++) {
+d558 1
+a558 1
+      int m = wcs->pv[k].m;
+a563 1
+    char dqi[16];
+a580 1
+    char dqifield[40];
+d582 1
+a582 1
+    for (int k = 0; k < wcs->npv; k++) {
+d588 1
+a588 1
+      int m = wcs->pv[k].m;
+@
+
+
+8.6.1.3
+log
+@Replaced use of strcpy() with strncpy(), and sprintf() with snprintf().
+@
+text
+@d22 1
+a22 1
+  $Id: tdis1.c,v 8.6.1.2 2026/04/11 14:58:11 mcalabre Exp mcalabre $
+d547 2
+a548 2
+  strncpy(dis->dtype[0], "Polynomial*", 72);
+  strncpy(dis->dtype[1], "Polynomial*", 72);
+d565 1
+a565 1
+    snprintf(dqi, 16, "DQ%d", i);
+d587 1
+a587 1
+      snprintf(dqifield, 40, "%s.TERM.%d", dqi, ++nterms);
+d609 2
+a610 2
+  strncpy(wcs->ctype[0]+5, "TAN", 4);
+  strncpy(wcs->ctype[1]+5, "TAN", 4);
 @
 
 

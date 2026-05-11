@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -928,6 +934,26 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.10.13.10.44;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.3;
+
+8.6.1.3
+date	2026.04.10.13.33.56;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.4;
+
+8.6.1.4
+date	2026.04.25.08.00.11;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program that thoroughly tests the WCSLIB celestial coordinate transformation
@@ -938,13 +964,13 @@ PGPLOT and X11.)
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -964,7 +990,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel2.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: tcel2.c,v 8.6.1.4 2026/04/25 08:00:11 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tcel2 thoroughly tests the WCSLIB celestial coordinate transformation
@@ -974,11 +1000,16 @@ text
 *
 *---------------------------------------------------------------------------*/
 
-#include <cpgplot.h>
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+#include <cpgplot.h>
 
 #include <cel.h>
 
@@ -987,21 +1018,13 @@ text
 int main()
 
 {
-  char   answer[16], ctrl, text[128];
-  int    ci, crval1, crval1_j, crval2, crval2_i, first, ilat, ilng, iprj, j,
-         k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361], status;
-  float  xr[512], yr[512];
-  double alpha_p, lat[181], lng[361], phi[361], theta[361], x[361], y[361];
-  struct celprm native, celestial;
-
-
   printf(
   "Testing WCSLIB celestial coordinate transformation routines (tcel2.c)\n"
   "---------------------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of cel status return values:\n");
-  for (status = 1; status <= 6; status++) {
+  for (int status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, cel_errmsg[status]);
   }
 
@@ -1048,7 +1071,8 @@ int main()
 
 
   // PGPLOT initialization.
-  strcpy(text, "/xwindow");
+  char text[128];
+  strncpy(text, "/xwindow", 128);
   cpgbeg(0, text, 1, 1);
 
   // Define pen colours.
@@ -1069,16 +1093,17 @@ int main()
   cpgsch(0.8f);
 
 
-  ctrl = 'n';
-  for (iprj = 0; iprj < 4; iprj++) {
+  char ctrl = 'n';
+  for (int iprj = 0; iprj < 4; iprj++) {
     // Initialize.
+    struct celprm native, celestial;
     celini(&native);
     celini(&celestial);
 
     // Reference coordinates for the native graticule.
     if (iprj == 0) {
       // Set up a zenithal equidistant projection.
-      strcpy(native.prj.code, "ARC");
+      strncpy(native.prj.code, "ARC", 4);
 
       native.ref[0] =   0.0;
       native.ref[1] =  90.0;
@@ -1089,7 +1114,7 @@ int main()
 
     } else if (iprj == 1) {
       // Set up a conic equidistant projection.
-      strcpy(native.prj.code, "COD");
+      strncpy(native.prj.code, "COD", 4);
       native.prj.pv[1] = 45.0;
       native.prj.pv[2] = 25.0;
 
@@ -1102,7 +1127,7 @@ int main()
 
     } else if (iprj == 2) {
       // Set up a Sanson-Flamsteed projection as Bonne's equatorial.
-      strcpy(native.prj.code, "BON");
+      strncpy(native.prj.code, "BON", 4);
       native.prj.pv[1] = 0.0;
 
       native.ref[0] = 0.0;
@@ -1114,7 +1139,7 @@ int main()
 
     } else if (iprj == 3) {
       // Set up a polyconic projection.
-      strcpy(native.prj.code, "PCO");
+      strncpy(native.prj.code, "PCO", 4);
 
       native.ref[0] = 0.0;
       native.ref[1] = 0.0;
@@ -1125,21 +1150,22 @@ int main()
     }
 
     // Copy projection parameters.
-    strcpy(celestial.prj.code, native.prj.code);
+    strncpy(celestial.prj.code, native.prj.code, 4);
     celestial.prj.pv[1] = native.prj.pv[1];
     celestial.prj.pv[2] = native.prj.pv[2];
 
     // Loop over CRVAL2, CRVAL1 and LONPOLE.
-    crval1_j  = -180;
-    crval2_i  =   45;
-    lonpole_i =   15;
-    lonpole_j = -180;
+    int crval1_j  = -180;
+    int crval2_i  =   45;
+    int lonpole_i =   15;
+    int lonpole_j = -180;
+    int crval1, crval2, lonpole;
     for (crval2 = -90; crval2 <=  90; crval2 += crval2_i) {
       for (crval1 = -180; crval1 <= 180; crval1 += 90) {
-        first = 1;
+        int first = 1;
         for (lonpole = -180; lonpole <= 180; lonpole += lonpole_i) {
           // lonpole = 999;
-          latpole = 999;
+          int latpole = 999;
 
           // if (crval2 < 0) latpole = -999;
           // if (crval2 > 0) latpole =  999;
@@ -1161,18 +1187,19 @@ int main()
           cpgsci(2);
 
           // Write parameter summary.
-          sprintf(text, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, %+3.3d)",
-            crval1, crval2, lonpole);
+          snprintf(text, 128, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, "
+            "%+3.3d)", crval1, crval2, lonpole);
           cpgtext(-180.0f, 200.0f, text);
 
           // Skip invalid values of LONPOLE.
           if (celset(&celestial)) {
-            sprintf(text, "INVALID VALUE OF LONPOLE (= %+3.3d)", lonpole);
+            snprintf(text, 128, "INVALID VALUE OF LONPOLE (= %+3.3d)",
+              lonpole);
             cpgtext(-90.0f, 0.0f, text);
 
-            sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
-               "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
-               nint(celestial.theta0));
+            snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+              "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
+              nint(celestial.theta0));
             cpgtext(-180.0f, -200.0f, text);
 
             if (ctrl == 's' || ctrl == 'S') {
@@ -1184,45 +1211,48 @@ int main()
           }
 
           // Write parameters.
-          sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+          snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
             "(%+3.3d, %+2.2d) - green circle with red centre",
             native.prj.code, nint(celestial.phi0),
             nint(celestial.theta0));
           cpgtext(-180.0f, -200.0f, text);
 
-          sprintf(text, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed grid"
-            " lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
+          snprintf(text, 128, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed "
+            "grid lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
           cpgtext(-180.0f, -213.0f, text);
 
-          sprintf(text, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
+          snprintf(text, 128, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
             "(%+3.3d, %+2.2d) - open green circle", lonpole, latpole,
             nint(celestial.ref[2]), nint(celestial.ref[3]));
           cpgtext(-180.0f, -226.0f, text);
 
-          sprintf(text, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
+          snprintf(text, 128, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
             nint(celestial.euler[0]), nint(90.0-celestial.euler[1]));
           cpgtext(-180.0f, -239.0f, text);
 
           if (celestial.latpreq == 0) {
-            sprintf(text, "(LATPOLE not required.)");
+            snprintf(text, 128, "(LATPOLE not required.)");
           } else if (celestial.latpreq == 1) {
-            sprintf(text, "(LATPOLE disambiguates.)");
+            snprintf(text, 128, "(LATPOLE disambiguates.)");
           } else if (celestial.latpreq == 2) {
-            sprintf(text, "(LATPOLE IS DEFINITIVE.)");
+            snprintf(text, 128, "(LATPOLE IS DEFINITIVE.)");
           }
           cpgtext(-40.0f, -239.0f, text);
-
 
           // Draw the native graticule in the background (dark green).
           cpgsci(8);
 
+          int    stat[361];
+          float  xr[512], yr[512];
+          double lat[181], lng[361], phi[361], theta[361], x[361], y[361];
+
           // Draw native meridians of longitude.
-          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
             lat[j] = (double)ilat;
           }
 
-          phi_p = nint(celestial.ref[2]);
-          for (ilng = -180; ilng <= 180; ilng += 15) {
+          int phi_p = nint(celestial.ref[2]);
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
             lng[0] = (double)ilng;
             if (ilng == -180) lng[0] = -179.99;
             if (ilng ==  180) lng[0] =  179.99;
@@ -1235,8 +1265,8 @@ int main()
 
             cels2x(&native, 1, 181, 1, 1, lng, lat, phi, theta, x, y, stat);
 
-            k = 0;
-            for (j = 0; j < 181; j++) {
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -1256,17 +1286,17 @@ int main()
           // Draw native parallels of latitude.
           lng[0]   = -179.99;
           lng[360] =  179.99;
-          for (j = 1, ilng = -179; ilng < 180; ilng++, j++) {
+          for (int j = 1, ilng = -179; ilng < 180; ilng++, j++) {
             lng[j] = (double)ilng;
           }
 
-          for (ilat = -90; ilat <= 90; ilat += 15) {
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
             lat[0] = (double)ilat;
 
             cels2x(&native, 361, 1, 1, 1, lng, lat, phi, theta, x, y, stat);
 
-            k = 0;
-            for (j = 0; j < 361; j++) {
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -1296,14 +1326,14 @@ int main()
 
 
           // Draw a colour-coded celestial coordinate graticule.
-          ci = 1;
+          int ci = 1;
 
           // Draw celestial meridians of longitude.
-          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
             lat[j] = (double)ilat;
           }
 
-          for (ilng = -180; ilng <= 180; ilng += 15) {
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
             lng[0] = (double)ilng;
 
             // Cycle through colours with the prime meridian in yellow.
@@ -1319,8 +1349,8 @@ int main()
             cels2x(&celestial, 1, 181, 1, 1, lng, lat, phi, theta, x, y,
                    stat);
 
-            k = 0;
-            for (j = 0; j < 181; j++) {
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -1346,12 +1376,12 @@ int main()
           }
 
           // Draw celestial parallels of latitude.
-          for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+          for (int j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
             lng[j] = (double)ilng;
           }
 
           ci = 1;
-          for (ilat = -90; ilat <= 90; ilat += 15) {
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
             lat[0] = (double)ilat;
 
             // Cycle through colours with the prime meridian in yellow.
@@ -1367,8 +1397,8 @@ int main()
             cels2x(&celestial, 361, 1, 1, 1, lng, lat, phi, theta, x, y,
                    stat);
 
-            k = 0;
-            for (j = 0; j < 361; j++) {
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
               if (stat[j]) {
                 if (k > 1) cpgline(k, xr, yr);
                 k = 0;
@@ -1424,6 +1454,7 @@ int main()
           // Mark zero celestial longitude expected for "change of origin"
           // case with a thick yellow circle.
           if (celestial.euler[1] == 0.0 || celestial.euler[1] == 180.0) {
+            double alpha_p;
             if (celestial.theta0 == 90.0) {
               alpha_p = celestial.ref[0];
             } else if (fabs(celestial.ref[1]) == 90.0) {
@@ -1464,12 +1495,18 @@ int main()
           // Flush PGPLOT buffer.
         skip:
           cpgebuf();
+
+          // Allow 50ms to view the plot on fast machines.
+          struct timespec nano = {(time_t)0, 50000000L};
+          nanosleep(&nano, 0x0);
+
           if ((ctrl >= 'A' && ctrl <= 'Z') ||
              ((ctrl == 'c' || ctrl == 'b' || ctrl == 'j') && !first)) {
             // Keep going.
 
           } else {
             printf("Next, skip, break, continue, exit [%c]: ", ctrl);
+            char answer[16];
             if (fgets(answer, 16, stdin) == 0) answer[0] = 0;
 
             if (strchr("bBcCeEiIjJnNpPqQsS", (int)answer[0]) != 0) {
@@ -1525,6 +1562,347 @@ end:
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tcel2.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+d32 3
+a34 1
+#include <cpgplot.h>
+d39 3
+a49 8
+  char   answer[16], ctrl, text[128];
+  int    ci, crval1, crval1_j, crval2, crval2_i, first, ilat, ilng, iprj, j,
+         k, latpole, lonpole, lonpole_i, lonpole_j, phi_p, stat[361], status;
+  float  xr[512], yr[512];
+  double alpha_p, lat[181], lng[361], phi[361], theta[361], x[361], y[361];
+  struct celprm native, celestial;
+
+
+d56 1
+a56 1
+  for (status = 1; status <= 6; status++) {
+d103 2
+a104 1
+  strcpy(text, "/xwindow");
+d125 2
+a126 2
+  ctrl = 'n';
+  for (iprj = 0; iprj < 4; iprj++) {
+d128 1
+d135 1
+a135 1
+      strcpy(native.prj.code, "ARC");
+d146 1
+a146 1
+      strcpy(native.prj.code, "COD");
+d159 1
+a159 1
+      strcpy(native.prj.code, "BON");
+d171 1
+a171 1
+      strcpy(native.prj.code, "PCO");
+d182 1
+a182 1
+    strcpy(celestial.prj.code, native.prj.code);
+d187 5
+a191 4
+    crval1_j  = -180;
+    crval2_i  =   45;
+    lonpole_i =   15;
+    lonpole_j = -180;
+d194 1
+a194 1
+        first = 1;
+d197 1
+a197 1
+          latpole = 999;
+d219 2
+a220 2
+          sprintf(text, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, %+3.3d)",
+            crval1, crval2, lonpole);
+d225 2
+a226 1
+            sprintf(text, "INVALID VALUE OF LONPOLE (= %+3.3d)", lonpole);
+d229 3
+a231 3
+            sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+               "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
+               nint(celestial.theta0));
+d243 1
+a243 1
+          sprintf(text, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+d249 2
+a250 2
+          sprintf(text, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed grid"
+            " lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
+d253 1
+a253 1
+          sprintf(text, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
+d258 1
+a258 1
+          sprintf(text, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
+d263 1
+a263 1
+            sprintf(text, "(LATPOLE not required.)");
+d265 1
+a265 1
+            sprintf(text, "(LATPOLE disambiguates.)");
+d267 1
+a267 1
+            sprintf(text, "(LATPOLE IS DEFINITIVE.)");
+a270 1
+
+d274 4
+d279 1
+a279 1
+          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+d283 2
+a284 2
+          phi_p = nint(celestial.ref[2]);
+          for (ilng = -180; ilng <= 180; ilng += 15) {
+d297 2
+a298 2
+            k = 0;
+            for (j = 0; j < 181; j++) {
+d318 1
+a318 1
+          for (j = 1, ilng = -179; ilng < 180; ilng++, j++) {
+d322 1
+a322 1
+          for (ilat = -90; ilat <= 90; ilat += 15) {
+d327 2
+a328 2
+            k = 0;
+            for (j = 0; j < 361; j++) {
+d358 1
+a358 1
+          ci = 1;
+d361 1
+a361 1
+          for (j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+d365 1
+a365 1
+          for (ilng = -180; ilng <= 180; ilng += 15) {
+d381 2
+a382 2
+            k = 0;
+            for (j = 0; j < 181; j++) {
+d408 1
+a408 1
+          for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+d413 1
+a413 1
+          for (ilat = -90; ilat <= 90; ilat += 15) {
+d429 2
+a430 2
+            k = 0;
+            for (j = 0; j < 361; j++) {
+d486 1
+d527 5
+d538 1
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tcel2.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Converted to C99-style intermingled variable declarations.
+@
+text
+@d22 1
+a22 1
+  $Id: tcel2.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+d45 8
+d59 1
+a59 1
+  for (int status = 1; status <= 6; status++) {
+a105 1
+  char text[128];
+d127 2
+a128 2
+  char ctrl = 'n';
+  for (int iprj = 0; iprj < 4; iprj++) {
+a129 1
+    struct celprm native, celestial;
+d188 4
+a191 5
+    int crval1_j  = -180;
+    int crval2_i  =   45;
+    int lonpole_i =   15;
+    int lonpole_j = -180;
+    int crval1, crval2, lonpole;
+d194 1
+a194 1
+        int first = 1;
+d197 1
+a197 1
+          int latpole = 999;
+d270 1
+a273 4
+          int    stat[361];
+          float  xr[512], yr[512];
+          double lat[181], lng[361], phi[361], theta[361], x[361], y[361];
+
+d275 1
+a275 1
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+d279 2
+a280 2
+          int phi_p = nint(celestial.ref[2]);
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
+d293 2
+a294 2
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
+d314 1
+a314 1
+          for (int j = 1, ilng = -179; ilng < 180; ilng++, j++) {
+d318 1
+a318 1
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
+d323 2
+a324 2
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
+d354 1
+a354 1
+          int ci = 1;
+d357 1
+a357 1
+          for (int j = 0, ilat = -90; ilat <= 90; ilat++, j++) {
+d361 1
+a361 1
+          for (int ilng = -180; ilng <= 180; ilng += 15) {
+d377 2
+a378 2
+            int k = 0;
+            for (int j = 0; j < 181; j++) {
+d404 1
+a404 1
+          for (int j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+d409 1
+a409 1
+          for (int ilat = -90; ilat <= 90; ilat += 15) {
+d425 2
+a426 2
+            int k = 0;
+            for (int j = 0; j < 361; j++) {
+a481 1
+            double alpha_p;
+a527 1
+            char answer[16];
+@
+
+
+8.6.1.3
+log
+@Replaced use of strcpy() with strncpy(), and sprintf() with snprintf().
+@
+text
+@d22 1
+a22 1
+  $Id: tcel2.c,v 8.6.1.2 2026/04/10 13:10:44 mcalabre Exp mcalabre $
+d99 1
+a99 1
+  strncpy(text, "/xwindow", 128);
+d130 1
+a130 1
+      strncpy(native.prj.code, "ARC", 4);
+d141 1
+a141 1
+      strncpy(native.prj.code, "COD", 4);
+d154 1
+a154 1
+      strncpy(native.prj.code, "BON", 4);
+d166 1
+a166 1
+      strncpy(native.prj.code, "PCO", 4);
+d177 1
+a177 1
+    strncpy(celestial.prj.code, native.prj.code, 4);
+d214 2
+a215 2
+          snprintf(text, 128, "(CRVAL1, CRVAL2, LONPOLE): (%+3.3d, %+2.2d, "
+            "%+3.3d)", crval1, crval2, lonpole);
+d220 1
+a220 2
+            snprintf(text, 128, "INVALID VALUE OF LONPOLE (= %+3.3d)",
+              lonpole);
+d223 3
+a225 3
+            snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+              "(%+3.3d, %+2.2d)", native.prj.code, nint(celestial.phi0),
+              nint(celestial.theta0));
+d237 1
+a237 1
+          snprintf(text, 128, "%s projection, (\\gf\\d0\\u,\\gh\\d0\\u) = "
+d243 2
+a244 2
+          snprintf(text, 128, "(CRVAL1, CRVAL2): (%+3.3d, %+2.2d) - dashed "
+            "grid lines", nint(celestial.ref[0]), nint(celestial.ref[1]));
+d247 1
+a247 1
+          snprintf(text, 128, "(LONPOLE, LATPOLE): (%+3.3d, %+3.3d) -> "
+d252 1
+a252 1
+          snprintf(text, 128, "(\\ga\\dp\\u, \\gd\\dp\\u): (%+3.3d, %+2.2d)",
+d257 1
+a257 1
+            snprintf(text, 128, "(LATPOLE not required.)");
+d259 1
+a259 1
+            snprintf(text, 128, "(LATPOLE disambiguates.)");
+d261 1
+a261 1
+            snprintf(text, 128, "(LATPOLE IS DEFINITIVE.)");
+@
+
+
+8.6.1.4
+log
+@Inserted a 50ms pause to slow things down during 'make check', otherwise
+the graphics had just become a blur.
+@
+text
+@d22 1
+a22 1
+  $Id: tcel2.c,v 8.6.1.3 2026/04/10 13:33:56 mcalabre Exp mcalabre $
+d32 1
+a32 3
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
+a36 3
+#include <time.h>
+
+#include <cpgplot.h>
+a521 5
+
+          // Allow 50ms to view the plot on fast machines.
+          struct timespec nano = {(time_t)0, 50000000L};
+          nanosleep(&nano, 0x0);
+
 @
 
 

@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -973,6 +979,16 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.26;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.10.03.59.44;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Flex description file containing the definition of a lexical scanner that
@@ -980,13 +996,13 @@ translates non-standard FITS units specifications.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1006,7 +1022,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsutrn.l,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: wcsutrn.l,v 8.6.1.2 2026/04/10 03:59:44 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -1107,181 +1123,181 @@ static YY_DECL;
 	}
 
 Angstroms|angstroms? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Angstrom");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Angstrom", 80);
 	  BEGIN(NEXT);
 	}
 
 arcmins|ARCMINS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "arcmin");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcmin", 80);
 	  BEGIN(NEXT);
 	}
 
 arcsecs|ARCSECS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "arcsec");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcsec", 80);
 	  BEGIN(NEXT);
 	}
 
 BEAM	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "beam");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "beam", 80);
 	  BEGIN(NEXT);
 	}
 
 Byte	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "byte");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "byte", 80);
 	  BEGIN(NEXT);
 	}
 
 days?|DAYS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "d");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "d", 80);
 	  BEGIN(NEXT);
 	}
 
 D	{
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 4) ? "d" : "D");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 4) ? "d" : "D", 80);
 	  BEGIN(NEXT);
 	}
 
 degrees?|Deg|Degrees?|DEG|DEGREES? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "deg");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "deg", 80);
 	  BEGIN(NEXT);
 	}
 
 GHZ	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "GHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "GHz", 80);
 	  BEGIN(NEXT);
 	}
 
 hr|HR	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "h");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "h", 80);
 	  BEGIN(NEXT);
 	}
 
 H	{
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 2) ? "h" : "H");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 2) ? "h" : "H", 80);
 	  BEGIN(NEXT);
 	}
 
 hz|HZ	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Hz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Hz", 80);
 	  BEGIN(NEXT);
 	}
 
 KHZ	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "kHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "kHz", 80);
 	  BEGIN(NEXT);
 	}
 
 JY	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Jy");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Jy", 80);
 	  BEGIN(NEXT);
 	}
 
 [kK]elvins?|KELVINS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "K");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "K", 80);
 	  BEGIN(NEXT);
 	}
 
 KM	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "km");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "km", 80);
 	  BEGIN(NEXT);
 	}
 
 metres?|meters?|M|METRES?|METERS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "m");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "m", 80);
 	  BEGIN(NEXT);
 	}
 
 MIN	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "min");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "min", 80);
 	  BEGIN(NEXT);
 	}
 
 MHZ	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "MHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "MHz", 80);
 	  BEGIN(NEXT);
 	}
 
 Ohm	{
-	  strcpy(orig, yytext);
-	  strcpy(subs, "ohm");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "ohm", 80);
 	  BEGIN(NEXT);
 	}
 
 [pP]ascals?|PASCALS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Pa");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Pa", 80);
 	  BEGIN(NEXT);
 	}
 
 pixels|PIXELS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "pixel");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "pixel", 80);
 	  BEGIN(NEXT);
 	}
 
 radians?|RAD|RADIANS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "rad");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "rad", 80);
 	  BEGIN(NEXT);
 	}
 
 sec|seconds?|SEC|SECONDS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "s");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "s", 80);
 	  BEGIN(NEXT);
 	}
 
 S	{
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 1) ? "s" : "S");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 1) ? "s" : "S", 80);
 	  BEGIN(NEXT);
 	}
 
 [vV]olts?|VOLTS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "V");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "V", 80);
 	  BEGIN(NEXT);
 	}
 
 years?|YR|YEARS? {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "yr");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "yr", 80);
 	  BEGIN(NEXT);
 	}
 
 [A-Za-z]+ {
 	  // Not a recognized alias.
-	  strcpy(orig, yytext);
-	  strcpy(subs, orig);
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, orig, 80);
 	  BEGIN(NEXT);
 	}
 
 <NEXT>[A-Za-z]+ {
 	  // Reject the alias match.
 	  strcat(orig, yytext);
-	  strcpy(subs, orig);
+	  strncpy(subs, orig, 80);
 	}
 
 <NEXT>" "+[^A-Za-z] {
@@ -1351,6 +1367,272 @@ int wcsutrne(
 
   return status;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsutrn.l,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+d123 2
+a124 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Angstrom");
+d129 2
+a130 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "arcmin");
+d135 2
+a136 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "arcsec");
+d141 2
+a142 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "beam");
+d147 2
+a148 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "byte");
+d153 2
+a154 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "d");
+d160 2
+a161 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 4) ? "d" : "D");
+d166 2
+a167 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "deg");
+d172 2
+a173 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "GHz");
+d178 2
+a179 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "h");
+d185 2
+a186 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 2) ? "h" : "H");
+d191 2
+a192 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Hz");
+d197 2
+a198 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "kHz");
+d203 2
+a204 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Jy");
+d209 2
+a210 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "K");
+d215 2
+a216 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "km");
+d221 2
+a222 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "m");
+d227 2
+a228 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "min");
+d233 2
+a234 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "MHz");
+d239 2
+a240 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "ohm");
+d245 2
+a246 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Pa");
+d251 2
+a252 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "pixel");
+d257 2
+a258 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "rad");
+d263 2
+a264 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "s");
+d270 2
+a271 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 1) ? "s" : "S");
+d276 2
+a277 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "V");
+d282 2
+a283 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "yr");
+d289 2
+a290 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, orig);
+d297 1
+a297 1
+	  strcpy(subs, orig);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsutrn.l,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Replaced use of strcpy() with strncpy().
+@
+text
+@d22 1
+a22 1
+  $Id: wcsutrn.l,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp mcalabre $
+d123 2
+a124 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Angstrom", 80);
+d129 2
+a130 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcmin", 80);
+d135 2
+a136 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcsec", 80);
+d141 2
+a142 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "beam", 80);
+d147 2
+a148 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "byte", 80);
+d153 2
+a154 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "d", 80);
+d160 2
+a161 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 4) ? "d" : "D", 80);
+d166 2
+a167 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "deg", 80);
+d172 2
+a173 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "GHz", 80);
+d178 2
+a179 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "h", 80);
+d185 2
+a186 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 2) ? "h" : "H", 80);
+d191 2
+a192 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Hz", 80);
+d197 2
+a198 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "kHz", 80);
+d203 2
+a204 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Jy", 80);
+d209 2
+a210 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "K", 80);
+d215 2
+a216 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "km", 80);
+d221 2
+a222 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "m", 80);
+d227 2
+a228 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "min", 80);
+d233 2
+a234 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "MHz", 80);
+d239 2
+a240 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "ohm", 80);
+d245 2
+a246 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Pa", 80);
+d251 2
+a252 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "pixel", 80);
+d257 2
+a258 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "rad", 80);
+d263 2
+a264 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "s", 80);
+d270 2
+a271 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 1) ? "s" : "S", 80);
+d276 2
+a277 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "V", 80);
+d282 2
+a283 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "yr", 80);
+d289 2
+a290 2
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, orig, 80);
+d297 1
+a297 1
+	  strncpy(subs, orig, 80);
 @
 
 

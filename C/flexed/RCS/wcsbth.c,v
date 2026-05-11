@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -766,15 +772,20 @@ date	2025.12.06.14.05.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @C source generated from wcsbth.l by flex.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @#line 2 "wcsbth.c"
@@ -26902,8 +26913,8 @@ static const yy_state_type yy_NUL_trans[1458] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "wcsbth.l"
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -26922,7 +26933,7 @@ static const yy_state_type yy_NUL_trans[1458] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsbth.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+  $Id: wcsbth.l,v 8.6.1.2 2026/04/10 03:56:40 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -27050,7 +27061,7 @@ struct wcsbth_extra {
 // A convenience macro to get around incompatibilities between unput() and
 // yyless(): put yytext followed by a blank back onto the input stream.
 #define WCSBTH_PUTBACK \
-  sprintf(strtmp, "%s ", yytext); \
+  snprintf(strtmp, 80, "%s ", yytext); \
   size_t iz = strlen(strtmp); \
   while (iz) unput(strtmp[--iz]);
 
@@ -29638,7 +29649,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29668,7 +29679,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29694,7 +29705,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29711,7 +29722,7 @@ YY_RULE_SETUP
 	  if (relax & WCSHDR_reject) {
 	    // Looks too much like a FITS WCS keyword not to flag it.
 	    errmsg = errtxt;
-	    sprintf(errmsg, "keyword looks very much like %s but isn't",
+	    snprintf(errmsg, 80, "keyword looks very much like %s but isn't",
 	      keyname);
 	    BEGIN(ERROR);
 	
@@ -29741,7 +29752,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg, "%s keyword is non-standard", keyname);
+	    snprintf(errmsg, 80, "%s keyword is non-standard", keyname);
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -29766,9 +29777,9 @@ YY_RULE_SETUP
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
 	    if (!vptr) {
-	      sprintf(errmsg, "%s keyword is non-standard", keyname);
+	      snprintf(errmsg, 80, "%s keyword is non-standard", keyname);
 	    } else {
-	      sprintf(errmsg,
+	      snprintf(errmsg, 80,
 	        "%s keyword may not have an alternate version code", keyname);
 	    }
 	    BEGIN(ERROR);
@@ -29834,7 +29845,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29907,7 +29918,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29947,7 +29958,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -29981,13 +29992,13 @@ YY_RULE_SETUP
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    errmsg = errtxt;
-	    sprintf(errmsg, "%s keyword must use an underscore, not a dash",
-	      keyname);
+	    snprintf(errmsg, 80,
+	      "%s keyword must use an underscore, not a dash", keyname);
 	    BEGIN(ERROR);
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30012,7 +30023,7 @@ YY_RULE_SETUP
 	
 	    } else if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
-	      sprintf(errmsg,
+	      snprintf(errmsg, 80,
 	        "this form of the %s keyword is deprecated, use %s",
 	        keyname, keyname);
 	      BEGIN(ERROR);
@@ -30024,7 +30035,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "deprecated image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30074,7 +30085,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg, "%s keyword is non-standard", keyname);
+	    snprintf(errmsg, 80, "%s keyword is non-standard", keyname);
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -30167,7 +30178,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "deprecated image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30224,7 +30235,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "%s keyword may not have an alternate version code", keyname);
 	    BEGIN(ERROR);
 	
@@ -30262,7 +30273,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30279,8 +30290,8 @@ YY_RULE_SETUP
 	  if (relax & WCSHDR_reject) {
 	    // Looks too much like a FITS WCS keyword not to flag it.
 	    errmsg = errtxt;
-	    sprintf(errmsg, "invalid alternate code, keyword resembles %s "
-	      "but isn't", keyname);
+	    snprintf(errmsg, 80, "invalid alternate code, keyword resembles "
+	      "%s but isn't", keyname);
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -30374,7 +30385,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30447,7 +30458,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30487,7 +30498,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg,
+	    snprintf(errmsg, 80,
 	      "invalid image-header keyword %s in binary table", keyname);
 	    BEGIN(ERROR);
 	
@@ -30520,8 +30531,8 @@ YY_RULE_SETUP
 #line 2620 "wcsbth.l"
 {
 	  errmsg = errtxt;
-	  sprintf(errmsg, "%s keyword must use an underscore, not a dash",
-	    keyname);
+	  snprintf(errmsg, 80,
+	    "%s keyword must use an underscore, not a dash", keyname);
 	  BEGIN(ERROR);
 	}
 	YY_BREAK
@@ -30564,7 +30575,7 @@ YY_RULE_SETUP
 	
 	  } else if (relax & WCSHDR_reject) {
 	    errmsg = errtxt;
-	    sprintf(errmsg, "the %s keyword is non-standard", keyname);
+	    snprintf(errmsg, 80, "the %s keyword is non-standard", keyname);
 	    BEGIN(ERROR);
 	
 	  } else {
@@ -30716,11 +30727,11 @@ YY_RULE_SETUP
 	    if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
 	      if (i > 99 || j > 99) {
-	        sprintf(errmsg, "axis number exceeds 99");
+	        snprintf(errmsg, 80, "axis number exceeds 99");
 	      } else if (m > 99) {
-	        sprintf(errmsg, "parameter number exceeds 99");
+	        snprintf(errmsg, 80, "parameter number exceeds 99");
 	      } else if (n > 999 || k > 999) {
-	        sprintf(errmsg, "column number exceeds 999");
+	        snprintf(errmsg, 80, "column number exceeds 999");
 	      }
 	      BEGIN(ERROR);
 	
@@ -30750,7 +30761,7 @@ YY_RULE_SETUP
 	      BEGIN(STRING_VAL);
 	    } else {
 	      errmsg = errtxt;
-	      sprintf(errmsg, "internal parser ERROR, bad data type: %d",
+	      snprintf(errmsg, 80, "internal parser ERROR, bad data type: %d",
 	        valtype);
 	      BEGIN(ERROR);
 	    }
@@ -30985,7 +30996,7 @@ YY_RULE_SETUP
 	          }
 	
 	          char *cptr = (char *)wptr;
-	          strcpy(cptr, strtmp);
+	          strncpy(cptr, strtmp, 72);
 	        }
 	      }
 	    }
@@ -32982,6 +32993,125 @@ int wcsbth_final(
   return 0;
 }
 
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d26126 2
+a26127 2
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d26146 1
+a26146 1
+  $Id: wcsbth.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+d26274 1
+a26274 1
+  sprintf(strtmp, "%s ", yytext); \
+d28862 1
+a28862 1
+	    sprintf(errmsg,
+d28892 1
+a28892 1
+	    sprintf(errmsg,
+d28918 1
+a28918 1
+	    sprintf(errmsg,
+d28935 1
+a28935 1
+	    sprintf(errmsg, "keyword looks very much like %s but isn't",
+d28965 1
+a28965 1
+	    sprintf(errmsg, "%s keyword is non-standard", keyname);
+d28990 1
+a28990 1
+	      sprintf(errmsg, "%s keyword is non-standard", keyname);
+d28992 1
+a28992 1
+	      sprintf(errmsg,
+d29058 1
+a29058 1
+	    sprintf(errmsg,
+d29131 1
+a29131 1
+	    sprintf(errmsg,
+d29171 1
+a29171 1
+	    sprintf(errmsg,
+d29205 2
+a29206 2
+	    sprintf(errmsg, "%s keyword must use an underscore, not a dash",
+	      keyname);
+d29211 1
+a29211 1
+	    sprintf(errmsg,
+d29236 1
+a29236 1
+	      sprintf(errmsg,
+d29248 1
+a29248 1
+	    sprintf(errmsg,
+d29298 1
+a29298 1
+	    sprintf(errmsg, "%s keyword is non-standard", keyname);
+d29391 1
+a29391 1
+	    sprintf(errmsg,
+d29448 1
+a29448 1
+	    sprintf(errmsg,
+d29486 1
+a29486 1
+	    sprintf(errmsg,
+d29503 2
+a29504 2
+	    sprintf(errmsg, "invalid alternate code, keyword resembles %s "
+	      "but isn't", keyname);
+d29598 1
+a29598 1
+	    sprintf(errmsg,
+d29671 1
+a29671 1
+	    sprintf(errmsg,
+d29711 1
+a29711 1
+	    sprintf(errmsg,
+d29744 2
+a29745 2
+	  sprintf(errmsg, "%s keyword must use an underscore, not a dash",
+	    keyname);
+d29788 1
+a29788 1
+	    sprintf(errmsg, "the %s keyword is non-standard", keyname);
+d29940 1
+a29940 1
+	        sprintf(errmsg, "axis number exceeds 99");
+d29942 1
+a29942 1
+	        sprintf(errmsg, "parameter number exceeds 99");
+d29944 1
+a29944 1
+	        sprintf(errmsg, "column number exceeds 999");
+d29974 1
+a29974 1
+	      sprintf(errmsg, "internal parser ERROR, bad data type: %d",
+d30209 1
+a30209 1
+	          strcpy(cptr, strtmp);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d26146 1
+a26146 1
+  $Id: wcsbth.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
 @
 
 

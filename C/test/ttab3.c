@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: ttab3.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: ttab3.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * ttab3 tests the -TAB routines using PGPLOT for graphical display.  It
@@ -65,7 +65,7 @@ int main()
 
   // PGPLOT initialization.
   char text[80];
-  strcpy(text, "/xwindow");
+  strncpy(text, "/xwindow", 80);
   cpgbeg(0, text, 1, 1);
   cpgvstd();
   cpgsch(0.7f);

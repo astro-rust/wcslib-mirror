@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -776,15 +782,20 @@ date	2025.12.06.14.05.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @C source generated from wcsulex.l by flex.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @#line 2 "wcsulex.c"
@@ -7939,8 +7950,8 @@ static const yy_state_type yy_NUL_trans[375] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "wcsulex.l"
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -7959,7 +7970,7 @@ static const yy_state_type yy_NUL_trans[375] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsulex.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+  $Id: wcsulex.l,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -10790,6 +10801,32 @@ void add(
   return;
 }
 
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d7153 2
+a7154 2
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d7173 1
+a7173 1
+  $Id: wcsulex.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d7173 1
+a7173 1
+  $Id: wcsulex.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
 @
 
 

@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tdisiter.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tdisiter.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tdisiter tests the external setting of ITERMAX in disx2p(), particularly
@@ -46,42 +46,37 @@ int disitermax(int itermax);
 int main(int argc, char *argv[])
 
 {
-  char *infile = "SIP.fits";
-
-  char keyrec[81], header[288001];
-  int  gotend, iblock, ikeyrec, j, k, n, naxis[4], nkeyrec, nreject, nwcs;
-  double discrd[4], rawcrd[4];
-  FILE   *fptr;
-  struct disprm *dis;
-  struct wcsprm *wcs;
-
-
-  wcserr_enable(1);
-  wcsprintf_set(stdout);
-
   // Set line buffering in case stdout is redirected to a file, otherwise
   // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
 
+  wcserr_enable(1);
+  wcsprintf_set(stdout);
+
   // Optional file name specified?
+  const char *infile = "SIP.fits";
   if (1 < argc) {
     infile = argv[1];
   }
 
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     wcsprintf("ERROR opening %s\n", infile);
     return 1;
   }
 
+  int naxis[4];
   memset(naxis, 0, 2*sizeof(int));
 
-  k = 0;
-  nkeyrec = 0;
-  gotend = 0;
-  for (iblock = 0; iblock < 100; iblock++) {
-    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+  char header[288001];
+  int hp = 0;
+  int nkeyrec = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -92,6 +87,7 @@ int main(int argc, char *argv[])
 
       if (strncmp(keyrec, "NAXIS", 5) == 0) {
         if (keyrec[5] == ' ') {
+          int n;
           sscanf(keyrec+10, "%d", &n);
           if (4 < n) {
             wcsprintf("ERROR, can't handle more than 4 axes.\n");
@@ -100,13 +96,14 @@ int main(int argc, char *argv[])
           continue;
         }
 
+        int j, n;
         sscanf(keyrec+5, "%d = %d", &j, &n);
         naxis[j-1] = n;
         continue;
       }
 
-      strncpy(header+k, keyrec, 80);
-      k += 80;
+      strncpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END       ", 10) == 0) {
@@ -121,6 +118,8 @@ int main(int argc, char *argv[])
 
 
   // Parse the header.
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((wcspih(header, nkeyrec, WCSHDR_none, 2, &nreject, &nwcs, &wcs))) {
     wcsperr(wcs, 0x0);
     return 1;
@@ -131,15 +130,13 @@ int main(int argc, char *argv[])
     return 1;
   }
 
-  dis = wcs->lin.dispre;
+  struct disprm *dis = wcs->lin.dispre;
 
   disprt(dis);
   wcsprintf("\n");
 
-  rawcrd[0] = 1;
-  rawcrd[1] = 1;
-  rawcrd[2] = 1;
-  rawcrd[3] = 1;
+  double rawcrd[] = {1.0, 1.0, 1.0, 1.0};
+  double discrd[4];
   if (disp2x(dis, rawcrd, discrd)) {
     disperr(dis, 0x0);
     return 1;

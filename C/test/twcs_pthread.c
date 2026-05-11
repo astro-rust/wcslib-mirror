@@ -1,6 +1,6 @@
 /*============================================================================
   WCSLIB 8.3 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2024, Mark Calabretta
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id$
+  $Id: twcs_pthread.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * twcs_pthread tests the thread safety of wcsset() when invoked explicitly
@@ -72,8 +72,8 @@ int main(void)
   wcs.cdelt[1] =    0.066667;
   wcs.crval[0] =    0.0;
   wcs.crval[1] =  -90.0;
-  sprintf(wcs.ctype[0], "RA---AIR");
-  sprintf(wcs.ctype[1], "DEC--AIR");
+  snprintf(wcs.ctype[0], 72, "RA---AIR");
+  snprintf(wcs.ctype[1], 72, "DEC--AIR");
 
   wcserr_enable(1);
 
@@ -133,6 +133,7 @@ int main(void)
 //----------------------------------------------------------------------------
 
 void *threadFn(void *threadArg)
+
 {
   int ithread = *(int *)threadArg;
 

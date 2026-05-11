@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -923,6 +929,16 @@ date	2026.03.29.13.36.20;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.25.07.19.53;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Extract the WCS keywords for an image from the specified FITS file and use
@@ -930,13 +946,13 @@ pgsbox() to plot a 2-D coordinate graticule for it.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -956,7 +972,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsgrid.c,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
+  $Id: wcsgrid.c,v 8.6.1.2 2026/04/25 07:19:53 mcalabre Exp mcalabre $
 *=============================================================================
 * Usage: wcsgrid [-a<alt>] [-d<pgdev>] [-h<hdu>] [<fitsfile>]
 *-----------------------------------------------------------------------------
@@ -1008,10 +1024,11 @@ int main(int argc, char **argv)
 
 {
   // Parse options.
-  char alt = '\0', pgdev[16];
-  int  hdunum = 0;
+  char pgdev[16];
+  int alt = '\0';
+  int hdunum = 0;
 
-  strcpy(pgdev, "/XWINDOW");
+  strncpy(pgdev, "/XWINDOW", 16);
 
   int iopt;
   for (iopt = 1; iopt < argc && argv[iopt][0] == '-'; iopt++) {
@@ -1170,9 +1187,9 @@ int main(int argc, char **argv)
   // Get image dimensions from the header.
   char keyword[32];
   int  naxis[2];
-  sprintf(keyword, "NAXIS%d", wcs->lng + 1);
+  snprintf(keyword, 32, "NAXIS%d", wcs->lng + 1);
   fits_read_key(fptr, TINT, "NAXIS1", naxis,   NULL, &fitstat);
-  sprintf(keyword, "NAXIS%d", wcs->lat + 1);
+  snprintf(keyword, 32, "NAXIS%d", wcs->lat + 1);
   fits_read_key(fptr, TINT, "NAXIS2", naxis+1, NULL, &fitstat);
 
   if ((naxis[0] < 2) || (naxis[1] < 2)) {
@@ -1188,8 +1205,8 @@ int main(int argc, char **argv)
   float blc[2], trc[2];
   blc[0] = 0.5f;
   blc[1] = 0.5f;
-  trc[0] = naxis[0] + 0.5f;
-  trc[1] = naxis[1] + 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   if (cpgbeg(0, pgdev, 1, 1) != 1) {
     fprintf(stderr, "ERROR, failed to open PGPLOT device %s.\n", pgdev);
@@ -1227,19 +1244,19 @@ int main(int argc, char **argv)
     // Axis labels; use CNAMEia in preference to CTYPEia.
     char idents[3][80];
     if ((wcs+i)->cname[0][0]) {
-      strcpy(idents[0], (wcs+i)->cname[0]);
+      strncpy(idents[0], (wcs+i)->cname[0], 80);
     } else {
-      strcpy(idents[0], (wcs+i)->ctype[0]);
+      strncpy(idents[0], (wcs+i)->ctype[0], 80);
     }
 
     if ((wcs+i)->cname[1][0]) {
-      strcpy(idents[1], (wcs+i)->cname[1]);
+      strncpy(idents[1], (wcs+i)->cname[1], 80);
     } else {
-      strcpy(idents[1], (wcs+i)->ctype[1]);
+      strncpy(idents[1], (wcs+i)->ctype[1], 80);
     }
 
     // Title; use WCSNAME.
-    strcpy(idents[2], (wcs+i)->wcsname);
+    strncpy(idents[2], (wcs+i)->wcsname, 80);
     if (strlen(idents[2])) {
       printf("\n%s\n", idents[2]);
     }
@@ -1310,6 +1327,111 @@ cleanup:
   fits_close_file(fptr, &fitstat);
   return 1;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsgrid.c,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
+d74 3
+a76 2
+  char alt = '\0', pgdev[16];
+  int  hdunum = 0;
+d78 1
+a78 1
+  strcpy(pgdev, "/XWINDOW");
+d237 1
+a237 1
+  sprintf(keyword, "NAXIS%d", wcs->lng + 1);
+d239 1
+a239 1
+  sprintf(keyword, "NAXIS%d", wcs->lat + 1);
+d255 2
+a256 2
+  trc[0] = naxis[0] + 0.5f;
+  trc[1] = naxis[1] + 0.5f;
+d294 1
+a294 1
+      strcpy(idents[0], (wcs+i)->cname[0]);
+d296 1
+a296 1
+      strcpy(idents[0], (wcs+i)->ctype[0]);
+d300 1
+a300 1
+      strcpy(idents[1], (wcs+i)->cname[1]);
+d302 1
+a302 1
+      strcpy(idents[1], (wcs+i)->ctype[1]);
+d306 1
+a306 1
+    strcpy(idents[2], (wcs+i)->wcsname);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsgrid.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Inconsequential changes prompted by clang-tidy:
+ - Added explicit casts where required to keep things neat and tidy
+   (bugprone-narrowing-conversions).
+ - Replaced use of strcpy() with strncpy(), and sprintf() with snprintf()
+   (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling).
+@
+text
+@d22 1
+a22 1
+  $Id: wcsgrid.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+d74 2
+a75 3
+  char pgdev[16];
+  int alt = '\0';
+  int hdunum = 0;
+d77 1
+a77 1
+  strncpy(pgdev, "/XWINDOW", 16);
+d236 1
+a236 1
+  snprintf(keyword, 32, "NAXIS%d", wcs->lng + 1);
+d238 1
+a238 1
+  snprintf(keyword, 32, "NAXIS%d", wcs->lat + 1);
+d254 2
+a255 2
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
+d293 1
+a293 1
+      strncpy(idents[0], (wcs+i)->cname[0], 80);
+d295 1
+a295 1
+      strncpy(idents[0], (wcs+i)->ctype[0], 80);
+d299 1
+a299 1
+      strncpy(idents[1], (wcs+i)->cname[1], 80);
+d301 1
+a301 1
+      strncpy(idents[1], (wcs+i)->ctype[1], 80);
+d305 1
+a305 1
+    strncpy(idents[2], (wcs+i)->wcsname, 80);
 @
 
 

@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -958,6 +964,16 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.25.08.12.09;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program that tests wcspih(), the WCS FITS parser for image headers, by reading
@@ -965,13 +981,13 @@ a test header and using wcsprt() to print the resulting wcsprm structs.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -991,7 +1007,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tpih1.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: tpih1.c,v 8.6.1.2 2026/04/25 08:12:09 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tpih1 tests wcspih(), the WCS FITS parser for image headers, and wcsfix(),
@@ -1004,6 +1020,7 @@ text
 *
 *---------------------------------------------------------------------------*/
 
+// Must be included before anything else.
 #include <wcsconfig_tests.h>
 
 #include <stdio.h>
@@ -1021,21 +1038,6 @@ text
 int main()
 
 {
-  char infile[] = "pih.fits";
-  char a, *hptr;
-  int  alts[27], ctrl, ialt, iblock, ifix, ikeyrec, iwcs, nkeyrec, nreject,
-       nwcs, relax, stat[NWCSFIX], status;
-  struct wcsprm *wcs;
-#if defined HAVE_CFITSIO && defined DO_CFITSIO
-  char *header;
-  fitsfile *fptr;
-#else
-  char keyrec[81], header[288001];
-  int  gotend, k;
-  FILE *fptr;
-#endif
-
-
   // Set line buffering in case stdout is redirected to a file, otherwise
   // stdout and stderr messages will be jumbled (stderr is unbuffered).
   setvbuf(stdout, NULL, _IOLBF, 0);
@@ -1044,13 +1046,17 @@ int main()
          "------------------------------------------------------\n\n");
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  const char infile[] = "pih.fits";
+  int nkeyrec = 0, status = 0;
+
 #if defined HAVE_CFITSIO && defined DO_CFITSIO
-  status = 0;
+  fitsfile *fptr;
   if (fits_open_file(&fptr, infile, READONLY, &status)) {
     fits_report_error(stderr, status);
     return 1;
   }
 
+  char *header;
   if (fits_hdr2str(fptr, 1, NULL, 0, &header, &nkeyrec, &status)) {
     fits_report_error(stderr, status);
     return 1;
@@ -1058,16 +1064,18 @@ int main()
 
   fits_close_file(fptr, &status);
 #else
+  FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     fprintf(stderr, "ERROR opening %s\n", infile);
     return 1;
   }
 
-  k = 0;
-  nkeyrec = 0;
-  gotend = 0;
-  for (iblock = 0; iblock < 100; iblock++) {
-    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+  char header[288001];
+  int hp = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -1076,8 +1084,8 @@ int main()
       if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END     ", 8) == 0) {
@@ -1097,10 +1105,13 @@ int main()
   // Parse the header, allowing all recognized non-standard WCS keywords and
   // usage.  All WCS keyrecords are culled from the header, illegal ones are
   // reported.
-  relax = WCSHDR_all;
-  ctrl  = -2;
   fprintf(stderr, "\nIllegal or extraneous WCS header keyrecords rejected "
                   "by wcspih():\n");
+
+  int relax = WCSHDR_all;
+  int ctrl  = -2;
+  int nreject, nwcs;
+  struct wcsprm *wcs;
   if ((status = wcspih(header, nkeyrec, relax, ctrl, &nreject, &nwcs,
                        &wcs))) {
     fprintf(stderr, "wcspih ERROR %d: %s.\n", status, wcs_errmsg[status]);
@@ -1110,7 +1121,7 @@ int main()
 
   // List the remaining keyrecords.
   printf("\n\nNon-WCS header keyrecords ignored by wcspih():\n");
-  hptr = header;
+  char *hptr = header;
   while (*hptr) {
     printf("%.80s\n", hptr);
     hptr += 80;
@@ -1121,14 +1132,15 @@ int main()
 
 
   // Summarize what was found.
+  int alts[27];
   status = wcsidx(nwcs, &wcs, alts);
   printf("\n\nFound %d alternate coordinate descriptions with indices:\n  ",
          nwcs);
-  for (a = 'A'; a <= 'Z'; a++) {
+  for (int a = 'A'; a <= 'Z'; a++) {
     printf("%2c", a);
   }
   printf("\n");
-  for (ialt = 0; ialt < 27; ialt++) {
+  for (int ialt = 0; ialt < 27; ialt++) {
     if (alts[ialt] < 0) {
       printf(" -");
     } else {
@@ -1142,14 +1154,15 @@ int main()
   // from wcsprt() will be written to an internal buffer and then printed just
   // to show that it can be done.
   wcsprintf_set(0x0);
-  for (iwcs = 0; iwcs < nwcs; iwcs++) {
+  for (int iwcs = 0; iwcs < nwcs; iwcs++) {
     wcsprintf("\n------------------------------------"
               "------------------------------------\n");
 
     // Fix non-standard WCS keyvalues.
+    int stat[NWCSFIX];
     if ((status = wcsfix(7, 0, wcs+iwcs, stat))) {
       printf("wcsfix ERROR, status returns: (");
-      for (ifix = 0; ifix < NWCSFIX; ifix++) {
+      for (int ifix = 0; ifix < NWCSFIX; ifix++) {
         printf(ifix ? ", %d" : "%d", stat[ifix]);
       }
       printf(")\n\n");
@@ -1172,6 +1185,149 @@ int main()
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tpih1.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+d35 1
+a52 15
+  char infile[] = "pih.fits";
+  char a, *hptr;
+  int  alts[27], ctrl, ialt, iblock, ifix, ikeyrec, iwcs, nkeyrec, nreject,
+       nwcs, relax, stat[NWCSFIX], status;
+  struct wcsprm *wcs;
+#if defined HAVE_CFITSIO && defined DO_CFITSIO
+  char *header;
+  fitsfile *fptr;
+#else
+  char keyrec[81], header[288001];
+  int  gotend, k;
+  FILE *fptr;
+#endif
+
+
+d61 3
+d65 1
+a65 1
+  status = 0;
+d71 1
+d79 1
+d85 6
+a90 5
+  k = 0;
+  nkeyrec = 0;
+  gotend = 0;
+  for (iblock = 0; iblock < 100; iblock++) {
+    for (ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+d99 2
+a100 2
+      memcpy(header+k, keyrec, 80);
+      k += 80;
+a119 2
+  relax = WCSHDR_all;
+  ctrl  = -2;
+d122 5
+d136 1
+a136 1
+  hptr = header;
+d147 1
+d151 1
+a151 1
+  for (a = 'A'; a <= 'Z'; a++) {
+d155 1
+a155 1
+  for (ialt = 0; ialt < 27; ialt++) {
+d169 1
+a169 1
+  for (iwcs = 0; iwcs < nwcs; iwcs++) {
+d174 1
+d177 1
+a177 1
+      for (ifix = 0; ifix < NWCSFIX; ifix++) {
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tpih1.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Converted to C99-style intermingled variable declarations.
+@
+text
+@d22 1
+a22 1
+  $Id: tpih1.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+a34 1
+// Must be included before anything else.
+d52 15
+a74 3
+  const char infile[] = "pih.fits";
+  int nkeyrec = 0, status = 0;
+
+d76 1
+a76 1
+  fitsfile *fptr;
+a81 1
+  char *header;
+a88 1
+  FILE *fptr;
+d94 5
+a98 6
+  char header[288001];
+  int hp = 0;
+  int gotend = 0;
+  for (int iblock = 0; iblock < 100; iblock++) {
+    for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
+d107 2
+a108 2
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
+d128 2
+a131 5
+
+  int relax = WCSHDR_all;
+  int ctrl  = -2;
+  int nreject, nwcs;
+  struct wcsprm *wcs;
+d141 1
+a141 1
+  char *hptr = header;
+a151 1
+  int alts[27];
+d155 1
+a155 1
+  for (int a = 'A'; a <= 'Z'; a++) {
+d159 1
+a159 1
+  for (int ialt = 0; ialt < 27; ialt++) {
+d173 1
+a173 1
+  for (int iwcs = 0; iwcs < nwcs; iwcs++) {
+a177 1
+    int stat[NWCSFIX];
+d180 1
+a180 1
+      for (int ifix = 0; ifix < NWCSFIX; ifix++) {
 @
 
 

@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -893,19 +899,29 @@ date	2026.03.29.13.47.07;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.24.13.49.18;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU makefile for WCSLIB utilities.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 8.6 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 8.7 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -918,26 +934,30 @@ text
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.6
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.7
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.5.1.2 2026/03/29 13:47:07 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 13:49:18 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
 include ../makedefs
+
+CFILES := $(wildcard *.c)
 
 UTILS := tofits fitshdr sundazel
 
 ifneq "$(CFITSIOINC)" ""
 ifneq "$(CFITSIOLIB)" ""
   UTILS += HPXcvt wcsware
+  DPINC += $(CFITSIOINC)
 
   ifneq "$(PGPLOTINC)" ""
   ifneq "$(PGPLOTLIB)" ""
     UTILS += wcsgrid
+    DPINC += -I../pgsbox $(PGPLOTINC)
   endif
   endif
 endif
@@ -959,12 +979,27 @@ OBSFLAGS := -DOBSLNG=$(OBSLNG) -DOBSLAT=$(OBSLAT) -DOBSTZ=$(OBSTZ)
 vpath %.h  ..:../C:../pgsbox
 vpath %.in ..
 
+# Pattern rules-
+#---------------
 
-# Static and static pattern rules
-#--------------------------------
+# Print out include file dependencies.
+%.d : %.c
+	-@@ echo ''
+	-@@ $(CPP) $(CPPFLAGS) $(DPINC) $(CFLAGS) $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sed -e 's|.*/||' | \
+	   sort -u
 
-.PHONY : build clean cleaner cleanest distclean install man realclean \
-         uninstall
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@@
+
+# Static and static pattern rules.
+#---------------------------------
+
+.PHONY : analyse build clean cleaner cleanest distclean install man \
+         realclean uninstall
 
 build : $(UTILS)
 
@@ -1015,7 +1050,7 @@ WCSlogo : WCSlogo.c
 	   $(MAKE) -C ../C $(@@F)
 
 clean cleaner :
-	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+	-  $(RM) -r *.o *.i a.out core *.dSYM *.sca $(EXTRA_CLEAN)
 
 distclean realclean : cleaner
 	-  $(RM) $(UTILS) WCSlogo
@@ -1030,6 +1065,8 @@ $(PGSBOXLIB) :
 $(WCSLIB) :
 	-@@ echo ''
 	   $(MAKE) -C ../C lib
+
+analyse : $(CFILES:%.c=%.sca)
 
 install : build
 	-  if [ ! -d "$(BINDIR)" ] ; then \
@@ -1078,10 +1115,135 @@ HPXcvt.1 : HPXcvt
 	help2man --no-discard-stderr --version-string=$(LIBVER) \
 	  -n "Reorganise HEALPix data into a 2-D FITS image" -N ./$< > $@@
 
-# Dependency lists.
+show ::
+	-@@ echo '  CFILES      := $(CFILES)'
+	-@@ echo '  UTILS       := $(UTILS)'
+
+# Dependencies (use the %.d pattern rule to list them).
+#------------------------------------------------------
+
 fitshdr : wcsconfig.h wcsconfig_utils.h
+wcslogo : cel.h prj.h
+wcsgrid : cel.h cpgsbox.h getwcstab.h lin.h prj.h spc.h spx.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h wcsutil.h
+wcsware : cel.h getwcstab.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+# GNU makefile for WCSLIB 8.6 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+d15 1
+a15 1
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.6
+d20 1
+a20 1
+# $Id: GNUmakefile,v 8.5.1.2 2026/03/29 13:47:07 mcalabre Exp mcalabre $
+d26 2
+d33 1
+d38 1
+d60 15
+d76 2
+a77 2
+# Static and static pattern rules
+#--------------------------------
+d79 2
+a80 2
+.PHONY : build clean cleaner cleanest distclean install man realclean \
+         uninstall
+d131 1
+a131 1
+	-  $(RM) -r *.o *.i a.out core *.dSYM $(EXTRA_CLEAN)
+d147 2
+d196 7
+a202 1
+# Dependency lists.
+d204 5
+a208 2
 wcsware : getwcstab.h wcs.h wcsfix.h wcshdr.h
 wcsgrid : cpgsbox.h getwcstab.h wcs.h wcsfix.h wcshdr.h
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d20 1
+a20 1
+# $Id: GNUmakefile,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Added rules for static code analysis (clang-tidy).  Also added a %.d pattern
+rule to list included header files and updated the dependency lists.
+@
+text
+@d20 1
+a20 1
+# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+a25 2
+CFILES := $(wildcard *.c)
+
+a30 1
+  DPINC += $(CFITSIOINC)
+a34 1
+    DPINC += -I../pgsbox $(PGPLOTINC)
+a55 15
+# Pattern rules-
+#---------------
+
+# Print out include file dependencies.
+%.d : %.c
+	-@@ echo ''
+	-@@ $(CPP) $(CPPFLAGS) $(DPINC) $(CFLAGS) $< | \
+	   sed -n -e 's|^# 1 "\([^/].*\.h\)".*|\1|p' | \
+	   sed -e 's|.*/||' | \
+	   sort -u
+
+# Static code analysis (clang-tidy).
+%.sca : %.c ../.clang-tidy
+	-@@ echo ''
+	   $(ANALYSE) $< -- 2>&1 | tee $@@
+d57 2
+a58 2
+# Static and static pattern rules.
+#---------------------------------
+d60 2
+a61 2
+.PHONY : analyse build clean cleaner cleanest distclean install man \
+         realclean uninstall
+d112 1
+a112 1
+	-  $(RM) -r *.o *.i a.out core *.dSYM *.sca $(EXTRA_CLEAN)
+a127 2
+analyse : $(CFILES:%.c=%.sca)
+
+d175 1
+a175 7
+show ::
+	-@@ echo '  CFILES      := $(CFILES)'
+	-@@ echo '  UTILS       := $(UTILS)'
+
+# Dependencies (use the %.d pattern rule to list them).
+#------------------------------------------------------
+
+d177 2
+a178 5
+wcslogo : cel.h prj.h
+wcsgrid : cel.h cpgsbox.h getwcstab.h lin.h prj.h spc.h spx.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h wcsutil.h
+wcsware : cel.h getwcstab.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
+          wcsfix.h wcshdr.h wcsprintf.h
 @
 
 

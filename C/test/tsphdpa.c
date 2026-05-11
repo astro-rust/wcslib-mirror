@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tsphdpa.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tsphdpa.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tsphdpa tests sphdpa().
@@ -27,14 +27,12 @@
 *---------------------------------------------------------------------------*/
 #include <stdio.h>
 
-#include "sph.h"
+#include <sph.h>
 
 int main()
 
 {
-  char c;
-  double dist, lat, lat0, lng, lng0, pa;
-
+  double lng0, lat0;
   while (1) {
     printf("\nEnter reference (lng,lat): ");
     if (scanf("%lf%*[ ,	]%lf", &lng0, &lat0) != 2) {
@@ -50,13 +48,14 @@ int main()
   while (1) {
     printf("\nEnter field (lng,lat): ");
 
-    c = fgetc(stdin);
+    int c = fgetc(stdin);
     if (c == EOF || c == '\n') {
       if (c == EOF) printf("\n");
       break;
     }
     ungetc(c, stdin);
 
+    double lng, lat;
     if (scanf("%lf%*[ ,	]%lf", &lng, &lat) != 2) {;
       printf("Input error, please try again.\n");
       while (fgetc(stdin) != '\n');
@@ -65,6 +64,7 @@ int main()
 
     while (fgetc(stdin) != '\n');
 
+    double dist, pa;
     sphdpa(1, lng0, lat0, &lng, &lat, &dist, &pa);
 
     printf("(%.4f,%.4f) - (%.4f,%.4f) -> (%.4f,%.4f) (dist,pa)\n",

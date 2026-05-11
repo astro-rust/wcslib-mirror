@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcscompare.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: twcscompare.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * Test wcscompare().
@@ -36,18 +36,17 @@
 int main()
 
 {
-  int    cmp, equal, status;
-  struct wcsprm a, b;
-
   printf(
     "Testing WCSLIB comparison routine (twcscompare.c)\n"
     "-------------------------------------------------\n");
 
+  struct wcsprm a, b;
   a.flag = -1;
   b.flag = -1;
   wcsini(1, 2, &a);
   wcsini(1, 2, &b);
 
+  int equal, status;
   if ((status = wcscompare(0, 0.0, &a, &b, &equal))) {
     printf("wcscompare ERROR %d: %s.\n", status, wcs_errmsg[status]);
     return 1;
@@ -84,6 +83,8 @@ int main()
     printf("FAIL: Unequal wcsprms tested equal.\n");
     return 1;
   }
+
+  int cmp;
 
   cmp = WCSCOMPARE_ANCILLARY | WCSCOMPARE_TILING;
   if ((status = wcscompare(cmp, 0.0, &a, &b, &equal))) {

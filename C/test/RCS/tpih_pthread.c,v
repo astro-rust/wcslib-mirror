@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -210,6 +216,16 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.25.08.17.21;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @tpthreads tests the thread safety of wcspih(), the WCS FITS parser for image
@@ -218,13 +234,13 @@ test header as tpih1.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -244,7 +260,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tpih_pthread.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: tpih_pthread.c,v 8.6.1.2 2026/04/25 08:17:21 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tpih_pthread tests the thread safety of wcspih(), the WCS FITS parser for
@@ -254,8 +270,6 @@ text
 * Input comes from file "pih.fits" read directly using fgets().
 *
 *---------------------------------------------------------------------------*/
-
-#include <wcsconfig_tests.h>
 
 #include<pthread.h>
 #include<stdio.h>
@@ -287,9 +301,6 @@ struct threadRet {
 
 int main(void)
 {
-  char infile[] = "pih.fits";
-  int nkeyrec = 0;
-
   // Set for unbuffered output so messages are printed immediately.
   setvbuf(stdout, NULL, _IONBF, 0);
 
@@ -297,17 +308,20 @@ int main(void)
          "---------------------------------------------------------------\n\n");
 
   // Read in the FITS header, excluding COMMENT and HISTORY keyrecords.
+  const char infile[] = "pih.fits";
   FILE *fptr;
   if ((fptr = fopen(infile, "r")) == 0) {
     fprintf(stderr, "ERROR opening %s\n", infile);
     return 1;
   }
 
-  char keyrec[81], header[288001];
-  int k = 0;
+  char header[288001];
+  int hp = 0;
   int gotend = 0;
+  int nkeyrec = 0;
   for (int iblock = 0; iblock < 100; iblock++) {
     for (int ikeyrec = 0; ikeyrec < 36; ikeyrec++) {
+      char keyrec[81];
       if (fgets(keyrec, 81, fptr) == 0) {
         break;
       }
@@ -317,8 +331,8 @@ int main(void)
       if (strncmp(keyrec, "COMMENT ", 8) == 0) continue;
       if (strncmp(keyrec, "HISTORY ", 8) == 0) continue;
 
-      memcpy(header+k, keyrec, 80);
-      k += 80;
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
       nkeyrec++;
 
       if (strncmp(keyrec, "END     ", 8) == 0) {
@@ -371,6 +385,7 @@ int main(void)
 ----------------------------------------------------------------------------*/
 
 void *threadFn(void *threadarg)
+
 {
   // Determine our thread index.
   pthread_t selfId = pthread_self();
@@ -395,6 +410,79 @@ void *threadFn(void *threadarg)
 
   return NULL;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tpih_pthread.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+a32 2
+#include <wcsconfig_tests.h>
+
+a62 3
+  char infile[] = "pih.fits";
+  int nkeyrec = 0;
+
+d70 1
+d77 2
+a78 2
+  char keyrec[81], header[288001];
+  int k = 0;
+d80 1
+d83 1
+d93 2
+a94 2
+      memcpy(header+k, keyrec, 80);
+      k += 80;
+d147 1
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tpih_pthread.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Removed wcsconfig_tests.h as it's not needed.
+@
+text
+@d22 1
+a22 1
+  $Id: tpih_pthread.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+d33 2
+d65 3
+a74 1
+  const char infile[] = "pih.fits";
+d81 2
+a82 2
+  char header[288001];
+  int hp = 0;
+a83 1
+  int nkeyrec = 0;
+a85 1
+      char keyrec[81];
+d95 2
+a96 2
+      memcpy(header+hp, keyrec, 80);
+      hp += 80;
+a148 1
+
 @
 
 

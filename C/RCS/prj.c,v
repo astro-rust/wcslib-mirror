@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -1248,19 +1254,39 @@ date	2026.03.29.13.36.16;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.26;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.05.14.03.29;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.3;
+
+8.6.1.3
+date	2026.04.21.13.07.15;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.4;
+
+8.6.1.4
+date	2026.04.26.08.59.55;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Implementation of the WCS spherical projection equations.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1280,7 +1306,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: prj.c,v 8.5.1.2 2026/03/29 13:36:16 mcalabre Exp mcalabre $
+  $Id: prj.c,v 8.6.1.4 2026/04/26 08:59:55 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
@@ -1370,8 +1396,6 @@ static const int XPH = 802;
     "One or more of the (lat, lng) coordinates were invalid for " \
     "%s projection", prj->name);
 
-#define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
-
 
 /*============================================================================
 * Generic routines:
@@ -1404,7 +1428,7 @@ int prjini(struct prjprm *prj)
 {
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
-  strcpy(prj->code, "   ");
+  strncpy(prj->code, "   ", 4);
   prj->pv[0]  = 0.0;
   prj->pv[1]  = UNDEFINED;
   prj->pv[2]  = UNDEFINED;
@@ -1415,7 +1439,7 @@ int prjini(struct prjprm *prj)
   prj->theta0 = UNDEFINED;
   prj->bounds = 7;
 
-  strcpy(prj->name, "undefined");
+  strncpy(prj->name, "undefined", 40);
   for (int k = 9; k < 40; prj->name[k++] = '\0');
   prj->category  = 0;
   prj->pvrange   = 0;
@@ -1869,13 +1893,13 @@ int azpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AZP) return 0;
 
-  strcpy(prj->code, "AZP");
+  strncpy(prj->code, "AZP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "zenithal/azimuthal perspective");
+  strncpy(prj->name, "zenithal/azimuthal perspective", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 102;
   prj->simplezen = prj->pv[2] == 0.0;
@@ -2190,14 +2214,14 @@ int szpset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SZP) return 0;
 
-  strcpy(prj->code, "SZP");
+  strncpy(prj->code, "SZP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] =  0.0;
   if (undefined(prj->pv[2])) prj->pv[2] =  0.0;
   if (undefined(prj->pv[3])) prj->pv[3] = 90.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "slant zenithal perspective");
+  strncpy(prj->name, "slant zenithal perspective", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 103;
   prj->simplezen = prj->pv[3] == 90.0;
@@ -2515,11 +2539,11 @@ int tanset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TAN) return 0;
 
-  strcpy(prj->code, "TAN");
+  strncpy(prj->code, "TAN", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "gnomonic");
+  strncpy(prj->name, "gnomonic", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 0;
   prj->simplezen = 1;
@@ -2738,9 +2762,9 @@ int stgset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -STG) return 0;
 
-  strcpy(prj->code, "STG");
+  strncpy(prj->code, "STG", 4);
 
-  strcpy(prj->name, "stereographic");
+  strncpy(prj->name, "stereographic", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 0;
   prj->simplezen = 1;
@@ -2956,13 +2980,13 @@ int sinset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SIN) return 0;
 
-  strcpy(prj->code, "SIN");
+  strncpy(prj->code, "SIN", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "orthographic/synthesis");
+  strncpy(prj->name, "orthographic/synthesis", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 102;
   prj->simplezen = (prj->pv[1] == 0.0 && prj->pv[2] == 0.0);
@@ -3294,9 +3318,9 @@ int arcset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ARC) return 0;
 
-  strcpy(prj->code, "ARC");
+  strncpy(prj->code, "ARC", 4);
 
-  strcpy(prj->name, "zenithal/azimuthal equidistant");
+  strncpy(prj->name, "zenithal/azimuthal equidistant", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 0;
   prj->simplezen = 1;
@@ -3509,14 +3533,14 @@ int zpnset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZPN) return 0;
 
-  strcpy(prj->code, "ZPN");
+  strncpy(prj->code, "ZPN", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 0.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (undefined(prj->pv[3])) prj->pv[3] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "zenithal/azimuthal polynomial");
+  strncpy(prj->name, "zenithal/azimuthal polynomial", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 30;
   prj->simplezen = 1;
@@ -3909,9 +3933,9 @@ int zeaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -ZEA) return 0;
 
-  strcpy(prj->code, "ZEA");
+  strncpy(prj->code, "ZEA", 4);
 
-  strcpy(prj->name, "zenithal/azimuthal equal area");
+  strncpy(prj->name, "zenithal/azimuthal equal area", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 0;
   prj->simplezen = 1;
@@ -4144,12 +4168,12 @@ int airset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIR) return 0;
 
-  strcpy(prj->code, "AIR");
+  strncpy(prj->code, "AIR", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 90.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "Airy's zenithal");
+  strncpy(prj->name, "Airy's zenithal", 40);
   prj->category  = ZENITHAL;
   prj->pvrange   = 101;
   prj->simplezen = 1;
@@ -4456,12 +4480,12 @@ int cypset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CYP) return 0;
 
-  strcpy(prj->code, "CYP");
+  strncpy(prj->code, "CYP", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 1.0;
 
-  strcpy(prj->name, "cylindrical perspective");
+  strncpy(prj->name, "cylindrical perspective", 40);
   prj->category  = CYLINDRICAL;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -4692,11 +4716,11 @@ int ceaset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CEA) return 0;
 
-  strcpy(prj->code, "CEA");
+  strncpy(prj->code, "CEA", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 1.0;
 
-  strcpy(prj->name, "cylindrical equal area");
+  strncpy(prj->name, "cylindrical equal area", 40);
   prj->category  = CYLINDRICAL;
   prj->pvrange   = 101;
   prj->simplezen = 0;
@@ -4910,9 +4934,9 @@ int carset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CAR) return 0;
 
-  strcpy(prj->code, "CAR");
+  strncpy(prj->code, "CAR", 4);
 
-  strcpy(prj->name, "plate caree");
+  strncpy(prj->name, "plate caree", 40);
   prj->category  = CYLINDRICAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -5101,9 +5125,9 @@ int merset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MER) return 0;
 
-  strcpy(prj->code, "MER");
+  strncpy(prj->code, "MER", 4);
 
-  strcpy(prj->name, "Mercator's");
+  strncpy(prj->name, "Mercator's", 40);
   prj->category  = CYLINDRICAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -5303,9 +5327,9 @@ int sflset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -SFL) return 0;
 
-  strcpy(prj->code, "SFL");
+  strncpy(prj->code, "SFL", 4);
 
-  strcpy(prj->name, "Sanson-Flamsteed");
+  strncpy(prj->name, "Sanson-Flamsteed", 40);
   prj->category  = PSEUDOCYLINDRICAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -5512,9 +5536,9 @@ int parset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PAR) return 0;
 
-  strcpy(prj->code, "PAR");
+  strncpy(prj->code, "PAR", 4);
 
-  strcpy(prj->name, "parabolic");
+  strncpy(prj->name, "parabolic", 40);
   prj->category  = PSEUDOCYLINDRICAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -5752,11 +5776,11 @@ int molset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -MOL) return 0;
 
-  strcpy(prj->code, "MOL");
+  strncpy(prj->code, "MOL", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "Mollweide's");
+  strncpy(prj->name, "Mollweide's", 40);
   prj->category  = PSEUDOCYLINDRICAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -6044,11 +6068,11 @@ int aitset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -AIT) return 0;
 
-  strcpy(prj->code, "AIT");
+  strncpy(prj->code, "AIT", 4);
 
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "Hammer-Aitoff");
+  strncpy(prj->name, "Hammer-Aitoff", 40);
   prj->category  = CONVENTIONAL;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -6293,7 +6317,7 @@ int copset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COP) return 0;
 
-  strcpy(prj->code, "COP");
+  strncpy(prj->code, "COP", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("copset");
@@ -6301,7 +6325,7 @@ int copset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic perspective");
+  strncpy(prj->name, "conic perspective", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -6568,7 +6592,7 @@ int coeset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COE) return 0;
 
-  strcpy(prj->code, "COE");
+  strncpy(prj->code, "COE", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("coeset");
@@ -6576,7 +6600,7 @@ int coeset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic equal area");
+  strncpy(prj->name, "conic equal area", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -6833,7 +6857,7 @@ int codset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COD) return 0;
 
-  strcpy(prj->code, "COD");
+  strncpy(prj->code, "COD", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("codset");
@@ -6841,7 +6865,7 @@ int codset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic equidistant");
+  strncpy(prj->name, "conic equidistant", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -7068,7 +7092,7 @@ int cooset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -COO) return 0;
 
-  strcpy(prj->code, "COO");
+  strncpy(prj->code, "COO", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("cooset");
@@ -7076,7 +7100,7 @@ int cooset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strcpy(prj->name, "conic orthomorphic");
+  strncpy(prj->name, "conic orthomorphic", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -7335,7 +7359,7 @@ int bonset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -BON) return 0;
 
-  strcpy(prj->code, "BON");
+  strncpy(prj->code, "BON", 4);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("bonset");
@@ -7346,7 +7370,7 @@ int bonset(struct prjprm *prj)
     return sflset(prj);
   }
 
-  strcpy(prj->name, "Bonne's");
+  strncpy(prj->name, "Bonne's", 40);
   prj->category  = POLYCONIC;
   prj->pvrange   = 101;
   prj->simplezen = 0;
@@ -7576,9 +7600,9 @@ int pcoset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -PCO) return 0;
 
-  strcpy(prj->code, "PCO");
+  strncpy(prj->code, "PCO", 4);
 
-  strcpy(prj->name, "polyconic");
+  strncpy(prj->name, "polyconic", 40);
   prj->category  = POLYCONIC;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -7864,9 +7888,9 @@ int tscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -TSC) return 0;
 
-  strcpy(prj->code, "TSC");
+  strncpy(prj->code, "TSC", 4);
 
-  strcpy(prj->name, "tangential spherical cube");
+  strncpy(prj->name, "tangential spherical cube", 40);
   prj->category  = QUADCUBE;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -8220,9 +8244,9 @@ int cscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -CSC) return 0;
 
-  strcpy(prj->code, "CSC");
+  strncpy(prj->code, "CSC", 4);
 
-  strcpy(prj->name, "COBE quadrilateralized spherical cube");
+  strncpy(prj->name, "COBE quadrilateralized spherical cube", 40);
   prj->category  = QUADCUBE;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -8582,39 +8606,39 @@ int cscs2x(
       case 1:
         xi  =  m;
         eta =  n;
-        x0  =  0.0;
-        y0  =  0.0;
+        x0  =  0.0f;
+        y0  =  0.0f;
         break;
       case 2:
         xi  = -l;
         eta =  n;
-        x0  =  2.0;
-        y0  =  0.0;
+        x0  =  2.0f;
+        y0  =  0.0f;
         break;
       case 3:
         xi  = -m;
         eta =  n;
-        x0  =  4.0;
-        y0  =  0.0;
+        x0  =  4.0f;
+        y0  =  0.0f;
         break;
       case 4:
         xi  =  l;
         eta =  n;
-        x0  =  6.0;
-        y0  =  0.0;
+        x0  =  6.0f;
+        y0  =  0.0f;
         break;
       case 5:
         xi  =  m;
         eta =  l;
-        x0  =  0.0;
-        y0  = -2.0;
+        x0  =  0.0f;
+        y0  = -2.0f;
         break;
       default:
         // face == 0
         xi  =  m;
         eta = -l;
-        x0  =  0.0;
-        y0  =  2.0;
+        x0  =  0.0f;
+        y0  =  2.0f;
         break;
       }
 
@@ -8690,9 +8714,9 @@ int qscset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -QSC) return 0;
 
-  strcpy(prj->code, "QSC");
+  strncpy(prj->code, "QSC", 4);
 
-  strcpy(prj->name, "quadrilateralized spherical cube");
+  strncpy(prj->name, "quadrilateralized spherical cube", 40);
   prj->category  = QUADCUBE;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -8867,7 +8891,6 @@ int qscx2s(
         }
 
         zeta = -1.0;
-        zeco =  2.0;
         w    =  0.0;
       } else {
         w = sqrt(zeco*(2.0-zeco)/tau);
@@ -9240,12 +9263,12 @@ int hpxset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -HPX) return 0;
 
-  strcpy(prj->code, "HPX");
+  strncpy(prj->code, "HPX", 4);
 
   if (undefined(prj->pv[1])) prj->pv[1] = 4.0;
   if (undefined(prj->pv[2])) prj->pv[2] = 3.0;
 
-  strcpy(prj->name, "HEALPix");
+  strncpy(prj->name, "HEALPix", 40);
   prj->category  = HEALPIX;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -9583,9 +9606,9 @@ int xphset(struct prjprm *prj)
   if (prj == 0x0) return PRJERR_NULL_POINTER;
   if (prj->flag == -XPH) return 0;
 
-  strcpy(prj->code, "XPH");
+  strncpy(prj->code, "XPH", 4);
 
-  strcpy(prj->name, "butterfly");
+  strncpy(prj->name, "butterfly", 40);
   prj->category  = HEALPIX;
   prj->pvrange   = 0;
   prj->simplezen = 0;
@@ -9906,6 +9929,476 @@ int xphs2x(
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: prj.c,v 8.5.1.2 2026/03/29 13:36:16 mcalabre Exp mcalabre $
+a111 2
+#define copysign(X, Y) ((Y) < 0.0 ? -fabs(X) : fabs(X))
+
+d144 1
+a144 1
+  strcpy(prj->code, "   ");
+d155 1
+a155 1
+  strcpy(prj->name, "undefined");
+d609 1
+a609 1
+  strcpy(prj->code, "AZP");
+d615 1
+a615 1
+  strcpy(prj->name, "zenithal/azimuthal perspective");
+d930 1
+a930 1
+  strcpy(prj->code, "SZP");
+d937 1
+a937 1
+  strcpy(prj->name, "slant zenithal perspective");
+d1255 1
+a1255 1
+  strcpy(prj->code, "TAN");
+d1259 1
+a1259 1
+  strcpy(prj->name, "gnomonic");
+d1478 1
+a1478 1
+  strcpy(prj->code, "STG");
+d1480 1
+a1480 1
+  strcpy(prj->name, "stereographic");
+d1696 1
+a1696 1
+  strcpy(prj->code, "SIN");
+d1702 1
+a1702 1
+  strcpy(prj->name, "orthographic/synthesis");
+d2034 1
+a2034 1
+  strcpy(prj->code, "ARC");
+d2036 1
+a2036 1
+  strcpy(prj->name, "zenithal/azimuthal equidistant");
+d2249 1
+a2249 1
+  strcpy(prj->code, "ZPN");
+d2256 1
+a2256 1
+  strcpy(prj->name, "zenithal/azimuthal polynomial");
+d2649 1
+a2649 1
+  strcpy(prj->code, "ZEA");
+d2651 1
+a2651 1
+  strcpy(prj->name, "zenithal/azimuthal equal area");
+d2884 1
+a2884 1
+  strcpy(prj->code, "AIR");
+d2889 1
+a2889 1
+  strcpy(prj->name, "Airy's zenithal");
+d3196 1
+a3196 1
+  strcpy(prj->code, "CYP");
+d3201 1
+a3201 1
+  strcpy(prj->name, "cylindrical perspective");
+d3432 1
+a3432 1
+  strcpy(prj->code, "CEA");
+d3436 1
+a3436 1
+  strcpy(prj->name, "cylindrical equal area");
+d3650 1
+a3650 1
+  strcpy(prj->code, "CAR");
+d3652 1
+a3652 1
+  strcpy(prj->name, "plate caree");
+d3841 1
+a3841 1
+  strcpy(prj->code, "MER");
+d3843 1
+a3843 1
+  strcpy(prj->name, "Mercator's");
+d4043 1
+a4043 1
+  strcpy(prj->code, "SFL");
+d4045 1
+a4045 1
+  strcpy(prj->name, "Sanson-Flamsteed");
+d4252 1
+a4252 1
+  strcpy(prj->code, "PAR");
+d4254 1
+a4254 1
+  strcpy(prj->name, "parabolic");
+d4492 1
+a4492 1
+  strcpy(prj->code, "MOL");
+d4496 1
+a4496 1
+  strcpy(prj->name, "Mollweide's");
+d4784 1
+a4784 1
+  strcpy(prj->code, "AIT");
+d4788 1
+a4788 1
+  strcpy(prj->name, "Hammer-Aitoff");
+d5033 1
+a5033 1
+  strcpy(prj->code, "COP");
+d5041 1
+a5041 1
+  strcpy(prj->name, "conic perspective");
+d5308 1
+a5308 1
+  strcpy(prj->code, "COE");
+d5316 1
+a5316 1
+  strcpy(prj->name, "conic equal area");
+d5573 1
+a5573 1
+  strcpy(prj->code, "COD");
+d5581 1
+a5581 1
+  strcpy(prj->name, "conic equidistant");
+d5808 1
+a5808 1
+  strcpy(prj->code, "COO");
+d5816 1
+a5816 1
+  strcpy(prj->name, "conic orthomorphic");
+d6075 1
+a6075 1
+  strcpy(prj->code, "BON");
+d6086 1
+a6086 1
+  strcpy(prj->name, "Bonne's");
+d6316 1
+a6316 1
+  strcpy(prj->code, "PCO");
+d6318 1
+a6318 1
+  strcpy(prj->name, "polyconic");
+d6604 1
+a6604 1
+  strcpy(prj->code, "TSC");
+d6606 1
+a6606 1
+  strcpy(prj->name, "tangential spherical cube");
+d6960 1
+a6960 1
+  strcpy(prj->code, "CSC");
+d6962 1
+a6962 1
+  strcpy(prj->name, "COBE quadrilateralized spherical cube");
+d7322 2
+a7323 2
+        x0  =  0.0;
+        y0  =  0.0;
+d7328 2
+a7329 2
+        x0  =  2.0;
+        y0  =  0.0;
+d7334 2
+a7335 2
+        x0  =  4.0;
+        y0  =  0.0;
+d7340 2
+a7341 2
+        x0  =  6.0;
+        y0  =  0.0;
+d7346 2
+a7347 2
+        x0  =  0.0;
+        y0  = -2.0;
+d7353 2
+a7354 2
+        x0  =  0.0;
+        y0  =  2.0;
+d7430 1
+a7430 1
+  strcpy(prj->code, "QSC");
+d7432 1
+a7432 1
+  strcpy(prj->name, "quadrilateralized spherical cube");
+a7606 1
+        zeco =  2.0;
+d7979 1
+a7979 1
+  strcpy(prj->code, "HPX");
+d7984 1
+a7984 1
+  strcpy(prj->name, "HEALPix");
+d8322 1
+a8322 1
+  strcpy(prj->code, "XPH");
+d8324 1
+a8324 1
+  strcpy(prj->name, "butterfly");
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: prj.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Found by Claude Code:
+ - Removed the copysign() macro, now provided by C99.
+@
+text
+@d22 1
+a22 1
+  $Id: prj.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp mcalabre $
+d111 2
+@
+
+
+8.6.1.3
+log
+@Use strncpy(), rather than strcpy(), to copy string constants to prj::name
+so that it will be null-filled (not suggested by clang-tidy).
+Inconsequential changes prompted by clang-tidy:
+ - Assign float constants, rather than double, to float variables in cscs2x()
+   (bugprone-narrowing-conversions).
+ - Removed an unused variable in qscx2s()
+   (clang-analyzer-deadcode.DeadStores).
+@
+text
+@d22 1
+a22 1
+  $Id: prj.c,v 8.6.1.2 2026/04/05 14:03:29 mcalabre Exp mcalabre $
+d155 1
+a155 1
+  strncpy(prj->name, "undefined", 40);
+d615 1
+a615 1
+  strncpy(prj->name, "zenithal/azimuthal perspective", 40);
+d937 1
+a937 1
+  strncpy(prj->name, "slant zenithal perspective", 40);
+d1259 1
+a1259 1
+  strncpy(prj->name, "gnomonic", 40);
+d1480 1
+a1480 1
+  strncpy(prj->name, "stereographic", 40);
+d1702 1
+a1702 1
+  strncpy(prj->name, "orthographic/synthesis", 40);
+d2036 1
+a2036 1
+  strncpy(prj->name, "zenithal/azimuthal equidistant", 40);
+d2256 1
+a2256 1
+  strncpy(prj->name, "zenithal/azimuthal polynomial", 40);
+d2651 1
+a2651 1
+  strncpy(prj->name, "zenithal/azimuthal equal area", 40);
+d2889 1
+a2889 1
+  strncpy(prj->name, "Airy's zenithal", 40);
+d3201 1
+a3201 1
+  strncpy(prj->name, "cylindrical perspective", 40);
+d3436 1
+a3436 1
+  strncpy(prj->name, "cylindrical equal area", 40);
+d3652 1
+a3652 1
+  strncpy(prj->name, "plate caree", 40);
+d3843 1
+a3843 1
+  strncpy(prj->name, "Mercator's", 40);
+d4045 1
+a4045 1
+  strncpy(prj->name, "Sanson-Flamsteed", 40);
+d4254 1
+a4254 1
+  strncpy(prj->name, "parabolic", 40);
+d4496 1
+a4496 1
+  strncpy(prj->name, "Mollweide's", 40);
+d4788 1
+a4788 1
+  strncpy(prj->name, "Hammer-Aitoff", 40);
+d5041 1
+a5041 1
+  strncpy(prj->name, "conic perspective", 40);
+d5316 1
+a5316 1
+  strncpy(prj->name, "conic equal area", 40);
+d5581 1
+a5581 1
+  strncpy(prj->name, "conic equidistant", 40);
+d5816 1
+a5816 1
+  strncpy(prj->name, "conic orthomorphic", 40);
+d6086 1
+a6086 1
+  strncpy(prj->name, "Bonne's", 40);
+d6318 1
+a6318 1
+  strncpy(prj->name, "polyconic", 40);
+d6606 1
+a6606 1
+  strncpy(prj->name, "tangential spherical cube", 40);
+d6962 1
+a6962 1
+  strncpy(prj->name, "COBE quadrilateralized spherical cube", 40);
+d7322 2
+a7323 2
+        x0  =  0.0f;
+        y0  =  0.0f;
+d7328 2
+a7329 2
+        x0  =  2.0f;
+        y0  =  0.0f;
+d7334 2
+a7335 2
+        x0  =  4.0f;
+        y0  =  0.0f;
+d7340 2
+a7341 2
+        x0  =  6.0f;
+        y0  =  0.0f;
+d7346 2
+a7347 2
+        x0  =  0.0f;
+        y0  = -2.0f;
+d7353 2
+a7354 2
+        x0  =  0.0f;
+        y0  =  2.0f;
+d7432 1
+a7432 1
+  strncpy(prj->name, "quadrilateralized spherical cube", 40);
+d7607 1
+d7985 1
+a7985 1
+  strncpy(prj->name, "HEALPix", 40);
+d8325 1
+a8325 1
+  strncpy(prj->name, "butterfly", 40);
+@
+
+
+8.6.1.4
+log
+@Use strncpy(), rather than strcpy(), to copy the projection codes to
+prj::code.  This was simple to eliminate the last occurrences of strcpy()
+from the library (not suggested by clang-tidy).
+@
+text
+@d22 1
+a22 1
+  $Id: prj.c,v 8.6.1.3 2026/04/21 13:07:15 mcalabre Exp mcalabre $
+d144 1
+a144 1
+  strncpy(prj->code, "   ", 4);
+d609 1
+a609 1
+  strncpy(prj->code, "AZP", 4);
+d930 1
+a930 1
+  strncpy(prj->code, "SZP", 4);
+d1255 1
+a1255 1
+  strncpy(prj->code, "TAN", 4);
+d1478 1
+a1478 1
+  strncpy(prj->code, "STG", 4);
+d1696 1
+a1696 1
+  strncpy(prj->code, "SIN", 4);
+d2034 1
+a2034 1
+  strncpy(prj->code, "ARC", 4);
+d2249 1
+a2249 1
+  strncpy(prj->code, "ZPN", 4);
+d2649 1
+a2649 1
+  strncpy(prj->code, "ZEA", 4);
+d2884 1
+a2884 1
+  strncpy(prj->code, "AIR", 4);
+d3196 1
+a3196 1
+  strncpy(prj->code, "CYP", 4);
+d3432 1
+a3432 1
+  strncpy(prj->code, "CEA", 4);
+d3650 1
+a3650 1
+  strncpy(prj->code, "CAR", 4);
+d3841 1
+a3841 1
+  strncpy(prj->code, "MER", 4);
+d4043 1
+a4043 1
+  strncpy(prj->code, "SFL", 4);
+d4252 1
+a4252 1
+  strncpy(prj->code, "PAR", 4);
+d4492 1
+a4492 1
+  strncpy(prj->code, "MOL", 4);
+d4784 1
+a4784 1
+  strncpy(prj->code, "AIT", 4);
+d5033 1
+a5033 1
+  strncpy(prj->code, "COP", 4);
+d5308 1
+a5308 1
+  strncpy(prj->code, "COE", 4);
+d5573 1
+a5573 1
+  strncpy(prj->code, "COD", 4);
+d5808 1
+a5808 1
+  strncpy(prj->code, "COO", 4);
+d6075 1
+a6075 1
+  strncpy(prj->code, "BON", 4);
+d6316 1
+a6316 1
+  strncpy(prj->code, "PCO", 4);
+d6604 1
+a6604 1
+  strncpy(prj->code, "TSC", 4);
+d6960 1
+a6960 1
+  strncpy(prj->code, "CSC", 4);
+d7430 1
+a7430 1
+  strncpy(prj->code, "QSC", 4);
+d7979 1
+a7979 1
+  strncpy(prj->code, "HPX", 4);
+d8322 1
+a8322 1
+  strncpy(prj->code, "XPH", 4);
 @
 
 

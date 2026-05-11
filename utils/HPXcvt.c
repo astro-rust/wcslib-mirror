@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: HPXcvt.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+  $Id: HPXcvt.c,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -68,20 +68,20 @@ char usage[] =
 #define HEALPIX_NULLVAL (-1.6375e30)
 
 struct healpix {
-  char  *infile;	// Input file.
-  char  *outfile;	// Output file.
-  int   col;		// Input binary table column number.
-  char  crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
-  char  ordering;	// R(ing) or N(ested).
-  char  layout;		// Required output layout,
-                        //   0: equatorial (default),
-                        //   1: north, or
-                        //   2: south.
-  char  quad;		// Recentre longitude on quadrant (modulo 4).
-  int   nside;		// Dimension of a base-resolution pixel.
-  int   padding;	// (Dummy inserted for alignment purposes.)
-  long  npix;		// Total number of pixels in the data array.
-  float *data;		// Pointer to memory allocated to hold data.
+  char  *infile;		// Input file.
+  char  *outfile;		// Output file.
+  int   col;			// Input binary table column number.
+  unsigned char crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
+  unsigned char ordering;	// R(ing) or N(ested).
+  unsigned char layout;		// Required output layout,
+				//   0: equatorial (default),
+				//   1: north, or
+				//   2: south.
+  unsigned char quad;		// Recentre longitude on quadrant (modulo 4).
+  int   nside;			// Dimension of a base-resolution pixel.
+  int   padding;		// (Dummy inserted for alignment purposes.)
+  long  npix;			// Total number of pixels in the data array.
+  float *data;			// Pointer to memory allocated to hold data.
 };
 
 int HEALPixIn(struct healpix *hpxdat);
@@ -119,6 +119,10 @@ int main(int argc, char **argv)
       case 'E':
       case 'Q':
         hpxdat.crdsys = (char)crdsys;
+        break;
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
       };
       break;
     case 'n':
@@ -142,6 +146,9 @@ int main(int argc, char **argv)
       case 'S':
         hpxdat.layout = 2;
         break;
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
       };
       break;
     default:
@@ -168,7 +175,7 @@ int main(int argc, char **argv)
   }
 
   // Check accessibility of the input file.
-  if (strcmp(hpxdat.infile, "-") && access(hpxdat.infile, R_OK) == -1) {
+  if (strcmp(hpxdat.infile, "-") != 0 && access(hpxdat.infile, R_OK) == -1) {
     printf("HPXcvt: Cannot access %s.\n", hpxdat.infile);
     return 1;
   }
@@ -286,14 +293,22 @@ int HEALPixIn(struct healpix *hpxdat)
 
   if (!nside) {
     // Deduce NSIDE.
+    LONGLONG ipix;
     if (lastpix >= 0) {
       // If LASTPIX is present without NSIDE we can only assume it's npix.
-      nside = (int)(sqrt((double)((lastpix+1) / 12)) + 0.5);
+      ipix = lastpix + 1;
     } else if (hdutype == IMAGE_HDU) {
-      nside = (int)(sqrt((double)(npix / 12)) + 0.5);
+      ipix = npix;
     } else if (hdutype == BINARY_TBL) {
-      nside = (int)(sqrt((double)((nrow * nelem) / 12)) + 0.5);
+      ipix = nrow * nelem;
+    } else {
+      // Can't deduce NSIDE.
+      status = 1;
+      goto cleanup;
     }
+
+    ipix /= 12;
+    nside = lround(sqrt((double)ipix + 0.5));
   }
 
   hpxdat->nside = (int)nside;
@@ -474,7 +489,7 @@ int HPXout(struct healpix *hpxdat)
   // Create the output FITS file.
   int  status = 0;
   long naxes[2];
-  naxes[0] = nfacet * nside;
+  naxes[0] = (long)nfacet * nside;
   naxes[1] = naxes[0];
   fitsfile *fptr;
   if (fits_create_file(&fptr, hpxdat->outfile, &status)) goto fitserr;
@@ -586,14 +601,18 @@ int HPXout(struct healpix *hpxdat)
   }
 
   // Write history.
-  char history[72];
-  sprintf(history, "Original input file: %s", hpxdat->infile);
+  char history[72], *hpe = history + 72;
+  snprintf(history, 72, "Original input file: %s", hpxdat->infile);
   fits_write_history(fptr, history, &status);
-  sprintf(history, "     Original NSIDE: %d", hpxdat->nside);
+  snprintf(history, 72, "     Original NSIDE: %d", hpxdat->nside);
   fits_write_history(fptr, history, &status);
-  sprintf(history, "  Original ordering: %s",
+  snprintf(history, 72, "  Original ordering: %s",
     (hpxdat->ordering == 'N') ? "NESTED" : "RING");
-  if (hpxdat->ordering == 'r') strcat(history, " (assumed)");
+  if (hpxdat->ordering == 'r') {
+    char *hp = history + strlen(history);
+    size_t hsize = hpe - hp;
+    strncpy(history, " (assumed)", hsize);
+  }
   fits_write_history(fptr, history, &status);
 
 
@@ -724,13 +743,13 @@ int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
         int npj = 2 * (n2side - j);
 
         // Index of the last pixel in the row above this.
-        *hp = (npj - 1) * (npj - 1) - 1;
+        *hp = (long)((npj - 1) * (npj - 1) - 1);
 
         // Number of pixels in this row in the polar facets before this.
-        *hp += npj * (i/n2side);
+        *hp += (long)(npj * (i/n2side));
 
         // Pixel number in this polar facet.
-        *hp += i%n2side - (j - nside) - 1;
+        *hp += (long)(i%n2side - (j - nside) - 1);
       }
 
     } else if (j >= -nside) {
@@ -746,13 +765,13 @@ int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
         int npj = 2 * (j + n2side);
 
         // Total number of pixels in this row or below it.
-        *hp -= (npj + 1) * (npj + 1);
+        *hp -= (long)((npj + 1) * (npj + 1));
 
         // Number of pixels in this row in the polar facets before this.
-        *hp += npj * (i/n2side);
+        *hp += (long)(npj * (i/n2side));
 
         // Pixel number in this polar facet.
-        *hp += i%n2side + (nside + j) - 1;
+        *hp += (long)(i%n2side + (nside + j) - 1);
       }
     }
 
@@ -778,9 +797,9 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   // Set pixel transformation parameters.
   float crpix1, crpix2;
   if (hpxdat->layout == 0) {
-    crpix1 = (5 * hpxdat->nside + 1) / 2.0f;
+    crpix1 = (float)(5 * hpxdat->nside + 1) / 2.0f;
   } else {
-    crpix1 = (4 * hpxdat->nside + 1) / 2.0f;
+    crpix1 = (float)(4 * hpxdat->nside + 1) / 2.0f;
   }
   crpix2 = crpix1;
 
@@ -845,19 +864,19 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   }
 
   char cval[16];
-  sprintf(cval, "%s-%s", ctype1, pcode);
+  snprintf(cval, 16, "%s-%s", ctype1, pcode);
 
   char comment[64];
-  sprintf(comment, "%s in an %s projection", descr1, pcode);
+  snprintf(comment, 64, "%s in an %s projection", descr1, pcode);
   fits_write_key_str(fptr, "CTYPE1", cval, comment, &status);
-  sprintf(cval, "%s-%s", ctype2, pcode);
-  sprintf(comment, "%s in an %s projection", descr2, pcode);
+  snprintf(cval, 16, "%s-%s", ctype2, pcode);
+  snprintf(comment, 64, "%s in an %s projection", descr2, pcode);
   fits_write_key_str(fptr, "CTYPE2", cval, comment, &status);
 
 
-  float crval1 = 0.0f + 90.0f * hpxdat->quad, crval2;
+  float crval1 = (float)(90 * hpxdat->quad), crval2;
   if (hpxdat->layout == 0) {
-    crval2 =   0.0f;
+    crval2  =   0.0f;
   } else if (hpxdat->layout == 1) {
     crval1 += 180.0f;
     crval2  =  90.0f;
@@ -867,14 +886,14 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   }
   if (360.0f < crval1) crval1 -= 360.0f;
 
-  sprintf(comment, "[deg] %s at the reference point", descr1);
+  snprintf(comment, 64, "[deg] %s at the reference point", descr1);
   fits_write_key(fptr, TFLOAT, "CRVAL1", &crval1, comment, &status);
-  sprintf(comment, "[deg] %s at the reference point", descr2);
+  snprintf(comment, 64, "[deg] %s at the reference point", descr2);
   fits_write_key(fptr, TFLOAT, "CRVAL2", &crval2, comment, &status);
 
   if (hpxdat->layout) {
     float lonpole = 180.0f;
-    sprintf(comment, "[deg] Native longitude of the celestial pole");
+    snprintf(comment, 64, "[deg] Native longitude of the celestial pole");
     fits_write_key(fptr, TFLOAT, "LONPOLE", &lonpole, comment, &status);
   }
 

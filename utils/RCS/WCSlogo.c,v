@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	0.2;
 
 0.2
@@ -25,19 +31,29 @@ date	2025.10.26.10.45.41;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.25.07.30.16;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Draws the WCSLIB logo using PGPLOT.  Derived from tcel1.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -57,7 +73,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: WCSlogo.c,v 0.2 2026/03/29 13:51:18 mcalabre Exp mcalabre $
+  $Id: WCSlogo.c,v 8.6.1.2 2026/04/25 07:30:16 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * Draws the WCSLIB logo.  Derived from tcel1.
@@ -84,7 +100,7 @@ int main()
   native.ref[1] = 0.0;
 
   // Set up Bonne's projection with conformal latitude at +35.
-  strcpy(native.prj.code, "BON");
+  strncpy(native.prj.code, "BON", 4);
   native.prj.pv[1] = 35.0;
 
   // Other parameters for the logo.
@@ -109,9 +125,9 @@ int main()
 
 
   // PGPLOT initialization.
-  char text[80];
-  strcpy(text, "WCSlogo.eps/vcps");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[80];
+  strncpy(devtyp, "WCSlogo.eps/vcps", 80);
+  cpgbeg(0, devtyp, 1, 1);
   cpgpap(size/25.4f, 1.0f);
 
   // Define PGPLOT viewport.
@@ -151,8 +167,8 @@ int main()
 
   float xr[512], yr[512];
   for (int j = 0; j <= 360; j++) {
-    xr[j] = -1.03 * x[j];
-    yr[j] =  1.03 * y[j];
+    xr[j] = -1.03f * (float)x[j];
+    yr[j] =  1.03f * (float)y[j];
   }
 
   cpgsci(0);
@@ -188,8 +204,8 @@ int main()
         continue;
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -218,8 +234,8 @@ int main()
         continue;
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -265,8 +281,8 @@ int main()
         }
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -311,8 +327,8 @@ int main()
         }
       }
 
-      xr[k] = -x[j];
-      yr[k] =  y[j];
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
       k++;
     }
 
@@ -327,6 +343,102 @@ int main()
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: WCSlogo.c,v 0.2 2026/03/29 13:51:18 mcalabre Exp mcalabre $
+d49 1
+a49 1
+  strcpy(native.prj.code, "BON");
+d74 3
+a76 3
+  char text[80];
+  strcpy(text, "WCSlogo.eps/vcps");
+  cpgbeg(0, text, 1, 1);
+d116 2
+a117 2
+    xr[j] = -1.03 * x[j];
+    yr[j] =  1.03 * y[j];
+d153 2
+a154 2
+      xr[k] = -x[j];
+      yr[k] =  y[j];
+d183 2
+a184 2
+      xr[k] = -x[j];
+      yr[k] =  y[j];
+d230 2
+a231 2
+      xr[k] = -x[j];
+      yr[k] =  y[j];
+d276 2
+a277 2
+      xr[k] = -x[j];
+      yr[k] =  y[j];
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: WCSlogo.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Inconsequential changes prompted by clang-tidy:
+ - Added explicit cast in assignments from double to float
+   (bugprone-narrowing-conversions).
+ - Replaced use of sprintf() with snprintf()
+   (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling).
+@
+text
+@d22 1
+a22 1
+  $Id: WCSlogo.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+d49 1
+a49 1
+  strncpy(native.prj.code, "BON", 4);
+d74 3
+a76 3
+  char devtyp[80];
+  strncpy(devtyp, "WCSlogo.eps/vcps", 80);
+  cpgbeg(0, devtyp, 1, 1);
+d116 2
+a117 2
+    xr[j] = -1.03f * (float)x[j];
+    yr[j] =  1.03f * (float)y[j];
+d153 2
+a154 2
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
+d183 2
+a184 2
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
+d230 2
+a231 2
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
+d276 2
+a277 2
+      xr[k] = -(float)x[j];
+      yr[k] =  (float)y[j];
 @
 
 

@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -741,15 +747,20 @@ date	2025.12.06.14.05.16;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @sed script for adding doxygen markup to getwcstab.dox.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/^[^*]/{p;d;}
@@ -759,6 +770,22 @@ text
 
 s|'TAB'|'<TT><B>TAB</B></TT>'|g
 @
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@@
 
 
 8.5

@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspx.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tspx.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tspx tests the spectral transformation routines for closure.
@@ -44,31 +44,25 @@ int closure(const char *from, const char *to, double parm,
 int main()
 
 {
-  int    nFail = 0, stat[NSPEC], status;
-  double restfrq, restwav, step;
-  double awav[NSPEC], freq[NSPEC], spc1[NSPEC], spc2[NSPEC], velo[NSPEC],
-         wave[NSPEC];
-  struct spxprm spx;
-
-  register int j, k;
-
-
   printf(
     "Testing closure of WCSLIB spectral transformation routines (tspx.c)\n"
     "-------------------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of spx status return values:\n");
-  for (status = 1; status <= 4; status++) {
+  for (int status = 1; status <= 4; status++) {
     printf("%4d: %s.\n", status, spx_errmsg[status]);
   }
-
-  restfrq = 1420.40595e6;
-  restwav = C/restfrq;
 
 
   // Exercise specx().
   printf("\nTesting spectral cross-conversions (specx).\n\n");
+
+  double restfrq = 1420.40595e6;
+  double restwav = C/restfrq;
+
+  int status;
+  struct spxprm spx;
   if ((status = specx("VELO", 4.3e5, restfrq, restwav, &spx))) {
     printf("specx ERROR %d: %s.\n", status, spx_errmsg[status]);
     return 1;
@@ -134,17 +128,23 @@ int main()
 
 
   // Construct a linear velocity spectrum.
-  step = (2.0*C/NSPEC) / 2.0;
-  for (j = 0, k = -NSPEC; j < NSPEC; j++, k += 2) {
+  double step = (2.0*C/NSPEC) / 2.0;
+  double velo[NSPEC];
+  for (int j = 0, k = -NSPEC; j < NSPEC; j++, k += 2) {
     velo[j] = (k+1)*step;
   }
   printf("\nVelocity range: %.3f to %.3f km/s, step: %.3f km/s\n",
          velo[0]*1e-3, velo[NSPEC-1]*1e-3, (velo[1] - velo[0])*1e-3);
 
   // Convert it to frequency.
+  int stat[NSPEC];
+  double freq[NSPEC];
   velofreq(restfrq, NSPEC, 1, 1, velo, freq, stat);
 
   // Test closure of all two-way combinations.
+  int nFail = 0;
+  double awav[NSPEC], spc1[NSPEC], spc2[NSPEC], wave[NSPEC];
+
   nFail += closure("freq", "afrq", 0.0,     freqafrq, afrqfreq, freq, spc1);
   nFail += closure("afrq", "freq", 0.0,     afrqfreq, freqafrq, spc1, spc2);
 
@@ -207,25 +207,25 @@ int closure (
   double spec2[])
 
 {
-  static char skip = '\0';
-  int nFail = 0, stat1[NSPEC], stat2[NSPEC], status;
-  register int j;
-  double clos[NSPEC], resid, residmax;
-
   // Convert the first to the second.
+  int stat1[NSPEC], status;
   if ((status = fwd(parm, NSPEC, 1, 1, spec1, spec2, stat1))) {
     printf("%s%s ERROR %d: %s.\n", from, to, status, spx_errmsg[status]);
   }
 
   // Convert the second back to the first.
+  double clos[NSPEC];
+  int stat2[NSPEC];
   if ((status = rev(parm, NSPEC, 1, 1, spec2, clos, stat2))) {
     printf("%s%s ERROR %d: %s.\n", to, from, status, spx_errmsg[status]);
   }
 
-  residmax = 0.0;
+  double residmax = 0.0;
 
   // Test closure.
-  for (j = 0; j < NSPEC; j++) {
+  static char skip = '\0';
+  int nFail = 0;
+  for (int j = 0; j < NSPEC; j++) {
     if (stat1[j]) {
       printf("%c%s%s: %s = %.12e -> %s = ???, stat = %d\n", skip, from, to,
              from, spec1[j], to, stat1[j]);
@@ -240,6 +240,7 @@ int closure (
       continue;
     }
 
+    double resid;
     if (spec1[j] == 0.0) {
       resid = fabs(clos[j] - spec1[j]);
     } else {

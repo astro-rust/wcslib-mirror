@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -1213,15 +1219,25 @@ date	2026.03.29.13.42.06;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.24.05.40.34;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU autoconf template for 'configure'.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @#-----------------------------------------------------------------------------
@@ -1229,12 +1245,12 @@ text
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: configure.ac,v 8.5.1.2 2026/03/29 13:42:06 mcalabre Exp mcalabre $
+# $Id: configure.ac,v 8.6.1.2 2026/04/24 05:40:34 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB],[8.6],[mark@@calabretta.id.au],[wcslib-8.6])
+AC_INIT([WCSLIB],[8.7],[mark@@calabretta.id.au],[wcslib-8.7])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.5.1.2 $])
+AC_REVISION([$Revision: 8.6.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -1848,6 +1864,7 @@ AC_MSG_NOTICE([End of auxiliary configuration.
 
 # Set from the environment for code development.
 AC_SUBST([FLAVOUR])
+AC_SUBST([ANALYSE])
 AC_SUBST([MODE])
 AC_SUBST([VALGRIND])
 AC_SUBST([EXTRA_CLEAN])
@@ -1858,6 +1875,54 @@ AC_MSG_NOTICE([Configuring files...])
 AC_CONFIG_FILES([makedefs wcslib.pc])
 AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h wcsconfig_utils.h])
 AC_OUTPUT
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d6 1
+a6 1
+# $Id: configure.ac,v 8.5.1.2 2026/03/29 13:42:06 mcalabre Exp mcalabre $
+d9 1
+a9 1
+AC_INIT([WCSLIB],[8.6],[mark@@calabretta.id.au],[wcslib-8.6])
+d11 1
+a11 1
+AC_REVISION([$Revision: 8.5.1.2 $])
+d625 1
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d6 1
+a6 1
+# $Id: configure.ac,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+d11 1
+a11 1
+AC_REVISION([$Revision: 8.6 $])
+@
+
+
+8.6.1.2
+log
+@Substitute ANALYSE to propagate its definition from flavours to makedefs.
+@
+text
+@d6 1
+a6 1
+# $Id: configure.ac,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+d11 1
+a11 1
+AC_REVISION([$Revision: 8.6.1.1 $])
+a624 1
+AC_SUBST([ANALYSE])
 @
 
 

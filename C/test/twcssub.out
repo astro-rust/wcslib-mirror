@@ -611,10 +611,10 @@ Testing invalid subimaging requests; ignore status 13 messages below.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 1338 of file wcs.c:
+  ERROR 13 in wcssub() at line 1353 of file wcs.c:
   Table with M>1 depends on axis excluded from the subimage.
 
 Received wcssub status 13 as expected for a non-separable subimage
 coordinate system.  The error message was
-  ERROR 13 in wcssub() at line 955 of file wcs.c:
+  ERROR 13 in wcssub() at line 969 of file wcs.c:
   Non-zero off-diagonal matrix elements excluded from the subimage.

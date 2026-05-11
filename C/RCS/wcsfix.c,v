@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -1133,6 +1139,41 @@ date	2026.03.29.13.36.16;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.26;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.05.08.35.50;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.3;
+
+8.6.1.3
+date	2026.04.10.09.03.47;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.4;
+
+8.6.1.4
+date	2026.04.10.09.23.11;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.5;
+
+8.6.1.5
+date	2026.04.22.13.13.01;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.6;
+
+8.6.1.6
+date	2026.04.22.15.15.05;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.7;
+
+8.6.1.7
+date	2026.05.11.11.31.14;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Implementation of functions that identify and translate various forms of non-
@@ -1142,13 +1183,13 @@ repair of malformed coordinate representations.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1168,7 +1209,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsfix.c,v 8.5.1.2 2026/03/29 13:36:16 mcalabre Exp mcalabre $
+  $Id: wcsfix.c,v 8.6.1.7 2026/05/11 11:31:14 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <math.h>
@@ -1182,14 +1223,12 @@ text
 #include "wcs.h"
 #include "wcserr.h"
 #include "wcsfix.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcstrig.h"
 #include "wcsunits.h"
 #include "wcsutil.h"
 #include "wtbarr.h"
-
-// Maximum number of coordinate axes that can be handled.
-#define NMAX 16
 
 // Map status return value to message.
 const char *wcsfix_errmsg[] = {
@@ -1378,7 +1417,7 @@ int cdfix(struct wcsprm *wcs)
   int status = FIXERR_NO_CHANGE;
   for (int i = 0; i < naxis; i++) {
     // Row of zeros?
-    double *cd = wcs->cd + i*naxis;
+    double *cd = wcs->cd + (size_t)(i*naxis);
     for (int k = 0; k < naxis; k++, cd++) {
       if (*cd != 0.0) goto next;
     }
@@ -1389,7 +1428,7 @@ int cdfix(struct wcsprm *wcs)
       if (*cd != 0.0) goto next;
     }
 
-    cd = wcs->cd + i * (naxis + 1);
+    cd = wcs->cd + (size_t)(i*(naxis + 1));
     *cd = 1.0;
     status = FIXERR_SUCCESS;
 
@@ -1414,22 +1453,22 @@ static int parse_date(const char *buf, int *hour, int *minute, double *sec)
 }
 
 
-static void write_date(char *buf, int hour, int minute, double sec)
+static void write_date(char buf[32], int hour, int minute, double sec)
 
 {
   char ctmp[32];
-  wcsutil_double2str(ctmp, "%04.1f", sec);
-  sprintf(buf, "T%.2d:%.2d:%s", hour, minute, ctmp);
+  wcsutil_double2str(ctmp, 32, "%04.1f", sec);
+  snprintf(buf, 32, "T%.2d:%.2d:%.5s", hour, minute, ctmp);
 }
 
 
-static char *newline(char **cp)
+static char *newline(char **cp, char *cpe)
 
 {
-  size_t k;
-  if ((k = strlen(*cp))) {
+  size_t k = strlen(*cp);
+  if (k) {
     *cp += k;
-    strcat(*cp, ".\n");
+    strncpy(*cp, ".\n", cpe - *cp);
     *cp += 2;
   }
 
@@ -1456,9 +1495,9 @@ int datfix(struct wcsprm *wcs)
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
-  char infomsg[512];
-  char *cp = infomsg;
-  *cp = '\0';
+  char infomsg[512], *cp = infomsg, *cpe = infomsg + 512;
+  infomsg[0] = '\0';
+  size_t csize;
 
   int status = FIXERR_NO_CHANGE;
 
@@ -1493,6 +1532,7 @@ int datfix(struct wcsprm *wcs)
 
     char orig_date[72];
     strncpy(orig_date, date, 72);
+    orig_date[71] = '\0';
 
     if (date[0] == '\0') {
       // Fill in DATE from MJD if possible.
@@ -1501,12 +1541,16 @@ int datfix(struct wcsprm *wcs)
         // See if we have jepoch or bepoch.
         if (!undefined(wcs->jepoch)) {
           *wcsmjd = mjd2000 + (wcs->jepoch - 2000.0)*djy;
-          sprintf(newline(&cp), "Set MJD-OBS to %.6f from JEPOCH", *wcsmjd);
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Set MJD-OBS to %.6f from JEPOCH", *wcsmjd);
           if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
 
         } else if (!undefined(wcs->bepoch)) {
           *wcsmjd = mjd1900 + (wcs->bepoch - 1900.0)*dty;
-          sprintf(newline(&cp), "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
           if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
         }
       }
@@ -1541,7 +1585,7 @@ int datfix(struct wcsprm *wcs)
         year  = n4/1461 - 4712;
         month = (2 + dd/306)%12 + 1;
         day   = (dd%306)/10 + 1;
-        sprintf(date, "%.4d-%.2d-%.2d", year, month, day);
+        snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
 
         // Write time part only if non-zero.
         if (0.0 < (t = mjd[1])) {
@@ -1557,11 +1601,11 @@ int datfix(struct wcsprm *wcs)
           dd -= 3600000 * hour;
           minute = dd / 60000;
           int msec = dd - 60000 * minute;
-          sprintf(date+10, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
+          snprintf(date+10, 62, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
 
           // Write fractions of a second only if non-zero.
           if (msec%1000) {
-            sprintf(date+19, ".%.3d", msec%1000);
+            snprintf(date+19, 53, ".%.3d", msec%1000);
           }
         }
       }
@@ -1570,7 +1614,9 @@ int datfix(struct wcsprm *wcs)
       if (strlen(date) < 8) {
         // Can't be a valid date.
         status = FIXERR_BAD_PARAM;
-        sprintf(newline(&cp), "Invalid DATE%s format '%s' is too short",
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Invalid DATE%s format '%s' is too short",
           dateid, date);
         continue;
       }
@@ -1580,14 +1626,18 @@ int datfix(struct wcsprm *wcs)
         // Standard year-2000 form: CCYY-MM-DD[Thh:mm:ss[.sss...]]
         if (sscanf(date, "%4d-%2d-%2d", &year, &month, &day) < 3) {
           status = FIXERR_BAD_PARAM;
-          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
           continue;
         }
 
         if (date[10] == 'T') {
           if (parse_date(date+11, &hour, &minute, &sec)) {
             status = FIXERR_BAD_PARAM;
-            sprintf(newline(&cp), "Invalid time in DATE%s '%s'", dateid,
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "Invalid time in DATE%s '%s'", dateid,
               date+11);
             continue;
           }
@@ -1606,14 +1656,18 @@ int datfix(struct wcsprm *wcs)
         // Also allow CCYY/MM/DD[Thh:mm:ss[.sss...]]
         if (sscanf(date, "%4d/%2d/%2d", &year, &month, &day) < 3) {
           status = FIXERR_BAD_PARAM;
-          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
           continue;
         }
 
         if (date[10] == 'T') {
           if (parse_date(date+11, &hour, &minute, &sec)) {
             status = FIXERR_BAD_PARAM;
-            sprintf(newline(&cp), "Invalid time in DATE%s '%s'", dateid,
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "Invalid time in DATE%s '%s'", dateid,
               date+11);
             continue;
           }
@@ -1637,7 +1691,9 @@ int datfix(struct wcsprm *wcs)
           // Old format DATE-OBS date: DD/MM/YY, also allowing DD/MM/CCYY.
           if (sscanf(date, "%2d/%2d/%4d", &day, &month, &year) < 3) {
             status = FIXERR_BAD_PARAM;
-            sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid,
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid,
               date);
             continue;
           }
@@ -1646,7 +1702,9 @@ int datfix(struct wcsprm *wcs)
           // Also recognize DD-MM-YY and DD-MM-CCYY
           if (sscanf(date, "%2d-%2d-%4d", &day, &month, &year) < 3) {
             status = FIXERR_BAD_PARAM;
-            sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid,
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid,
               date);
             continue;
           }
@@ -1654,22 +1712,25 @@ int datfix(struct wcsprm *wcs)
         } else {
           // Not a valid date format.
           status = FIXERR_BAD_PARAM;
-          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
           continue;
         }
 
         if (year < 100) year += 1900;
 
         // Doesn't have a time.
-        sprintf(date, "%.4d-%.2d-%.2d", year, month, day);
+        snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
       }
 
-      // Compute MJD.
+      // Compute MJD using Hatcher's algorithm, based on integer division.
       double mjd[2];
-      mjd[0] = (double)((1461*(year - (12-month)/10 + 4712))/4
+      int m = (1461*(year - (12-month)/10 + 4712))/4
                + (306*((month+9)%12) + 5)/10
                - (3*((year - (12-month)/10 + 4900)/100))/4
-               + day - 2399904);
+               + day - 2399904;
+      mjd[0] = (double)m;
       mjd[1] = (hour + (minute + sec/60.0)/60.0)/24.0;
       double mjdsum = mjd[0] + mjd[1];
 
@@ -1680,7 +1741,9 @@ int datfix(struct wcsprm *wcs)
         } else {
           *wcsmjd = mjdsum;
         }
-        sprintf(newline(&cp), "Set MJD%s to %.6f from DATE%s", dateid,
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Set MJD%s to %.6f from DATE%s", dateid,
           mjdsum, dateid);
 
         if (status == FIXERR_NO_CHANGE) status = FIXERR_SUCCESS;
@@ -1696,7 +1759,9 @@ int datfix(struct wcsprm *wcs)
 
         if (0.001 < fabs(mjdsum - mjdtmp)) {
           status = FIXERR_BAD_PARAM;
-          sprintf(newline(&cp),
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize,
             "Invalid parameter values: MJD%s and DATE%s are inconsistent",
             dateid, dateid);
         }
@@ -1709,7 +1774,9 @@ int datfix(struct wcsprm *wcs)
 
           if (0.000002 < fabs(jepoch - wcs->jepoch)) {
             // Informational only, no error.
-            sprintf(newline(&cp), "JEPOCH is inconsistent with DATE-OBS");
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "JEPOCH is inconsistent with DATE-OBS");
           }
         }
 
@@ -1719,18 +1786,24 @@ int datfix(struct wcsprm *wcs)
 
           if (0.000002 < fabs(bepoch - wcs->bepoch)) {
             // Informational only, no error.
-            sprintf(newline(&cp), "BEPOCH is inconsistent with DATE-OBS");
+            newline(&cp, cpe);
+            csize = cpe - cp;
+            snprintf(cp, csize, "BEPOCH is inconsistent with DATE-OBS");
           }
         }
       }
     }
 
-    if (strncmp(orig_date, date, 72)) {
+    if (strncmp(orig_date, date, 72) != 0) {
       if (orig_date[0] == '\0') {
-        sprintf(newline(&cp), "Set DATE%s to '%s' from MJD%s", dateid, date,
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Set DATE%s to '%s' from MJD%s", dateid, date,
           dateid);
       } else {
-        sprintf(newline(&cp), "Changed DATE%s from '%s' to '%s'", dateid,
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Changed DATE%s from '%s' to '%s'", dateid,
           orig_date, date);
       }
 
@@ -1792,8 +1865,9 @@ int obsfix(int ctrl, struct wcsprm *wcs)
   }
 
 
-  char infomsg[256];
+  char infomsg[256], *cp = infomsg, *cpe = infomsg + 256;
   infomsg[0] = '\0';
+  size_t csize;
 
   int status = FIXERR_NO_CHANGE;
 
@@ -1814,11 +1888,11 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     if (havexyz < 7) {
       // One or more of the Cartesian elements was undefined.
       status = FIXERR_SUCCESS;
-      char *cp = infomsg;
 
       if (ctrl == 1 || !(havexyz & 1)) {
         wcs->obsgeo[0] = x;
-        sprintf(cp, "%s OBSGEO-X to %12.3f from OBSGEO-[LBH]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-X to %12.3f from OBSGEO-[LBH]",
           (havexyz & 1) ? "Reset" : "Set", x);
       }
 
@@ -1826,22 +1900,26 @@ int obsfix(int ctrl, struct wcsprm *wcs)
         wcs->obsgeo[1] = y;
 
         if ((k = strlen(cp))) {
-          strcat(cp+k, ".\n");
-          cp += k + 2;
+          cp += k;
+          strncpy(cp, ".\n", cpe - cp);
+          cp += 2;
         }
 
-        sprintf(cp, "%s OBSGEO-Y to %12.3f from OBSGEO-[LBH]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-Y to %12.3f from OBSGEO-[LBH]",
           (havexyz & 2) ? "Reset" : "Set", y);
       }
 
       if (ctrl == 1 || !(havexyz & 4)) {
         wcs->obsgeo[2] = z;
         if ((k = strlen(cp))) {
-          strcat(cp+k, ".\n");
-          cp += k + 2;
+          cp += k;
+          strncpy(cp, ".\n", cpe - cp);
+          cp += 2;
         }
 
-        sprintf(cp, "%s OBSGEO-Z to %12.3f from OBSGEO-[LBH]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-Z to %12.3f from OBSGEO-[LBH]",
           (havexyz & 4) ? "Reset" : "Set", z);
       }
 
@@ -1878,33 +1956,37 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     if (havelbh < 7) {
       // One or more of the Geodetic elements was undefined.
       status = FIXERR_SUCCESS;
-      char *cp = infomsg;
 
       if (ctrl == 1 || !(havelbh & 1)) {
         wcs->obsgeo[3] = lng;
-        sprintf(cp, "%s OBSGEO-L to %12.6f from OBSGEO-[XYZ]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-L to %12.6f from OBSGEO-[XYZ]",
           (havelbh & 1) ? "Reset" : "Set", lng);
       }
 
       if (ctrl == 1 || !(havelbh & 2)) {
         wcs->obsgeo[4] = lat;
         if ((k = strlen(cp))) {
-          strcat(cp+k, ".\n");
-          cp += k + 2;
+          cp += k;
+          strncpy(cp, ".\n", cpe - cp);
+          cp += 2;
         }
 
-        sprintf(cp, "%s OBSGEO-B to %12.6f from OBSGEO-[XYZ]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-B to %12.6f from OBSGEO-[XYZ]",
           (havelbh & 2) ? "Reset" : "Set", lat);
       }
 
       if (ctrl == 1 || !(havelbh & 4)) {
         wcs->obsgeo[5] = hgt;
         if ((k = strlen(cp))) {
-          strcat(cp+k, ".\n");
-          cp += k + 2;
+          cp += k;
+          strncpy(cp, ".\n", cpe - cp);
+          cp += 2;
         }
 
-        sprintf(cp, "%s OBSGEO-H to %12.3f from OBSGEO-[XYZ]",
+        csize = cpe - cp;
+        snprintf(cp, csize, "%s OBSGEO-H to %12.3f from OBSGEO-[XYZ]",
           (havelbh & 4) ? "Reset" : "Set", hgt);
       }
 
@@ -1975,7 +2057,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
       if (msglen < 511) {
         wcsutil_null_fill(72, orig_unit);
         char msgtmp[192];
-        sprintf(msgtmp, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
+        snprintf(msgtmp, 192, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
         strncpy(msg+msglen, msgtmp, 511-msglen);
         status = FIXERR_UNITS_ALIAS;
       }
@@ -2022,7 +2104,7 @@ int spcfix(struct wcsprm *wcs)
 
       // Was ctype translated?  Have to null-fill for comparing them.
       wcsutil_null_fill(9, wcs->ctype[i]);
-      if (strncmp(wcs->ctype[i], ctype, 9)) {
+      if (strncmp(wcs->ctype[i], ctype, 9) != 0) {
         // ctype was translated...
         if (status == FIXERR_SUCCESS) {
           // ...and specsys was also.
@@ -2079,8 +2161,8 @@ int celfix(struct wcsprm *wcs)
   if (wcs->lat >= 0) {
     // Check ctype.
     if (strcmp(wcs->ctype[wcs->lat]+5, "NCP") == 0) {
-      strcpy(wcs->ctype[wcs->lng]+5, "SIN");
-      strcpy(wcs->ctype[wcs->lat]+5, "SIN");
+      strncpy(wcs->ctype[wcs->lng]+5, "SIN", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "SIN", 4);
 
       if (wcs->npvmax < wcs->npv + 2) {
         // Allocate space for two more PVi_ma keyvalues.
@@ -2120,8 +2202,8 @@ int celfix(struct wcsprm *wcs)
       return FIXERR_SUCCESS;
 
     } else if (strcmp(wcs->ctype[wcs->lat]+5, "GLS") == 0) {
-      strcpy(wcs->ctype[wcs->lng]+5, "SFL");
-      strcpy(wcs->ctype[wcs->lat]+5, "SFL");
+      strncpy(wcs->ctype[wcs->lng]+5, "SFL", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "SFL", 4);
 
       if (wcs->crval[wcs->lng] != 0.0 || wcs->crval[wcs->lat] != 0.0) {
         // In the AIPS convention, setting the reference longitude and
@@ -2204,13 +2286,13 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   // Compute the native longitude in each corner of the image.
   unsigned short ncnr = 1 << wcs->naxis;
 
-  unsigned short indx[NMAX];
-  for (int k = 0; k < NMAX; k++) {
+  unsigned short indx[NAXMAX];
+  for (int k = 0; k < NAXMAX; k++) {
     indx[k] = 1 << k;
   }
 
   int    stat[4];
-  double img[4][NMAX], phi[4], pix[4][NMAX], theta[4], world[4][NMAX];
+  double img[4][NAXMAX], phi[4], pix[4][NAXMAX], theta[4], world[4][NAXMAX];
 
   double phimin =  1.0e99;
   double phimax = -1.0e99;
@@ -2228,8 +2310,8 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
       }
     }
 
-    if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
-                          stat))) {
+    if (!(status = wcsp2s(wcs, 4, NAXMAX, pix[0], img[0], phi, theta,
+                          world[0], stat))) {
       for (int j = 0; j < 4; j++) {
         if (phi[j] < phimin) phimin = phi[j];
         if (phi[j] > phimax) phimax = phi[j];
@@ -2334,13 +2416,14 @@ int wcspcx(
 
   // Allocate memory in bulk for two nxn matrices.
   int naxis = wcs->naxis;
+  size_t naxiz = naxis;
   double *mem;
-  if ((mem = calloc(2*naxis*naxis, sizeof(double))) == 0x0) {
+  if ((mem = calloc(2*naxiz*naxiz, sizeof(double))) == 0x0) {
     return wcserr_set(WCSFIX_ERRMSG(FIXERR_MEMORY));
   }
 
   double *mat = mem;
-  double *inv = mem + naxis*naxis;
+  double *inv = mem + naxiz*naxiz;
 
   // Construct the transpose of CDi_j with each element squared.
   double *matij = mat;
@@ -2353,7 +2436,8 @@ int wcspcx(
   }
 
   // Invert the matrix.
-  if ((status = matinv(naxis, mat, inv))) {
+  if (matinv(naxis, mat, inv)) {
+    free(mem);
     return wcserr_set(WCSERR_SET(FIXERR_SINGULAR_MTX),
       "No solution for CDi_j matrix decomposition");
   }
@@ -2389,7 +2473,7 @@ int wcspcx(
 
   // Ensure that latitude always follows longitude.
   if (wcs->lng >= 0 && wcs->lat >= 0) {
-    double *pci = wcs->pc + naxis*wcs->lng;
+    double *pci = wcs->pc + naxiz*wcs->lng;
 
     // Take the first non-zero element in the row.
     for (int j = 0; j < naxis; j++) {
@@ -2426,12 +2510,33 @@ int wcspcx(
     }
   }
 
+  // Check validity of the permutation map.
+  int badmap = 0;
+  for (int j = 0; j < naxis; j++) {
+    int i;
+    for (i = 0; i < naxis; i++) {
+      if (mapto[i] == j) break;
+    }
+
+    if (i == naxis) {
+      badmap = 1;
+      break;
+    }
+  }
+
+  if (badmap) {
+    // Bail out.
+    for (int i = 0; i < naxis; i++) {
+      mapto[i] = i;
+    }
+  }
+
 
   // Fix the sign of CDELTi.  Celestial axes are special, otherwise diagonal
   // elements of the correctly permuted matrix should be positive.
   for (int i = 0; i < naxis; i++) {
     int chsgn;
-    double *pci = wcs->pc + naxis*i;
+    double *pci = wcs->pc + naxiz*i;
 
     // Celestial axes are special.
     if (i == wcs->lng) {
@@ -2583,12 +2688,13 @@ int unscramble(
       return 1;
     }
 
-    for (int i = 0; i < n; i++) {
-      dtmp[mapto[i]] = dval[i*step];
+    for (int i = 0, j = 0; i < n; i++, j += step) {
+      int k = mapto[i];
+      dtmp[k] = dval[j];
     }
 
-    for (int i = 0; i < n; i++) {
-      dval[i*step] = dtmp[i];
+    for (int i = 0, j = 0; i < n; i++, j += step) {
+      dval[j] = dtmp[i];
     }
 
     free(dtmp);
@@ -2596,12 +2702,13 @@ int unscramble(
   } else if (type == 2) {
     char (*cval)[72] = (char (*)[72])vptr;
     char (*ctmp)[72];
-    if ((ctmp = (char (*)[72])malloc(n*72*sizeof(char))) == 0x0) {
+    if ((ctmp = (char (*)[72])malloc(n*sizeof(char[72]))) == 0x0) {
       return 1;
     }
 
     for (int i = 0; i < n; i++) {
-      memcpy(ctmp[mapto[i]], cval[i], 72);
+      int k = mapto[i];
+      memcpy(ctmp[k], cval[i], 72);
     }
 
     for (int i = 0; i < n; i++) {
@@ -2618,7 +2725,8 @@ int unscramble(
     }
 
     for (int i = 0; i < n; i++) {
-      itmp[mapto[i]] = ival[i];
+      int k = mapto[i];
+      itmp[k] = ival[i];
     }
 
     for (int i = 0; i < n; i++) {
@@ -2630,6 +2738,703 @@ int unscramble(
 
   return 0;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsfix.c,v 8.5.1.2 2026/03/29 13:36:16 mcalabre Exp mcalabre $
+d36 1
+a42 3
+// Maximum number of coordinate axes that can be handled.
+#define NMAX 16
+
+d230 1
+a230 1
+    double *cd = wcs->cd + i*naxis;
+d241 1
+a241 1
+    cd = wcs->cd + i * (naxis + 1);
+d266 1
+a266 1
+static void write_date(char *buf, int hour, int minute, double sec)
+d270 2
+a271 2
+  wcsutil_double2str(ctmp, "%04.1f", sec);
+  sprintf(buf, "T%.2d:%.2d:%s", hour, minute, ctmp);
+d275 1
+a275 1
+static char *newline(char **cp)
+d278 2
+a279 2
+  size_t k;
+  if ((k = strlen(*cp))) {
+d281 1
+a281 1
+    strcat(*cp, ".\n");
+d308 3
+a310 3
+  char infomsg[512];
+  char *cp = infomsg;
+  *cp = '\0';
+d345 1
+d354 3
+a356 1
+          sprintf(newline(&cp), "Set MJD-OBS to %.6f from JEPOCH", *wcsmjd);
+d361 3
+a363 1
+          sprintf(newline(&cp), "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
+d398 1
+a398 1
+        sprintf(date, "%.4d-%.2d-%.2d", year, month, day);
+d414 1
+a414 1
+          sprintf(date+10, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
+d418 1
+a418 1
+            sprintf(date+19, ".%.3d", msec%1000);
+d427 3
+a429 1
+        sprintf(newline(&cp), "Invalid DATE%s format '%s' is too short",
+d439 3
+a441 1
+          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+d448 3
+a450 1
+            sprintf(newline(&cp), "Invalid time in DATE%s '%s'", dateid,
+d469 3
+a471 1
+          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+d478 3
+a480 1
+            sprintf(newline(&cp), "Invalid time in DATE%s '%s'", dateid,
+d504 3
+a506 1
+            sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid,
+d515 3
+a517 1
+            sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid,
+d525 3
+a527 1
+          sprintf(newline(&cp), "Invalid DATE%s format '%s'", dateid, date);
+d534 1
+a534 1
+        sprintf(date, "%.4d-%.2d-%.2d", year, month, day);
+d537 1
+a537 1
+      // Compute MJD.
+d539 1
+a539 1
+      mjd[0] = (double)((1461*(year - (12-month)/10 + 4712))/4
+d542 2
+a543 1
+               + day - 2399904);
+d554 3
+a556 1
+        sprintf(newline(&cp), "Set MJD%s to %.6f from DATE%s", dateid,
+d572 3
+a574 1
+          sprintf(newline(&cp),
+d587 3
+a589 1
+            sprintf(newline(&cp), "JEPOCH is inconsistent with DATE-OBS");
+d599 3
+a601 1
+            sprintf(newline(&cp), "BEPOCH is inconsistent with DATE-OBS");
+d607 1
+a607 1
+    if (strncmp(orig_date, date, 72)) {
+d609 3
+a611 1
+        sprintf(newline(&cp), "Set DATE%s to '%s' from MJD%s", dateid, date,
+d614 3
+a616 1
+        sprintf(newline(&cp), "Changed DATE%s from '%s' to '%s'", dateid,
+d678 1
+a678 1
+  char infomsg[256];
+d680 1
+a700 1
+      char *cp = infomsg;
+d704 2
+a705 1
+        sprintf(cp, "%s OBSGEO-X to %12.3f from OBSGEO-[LBH]",
+d713 3
+a715 2
+          strcat(cp+k, ".\n");
+          cp += k + 2;
+d718 2
+a719 1
+        sprintf(cp, "%s OBSGEO-Y to %12.3f from OBSGEO-[LBH]",
+d726 3
+a728 2
+          strcat(cp+k, ".\n");
+          cp += k + 2;
+d731 2
+a732 1
+        sprintf(cp, "%s OBSGEO-Z to %12.3f from OBSGEO-[LBH]",
+a768 1
+      char *cp = infomsg;
+d772 2
+a773 1
+        sprintf(cp, "%s OBSGEO-L to %12.6f from OBSGEO-[XYZ]",
+d780 3
+a782 2
+          strcat(cp+k, ".\n");
+          cp += k + 2;
+d785 2
+a786 1
+        sprintf(cp, "%s OBSGEO-B to %12.6f from OBSGEO-[XYZ]",
+d793 3
+a795 2
+          strcat(cp+k, ".\n");
+          cp += k + 2;
+d798 2
+a799 1
+        sprintf(cp, "%s OBSGEO-H to %12.3f from OBSGEO-[XYZ]",
+d870 1
+a870 1
+        sprintf(msgtmp, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
+d917 1
+a917 1
+      if (strncmp(wcs->ctype[i], ctype, 9)) {
+d974 2
+a975 2
+      strcpy(wcs->ctype[wcs->lng]+5, "SIN");
+      strcpy(wcs->ctype[wcs->lat]+5, "SIN");
+d1015 2
+a1016 2
+      strcpy(wcs->ctype[wcs->lng]+5, "SFL");
+      strcpy(wcs->ctype[wcs->lat]+5, "SFL");
+d1099 2
+a1100 2
+  unsigned short indx[NMAX];
+  for (int k = 0; k < NMAX; k++) {
+d1105 1
+a1105 1
+  double img[4][NMAX], phi[4], pix[4][NMAX], theta[4], world[4][NMAX];
+d1123 2
+a1124 2
+    if (!(status = wcsp2s(wcs, 4, NMAX, pix[0], img[0], phi, theta, world[0],
+                          stat))) {
+d1229 1
+d1231 1
+a1231 1
+  if ((mem = calloc(2*naxis*naxis, sizeof(double))) == 0x0) {
+d1236 1
+a1236 1
+  double *inv = mem + naxis*naxis;
+d1249 2
+a1250 1
+  if ((status = matinv(naxis, mat, inv))) {
+d1286 1
+a1286 1
+    double *pci = wcs->pc + naxis*wcs->lng;
+d1323 21
+d1349 1
+a1349 1
+    double *pci = wcs->pc + naxis*i;
+d1501 3
+a1503 2
+    for (int i = 0; i < n; i++) {
+      dtmp[mapto[i]] = dval[i*step];
+d1506 2
+a1507 2
+    for (int i = 0; i < n; i++) {
+      dval[i*step] = dtmp[i];
+d1515 1
+a1515 1
+    if ((ctmp = (char (*)[72])malloc(n*72*sizeof(char))) == 0x0) {
+d1520 2
+a1521 1
+      memcpy(ctmp[mapto[i]], cval[i], 72);
+d1538 2
+a1539 1
+      itmp[mapto[i]] = ival[i];
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Change prompted by Claude Code:
+ - Use NAXMAX from wcslimits.h rather than setting a local value (NMAX).
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp mcalabre $
+a35 1
+#include "wcslimits.h"
+d42 3
+d1058 2
+a1059 2
+  unsigned short indx[NAXMAX];
+  for (int k = 0; k < NAXMAX; k++) {
+d1064 1
+a1064 1
+  double img[4][NAXMAX], phi[4], pix[4][NAXMAX], theta[4], world[4][NAXMAX];
+d1082 2
+a1083 2
+    if (!(status = wcsp2s(wcs, 4, NAXMAX, pix[0], img[0], phi, theta,
+                          world[0], stat))) {
+@
+
+
+8.6.1.3
+log
+@Inconsequential changes prompted by clang-tidy:
+ - Replaced use of strcpy() with strncpy(), and sprintf() with snprintf()
+   (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling).
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.2 2026/04/05 08:35:50 mcalabre Exp mcalabre $
+d266 1
+a266 1
+static void write_date(char buf[32], int hour, int minute, double sec)
+d271 1
+a271 1
+  snprintf(buf, 32, "T%.2d:%.2d:%.5s", hour, minute, ctmp);
+d275 1
+a275 1
+static char *newline(char **cp, size_t csize)
+d278 2
+a279 2
+  size_t k = strlen(*cp);
+  if (k && k < csize) {
+d353 1
+a353 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize, "Set MJD-OBS to %.6f from JEPOCH", *wcsmjd);
+d358 1
+a358 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize, "Set MJD-OBS to %.6f from BEPOCH", *wcsmjd);
+d393 1
+a393 1
+        snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
+d409 1
+a409 1
+          snprintf(date+10, 62, "T%.2d:%.2d:%.2d", hour, minute, msec/1000);
+d413 1
+a413 1
+            snprintf(date+19, 53, ".%.3d", msec%1000);
+d422 1
+a422 3
+        newline(&cp, 512);
+        size_t csize = (infomsg + 512) - cp;
+        snprintf(cp, csize, "Invalid DATE%s format '%s' is too short",
+d432 1
+a432 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
+d439 1
+a439 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "Invalid time in DATE%s '%s'", dateid,
+d458 1
+a458 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
+d465 1
+a465 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "Invalid time in DATE%s '%s'", dateid,
+d489 1
+a489 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid,
+d498 1
+a498 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid,
+d506 1
+a506 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize, "Invalid DATE%s format '%s'", dateid, date);
+d513 1
+a513 1
+        snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
+d532 1
+a532 3
+        newline(&cp, 512);
+        size_t csize = (infomsg + 512) - cp;
+        snprintf(cp, csize, "Set MJD%s to %.6f from DATE%s", dateid,
+d548 1
+a548 3
+          newline(&cp, 512);
+          size_t csize = (infomsg + 512) - cp;
+          snprintf(cp, csize,
+d561 1
+a561 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "JEPOCH is inconsistent with DATE-OBS");
+d571 1
+a571 3
+            newline(&cp, 512);
+            size_t csize = (infomsg + 512) - cp;
+            snprintf(cp, csize, "BEPOCH is inconsistent with DATE-OBS");
+d579 1
+a579 3
+        newline(&cp, 512);
+        size_t csize = (infomsg + 512) - cp;
+        snprintf(cp, csize, "Set DATE%s to '%s' from MJD%s", dateid, date,
+d582 1
+a582 3
+        newline(&cp, 512);
+        size_t csize = (infomsg + 512) - cp;
+        snprintf(cp, csize, "Changed DATE%s from '%s' to '%s'", dateid,
+d670 1
+a670 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-X to %12.3f from OBSGEO-[LBH]",
+d682 1
+a682 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-Y to %12.3f from OBSGEO-[LBH]",
+d693 1
+a693 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-Z to %12.3f from OBSGEO-[LBH]",
+d734 1
+a734 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-L to %12.6f from OBSGEO-[XYZ]",
+d745 1
+a745 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-B to %12.6f from OBSGEO-[XYZ]",
+d756 1
+a756 2
+        size_t csize = (infomsg + 256) - cp;
+        snprintf(cp, csize, "%s OBSGEO-H to %12.3f from OBSGEO-[XYZ]",
+d827 1
+a827 1
+        snprintf(msgtmp, 192, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
+d931 2
+a932 2
+      strncpy(wcs->ctype[wcs->lng]+5, "SIN", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "SIN", 4);
+d972 2
+a973 2
+      strncpy(wcs->ctype[wcs->lng]+5, "SFL", 4);
+      strncpy(wcs->ctype[wcs->lat]+5, "SFL", 4);
+@
+
+
+8.6.1.4
+log
+@Argument list to wcsutil_double2str() changed to pass the buffer size.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.3 2026/04/10 09:03:47 mcalabre Exp mcalabre $
+d270 1
+a270 1
+  wcsutil_double2str(ctmp, 32, "%04.1f", sec);
+@
+
+
+8.6.1.5
+log
+@Found by clang-tidy:
+ - Ensure that allocated memory is free'd on error return from wcspcx()
+   (clang-analyzer-unix.Malloc).
+ - Fixed sizeof() type in a call to malloc() in unscramble()
+   (clang-analyzer-unix.MallocSizeof).
+Inconsequential changes prompted by clang-tidy:
+ - Use size_t type for address calculations
+   (bugprone-implicit-widening-of-multiplication-result).
+ - Quelled a mistaken warning in datfix() concerning integer division
+   (bugprone-integer-division).
+ - Explicitly test the return value of strncmp() in if-statements
+   (bugprone-suspicious-string-compare).
+ - Replaced use of strcat() with strncat()
+   (clang-analyzer-security.insecureAPI.strcpy).
+ - Added some balm to unscramble() to thwart a mistaken warning
+   (clang-analyzer-core.uninitialized.Assign).
+ - Removed an unused variable assignment from wcspcx()
+   (clang-analyzer-deadcode.DeadStores).
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.4 2026/04/10 09:23:11 mcalabre Exp mcalabre $
+d230 1
+a230 1
+    double *cd = wcs->cd + (size_t)(i*naxis);
+d241 1
+a241 1
+    cd = wcs->cd + (size_t)(i*(naxis + 1));
+d275 1
+a275 1
+static char *newline(char **cp, char *cpe)
+d279 1
+a279 1
+  if (k) {
+d281 1
+a281 1
+    strncat(*cp, ".\n", cpe - *cp);
+d308 3
+a310 3
+  char infomsg[512], *cp = infomsg, *cpe = infomsg + 512;
+  infomsg[0] = '\0';
+  size_t csize;
+d353 2
+a354 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d360 2
+a361 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d426 2
+a427 2
+        newline(&cp, cpe);
+        csize = cpe - cp;
+d438 2
+a439 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d447 2
+a448 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d468 2
+a469 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d477 2
+a478 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d503 2
+a504 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d514 2
+a515 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d524 2
+a525 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d536 1
+a536 1
+      // Compute MJD using Hatcher's algorithm, based on integer division.
+d538 1
+a538 1
+      int m = (1461*(year - (12-month)/10 + 4712))/4
+d541 1
+a541 2
+               + day - 2399904;
+      mjd[0] = (double)m;
+d552 2
+a553 2
+        newline(&cp, cpe);
+        csize = cpe - cp;
+d570 2
+a571 2
+          newline(&cp, cpe);
+          csize = cpe - cp;
+d585 2
+a586 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d597 2
+a598 2
+            newline(&cp, cpe);
+            csize = cpe - cp;
+d605 1
+a605 1
+    if (strncmp(orig_date, date, 72) != 0) {
+d607 2
+a608 2
+        newline(&cp, cpe);
+        csize = cpe - cp;
+d612 2
+a613 2
+        newline(&cp, cpe);
+        csize = cpe - cp;
+d676 1
+a676 1
+  char infomsg[256], *cp = infomsg, *cpe = infomsg + 256;
+a677 1
+  size_t csize;
+d698 1
+d702 1
+a702 1
+        csize = cpe - cp;
+d711 2
+a712 3
+          cp += k;
+          strncat(cp, ".\n", cpe - cp);
+          cp += 2;
+d715 1
+a715 1
+        csize = cpe - cp;
+d723 2
+a724 3
+          cp += k;
+          strncat(cp, ".\n", cpe - cp);
+          cp += 2;
+d727 1
+a727 1
+        csize = cpe - cp;
+d765 1
+d769 1
+a769 1
+        csize = cpe - cp;
+d777 2
+a778 3
+          cp += k;
+          strncat(cp, ".\n", cpe - cp);
+          cp += 2;
+d781 1
+a781 1
+        csize = cpe - cp;
+d789 2
+a790 3
+          cp += k;
+          strncat(cp, ".\n", cpe - cp);
+          cp += 2;
+d793 1
+a793 1
+        csize = cpe - cp;
+d912 1
+a912 1
+      if (strncmp(wcs->ctype[i], ctype, 9) != 0) {
+a1223 1
+  size_t naxiz = naxis;
+d1225 1
+a1225 1
+  if ((mem = calloc(2*naxiz*naxiz, sizeof(double))) == 0x0) {
+d1230 1
+a1230 1
+  double *inv = mem + naxiz*naxiz;
+d1243 1
+a1243 2
+  if (matinv(naxis, mat, inv)) {
+    free(mem);
+d1279 1
+a1279 1
+    double *pci = wcs->pc + naxiz*wcs->lng;
+a1315 21
+  // Check validity of the permutation map.
+  int badmap = 0;
+  for (int j = 0; j < naxis; j++) {
+    int i;
+    for (i = 0; i < naxis; i++) {
+      if (mapto[i] == j) break;
+    }
+
+    if (i == naxis) {
+      badmap = 1;
+      break;
+    }
+  }
+
+  if (badmap) {
+    // Bail out.
+    for (int i = 0; i < naxis; i++) {
+      mapto[i] = i;
+    }
+  }
+
+d1321 1
+a1321 1
+    double *pci = wcs->pc + naxiz*i;
+d1473 2
+a1474 3
+    for (int i = 0, j = 0; i < n; i++, j += step) {
+      int k = mapto[i];
+      dtmp[k] = dval[j];
+d1477 2
+a1478 2
+    for (int i = 0, j = 0; i < n; i++, j += step) {
+      dval[j] = dtmp[i];
+d1486 1
+a1486 1
+    if ((ctmp = (char (*)[72])malloc(n*sizeof(char[72]))) == 0x0) {
+d1491 1
+a1491 2
+      int k = mapto[i];
+      memcpy(ctmp[k], cval[i], 72);
+d1508 1
+a1508 2
+      int k = mapto[i];
+      itmp[k] = ival[i];
+@
+
+
+8.6.1.6
+log
+@Replaced all instances of strncat() with strncpy().
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.5 2026/04/22 13:13:01 mcalabre Exp mcalabre $
+d281 1
+a281 1
+    strncpy(*cp, ".\n", cpe - *cp);
+d713 1
+a713 1
+          strncpy(cp, ".\n", cpe - cp);
+d726 1
+a726 1
+          strncpy(cp, ".\n", cpe - cp);
+d780 1
+a780 1
+          strncpy(cp, ".\n", cpe - cp);
+d793 1
+a793 1
+          strncpy(cp, ".\n", cpe - cp);
+@
+
+
+8.6.1.7
+log
+@In datfix(), ensure that orig_date is null-terminated.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsfix.c,v 8.6.1.6 2026/04/22 15:15:05 mcalabre Exp mcalabre $
+a344 1
+    orig_date[71] = '\0';
 @
 
 

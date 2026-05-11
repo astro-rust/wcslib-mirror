@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -978,19 +984,29 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.24.16.01.51;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program to test closure of the WCSLIB linear transformation routines.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1010,7 +1026,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tlin.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: tlin.c,v 8.6.1.2 2026/04/24 16:01:51 mcalabre Exp mcalabre $
 *=============================================================================
 *
 *  tlin tests the linear transformation routines supplied with WCSLIB.
@@ -1044,75 +1060,74 @@ const double tol = 1.0e-13;
 int main()
 
 {
-  int i, j, k, nFail, status;
-  double img[2][9], *pcij, pix[2][9], resid, residmax;
-  struct linprm lin;
-
-
   printf("Testing WCSLIB linear transformation routines (tlin.c)\n"
          "------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of lin status return values:\n");
+  int status;
   for (status = 1; status <= 6; status++) {
     printf("%4d: %s.\n", status, lin_errmsg[status]);
   }
 
 
+  struct linprm lin;
   lin.flag = -1;
   linini(1, NAXIS, &lin);
 
-  pcij = lin.pc;
-  for (i = 0; i < lin.naxis; i++) {
+  double *pcij = lin.pc;
+  for (int i = 0; i < lin.naxis; i++) {
     lin.crpix[i] = CRPIX[i];
 
-    for (j = 0; j < lin.naxis; j++) {
+    for (int j = 0; j < lin.naxis; j++) {
       *(pcij++) = PC[i][j];
     }
 
     lin.cdelt[i] = CDELT[i];
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nPIX %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", pix0[k][j]);
     }
   }
   printf("\n");
 
+  double img[2][9];
   if ((status = linp2x(&lin, NCOORD, NELEM, pix0[0], img[0]))) {
     printf("linp2x ERROR %d\n", status);
     return 1;
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nIMG %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", img[k][j]);
     }
   }
   printf("\n");
 
+  double pix[2][9];
   if ((status = linx2p(&lin, NCOORD, NELEM, img[0], pix[0]))) {
     printf("linx2p ERROR %d\n", status);
     return 1;
   }
 
-  for (k = 0; k < NCOORD; k++) {
+  for (int k = 0; k < NCOORD; k++) {
     printf("\nPIX %d:", k+1);
-    for (j = 0; j < NAXIS; j++) {
+    for (int j = 0; j < NAXIS; j++) {
       printf("%14.8f", pix[k][j]);
     }
   }
   printf("\n");
 
   // Check closure.
-  nFail = 0;
-  residmax = 0.0;
-  for (k = 0; k < NCOORD; k++) {
-    for (j = 0; j < NAXIS; j++) {
-      resid = fabs(pix[k][j] - pix0[k][j]);
+  int nFail = 0;
+  double residmax = 0.0;
+  for (int k = 0; k < NCOORD; k++) {
+    for (int j = 0; j < NAXIS; j++) {
+      double resid = fabs(pix[k][j] - pix0[k][j]);
       if (residmax < resid) residmax = resid;
       if (resid > tol) nFail++;
     }
@@ -1133,6 +1148,125 @@ int main()
 
   return nFail;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tlin.c,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+a55 5
+  int i, j, k, nFail, status;
+  double img[2][9], *pcij, pix[2][9], resid, residmax;
+  struct linprm lin;
+
+
+d61 1
+d67 1
+d71 2
+a72 2
+  pcij = lin.pc;
+  for (i = 0; i < lin.naxis; i++) {
+d75 1
+a75 1
+    for (j = 0; j < lin.naxis; j++) {
+d82 1
+a82 1
+  for (k = 0; k < NCOORD; k++) {
+d84 1
+a84 1
+    for (j = 0; j < NAXIS; j++) {
+d90 1
+d96 1
+a96 1
+  for (k = 0; k < NCOORD; k++) {
+d98 1
+a98 1
+    for (j = 0; j < NAXIS; j++) {
+d104 1
+d110 1
+a110 1
+  for (k = 0; k < NCOORD; k++) {
+d112 1
+a112 1
+    for (j = 0; j < NAXIS; j++) {
+d119 5
+a123 5
+  nFail = 0;
+  residmax = 0.0;
+  for (k = 0; k < NCOORD; k++) {
+    for (j = 0; j < NAXIS; j++) {
+      resid = fabs(pix[k][j] - pix0[k][j]);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tlin.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Converted to C99-style intermingled variable declarations.
+@
+text
+@d22 1
+a22 1
+  $Id: tlin.c,v 8.6.1.1 2026/03/29 14:19:27 mcalabre Exp mcalabre $
+d56 5
+a65 1
+  int status;
+a70 1
+  struct linprm lin;
+d74 2
+a75 2
+  double *pcij = lin.pc;
+  for (int i = 0; i < lin.naxis; i++) {
+d78 1
+a78 1
+    for (int j = 0; j < lin.naxis; j++) {
+d85 1
+a85 1
+  for (int k = 0; k < NCOORD; k++) {
+d87 1
+a87 1
+    for (int j = 0; j < NAXIS; j++) {
+a92 1
+  double img[2][9];
+d98 1
+a98 1
+  for (int k = 0; k < NCOORD; k++) {
+d100 1
+a100 1
+    for (int j = 0; j < NAXIS; j++) {
+a105 1
+  double pix[2][9];
+d111 1
+a111 1
+  for (int k = 0; k < NCOORD; k++) {
+d113 1
+a113 1
+    for (int j = 0; j < NAXIS; j++) {
+d120 5
+a124 5
+  int nFail = 0;
+  double residmax = 0.0;
+  for (int k = 0; k < NCOORD; k++) {
+    for (int j = 0; j < NAXIS; j++) {
+      double resid = fabs(pix[k][j] - pix0[k][j]);
 @
 
 

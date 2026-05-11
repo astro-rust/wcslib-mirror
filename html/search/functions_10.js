@@ -57,7 +57,7 @@ var searchData=
   ['wcsutil_5falleq_54',['wcsutil_allEq',['../wcsutil_8h.html#a4c7c5a686aaa39f511598b32e944ac68',1,'wcsutil.h']]],
   ['wcsutil_5fblank_5ffill_55',['wcsutil_blank_fill',['../wcsutil_8h.html#a38322fa65b3bad54552d374d873ad037',1,'wcsutil.h']]],
   ['wcsutil_5fdbleq_56',['wcsutil_dblEq',['../wcsutil_8h.html#aa192ce2ee7e50735284c5748ecdd7cce',1,'wcsutil.h']]],
-  ['wcsutil_5fdouble2str_57',['wcsutil_double2str',['../wcsutil_8h.html#a1f7aec8e3deb2a3f206f81f0cdc50843',1,'wcsutil.h']]],
+  ['wcsutil_5fdouble2str_57',['wcsutil_double2str',['../wcsutil_8h.html#a7dd72e087ffe0c7d04248a87ef4d41ca',1,'wcsutil.h']]],
   ['wcsutil_5ffptr2str_58',['wcsutil_fptr2str',['../wcsutil_8h.html#ab2c00908a4de5c3838a7e30de2cd8944',1,'wcsutil.h']]],
   ['wcsutil_5finteq_59',['wcsutil_intEq',['../wcsutil_8h.html#aa5bbbba74625c61cc2aec6f592021239',1,'wcsutil.h']]],
   ['wcsutil_5fnull_5ffill_60',['wcsutil_null_fill',['../wcsutil_8h.html#a9d96f343fc444f8c6f1fa01367c4d765',1,'wcsutil.h']]],

@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspctrne.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tspctrne.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tspctrne does a quick test of spctrne().  Not part of the official test
@@ -36,20 +36,19 @@
 int main()
 
 {
+  wcserr_enable(1);
+
   const char ctypeS1[] = "VOPT-F2W";
   const double crvalS1 = 1e6;
   const double cdeltS1 = 1e3;
   const double restfrq = 0.0;
   const double restwav = 0.0;
 
-  int    status;
   char   ctypeS2[9];
   double cdeltS2, crvalS2;
   struct wcserr *err;
 
-  strcpy(ctypeS2, "VRAD-???");
-
-  wcserr_enable(1);
+  strncpy(ctypeS2, "VRAD-???", 9);
   if (spctrne(ctypeS1, crvalS1, cdeltS1, restfrq, restwav,
               ctypeS2, &crvalS2, &cdeltS2, &err)) {
     wcserr_prt(err, 0x0);

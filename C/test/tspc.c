@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,15 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspc.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tspc.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tspc tests the spectral transformation driver routines for closure.
 *
 *---------------------------------------------------------------------------*/
 
-// Needed to get nanosleep() from time.h.
-#define _POSIX_C_SOURCE 199309L
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -66,9 +66,9 @@ int main()
 
 
   // PGPLOT initialization.
-  char text[80];
-  strcpy(text, "/xwindow");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[16];
+  strncpy(devtyp, "/xwindow", 16);
+  cpgbeg(0, devtyp, 1, 1);
 
   int    naxisj = NSPEC;
   double crpixj = naxisj/2 + 1;
@@ -253,7 +253,7 @@ int closure (
   spc.restwav = restwav;
   strncpy(spc.type, ctypeS, 4);
   spc.type[4] = '\0';
-  strcpy(spc.code, ctypeS+5);
+  strncpy(spc.code, ctypeS+5, 4);
 
   // Convert the first to the second.
   int    stat1[NSPEC], stat2[NSPEC];
@@ -329,8 +329,8 @@ int closure (
   cpgsci(1);
   cpgbox("ABNTS", 0.0f, 0, "BNTS", 0.0f, 0);
   spctyp(ctypeS, 0x0, 0x0, sname, units, 0x0, 0x0, 0x0);
-  sprintf(ylab, "%s - correction [%s]", sname, units);
-  sprintf(title, "%s:  CRVALk + w [%s]", ctypeS, units);
+  snprintf(ylab, 80, "%s - correction [%s]", sname, units);
+  snprintf(title, 80, "%s:  CRVALk + w [%s]", ctypeS, units);
   cpglab("Pixel coordinate", ylab, title);
 
   cpgaxis("N", 0.0f, ymax, (float)naxisj, ymax, xmin, xmax, 0.0f, 0, -0.5f,

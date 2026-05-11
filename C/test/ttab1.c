@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: ttab1.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: ttab1.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * ttab1 tests the -TAB routines for closure.
@@ -39,8 +39,8 @@ int main()
 {
   // These variables are used by several independent tests.
   int    K[2], M, nFail = 0, stat0[128], stat1[128], status, status0, status1;
-  double *index[1], resid, residmax, s[16], world[11][11][2],
-         xt0[16], xt1[16], x0[11][11][2], x1[11][11][2];
+  double *index[1], residmax, s[16], world[11][11][2], xt0[16], xt1[16],
+         x0[11][11][2], x1[11][11][2];
 
   printf(
     "Testing closure of WCSLIB tabular coordinate routines (ttab1.c)\n"
@@ -143,7 +143,7 @@ int main()
   for (int i = 0, nl = 1; i < 16; i++) {
     if (stat0[i] || stat1[i]) continue;
 
-    resid = fabs(xt1[i] - xt0[i]);
+    double resid = fabs(xt1[i] - xt0[i]);
     if (resid > residmax) residmax = resid;
 
     if (resid > tol) {
@@ -285,7 +285,7 @@ int main()
   for (int i = 0, nl = 1; i < 12; i++) {
     if (stat0[i] || stat1[i]) continue;
 
-    resid = fabs(xt1[i] - xt0[i]);
+    double resid = fabs(xt1[i] - xt0[i]);
     if (resid > residmax) residmax = resid;
 
     if (resid > tol) {
@@ -408,7 +408,7 @@ int main()
       if (stat0[n] || stat1[n]) continue;
 
       for (int m = 0; m < M; m++) {
-        resid = fabs(x1[i][j][m] - x0[i][j][m]);
+        double resid = fabs(x1[i][j][m] - x0[i][j][m]);
         if (resid > residmax) residmax = resid;
 
         if (resid > tol) {

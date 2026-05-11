@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.57;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -943,19 +949,34 @@ date	2026.03.29.13.36.20;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.25.07.26.18;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.3;
+
+8.6.1.3
+date	2026.05.11.09.38.30;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Reorganise HEALPix data into a 2-D FITS image HPX coordinate description.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -975,7 +996,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: HPXcvt.c,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
+  $Id: HPXcvt.c,v 8.6.1.3 2026/05/11 09:38:30 mcalabre Exp mcalabre $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]
@@ -1024,20 +1045,20 @@ char usage[] =
 #define HEALPIX_NULLVAL (-1.6375e30)
 
 struct healpix {
-  char  *infile;	// Input file.
-  char  *outfile;	// Output file.
-  int   col;		// Input binary table column number.
-  char  crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
-  char  ordering;	// R(ing) or N(ested).
-  char  layout;		// Required output layout,
-                        //   0: equatorial (default),
-                        //   1: north, or
-                        //   2: south.
-  char  quad;		// Recentre longitude on quadrant (modulo 4).
-  int   nside;		// Dimension of a base-resolution pixel.
-  int   padding;	// (Dummy inserted for alignment purposes.)
-  long  npix;		// Total number of pixels in the data array.
-  float *data;		// Pointer to memory allocated to hold data.
+  char  *infile;		// Input file.
+  char  *outfile;		// Output file.
+  int   col;			// Input binary table column number.
+  unsigned char crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
+  unsigned char ordering;	// R(ing) or N(ested).
+  unsigned char layout;		// Required output layout,
+				//   0: equatorial (default),
+				//   1: north, or
+				//   2: south.
+  unsigned char quad;		// Recentre longitude on quadrant (modulo 4).
+  int   nside;			// Dimension of a base-resolution pixel.
+  int   padding;		// (Dummy inserted for alignment purposes.)
+  long  npix;			// Total number of pixels in the data array.
+  float *data;			// Pointer to memory allocated to hold data.
 };
 
 int HEALPixIn(struct healpix *hpxdat);
@@ -1075,6 +1096,10 @@ int main(int argc, char **argv)
       case 'E':
       case 'Q':
         hpxdat.crdsys = (char)crdsys;
+        break;
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
       };
       break;
     case 'n':
@@ -1098,6 +1123,9 @@ int main(int argc, char **argv)
       case 'S':
         hpxdat.layout = 2;
         break;
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
       };
       break;
     default:
@@ -1124,7 +1152,7 @@ int main(int argc, char **argv)
   }
 
   // Check accessibility of the input file.
-  if (strcmp(hpxdat.infile, "-") && access(hpxdat.infile, R_OK) == -1) {
+  if (strcmp(hpxdat.infile, "-") != 0 && access(hpxdat.infile, R_OK) == -1) {
     printf("HPXcvt: Cannot access %s.\n", hpxdat.infile);
     return 1;
   }
@@ -1242,14 +1270,22 @@ int HEALPixIn(struct healpix *hpxdat)
 
   if (!nside) {
     // Deduce NSIDE.
+    LONGLONG ipix;
     if (lastpix >= 0) {
       // If LASTPIX is present without NSIDE we can only assume it's npix.
-      nside = (int)(sqrt((double)((lastpix+1) / 12)) + 0.5);
+      ipix = lastpix + 1;
     } else if (hdutype == IMAGE_HDU) {
-      nside = (int)(sqrt((double)(npix / 12)) + 0.5);
+      ipix = npix;
     } else if (hdutype == BINARY_TBL) {
-      nside = (int)(sqrt((double)((nrow * nelem) / 12)) + 0.5);
+      ipix = nrow * nelem;
+    } else {
+      // Can't deduce NSIDE.
+      status = 1;
+      goto cleanup;
     }
+
+    ipix /= 12;
+    nside = lround(sqrt((double)ipix + 0.5));
   }
 
   hpxdat->nside = (int)nside;
@@ -1430,7 +1466,7 @@ int HPXout(struct healpix *hpxdat)
   // Create the output FITS file.
   int  status = 0;
   long naxes[2];
-  naxes[0] = nfacet * nside;
+  naxes[0] = (long)nfacet * nside;
   naxes[1] = naxes[0];
   fitsfile *fptr;
   if (fits_create_file(&fptr, hpxdat->outfile, &status)) goto fitserr;
@@ -1542,14 +1578,18 @@ int HPXout(struct healpix *hpxdat)
   }
 
   // Write history.
-  char history[72];
-  sprintf(history, "Original input file: %s", hpxdat->infile);
+  char history[72], *hpe = history + 72;
+  snprintf(history, 72, "Original input file: %s", hpxdat->infile);
   fits_write_history(fptr, history, &status);
-  sprintf(history, "     Original NSIDE: %d", hpxdat->nside);
+  snprintf(history, 72, "     Original NSIDE: %d", hpxdat->nside);
   fits_write_history(fptr, history, &status);
-  sprintf(history, "  Original ordering: %s",
+  snprintf(history, 72, "  Original ordering: %s",
     (hpxdat->ordering == 'N') ? "NESTED" : "RING");
-  if (hpxdat->ordering == 'r') strcat(history, " (assumed)");
+  if (hpxdat->ordering == 'r') {
+    char *hp = history + strlen(history);
+    size_t hsize = hpe - hp;
+    strncpy(history, " (assumed)", hsize);
+  }
   fits_write_history(fptr, history, &status);
 
 
@@ -1680,13 +1720,13 @@ int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
         int npj = 2 * (n2side - j);
 
         // Index of the last pixel in the row above this.
-        *hp = (npj - 1) * (npj - 1) - 1;
+        *hp = (long)((npj - 1) * (npj - 1) - 1);
 
         // Number of pixels in this row in the polar facets before this.
-        *hp += npj * (i/n2side);
+        *hp += (long)(npj * (i/n2side));
 
         // Pixel number in this polar facet.
-        *hp += i%n2side - (j - nside) - 1;
+        *hp += (long)(i%n2side - (j - nside) - 1);
       }
 
     } else if (j >= -nside) {
@@ -1702,13 +1742,13 @@ int RINGidx(int nside, int facet, int rotn, int jmap, long *healidx)
         int npj = 2 * (j + n2side);
 
         // Total number of pixels in this row or below it.
-        *hp -= (npj + 1) * (npj + 1);
+        *hp -= (long)((npj + 1) * (npj + 1));
 
         // Number of pixels in this row in the polar facets before this.
-        *hp += npj * (i/n2side);
+        *hp += (long)(npj * (i/n2side));
 
         // Pixel number in this polar facet.
-        *hp += i%n2side + (nside + j) - 1;
+        *hp += (long)(i%n2side + (nside + j) - 1);
       }
     }
 
@@ -1734,9 +1774,9 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   // Set pixel transformation parameters.
   float crpix1, crpix2;
   if (hpxdat->layout == 0) {
-    crpix1 = (5 * hpxdat->nside + 1) / 2.0f;
+    crpix1 = (float)(5 * hpxdat->nside + 1) / 2.0f;
   } else {
-    crpix1 = (4 * hpxdat->nside + 1) / 2.0f;
+    crpix1 = (float)(4 * hpxdat->nside + 1) / 2.0f;
   }
   crpix2 = crpix1;
 
@@ -1801,19 +1841,19 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   }
 
   char cval[16];
-  sprintf(cval, "%s-%s", ctype1, pcode);
+  snprintf(cval, 16, "%s-%s", ctype1, pcode);
 
   char comment[64];
-  sprintf(comment, "%s in an %s projection", descr1, pcode);
+  snprintf(comment, 64, "%s in an %s projection", descr1, pcode);
   fits_write_key_str(fptr, "CTYPE1", cval, comment, &status);
-  sprintf(cval, "%s-%s", ctype2, pcode);
-  sprintf(comment, "%s in an %s projection", descr2, pcode);
+  snprintf(cval, 16, "%s-%s", ctype2, pcode);
+  snprintf(comment, 64, "%s in an %s projection", descr2, pcode);
   fits_write_key_str(fptr, "CTYPE2", cval, comment, &status);
 
 
-  float crval1 = 0.0f + 90.0f * hpxdat->quad, crval2;
+  float crval1 = (float)(90 * hpxdat->quad), crval2;
   if (hpxdat->layout == 0) {
-    crval2 =   0.0f;
+    crval2  =   0.0f;
   } else if (hpxdat->layout == 1) {
     crval1 += 180.0f;
     crval2  =  90.0f;
@@ -1823,14 +1863,14 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
   }
   if (360.0f < crval1) crval1 -= 360.0f;
 
-  sprintf(comment, "[deg] %s at the reference point", descr1);
+  snprintf(comment, 64, "[deg] %s at the reference point", descr1);
   fits_write_key(fptr, TFLOAT, "CRVAL1", &crval1, comment, &status);
-  sprintf(comment, "[deg] %s at the reference point", descr2);
+  snprintf(comment, 64, "[deg] %s at the reference point", descr2);
   fits_write_key(fptr, TFLOAT, "CRVAL2", &crval2, comment, &status);
 
   if (hpxdat->layout) {
     float lonpole = 180.0f;
-    sprintf(comment, "[deg] Native longitude of the celestial pole");
+    snprintf(comment, 64, "[deg] Native longitude of the celestial pole");
     fits_write_key(fptr, TFLOAT, "LONPOLE", &lonpole, comment, &status);
   }
 
@@ -1865,6 +1905,286 @@ int HPXhdr(fitsfile *fptr, struct healpix *hpxdat)
 
   return status;
 }
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: HPXcvt.c,v 8.5.1.2 2026/03/29 13:36:20 mcalabre Exp mcalabre $
+d71 14
+a84 14
+  char  *infile;	// Input file.
+  char  *outfile;	// Output file.
+  int   col;		// Input binary table column number.
+  char  crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
+  char  ordering;	// R(ing) or N(ested).
+  char  layout;		// Required output layout,
+                        //   0: equatorial (default),
+                        //   1: north, or
+                        //   2: south.
+  char  quad;		// Recentre longitude on quadrant (modulo 4).
+  int   nside;		// Dimension of a base-resolution pixel.
+  int   padding;	// (Dummy inserted for alignment purposes.)
+  long  npix;		// Total number of pixels in the data array.
+  float *data;		// Pointer to memory allocated to hold data.
+d122 4
+d149 3
+d178 1
+a178 1
+  if (strcmp(hpxdat.infile, "-") && access(hpxdat.infile, R_OK) == -1) {
+d296 1
+d299 1
+a299 1
+      nside = (int)(sqrt((double)((lastpix+1) / 12)) + 0.5);
+d301 1
+a301 1
+      nside = (int)(sqrt((double)(npix / 12)) + 0.5);
+d303 5
+a307 1
+      nside = (int)(sqrt((double)((nrow * nelem) / 12)) + 0.5);
+d309 3
+d492 1
+a492 1
+  naxes[0] = nfacet * nside;
+d604 2
+a605 2
+  char history[72];
+  sprintf(history, "Original input file: %s", hpxdat->infile);
+d607 1
+a607 1
+  sprintf(history, "     Original NSIDE: %d", hpxdat->nside);
+d609 1
+a609 1
+  sprintf(history, "  Original ordering: %s",
+d611 5
+a615 1
+  if (hpxdat->ordering == 'r') strcat(history, " (assumed)");
+d746 1
+a746 1
+        *hp = (npj - 1) * (npj - 1) - 1;
+d749 1
+a749 1
+        *hp += npj * (i/n2side);
+d752 1
+a752 1
+        *hp += i%n2side - (j - nside) - 1;
+d768 1
+a768 1
+        *hp -= (npj + 1) * (npj + 1);
+d771 1
+a771 1
+        *hp += npj * (i/n2side);
+d774 1
+a774 1
+        *hp += i%n2side + (nside + j) - 1;
+d800 1
+a800 1
+    crpix1 = (5 * hpxdat->nside + 1) / 2.0f;
+d802 1
+a802 1
+    crpix1 = (4 * hpxdat->nside + 1) / 2.0f;
+d867 1
+a867 1
+  sprintf(cval, "%s-%s", ctype1, pcode);
+d870 1
+a870 1
+  sprintf(comment, "%s in an %s projection", descr1, pcode);
+d872 2
+a873 2
+  sprintf(cval, "%s-%s", ctype2, pcode);
+  sprintf(comment, "%s in an %s projection", descr2, pcode);
+d877 1
+a877 1
+  float crval1 = 0.0f + 90.0f * hpxdat->quad, crval2;
+d879 1
+a879 1
+    crval2 =   0.0f;
+d889 1
+a889 1
+  sprintf(comment, "[deg] %s at the reference point", descr1);
+d891 1
+a891 1
+  sprintf(comment, "[deg] %s at the reference point", descr2);
+d896 1
+a896 1
+    sprintf(comment, "[deg] Native longitude of the celestial pole");
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: HPXcvt.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Found by clang-tidy:
+ - Catch additional usage errors
+   (bugprone-switch-missing-default-case).
+Inconsequential changes prompted by clang-tidy:
+ - Cast explicitly to prevent implicit casts from int calculations to long
+   (bugprone-implicit-widening-of-multiplication-result).
+ - Use lround() to avoid casting double to integer
+   (bugprone-incorrect-roundings).
+ - Rearranged a calculation to quarantine integer division
+   (bugprone-integer-division).
+ - Cast explicitly to prevent implicit casts from int calculations to float
+   (bugprone-narrowing-conversions).
+ - Converted some char variables to unsigned char to quell a warning
+   (bugprone-signed-char-misuse).
+ - Explicitly test the return value of strcmp() in an if-statement
+   (bugprone-suspicious-string-compare).
+ - Replaced use of sprintf() with snprintf()
+   (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling).
+ - Converted one instance of strcat() to strncpy()
+   (clang-analyzer-security.insecureAPI.strcpy).
+@
+text
+@d22 1
+a22 1
+  $Id: HPXcvt.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+d71 14
+a84 14
+  char  *infile;		// Input file.
+  char  *outfile;		// Output file.
+  int   col;			// Input binary table column number.
+  unsigned char crdsys;		// G(alactic), E(cliptic), or (e)Q(uatorial).
+  unsigned char ordering;	// R(ing) or N(ested).
+  unsigned char layout;		// Required output layout,
+				//   0: equatorial (default),
+				//   1: north, or
+				//   2: south.
+  unsigned char quad;		// Recentre longitude on quadrant (modulo 4).
+  int   nside;			// Dimension of a base-resolution pixel.
+  int   padding;		// (Dummy inserted for alignment purposes.)
+  long  npix;			// Total number of pixels in the data array.
+  float *data;			// Pointer to memory allocated to hold data.
+a121 3
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
+a144 3
+      default:
+        fprintf(stderr, "%s", usage);
+        return 1;
+d171 1
+a171 1
+  if (strcmp(hpxdat.infile, "-") != 0 && access(hpxdat.infile, R_OK) == -1) {
+a288 1
+    LONGLONG ipix;
+d291 1
+a291 1
+      ipix = lastpix + 1;
+d293 1
+a293 1
+      ipix = npix;
+d295 1
+a295 5
+      ipix = nrow * nelem;
+    } else {
+      // Can't deduce NSIDE.
+      status = 1;
+      goto cleanup;
+a296 3
+
+    ipix /= 12;
+    nside = lround(sqrt((double)ipix + 0.5));
+d477 1
+a477 1
+  naxes[0] = (long)nfacet * nside;
+d589 2
+a590 2
+  char history[72], *hpe = history + 72;
+  snprintf(history, 72, "Original input file: %s", hpxdat->infile);
+d592 1
+a592 1
+  snprintf(history, 72, "     Original NSIDE: %d", hpxdat->nside);
+d594 1
+a594 1
+  snprintf(history, 72, "  Original ordering: %s",
+d596 1
+a596 5
+  if (hpxdat->ordering == 'r') {
+    char *hp = history + strlen(history);
+    size_t hsize = hpe - hp;
+    strncpy(history, " (assumed)", hsize);
+  }
+d727 1
+a727 1
+        *hp = (long)((npj - 1) * (npj - 1) - 1);
+d730 1
+a730 1
+        *hp += (long)(npj * (i/n2side));
+d733 1
+a733 1
+        *hp += (long)(i%n2side - (j - nside) - 1);
+d749 1
+a749 1
+        *hp -= (long)((npj + 1) * (npj + 1));
+d752 1
+a752 1
+        *hp += (long)(npj * (i/n2side));
+d755 1
+a755 1
+        *hp += (long)(i%n2side + (nside + j) - 1);
+d781 1
+a781 1
+    crpix1 = (float)(5 * hpxdat->nside + 1) / 2.0f;
+d783 1
+a783 1
+    crpix1 = (float)(4 * hpxdat->nside + 1) / 2.0f;
+d848 1
+a848 1
+  snprintf(cval, 16, "%s-%s", ctype1, pcode);
+d851 1
+a851 1
+  snprintf(comment, 64, "%s in an %s projection", descr1, pcode);
+d853 2
+a854 2
+  snprintf(cval, 16, "%s-%s", ctype2, pcode);
+  snprintf(comment, 64, "%s in an %s projection", descr2, pcode);
+d858 1
+a858 1
+  float crval1 = (float)(90 * hpxdat->quad), crval2;
+d860 1
+a860 1
+    crval2  =   0.0f;
+d870 1
+a870 1
+  snprintf(comment, 64, "[deg] %s at the reference point", descr1);
+d872 1
+a872 1
+  snprintf(comment, 64, "[deg] %s at the reference point", descr2);
+d877 1
+a877 1
+    snprintf(comment, 64, "[deg] Native longitude of the celestial pole");
+@
+
+
+8.6.1.3
+log
+@Fixed a bug in parsing the -c option.
+@
+text
+@d22 1
+a22 1
+  $Id: HPXcvt.c,v 8.6.1.2 2026/04/25 07:26:18 mcalabre Exp mcalabre $
+a121 1
+        break;
 @
 
 

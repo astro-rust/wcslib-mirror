@@ -1,5 +1,5 @@
 /*============================================================================
-  PGSBOX 8.6 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 8.7 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2026, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: cpgtest.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+  $Id: cpgtest.c,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 *=============================================================================
 *
 *   cpgtest
@@ -64,11 +64,11 @@ int main()
 
   float blc[2] = {0.5f, 0.5f};
   float trc[2];
-  trc[0] = naxis[0] + 0.5f;
-  trc[1] = naxis[1] + 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   char devtyp[16];
-  strcpy(devtyp, "/XWINDOW");
+  strncpy(devtyp, "/XWINDOW", 16);
   cpgbeg(0, devtyp, 1, 1);
 
   int nchr = 16;
@@ -158,9 +158,9 @@ int main()
   nldprm[6] = 1.420e9;
 
   // Annotation.
-  strcpy(idents[0], "galactic longitude");
-  strcpy(idents[1], "velocity (m/s)");
-  strcpy(idents[2], "HI line");
+  strncpy(idents[0], "galactic longitude", 80);
+  strncpy(idents[1], "velocity (m/s)", 80);
+  strncpy(idents[2], "HI line", 80);
 
   opt[0] = 'F';
   opt[1] = ' ';
@@ -232,9 +232,9 @@ int main()
   nldprm[6] = -0.002;
 
   // Annotation.
-  strcpy(idents[0], "azimuth");
-  strcpy(idents[1], "\\gn/Hz");
-  strcpy(idents[2], "Frequency/azimuth scan");
+  strncpy(idents[0], "azimuth", 80);
+  strncpy(idents[1], "\\gn/Hz", 80);
+  strncpy(idents[2], "Frequency/azimuth scan", 80);
 
   opt[0] = 'D';
   opt[1] = 'L';
@@ -292,9 +292,9 @@ int main()
   nldprm[5] =  1.0;
 
   // Annotation.
-  strcpy(idents[0], "Age of universe (sec)");
-  strcpy(idents[1], "Y");
-  strcpy(idents[2], "");
+  strncpy(idents[0], "Age of universe (sec)", 80);
+  strncpy(idents[1], "Y", 80);
+  strncpy(idents[2], "", 80);
 
   opt[0] = 'L';
   opt[1] = ' ';
@@ -346,8 +346,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to SIN.
-  strcpy(wcs.ctype[0], "RA---SIN");
-  strcpy(wcs.ctype[1], "DEC--SIN");
+  strncpy(wcs.ctype[0], "RA---SIN", 72);
+  strncpy(wcs.ctype[1], "DEC--SIN", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 384.0;
@@ -372,9 +372,9 @@ int main()
   wcs.pv[1].value = cos(dec0)/sin(dec0);
 
   // Annotation.
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
-  strcpy(idents[2], "WCS SIN projection");
+  strncpy(idents[0], "Right ascension", 80);
+  strncpy(idents[1], "Declination", 80);
+  strncpy(idents[2], "WCS SIN projection", 80);
 
   opt[0] = 'G';
   opt[1] = 'E';
@@ -427,8 +427,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to conic equal-area.
-  strcpy(wcs.ctype[0], "RA---COE");
-  strcpy(wcs.ctype[1], "DEC--COE");
+  strncpy(wcs.ctype[0], "RA---COE", 72);
+  strncpy(wcs.ctype[1], "DEC--COE", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 256.0;
@@ -453,9 +453,9 @@ int main()
   wcs.pv[1].value = 15.0;
 
   // Annotation.
-  strcpy(idents[0], "longitude");
-  strcpy(idents[1], "latitude");
-  strcpy(idents[2], "WCS conic equal area projection");
+  strncpy(idents[0], "longitude", 80);
+  strncpy(idents[1], "latitude", 80);
+  strncpy(idents[2], "WCS conic equal area projection", 80);
 
   opt[0] = 'E';
   opt[1] = 'E';
@@ -554,8 +554,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to polyconic.
-  strcpy(wcs.ctype[0], "RA---PCO");
-  strcpy(wcs.ctype[1], "DEC--PCO");
+  strncpy(wcs.ctype[0], "RA---PCO", 72);
+  strncpy(wcs.ctype[1], "DEC--PCO", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 192.0;
@@ -578,9 +578,9 @@ int main()
   wcs.lonpole  = -30.0;
 
   // Annotation.
-  strcpy(idents[0], "Hour angle");
-  strcpy(idents[1], "Declination");
-  strcpy(idents[2], "WCS polyconic projection");
+  strncpy(idents[0], "Hour angle", 80);
+  strncpy(idents[1], "Declination", 80);
+  strncpy(idents[2], "WCS polyconic projection", 80);
 
   opt[0] = 'H';
   opt[1] = 'B';
@@ -758,10 +758,10 @@ int main()
   naxis[0] = 181;
   naxis[1] =  91;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   // Reset viewport for rectangular image.
   if (large) {
@@ -774,8 +774,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to plate carree.
-  strcpy(wcs.ctype[0], "GLON-CAR");
-  strcpy(wcs.ctype[1], "GLAT-CAR");
+  strncpy(wcs.ctype[0], "GLON-CAR", 72);
+  strncpy(wcs.ctype[1], "GLAT-CAR", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 226.0;
@@ -805,9 +805,9 @@ int main()
   cylfix(naxis, &wcs);
 
   // Annotation.
-  strcpy(idents[0], "");
-  strcpy(idents[1], "");
-  strcpy(idents[2], "WCS plate caree projection");
+  strncpy(idents[0], "", 80);
+  strncpy(idents[1], "", 80);
+  strncpy(idents[2], "WCS plate caree projection", 80);
 
   opt[0] = 'C';
   opt[1] = 'C';
@@ -852,9 +852,9 @@ int main()
   cylfix(naxis, &wcs);
 
   // Annotation.
-  strcpy(idents[0], "longitude");
-  strcpy(idents[1], "latitude");
-  strcpy(idents[2], "");
+  strncpy(idents[0], "longitude", 80);
+  strncpy(idents[1], "latitude", 80);
+  strncpy(idents[2], "", 80);
 
   opt[0] = 'E';
   opt[1] = 'E';
@@ -911,10 +911,10 @@ int main()
 
   printf("\nPlate Carree projection\n");
 
-  blc[0] = -180.0;
-  blc[1] =  -90.0;
-  trc[0] =  180.0;
-  trc[1] =  +90.0;
+  blc[0] = -180.0f;
+  blc[1] =  -90.0f;
+  trc[0] =  180.0f;
+  trc[1] =  +90.0f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -927,8 +927,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to plate carree.
-  strcpy(wcs.ctype[0], "RA---CAR");
-  strcpy(wcs.ctype[1], "DEC--CAR");
+  strncpy(wcs.ctype[0], "RA---CAR", 72);
+  strncpy(wcs.ctype[1], "DEC--CAR", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 0.0;
@@ -943,9 +943,9 @@ int main()
   wcs.crval[1] = 0.0;
 
   // Annotation.
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
-  strcpy(idents[2], "WCS plate caree projection");
+  strncpy(idents[0], "Right ascension", 80);
+  strncpy(idents[1], "Declination", 80);
+  strncpy(idents[2], "WCS plate caree projection", 80);
 
   opt[0] = 'G';
   opt[1] = 'E';
@@ -986,10 +986,10 @@ int main()
 
   printf("\nCylindrical perspective projection\n");
 
-  blc[0] = -180.0;
-  blc[1] =  -90.0;
-  trc[0] =  180.0;
-  trc[1] =  +90.0;
+  blc[0] = -180.0f;
+  blc[1] =  -90.0f;
+  trc[0] =  180.0f;
+  trc[1] =  +90.0f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -1002,8 +1002,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to cylindrical perspective.
-  strcpy(wcs.ctype[0], "RA---CYP");
-  strcpy(wcs.ctype[1], "DEC--CYP");
+  strncpy(wcs.ctype[0], "RA---CYP", 72);
+  strncpy(wcs.ctype[1], "DEC--CYP", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 0.0;
@@ -1028,9 +1028,9 @@ int main()
   wcs.pv[1].value = 1.0;
 
   // Annotation.
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
-  strcpy(idents[2], "WCS cylindrical perspective projection");
+  strncpy(idents[0], "Right ascension", 80);
+  strncpy(idents[1], "Declination", 80);
+  strncpy(idents[2], "WCS cylindrical perspective projection", 80);
 
   opt[0] = 'G';
   opt[1] = 'E';
@@ -1073,10 +1073,10 @@ int main()
   naxis[0] = 100;
   naxis[1] = 100;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   //  Reset viewport for rectangular image.
   if (large) {
@@ -1089,8 +1089,8 @@ int main()
   wcsini(1, 2, &wcs);
 
   // Set projection type to gnomonic.
-  strcpy(wcs.ctype[0], "RA---TAN");
-  strcpy(wcs.ctype[1], "DEC--TAN");
+  strncpy(wcs.ctype[0], "RA---TAN", 72);
+  strncpy(wcs.ctype[1], "DEC--TAN", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 50.5;
@@ -1106,9 +1106,9 @@ int main()
   wcs.lonpole  = 999.0;
 
   // Annotation.
-  strcpy(idents[0], "Right ascension");
-  strcpy(idents[1], "Declination");
-  strcpy(idents[2], "WCS TAN projection");
+  strncpy(idents[0], "Right ascension", 80);
+  strncpy(idents[1], "Declination", 80);
+  strncpy(idents[2], "WCS TAN projection", 80);
 
   opt[0] = 'E';
   opt[1] = 'E';
@@ -1160,10 +1160,10 @@ int main()
   naxis[0] = 512;
   naxis[1] = 512;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   // Function types.
   memcpy(fcode[0], "Lin ", 4);
@@ -1182,9 +1182,9 @@ int main()
   nldprm[5] =  0.0;
 
   // Annotation.
-  strcpy(idents[0], "temperature of frog (\\uo\\dC)");
-  strcpy(idents[1], "distance hopped (m)");
-  strcpy(idents[2], "");
+  strncpy(idents[0], "temperature of frog (\\uo\\dC)", 80);
+  strncpy(idents[1], "distance hopped (m)", 80);
+  strncpy(idents[2], "", 80);
 
   opt[0] = ' ';
   opt[1] = ' ';
@@ -1225,8 +1225,8 @@ int main()
   }
 
   // Annotation for the right edge.
-  strcpy(idents[0], "");
-  strcpy(idents[1], "(feet)");
+  strncpy(idents[0], "", 80);
+  strncpy(idents[1], "(feet)", 80);
 
   // Set LABCTL = 12000 to label the right edge with the second coordinate
   // without redrawing the grid lines.
@@ -1245,8 +1245,8 @@ int main()
   gcode[1] = 0;
 
   // Annotation for the top edge.
-  strcpy(idents[0], "(\\uo\\dF)");
-  strcpy(idents[1], "");
+  strncpy(idents[0], "(\\uo\\dF)", 80);
+  strncpy(idents[1], "", 80);
 
   // Set LABCTL = 100 to label the top edge; Set IC = -1 to redetermine
   // the coordinate extrema.
@@ -1276,9 +1276,9 @@ int main()
   cpgswin(51900.0f, 52412.0f, 51900.0f, 57020.0f);
 
   // Annotation.
-  strcpy(idents[0], "Date started");
-  strcpy(idents[1], "Date finished");
-  strcpy(idents[2], "Calendar axes using subroutine PGLBOX");
+  strncpy(idents[0], "Date started", 80);
+  strncpy(idents[1], "Date finished", 80);
+  strncpy(idents[2], "Calendar axes using subroutine PGLBOX", 80);
 
   opt[0] = 'Y';
   opt[1] = 'Y';
@@ -1318,15 +1318,15 @@ int main()
   naxis[0] = 3;
   naxis[1] = 3;
 
-  blc[0] = 0.5;
-  blc[1] = 0.5;
-  trc[0] = naxis[0] + 0.5;
-  trc[1] = naxis[1] + 0.5;
+  blc[0] = 0.5f;
+  blc[1] = 0.5f;
+  trc[0] = (float)naxis[0] + 0.5f;
+  trc[1] = (float)naxis[1] + 0.5f;
 
   wcsini(1, 2, &wcs);
 
-  strcpy(wcs.ctype[0], "x");
-  strcpy(wcs.ctype[1], "y");
+  strncpy(wcs.ctype[0], "x", 72);
+  strncpy(wcs.ctype[1], "y", 72);
 
   // Reference pixel coordinates.
   wcs.crpix[0] = 2.0;
@@ -1341,9 +1341,9 @@ int main()
   wcs.crval[1] = 2.0;
 
   // Annotation.
-  strcpy(idents[0], "X");
-  strcpy(idents[1], "Y");
-  strcpy(idents[2], "Simple linear axes handled by pgwcsl()");
+  strncpy(idents[0], "X", 80);
+  strncpy(idents[1], "Y", 80);
+  strncpy(idents[2], "Simple linear axes handled by pgwcsl()", 80);
 
   opt[0] = ' ';
   opt[1] = ' ';

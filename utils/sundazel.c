@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: sundazel.c,v 8.6 2026/03/29 13:53:57 mcalabre Exp $
+  $Id: sundazel.c,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 *=============================================================================
 * Usage: sundazel [<option>] [<yyyymmdd>]
 *-----------------------------------------------------------------------------
@@ -157,7 +157,7 @@ int main(int argc, char **argv)
   double obslng = OBSLNG, obslat = OBSLAT, obstz = OBSTZ;
   double coord = 0.0, pole_az = 0.0, pole_el = 90.0, zlng = 180.0;
 
-  strcpy(mode, "sunset");
+  strncpy(mode, "sunset", 16);
 
   int i;
   for (i = 1; i < argc && argv[i][0] == '-'; i++) {
@@ -458,12 +458,13 @@ int sundazel(
   }
 
   long km = (jm - 14)/12;
-  double jd0 = (double)((1461L*(4800L + jy + km))/4L
-                      + (367L*(jm - 2 - 12*km))/12L
-                      - (3L*((4900L + jy + km)/100L))/4L
-                      + day - 32075L) - 0.5;
+  long kj = ((1461L*(4800L + jy + km))/4L
+           + (367L*(jm - 2 - 12*km))/12L
+           - (3L*((4900L + jy + km)/100L))/4L
+           + day - 32075L);
 
   // Number of days since epoch J2000.0.
+  double jd0 = (double)kj - 0.5;
   double D0 = jd0 - 2451545.0;
 
   // Convert observer's longitude to hour.

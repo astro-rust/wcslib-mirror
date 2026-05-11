@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,15 +19,15 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj2.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tprj2.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.
 *
 *---------------------------------------------------------------------------*/
 
-// Needed to get nanosleep() from time.h.
-#define _POSIX_C_SOURCE 199309L
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -40,21 +40,17 @@
 #include <prj.h>
 
 
+void prjplt(char pcode[4], int north, int south, struct prjprm *prj);
+
 int main()
 
 {
-  void prjplt();
-  int  status;
-  char text[80], text1[80], text2[80];
-  struct prjprm prj;
-
-
   printf("Testing WCSLIB spherical projection routines (tprj2.c)\n"
          "------------------------------------------------------\n");
 
   // List status return messages.
   printf("\nList of prj status return values:\n");
-  for (status = 1; status <= 4; status++) {
+  for (int status = 1; status <= 4; status++) {
     printf("%4d: %s.\n", status, prj_errmsg[status]);
   }
 
@@ -62,8 +58,9 @@ int main()
 
 
   // PGPLOT initialization.
-  strcpy(text, "/xwindow");
-  cpgbeg(0, text, 1, 1);
+  char devtyp[16];
+  strncpy(devtyp, "/xwindow", 16);
+  cpgbeg(0, devtyp, 1, 1);
 
   // Define pen colours.
   cpgscr(0, 0.00f, 0.00f, 0.00f);
@@ -76,15 +73,17 @@ int main()
   cpgscr(7, 0.80f, 0.50f, 0.50f);
   cpgscr(8, 0.30f, 0.50f, 0.30f);
 
-  strcpy(text1, "\n%s projection\n");
-  strcpy(text2, "\n%s projection\nParameters:");
+  char fmt1[80], fmt2[80];
+  strncpy(fmt1, "\n%s projection\n", 80);
+  strncpy(fmt2, "\n%s projection\nParameters:", 80);
 
+  struct prjprm prj;
   prjini(&prj);
 
   // AZP: zenithal/azimuthal perspective.
   prj.pv[1] =   2.0;
   prj.pv[2] =  30.0;
-  printf(text2, "Zenithal/azimuthal perspective");
+  printf(fmt2, "Zenithal/azimuthal perspective");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("AZP", 90, -90, &prj);
 
@@ -92,27 +91,27 @@ int main()
   prj.pv[1] =   2.0;
   prj.pv[2] = 210.0;
   prj.pv[3] =  60.0;
-  printf(text2, "Slant zenithal perspective");
+  printf(fmt2, "Slant zenithal perspective");
   printf("%12.5f%12.5f%12.5f\n", prj.pv[1], prj.pv[2], prj.pv[3]);
   prjplt("SZP", 90, -90, &prj);
 
   // TAN: gnomonic.
-  printf(text1, "Gnomonic");
+  printf(fmt1, "Gnomonic");
   prjplt("TAN", 90,   5, &prj);
 
   // STG: stereographic.
-  printf(text1, "Stereographic");
+  printf(fmt1, "Stereographic");
   prjplt("STG", 90, -85, &prj);
 
   // SIN: orthographic.
   prj.pv[1] = -0.3;
   prj.pv[2] =  0.5;
-  printf(text2, "Orthographic/synthesis");
+  printf(fmt2, "Orthographic/synthesis");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("SIN", 90, -90, &prj);
 
   // ARC: zenithal/azimuthal equidistant.
-  printf(text1, "Zenithal/azimuthal equidistant");
+  printf(fmt1, "Zenithal/azimuthal equidistant");
   prjplt("ARC", 90, -90, &prj);
 
   // ZPN: zenithal/azimuthal polynomial.
@@ -126,7 +125,7 @@ int main()
   prj.pv[7] = -0.00019;
   prj.pv[8] =  0.00000;
   prj.pv[9] =  0.00000;
-  printf(text2, "Zenithal/azimuthal polynomial");
+  printf(fmt2, "Zenithal/azimuthal polynomial");
   printf("%12.5f%12.5f%12.5f%12.5f%12.5f\n",
     prj.pv[0], prj.pv[1], prj.pv[2], prj.pv[3], prj.pv[4]);
   printf("           %12.5f%12.5f%12.5f%12.5f%12.5f\n",
@@ -134,110 +133,110 @@ int main()
   prjplt("ZPN", 90,  10, &prj);
 
   // ZEA: zenithal/azimuthal equal area.
-  printf(text1, "Zenithal/azimuthal equal area");
+  printf(fmt1, "Zenithal/azimuthal equal area");
   prjplt("ZEA", 90, -90, &prj);
 
   // AIR: Airy's zenithal projection.
   prj.pv[1] = 45.0;
-  printf(text2, "Airy's zenithal");
+  printf(fmt2, "Airy's zenithal");
   printf("%12.5f\n", prj.pv[1]);
   prjplt("AIR", 90, -85, &prj);
 
   // CYP: cylindrical perspective.
   prj.pv[1] = 3.0;
   prj.pv[2] = 0.8;
-  printf(text2, "Cylindrical perspective");
+  printf(fmt2, "Cylindrical perspective");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("CYP", 90, -90, &prj);
 
   // CEA: cylindrical equal area.
   prj.pv[1] = 0.75;
-  printf(text2, "Cylindrical equal area");
+  printf(fmt2, "Cylindrical equal area");
   printf("%12.5f\n", prj.pv[1]);
   prjplt("CEA", 90, -90, &prj);
 
   // CAR: plate carree.
-  printf(text1, "Plate carree");
+  printf(fmt1, "Plate carree");
   prjplt("CAR", 90, -90, &prj);
 
   // MER: Mercator's.
-  printf(text1, "Mercator's");
+  printf(fmt1, "Mercator's");
   prjplt("MER", 85, -85, &prj);
 
   // SFL: Sanson-Flamsteed.
-  printf(text1, "Sanson-Flamsteed (global sinusoid)");
+  printf(fmt1, "Sanson-Flamsteed (global sinusoid)");
   prjplt("SFL", 90, -90, &prj);
 
   // PAR: parabolic.
-  printf(text1, "Parabolic");
+  printf(fmt1, "Parabolic");
   prjplt("PAR", 90, -90, &prj);
 
   // MOL: Mollweide's projection.
-  printf(text1, "Mollweide's");
+  printf(fmt1, "Mollweide's");
   prjplt("MOL", 90, -90, &prj);
 
   // AIT: Hammer-Aitoff.
-  printf(text1, "Hammer-Aitoff");
+  printf(fmt1, "Hammer-Aitoff");
   prjplt("AIT", 90, -90, &prj);
 
   // COP: conic perspective.
   prj.pv[1] =  60.0;
   prj.pv[2] =  15.0;
-  printf(text2, "Conic perspective");
+  printf(fmt2, "Conic perspective");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("COP", 90, -25, &prj);
 
   // COE: conic equal area.
   prj.pv[1] =  60.0;
   prj.pv[2] = -15.0;
-  printf(text2, "Conic equal area");
+  printf(fmt2, "Conic equal area");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("COE", 90, -90, &prj);
 
   // COD: conic equidistant.
   prj.pv[1] = -60.0;
   prj.pv[2] =  15.0;
-  printf(text2, "Conic equidistant");
+  printf(fmt2, "Conic equidistant");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("COD", 90, -90, &prj);
 
   // COO: conic orthomorphic.
   prj.pv[1] = -60.0;
   prj.pv[2] = -15.0;
-  printf(text2, "Conic orthomorphic");
+  printf(fmt2, "Conic orthomorphic");
   printf("%12.5f%12.5f\n", prj.pv[1], prj.pv[2]);
   prjplt("COO", 85, -90, &prj);
 
   // BON: Bonne's projection.
   prj.pv[1] = 30.0;
-  printf(text2, "Bonne's");
+  printf(fmt2, "Bonne's");
   printf("%12.5f\n", prj.pv[1]);
   prjplt("BON", 90, -90, &prj);
 
   // PCO: polyconic.
-  printf(text1, "Polyconic");
+  printf(fmt1, "Polyconic");
   prjplt("PCO", 90, -90, &prj);
 
   // TSC: tangential spherical cube.
-  printf(text1, "Tangential spherical cube");
+  printf(fmt1, "Tangential spherical cube");
   prjplt("TSC", 90, -90, &prj);
 
   // CSC: COBE quadrilateralized spherical cube.
-  printf(text1, "COBE quadrilateralized spherical cube");
+  printf(fmt1, "COBE quadrilateralized spherical cube");
   prjplt("CSC", 90, -90, &prj);
 
   // QSC: quadrilateralized spherical cube.
-  printf(text1, "Quadrilateralized spherical cube");
+  printf(fmt1, "Quadrilateralized spherical cube");
   prjplt("QSC", 90, -90, &prj);
 
   // HPX: HEALPix projection.
   prj.pv[1] = 4.0;
   prj.pv[2] = 3.0;
-  printf(text1, "HEALPix");
+  printf(fmt1, "HEALPix");
   prjplt("HPX", 90, -90, &prj);
 
   // XPH: HEALPix polar, aka "butterfly" projection.
-  printf(text1, "Butterfly");
+  printf(fmt1, "Butterfly");
   prjplt("XPH", 90, -90, &prj);
 
   cpgask(0);
@@ -259,31 +258,30 @@ int main()
 *      prj       prjprm*  Projection parameters.
 *---------------------------------------------------------------------------*/
 
-void prjplt(pcode, north, south, prj)
-
-char   pcode[4];
-int    north, south;
-struct prjprm *prj;
+void prjplt(
+  char   pcode[4],
+  int    north,
+  int    south,
+  struct prjprm *prj)
 
 {
-  char   text[80];
-  int    ci, h, ilat, ilng, interrupted, len, stat[361];
-  register int j, k;
-  float  hx, hy, sx, sy, xr[512], yr[512];
-  double lat[361], lng[361], x[361], y[361];
-
-  strcpy(prj->code, pcode);
-
+  strncpy(prj->code, pcode, 4);
   printf("Plotting %s; latitudes%3d to%4d.\n", prj->code, north, south);
 
   cpgask(0);
+
+  char   text[80];
+  int    stat[361];
+  float  xr[512], yr[512];
+  double lat[361], lng[361], x[361], y[361];
 
   prjset(prj);
   if (prj->category == QUADCUBE) {
     // Draw the perimeter of the quadcube projection.
     cpgenv(-335.0f, 65.0f, -200.0f, 200.0f, 1, -2);
     cpgsci(2);
-    sprintf(text,"%s - 15 degree graticule", pcode);
+
+    snprintf(text, 80, "%s - 15 degree graticule", pcode);
     cpgtext(-340.0f, -220.0f, text);
 
     cpgsci(8);
@@ -311,7 +309,7 @@ struct prjprm *prj;
   } else {
     cpgenv(-200.0f, 200.0f, -200.0f, 200.0f, 1, -2);
     cpgsci(2);
-    sprintf(text,"%s - 15 degree graticule", pcode);
+    snprintf(text, 80, "%s - 15 degree graticule", pcode);
     cpgtext(-240.0f, -220.0f, text);
 
     if (prj->category == HEALPIX) {
@@ -319,15 +317,15 @@ struct prjprm *prj;
 
       if (strcmp(pcode, "HPX") == 0) {
         // Draw the perimeter of the HEALPix projection.
-        h = (int)(prj->pv[1] + 0.5);
-        sx = 180.0f / h;
-        sy = sx * (int)(prj->pv[2] + 1.5) / 2.0f;
+        int h = (int)(prj->pv[1] + 0.5);
+        float sx = 180.0f / h;
+        float sy = sx * (int)(prj->pv[2] + 1.5) / 2.0f;
 
-        hx = 180.0f + prj->x0;
-        hy = sy - sx - prj->y0;
+        float hx = 180.0f + prj->x0;
+        float hy = sy - sx - prj->y0;
         cpgmove(hx, hy);
 
-        for (j = 0; j < h; j++) {
+        for (int j = 0; j < h; j++) {
           hx -= sx;
           hy += sx;
           cpgdraw(hx, hy);
@@ -340,12 +338,12 @@ struct prjprm *prj;
         hx = 180.0f + prj->x0;
         hy = -sy + sx - prj->y0;
 
-        k = ((int)prj->pv[2])%2 ? 1 : -1;
+        int k = ((int)prj->pv[2])%2 ? 1 : -1;
         if (k == -1) hy -= sx;
 
         cpgmove(hx, hy);
 
-        for (j = 0; j < h; j++) {
+        for (int j = 0; j < h; j++) {
           hx -= sx;
           hy -= k*sx;
           cpgdraw(hx, hy);
@@ -356,16 +354,16 @@ struct prjprm *prj;
         }
 
       } else if (strcmp(pcode, "XPH") == 0) {
-        for (ilng = -90; ilng <= 180; ilng+=90) {
+        for (int ilng = -90; ilng <= 180; ilng+=90) {
           lng[0] = (double)ilng - 0.0001;
 
-          for (j = 0, ilat = 90; ilat >= -90; ilat--, j++) {
+          for (int j = 0, ilat = 90; ilat >= -90; ilat--, j++) {
             lat[j] = (double)ilat;
           }
 
           prj->prjs2x(prj, 1, 181, 1, 1, lng, lat, x, y, stat);
 
-          for (j = 0; j < 181; j++) {
+          for (int j = 0; j < 181; j++) {
             xr[j] = -x[j];
             yr[j] =  y[j];
           }
@@ -377,23 +375,23 @@ struct prjprm *prj;
   }
 
 
-  ci = 1;
-  for (ilng = -180; ilng <= 180; ilng+=15) {
+  int ci = 1;
+  for (int ilng = -180; ilng <= 180; ilng+=15) {
     if (++ci > 7) ci = 2;
 
     lng[0] = (double)ilng;
 
     cpgsci(ilng?ci:1);
 
-    len = north - south + 1;
-    for (j = 0, ilat = north; ilat >= south; ilat--, j++) {
+    int len = north - south + 1;
+    for (int j = 0, ilat = north; ilat >= south; ilat--, j++) {
       lat[j] = (double)ilat;
     }
 
     prj->prjs2x(prj, 1, len, 1, 1, lng, lat, x, y, stat);
 
-    k = 0;
-    for (j = 0; j < len; j++) {
+    int k = 0;
+    for (int j = 0; j < len; j++) {
       if (stat[j]) {
         if (k > 1) cpgline(k, xr, yr);
         k = 0;
@@ -420,8 +418,8 @@ struct prjprm *prj;
   }
 
   ci = 1;
-  interrupted = (prj->category == QUADCUBE || prj->category == HEALPIX);
-  for (ilat = -90; ilat <= 90; ilat += 15) {
+  int interrupted = (prj->category == QUADCUBE || prj->category == HEALPIX);
+  for (int ilat = -90; ilat <= 90; ilat += 15) {
     if (++ci > 7) ci = 2;
 
     if (ilat > north) continue;
@@ -431,14 +429,14 @@ struct prjprm *prj;
 
     cpgsci(ilat?ci:1);
 
-    for (j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
+    for (int j = 0, ilng = -180; ilng <= 180; ilng++, j++) {
       lng[j] = (double)ilng;
     }
 
     prj->prjs2x(prj, 361, 1, 1, 1, lng, lat, x, y, stat);
 
-    k = 0;
-    for (j = 0; j <= 360; j++) {
+    int k = 0;
+    for (int j = 0; j <= 360; j++) {
       if (stat[j]) {
         if (k > 1) cpgline(k, xr, yr);
         k = 0;

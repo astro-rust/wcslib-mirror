@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -776,15 +782,20 @@ date	2025.12.06.14.05.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.27;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @C source generated from wcsutrn.l by flex.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @#line 2 "wcsutrn.c"
@@ -5171,8 +5182,8 @@ static const yy_state_type yy_NUL_trans[217] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "wcsutrn.l"
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
-  Copyright (C) 1995-2025, Mark Calabretta
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
 
@@ -5191,7 +5202,7 @@ static const yy_state_type yy_NUL_trans[217] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsutrn.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+  $Id: wcsutrn.l,v 8.6.1.2 2026/04/10 03:59:44 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsutrn.l is a Flex description file containing the definition of a lexical
@@ -5574,8 +5585,8 @@ case 4:
 YY_RULE_SETUP
 #line 123 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Angstrom");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Angstrom", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5583,8 +5594,8 @@ case 5:
 YY_RULE_SETUP
 #line 129 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "arcmin");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcmin", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5592,8 +5603,8 @@ case 6:
 YY_RULE_SETUP
 #line 135 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "arcsec");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "arcsec", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5601,8 +5612,8 @@ case 7:
 YY_RULE_SETUP
 #line 141 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "beam");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "beam", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5610,8 +5621,8 @@ case 8:
 YY_RULE_SETUP
 #line 147 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "byte");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "byte", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5619,8 +5630,8 @@ case 9:
 YY_RULE_SETUP
 #line 153 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "d");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "d", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5629,8 +5640,8 @@ YY_RULE_SETUP
 #line 159 "wcsutrn.l"
 {
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 4) ? "d" : "D");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 4) ? "d" : "D", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5638,8 +5649,8 @@ case 11:
 YY_RULE_SETUP
 #line 166 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "deg");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "deg", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5647,8 +5658,8 @@ case 12:
 YY_RULE_SETUP
 #line 172 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "GHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "GHz", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5656,8 +5667,8 @@ case 13:
 YY_RULE_SETUP
 #line 178 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "h");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "h", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5666,8 +5677,8 @@ YY_RULE_SETUP
 #line 184 "wcsutrn.l"
 {
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 2) ? "h" : "H");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 2) ? "h" : "H", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5675,8 +5686,8 @@ case 15:
 YY_RULE_SETUP
 #line 191 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Hz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Hz", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5684,8 +5695,8 @@ case 16:
 YY_RULE_SETUP
 #line 197 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "kHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "kHz", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5693,8 +5704,8 @@ case 17:
 YY_RULE_SETUP
 #line 203 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Jy");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Jy", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5702,8 +5713,8 @@ case 18:
 YY_RULE_SETUP
 #line 209 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "K");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "K", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5711,8 +5722,8 @@ case 19:
 YY_RULE_SETUP
 #line 215 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "km");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "km", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5720,8 +5731,8 @@ case 20:
 YY_RULE_SETUP
 #line 221 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "m");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "m", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5729,8 +5740,8 @@ case 21:
 YY_RULE_SETUP
 #line 227 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "min");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "min", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5738,8 +5749,8 @@ case 22:
 YY_RULE_SETUP
 #line 233 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "MHz");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "MHz", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5747,8 +5758,8 @@ case 23:
 YY_RULE_SETUP
 #line 239 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "ohm");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "ohm", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5756,8 +5767,8 @@ case 24:
 YY_RULE_SETUP
 #line 245 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "Pa");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "Pa", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5765,8 +5776,8 @@ case 25:
 YY_RULE_SETUP
 #line 251 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "pixel");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "pixel", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5774,8 +5785,8 @@ case 26:
 YY_RULE_SETUP
 #line 257 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "rad");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "rad", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5783,8 +5794,8 @@ case 27:
 YY_RULE_SETUP
 #line 263 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "s");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "s", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5793,8 +5804,8 @@ YY_RULE_SETUP
 #line 269 "wcsutrn.l"
 {
 	  unsafe = 1;
-	  strcpy(orig, yytext);
-	  strcpy(subs, (ctrl & 1) ? "s" : "S");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, (ctrl & 1) ? "s" : "S", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5802,8 +5813,8 @@ case 29:
 YY_RULE_SETUP
 #line 276 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "V");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "V", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5811,8 +5822,8 @@ case 30:
 YY_RULE_SETUP
 #line 282 "wcsutrn.l"
 {
-	  strcpy(orig, yytext);
-	  strcpy(subs, "yr");
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, "yr", 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5821,8 +5832,8 @@ YY_RULE_SETUP
 #line 288 "wcsutrn.l"
 {
 	  // Not a recognized alias.
-	  strcpy(orig, yytext);
-	  strcpy(subs, orig);
+	  strncpy(orig, yytext, 80);
+	  strncpy(subs, orig, 80);
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
@@ -5832,7 +5843,7 @@ YY_RULE_SETUP
 {
 	  // Reject the alias match.
 	  strcat(orig, yytext);
-	  strcpy(subs, orig);
+	  strncpy(subs, orig, 80);
 	}
 	YY_BREAK
 case 33:
@@ -7076,6 +7087,147 @@ int wcsutrne(
   return status;
 }
 
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d4385 2
+a4386 2
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  Copyright (C) 1995-2025, Mark Calabretta
+d4405 1
+a4405 1
+  $Id: wcsutrn.l,v 8.5.1.1 2025/12/06 14:05:15 mcalabre Exp mcalabre $
+d4788 2
+a4789 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Angstrom");
+d4797 2
+a4798 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "arcmin");
+d4806 2
+a4807 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "arcsec");
+d4815 2
+a4816 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "beam");
+d4824 2
+a4825 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "byte");
+d4833 2
+a4834 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "d");
+d4843 2
+a4844 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 4) ? "d" : "D");
+d4852 2
+a4853 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "deg");
+d4861 2
+a4862 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "GHz");
+d4870 2
+a4871 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "h");
+d4880 2
+a4881 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 2) ? "h" : "H");
+d4889 2
+a4890 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Hz");
+d4898 2
+a4899 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "kHz");
+d4907 2
+a4908 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Jy");
+d4916 2
+a4917 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "K");
+d4925 2
+a4926 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "km");
+d4934 2
+a4935 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "m");
+d4943 2
+a4944 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "min");
+d4952 2
+a4953 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "MHz");
+d4961 2
+a4962 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "ohm");
+d4970 2
+a4971 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "Pa");
+d4979 2
+a4980 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "pixel");
+d4988 2
+a4989 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "rad");
+d4997 2
+a4998 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "s");
+d5007 2
+a5008 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, (ctrl & 1) ? "s" : "S");
+d5016 2
+a5017 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "V");
+d5025 2
+a5026 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, "yr");
+d5035 2
+a5036 2
+	  strcpy(orig, yytext);
+	  strcpy(subs, orig);
+d5046 1
+a5046 1
+	  strcpy(subs, orig);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d4405 1
+a4405 1
+  $Id: wcsutrn.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
 @
 
 

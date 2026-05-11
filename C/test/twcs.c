@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: twcs.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * twcs tests wcss2p() and wcsp2s() for closure on an oblique 2-D slice through
@@ -28,13 +28,15 @@
 *
 *---------------------------------------------------------------------------*/
 
+// Must be included before anything else.
+#include <wcsconfig_tests.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
 #include <wcslib.h>
-#include <wcsconfig_tests.h>
 
 
 #define NELEM 9
@@ -419,7 +421,7 @@ struct wcsprm *wcs;
   }
 
   for (int i = 0; i < NAXIS; i++) {
-    strcpy(wcs->ctype[i], &CTYPE[i][0]);
+    strncpy(wcs->ctype[i], &CTYPE[i][0], 72);
   }
 
   for (int i = 0; i < NAXIS; i++) {
@@ -471,7 +473,7 @@ int test_errors()
   // Test 2.
   wcs.flag = -1;
   status = wcsini(1, -32, &wcs);
-  nFail += check_error(&wcs, status, WCSERR_MEMORY,
+  nFail += check_error(&wcs, status, WCSERR_BAD_PARAM,
              "naxis must not be negative (got -32)");
 
   // Test 3.
@@ -482,7 +484,7 @@ int test_errors()
   // Test 4.
   const char *(multiple_cubeface[2]) = {"CUBEFACE", "CUBEFACE"};
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &multiple_cubeface[i][0]);
+    strncpy(wcs.ctype[i], &multiple_cubeface[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
@@ -493,7 +495,7 @@ int test_errors()
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &projection_code[i][0]);
+    strncpy(wcs.ctype[i], &projection_code[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,
@@ -504,7 +506,7 @@ int test_errors()
   wcs.flag = 0;
   status = wcsini(1, 2, &wcs);
   for (int i = 0; i < 2; i++) {
-    strcpy(wcs.ctype[i], &unmatched[i][0]);
+    strncpy(wcs.ctype[i], &unmatched[i][0], 72);
   }
   status = wcsset(&wcs);
   nFail += check_error(&wcs, status, WCSERR_BAD_CTYPE,

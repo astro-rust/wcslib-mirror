@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspcaips.c,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+  $Id: tspcaips.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 *=============================================================================
 *
 * tspcaips does a quick test of spcaips().  Not part of the official test
@@ -37,16 +37,15 @@ int main()
   const char *(frames[]) = {"-LSR", "-HEL", "-OBS", "    "};
 
   char ctype[9], ctypeA[9], specsys[9];
-  int  i, j, status, v1, v2, velref;
 
-  for (i = 0; i < 3; i++) {
-    for (j = 0; j < 4; j++) {
-      sprintf(ctypeA, "%s%s", ctypes[i], frames[j]);
+  for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 4; j++) {
+      snprintf(ctypeA, 9, "%s%s", ctypes[i], frames[j]);
 
-      for (v1 = 0; v1 <= 8; v1++) {
-        velref = v1;
-        for (v2 = 0; v2 < 3; v2++) {
-          status = spcaips(ctypeA, velref, ctype, specsys);
+      for (int v1 = 0; v1 <= 8; v1++) {
+        int velref = v1;
+        for (int v2 = 0; v2 < 3; v2++) {
+          int status = spcaips(ctypeA, velref, ctype, specsys);
           printf("'%s'  %3d  %2d  '%s'  '%s'\n", ctypeA, velref,
             status, ctype, specsys);
           velref += 256;

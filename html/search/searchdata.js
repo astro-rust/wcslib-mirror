@@ -1,6 +1,6 @@
 var indexSectionsWithContent =
 {
-  0: "68abcdefghijklmnopqrstuvwxyz",
+  0: "78abcdefghijklmnopqrstuvwxyz",
   1: "acdflpstw",
   2: "cdfglpstw",
   3: "abcdefhlmopqstuvwxz",
@@ -9,7 +9,7 @@ var indexSectionsWithContent =
   6: "cdflpstw",
   7: "cdflpstuw",
   8: "acdefklnoprstuw",
-  9: "68acdefilmnoprstvw"
+  9: "78acdefilmnoprstvw"
 };
 
 var indexSectionNames =

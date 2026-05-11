@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['6_0',['WCSLIB 8.6 and PGSBOX 8.6',['../index.html',1,'']]],
-  ['6_20and_20pgsbox_208_206_1',['WCSLIB 8.6 and PGSBOX 8.6',['../index.html',1,'']]]
+  ['7_0',['WCSLIB 8.7 and PGSBOX 8.7',['../index.html',1,'']]],
+  ['7_20and_20pgsbox_208_207_1',['WCSLIB 8.7 and PGSBOX 8.7',['../index.html',1,'']]]
 ];

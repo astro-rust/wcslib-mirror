@@ -1,13 +1,19 @@
-head	8.6;
+head	8.7;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.7
+date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
+branches;
+next	8.6;
+
 8.6
 date	2026.03.29.13.53.56;	author mcalabre;	state Exp;
-branches;
+branches
+	8.6.1.1;
 next	8.5;
 
 8.5
@@ -1003,19 +1009,29 @@ date	2026.03.29.13.36.17;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.6.1.1
+date	2026.03.29.14.19.26;	author mcalabre;	state Exp;
+branches;
+next	8.6.1.2;
+
+8.6.1.2
+date	2026.04.10.09.19.31;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Header file for simple utility functions used internally by WCSLIB.
 @
 
 
-8.6
+8.7
 log
-@WCSLIB 8.6
+@WCSLIB 8.7
 @
 text
 @/*============================================================================
-  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1035,10 +1051,10 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsutil.h,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+  $Id: wcsutil.h,v 8.6.1.2 2026/04/10 09:19:31 mcalabre Exp mcalabre $
 *=============================================================================
 *
-* WCSLIB 8.6 - C routines that implement the FITS World Coordinate System
+* WCSLIB 8.7 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
 *
@@ -1437,6 +1453,8 @@ text
 *   buf       char *    The buffer to write the string into.
 *
 * Given:
+*   size      size_t    Length of buf.
+*
 *   format    char *    The formatting directive, such as "%f".  This
 *                       may be any of the forms accepted by sprintf(), but
 *                       should only include a formatting directive and
@@ -1506,7 +1524,8 @@ void wcsutil_setAll(int nvec, int nelem, double *first);
 void wcsutil_setAli(int nvec, int nelem, int *first);
 void wcsutil_setBit(int nelem, const int *sel, int bits, int *array);
 char *wcsutil_fptr2str(void (*fptr)(void), char hext[19]);
-void wcsutil_double2str(char *buf, const char *format, double value);
+void wcsutil_double2str(char *buf, size_t bsize, const char *format,
+                        double value);
 int  wcsutil_str2double(const char *buf, double *value);
 int  wcsutil_str2double2(const char *buf, double *value);
 
@@ -1515,6 +1534,56 @@ int  wcsutil_str2double2(const char *buf, double *value);
 #endif
 
 #endif // WCSLIB_WCSUTIL
+@
+
+
+8.6
+log
+@WCSLIB 8.6
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.6 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsutil.h,v 8.5.1.2 2026/03/29 13:36:17 mcalabre Exp mcalabre $
+d25 1
+a25 1
+* WCSLIB 8.6 - C routines that implement the FITS World Coordinate System
+d424 2
+d495 2
+a496 1
+void wcsutil_double2str(char *buf, const char *format, double value);
+@
+
+
+8.6.1.1
+log
+@WCSLIB 8.6 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsutil.h,v 8.6 2026/03/29 13:53:56 mcalabre Exp $
+@
+
+
+8.6.1.2
+log
+@Changed argument list to wcsutil_double2str() to pass the buffer size.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsutil.h,v 8.6.1.1 2026/03/29 14:19:26 mcalabre Exp mcalabre $
+a423 2
+*   size      size_t    Length of buf.
+*
+d493 1
+a493 2
+void wcsutil_double2str(char *buf, size_t bsize, const char *format,
+                        double value);
 @
 
 
