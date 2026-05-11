@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.c,v 8.6.1.8 2026/04/21 14:13:40 mcalabre Exp $
+  $Id: dis.c,v 8.6.1.9 2026/05/11 11:28:03 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -2329,6 +2329,7 @@ static int pol2tpd(int j, struct disprm *dis)
         break;
       default:
         // Nothing.
+        break;
       }
 
     } else {

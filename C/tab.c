@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tab.c,v 8.6.1.3 2026/04/26 12:45:56 mcalabre Exp $
+  $Id: tab.c,v 8.6.1.4 2026/05/11 11:27:30 mcalabre Exp $
 *===========================================================================*/
 
 #include <limits.h>
@@ -995,6 +995,7 @@ int tabset(struct tabprm *tab)
             break;
           default:
             // Not possible.
+            break;
           }
         }
       }
