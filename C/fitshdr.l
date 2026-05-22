@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: fitshdr.l,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp $
+  $Id: fitshdr.l,v 8.7.1.2 2026/05/22 11:17:32 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner
@@ -76,6 +76,7 @@ UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]
 #include <math.h>
 #include <limits.h>
 #include <setjmp.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
