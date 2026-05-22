@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -924,6 +930,11 @@ date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.46;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Utility that converts a list of FITS header cards, one per line, into a
@@ -933,13 +944,13 @@ out newline characters.  It also pads the header to an integral number of
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @/*============================================================================
-  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -959,7 +970,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tofits.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+  $Id: tofits.c,v 8.7.1.1 2026/05/11 12:18:46 mcalabre Exp mcalabre $
 *=============================================================================
 * Usage: tofits [< <infile>] [> <outfile>]
 *-----------------------------------------------------------------------------
@@ -1045,6 +1056,31 @@ int main(int argc, char **argv)
 
   return 0;
 }
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tofits.c,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tofits.c,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

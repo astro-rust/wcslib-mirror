@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.8
+date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -914,6 +920,11 @@ date	2026.04.24.16.07.25;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program that tests the logarithmic coordinate transformation routines for
@@ -921,13 +932,13 @@ closure.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @/*============================================================================
-  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -947,7 +958,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tlog.c,v 8.6.1.2 2026/04/24 16:07:25 mcalabre Exp mcalabre $
+  $Id: tlog.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.
@@ -1049,6 +1060,31 @@ int main()
 
   return nFail;
 }
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tlog.c,v 8.6.1.2 2026/04/24 16:07:25 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tlog.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 @
 
 

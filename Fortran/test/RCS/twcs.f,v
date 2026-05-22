@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@c @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -1074,6 +1080,11 @@ date	2026.04.05.08.34.34;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program to test closure of the high-level WCSLIB coordinate transformation
@@ -1081,14 +1092,14 @@ routines.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @*=======================================================================
 *
-* WCSLIB 8.7 - an implementation of the FITS WCS standard.
+* WCSLIB 8.8 - an implementation of the FITS WCS standard.
 * Copyright (C) 1995-2026, Mark Calabretta
 *
 * This file is part of WCSLIB.
@@ -1108,7 +1119,7 @@ text
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: twcs.f,v 8.6.1.2 2026/04/05 08:34:34 mcalabre Exp mcalabre $
+* $Id: twcs.f,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 *=======================================================================
 
       PROGRAM TWCS
@@ -1572,6 +1583,31 @@ text
 
       ILEN = 0
       END
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d3 1
+a3 1
+* WCSLIB 8.7 - an implementation of the FITS WCS standard.
+d23 1
+a23 1
+* $Id: twcs.f,v 8.6.1.2 2026/04/05 08:34:34 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d23 1
+a23 1
+* $Id: twcs.f,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

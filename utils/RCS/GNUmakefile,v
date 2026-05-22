@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -909,19 +915,24 @@ date	2026.04.24.13.49.18;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.46;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU makefile for WCSLIB utilities.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for WCSLIB 8.7 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+# GNU makefile for WCSLIB 8.8 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
 #
 # Summary of the main targets
 # ---------------------------
@@ -934,12 +945,12 @@ text
 #   1: If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
 #
-#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.7
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.8
 #      sources reside in ../{pgsbox,C} (as in the distribution kit).
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 13:49:18 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.7.1.1 2026/05/11 12:18:46 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := utils
@@ -1128,6 +1139,34 @@ wcsgrid : cel.h cpgsbox.h getwcstab.h lin.h prj.h spc.h spx.h wcs.h wcserr.h \
           wcsfix.h wcshdr.h wcsprintf.h wcsutil.h
 wcsware : cel.h getwcstab.h lin.h prj.h spc.h spx.h tab.h wcs.h wcserr.h \
           wcsfix.h wcshdr.h wcsprintf.h
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+# GNU makefile for WCSLIB 8.7 utilities: fitshdr, HPXcvt, wcsgrid and wcsware.
+d15 1
+a15 1
+#   2: In compiling these utilities, this makefile assumes that the WCSLIB 8.7
+d20 1
+a20 1
+# $Id: GNUmakefile,v 8.6.1.2 2026/04/24 13:49:18 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d20 1
+a20 1
+# $Id: GNUmakefile,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

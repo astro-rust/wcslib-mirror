@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.8
+date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.10;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -864,19 +870,24 @@ date	2026.04.21.08.50.08;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Implementation of functions used for managing the wcserr struct.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @/*============================================================================
-  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -897,7 +908,7 @@ text
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.c,v 8.6.1.4 2026/04/21 08:50:08 mcalabre Exp mcalabre $
+  $Id: wcserr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -1072,6 +1083,31 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
 
   return src->status;
 }
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.7 - an implementation of the FITS WCS standard.
+d23 1
+a23 1
+  $Id: wcserr.c,v 8.6.1.4 2026/04/21 08:50:08 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d23 1
+a23 1
+  $Id: wcserr.c,v 8.7 2026/05/11 12:01:10 mcalabre Exp $
 @
 
 

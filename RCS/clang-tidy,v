@@ -1,17 +1,28 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	0.0;
 
 0.0
 date	2026.04.24.06.47.48;	author mcalabre;	state Exp;
+branches;
+next	;
+
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
 branches;
 next	;
 
@@ -22,9 +33,9 @@ symlink .clang-tidy.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @# Configuration file for clang-tidy.
@@ -51,6 +62,22 @@ ExtraArgs:
 
 UseColor: true
 @
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@@
 
 
 0.0

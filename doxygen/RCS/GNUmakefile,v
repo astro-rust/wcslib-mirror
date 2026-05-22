@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -812,19 +818,24 @@ date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU makefile for compiling WCSLIB documentation.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for building the documentation for WCSLIB 8.7
+# GNU makefile for building the documentation for WCSLIB 8.8
 #
 # Summary of the main targets
 # ---------------------------
@@ -840,7 +851,7 @@ text
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := doxygen
@@ -936,6 +947,31 @@ GNUmakefile : ../makedefs ;
 
 ../makedefs : ../makedefs.in
 	   cd .. && ./config.status
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+# GNU makefile for building the documentation for WCSLIB 8.7
+d18 1
+a18 1
+# $Id: GNUmakefile,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d18 1
+a18 1
+# $Id: GNUmakefile,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

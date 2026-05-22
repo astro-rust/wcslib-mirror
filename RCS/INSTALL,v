@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -814,19 +820,24 @@ date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Installation instructions for WCSLIB and PGSBOX.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @------------------------------------------------------------------------------
-WCSLIB 8.7 and PGSBOX 8.7 INSTALLATION
+WCSLIB 8.8 and PGSBOX 8.8 INSTALLATION
 --------------------------------------
 
 WCSLIB requires an ANSI C compiler with standard ANSI C environment, that is,
@@ -836,8 +847,8 @@ Ritchie, 2nd ed.
 If you are running a typical Linux distro and have installed WCSLIB before,
 then all you should need to do is
 
-  tar pxvf wcslib-8.7.tar.bz2
-  cd wcslib-8.7
+  tar pxvf wcslib-8.8.tar.bz2
+  cd wcslib-8.8
   make install
 
 Otherwise, read on.
@@ -846,8 +857,8 @@ Installation of WCSLIB is handled by GNU autoconf; GNU make (referred to here
 as 'gmake') must be used.  The WCSLIB distribution also includes PGSBOX (refer
 to the README file).  To unpack the tar file, type
 
-  bzcat wcslib-8.7.tar.bz2 | tar pvxf -
-  cd wcslib-8.7
+  bzcat wcslib-8.8.tar.bz2 | tar pvxf -
+  cd wcslib-8.8
 
 then if you do not need to specify any configuration options, simply run
 
@@ -929,7 +940,7 @@ The INSTALL file provided with GNU autoconf 2.53 is appended without change.
 
 Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 http://www.atnf.csiro.au/computing/software/wcs
-$Id: INSTALL,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+$Id: INSTALL,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 
 ==============================================================================
 
@@ -1161,6 +1172,39 @@ operates.
 `configure' also accepts some other, not widely useful, options.  Run
 `configure --help' for more details.
 
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+WCSLIB 8.7 and PGSBOX 8.7 INSTALLATION
+d12 2
+a13 2
+  tar pxvf wcslib-8.7.tar.bz2
+  cd wcslib-8.7
+d22 2
+a23 2
+  bzcat wcslib-8.7.tar.bz2 | tar pvxf -
+  cd wcslib-8.7
+d105 1
+a105 1
+$Id: INSTALL,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d105 1
+a105 1
+$Id: INSTALL,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

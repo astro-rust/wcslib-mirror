@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['code_20testing_20and_20verification_0',['Example code, testing and verification',['../testing.html',1,'index']]],
-  ['contents_1',['Contents',['../index.html#contents',1,'']]],
-  ['copyright_2',['Copyright',['../index.html#copyright',1,'']]]
+  ['data_20structures_0',['WCSLIB data structures',['../structs.html',1,'index']]],
+  ['deprecated_20list_1',['Deprecated List',['../deprecated.html',1,'']]],
+  ['diagnostic_20output_2',['Diagnostic output',['../diagnostics.html',1,'index']]]
 ];

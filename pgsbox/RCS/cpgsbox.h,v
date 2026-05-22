@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -919,19 +925,24 @@ date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Header file and usage notes for cpgsbox().
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @/*============================================================================
-  PGSBOX 8.7 - draw curvilinear coordinate axes for PGPLOT.
+  PGSBOX 8.8 - draw curvilinear coordinate axes for PGPLOT.
   Copyright (C) 1997-2026, Mark Calabretta
 
   This file is part of PGSBOX.
@@ -951,7 +962,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: cpgsbox.h,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+  $Id: cpgsbox.h,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * cpgsbox() and cpglbox() are C wrappers for PGSBOX and PGLBOX.  Refer to the
@@ -1038,6 +1049,31 @@ void cpglbox(
 #endif
 
 #endif // PGSBOX_CPGSBOX
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d2 1
+a2 1
+  PGSBOX 8.7 - draw curvilinear coordinate axes for PGPLOT.
+d22 1
+a22 1
+  $Id: cpgsbox.h,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: cpgsbox.h,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 

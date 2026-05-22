@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -1229,15 +1235,20 @@ date	2026.04.24.05.40.34;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU autoconf template for 'configure'.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @#-----------------------------------------------------------------------------
@@ -1245,12 +1256,12 @@ text
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: configure.ac,v 8.6.1.2 2026/04/24 05:40:34 mcalabre Exp mcalabre $
+# $Id: configure.ac,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 
-AC_INIT([WCSLIB],[8.7],[mark@@calabretta.id.au],[wcslib-8.7])
+AC_INIT([WCSLIB],[8.8],[mark@@calabretta.id.au],[wcslib-8.8])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.6.1.2 $])
+AC_REVISION([$Revision: 8.7.1.1 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -1875,6 +1886,37 @@ AC_MSG_NOTICE([Configuring files...])
 AC_CONFIG_FILES([makedefs wcslib.pc])
 AC_CONFIG_HEADERS([wcsconfig.h wcsconfig_f77.h wcsconfig_tests.h wcsconfig_utils.h])
 AC_OUTPUT
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d6 1
+a6 1
+# $Id: configure.ac,v 8.6.1.2 2026/04/24 05:40:34 mcalabre Exp mcalabre $
+d9 1
+a9 1
+AC_INIT([WCSLIB],[8.7],[mark@@calabretta.id.au],[wcslib-8.7])
+d11 1
+a11 1
+AC_REVISION([$Revision: 8.6.1.2 $])
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d6 1
+a6 1
+# $Id: configure.ac,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
+d11 1
+a11 1
+AC_REVISION([$Revision: 8.7 $])
 @
 
 

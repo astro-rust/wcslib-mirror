@@ -1,13 +1,19 @@
-head	8.7;
+head	8.8;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.8
+date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
+branches;
+next	8.7;
+
 8.7
 date	2026.05.11.12.01.11;	author mcalabre;	state Exp;
-branches;
+branches
+	8.7.1.1;
 next	8.6;
 
 8.6
@@ -819,6 +825,11 @@ date	2026.03.29.14.19.28;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.7.1.1
+date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Prototype for config.h used by configure.  config.h contains general-purpose
@@ -826,18 +837,18 @@ C preprocessor definitions.
 @
 
 
-8.7
+8.8
 log
-@WCSLIB 8.7
+@WCSLIB 8.8
 @
 text
 @/*============================================================================
 * wcsconfig.h is generated from wcsconfig.h.in by 'configure'.  It contains
-* C preprocessor macro definitions for compiling WCSLIB 8.7
+* C preprocessor macro definitions for compiling WCSLIB 8.8
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: wcsconfig.h.in,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+* $Id: wcsconfig.h.in,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 // wcslib_version() is available (as of 5.0).
@@ -851,6 +862,31 @@ text
 
 // 64-bit integer data type.
 #undef WCSLIB_INT64
+@
+
+
+8.7
+log
+@WCSLIB 8.7
+@
+text
+@d3 1
+a3 1
+* C preprocessor macro definitions for compiling WCSLIB 8.7
+d7 1
+a7 1
+* $Id: wcsconfig.h.in,v 8.6.1.1 2026/03/29 14:19:28 mcalabre Exp mcalabre $
+@
+
+
+8.7.1.1
+log
+@WCSLIB 8.7 development branch.
+@
+text
+@d7 1
+a7 1
+* $Id: wcsconfig.h.in,v 8.7 2026/05/11 12:01:11 mcalabre Exp $
 @
 
 
