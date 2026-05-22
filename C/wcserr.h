@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.h,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+  $Id: wcserr.h,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.8 - C routines that implement the FITS World Coordinate System

@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: pgsbox.f,v 8.8 2026/05/22 11:19:31 mcalabre Exp $
+* $Id: pgsbox.f,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp $
 *=======================================================================
 *
 * PGSBOX draws and labels a curvilinear coordinate grid.  The caller

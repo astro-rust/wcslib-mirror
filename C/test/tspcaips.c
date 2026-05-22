@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tspcaips.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+  $Id: tspcaips.c,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp $
 *=============================================================================
 *
 * tspcaips does a quick test of spcaips().  Not part of the official test

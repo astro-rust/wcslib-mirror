@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: dis_data.f,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+* $Id: dis_data.f,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA DIS_BLOCK_DATA

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: pgwcsl.h,v 8.8 2026/05/22 11:19:31 mcalabre Exp $
+  $Id: pgwcsl.h,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp $
 *=============================================================================
 *
 *   pgwcsl_() is an NLFUNC for PGSBOX that defines curvilinear celestial
