@@ -3,12 +3,12 @@
 #-----------------------------------------------------------------------------
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: configure.ac,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp $
+# $Id: configure.ac,v 8.8.1.2 2026/06/14 04:57:38 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 AC_INIT([WCSLIB],[8.8],[mark@calabretta.id.au],[wcslib-8.8])
 AC_PREREQ([2.71])
-AC_REVISION([$Revision: 8.8.1.1 $])
+AC_REVISION([$Revision: 8.8.1.2 $])
 AC_SUBST([PACKAGE_VERSION])
 AC_DEFINE_UNQUOTED([WCSLIB_VERSION], [$PACKAGE_VERSION], [Define wcslib version])
 
@@ -105,7 +105,7 @@ fi
 # as stdio.h is included in the generated C code before any part of the
 # description.  See fileno(3) and feature_test_macros(7).
 if test "x$ac_cv_c_compiler_gnu" = xyes ; then
-  FLFLAGS="$FLFLAGS -D_POSIX_C_SOURCE=1"
+  FLFLAGS="$FLFLAGS -D_POSIX_C_SOURCE=200112L"
 fi
 AC_SUBST([FLFLAGS])
 
