@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.h,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp $
+  $Id: dis.h,v 8.8.1.2 2026/06/17 14:30:29 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.8 - C routines that implement the FITS World Coordinate System
@@ -75,6 +75,8 @@
 * supported.  The TPV projection, originally proposed in a draft of WCS Paper
 * II, consists of a TAN projection with sequent polynomial distortion, the
 * coefficients of which are encoded in PVi_ma keyrecords.  Full details may be
+* found at
+*
 =   http://fits.gsfc.nasa.gov/registry/tpvwcs/tpv.html
 *
 * Internally, wcsset() changes TPV to a TAN projection, translates the PVi_ma
