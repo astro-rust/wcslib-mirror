@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp $
+  $Id: wcshdr.c,v 8.8.1.2 2026/06/17 09:17:19 mcalabre Exp $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -1739,7 +1739,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             snprintf(comment, 128, "%dth", jhat+1);
           }
 
-          snprintf(comment, 128+strlen(comment),
+          snprintf(comment+strlen(comment), 128-strlen(comment),
             " independent variable: axis %d",
             axmap[jhat]+1);
           if (dotpd) {
@@ -1747,7 +1747,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             cp = axid;
             if (!direct) cp++;
             if (doaux) cp += 3;
-            snprintf(comment, 128-strlen(comment), " (= %c)", cp[jhat]);
+            snprintf(comment+strlen(comment), 128-strlen(comment), " (= %c)",
+              cp[jhat]);
           }
 
           wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
