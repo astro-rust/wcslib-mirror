@@ -19,7 +19,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: spx_data.f,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
+* $Id: spx_data.f,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 *=======================================================================
 
       BLOCK DATA SPX_BLOCK_DATA

@@ -19,7 +19,7 @@
 !
 ! Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 ! http://www.atnf.csiro.au/computing/software/wcs
-! $Id: prj_bindc.f90,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
+! $Id: prj_bindc.f90,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 !=============================================================================
 
 INTEGER FUNCTION PRJPTC (PRJ, WHAT, VALUE, M)

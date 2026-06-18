@@ -10253,7 +10253,7 @@ static const yy_state_type yy_NUL_trans[551] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: fitshdr.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: fitshdr.c,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp $
 *=============================================================================
 *
 * fitshdr.l is a Flex description file containing a lexical scanner

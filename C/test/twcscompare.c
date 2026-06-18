@@ -20,7 +20,7 @@
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO,
      and: Michael Droetboom, Space Telescope Science Institute
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcscompare.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: twcscompare.c,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 *=============================================================================
 *
 * Test wcscompare().

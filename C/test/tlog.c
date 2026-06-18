@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tlog.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: tlog.c,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 *=============================================================================
 *
 *   tlog tests the logarithmic coordinate transformation routines for closure.

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: HPXcvt.c,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
+  $Id: HPXcvt.c,v 8.9.1.1 2026/06/18 13:21:07 mcalabre Exp $
 *=============================================================================
 * Usage: HPXcvt [-C<col>] [-c<sys>] [-n|-r] [-q<quad>] [-x<n|s>]
 *               [<infile> [<outfile>]]

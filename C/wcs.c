@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcs.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: wcs.c,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>

@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tcel1.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: tcel1.c,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 *=============================================================================
 *
 * tcel1 tests the spherical projection driver routines supplied with WCSLIB by

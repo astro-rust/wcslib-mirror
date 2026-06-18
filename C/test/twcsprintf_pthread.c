@@ -18,7 +18,7 @@
   along with WCSLIB.  If not, see http://www.gnu.org/licenses.
 
   Original author: Thomas Robitaille, The Astropy Project.
-  $Id: twcsprintf_pthread.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+  $Id: twcsprintf_pthread.c,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
 *=============================================================================
 * twcsprintf tests the inherent thread-safety of wcsprintf() when output is
 * directed to an internal string buffer using thread-local storage (TLS).
