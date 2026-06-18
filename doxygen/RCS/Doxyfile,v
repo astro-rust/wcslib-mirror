@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.9
+date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -1148,15 +1154,25 @@ date	2026.05.22.11.14.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.16;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.17.14.29.25;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Configuration settings used by 'doxygen' for generating WCSLIB documentation.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @# Doxyfile 1.17.0
@@ -1209,7 +1225,7 @@ PROJECT_NAME           = WCSLIB
 # could be handy for archiving the generated documentation or if some version
 # control system is used.
 
-PROJECT_NUMBER         = 8.8
+PROJECT_NUMBER         = 8.9
 
 # Using the PROJECT_BRIEF tag one can provide an optional one line description
 # for a project that appears at the top of each page and should give viewers a
@@ -4167,6 +4183,36 @@ MSCGEN_TOOL            =
 # command).
 
 MSCFILE_DIRS           =
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d51 1
+a51 1
+PROJECT_NUMBER         = 8.8
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@@
+
+
+8.8.1.2
+log
+@Upped PROJECT_NUMBER to 8.9.
+@
+text
+@d51 1
+a51 1
+PROJECT_NUMBER         = 8.9
 @
 
 

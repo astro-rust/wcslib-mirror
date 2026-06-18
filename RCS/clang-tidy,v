@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.9
+date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -26,6 +32,11 @@ date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @YAML format file containging options for clang-tidy, implemented via
@@ -33,9 +44,9 @@ symlink .clang-tidy.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @# Configuration file for clang-tidy.
@@ -62,6 +73,22 @@ ExtraArgs:
 
 UseColor: true
 @
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@@
 
 
 8.7

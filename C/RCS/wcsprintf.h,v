@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -855,19 +861,29 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.14.15.54.27;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Functions based on stdio that handle output for WCSLIB.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -887,10 +903,10 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsprintf.h,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: wcsprintf.h,v 8.8.1.2 2026/06/14 15:54:27 mcalabre Exp mcalabre $
 *=============================================================================
 *
-* WCSLIB 8.8 - C routines that implement the FITS World Coordinate System
+* WCSLIB 8.9 - C routines that implement the FITS World Coordinate System
 * (WCS) standard.  Refer to the README file provided with WCSLIB for an
 * overview of the library.
 *
@@ -952,9 +968,17 @@ text
 *   wcsout    FILE*     Pointer to an output stream that has been opened for
 *                       writing, e.g. by the fopen() stdio library function,
 *                       or one of the predefined stdio output streams - stdout
-*                       and stderr.  If zero (NULL), output is written to an
-*                       internally-allocated string buffer, the address of
-*                       which may be obtained by wcsprintf_buf().
+*                       and stderr.
+*
+*                       If zero (NULL), output is written to an internally-
+*                       allocated string buffer, the address of which may be
+*                       obtained by wcsprintf_buf().  In threaded execution,
+*                       thread-local storage (TLS) is used for the buffer and
+*                       its indices and this may be used to aggregate messages
+*                       for each thread prior to output.  The buffer must be
+*                       freed prior to the termination of the thread by
+*                       calling wcsprintf_set() with a valid FILE*, e.g.
+*                       stdout.
 *
 * Function return value:
 *             int       Status return value:
@@ -971,7 +995,8 @@ text
 *                       Address of the internal string buffer.  The user may
 *                       free this buffer by calling wcsprintf_set() with a
 *                       valid FILE*, e.g. stdout.  The free() stdlib library
-*                       function must NOT be invoked on this const pointer.
+*                       function must NOT be invoked directly on this const
+*                       pointer.
 *
 *
 * WCSPRINTF_PTR() macro - Print addresses in a consistent way
@@ -1016,6 +1041,72 @@ const char *wcsprintf_buf(void);
 #endif
 
 #endif // WCSLIB_WCSPRINTF
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsprintf.h,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+d25 1
+a25 1
+* WCSLIB 8.8 - C routines that implement the FITS World Coordinate System
+d87 11
+a97 3
+*                       and stderr.  If zero (NULL), output is written to an
+*                       internally-allocated string buffer, the address of
+*                       which may be obtained by wcsprintf_buf().
+d114 2
+a115 1
+*                       function must NOT be invoked on this const pointer.
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.h,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@Augmented the prologue comments for wcsprintf_set() to explain that thread-
+local storage is used for the internally-allocated string buffer and that
+this must be freed prior to termination of the thread.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.h,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+d87 3
+a89 11
+*                       and stderr.
+*
+*                       If zero (NULL), output is written to an internally-
+*                       allocated string buffer, the address of which may be
+*                       obtained by wcsprintf_buf().  In threaded execution,
+*                       thread-local storage (TLS) is used for the buffer and
+*                       its indices and this may be used to aggregate messages
+*                       for each thread prior to output.  The buffer must be
+*                       freed prior to the termination of the thread by
+*                       calling wcsprintf_set() with a valid FILE*, e.g.
+*                       stdout.
+d106 1
+a106 2
+*                       function must NOT be invoked directly on this const
+*                       pointer.
 @
 
 

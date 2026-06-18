@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.9
+date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.31;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -1138,18 +1144,28 @@ date	2026.05.11.12.18.45;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.16;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.18.12.53.16;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @The introduction and additional sections of the doxygen manual.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
-@/** @@mainpage WCSLIB 8.8 and PGSBOX 8.8
+@/** @@mainpage WCSLIB 8.9 and PGSBOX 8.9
 
 @@image html Bonne.gif "Bonne's projection"
 
@@ -1172,7 +1188,7 @@ text
 @@section copyright Copyright
 
 @@verbatim
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   WCSLIB is free software: you can redistribute it and/or modify it under the
@@ -1192,7 +1208,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: mainpage.dox,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
+  $Id: mainpage.dox,v 8.8.1.2 2026/06/18 12:53:16 mcalabre Exp mcalabre $
 @@endverbatim
 */
 
@@ -1930,10 +1946,10 @@ WCSLIB is thread-safe as long as the following provisos are observed:
   wcsset(), linset(), disset(), tabset(), spcset(), celset(), and prjset().
 
   Once the structs have been set up they essentially become read-only objects
-  as far as the WCSLIB routines are concerned.  This must be done once and for
-  all before threaded execution commences.  Note that the setup routines
-  themselves are not thread-safe unless the struct has been put into "bypass"
-  mode.
+  as far as the WCSLIB routines are concerned (except if wcserr is used, see
+  below).  This must be done once and for all before threaded execution
+  commences.  Note that the setup routines themselves are not thread-safe
+  unless the struct has been put into "bypass" mode.
 
   Thus, if, for some reason, calls to a setup routine, for example wcsset(),
   can't be avoided during threaded execution, then the struct must be put into
@@ -1946,15 +1962,33 @@ WCSLIB is thread-safe as long as the following provisos are observed:
   This, of course, must be done during non-threaded execution.  See also
   wcsenq().
 
+- If wcserr is enabled, its usage is only thread-safe if WCSLIB is compiled
+  with C11 or later.  C11 provides a simple spinlock via the stdatomic
+  functions.  Without it, two threads may attempt simultaneously to operate on
+  the shared wcserr struct, i.e. to set, clear, or copy it, leading to race
+  conditions and potentially segfaults.
+
+  wcserr_enable() itself sets a static variable and so is not thread-safe.
+  However, the error reporting facility is not intended to be used
+  dynamically.  If detailed error messages are required, enable wcserr when
+  execution starts and don't change it.
+
+- wcsprintf uses thread-local storage (TLS) for its module static variables
+  when output is directed to an internal buffer, as when wcsprintf_set() is
+  called with a NULL pointer.  That is, messages are collected by each thread
+  in its own internal string buffer.  The contents of the buffer must be used,
+  e.g. printed to stdout, before the thread terminates, at which time the
+  buffer is deleted.
+
 - The low-level routines wcsnpv(), wcsnps(), and disndp() are not thread-safe,
   but they are not used within WCSLIB itself other than to get (not set) the
   values of the global variables NPVMAX, NPSMAX, and NDPMAX.
 
   wcsinit(), lininit, lindist(), and disinit() only do so to get default
   values if the relevant parameters are not provided as function arguments.
-  Note that wcsini() invokes wcsinit() with defaults which cause this
-  behavior, as does linini() invoking lininit(), lindis() invoking lindist(),
-  and disini() invoking disinit().
+  Note that wcsini() invokes wcsinit() with defaults that cause this behavior,
+  as does linini() invoking lininit(), lindis() invoking lindist(), and
+  disini() invoking disinit().
 
   The preset values of NPVMAX(=64), NPSMAX(=8), and NDPMAX(=256) are large
   enough to cover most practical cases.  However, it may be desirable to
@@ -1962,11 +1996,6 @@ WCSLIB is thread-safe as long as the following provisos are observed:
   thread-safety is an issue, then use wcsinit() and disinit() instead with the
   relevant values specified.  This is what WCSLIB routines, such as the header
   parsers wcspih() and wcsbth(), do to avoid wasting memory.
-
-- wcserr_enable() sets a static variable and so is not thread-safe.  However,
-  the error reporting facility is not intended to be used dynamically.  If
-  detailed error messages are required, enable wcserr when execution starts
-  and don't change it.
 
 - The Flex scanners were made reentrant at release 5.18 and consequently
   should be thread-safe.  This was achieved by rewriting them as thin wrappers
@@ -2443,6 +2472,95 @@ them:
   libwcs.so.5.5
 @@endverbatim
 */
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d1 1
+a1 1
+/** @@mainpage WCSLIB 8.8 and PGSBOX 8.8
+d24 1
+a24 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d44 1
+a44 1
+  $Id: mainpage.dox,v 8.7.1.1 2026/05/11 12:18:45 mcalabre Exp mcalabre $
+d782 4
+a785 4
+  as far as the WCSLIB routines are concerned.  This must be done once and for
+  all before threaded execution commences.  Note that the setup routines
+  themselves are not thread-safe unless the struct has been put into "bypass"
+  mode.
+d798 18
+d822 3
+a824 3
+  Note that wcsini() invokes wcsinit() with defaults which cause this
+  behavior, as does linini() invoking lininit(), lindis() invoking lindist(),
+  and disini() invoking disinit().
+a831 5
+
+- wcserr_enable() sets a static variable and so is not thread-safe.  However,
+  the error reporting facility is not intended to be used dynamically.  If
+  detailed error messages are required, enable wcserr when execution starts
+  and don't change it.
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d44 1
+a44 1
+  $Id: mainpage.dox,v 8.8 2026/05/22 11:19:31 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@Updated the section on thread-safety in light of recent changes to wcserr
+and wcsprintf.
+@
+text
+@d44 1
+a44 1
+  $Id: mainpage.dox,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp mcalabre $
+d782 4
+a785 4
+  as far as the WCSLIB routines are concerned (except if wcserr is used, see
+  below).  This must be done once and for all before threaded execution
+  commences.  Note that the setup routines themselves are not thread-safe
+  unless the struct has been put into "bypass" mode.
+a797 18
+- If wcserr is enabled, its usage is only thread-safe if WCSLIB is compiled
+  with C11 or later.  C11 provides a simple spinlock via the stdatomic
+  functions.  Without it, two threads may attempt simultaneously to operate on
+  the shared wcserr struct, i.e. to set, clear, or copy it, leading to race
+  conditions and potentially segfaults.
+
+  wcserr_enable() itself sets a static variable and so is not thread-safe.
+  However, the error reporting facility is not intended to be used
+  dynamically.  If detailed error messages are required, enable wcserr when
+  execution starts and don't change it.
+
+- wcsprintf uses thread-local storage (TLS) for its module static variables
+  when output is directed to an internal buffer, as when wcsprintf_set() is
+  called with a NULL pointer.  That is, messages are collected by each thread
+  in its own internal string buffer.  The contents of the buffer must be used,
+  e.g. printed to stdout, before the thread terminates, at which time the
+  buffer is deleted.
+
+d804 3
+a806 3
+  Note that wcsini() invokes wcsinit() with defaults that cause this behavior,
+  as does linini() invoking lininit(), lindis() invoking lindist(), and
+  disini() invoking disinit().
+d814 5
 @
 
 

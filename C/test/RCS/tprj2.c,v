@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -1040,6 +1046,11 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program to test the WCSLIB spherical projection routines by plotting test grids
@@ -1047,13 +1058,13 @@ desc
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1073,7 +1084,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj2.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: tprj2.c,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tproj2 tests projection routines by plotting test graticules using PGPLOT.
@@ -1528,6 +1539,31 @@ void prjplt(
 
   return;
 }
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tprj2.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tprj2.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
 @
 
 

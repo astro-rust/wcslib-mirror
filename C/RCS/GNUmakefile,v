@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -1385,19 +1391,29 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.14.15.53.24;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU makefile for WCSLIB.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile for building WCSLIB 8.8 and its test suite.
+# GNU makefile for building WCSLIB 8.9 and its test suite.
 #
 # Summary of the main targets
 # ---------------------------
@@ -1429,7 +1445,7 @@ text
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: GNUmakefile,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+# $Id: GNUmakefile,v 8.8.1.2 2026/06/14 15:53:24 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Get configure settings.
 SUBDIR := C
@@ -1481,7 +1497,7 @@ TEST_P := tspc tprj2 tcel1 tcel2 ttab2 ttab3 twcsmix
 TEST_B := tpih2
 
 # Test programs for POSIX threads.
-TEST_T := tpih_pthread twcs_pthread
+TEST_T := tpih_pthread twcs_pthread twcsprintf_pthread
 
 # Test programs that are compiled but not automatically exercised.
 TEST_X := tsphdpa twcshdr
@@ -1972,6 +1988,48 @@ run_tpih1 run_tpih1_cfitsio : pih.fits
 run_tpih2 run_tpih2_cfitsio : pih.fits
 run_twcslint : wcslint.fits
 run_twcs_locale : pih.fits
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+# GNU makefile for building WCSLIB 8.8 and its test suite.
+d34 1
+a34 1
+# $Id: GNUmakefile,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+d86 1
+a86 1
+TEST_T := tpih_pthread twcs_pthread
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d34 1
+a34 1
+# $Id: GNUmakefile,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@Added twcsprintf_pthread to TEST_T.
+@
+text
+@d34 1
+a34 1
+# $Id: GNUmakefile,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+d86 1
+a86 1
+TEST_T := tpih_pthread twcs_pthread twcsprintf_pthread
 @
 
 

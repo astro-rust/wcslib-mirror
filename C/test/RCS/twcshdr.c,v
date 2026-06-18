@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -940,19 +946,24 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Utility program for verifying WCS headers (uses CFITSIO).
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -972,7 +983,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcshdr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: twcshdr.c,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * twcshdr illustrates the steps required to read WCS information (including
@@ -1204,6 +1215,31 @@ int main(int argc, char *argv[])
 
   return 0;
 }
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: twcshdr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: twcshdr.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
 @
 
 

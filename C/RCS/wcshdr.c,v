@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -1205,6 +1211,16 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.17.09.17.19;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Service functions for the FITS WCS header parsing routines (which are
@@ -1212,13 +1228,13 @@ implemented elsewhere in Flex description files).
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1238,7 +1254,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcshdr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: wcshdr.c,v 8.8.1.2 2026/06/17 09:17:19 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <ctype.h>
@@ -2958,7 +2974,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             snprintf(comment, 128, "%dth", jhat+1);
           }
 
-          snprintf(comment, 128+strlen(comment),
+          snprintf(comment+strlen(comment), 128-strlen(comment),
             " independent variable: axis %d",
             axmap[jhat]+1);
           if (dotpd) {
@@ -2966,7 +2982,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
             cp = axid;
             if (!direct) cp++;
             if (doaux) cp += 3;
-            snprintf(comment, 128-strlen(comment), " (= %c)", cp[jhat]);
+            snprintf(comment+strlen(comment), 128-strlen(comment), " (= %c)",
+              cp[jhat]);
           }
 
           wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
@@ -3548,6 +3565,56 @@ static void wcshdo_util(
       keycomment);
   }
 }
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcshdr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+d1742 1
+a1742 1
+          snprintf(comment, 128+strlen(comment),
+d1750 2
+a1751 1
+            snprintf(comment, 128-strlen(comment), " (= %c)", cp[jhat]);
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcshdr.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@In wcshdo(), fixed a bug introduced in the last release in converting from
+sprintf() to snprintf() when writing the keycomment for AXIS.jhat.
+@
+text
+@d22 1
+a22 1
+  $Id: wcshdr.c,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+d1742 1
+a1742 1
+          snprintf(comment+strlen(comment), 128-strlen(comment),
+d1750 1
+a1750 2
+            snprintf(comment+strlen(comment), 128-strlen(comment), " (= %c)",
+              cp[jhat]);
 @
 
 

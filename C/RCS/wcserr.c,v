@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -875,19 +881,29 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.17.14.05.50;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Implementation of functions used for managing the wcserr struct.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -908,7 +924,7 @@ text
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   Module author: Michael Droettboom
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcserr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: wcserr.c,v 8.8.1.2 2026/06/17 14:05:50 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -918,6 +934,23 @@ text
 
 #include "wcserr.h"
 #include "wcsprintf.h"
+
+// Serialise access in threaded execution via a single process-wide spinlock
+// using stdatomic's mandatory atomic_flag, native to C11.
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L && \
+    !defined(__STDC_NO_ATOMICS__)
+#  include <stdatomic.h>
+   static atomic_flag wcserr_spinlock = ATOMIC_FLAG_INIT;
+#  define WCSERR_LOCK() \
+     while (atomic_flag_test_and_set_explicit(&wcserr_spinlock, \
+                                              memory_order_acquire)) {}
+#  define WCSERR_UNLOCK() \
+     atomic_flag_clear_explicit(&wcserr_spinlock, memory_order_release)
+#else
+// Default to no-op for pre-C11 compilers, thread conflicts remain unhandled.
+#  define WCSERR_LOCK()   ((void)0)
+#  define WCSERR_UNLOCK() ((void)0)
+#endif
 
 static int wcserr_enabled = 0;
 
@@ -989,6 +1022,7 @@ int wcserr_prt(const struct wcserr *err, const char *prefix)
 int wcserr_clear(struct wcserr **errp)
 
 {
+  WCSERR_LOCK();
   if (errp && *errp) {
     if ((*errp)->msg) {
       free((*errp)->msg);
@@ -996,6 +1030,7 @@ int wcserr_clear(struct wcserr **errp)
     free(*errp);
     *errp = 0x0;
   }
+  WCSERR_UNLOCK();
 
   return 0;
 }
@@ -1017,6 +1052,8 @@ int wcserr_set(
   if (errp == 0x0) {
     return status;
   }
+
+  WCSERR_LOCK();
   struct wcserr *err = *errp;
 
   if (status) {
@@ -1025,7 +1062,13 @@ int wcserr_set(
     }
 
     if (err == 0x0) {
+      WCSERR_UNLOCK();
       return status;
+    }
+
+    // Free any previous message buffer to avoid leaking it.
+    if (err->msg) {
+      free(err->msg);
     }
 
     err->status   = status;
@@ -1041,7 +1084,13 @@ int wcserr_set(
     va_end(argp);
 
     if (msglen <= 0 || (err->msg = malloc(msglen)) == 0x0) {
-      wcserr_clear(errp);
+      // Inline wcserr_clear to avoid reacquiring the lock.
+      if (err->msg) {
+        free(err->msg);
+      }
+      free(err);
+      *errp = 0x0;
+      WCSERR_UNLOCK();
       return status;
     }
 
@@ -1051,10 +1100,16 @@ int wcserr_set(
     va_end(argp);
 
     if (msglen < 0) {
-      wcserr_clear(errp);
+      // Inline wcserr_clear to avoid reacquiring the lock.
+      if (err->msg) {
+        free(err->msg);
+      }
+      free(err);
+      *errp = 0x0;
     }
   }
 
+  WCSERR_UNLOCK();
   return status;
 }
 
@@ -1070,6 +1125,9 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
     return 0;
   }
 
+  WCSERR_LOCK();
+  int status = src->status;
+
   if (dst) {
     memcpy(dst, src, sizeof(struct wcserr));
 
@@ -1080,9 +1138,134 @@ int wcserr_copy(const struct wcserr *src, struct wcserr *dst)
       }
     }
   }
+  WCSERR_UNLOCK();
 
-  return src->status;
+  return status;
 }
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d23 1
+a23 1
+  $Id: wcserr.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+d34 17
+d121 1
+d129 1
+d151 2
+d161 1
+d165 5
+d183 7
+a189 1
+      wcserr_clear(errp);
+d199 6
+a204 1
+      wcserr_clear(errp);
+d208 1
+d224 3
+d237 1
+d239 1
+a239 1
+  return src->status;
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d23 1
+a23 1
+  $Id: wcserr.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@Conflicts may arise among threads that share a struct containing a wcserr
+struct (namely celprm, disprm, linprm, prjprm, spcprm, spxprm, tabprm, and
+wcsprm).  Two threads may attempt simultaneously to operate on the shared
+ wcserr struct, i.e. to set, clear, or copy it, leading to race conditions
+and potentially segfaults if one thread attempts to read a wcserr struct
+that is in the process of being cleared by another.  The solution consists
+of a simple locking mechanism - a spinlock native to C11, provided by
+stdatomic.h - implemented as a pre-processor macro.  For C99, the macro
+defaults to a no-op, which means that the problem persists.  Consequently,
+C11 is now required for thread-safe execution if wcserr is used.
+@
+text
+@d23 1
+a23 1
+  $Id: wcserr.c,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+a33 17
+// Serialise access in threaded execution via a single process-wide spinlock
+// using stdatomic's mandatory atomic_flag, native to C11.
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L && \
+    !defined(__STDC_NO_ATOMICS__)
+#  include <stdatomic.h>
+   static atomic_flag wcserr_spinlock = ATOMIC_FLAG_INIT;
+#  define WCSERR_LOCK() \
+     while (atomic_flag_test_and_set_explicit(&wcserr_spinlock, \
+                                              memory_order_acquire)) {}
+#  define WCSERR_UNLOCK() \
+     atomic_flag_clear_explicit(&wcserr_spinlock, memory_order_release)
+#else
+// Default to no-op for pre-C11 compilers, thread conflicts remain unhandled.
+#  define WCSERR_LOCK()   ((void)0)
+#  define WCSERR_UNLOCK() ((void)0)
+#endif
+
+a103 1
+  WCSERR_LOCK();
+a110 1
+  WCSERR_UNLOCK();
+a131 2
+
+  WCSERR_LOCK();
+a139 1
+      WCSERR_UNLOCK();
+a142 5
+    // Free any previous message buffer to avoid leaking it.
+    if (err->msg) {
+      free(err->msg);
+    }
+
+d156 1
+a156 7
+      // Inline wcserr_clear to avoid reacquiring the lock.
+      if (err->msg) {
+        free(err->msg);
+      }
+      free(err);
+      *errp = 0x0;
+      WCSERR_UNLOCK();
+d166 1
+a166 6
+      // Inline wcserr_clear to avoid reacquiring the lock.
+      if (err->msg) {
+        free(err->msg);
+      }
+      free(err);
+      *errp = 0x0;
+a169 1
+  WCSERR_UNLOCK();
+a184 3
+  WCSERR_LOCK();
+  int status = src->status;
+
+a194 1
+  WCSERR_UNLOCK();
+d196 1
+a196 1
+  return status;
 @
 
 

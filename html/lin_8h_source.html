@@ -27,7 +27,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">WCSLIB<span id="projectnumber">&#160;8.8</span>
+   <div id="projectname">WCSLIB<span id="projectnumber">&#160;8.9</span>
    </div>
   </td>
  </tr>
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </div><!--header-->
 <div class="contents">
 <a href="lin_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="comment">/*============================================================================</span></div>
-<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">  WCSLIB 8.8 - an implementation of the FITS WCS standard.</span></div>
+<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="comment">  WCSLIB 8.9 - an implementation of the FITS WCS standard.</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="comment">  Copyright (C) 1995-2026, Mark Calabretta</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="comment"></span> </div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">  This file is part of WCSLIB.</span></div>
@@ -126,10 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span><span class="comment"></span> </div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="comment">  Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.</span></div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">  http://www.atnf.csiro.au/computing/software/wcs</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">  $Id: lin.h,v 8.8 2026/05/22 11:19:30 mcalabre Exp $</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">  $Id: lin.h,v 8.9 2026/06/18 13:00:03 mcalabre Exp $</span></div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">*=============================================================================</span></div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span><span class="comment">*</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">* WCSLIB 8.8 - C routines that implement the FITS World Coordinate System</span></div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span><span class="comment">* WCSLIB 8.9 - C routines that implement the FITS World Coordinate System</span></div>
 <div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="comment">* (WCS) standard.  Refer to the README file provided with WCSLIB for an</span></div>
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span><span class="comment">* overview of the library.</span></div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span><span class="comment">*</span></div>
@@ -951,10 +951,10 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="ttc" id="alin_8h_html_ae4947608476c198ad27759d1e562d655"><div class="ttname"><a href="lin_8h.html#ae4947608476c198ad27759d1e562d655">linp2x</a></div><div class="ttdeci">int linp2x(struct linprm *lin, int ncoord, int nelem, const double pixcrd[], double imgcrd[])</div><div class="ttdoc">Pixel-to-world linear transformation.</div></div>
 <div class="ttc" id="alin_8h_html_aef9ead7c6ea6ab08f3ba3fc6a1c30303"><div class="ttname"><a href="lin_8h.html#aef9ead7c6ea6ab08f3ba3fc6a1c30303">linfree</a></div><div class="ttdeci">int linfree(struct linprm *lin)</div><div class="ttdoc">Destructor for the linprm struct.</div></div>
 <div class="ttc" id="alin_8h_html_afa85e4b255b144d2b806f51be0d36be2"><div class="ttname"><a href="lin_8h.html#afa85e4b255b144d2b806f51be0d36be2">lininit</a></div><div class="ttdeci">int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)</div><div class="ttdoc">Default constructor for the linprm struct.</div></div>
-<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition</b> dis.h:1127</div></div>
-<div class="ttc" id="astructdisprm_html_a201bc2948f326bbed9a0e1f818720ef9"><div class="ttname"><a href="structdisprm.html#a201bc2948f326bbed9a0e1f818720ef9">disprm::naxis</a></div><div class="ttdeci">int naxis</div><div class="ttdef"><b>Definition</b> dis.h:1134</div></div>
-<div class="ttc" id="astructdisprm_html_a6307557409cf4679a176f16b7dc14b7f"><div class="ttname"><a href="structdisprm.html#a6307557409cf4679a176f16b7dc14b7f">disprm::ndpmax</a></div><div class="ttdeci">int ndpmax</div><div class="ttdef"><b>Definition</b> dis.h:1138</div></div>
-<div class="ttc" id="astructdisprm_html_aad1ee19803355e3e27187b2733657cbe"><div class="ttname"><a href="structdisprm.html#aad1ee19803355e3e27187b2733657cbe">disprm::maxdis</a></div><div class="ttdeci">double * maxdis</div><div class="ttdef"><b>Definition</b> dis.h:1141</div></div>
+<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition</b> dis.h:1129</div></div>
+<div class="ttc" id="astructdisprm_html_a201bc2948f326bbed9a0e1f818720ef9"><div class="ttname"><a href="structdisprm.html#a201bc2948f326bbed9a0e1f818720ef9">disprm::naxis</a></div><div class="ttdeci">int naxis</div><div class="ttdef"><b>Definition</b> dis.h:1136</div></div>
+<div class="ttc" id="astructdisprm_html_a6307557409cf4679a176f16b7dc14b7f"><div class="ttname"><a href="structdisprm.html#a6307557409cf4679a176f16b7dc14b7f">disprm::ndpmax</a></div><div class="ttdeci">int ndpmax</div><div class="ttdef"><b>Definition</b> dis.h:1140</div></div>
+<div class="ttc" id="astructdisprm_html_aad1ee19803355e3e27187b2733657cbe"><div class="ttname"><a href="structdisprm.html#aad1ee19803355e3e27187b2733657cbe">disprm::maxdis</a></div><div class="ttdeci">double * maxdis</div><div class="ttdef"><b>Definition</b> dis.h:1143</div></div>
 <div class="ttc" id="astructlinprm_html"><div class="ttname"><a href="structlinprm.html">linprm</a></div><div class="ttdoc">Linear transformation parameters.</div><div class="ttdef"><b>Definition</b> lin.h:719</div></div>
 <div class="ttc" id="astructlinprm_html_a317f2fd1c25009017882db3990f20cd9"><div class="ttname"><a href="structlinprm.html#a317f2fd1c25009017882db3990f20cd9">linprm::disseq</a></div><div class="ttdeci">struct disprm * disseq</div><div class="ttdef"><b>Definition</b> lin.h:731</div></div>
 <div class="ttc" id="astructlinprm_html_a41bfd43ce4b128076e9f481ccc74739b"><div class="ttname"><a href="structlinprm.html#a41bfd43ce4b128076e9f481ccc74739b">linprm::dispre</a></div><div class="ttdeci">struct disprm * dispre</div><div class="ttdef"><b>Definition</b> lin.h:730</div></div>

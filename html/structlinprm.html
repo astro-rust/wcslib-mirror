@@ -27,7 +27,7 @@ mermaid.initialize({ startOnLoad: true, theme: theme });
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">WCSLIB<span id="projectnumber">&#160;8.8</span>
+   <div id="projectname">WCSLIB<span id="projectnumber">&#160;8.9</span>
    </div>
   </td>
  </tr>
@@ -267,7 +267,7 @@ Data Fields</h2></td></tr>
 <div class="line">  <span class="keywordflow">return</span>;</div>
 <div class="line">}</div>
 <div class="ttc" id="alin_8h_html_ad5bc6ffb673b1c38105bdf2d8def5194"><div class="ttname"><a href="lin_8h.html#ad5bc6ffb673b1c38105bdf2d8def5194">lindist</a></div><div class="ttdeci">int lindist(int sequence, struct linprm *lin, struct disprm *dis, int ndpmax)</div><div class="ttdoc">Assign a distortion to a linprm struct.</div></div>
-<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition</b> dis.h:1127</div></div>
+<div class="ttc" id="astructdisprm_html"><div class="ttname"><a href="structdisprm.html">disprm</a></div><div class="ttdoc">Distortion parameters.</div><div class="ttdef"><b>Definition</b> dis.h:1129</div></div>
 <div class="ttc" id="astructlinprm_html_a41bfd43ce4b128076e9f481ccc74739b"><div class="ttname"><a href="#a41bfd43ce4b128076e9f481ccc74739b">linprm::dispre</a></div><div class="ttdeci">struct disprm * dispre</div><div class="ttdef"><b>Definition</b> lin.h:730</div></div>
 </div><!-- fragment --><p>Here, after the distortion function parameters etc. are copied into dispre, dispre is assigned using <a class="el" href="lin_8h.html#ad5bc6ffb673b1c38105bdf2d8def5194" title="Assign a distortion to a linprm struct.">lindist()</a> which takes control of the allocated memory. It will be freed later when <a class="el" href="lin_8h.html#aef9ead7c6ea6ab08f3ba3fc6a1c30303" title="Destructor for the linprm struct.">linfree()</a> is invoked on the <b>linprm</b> struct.</p>
 <p>Consider also the following erroneous code: </p><div class="fragment"><div class="line"><span class="keywordtype">void</span> bad_code(<span class="keyword">struct</span> <a class="code hl_struct" href="structlinprm.html">linprm</a> *lin)</div>

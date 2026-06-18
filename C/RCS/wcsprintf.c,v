@@ -1,13 +1,19 @@
-head	8.8;
+head	8.9;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.9
+date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
+branches;
+next	8.8;
+
 8.8
 date	2026.05.22.11.19.30;	author mcalabre;	state Exp;
-branches;
+branches
+	8.8.1.1;
 next	8.7;
 
 8.7
@@ -850,19 +856,29 @@ date	2026.05.11.12.18.44;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.8.1.1
+date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
+branches;
+next	8.8.1.2;
+
+8.8.1.2
+date	2026.06.14.12.25.13;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Functions based on stdio that handle output for WCSLIB.
 @
 
 
-8.8
+8.9
 log
-@WCSLIB 8.8
+@WCSLIB 8.9
 @
 text
 @/*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -882,7 +898,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsprintf.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+  $Id: wcsprintf.c,v 8.8.1.2 2026/06/14 12:25:13 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -891,10 +907,11 @@ text
 
 #include "wcsprintf.h"
 
-static FILE  *wcsprintf_file = 0x0;
-static char  *wcsprintf_buff = 0x0;
-static char  *wcsprintf_bufp = 0x0;
-static size_t wcsprintf_size = 0;
+// WCSLIB_TLS, the thread-local storage (TLS) specifier, defined by configure.
+static WCSLIB_TLS FILE  *wcsprintf_file = 0x0;
+static WCSLIB_TLS char  *wcsprintf_buff = 0x0;
+static WCSLIB_TLS char  *wcsprintf_bufp = 0x0;
+static WCSLIB_TLS size_t wcsprintf_size = 0;
 
 //----------------------------------------------------------------------------
 
@@ -1029,6 +1046,67 @@ int wcsfprintf(FILE *stream, const char *format, ...)
 
   return nbytes;
 }
+@
+
+
+8.8
+log
+@WCSLIB 8.8
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.7.1.1 2026/05/11 12:18:44 mcalabre Exp mcalabre $
+d31 5
+a35 4
+static FILE  *wcsprintf_file = 0x0;
+static char  *wcsprintf_buff = 0x0;
+static char  *wcsprintf_bufp = 0x0;
+static size_t wcsprintf_size = 0;
+@
+
+
+8.8.1.1
+log
+@WCSLIB 8.8 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.8 2026/05/22 11:19:30 mcalabre Exp $
+@
+
+
+8.8.1.2
+log
+@Added the thread-local storage (TLS) specifier to static variables.  This is
+encoded in pre-processor macro, WCSLIB_TLS, set by autoconf.  Without this
+qualifier the module-static output buffer is shared across all threads and
+consequently two threads calling wcsprintf() concurrently after either has
+called wcsprintf_set(NULL) will interleave their writes into the same
+wcsprintf_buff.  This becomes problematic if the buffer needs to grow as a
+race condition arises on the realloc() of wcsprintf_buff, which corrupts the
+heap, typically crashing inside realloc().
+
+Making each of the four statics thread-local gives every thread its own
+independent buffer/state.  However, this means that each thread must dispose
+of its message buffer before the thread terminates, otherwise the messages
+will be lost.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+d31 4
+a34 5
+// WCSLIB_TLS, the thread-local storage (TLS) specifier, defined by configure.
+static WCSLIB_TLS FILE  *wcsprintf_file = 0x0;
+static WCSLIB_TLS char  *wcsprintf_buff = 0x0;
+static WCSLIB_TLS char  *wcsprintf_bufp = 0x0;
+static WCSLIB_TLS size_t wcsprintf_size = 0;
 @
 
 
