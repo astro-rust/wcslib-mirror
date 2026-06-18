@@ -1,5 +1,5 @@
 /*============================================================================
-  WCSLIB 8.8 - an implementation of the FITS WCS standard.
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: twcs_pthread.c,v 8.8.1.2 2026/06/14 12:58:06 mcalabre Exp $
+  $Id: twcs_pthread.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
 *=============================================================================
 *
 * twcs_pthread tests the thread safety of wcsset() when invoked explicitly

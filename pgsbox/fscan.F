@@ -1,6 +1,6 @@
 *=======================================================================
 *
-* PGSBOX 8.8 - draw curvilinear coordinate axes for PGPLOT.
+* PGSBOX 8.9 - draw curvilinear coordinate axes for PGPLOT.
 * Copyright (C) 1997-2026, Mark Calabretta
 *
 * This file is part of PGSBOX.
@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: fscan.F,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp $
+* $Id: fscan.F,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
 *=======================================================================
 *
 * FSCAN defines an azimuth/frequency coordinate system for the PGSBOX
