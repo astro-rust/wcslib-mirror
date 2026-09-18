@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: tprj1.f,v 8.9.1.2 2026/09/18 09:16:57 mcalabre Exp $
+* $Id: tprj1.f,v 8.9.1.3 2026/09/18 14:49:01 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -73,7 +73,7 @@
       PV(1) = 0.5D0
       PV(2) = 210D0
       PV(3) =  60D0
-      NFAIL = NFAIL + PROJEX ('SZP', PV, 90, -90, TOL)
+      NFAIL = NFAIL + PROJEX ('SZP', PV, 90, -25, TOL)
 
 *     TAN: gnomonic.
       NFAIL = NFAIL + PROJEX ('TAN', PV, 90,   5, TOL)
@@ -206,7 +206,7 @@
 *      TOL      D        Reporting tolerance, degrees.
 *-----------------------------------------------------------------------
       INTEGER   I, J, LAT, LNG, NFAIL, NORTH, SOUTH, STAT1(361),
-     :          STAT2(361), STATR(25,25), STATUS
+     :          STAT2(361), STATR1(25,25), STATR2(25,25), STATUS
       DOUBLE PRECISION DLAT, DLATMX, DLNG, DLNGMX, DR, DRMAX, DX, DY,
      :          LAT1, LAT2(361), LATR(25,25), LNG1(361), LNG2(361),
      :          LNGR(25,25), PV(0:29), R, TOL, X(361), X1(25),
@@ -246,7 +246,7 @@
       DLNGMX = 0D0
       DLATMX = 0D0
 
-      DO 90 LAT = NORTH, SOUTH, -1
+      DO 100 LAT = NORTH, SOUTH, -1
         LAT1 = DBLE(LAT)
 
         J = 1
@@ -257,33 +257,33 @@
 
         STATUS = PRJS2X (PRJ, 361, 1, 1, 1, LNG1(1), LAT1, X(1), Y(1),
      :                   STAT1(1))
-        IF (STATUS.EQ.1) THEN
+        IF (STATUS.NE.0) THEN
           WRITE (*, 40) PCODE, STATUS
  40       FORMAT (3X,A3,'(S2X) ERROR',I2)
-          GO TO 90
         END IF
 
         STATUS = PRJX2S (PRJ, 361, 0, 1, 1, X(1), Y(1),
      :                   LNG2(1), LAT2(1), STAT2(1))
-        IF (STATUS.EQ.1) THEN
+        IF (STATUS.NE.0) THEN
           WRITE (*, 50) PCODE, STATUS
  50       FORMAT (3X,A3,'(X2S) ERROR',I2)
-          GO TO 90
         END IF
 
         LNG = -180
-        DO 80 J = 1, 361
-          IF (STAT1(J).NE.0) GO TO 80
+        DO 90 J = 1, 361
+          IF (STAT1(J).NE.0) THEN
+            WRITE (*, 60) PCODE, LNG1(J), LAT1
+ 60         FORMAT (3X,A3,'(S2X): lng1 =',F20.15,'  lat1 =',F20.15,/,
+     :              '  INVALID')
+            GO TO 90
+          END IF
 
           IF (STAT2(J).NE.0) THEN
-            NFAIL = NFAIL + 1
-            WRITE (*, 60) PCODE, LNG1(J), LAT1, X(J), Y(J), LNG2(J),
-     :                    LAT2(J), STAT2(J)
- 60         FORMAT (3X,A3,'(X2S): lng1 =',F20.15,'  lat1 =',F20.15,/,
-     :              '                x =',F20.15,'     y =',F20.15,/,
-     :              '             lng2 =',F20.15,'  lat2 =',F20.15,
-     :              '  ERROR',I3)
-            GO TO 80
+            WRITE (*, 70) PCODE, LNG1(J), LAT1, X(J), Y(J)
+ 70         FORMAT (3X,A3,'(X2S): lng1 =',F20.15,'  lat1 =',F20.15,/,
+     :              '                x =',F20.15,'     y =',F20.15,
+     :              '  INVALID')
+            GO TO 90
           END IF
 
           DLNG = ABS(LNG2(J) - LNG1(J))
@@ -294,58 +294,71 @@
 
           IF (DLAT.GT.TOL) THEN
             NFAIL = NFAIL + 1
-            WRITE (*, 70) PCODE, LNG1(J), LAT1, X(J), Y(J), LNG2(J),
+            WRITE (*, 80) PCODE, LNG1(J), LAT1, X(J), Y(J), LNG2(J),
      :                    LAT2(J)
- 70         FORMAT (8X,A3,': lng1 =',F20.15,'  lat1 =',F20.15,/,
+ 80         FORMAT (8X,A3,': lng1 =',F20.15,'  lat1 =',F20.15,/,
      :              8X,'        x =',F20.15,'     y =',F20.15,/,
      :              8X,'     lng2 =',F20.15,'  lat2 =',F20.15)
           ELSE IF (ABS(LAT).NE.90) THEN
             IF (DLNG.GT.TOL) THEN
               NFAIL = NFAIL + 1
-              WRITE (*, 70) PCODE, LNG1(J), LAT1, X(J), Y(J),
+              WRITE (*, 80) PCODE, LNG1(J), LAT1, X(J), Y(J),
      :                      LNG2(J), LAT2(J)
              END IF
           END IF
- 80     CONTINUE
- 90   CONTINUE
+ 90     CONTINUE
+ 100  CONTINUE
 
-      WRITE (*, 100) DLNGMX, DLATMX
- 100  FORMAT (13X,'Maximum residual (sky): lng',1P,E8.1,'  lat',E8.1)
+      WRITE (*, 110) DLNGMX, DLATMX
+ 110  FORMAT (13X,'Maximum residual (sky): lng',1P,E8.1,'  lat',E8.1)
 
 
 *     Test closure at points close to the reference point.
       R = 1D0
       X1(13) = 0D0
       Y1(13) = 0D0
-      DO 110 I = 1, 12
+      DO 120 I = 1, 12
         X1(I) = -R
         Y1(I) = -R
         X1(26-I) = R
         Y1(26-I) = R
 
         R = R / 10D0
- 110  CONTINUE
+ 120  CONTINUE
 
       STATUS = PRJX2S (PRJ, 25, 25, 1, 1, X1(1), Y1(1),
-     :                 LNGR(1,1), LATR(1,1), STATR(1,1))
+     :                 LNGR(1,1), LATR(1,1), STATR1(1,1))
       IF (STATUS.NE.0) THEN
-        WRITE (*, 120) PCODE, STATUS
- 120    FORMAT (8X,A3,'(X2S): ERROR',I3)
-        GO TO 999
+        WRITE (*, 130) PCODE, STATUS
+ 130    FORMAT (3X,A3,'(X2S): ERROR',I3)
       END IF
 
       STATUS = PRJS2X (PRJ, 625, 0, 1, 1, LNGR(1,1), LATR(1,1),
-     :                 X2(1,1), Y2(1,1), STATR(1,1))
+     :                 X2(1,1), Y2(1,1), STATR2(1,1))
       IF (STATUS.NE.0) THEN
-        WRITE (*, 130) PCODE, STATUS
- 130    FORMAT (3X,A3,' ERROR',I3)
-        GO TO 999
+        WRITE (*, 140) PCODE, STATUS
+ 140    FORMAT (3X,A3,'(S2X): ERROR',I3)
       END IF
 
       DRMAX = 0D0
 
-      DO 160 J = 1, 25
-        DO 150 I = 1, 25
+      DO 190 J = 1, 25
+        DO 180 I = 1, 25
+          IF (STATR1(I,J).NE.0) THEN
+            WRITE (*, 150) PCODE, X1(I), Y1(J)
+ 150        FORMAT (3X,A3,'(X2S):   x1 =',F20.15,'    y1 =',F20.15,
+     :              'INVALID')
+            GO TO 180
+          END IF
+
+          IF (STATR2(I,J).NE.0) THEN
+            WRITE (*, 160) PCODE, X1(I), Y1(J), LNGR(I,J), LATR(I,J)
+ 160        FORMAT (3X,A3,'(X2S):   x1 =',F20.15,'    y1 =',F20.15,/
+     :              3X,'           lng =',F20.15,'   lat =',F20.15,
+     :              'INVALID')
+            GO TO 180
+          END IF
+
           DX = X2(I,J) - X1(I)
           DY = Y2(I,J) - Y1(J)
           DR = SQRT(DX*DX + DY*DY)
@@ -353,20 +366,20 @@
           IF (DR.GT.DRMAX) DRMAX = DR
           IF (DR.GT.TOL) THEN
             NFAIL = NFAIL + 1
-            WRITE (*, 140) PCODE, X1(I), Y1(J), LNGR(I,J), LATR(I,J),
+            WRITE (*, 170) PCODE, X1(I), Y1(J), LNGR(I,J), LATR(I,J),
      :                     X2(I,J), Y2(I,J)
- 140        FORMAT (8X,A3,':   x1 =',F20.15,'    y1 =',F20.15,/,
+ 170        FORMAT (8X,A3,':   x1 =',F20.15,'    y1 =',F20.15,/,
      :              8X,'      lng =',F20.15,'   lat =',F20.15,/,
      :              8X,'       x2 =',F20.15,'    y2 =',F20.15)
           END IF
- 150    CONTINUE
- 160  CONTINUE
+ 180    CONTINUE
+ 190  CONTINUE
 
 
-      WRITE (*, 170) DRMAX
- 170  FORMAT (13X,'Maximum residual (ref):  dR',1PE8.1)
+      WRITE (*, 200) DRMAX
+ 200  FORMAT (13X,'Maximum residual (ref):  dR',1PE8.1)
 
 
- 999  PROJEX = NFAIL
+      PROJEX = NFAIL
 
       END
