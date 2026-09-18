@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: dis.h,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp $
+  $Id: dis.h,v 8.9.1.2 2026/09/18 15:26:11 mcalabre Exp $
 *=============================================================================
 *
 * WCSLIB 8.9 - C routines that implement the FITS World Coordinate System
@@ -594,7 +594,7 @@
 *                         0: Success.
 *
 *
-* disenq() - enquire about the state of a disprm struct
+* disenq() - Enquire about the state of a disprm struct
 * -----------------------------------------------------
 * disenq() may be used to obtain information about the state of a disprm
 * struct.  The function returns a true/false answer for the enquiry asked.
@@ -653,7 +653,7 @@
 *                         1: Null disprm pointer passed.
 *
 *
-* dishdo() - write FITS headers using TPD
+* dishdo() - Write FITS headers using TPD
 * ---------------------------------------
 * dishdo() sets a flag that tells wcshdo() to write FITS headers in the form
 * of the TPD translation used internally.  Normally SIP and TPV would be
