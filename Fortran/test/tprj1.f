@@ -20,7 +20,7 @@
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: tprj1.f,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
+* $Id: tprj1.f,v 8.9.1.2 2026/09/18 09:16:57 mcalabre Exp $
 *=======================================================================
 
       PROGRAM TPRJ1
@@ -310,7 +310,7 @@
  90   CONTINUE
 
       WRITE (*, 100) DLNGMX, DLATMX
- 100  FORMAT (13X,'Maximum residual (sky): lng',1P,E8.1,'   lat',E8.1)
+ 100  FORMAT (13X,'Maximum residual (sky): lng',1P,E8.1,'  lat',E8.1)
 
 
 *     Test closure at points close to the reference point.
