@@ -19,7 +19,7 @@
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: prj.c,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp $
+  $Id: prj.c,v 8.9.1.2 2026/09/18 13:36:58 mcalabre Exp $
 *===========================================================================*/
 
 #include <math.h>
@@ -1101,7 +1101,7 @@ int szpx2s(
 
 
   // Do bounds checking on the native coordinates.
-  if (prj->bounds&4 && prjbchk(1.0e-13, nx, my, spt, phi, theta, stat)) {
+  if (prj->bounds&4 && prjbchk(2.0e-13, nx, my, spt, phi, theta, stat)) {
     if (!status) status = PRJERR_BAD_PIX_SET("szpx2s");
   }
 
