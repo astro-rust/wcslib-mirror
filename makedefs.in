@@ -74,7 +74,7 @@
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: makedefs.in,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp $
+# $Id: makedefs.in,v 8.9.1.2 2026/09/18 15:38:24 mcalabre Exp $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @LIBVER@
@@ -284,6 +284,6 @@ ifeq "$(MODE)" "interactive"
   MAKEFLAGS := $(filter-out -Otarget,$(MAKEFLAGS)) -Onone
 endif
 
-ifneq "$(FLAVOUR)" "default"
+ifneq "$(FLAVOUR)" ""
   TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
 endif
