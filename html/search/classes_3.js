@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['fitskey_0',['fitskey',['../structfitskey.html',1,'']]],
-  ['fitskeyid_1',['fitskeyid',['../structfitskeyid.html',1,'']]]
+  ['disprm_0',['disprm',['../structdisprm.html',1,'']]],
+  ['dpkey_1',['dpkey',['../structdpkey.html',1,'']]]
 ];

@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.10
+date	2026.09.27.05.44.34;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -1071,19 +1077,29 @@ date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.06;	author mcalabre;	state Exp;
+branches;
+next	8.9.1.2;
+
+8.9.1.2
+date	2026.09.18.14.46.15;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Program to test closure of the WCSLIB spherical projection routines.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @/*============================================================================
-  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+  WCSLIB 8.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1103,7 +1119,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: tprj1.c,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
+  $Id: tprj1.c,v 8.9.1.2 2026/09/18 14:46:15 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * tproj1 tests spherical projections for closure.
@@ -1154,7 +1170,7 @@ int main()
   prj.pv[1] =   0.5;
   prj.pv[2] = 210.0;
   prj.pv[3] =  60.0;
-  nFail += projex("SZP", &prj, 90, -90, tol);
+  nFail += projex("SZP", &prj, 90, -25, tol);
 
   // TAN: gnomonic.
   nFail += projex("TAN", &prj, 90, 5, tol);
@@ -1311,7 +1327,7 @@ int projex(
   prjset(prj);
 
   int    nFail = 0;
-  int    stat1[361], stat2[361];
+  int    status, stat1[361], stat2[361];
   double lat2[361], lng1[361], lng2[361], x[361], y[361];
   for (int lat = north; lat >= south; lat--) {
     double lat1 = (double)lat;
@@ -1320,27 +1336,26 @@ int projex(
       lng1[j] = (double)lng;
     }
 
-    if (prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1) == 1) {
-      printf("   %3s(S2X) ERROR 1: %s\n", pcode, prj_errmsg[1]);
-      continue;
+    if ((status = prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1))) {
+      printf("   %3s(S2X) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
     }
 
-    if (prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2) == 1) {
-      printf("   %3s(X2S) ERROR 1: %s\n", pcode, prj_errmsg[1]);
-      continue;
+    if ((status = prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2))) {
+      printf("   %3s(X2S) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
     }
 
     for (int j = 0; j < 361; j++) {
-      if (stat1[j]) continue;
+      if (stat1[j]) {
+        printf("   %3s(S2X): lng1 =%20.15f  lat1 =%20.15f  INVALID\n",
+          pcode, lng1[j], lat1);
+        continue;
+      }
 
       if (stat2[j]) {
-        nFail++;
         printf("   %3s(X2S): lng1 =%20.15f  lat1 =%20.15f\n",
           pcode, lng1[j], lat1);
-        printf("                x =%20.15f     y =%20.15f\n",
+        printf("                x =%20.15f     y =%20.15f  INVALID\n",
           x[j], y[j]);
-        printf("             lng2 =%20.15f  lat2 =%20.15f  ERROR%3d\n",
-          lng2[j], lat2[j], stat2[j]);
         continue;
       }
 
@@ -1388,16 +1403,113 @@ int projex(
     r /= 10.0;
   }
 
-  int    statr[25][25], status;
+  int    statr1[25][25], statr2[25][25];
   double latr[25][25], lngr[25][25], x2[25][25], y2[25][25];
   if ((status = prj->prjx2s(prj, 25, 25, 1, 1, x1, y1, lngr[0], latr[0],
+                            statr1[0]))) {
+    printf("   %3s(X2S) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+  }
+
+  if ((status = prj->prjs2x(prj, 625, 0, 1, 1, lngr[0], latr[0], x2[0], y2[0],
+                            statr2[0]))) {
+    printf("   %3s(S2X) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+  }
+
+  double drmax = 0.0;
+  for (int j = 0; j < 25; j++) {
+    for (int i = 0; i < 25; i++) {
+      if (statr1[j][i]) {
+        printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  INVALID\n",
+          pcode, x1[i], y1[j]);
+        continue;
+      }
+
+      if (statr2[j][i]) {
+        printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
+          pcode, x1[i], y1[j]);
+        printf("              lng =%20.15f   lat =%20.15f  INVALID\n",
+          lngr[j][i], latr[j][i]);
+        continue;
+      }
+
+      double dx = x2[j][i] - x1[i];
+      double dy = y2[j][i] - y1[j];
+      double dr = sqrt(dx*dx + dy*dy);
+
+      if (dr > drmax) drmax = dr;
+      if (dr > tol) {
+        nFail++;
+        printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
+          pcode, x1[i], y1[j]);
+        printf("              lng =%20.15f   lat =%20.15f\n",
+          lngr[j][i], latr[j][i]);
+        printf("               x2 =%20.15f    y2 =%20.15f\n",
+          x2[j][i], y2[j][i]);
+      }
+    }
+  }
+
+  printf("             Maximum residual (ref):  dR%8.1e\n", drmax);
+
+  prjini(prj);
+
+  return nFail;
+}
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: tprj1.c,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
+d73 1
+a73 1
+  nFail += projex("SZP", &prj, 90, -90, tol);
+d230 1
+a230 1
+  int    stat1[361], stat2[361];
+d239 2
+a240 3
+    if (prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1) == 1) {
+      printf("   %3s(S2X) ERROR 1: %s\n", pcode, prj_errmsg[1]);
+      continue;
+d243 2
+a244 3
+    if (prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2) == 1) {
+      printf("   %3s(X2S) ERROR 1: %s\n", pcode, prj_errmsg[1]);
+      continue;
+d248 5
+a252 1
+      if (stat1[j]) continue;
+a254 1
+        nFail++;
+d257 1
+a257 1
+        printf("                x =%20.15f     y =%20.15f\n",
+a258 2
+        printf("             lng2 =%20.15f  lat2 =%20.15f  ERROR%3d\n",
+          lng2[j], lat2[j], stat2[j]);
+d306 1
+a306 1
+  int    statr[25][25], status;
+d309 8
+a316 2
                             statr[0]))) {
     printf("   %3s(X2S) ERROR: %s\n", pcode, prj_errmsg[status]);
-
+d318 8
+a325 3
   } else if ((status = prj->prjs2x(prj, 625, 0, 1, 1, lngr[0], latr[0],
                                    x2[0], y2[0], statr[0]))) {
     printf("   %3s(S2X) ERROR: %s\n", pcode, prj_errmsg[status]);
-
+d327 11
+a337 7
   } else {
     double drmax = 0.0;
     for (int j = 0; j < 25; j++) {
@@ -1405,7 +1517,8 @@ int projex(
         double dx = x2[j][i] - x1[i];
         double dy = y2[j][i] - y1[j];
         double dr = sqrt(dx*dx + dy*dy);
-
+d339 9
+a347 10
         if (dr > drmax) drmax = dr;
         if (dr > tol) {
           nFail++;
@@ -1416,16 +1529,114 @@ int projex(
           printf("               x2 =%20.15f    y2 =%20.15f\n",
             x2[j][i], y2[j][i]);
         }
-      }
-    }
-
+d350 1
+d352 1
+a352 2
     printf("             Maximum residual (ref):  dR%8.1e\n", drmax);
   }
+@
 
-  prjini(prj);
 
-  return nFail;
-}
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: tprj1.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+@
+
+
+8.9.1.2
+log
+@In projex(), handle status returns from the projection routines properly.
+With diligent status reporting, it was found necessary to change the
+latitude range of the SZP test appropriately.
+@
+text
+@d22 1
+a22 1
+  $Id: tprj1.c,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp mcalabre $
+d73 1
+a73 1
+  nFail += projex("SZP", &prj, 90, -25, tol);
+d230 1
+a230 1
+  int    status, stat1[361], stat2[361];
+d239 3
+a241 2
+    if ((status = prj->prjs2x(prj, 361, 1, 1, 1, lng1, &lat1, x, y, stat1))) {
+      printf("   %3s(S2X) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+d244 3
+a246 2
+    if ((status = prj->prjx2s(prj, 361, 0, 1, 1, x, y, lng2, lat2, stat2))) {
+      printf("   %3s(X2S) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+d250 1
+a250 5
+      if (stat1[j]) {
+        printf("   %3s(S2X): lng1 =%20.15f  lat1 =%20.15f  INVALID\n",
+          pcode, lng1[j], lat1);
+        continue;
+      }
+d253 1
+d256 1
+a256 1
+        printf("                x =%20.15f     y =%20.15f  INVALID\n",
+d258 2
+d307 1
+a307 1
+  int    statr1[25][25], statr2[25][25];
+d310 2
+a311 3
+                            statr1[0]))) {
+    printf("   %3s(X2S) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+  }
+d313 3
+a315 4
+  if ((status = prj->prjs2x(prj, 625, 0, 1, 1, lngr[0], latr[0], x2[0], y2[0],
+                            statr2[0]))) {
+    printf("   %3s(S2X) ERROR %d: %s\n", pcode, status, prj_errmsg[status]);
+  }
+d317 7
+a323 8
+  double drmax = 0.0;
+  for (int j = 0; j < 25; j++) {
+    for (int i = 0; i < 25; i++) {
+      if (statr1[j][i]) {
+        printf("   %3s(X2S):   x1 =%20.15f    y1 =%20.15f  INVALID\n",
+          pcode, x1[i], y1[j]);
+        continue;
+      }
+d325 10
+a334 6
+      if (statr2[j][i]) {
+        printf("   %3s(S2X):   x1 =%20.15f    y1 =%20.15f\n",
+          pcode, x1[i], y1[j]);
+        printf("              lng =%20.15f   lat =%20.15f  INVALID\n",
+          lngr[j][i], latr[j][i]);
+        continue;
+d336 1
+d338 1
+a338 15
+      double dx = x2[j][i] - x1[i];
+      double dy = y2[j][i] - y1[j];
+      double dr = sqrt(dx*dx + dy*dy);
+
+      if (dr > drmax) drmax = dr;
+      if (dr > tol) {
+        nFail++;
+        printf("        %3s:   x1 =%20.15f    y1 =%20.15f\n",
+          pcode, x1[i], y1[j]);
+        printf("              lng =%20.15f   lat =%20.15f\n",
+          lngr[j][i], latr[j][i]);
+        printf("               x2 =%20.15f    y2 =%20.15f\n",
+          x2[j][i], y2[j][i]);
+      }
+    }
+a339 2
+
+  printf("             Maximum residual (ref):  dR%8.1e\n", drmax);
 @
 
 

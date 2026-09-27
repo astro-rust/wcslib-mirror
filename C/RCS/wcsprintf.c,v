@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.10
+date	2026.09.27.05.44.33;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -866,19 +872,29 @@ date	2026.06.14.12.25.13;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.05;	author mcalabre;	state Exp;
+branches;
+next	8.9.1.2;
+
+8.9.1.2
+date	2026.09.18.14.43.48;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Functions based on stdio that handle output for WCSLIB.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @/*============================================================================
-  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+  WCSLIB 8.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -898,7 +914,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsprintf.c,v 8.8.1.2 2026/06/14 12:25:13 mcalabre Exp mcalabre $
+  $Id: wcsprintf.c,v 8.9.1.2 2026/09/18 14:43:48 mcalabre Exp mcalabre $
 *===========================================================================*/
 
 #include <stdarg.h>
@@ -978,22 +994,34 @@ int wcsprintf(const char *format, ...)
   } else {
     // Output to buffer.
     size_t used = wcsprintf_bufp - wcsprintf_buff;
-    if (wcsprintf_size - used < 128) {
-      // Expand the buffer.
-      wcsprintf_size += 1024;
+    size_t size = 0;
+    if (used < wcsprintf_size) size = wcsprintf_size - used;
+
+    // When vsnprintf() truncates the output, it returns the number of bytes
+    // that would otherwise have been written, excluding the terminating null.
+    // If so, grow the buffer and call vsnprintf() again using a copy of the
+    // original arg_list (which it destroys).
+    va_list arg_copy;
+    va_copy(arg_copy, arg_list);
+
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    if (nbytes >= 0 && (size_t)nbytes >= size) {
+      // Grow the buffer size in multiples of 1kiB.
+      wcsprintf_size = ((used + nbytes)/1024 + 2) * 1024;
       char *realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
+        va_end(arg_copy);
         va_end(arg_list);
         return 1;
       }
       wcsprintf_buff = realloc_buff;
       wcsprintf_bufp = wcsprintf_buff + used;
+      nbytes = vsnprintf(wcsprintf_bufp, wcsprintf_size - used, format,
+                         arg_copy);
     }
-
-    size_t size = wcsprintf_size - used;
-    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    va_end(arg_copy);
     wcsprintf_bufp += nbytes;
   }
 
@@ -1023,22 +1051,34 @@ int wcsfprintf(FILE *stream, const char *format, ...)
   } else {
     // Output to buffer.
     size_t used = wcsprintf_bufp - wcsprintf_buff;
-    if (wcsprintf_size - used < 128) {
-      // Expand the buffer.
-      wcsprintf_size += 1024;
+    size_t size = 0;
+    if (used < wcsprintf_size) size = wcsprintf_size - used;
+
+    // When vsnprintf() truncates the output, it returns the number of bytes
+    // that would otherwise have been written, excluding the terminating null.
+    // If so, grow the buffer and call vsnprintf() again using a copy of the
+    // original arg_list (which it destroys).
+    va_list arg_copy;
+    va_copy(arg_copy, arg_list);
+
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    if (nbytes >= 0 && (size_t)nbytes >= size) {
+      // Grow the buffer size in multiples of 1kiB.
+      wcsprintf_size = ((used + nbytes)/1024 + 2) * 1024;
       char *realloc_buff = realloc(wcsprintf_buff, wcsprintf_size);
       if (realloc_buff == NULL) {
         free(wcsprintf_buff);
         wcsprintf_buff = 0x0;
+        va_end(arg_copy);
         va_end(arg_list);
         return 1;
       }
       wcsprintf_buff = realloc_buff;
       wcsprintf_bufp = wcsprintf_buff + used;
+      nbytes = vsnprintf(wcsprintf_bufp, wcsprintf_size - used, format,
+                         arg_copy);
     }
-
-    size_t size = wcsprintf_size - used;
-    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    va_end(arg_copy);
     wcsprintf_bufp += nbytes;
   }
 
@@ -1046,6 +1086,118 @@ int wcsfprintf(FILE *stream, const char *format, ...)
 
   return nbytes;
 }
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.8.1.2 2026/06/14 12:25:13 mcalabre Exp mcalabre $
+d102 14
+a115 3
+    if (wcsprintf_size - used < 128) {
+      // Expand the buffer.
+      wcsprintf_size += 1024;
+d120 1
+d126 2
+d129 1
+a129 3
+
+    size_t size = wcsprintf_size - used;
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+d159 14
+a172 3
+    if (wcsprintf_size - used < 128) {
+      // Expand the buffer.
+      wcsprintf_size += 1024;
+d177 1
+d183 2
+d186 1
+a186 3
+
+    size_t size = wcsprintf_size - used;
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
+@
+
+
+8.9.1.2
+log
+@In wcsprintf() and wcsfprintf(), use the return value from vsnprintf()
+itself to decide whether to grow the output buffer, rather than relying on
+all messages being within a certain length (formerly 128 bytes).  Some
+messages from wcspih() did exceed that length and could cause the buffer to
+be overrun, thereby corrupting the heap and causing a segv.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsprintf.c,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp mcalabre $
+d102 3
+a104 14
+    size_t size = 0;
+    if (used < wcsprintf_size) size = wcsprintf_size - used;
+
+    // When vsnprintf() truncates the output, it returns the number of bytes
+    // that would otherwise have been written, excluding the terminating null.
+    // If so, grow the buffer and call vsnprintf() again using a copy of the
+    // original arg_list (which it destroys).
+    va_list arg_copy;
+    va_copy(arg_copy, arg_list);
+
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    if (nbytes >= 0 && (size_t)nbytes >= size) {
+      // Grow the buffer size in multiples of 1kiB.
+      wcsprintf_size = ((used + nbytes)/1024 + 2) * 1024;
+a108 1
+        va_end(arg_copy);
+a113 2
+      nbytes = vsnprintf(wcsprintf_bufp, wcsprintf_size - used, format,
+                         arg_copy);
+d115 3
+a117 1
+    va_end(arg_copy);
+d147 3
+a149 14
+    size_t size = 0;
+    if (used < wcsprintf_size) size = wcsprintf_size - used;
+
+    // When vsnprintf() truncates the output, it returns the number of bytes
+    // that would otherwise have been written, excluding the terminating null.
+    // If so, grow the buffer and call vsnprintf() again using a copy of the
+    // original arg_list (which it destroys).
+    va_list arg_copy;
+    va_copy(arg_copy, arg_list);
+
+    nbytes = vsnprintf(wcsprintf_bufp, size, format, arg_list);
+    if (nbytes >= 0 && (size_t)nbytes >= size) {
+      // Grow the buffer size in multiples of 1kiB.
+      wcsprintf_size = ((used + nbytes)/1024 + 2) * 1024;
+a153 1
+        va_end(arg_copy);
+a158 2
+      nbytes = vsnprintf(wcsprintf_bufp, wcsprintf_size - used, format,
+                         arg_copy);
+d160 3
+a162 1
+    va_end(arg_copy);
 @
 
 

@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.10
+date	2026.09.27.05.44.34;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -794,6 +800,11 @@ date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.06;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Platforms on which the installation procedures and test suite were
@@ -801,12 +812,21 @@ exercised.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @Platforms on which the installation procedures and test suite were exercised.
+
+WCSLIB version 8.10 (2026/09/27)
+--------------------------------
+
+* Dell Latitude XPS 15 9560 (Intel Core i7-7700HQ, 4 cores, 8 CPUs, x86_64)
+  KDE Neon User Edition 6.6.4 over Ubuntu 24.04 (Noble Numbat)
+  uname -r (kernel version): 6.17.0-23-generic
+  gcc --version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  gfortran --version: GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 
 WCSLIB version 8.9 (2026/06/18)
 -------------------------------
@@ -1665,7 +1685,30 @@ WCSLIB version 4.4 (2009/08/06)
           2004/04/23
 
 ------------------------------------------------------------------------------
+$Id: VALIDATION,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp mcalabre $
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d3 9
+d869 1
+a869 1
 $Id: VALIDATION,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d860 1
+a860 1
+$Id: VALIDATION,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
 @
 
 

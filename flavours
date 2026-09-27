@@ -18,14 +18,17 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
+# $Id: flavours,v 8.10 2026/09/27 05:44:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 F :=
 
 ifeq "$(FLAVOUR)" ""
-  F   := default
   override FLAVOUR := default
+endif
+
+ifeq "$(FLAVOUR)" "default"
+  F   := default
 endif
 
 ifeq "$(FLAVOUR)" "dev"
@@ -42,7 +45,9 @@ ifeq "$(FLAVOUR)" "dev12"
   F77 := gfortran-12
 endif
 
-# Compiler optimization level.
+# Compiler optimization level.  Note that warnings produced by the compiler
+# may depend on the optimization level, e.g. -Wformat-truncation, which is
+# implied by -Wall, may produce warnings at -O2 but not at -O0.
 ifndef OPT
   OPT := 0
 endif
@@ -58,7 +63,8 @@ ifeq "$F" "development"
 #  INSTRUMENT      := -fsanitize=address    # appears to be broken.
   INSTRUMENT      := -fsanitize=undefined
   INSTRUMENT      += -fstack-protector-strong
-  CWARNINGS       := -Wall -Wextra -Wno-clobbered -Wno-long-long
+  CWARNINGS       := -Wall -Wextra
+  CWARNINGS       += -Wno-clobbered -Wno-long-long -Wno-stringop-truncation
   ifeq "$(INSTRUMENT)" ""
     # The instrumentation options produce copious "padding" warnings.
     CWARNINGS     += $(WPADDED)
@@ -81,7 +87,8 @@ ifeq "$(FLAVOUR)" "lto"
   # For LTO development.
   F := $(FLAVOUR)
   export BINDC    := yes
-  CWARNINGS       := -Wall -Wextra -Wno-clobbered -Wno-long-long
+  CWARNINGS       := -Wall -Wextra
+  CWARNINGS       += -Wno-clobbered -Wno-long-long -Wno-stringop-truncation
   FWARNINGS       := -Wall -Wno-surprising
   LTOFLAGS        := -O1 -flto=4 -Werror=odr -Werror=lto-type-mismatch -Werror=strict-aliasing
   export CC       := gcc-12

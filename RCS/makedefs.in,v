@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.10
+date	2026.09.27.05.44.34;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -981,6 +987,16 @@ date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.06;	author mcalabre;	state Exp;
+branches;
+next	8.9.1.2;
+
+8.9.1.2
+date	2026.09.18.15.38.24;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @GNU autoconf template for "makedefs" which defines makefile variables and
@@ -988,13 +1004,13 @@ rules common to each makefile.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @#-----------------------------------------------------------------------------
-# GNU makefile definitions for building WCSLIB 8.9
+# GNU makefile definitions for building WCSLIB 8.10
 #
 # makedefs is generated from makedefs.in by configure.  It contains variable
 # definitions and some general-purpose rules for building WCSLIB.
@@ -1034,11 +1050,11 @@ text
 #      compiled separately without this option.
 #
 #      The shared library will be installed with version number, e.g. as
-#      libwcs.so.8.9 or libwcs.8.9.dylib with or without the symlink
+#      libwcs.so.8.10 or libwcs.8.10.dylib with or without the symlink
 #      required to make it visible to the linker (controlled by the SHRLN
 #      variable).  On Macs it is deliberately not created because its very
 #      existence precludes static linking with the cctools linker.  You can
-#      still link dynamically by using -lwcs.8.9.
+#      still link dynamically by using -lwcs.8.10.
 #
 #   4) PGPLOT is Tim Pearson's Fortran graphics library with separate C
 #      interface available from astro.caltech.edu.  It is only required by
@@ -1069,7 +1085,7 @@ text
 #
 # Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 # http://www.atnf.csiro.au/computing/software/wcs
-# $Id: makedefs.in,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
+# $Id: makedefs.in,v 8.9.1.2 2026/09/18 15:38:24 mcalabre Exp mcalabre $
 #-----------------------------------------------------------------------------
 # Version.
   LIBVER    := @@LIBVER@@
@@ -1279,9 +1295,57 @@ ifeq "$(MODE)" "interactive"
   MAKEFLAGS := $(filter-out -Otarget,$(MAKEFLAGS)) -Onone
 endif
 
-ifneq "$(FLAVOUR)" "default"
+ifneq "$(FLAVOUR)" ""
   TIMER := $(TIMER) ; echo "    with $(FLAVOUR) FLAVOUR."
 endif
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d2 1
+a2 1
+# GNU makefile definitions for building WCSLIB 8.9
+d42 1
+a42 1
+#      libwcs.so.8.9 or libwcs.8.9.dylib with or without the symlink
+d46 1
+a46 1
+#      still link dynamically by using -lwcs.8.9.
+d77 1
+a77 1
+# $Id: makedefs.in,v 8.8.1.1 2026/05/22 11:36:15 mcalabre Exp mcalabre $
+d287 1
+a287 1
+ifneq "$(FLAVOUR)" "default"
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d77 1
+a77 1
+# $Id: makedefs.in,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
+@
+
+
+8.9.1.2
+log
+@If FLAVOUR=default, TIMER will now report that.
+@
+text
+@d77 1
+a77 1
+# $Id: makedefs.in,v 8.9.1.1 2026/06/18 13:21:06 mcalabre Exp mcalabre $
+d287 1
+a287 1
+ifneq "$(FLAVOUR)" ""
 @
 
 

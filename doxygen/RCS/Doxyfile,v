@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@# @;
 
 
+8.10
+date	2026.09.27.05.44.34;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -1164,18 +1170,33 @@ date	2026.06.17.14.29.25;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.06;	author mcalabre;	state Exp;
+branches;
+next	8.9.1.2;
+
+8.9.1.2
+date	2026.09.18.15.23.41;	author mcalabre;	state Exp;
+branches;
+next	8.9.1.3;
+
+8.9.1.3
+date	2026.09.18.15.25.03;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Configuration settings used by 'doxygen' for generating WCSLIB documentation.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
-@# Doxyfile 1.17.0
+@# Doxyfile 1.18.0
 
 # This file describes the settings to be used by the documentation system
 # Doxygen (www.doxygen.org) for a project.
@@ -1188,7 +1209,7 @@ text
 # TAG = value [value, ...]
 # For lists, items can also be appended using:
 # TAG += value [value, ...]
-# Values that contain spaces should be placed between quotes (\" \").
+# Values that contain spaces should be placed between quotes (" ").
 #
 # Note:
 #
@@ -1225,7 +1246,7 @@ PROJECT_NAME           = WCSLIB
 # could be handy for archiving the generated documentation or if some version
 # control system is used.
 
-PROJECT_NUMBER         = 8.9
+PROJECT_NUMBER         = 8.10
 
 # Using the PROJECT_BRIEF tag one can provide an optional one line description
 # for a project that appears at the top of each page and should give viewers a
@@ -2032,8 +2053,8 @@ SHOW_NAMESPACES        = YES
 # The FILE_VERSION_FILTER tag can be used to specify a program or script that
 # Doxygen should invoke to get the current version for each file (typically from
 # the version control system). Doxygen will invoke the program by executing (via
-# popen()) the command command input-file, where command is the value of the
-# FILE_VERSION_FILTER tag, and input-file is the name of an input file provided
+# popen()) the command command input_file, where command is the value of the
+# FILE_VERSION_FILTER tag, and input_file is the name of an input file provided
 # by Doxygen. Whatever the program writes to standard output is used as the file
 # version. For an example see the documentation.
 
@@ -3284,9 +3305,8 @@ EXTRA_PACKAGES         = latexsym \
 #
 # Note: Only use a user-defined header if you know what you are doing!
 # Note: The header is subject to change so you typically have to regenerate the
-# default header when upgrading to a newer version of Doxygen. The following
-# commands have a special meaning inside the header (and footer): For a
-# description of the possible markers and block names see the documentation.
+# default header when upgrading to a newer version of Doxygen. For a description
+# of the possible markers and block names see the documentation.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
 LATEX_HEADER           =
@@ -4109,10 +4129,10 @@ MERMAID_RENDER_MODE    = AUTO
 # relative path, or use MERMAID_RENDER_MODE=CLI to pre-generate images instead.
 # Examples:
 # - Latest v11 (default):
-# 'https://cdn.jsdelivr.net/npm/mermaid@@11/dist/mermaid.esm.min.mjs'
+# https://cdn.jsdelivr.net/npm/mermaid@@11/dist/mermaid.esm.min.mjs
 # - Pinned version:
-# 'https://cdn.jsdelivr.net/npm/mermaid@@11.3.0/dist/mermaid.esm.min.mjs'
-# - Local copy: './mermaid.esm.min.mjs' (user must place file in HTML output
+# https://cdn.jsdelivr.net/npm/mermaid@@11.3.0/dist/mermaid.esm.min.mjs
+# - Local copy: ./mermaid.esm.min.mjs (user must place file in HTML output
 # directory)
 # The default value is:
 # https://cdn.jsdelivr.net/npm/mermaid@@11/dist/mermaid.esm.min.mjs.
@@ -4183,6 +4203,87 @@ MSCGEN_TOOL            =
 # command).
 
 MSCFILE_DIRS           =
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d1 1
+a1 1
+# Doxyfile 1.17.0
+d14 1
+a14 1
+# Values that contain spaces should be placed between quotes (\" \").
+d51 1
+a51 1
+PROJECT_NUMBER         = 8.9
+d858 2
+a859 2
+# popen()) the command command input-file, where command is the value of the
+# FILE_VERSION_FILTER tag, and input-file is the name of an input file provided
+d2110 2
+a2111 3
+# default header when upgrading to a newer version of Doxygen. The following
+# commands have a special meaning inside the header (and footer): For a
+# description of the possible markers and block names see the documentation.
+d2934 1
+a2934 1
+# 'https://cdn.jsdelivr.net/npm/mermaid@@11/dist/mermaid.esm.min.mjs'
+d2936 2
+a2937 2
+# 'https://cdn.jsdelivr.net/npm/mermaid@@11.3.0/dist/mermaid.esm.min.mjs'
+# - Local copy: './mermaid.esm.min.mjs' (user must place file in HTML output
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@@
+
+
+8.9.1.2
+log
+@Updated for doxygen 1.18.0 using 'doxygen -u'.
+@
+text
+@d1 1
+a1 1
+# Doxyfile 1.18.0
+d14 1
+a14 1
+# Values that contain spaces should be placed between quotes (" ").
+d858 2
+a859 2
+# popen()) the command command input_file, where command is the value of the
+# FILE_VERSION_FILTER tag, and input_file is the name of an input file provided
+d2110 3
+a2112 2
+# default header when upgrading to a newer version of Doxygen. For a description
+# of the possible markers and block names see the documentation.
+d2935 1
+a2935 1
+# https://cdn.jsdelivr.net/npm/mermaid@@11/dist/mermaid.esm.min.mjs
+d2937 2
+a2938 2
+# https://cdn.jsdelivr.net/npm/mermaid@@11.3.0/dist/mermaid.esm.min.mjs
+# - Local copy: ./mermaid.esm.min.mjs (user must place file in HTML output
+@
+
+
+8.9.1.3
+log
+@Upped PROJECT_NUMBER to 8.10.
+@
+text
+@d51 1
+a51 1
+PROJECT_NUMBER         = 8.10
 @
 
 

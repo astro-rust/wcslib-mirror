@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.10
+date	2026.09.27.05.44.33;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -1021,6 +1027,11 @@ date	2026.05.22.11.36.14;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.05;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @Flex description file containing the definition of a recursive, multi-
@@ -1028,13 +1039,13 @@ buffered lexical scanner that parses FITS units specifications.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @/*============================================================================
-  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+  WCSLIB 8.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -1054,7 +1065,7 @@ text
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsulex.l,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+  $Id: wcsulex.l,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsulex.l is a Flex description file containing the definition of a
@@ -2088,6 +2099,31 @@ void add(
 
   return;
 }
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d2 1
+a2 1
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+d22 1
+a22 1
+  $Id: wcsulex.l,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d22 1
+a22 1
+  $Id: wcsulex.l,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
 @
 
 

@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@ * @;
 
 
+8.10
+date	2026.09.27.05.44.33;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.03;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -799,15 +805,20 @@ date	2026.05.22.11.36.15;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.05;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @C source generated from wcsbth.l by flex.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @#line 2 "wcsbth.c"
@@ -26935,7 +26946,7 @@ static const yy_state_type yy_NUL_trans[1458] =
 #define YY_RESTORE_YY_MORE_OFFSET
 #line 1 "wcsbth.l"
 /*============================================================================
-  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+  WCSLIB 8.10 - an implementation of the FITS WCS standard.
   Copyright (C) 1995-2026, Mark Calabretta
 
   This file is part of WCSLIB.
@@ -26955,7 +26966,7 @@ static const yy_state_type yy_NUL_trans[1458] =
 
   Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
   http://www.atnf.csiro.au/computing/software/wcs
-  $Id: wcsbth.l,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+  $Id: wcsbth.l,v 8.9.1.1 2026/06/18 13:21:05 mcalabre Exp mcalabre $
 *=============================================================================
 *
 * wcsbth.l is a Flex description file containing the definition of a lexical
@@ -33015,6 +33026,31 @@ int wcsbth_final(
   return 0;
 }
 
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d26126 1
+a26126 1
+  WCSLIB 8.9 - an implementation of the FITS WCS standard.
+d26146 1
+a26146 1
+  $Id: wcsbth.l,v 8.8.1.1 2026/05/22 11:36:14 mcalabre Exp mcalabre $
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d26146 1
+a26146 1
+  $Id: wcsbth.c,v 8.9 2026/06/18 13:00:03 mcalabre Exp $
 @
 
 

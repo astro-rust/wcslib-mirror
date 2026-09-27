@@ -1,13 +1,19 @@
-head	8.9;
+head	8.10;
 access;
 symbols;
 locks; strict;
 comment	@c @;
 
 
+8.10
+date	2026.09.27.05.44.34;	author mcalabre;	state Exp;
+branches;
+next	8.9;
+
 8.9
 date	2026.06.18.13.00.04;	author mcalabre;	state Exp;
-branches;
+branches
+	8.9.1.1;
 next	8.8;
 
 8.8
@@ -951,19 +957,24 @@ date	2026.05.22.11.36.16;	author mcalabre;	state Exp;
 branches;
 next	;
 
+8.9.1.1
+date	2026.06.18.13.21.07;	author mcalabre;	state Exp;
+branches;
+next	;
+
 
 desc
 @PGPLOT routine to draw and label a non-linear coordinate grid.
 @
 
 
-8.9
+8.10
 log
-@WCSLIB 8.9
+@WCSLIB 8.10
 @
 text
 @*=======================================================================
-*                              PGSBOX 8.9
+*                              PGSBOX 8.10
 *-----------------------------------------------------------------------
 *
 * ATTENTION!
@@ -985,7 +996,7 @@ text
 *
 * Author: Mark Calabretta, Australia Telescope National Facility, CSIRO.
 * http://www.atnf.csiro.au/computing/software/wcs
-* $Id: pgcrvl.f,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp mcalabre $
+* $Id: pgcrvl.f,v 8.9.1.1 2026/06/18 13:21:07 mcalabre Exp mcalabre $
 *=======================================================================
       SUBROUTINE PGCRVL (AXEN, IDENTS, OPT, LABCTL, LABDEN, CI, GCODE,
      :   TIKLEN, NG1, GRID1, NG2, GRID2, DOEQ, NLFUNC, NLC, NLI, NLD,
@@ -1012,6 +1023,31 @@ text
 
       RETURN
       END
+@
+
+
+8.9
+log
+@WCSLIB 8.9
+@
+text
+@d2 1
+a2 1
+*                              PGSBOX 8.9
+d24 1
+a24 1
+* $Id: pgcrvl.f,v 8.8.1.1 2026/05/22 11:36:16 mcalabre Exp mcalabre $
+@
+
+
+8.9.1.1
+log
+@WCSLIB 8.9 development branch.
+@
+text
+@d24 1
+a24 1
+* $Id: pgcrvl.f,v 8.9 2026/06/18 13:00:04 mcalabre Exp $
 @
 
 
