@@ -18,7 +18,7 @@
 #
 # Reminder: add '-d' to FLFLAGS for debugging.
 #
-# $Id: flavours,v 8.9.1.2 2026/09/18 15:33:28 mcalabre Exp $
+# $Id: flavours,v 8.10 2026/09/27 05:44:34 mcalabre Exp $
 #-----------------------------------------------------------------------------
 
 F :=
