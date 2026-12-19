@@ -1,0 +1,245 @@
+OK   v1.0: 28 files identical
+OK   v2.1: 41 files identical
+OK   v2.2: 41 files identical
+OK   v2.3: 42 files identical
+OK   v2.4: 220 files identical (empty directories not representable in Git: java/classes/FITSWCS/devlp)
+OK   v2.5: 52 files identical
+OK   v2.6: 52 files identical
+OK   v2.7: 51 files identical
+OK   v2.7.0: 51 files identical
+OK   v2.8: 51 files identical
+OK   v2.8.1: 51 files identical
+OK   v2.8.2: 51 files identical
+OK   v2.9: 51 files identical
+OK   v3.0: 64 files identical
+OK   v3.0-pre: 26 files identical
+OK   v3.1: 80 files identical
+OK   v3.2: 80 files identical
+OK   v3.3: 81 files identical
+OK   v3.4: 82 files identical
+OK   v3.5: 92 files identical
+OK   v3.6: 94 files identical
+OK   v4.0: 98 files identical
+OK   v4.1: 140 files identical
+OK   v4.2: 153 files identical
+OK   v4.3: 162 files identical
+OK   v4.3.1: 162 files identical
+OK   v4.3.2: 162 files identical
+OK   v4.3.3: 162 files identical
+OK   v4.4: 415 files identical
+OK   v4.4.1: 415 files identical
+OK   v4.4.2: 416 files identical
+OK   v4.4.3: 416 files identical
+OK   v4.4.4: 416 files identical
+OK   v4.5: 416 files identical
+OK   v4.5.1: 419 files identical
+OK   v4.5.2: 420 files identical
+OK   v4.5.3: 418 files identical
+OK   v4.5.4: 418 files identical
+OK   v4.5.5a: 418 files identical
+OK   v4.5.5b: 418 files identical
+OK   v4.5.6: 418 files identical
+OK   v4.6: 429 files identical
+OK   v4.6.1: 429 files identical
+OK   v4.6.2: 429 files identical
+OK   v4.6.3: 429 files identical
+OK   v4.7: 433 files identical
+OK   v4.8: 475 files identical
+OK   v4.8.1: 475 files identical
+OK   v4.8.2: 479 files identical
+OK   v4.8.3: 479 files identical
+OK   v4.8.4: 479 files identical
+OK   v4.9: 480 files identical
+OK   v4.10: 481 files identical
+OK   v4.11: 481 files identical
+OK   v4.12: 482 files identical
+OK   v4.13: 481 files identical
+OK   v4.13.1: 481 files identical
+OK   v4.13.2: 481 files identical
+OK   v4.13.3: 481 files identical
+OK   v4.13.4: 481 files identical
+OK   v4.14: 483 files identical
+OK   v4.15: 484 files identical
+OK   v4.16: 484 files identical
+OK   v4.17: 484 files identical
+OK   v4.18: 527 files identical
+OK   v4.19: 527 files identical
+OK   v4.20: 527 files identical
+OK   v4.21: 520 files identical
+OK   v4.22: 520 files identical
+OK   v4.23: 516 files identical
+OK   v4.23.1: 515 files identical
+OK   v4.24: 515 files identical
+OK   v4.25: 517 files identical
+OK   v4.25.1: 506 files identical
+OK   v5.0: 527 files identical
+OK   v5.1: 527 files identical
+OK   v5.2: 530 files identical
+OK   v5.3: 530 files identical
+OK   v5.3.1: 530 files identical
+OK   v5.4: 531 files identical
+OK   v5.4.1: 534 files identical
+OK   v5.5: 534 files identical
+OK   v5.6: 534 files identical
+OK   v5.7: 538 files identical
+OK   v5.8: 543 files identical
+OK   v5.9: 543 files identical
+OK   v5.10: 543 files identical
+OK   v5.11: 543 files identical
+OK   v5.12: 543 files identical
+OK   v5.13: 543 files identical
+OK   v5.14: 543 files identical
+OK   v5.15: 543 files identical
+OK   v5.16: 543 files identical
+OK   v5.17: 543 files identical
+OK   v5.18: 543 files identical
+OK   v5.19: 538 files identical
+OK   v5.19.1: 538 files identical
+OK   v5.20: 538 files identical
+OK   v6.1: 543 files identical
+OK   v6.2: 543 files identical
+OK   v6.3: 543 files identical
+OK   v6.4: 543 files identical
+OK   v7.1: 547 files identical
+OK   v7.2: 547 files identical
+OK   v7.3: 547 files identical
+OK   v7.3.1: 547 files identical
+OK   v7.4: 547 files identical
+OK   v7.5: 551 files identical
+OK   v7.6: 552 files identical
+OK   v7.7: 553 files identical
+OK   v7.8: 553 files identical
+OK   v7.9: 553 files identical
+OK   v7.10: 553 files identical
+OK   v7.11: 553 files identical
+OK   v7.12: 639 files identical
+OK   v7.13: 639 files identical
+OK   v8.0.a: 642 files identical
+OK   v8.0.b: 640 files identical
+OK   v8.1: 640 files identical
+OK   v8.2: 795 files identical
+OK   v8.2.1: 797 files identical
+OK   v8.2.2: 794 files identical
+OK   v8.3: 812 files identical
+OK   v8.3.a: 812 files identical
+OK   v8.3_pthreads: 1089 files identical
+OK   v8.4: 816 files identical
+OK   v8.5: 1063 files identical
+OK   v8.6: 1058 files identical
+OK   v8.7: 1064 files identical
+OK   v8.8: 1062 files identical
+OK   v8.9: 1066 files identical
+OK   v8.10: 1070 files identical
+release tags: 132 identical, 0 different, 132 total
+rcs tags: files identical to the release archive [also identical apart from the RCS locker
+name in $Id$] / files in the tag / files in the archive
+rcs/v2.0: 25 files, no release archive 2.0
+rcs/v3.0: 23 [23] / 59 of 64
+rcs/v3.1: 30 [30] / 64 of 80
+rcs/v3.2: 23 [23] / 64 of 80
+rcs/v3.3: 23 [23] / 64 of 81
+rcs/v3.4: 32 [32] / 66 of 82
+rcs/v3.5: 30 [30] / 77 of 92
+rcs/v3.6: 41 [41] / 79 of 94
+rcs/v4.0: 46 [46] / 84 of 98
+rcs/v4.1: 66 [66] / 123 of 140
+rcs/v4.2: 74 [74] / 131 of 153
+rcs/v4.3: 144 [144] / 148 of 162
+rcs/v4.4: 174 [180] / 187 of 415
+rcs/v4.4.3: 33 [180] / 188 of 416
+rcs/v4.4.4: 33 [181] / 188 of 416
+rcs/v4.5: 183 [183] / 188 of 416
+rcs/v4.5.1: 32 [182] / 188 of 419
+rcs/v4.5.2: 32 [180] / 188 of 420
+rcs/v4.5.3: 32 [177] / 188 of 418
+rcs/v4.5.4: 32 [179] / 188 of 418
+rcs/v4.5.5: 188 files, no release archive 4.5.5
+rcs/v4.5.6: 32 [179] / 188 of 418
+rcs/v4.6: 195 [195] / 200 of 429
+rcs/v4.6.1: 32 [194] / 200 of 429
+rcs/v4.6.2: 32 [193] / 200 of 429
+rcs/v4.6.3: 32 [194] / 200 of 429
+rcs/v4.7: 197 [197] / 202 of 433
+rcs/v4.8: 204 [204] / 209 of 475
+rcs/v4.8.1: 34 [197] / 209 of 475
+rcs/v4.8.2: 34 [202] / 209 of 479
+rcs/v4.8.3: 34 [202] / 209 of 479
+rcs/v4.8.4: 34 [203] / 209 of 479
+rcs/v4.9: 204 [204] / 209 of 480
+rcs/v4.10: 205 [205] / 210 of 481
+rcs/v4.11: 205 [205] / 210 of 481
+rcs/v4.12: 206 [206] / 211 of 482
+rcs/v4.13: 206 [206] / 211 of 481
+rcs/v4.13.1: 34 [206] / 211 of 481
+rcs/v4.13.2: 34 [205] / 211 of 481
+rcs/v4.13.3: 34 [206] / 211 of 481
+rcs/v4.13.4: 34 [205] / 211 of 481
+rcs/v4.14: 207 [207] / 212 of 483
+rcs/v4.15: 208 [208] / 213 of 484
+rcs/v4.16: 208 [208] / 213 of 484
+rcs/v4.17: 208 [208] / 213 of 484
+rcs/v4.18: 208 [208] / 213 of 527
+rcs/v4.19: 208 [208] / 213 of 527
+rcs/v4.20: 208 [208] / 213 of 527
+rcs/v4.21: 208 [208] / 213 of 520
+rcs/v4.22: 208 [208] / 213 of 520
+rcs/v4.23: 208 [208] / 214 of 516
+rcs/v4.23.1: 34 [209] / 214 of 515
+rcs/v4.24: 209 [209] / 214 of 515
+rcs/v4.25: 209 [209] / 214 of 517
+rcs/v4.25.1: 34 [54] / 214 of 506
+rcs/v5.0: 222 [222] / 228 of 527
+rcs/v5.1: 223 [223] / 228 of 527
+rcs/v5.2: 223 [223] / 228 of 530
+rcs/v5.3: 223 [223] / 228 of 530
+rcs/v5.3.1: 35 [223] / 229 of 530
+rcs/v5.4: 224 [224] / 229 of 531
+rcs/v5.4.1: 36 [223] / 229 of 534
+rcs/v5.5: 224 [224] / 229 of 534
+rcs/v5.6: 224 [224] / 229 of 534
+rcs/v5.7: 229 [229] / 234 of 538
+rcs/v5.8: 233 [233] / 238 of 543
+rcs/v5.9: 233 [233] / 238 of 543
+rcs/v5.10: 233 [233] / 238 of 543
+rcs/v5.11: 233 [233] / 238 of 543
+rcs/v5.12: 233 [233] / 238 of 543
+rcs/v5.13: 233 [233] / 238 of 543
+rcs/v5.14: 233 [233] / 238 of 543
+rcs/v5.15: 233 [233] / 238 of 543
+rcs/v5.16: 233 [233] / 238 of 543
+rcs/v5.17: 233 [233] / 238 of 543
+rcs/v5.18: 233 [233] / 238 of 543
+rcs/v5.19: 233 [233] / 238 of 538
+rcs/v5.19.1: 38 [233] / 238 of 538
+rcs/v5.20: 233 [233] / 238 of 538
+rcs/v6.1: 234 [234] / 239 of 543
+rcs/v6.2: 234 [234] / 239 of 543
+rcs/v6.3: 234 [234] / 239 of 543
+rcs/v6.4: 234 [234] / 239 of 543
+rcs/v7.1: 234 [234] / 240 of 547
+rcs/v7.2: 234 [234] / 240 of 547
+rcs/v7.3: 234 [234] / 240 of 547
+rcs/v7.3.1: 83 [234] / 240 of 547
+rcs/v7.4: 234 [234] / 240 of 547
+rcs/v7.5: 235 [235] / 241 of 551
+rcs/v7.6: 236 [236] / 242 of 552
+rcs/v7.7: 237 [237] / 242 of 553
+rcs/v7.8: 236 [236] / 242 of 553
+rcs/v7.9: 236 [236] / 242 of 553
+rcs/v7.10: 236 [236] / 242 of 553
+rcs/v7.11: 236 [236] / 242 of 553
+rcs/v7.12: 237 [237] / 242 of 639
+rcs/v7.13: 237 [237] / 242 of 639
+rcs/v8.0: 242 files, no release archive 8.0
+rcs/v8.1: 238 [238] / 243 of 640
+rcs/v8.2: 238 [238] / 243 of 795
+rcs/v8.2.1: 39 [236] / 243 of 797
+rcs/v8.2.2: 39 [238] / 243 of 794
+rcs/v8.3: 256 [256] / 258 of 812
+rcs/v8.4: 257 [257] / 258 of 816
+rcs/v8.5: 257 [257] / 259 of 1063
+rcs/v8.6: 258 [258] / 259 of 1058
+rcs/v8.7: 260 [260] / 262 of 1064
+rcs/v8.8: 261 [261] / 262 of 1062
+rcs/v8.9: 262 [262] / 263 of 1066
+rcs/v8.10: 262 [262] / 263 of 1070
