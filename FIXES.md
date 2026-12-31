@@ -88,6 +88,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): keep trailing blanks of WATi_m strings | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): translate SIP, DSS, and WATi_m only if a keyvalue is valid | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): provide the two axes that SIP and DSS need | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): allow WATi_m in a header with SIP or DSS keywords | not yet reported |
 
 ## How the fixes were checked
 

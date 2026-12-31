@@ -21546,7 +21546,7 @@ static const yy_state_type yy_NUL_trans[1191] =
 
 #define SIP     1
 #define DSS     2
-#define WAT     3
+#define WAT     4
 
 // User data associated with yyscanner.
 struct wcspih_extra {
@@ -24493,7 +24493,7 @@ YY_RULE_SETUP
 	    // Do first-pass bookkeeping.
 	    if (distran) {
 	      // Valid, so the translation will be needed.
-	      distrns = distran;
+	      distrns |= distran;
 
 	      // SIP and DSS are defined for the first two axes.
 	      if (distran != WAT && j < 2) j = 2;
@@ -26228,12 +26228,13 @@ int wcspih_init1(
     }
 
     int ndis = 0;
-    if (distran == SIP) {
+    if (distran & SIP) {
       // DPja.NAXES and DPja.OFFSET.j to be added for SIP (see below and
       // wcspih_final()).
       ndp[0] += 6;
+    }
 
-    } else if (distran == DSS) {
+    if (distran & DSS) {
       // DPja.NAXES to be added for DSS (see below and wcspih_final()).
       ndq[0] += 2;
     }
@@ -26307,9 +26308,8 @@ int wcspih_init1(
 
 
     // Translated distortion?  Neither SIP nor DSS have alternates, so the
-    // presence of keywords for either (not both together), as flagged by
-    // distran, necessarily refers to the primary representation.
-    if (distran == SIP) {
+    // presence of keywords for either, as flagged by the bits of distran, necessarily refers to the primary representation.
+    if (distran & SIP) {
       strncpy((*wcs)->lin.dispre->dtype[0], "SIP", 72);
       strncpy((*wcs)->lin.dispre->dtype[1], "SIP", 72);
 
@@ -26317,8 +26317,9 @@ int wcspih_init1(
       (*wcs)->lin.dispre->ndp = 6;
       dpfill((*wcs)->lin.dispre->dp,   "DP1", "NAXES",  0, 0, 2, 0.0);
       dpfill((*wcs)->lin.dispre->dp+3, "DP2", "NAXES",  0, 0, 2, 0.0);
+    }
 
-    } else if (distran == DSS) {
+    if (distran & DSS) {
       strncpy((*wcs)->lin.disseq->dtype[0], "DSS", 72);
       strncpy((*wcs)->lin.disseq->dtype[1], "DSS", 72);
 
@@ -26456,15 +26457,16 @@ int wcspih_final(
 
   // Translated distortion functions; apply only to the primary WCS.
   struct wcsprm *wcsp = *wcs;
-  if (distran == SIP) {
+  if (distran & SIP) {
     // SIP doesn't have alternates, nor axis mapping.
     struct disprm *disp = wcsp->lin.dispre;
     dpfill(disp->dp+1, "DP1", "OFFSET.1",  0, 1, 0, wcsp->crpix[0]);
     dpfill(disp->dp+2, "DP1", "OFFSET.2",  0, 1, 0, wcsp->crpix[1]);
     dpfill(disp->dp+4, "DP2", "OFFSET.1",  0, 1, 0, wcsp->crpix[0]);
     dpfill(disp->dp+5, "DP2", "OFFSET.2",  0, 1, 0, wcsp->crpix[1]);
+  }
 
-  } else if (distran == DSS) {
+  if (distran & DSS) {
     // DSS doesn't have alternates, nor axis mapping.  This translation
     // follows Paper IV, Sect. 5.2 using the same variable names.
     double CNPIX1 = dsstmp[0];
@@ -26514,7 +26516,7 @@ int wcspih_final(
     wcsp->cd[2] = 0.0;
     wcsp->cd[3] = 0.0;
 
-  } else if (distran == WAT) {
+  } else if (distran & WAT) {
     // TNX and ZPX don't have alternates, nor axis mapping.
     char *wp;
     int  omax, omin, wctrl[4];
