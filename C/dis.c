@@ -1014,7 +1014,7 @@ int disset(struct disprm *dis)
       dis->Nhat[j] = Nhat;
 
     } else if (strncmp(fp, "AXIS.", 5) == 0) {
-      int jhat;
+      int jhat = 0;
       sscanf(fp+5, "%d", &jhat);
       if (jhat < 1 || naxis < jhat) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1022,17 +1022,36 @@ int disset(struct disprm *dis)
           dis->dtype[j], keyp->field, jhat);
       }
 
+      int axis = dpkeyi(keyp);
+      if (axis < 1 || naxis < axis) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid axis number for %s distortion in %s: %d",
+          dis->dtype[j], keyp->field, axis);
+      }
+
       // N.B. axis numbers in the map are 0-relative.
-      dis->axmap[j][jhat-1] = dpkeyi(keyp) - 1;
+      dis->axmap[j][jhat-1] = axis - 1;
 
     } else if (strncmp(fp, "OFFSET.", 7) == 0) {
-      int jhat;
+      int jhat = 0;
       sscanf(fp+7, "%d", &jhat);
+      if (jhat < 1 || naxis < jhat) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid variable number for %s distortion in %s: %d",
+          dis->dtype[j], keyp->field, jhat);
+      }
+
       dis->offset[j][jhat-1] = dpkeyd(keyp);
 
     } else if (strncmp(fp, "SCALE.", 6) == 0) {
-      int jhat;
+      int jhat = 0;
       sscanf(fp+6, "%d", &jhat);
+      if (jhat < 1 || naxis < jhat) {
+        return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
+          "Invalid variable number for %s distortion in %s: %d",
+          dis->dtype[j], keyp->field, jhat);
+      }
+
       dis->scale[j][jhat-1] = dpkeyd(keyp);
     }
   }
