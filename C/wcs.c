@@ -3367,6 +3367,9 @@ static int wcs_units(struct wcsprm *wcs)
           }
         }
 
+        if (wcs->crder && !undefined(wcs->crder[i])) wcs->crder[i] *= scale;
+        if (wcs->csyer && !undefined(wcs->csyer[i])) wcs->csyer[i] *= scale;
+
         strncpy(wcs->cunit[i], units, 72);
       }
 

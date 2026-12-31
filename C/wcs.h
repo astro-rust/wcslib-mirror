@@ -1264,12 +1264,12 @@
 *     wcsset().
 *
 *     For celestial axes, if cunit[][72] is not blank, wcsset() uses
-*     wcsunits() to parse it and scale cdelt[], crval[], and cd[][*] to
-*     degrees.  It then resets cunit[][72] to "deg".
+*     wcsunits() to parse it and scale cdelt[], crval[], cd[][*], crder[],
+*     and csyer[] to degrees.  It then resets cunit[][72] to "deg".
 *
 *     For spectral axes, if cunit[][72] is not blank, wcsset() uses wcsunits()
-*     to parse it and scale cdelt[], crval[], and cd[][*] to SI units.  It
-*     then resets cunit[][72] accordingly.
+*     to parse it and scale cdelt[], crval[], cd[][*], crder[], and csyer[]
+*     to SI units.  It then resets cunit[][72] accordingly.
 *
 *     wcsset() ignores cunit[][72] for other coordinate types; cunit[][72] may
 *     be used to label coordinate values.
