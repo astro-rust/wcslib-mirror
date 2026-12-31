@@ -3307,7 +3307,7 @@ static int dispoly(
         // Integral power.
         if (*ipowp < 0) {
           // Negative.
-          term /= dpowp[*ipowp];
+          term /= dpowp[-(*ipowp)];
         } else {
           // Positive.
           term *= dpowp[*ipowp];
@@ -3315,7 +3315,7 @@ static int dispoly(
 
       } else {
         // Fractional power.
-        term *= pow(dpowp[0], *dpolp);
+        term *= pow(dpowp[1], *dpolp);
       }
 
       iflgp++;
