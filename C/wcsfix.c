@@ -688,7 +688,6 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
   int status = FIXERR_NO_CHANGE;
 
-  size_t k;
   double x, y, z;
   if (havelbh == 7) {
     // Compute (x,y,z) from (lng,lat,hgt).
@@ -716,11 +715,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
       if (ctrl == 1 || !(havexyz & 2)) {
         wcs->obsgeo[1] = y;
 
-        if ((k = strlen(cp))) {
-          cp += k;
-          strncpy(cp, ".\n", cpe - cp);
-          cp += 2;
-        }
+        newline(&cp, cpe);
 
         csize = cpe - cp;
         snprintf(cp, csize, "%s OBSGEO-Y to %12.3f from OBSGEO-[LBH]",
@@ -729,11 +724,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
       if (ctrl == 1 || !(havexyz & 4)) {
         wcs->obsgeo[2] = z;
-        if ((k = strlen(cp))) {
-          cp += k;
-          strncpy(cp, ".\n", cpe - cp);
-          cp += 2;
-        }
+        newline(&cp, cpe);
 
         csize = cpe - cp;
         snprintf(cp, csize, "%s OBSGEO-Z to %12.3f from OBSGEO-[LBH]",
@@ -783,11 +774,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
       if (ctrl == 1 || !(havelbh & 2)) {
         wcs->obsgeo[4] = lat;
-        if ((k = strlen(cp))) {
-          cp += k;
-          strncpy(cp, ".\n", cpe - cp);
-          cp += 2;
-        }
+        newline(&cp, cpe);
 
         csize = cpe - cp;
         snprintf(cp, csize, "%s OBSGEO-B to %12.6f from OBSGEO-[XYZ]",
@@ -796,11 +783,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
 
       if (ctrl == 1 || !(havelbh & 4)) {
         wcs->obsgeo[5] = hgt;
-        if ((k = strlen(cp))) {
-          cp += k;
-          strncpy(cp, ".\n", cpe - cp);
-          cp += 2;
-        }
+        newline(&cp, cpe);
 
         csize = cpe - cp;
         snprintf(cp, csize, "%s OBSGEO-H to %12.3f from OBSGEO-[XYZ]",
