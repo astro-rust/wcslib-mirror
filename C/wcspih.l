@@ -236,6 +236,7 @@ static int wcspih_timepixr(double timepixr);
 	int auxprm  = 0;
 	int naux    = 0;
 	int distran = 0;
+	int distrns = 0;
 	int sipflag = 0;
 	int dssflag = 0;
 	int watflag = 0;
@@ -2129,6 +2130,10 @@ static int wcspih_timepixr(double timepixr);
 <COMMENT>{INLINE}$ {
 	  if (ipass == 1) {
 	    // Do first-pass bookkeeping.
+	    if (distran) {
+	      // Valid, so the translation will be needed.
+	      distrns = distran;
+	    }
 	    wcspih_pass1(naxis, i, j, a, distype, alts, dpq, npptr);
 	    BEGIN(FLUSH);
 	
@@ -2410,6 +2415,7 @@ static int wcspih_timepixr(double timepixr);
 	  chekval = 0x0;
 	  special = 0x0;
 	  auxprm  = 0;
+	  distran = 0;
 	  sipflag = 0;
 	  dssflag = 0;
 	  watflag = 0;
@@ -2422,7 +2428,7 @@ static int wcspih_timepixr(double timepixr);
 	  int status;
 	  if (ipass == 1) {
 	    if ((status = wcspih_init1(naxis, alts, dpq, npv, nps, ndp, ndq,
-	                               naux, distran, nwcs, wcs)) ||
+	                               naux, distrns, nwcs, wcs)) ||
 	        (*nwcs == 0 && ctrl == 0)) {
 	      return status;
 	    }
@@ -2462,6 +2468,7 @@ static int wcspih_timepixr(double timepixr);
 	    chekval = 0x0;
 	    special = 0x0;
 	    auxprm  = 0;
+	    distran = 0;
 	    sipflag = 0;
 	    dssflag = 0;
 	    watflag = 0;
@@ -2486,7 +2493,7 @@ static int wcspih_timepixr(double timepixr);
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    status = wcspih_final(ndp, ndq, distran, dsstmp, wat, nwcs, wcs);
+	    status = wcspih_final(ndp, ndq, distrns, dsstmp, wat, nwcs, wcs);
 	    free(watstr);
 	    return status;
 	  }
