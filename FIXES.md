@@ -47,6 +47,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/lin.c` | Release the matrices of an earlier linset() when a struct is set up again | not yet reported |
 | 2027-01-01 | `C/wcs.c` | Reset the celestial axis types in wcsset() | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | datfix(), obsfix(), unitfix(): pass messages as an argument of "%s" | not yet reported |
+| 2027-01-01 | `C/wcsfix.c` | datfix(): keep long messages within the buffer | not yet reported |
 
 ## How the fixes were checked
 

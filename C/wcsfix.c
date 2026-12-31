@@ -272,14 +272,21 @@ static void write_date(char buf[32], int hour, int minute, double sec)
 }
 
 
+// Terminate the message at *cp, if any, and advance *cp to where the next one
+// starts.  If the buffer, which ends at cpe, is full then *cp is left at its
+// last byte so that nothing but the terminating null can be written there.
 static char *newline(char **cp, char *cpe)
 
 {
   size_t k = strlen(*cp);
   if (k) {
     *cp += k;
-    strncpy(*cp, ".\n", cpe - *cp);
-    *cp += 2;
+    if (cpe - *cp < 3) {
+      *cp = cpe - 1;
+    } else {
+      strcpy(*cp, ".\n");
+      *cp += 2;
+    }
   }
 
   return *cp;
@@ -305,7 +312,7 @@ int datfix(struct wcsprm *wcs)
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
 
-  char infomsg[512], *cp = infomsg, *cpe = infomsg + 512;
+  char infomsg[1280], *cp = infomsg, *cpe = infomsg + 1280;
   infomsg[0] = '\0';
   size_t csize;
 
