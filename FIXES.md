@@ -71,6 +71,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(): terminate the header only if keyrecords were removed | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write a proper keycomment for PVi_0a of the longitude axis | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): limit the length of strings with doubled quotes | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcshdo(): write OBSGEO-H | not yet reported |
 
 ## How the fixes were checked
 

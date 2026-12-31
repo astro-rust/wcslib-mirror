@@ -1344,7 +1344,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       &status);
 
     wcsutil_double2str(keyvalue, 96, format, wcs->obsgeo[5]);
-    wcshdo_util(ctrl, "OBSGEO-L", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
+    wcshdo_util(ctrl, "OBSGEO-H", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
       keyvalue, "[m]   IAU(1976) observatory height", nkeyrec, header,
       &status);
   }
