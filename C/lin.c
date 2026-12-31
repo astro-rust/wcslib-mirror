@@ -1143,6 +1143,9 @@ int linwarp(
       } else {
         pixinc[j] = pixspan / ((int)(-pixsamp[j] - 0.5));
       }
+
+      // A single sample if there is no range.
+      if (pixinc[j] == 0.0) pixinc[j] = 1.0;
     }
 
     if (j == 0) {
@@ -1230,7 +1233,8 @@ int linwarp(
       if (maxtot && *maxtot < totdis) *maxtot = totdis;
     }
 
-    // Next array of pixel coordinates.
+    // Next array of pixel coordinates (there is only one if naxis == 1).
+    carry = 1;
     for (int j = 1; j < naxis; j++) {
       pix0[j] += pixinc[j];
       if ((carry = (pix0[j] > pixend[j]))) {

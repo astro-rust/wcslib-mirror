@@ -1533,6 +1533,9 @@ int diswarp(
       } else {
         pixinc[j] = pixspan / ((int)(-pixsamp[j] - 0.5));
       }
+
+      // A single sample if there is no range.
+      if (pixinc[j] == 0.0) pixinc[j] = 1.0;
     }
   }
 
