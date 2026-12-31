@@ -94,6 +94,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | disset(): reject record fields without a parameter number | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): check the numbers in Polynomial records | not yet reported |
 | 2027-01-01 | `C/dis.c` | disp2x(): evaluate negative and fractional powers of a Polynomial | not yet reported |
+| 2027-01-01 | `C/dis.c` | disp2x(): evaluate a Polynomial if one of its variables is zero | not yet reported |
 
 ## How the fixes were checked
 

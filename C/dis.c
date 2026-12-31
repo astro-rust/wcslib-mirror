@@ -3233,14 +3233,6 @@ static int dispoly(
   // Avert nuisance compiler warnings about unused parameters.
   (void)dummy;
 
-  // Check for zeroes.
-  for (int jhat = 0; jhat < Nhat; jhat++) {
-    if (rawcrd[jhat] == 0.0) {
-      *discrd = 0.0;
-      return 0;
-    }
-  }
-
   // Working memory for auxiliaries &c. was allocated at the end of p[].
   double *aux = (double *)(dparm + iparm[I_DAUX]);
 
@@ -3253,16 +3245,21 @@ static int dispoly(
     double auxp0 = *(pptr++);
 
     for (int jhat = 0; jhat < Nhat; jhat++) {
+      if (rawcrd[jhat] == 0.0 && *pptr < 0.0) {
+        // A negative power of zero can't be computed.
+        *discrd = 0.0;
+        return 0;
+      }
       aux[k] += *(cptr++)*pow(rawcrd[jhat], *(pptr++));
     }
 
-    aux[k] = pow(aux[k], auxp0);
-
-    // Check for zeroes.
-    if (aux[k] == 0.0) {
+    // A negative power of zero can't be computed.
+    if (aux[k] == 0.0 && auxp0 < 0.0) {
       *discrd = 0.0;
       return 0;
     }
+
+    aux[k] = pow(aux[k], auxp0);
   }
 
 
@@ -3302,6 +3299,11 @@ static int dispoly(
     for (int ivar = 0; ivar < iparm[I_NVAR]; ivar++) {
       if (*iflgp & 2) {
         // Nothing (zero power).
+
+      } else if (dpowp[1] == 0.0 && *dpolp < 0.0) {
+        // A negative power of zero, can't be computed.
+        *discrd = 0.0;
+        return 0;
 
       } else if (*iflgp) {
         // Integral power.
