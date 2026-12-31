@@ -103,10 +103,12 @@ int wcstab(struct wcsprm *wcs)
     }
   }
 
-  wcs->ntab = 0;
-  wcs->nwtb = 0;
-  wcs->wtb  = 0x0;
-  wcs->tab  = 0x0;
+  wcs->ntab  = 0;
+  wcs->nwtb  = 0;
+  wcs->wtb   = 0x0;
+  wcs->tab   = 0x0;
+  wcs->m_wtb = 0x0;
+  wcs->m_tab = 0x0;
 
 
   // Determine the number of -TAB axes.
@@ -180,6 +182,9 @@ int wcstab(struct wcsprm *wcs)
   }
 
   for (int ip = 0; ip < wcs->npv; ip++) {
+    // Zero for a PROJPn keyword, to be resolved by wcsset().
+    if (wcs->pv[ip].i == 0) continue;
+
     int itabax = tabax[wcs->pv[ip].i - 1];
     if (itabax >= 0) {
       switch (wcs->pv[ip].m) {
@@ -243,6 +248,13 @@ int wcstab(struct wcsprm *wcs)
     struct tabprm *tabp = wcs->tab + tabidx[itabax];
 
     // PVi_3a records the 1-relative table axis number.
+    if (PVi_3a[itabax] < 1 || ntabax < PVi_3a[itabax]) {
+      status = wcserr_set(WCSERR_SET(WCSHDRERR_BAD_TABULAR_PARAMS),
+        "Invalid tabular parameters: PVi_3a must be between 1 and %d, "
+        "got %d", ntabax, PVi_3a[itabax]);
+      goto cleanup;
+    }
+
     if (PVi_3a[itabax] > tabp->M) {
       tabp->M = PVi_3a[itabax];
     }
@@ -269,6 +281,13 @@ int wcstab(struct wcsprm *wcs)
 
     struct tabprm *tabp;
     tabp = wcs->tab + tabidx[itabax];
+    if (0 <= tabp->map[m]) {
+      status = wcserr_set(WCSERR_SET(WCSHDRERR_BAD_TABULAR_PARAMS),
+        "Invalid tabular parameters: PVi_3a must differ for each axis of a "
+        "table, got %d twice", m+1);
+      goto cleanup;
+    }
+
     tabp->map[m] = i;
     tabp->crval[m] = wcs->crval[i];
   }
@@ -369,8 +388,22 @@ cleanup:
   if (PVi_3a) free(PVi_3a);
 
   if (status) {
-    if (wcs->tab) free(wcs->tab);
+    // Leave nothing for wcsfree() to free again.
+    if (wcs->tab) {
+      for (int itab = 0; itab < wcs->ntab; itab++) {
+        tabfree(wcs->tab + itab);
+      }
+
+      free(wcs->tab);
+    }
     if (wcs->wtb) free(wcs->wtb);
+
+    wcs->ntab  = 0;
+    wcs->nwtb  = 0;
+    wcs->wtb   = 0x0;
+    wcs->tab   = 0x0;
+    wcs->m_wtb = 0x0;
+    wcs->m_tab = 0x0;
   }
 
   return status;

@@ -9,6 +9,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 
 | Files | Fix | Upstream status |
 | --- | --- | --- |
+| `C/wcshdr.c` | Check the table axis numbers (`PVi_3a`) of `-TAB` axes, skip `PROJPn` parameters there, and reset the struct when `wcstab()` returns an error | not yet reported |
 
 ## How the fixes were checked
 
