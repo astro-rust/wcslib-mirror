@@ -1124,6 +1124,11 @@ int tabx2s(
       // N.B. psi_m and Upsilon_m are 1-relative FITS indexes.
       int i = tab->map[m];
       double psi_m = *(xp+i) + tab->crval[m];
+      if (!isfinite(psi_m)) {
+        *statp = 1;
+        status = wcserr_set(TAB_ERRMSG(TABERR_BAD_X));
+        goto next;
+      }
 
       double *Psi = tab->index[m];
       double upsilon;
@@ -1234,7 +1239,7 @@ int tabx2s(
         }
       }
 
-      if (upsilon < 0.5 || upsilon > *Km + 0.5) {
+      if (!(0.5 <= upsilon && upsilon <= *Km + 0.5)) {
         // Index out of range.
         *statp = 1;
         status = wcserr_set(TAB_ERRMSG(TABERR_BAD_X));
@@ -1479,7 +1484,7 @@ int tabs2x(
         // N.B. Upsilon_m and psi_m are 1-relative FITS indexes.
         double upsilon = (tab->p0[m] + 1) + tab->delta[m];
 
-        if (upsilon < 0.5 || upsilon > *Km + 0.5) {
+        if (!(0.5 <= upsilon && upsilon <= *Km + 0.5)) {
           // Index out of range.
           *statp = 1;
           status = wcserr_set(TAB_ERRMSG(TABERR_BAD_WORLD));
