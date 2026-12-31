@@ -14,6 +14,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/wcshdr.c` | Let `wcshdo()`, `wcsidx()` and `wcsbdx()` accept a struct trimmed by `wcstrim()` | not yet reported |
 | `C/lin.c` | Free the work array of `linp2x()` when a prior distortion returns an error | not yet reported |
 | `wcsconfig_tests.h.in` | Compile the test programs on macOS (`_POSIX_C_SOURCE`) | reported 2026-12-19 |
+| `configure.ac`, `configure`, `makedefs.in` | Use the archiver of the target when cross-compiling (`AR`) | reported 2026-12-19 |
 
 ## How the fixes were checked
 

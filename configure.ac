@@ -314,7 +314,8 @@ AC_CHECK_LIB([SystemStubs], [printf\$LDBLStub], [LIBS="$LIBS -lSystemStubs"],
 #------------------------------------
 # Static library generation.
 # Ensure "non-deterministic" archives are produced during the build process.
-ar rU conftest.a > /dev/null 2>&1 && ARFLAGS="U"
+AC_CHECK_TOOL([AR], [ar], [ar])
+$AR rU conftest.a > /dev/null 2>&1 && ARFLAGS="U"
 rm -f conftest.a
 AC_SUBST([ARFLAGS])
 AC_PROG_RANLIB

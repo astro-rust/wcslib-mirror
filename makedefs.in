@@ -108,6 +108,7 @@
 
 # Static object library.
   WCSLIB   := libwcs-$(LIBVER).a
+  AR       := @AR@
   ARFLAGS  := @ARFLAGS@
   RANLIB   := @RANLIB@
 
