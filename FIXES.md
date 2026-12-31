@@ -79,6 +79,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l` | Count inherited PVi_ma and PSi_ma keywords in wcsbth() | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | Allow for more than 255 PVi_ma or PSi_ma keywords in wcsbth() | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | Find the primary pixel list representation in wcsbth_colax() | not yet reported |
+| 2027-01-01 | `C/wcsbth.l` | Size the column arrays for all keywords in wcsbth() | not yet reported |
 
 ## How the fixes were checked
 

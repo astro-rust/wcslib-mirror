@@ -327,8 +327,9 @@ static int wcsbth_timepixr(double timepixr);
 
 ^TFIELDS" = "" "*{INTEGER} {
 	  if (ipass == 1) {
-	    if (alts.ncol == 0) {
+	    if (alts.ncol == 0 && alts.arridx == 0x0) {
 	      sscanf(yytext, "TFIELDS = %d", &(alts.ncol));
+	      if (alts.ncol < 0 || 999 < alts.ncol) alts.ncol = 999;
 	      BEGIN(FLUSH);
 	    } else {
 	      errmsg = "duplicate or out-of-sequence TFIELDS keyword";
@@ -3249,14 +3250,12 @@ int wcsbth_pass1(
 
   // Do we need to allocate memory for alts?
   if (alts->arridx == 0x0) {
-    if (ncol == 0) {
-      // Can only happen if TFIELDS is missing or out-of-sequence.  If n and
-      // k are both zero then we may be processing an image header so leave
-      // ncol alone - the array will be realloc'd later if required.
-      if (n || k) {
-        // The header is mangled, assume the worst.
-        ncol = 999;
-      }
+    if (n > ncol || k > ncol) {
+      // Can only happen if TFIELDS is missing, wrong, or out-of-sequence.  If
+      // n and k are both zero then we may be processing an image header so
+      // leave ncol alone - the array will be realloc'd later if required.
+      // The header is mangled, assume the worst.
+      ncol = 999;
     }
 
     if (!(alts->arridx  =  calloc((1 + ncol)*27, sizeof(short int))) ||
