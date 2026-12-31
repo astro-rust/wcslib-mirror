@@ -5556,10 +5556,12 @@ int coes2x(
 *      prj->code    "COD"
 *      prj->x0      Fiducial offset in x.
 *      prj->y0      Fiducial offset in y.
-*      prj->w[0]    C = r0*sin(sigma)*sin(delta)/delta
+*      prj->w[0]    C = (180/pi)*sin(sigma)*sin(delta)/delta
 *      prj->w[1]    1/C
-*      prj->w[2]    Y0 = delta*cot(delta)*cot(sigma)
-*      prj->w[3]    Y0 + sigma
+*      prj->w[2]    Y0 = r0*cos(delta)*cos(sigma)/C
+*      prj->w[3]    Y0 + r0*(pi/180)*sigma
+*      prj->w[4]    r0*(pi/180)
+*      prj->w[5]    (180/pi)/r0
 *      prj->prjx2s  Pointer to codx2s().
 *      prj->prjs2x  Pointer to cods2x().
 *===========================================================================*/
@@ -5576,7 +5578,15 @@ int codset(struct prjprm *prj)
     return PRJERR_BAD_PARAM_SET("codset");
   }
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
-  if (prj->r0 == 0.0) prj->r0 = R2D;
+
+  if (prj->r0 == 0.0) {
+    prj->r0 = R2D;
+    prj->w[4] = 1.0;
+    prj->w[5] = 1.0;
+  } else {
+    prj->w[4] = prj->r0*D2R;
+    prj->w[5] = R2D/prj->r0;
+  }
 
   strncpy(prj->name, "conic equidistant", 40);
   prj->category  = CONIC;
@@ -5588,9 +5598,9 @@ int codset(struct prjprm *prj)
   prj->divergent = 0;
 
   if (prj->pv[2] == 0.0) {
-    prj->w[0] = prj->r0*sind(prj->pv[1])*D2R;
+    prj->w[0] = R2D*sind(prj->pv[1])*D2R;
   } else {
-    prj->w[0] = prj->r0*sind(prj->pv[1])*sind(prj->pv[2])/prj->pv[2];
+    prj->w[0] = R2D*sind(prj->pv[1])*sind(prj->pv[2])/prj->pv[2];
   }
 
   if (prj->w[0] == 0.0) {
@@ -5599,7 +5609,7 @@ int codset(struct prjprm *prj)
 
   prj->w[1] = 1.0/prj->w[0];
   prj->w[2] = prj->r0*cosd(prj->pv[2])*cosd(prj->pv[1])/prj->w[0];
-  prj->w[3] = prj->w[2] + prj->pv[1];
+  prj->w[3] = prj->w[2] + prj->w[4]*prj->pv[1];
 
   prj->prjx2s = codx2s;
   prj->prjs2x = cods2x;
@@ -5683,7 +5693,7 @@ int codx2s(
       }
 
       *phip = alpha*prj->w[1];
-      *thetap = prj->w[3] - r;
+      *thetap = (prj->w[3] - r)*prj->w[5];
       *statp  = 0;
     }
   }
@@ -5758,7 +5768,7 @@ int cods2x(
   int *statp = stat;
   double y0 = prj->y0 - prj->w[2];
   for (int itheta = 0; itheta < ntheta; itheta++, thetap += spt) {
-    double r = prj->w[3] - *thetap;
+    double r = prj->w[3] - prj->w[4]*(*thetap);
 
     for (int iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy, statp++) {
       *xp =  r*(*xp) - prj->x0;
