@@ -2715,6 +2715,15 @@ int wcsset(struct wcsprm *wcs)
       strncpy(wcs->ctype[wcs->lng]+5, "TAN", 4);
       strncpy(wcs->ctype[wcs->lat]+5, "TAN", 4);
 
+    } else if ((strncmp(wcsprj->code, "TNX", 3) == 0 ||
+                strncmp(wcsprj->code, "ZPX", 3) == 0) &&
+               (wcs->lin.disseq == 0x0 ||
+                strncmp(wcs->lin.disseq->dtype[wcs->lng], "WAT", 3) ||
+                strncmp(wcs->lin.disseq->dtype[wcs->lat], "WAT", 3))) {
+      return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+        "The distortion of %s, normally from WATi_m, is missing",
+        wcsprj->code);
+
     } else if (strncmp(wcsprj->code, "TNX", 3) == 0) {
       // The WAT distortion should already have been encoded in disseq.
       strncpy(wcsprj->code, "TAN", 4);
