@@ -8067,8 +8067,8 @@ int hpxx2s(
     double s = prj->w[1] * (*xp + prj->x0);
     // x_c for K odd or theta > 0.
     double t;
-    t = -180.0 + (2.0 * floor((*xp + 180.0) * prj->w[7]) + 1.0) * prj->w[6];
-    t = prj->w[1] * (*xp - t);
+    t = -180.0 + (2.0 * floor((s + 180.0) * prj->w[7]) + 1.0) * prj->w[6];
+    t = s - t;
 
     double *phip   = phi + rowoff;
     double *thetap = theta + rowoff;
@@ -8089,7 +8089,7 @@ int hpxx2s(
   int    *statp  = stat;
 
   double slim = prj->w[6] + 1e-12;
-  double ylim = prj->w[9] * prj->w[4];
+  double ylim = prj->w[6] * prj->w[4];
 
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
     double yr = prj->w[1]*(*yp + prj->y0);
@@ -8106,7 +8106,7 @@ int hpxx2s(
 
     } else if (absy <= ylim) {
       // Polar regime.
-      int offset = (prj->n || *yp > 0.0) ? 0 : 1;
+      int offset = (prj->n || yr > 0.0) ? 0 : 1;
 
       double sigma = prj->w[4] - absy / prj->w[6];
 
@@ -8127,7 +8127,7 @@ int hpxx2s(
           t = asind(t);
         }
       }
-      if (*yp < 0.0) t = -t;
+      if (yr < 0.0) t = -t;
 
       for (int ix = 0; ix < mx; ix++, phip += spt, thetap += spt, statp++) {
         int jstat = istat;
@@ -8218,18 +8218,16 @@ int hpxs2x(
   int rowoff = 0;
   int rowlen = nphi*sxy;
   for (int iphi = 0; iphi < nphi; iphi++, rowoff += sxy, phip += spt) {
-    double xi = prj->w[0] * (*phip) - prj->x0;
-
     // phi_c for K odd or theta > 0.
     double t;
     t = -180.0 + (2.0*floor((*phip+180.0) * prj->w[7]) + 1.0) * prj->w[6];
-    t = prj->w[0] * (*phip - t);
+    t = *phip - t;
 
     double *xp = x + rowoff;
     double *yp = y + rowoff;
     for (int itheta = 0; itheta < mtheta; itheta++) {
-      // y[] is used to hold (phi - phi_c).
-      *xp = xi;
+      // x[] is used to hold phi and y[] to hold (phi - phi_c).
+      *xp = *phip;
       *yp = t;
       xp += rowlen;
       yp += rowlen;
@@ -8251,6 +8249,7 @@ int hpxs2x(
       // Equatorial regime.
       eta = prj->w[8] * sinthe - prj->y0;
       for (int iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy, statp++) {
+        *xp = prj->w[0] * (*xp) - prj->x0;
         *yp = eta;
         *statp = 0;
       }
@@ -8269,11 +8268,11 @@ int hpxs2x(
       for (int iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy, statp++) {
         if (offset) {
           // Offset the southern polar half-facets for even K.
-          int h = (int)floor((*xp + prj->x0) / prj->w[9]) + prj->m;
+          int h = (int)floor(*xp / prj->w[6]) + prj->m;
           if (h%2) {
-            *yp -= prj->w[9];
+            *yp -= prj->w[6];
           } else {
-            *yp += prj->w[9];
+            *yp += prj->w[6];
           }
         }
 
@@ -8284,6 +8283,8 @@ int hpxs2x(
 
         // Put the phi = 180 meridian in the expected place.
         if (180.0 < *xp) *xp = 360.0 - *xp;
+
+        *xp = prj->w[0] * (*xp) - prj->x0;
       }
     }
   }

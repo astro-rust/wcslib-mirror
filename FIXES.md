@@ -37,6 +37,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/spc.c` | Return the status of specx() from spcxpse() | not yet reported |
 | `C/spc.c` | Print the algorithm code in error messages of spctype() | not yet reported |
 | `C/prj.c` | hpxx2s(): keep a status for each point of a vector in x | not yet reported |
+| `C/prj.c` | HPX: apply r0 and the fiducial offset throughout | not yet reported |
 
 ## How the fixes were checked
 
