@@ -622,7 +622,7 @@ int datfix(struct wcsprm *wcs)
   }
 
   if (*infomsg) {
-    wcserr_set(WCSERR_SET(FIXERR_DATE_FIX), infomsg);
+    wcserr_set(WCSERR_SET(FIXERR_DATE_FIX), "%s", infomsg);
   }
 
   return status;
@@ -733,7 +733,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
           (havexyz & 4) ? "Reset" : "Set", z);
       }
 
-      wcserr_set(WCSERR_SET(FIXERR_OBSGEO_FIX), infomsg);
+      wcserr_set(WCSERR_SET(FIXERR_OBSGEO_FIX), "%s", infomsg);
 
       if (havexyz == 0) {
         // Skip the consistency check.
@@ -800,7 +800,7 @@ int obsfix(int ctrl, struct wcsprm *wcs)
           (havelbh & 4) ? "Reset" : "Set", hgt);
       }
 
-      wcserr_set(WCSERR_SET(FIXERR_OBSGEO_FIX), infomsg);
+      wcserr_set(WCSERR_SET(FIXERR_OBSGEO_FIX), "%s", infomsg);
 
       if (havelbh == 0) {
         // Skip the consistency check.
@@ -878,7 +878,7 @@ int unitfix(int ctrl, struct wcsprm *wcs)
     // Chop off the trailing ", ".
     size_t msglen = strlen(msg) - 2;
     msg[msglen] = '\0';
-    wcserr_set(WCSERR_SET(FIXERR_UNITS_ALIAS), msg);
+    wcserr_set(WCSERR_SET(FIXERR_UNITS_ALIAS), "%s", msg);
 
     status = FIXERR_SUCCESS;
   }
