@@ -27,6 +27,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/wcsunits.c` | Fix the offset for ln() to log() in wcsunitse() | not yet reported |
 | `C/wcsutrn.l` | Copy long words unchanged in wcsutrne() | not yet reported |
 | `C/wcsulex.l` | Limit the length of fractional exponents in wcsulexe() | not yet reported |
+| `C/test/tunits.out`, `C/wcsulex.l`, `Fortran/test/tunits.out` | Correct the dimensions of V, F, H, T, G, and Wb in wcsulexe() | not yet reported |
 
 ## How the fixes were checked
 

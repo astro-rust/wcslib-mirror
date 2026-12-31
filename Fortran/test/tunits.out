@@ -67,6 +67,6 @@ Unit string (have): Volts
   1.0000000     *
       -1.00 charge (Coulomb)
        1.00 mass (kilogram)
-       1.00 length (metre)
+       2.00 length (metre)
       -2.00 time (second)
 

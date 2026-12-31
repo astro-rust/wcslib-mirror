@@ -565,7 +565,7 @@ sqrt" "*"(" {
 	  // Farad.
 	  types[WCSUNITS_MASS]   -= 1.0;
 	  types[WCSUNITS_LENGTH] -= 2.0;
-	  types[WCSUNITS_TIME]   += 3.0;
+	  types[WCSUNITS_TIME]   += 2.0;
 	  types[WCSUNITS_CHARGE] += 2.0;
 	  BEGIN(EXPON);
 	}
@@ -574,7 +574,7 @@ sqrt" "*"(" {
 	  // Gauss.
 	  factor *= 1e-4;
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}
@@ -590,7 +590,6 @@ sqrt" "*"(" {
 	  // Henry.
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
-	  types[WCSUNITS_TIME]   += 2.0;
 	  types[WCSUNITS_CHARGE] -= 2.0;
 	  BEGIN(EXPON);
 	}
@@ -806,7 +805,7 @@ sqrt" "*"(" {
 <UNITS>T {
 	  // Tesla.
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}
@@ -828,7 +827,7 @@ sqrt" "*"(" {
 <UNITS>V {
 	  // Volt.
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_LENGTH] += 1.0;
+	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
@@ -852,7 +851,7 @@ sqrt" "*"(" {
 	  // Weber.
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}

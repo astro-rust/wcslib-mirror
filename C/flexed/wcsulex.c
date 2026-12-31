@@ -8178,7 +8178,7 @@ YY_RULE_SETUP
 	  // Farad.
 	  types[WCSUNITS_MASS]   -= 1.0;
 	  types[WCSUNITS_LENGTH] -= 2.0;
-	  types[WCSUNITS_TIME]   += 3.0;
+	  types[WCSUNITS_TIME]   += 2.0;
 	  types[WCSUNITS_CHARGE] += 2.0;
 	  BEGIN(EXPON);
 	}
@@ -8190,7 +8190,7 @@ YY_RULE_SETUP
 	  // Gauss.
 	  factor *= 1e-4;
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}
@@ -8212,14 +8212,13 @@ YY_RULE_SETUP
 	  // Henry.
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
-	  types[WCSUNITS_TIME]   += 2.0;
 	  types[WCSUNITS_CHARGE] -= 2.0;
 	  BEGIN(EXPON);
 	}
 	YY_BREAK
 case 71:
 YY_RULE_SETUP
-#line 599 "wcsulex.l"
+#line 598 "wcsulex.l"
 {
 	  // Hour.
 	  factor *= 3600.0;
@@ -8229,7 +8228,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 72:
 YY_RULE_SETUP
-#line 606 "wcsulex.l"
+#line 605 "wcsulex.l"
 {
 	  // Hertz.
 	  types[WCSUNITS_TIME] -= 1.0;
@@ -8238,7 +8237,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 73:
 YY_RULE_SETUP
-#line 612 "wcsulex.l"
+#line 611 "wcsulex.l"
 {
 	  // Joule.
 	  types[WCSUNITS_MASS]   += 1.0;
@@ -8249,7 +8248,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 74:
 YY_RULE_SETUP
-#line 620 "wcsulex.l"
+#line 619 "wcsulex.l"
 {
 	  // Jansky.
 	  factor *= 1e-26;
@@ -8260,7 +8259,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 75:
 YY_RULE_SETUP
-#line 628 "wcsulex.l"
+#line 627 "wcsulex.l"
 {
 	  // Kelvin.
 	  types[WCSUNITS_TEMPERATURE] += 1.0;
@@ -8269,7 +8268,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 76:
 YY_RULE_SETUP
-#line 634 "wcsulex.l"
+#line 633 "wcsulex.l"
 {
 	  // Lumen.
 	  types[WCSUNITS_LUMINTEN]    += 1.0;
@@ -8279,7 +8278,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 77:
 YY_RULE_SETUP
-#line 641 "wcsulex.l"
+#line 640 "wcsulex.l"
 {
 	  // Lux.
 	  types[WCSUNITS_LUMINTEN]    += 1.0;
@@ -8290,7 +8289,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 78:
 YY_RULE_SETUP
-#line 649 "wcsulex.l"
+#line 648 "wcsulex.l"
 {
 	  // Light year.
 	  factor *= 2.99792458e8 * 31557600.0;
@@ -8300,7 +8299,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 79:
 YY_RULE_SETUP
-#line 656 "wcsulex.l"
+#line 655 "wcsulex.l"
 {
 	  // Metre.
 	  types[WCSUNITS_LENGTH] += 1.0;
@@ -8309,7 +8308,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 80:
 YY_RULE_SETUP
-#line 662 "wcsulex.l"
+#line 661 "wcsulex.l"
 {
 	  // Stellar magnitude.
 	  types[WCSUNITS_MAGNITUDE] += 1.0;
@@ -8318,7 +8317,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 81:
 YY_RULE_SETUP
-#line 668 "wcsulex.l"
+#line 667 "wcsulex.l"
 {
 	  // Milli-arcsec.
 	  factor /= 3600e+3;
@@ -8328,7 +8327,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 82:
 YY_RULE_SETUP
-#line 675 "wcsulex.l"
+#line 674 "wcsulex.l"
 {
 	  // Minute.
 	  factor *= 60.0;
@@ -8338,7 +8337,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 83:
 YY_RULE_SETUP
-#line 682 "wcsulex.l"
+#line 681 "wcsulex.l"
 {
 	  // Mole.
 	  types[WCSUNITS_MOLE] += 1.0;
@@ -8347,7 +8346,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 84:
 YY_RULE_SETUP
-#line 688 "wcsulex.l"
+#line 687 "wcsulex.l"
 {
 	  // Newton.
 	  types[WCSUNITS_MASS]   += 1.0;
@@ -8358,7 +8357,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 85:
 YY_RULE_SETUP
-#line 696 "wcsulex.l"
+#line 695 "wcsulex.l"
 {
 	  // Ohm.
 	  types[WCSUNITS_MASS]   += 1.0;
@@ -8370,7 +8369,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 86:
 YY_RULE_SETUP
-#line 705 "wcsulex.l"
+#line 704 "wcsulex.l"
 {
 	  // Pascal.
 	  types[WCSUNITS_MASS]   += 1.0;
@@ -8381,7 +8380,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 87:
 YY_RULE_SETUP
-#line 713 "wcsulex.l"
+#line 712 "wcsulex.l"
 {
 	  // Parsec.
 	  factor *= 3.0857e16;
@@ -8391,7 +8390,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 88:
 YY_RULE_SETUP
-#line 720 "wcsulex.l"
+#line 719 "wcsulex.l"
 {
 	  // Photon.
 	  types[WCSUNITS_COUNT] += 1.0;
@@ -8400,7 +8399,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 89:
 YY_RULE_SETUP
-#line 726 "wcsulex.l"
+#line 725 "wcsulex.l"
 {
 	  // Pixel.
 	  types[WCSUNITS_PIXEL] += 1.0;
@@ -8409,7 +8408,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 90:
 YY_RULE_SETUP
-#line 732 "wcsulex.l"
+#line 731 "wcsulex.l"
 {
 	  // Rayleigh.
 	  factor *= 1e10 / (4.0 * PI);
@@ -8421,7 +8420,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 91:
 YY_RULE_SETUP
-#line 741 "wcsulex.l"
+#line 740 "wcsulex.l"
 {
 	  // Radian.
 	  factor *= 180.0 / PI;
@@ -8431,7 +8430,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 92:
 YY_RULE_SETUP
-#line 748 "wcsulex.l"
+#line 747 "wcsulex.l"
 {
 	  // Rydberg.
 	  factor *= 13.605692 * 1.6021765e-19;
@@ -8443,7 +8442,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 93:
 YY_RULE_SETUP
-#line 757 "wcsulex.l"
+#line 756 "wcsulex.l"
 {
 	  // Siemen.
 	  types[WCSUNITS_MASS]   -= 1.0;
@@ -8455,7 +8454,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 94:
 YY_RULE_SETUP
-#line 766 "wcsulex.l"
+#line 765 "wcsulex.l"
 {
 	  // Second.
 	  types[WCSUNITS_TIME] += 1.0;
@@ -8464,7 +8463,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 95:
 YY_RULE_SETUP
-#line 772 "wcsulex.l"
+#line 771 "wcsulex.l"
 {
 	  // Solar luminosity.
 	  factor *= 3.8268e26;
@@ -8476,7 +8475,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 96:
 YY_RULE_SETUP
-#line 781 "wcsulex.l"
+#line 780 "wcsulex.l"
 {
 	  // Solar mass.
 	  factor *= 1.9891e30;
@@ -8486,7 +8485,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 97:
 YY_RULE_SETUP
-#line 788 "wcsulex.l"
+#line 787 "wcsulex.l"
 {
 	  // Solar radius.
 	  factor *= 6.9599e8;
@@ -8496,7 +8495,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 98:
 YY_RULE_SETUP
-#line 795 "wcsulex.l"
+#line 794 "wcsulex.l"
 {
 	  // Steradian.
 	  types[WCSUNITS_SOLID_ANGLE] += 1.0;
@@ -8505,7 +8504,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 99:
 YY_RULE_SETUP
-#line 801 "wcsulex.l"
+#line 800 "wcsulex.l"
 {
 	  // Sun (with respect to).
 	  types[WCSUNITS_SOLRATIO] += 1.0;
@@ -8514,18 +8513,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 100:
 YY_RULE_SETUP
-#line 807 "wcsulex.l"
+#line 806 "wcsulex.l"
 {
 	  // Tesla.
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}
 	YY_BREAK
 case 101:
 YY_RULE_SETUP
-#line 815 "wcsulex.l"
+#line 814 "wcsulex.l"
 {
 	  // Turn.
 	  factor *= 360.0;
@@ -8535,7 +8534,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 102:
 YY_RULE_SETUP
-#line 822 "wcsulex.l"
+#line 821 "wcsulex.l"
 {
 	  // Unified atomic mass unit.
 	  factor *= 1.6605387e-27;
@@ -8545,11 +8544,11 @@ YY_RULE_SETUP
 	YY_BREAK
 case 103:
 YY_RULE_SETUP
-#line 829 "wcsulex.l"
+#line 828 "wcsulex.l"
 {
 	  // Volt.
 	  types[WCSUNITS_MASS]   += 1.0;
-	  types[WCSUNITS_LENGTH] += 1.0;
+	  types[WCSUNITS_LENGTH] += 2.0;
 	  types[WCSUNITS_TIME]   -= 2.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
@@ -8557,7 +8556,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 104:
 YY_RULE_SETUP
-#line 838 "wcsulex.l"
+#line 837 "wcsulex.l"
 {
 	  // Voxel.
 	  types[WCSUNITS_VOXEL] += 1.0;
@@ -8566,7 +8565,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 105:
 YY_RULE_SETUP
-#line 844 "wcsulex.l"
+#line 843 "wcsulex.l"
 {
 	  // Watt.
 	  types[WCSUNITS_MASS]   += 1.0;
@@ -8577,19 +8576,19 @@ YY_RULE_SETUP
 	YY_BREAK
 case 106:
 YY_RULE_SETUP
-#line 852 "wcsulex.l"
+#line 851 "wcsulex.l"
 {
 	  // Weber.
 	  types[WCSUNITS_MASS]   += 1.0;
 	  types[WCSUNITS_LENGTH] += 2.0;
-	  types[WCSUNITS_TIME]   += 1.0;
+	  types[WCSUNITS_TIME]   -= 1.0;
 	  types[WCSUNITS_CHARGE] -= 1.0;
 	  BEGIN(EXPON);
 	}
 	YY_BREAK
 case 107:
 YY_RULE_SETUP
-#line 861 "wcsulex.l"
+#line 860 "wcsulex.l"
 {
 	  // Internal parser error.
 	  status = wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
@@ -8599,7 +8598,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 108:
 YY_RULE_SETUP
-#line 868 "wcsulex.l"
+#line 867 "wcsulex.l"
 {
 	  // Exponentiation.
 	  if (operator++) {
@@ -8609,7 +8608,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 109:
 YY_RULE_SETUP
-#line 875 "wcsulex.l"
+#line 874 "wcsulex.l"
 {
 	  int i;
 	  sscanf(yytext, " %d", &i);
@@ -8621,7 +8620,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 110:
 YY_RULE_SETUP
-#line 884 "wcsulex.l"
+#line 883 "wcsulex.l"
 {
 	  int i;
 	  sscanf(yytext, " (%d)", &i);
@@ -8633,7 +8632,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 111:
 YY_RULE_SETUP
-#line 893 "wcsulex.l"
+#line 892 "wcsulex.l"
 {
 	  int i, j;
 	  sscanf(yytext, " (%d/%d)", &i, &j);
@@ -8645,7 +8644,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 112:
 YY_RULE_SETUP
-#line 902 "wcsulex.l"
+#line 901 "wcsulex.l"
 {
 	  // Leave space for a multi-byte decimal point, see wcsutil_str2double().
 	  char ctmp[72];
@@ -8660,7 +8659,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 113:
 YY_RULE_SETUP
-#line 914 "wcsulex.l"
+#line 913 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator++) {
@@ -8673,7 +8672,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 114:
 YY_RULE_SETUP
-#line 924 "wcsulex.l"
+#line 923 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator) {
@@ -8687,7 +8686,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 115:
 YY_RULE_SETUP
-#line 935 "wcsulex.l"
+#line 934 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator) {
@@ -8700,7 +8699,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 116:
 YY_RULE_SETUP
-#line 945 "wcsulex.l"
+#line 944 "wcsulex.l"
 {
 	  // Divide.
 	  if (operator++) {
@@ -8714,7 +8713,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 117:
 YY_RULE_SETUP
-#line 956 "wcsulex.l"
+#line 955 "wcsulex.l"
 {
 	  add(&factor, types, &expon, scale, units);
 	  bracket = !bracket;
@@ -8723,7 +8722,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 118:
 YY_RULE_SETUP
-#line 962 "wcsulex.l"
+#line 961 "wcsulex.l"
 {
 	  status = wcserr_set(WCSERR_SET(UNITSERR_BAD_EXPON_SYMBOL),
 	    "Invalid symbol in EXPON context in '%s'", unitstr);
@@ -8732,7 +8731,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 119:
 YY_RULE_SETUP
-#line 968 "wcsulex.l"
+#line 967 "wcsulex.l"
 {
 	  // Discard any remaining input.
 	}
@@ -8743,7 +8742,7 @@ case YY_STATE_EOF(PREFIX):
 case YY_STATE_EOF(UNITS):
 case YY_STATE_EOF(EXPON):
 case YY_STATE_EOF(FLUSH):
-#line 972 "wcsulex.l"
+#line 971 "wcsulex.l"
 {
 	  // End-of-string.
 	  if (YY_START == EXPON) {
@@ -8780,10 +8779,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 120:
 YY_RULE_SETUP
-#line 1006 "wcsulex.l"
+#line 1005 "wcsulex.l"
 ECHO;
 	YY_BREAK
-#line 8787 "wcsulex.c"
+#line 8786 "wcsulex.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -9948,7 +9947,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 1006 "wcsulex.l"
+#line 1005 "wcsulex.l"
 
 
 /*----------------------------------------------------------------------------
