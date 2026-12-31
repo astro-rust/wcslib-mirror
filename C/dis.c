@@ -991,7 +991,7 @@ int disset(struct disprm *dis)
     char *fp;
     if ((fp = strchr(keyp->field, '.')) == 0x0) {
       return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid record field name: %s", j, keyp->field);
+        "Invalid record field name for axis %d: %s", j, keyp->field);
     }
     fp++;
 
@@ -2862,7 +2862,7 @@ static int dssset(int j, struct disprm *dis)
         degree = 5;
       } else if (coeff != 0.0) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
-        "Invalid parameter for %s: %s", m, id, keyp->field);
+        "Invalid parameter number (%d) for %s: %s", m, id, keyp->field);
       }
 
     } else if (strcmp(fp, "NAXES") != 0 &&
