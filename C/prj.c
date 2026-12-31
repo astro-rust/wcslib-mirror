@@ -8144,11 +8144,10 @@ int hpxx2s(
 
         if (offset) {
           // Offset the southern polar half-facets for even K.
-          int h = (int)floor(*phip / prj->w[6]) + prj->m;
-          if (h%2) {
-            *thetap -= prj->w[6];
-          } else {
+          if (*thetap < 0.0) {
             *thetap += prj->w[6];
+          } else {
+            *thetap -= prj->w[6];
           }
         }
 
@@ -8278,11 +8277,10 @@ int hpxs2x(
       for (int iphi = 0; iphi < mphi; iphi++, xp += sxy, yp += sxy, statp++) {
         if (offset) {
           // Offset the southern polar half-facets for even K.
-          int h = (int)floor(*xp / prj->w[6]) + prj->m;
-          if (h%2) {
-            *yp -= prj->w[6];
-          } else {
+          if (*yp < 0.0) {
             *yp += prj->w[6];
+          } else {
+            *yp -= prj->w[6];
           }
         }
 
