@@ -1499,6 +1499,7 @@ int tabs2x(
             } else {
               int k = (int)(upsilon);
               if (k < 1) k = 1;
+              if (*Km < upsilon) k = *Km - 1;
               psi_m = Psi[k];
               if (k < *Km) {
                 psi_m += (upsilon - k) * (Psi[k+1] - Psi[k]);
