@@ -172,7 +172,7 @@ int wcsunitse(
     if (func2 == 1) {
       // log().
       *scale  = 1.0 / log(10.0);
-      *offset = log(scale1 / scale2);
+      *offset = log10(scale1 / scale2);
 
     } else if (func2 == 2) {
       // ln().
