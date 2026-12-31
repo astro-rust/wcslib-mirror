@@ -1474,8 +1474,10 @@ int wcspcx(
       }
 
       for (int iwtb = 0; iwtb < wcs->nwtb; iwtb++) {
-        int i = wcs->wtb[iwtb].i;
-        wcs->wtb[iwtb].i = mapto[i];
+        // Noting that wtbarr::i is 1-relative.
+        int i = wcs->wtb[iwtb].i - 1;
+        if (i < 0 || naxis <= i) continue;
+        wcs->wtb[iwtb].i = mapto[i] + 1;
       }
 
       // Distortions?  No.  Prior distortions operate on pixel coordinates and

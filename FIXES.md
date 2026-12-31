@@ -55,6 +55,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | cylfix(): return an error for more than 15 axes | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | wcsfixi(): restore the last error | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | wcspcx(): permute only the axis numbers of PVi_ma and PSi_ma that exist | not yet reported |
+| 2027-01-01 | `C/wcsfix.c` | wcspcx(): permute wtbarr::i as an axis number counted from 1 | not yet reported |
 
 ## How the fixes were checked
 
