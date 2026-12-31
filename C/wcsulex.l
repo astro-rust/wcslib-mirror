@@ -871,27 +871,27 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*{INTEGER} {
-	  int i;
-	  sscanf(yytext, " %d", &i);
-	  expon *= (double)i;
+	  double i;
+	  sscanf(yytext, " %lf", &i);
+	  expon *= i;
 	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
 
 <EXPON>" "*"("" "*{INTEGER}" "*")" {
-	  int i;
-	  sscanf(yytext, " (%d)", &i);
-	  expon *= (double)i;
+	  double i;
+	  sscanf(yytext, " (%lf)", &i);
+	  expon *= i;
 	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
 	}
 
 <EXPON>" "*"("" "*{FRAC}" "*")" {
-	  int i, j;
-	  sscanf(yytext, " (%d/%d)", &i, &j);
-	  expon *= (double)i / (double)j;
+	  double i, j;
+	  sscanf(yytext, " (%lf/%lf)", &i, &j);
+	  expon *= i / j;
 	  add(&factor, types, &expon, scale, units);
 	  operator = 0;
 	  BEGIN(INITIAL);
