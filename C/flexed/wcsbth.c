@@ -29917,7 +29917,7 @@ YY_RULE_SETUP
 	    // Selection by keyword type.
 	    BEGIN(DISCARD);
 	
-	  } else if (exclude[n] || exclude[k]) {
+	  } else if (n <= 999 && k <= 999 && (exclude[n] || exclude[k])) {
 	    // One or other column is not selected.
 	    if (k && (exclude[n] != exclude[k])) {
 	      // For keywords such as TCn_ka, both columns must be excluded.
