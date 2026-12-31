@@ -388,9 +388,7 @@ int main()
 
 //----------------------------------------------------------------------------
 
-void parser(wcs)
-
-struct wcsprm *wcs;
+void parser(struct wcsprm *wcs)
 
 {
   // In practice a parser would read the FITS header until it encountered
