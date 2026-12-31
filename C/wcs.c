@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcsfix.h"
 #include "wcsmath.h"
 #include "wcslimits.h"
 #include "wcsprintf.h"
@@ -4730,6 +4731,12 @@ int wcsccs(
   if (wcs->lng < 0 || wcs->lat < 0) {
     return wcserr_set(WCSERR_SET(WCSERR_BAD_SUBIMAGE),
       "Image does not have celestial axes");
+  }
+
+  // The parameters of NCP and GLS depend on the reference latitude, which is
+  // about to change.  Translate them to SIN and SFL with explicit parameters.
+  if ((status = celfix(wcs)) > 0) {
+    return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
 
   // (lng1XX,lat1XX)  ...longitude and latitude of XX in the old system.
