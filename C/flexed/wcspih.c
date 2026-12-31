@@ -26509,8 +26509,8 @@ int wcspih_final(
     // Disassemble the core dump stored in the WATi_m strings.
     int i, nterms = 0;
     for (i = 0; i < 2; i++) {
-      char wtype[8];
-      sscanf(wat[i], "wtype=%s", wtype);
+      char wtype[8] = "";
+      sscanf(wat[i], "wtype=%7s", wtype);
 
       if (strcmp(wtype, "tnx") == 0) {
         strncpy(disp->dtype[i], "WAT-TNX", 72);
