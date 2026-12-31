@@ -306,8 +306,7 @@ int datfix(struct wcsprm *wcs)
   const double djy = 365.25;
   const double dty = 365.242198781;
 
-  int  day, hour = 0, minute = 0, month, year;
-  double sec = 0.0;
+  int  day, month, year;
 
   if (wcs == 0x0) return FIXERR_NULL_POINTER;
   struct wcserr **err = &(wcs->err);
@@ -321,6 +320,8 @@ int datfix(struct wcsprm *wcs)
   for (int i = 0; i < 5; i++) {
     // MJDREF is split into integer and fractional parts, wheres MJDOBS and
     // the rest are a single value.
+    int hour = 0, minute = 0;
+    double sec = 0.0;
     const char *dateid = 0x0;
     char *date = 0x0;
     double *wcsmjd = 0x0;

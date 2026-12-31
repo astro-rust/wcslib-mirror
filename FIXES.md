@@ -49,6 +49,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | datfix(), obsfix(), unitfix(): pass messages as an argument of "%s" | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | datfix(): keep long messages within the buffer | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | obsfix(): keep long messages within the buffer | not yet reported |
+| 2027-01-01 | `C/wcsfix.c` | datfix(): do not reuse the time of the preceding date | not yet reported |
 
 ## How the fixes were checked
 
