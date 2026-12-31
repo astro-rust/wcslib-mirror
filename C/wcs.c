@@ -4939,7 +4939,15 @@ int wcssptr(
 
 
   // Translate keyvalues.
-  wcs->cdelt[j] = cdelt;
+  if ((wcs->altlin & 11) == 2) {
+    // wcsset() will copy CDi_ja to PCi_ja and reset CDELTia to 1.0.
+    for (int k = 0; k < wcs->naxis; k++) {
+      wcs->cd[j*wcs->naxis + k] *= cdelt;
+    }
+  } else {
+    wcs->cdelt[j] = cdelt;
+  }
+
   wcs->crval[j] = crval;
   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
   strncpy(wcs->ctype[j], ctype, 72);
