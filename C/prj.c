@@ -6427,6 +6427,11 @@ int pcox2s(
         *phip = 0.0;
         *thetap = copysign(90.0, yj);
 
+      } else if (xj*xj == 0.0) {
+        // Central meridian; the interval below has no slope to start from.
+        *phip = 0.0;
+        *thetap = yj*prj->w[1];
+
       } else {
         double the, ymthe, tanthe;
         if (w < 1.0e-4) {

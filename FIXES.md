@@ -111,6 +111,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsutrn.l` | Preserve blanks that denote multiplication in wcsutrne() | not yet reported |
 | 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l` | Use 8-bit scanners for units and headers | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsmix(): restore the world coordinate after the search at a native pole | not yet reported |
+| 2027-01-01 | `C/prj.c` | pcox2s(): solve the central meridian directly | not yet reported |
 
 ## How the fixes were checked
 
