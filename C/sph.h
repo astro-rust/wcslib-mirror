@@ -133,7 +133,7 @@
 *
 * Returned:
 *   dist,pa   double[]  Angular distances and position angles [deg].  These
-*                       may refer to the same storage as lng and lat
+*                       may refer to the same storage as lat and lng
 *                       respectively.
 *
 * Function return value:
@@ -197,7 +197,7 @@
 *
 * Returned:
 *   lng,lat   double[]  Spherical coordinates of the field points [deg].
-*                       These may refer to the same storage as dist and pa
+*                       These may refer to the same storage as pa and dist
 *                       respectively.
 *
 * Function return value:

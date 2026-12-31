@@ -39,6 +39,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/prj.c` | hpxx2s(): keep a status for each point of a vector in x | not yet reported |
 | `C/prj.c` | HPX: apply r0 and the fiducial offset throughout | not yet reported |
 | `C/prj.c` | COD: separate the constant of the cone from r0 | not yet reported |
+| `C/sph.h` | sph.h: correct which vectors may share storage | not yet reported |
 
 ## How the fixes were checked
 
