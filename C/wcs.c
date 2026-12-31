@@ -766,6 +766,7 @@ int wcssub(
 
   if (wcssrc == 0x0) return WCSERR_NULL_POINTER;
   if (wcsdst == 0x0) return WCSERR_NULL_POINTER;
+  if (wcsdst->flag == -1) wcsdst->err = 0x0;
   struct wcserr **err = &(wcsdst->err);
 
   // N.B. we do not rely on the wcsprm struct having been set up.
