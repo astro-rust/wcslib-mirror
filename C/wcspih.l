@@ -2950,7 +2950,9 @@ int wcspih_final(
           if ((wp = strstr(wp, "projp")) == 0x0) break;
 
           int m;
-          sscanf(wp, "projp%d=%lf", &m, &wval);
+          if (sscanf(wp, "projp%d=%lf", &m, &wval) != 2 || m < 0 || 99 < m) {
+            return WCSHDRERR_PARSER;
+          }
           wcsp->pv[ipv].i = 2;
           wcsp->pv[ipv].m = m;
           wcsp->pv[ipv].value = wval;

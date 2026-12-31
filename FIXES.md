@@ -83,6 +83,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l` | Check column numbers before column selection in wcsbth() | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): limit the length of the WATi_m distortion type | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): check the control parameters of WATi_m | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): check the PROJPn parameters of WATi_m | not yet reported |
 
 ## How the fixes were checked
 
