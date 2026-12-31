@@ -767,6 +767,7 @@ int spcs2x(
         *xp = tand(beta - spc->w[3]);
       } else {
         *statp = 1;
+        status = SPCERR_BAD_SPEC;
       }
     }
   }
