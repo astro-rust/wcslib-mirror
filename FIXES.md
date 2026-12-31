@@ -22,6 +22,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/tab.c` | Extrapolate below the first index value in tabs2x() | not yet reported |
 | `C/tab.c` | Extrapolate above the last index value in tabs2x() | not yet reported |
 | `C/tab.c` | Handle intervals of constant coordinate value in tabs2x() | not yet reported |
+| `C/tab.c` | Retain the status of each coordinate in tabs2x() | not yet reported |
 
 ## How the fixes were checked
 

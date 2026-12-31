@@ -1473,6 +1473,7 @@ int tabs2x(
 
     } else {
       // Determine the intermediate world coordinates.
+      *statp = 0;
       int *Km = tab->K;
       for (int m = 0; m < M; m++, Km++) {
         // N.B. Upsilon_m and psi_m are 1-relative FITS indexes.
@@ -1513,7 +1514,6 @@ int tabs2x(
           xp[tab->map[m]] = psi_m - tab->crval[m];
         }
       }
-      *statp = 0;
     }
 
     wp += nelem;
