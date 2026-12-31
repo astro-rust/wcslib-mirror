@@ -5031,6 +5031,7 @@ int copset(struct prjprm *prj)
   if (prj->flag == -COP) return 0;
 
   strncpy(prj->code, "COP", 4);
+  strncpy(prj->name, "conic perspective", 40);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("copset");
@@ -5038,7 +5039,6 @@ int copset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strncpy(prj->name, "conic perspective", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5306,6 +5306,7 @@ int coeset(struct prjprm *prj)
   if (prj->flag == -COE) return 0;
 
   strncpy(prj->code, "COE", 4);
+  strncpy(prj->name, "conic equal area", 40);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("coeset");
@@ -5313,7 +5314,6 @@ int coeset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strncpy(prj->name, "conic equal area", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5573,6 +5573,7 @@ int codset(struct prjprm *prj)
   if (prj->flag == -COD) return 0;
 
   strncpy(prj->code, "COD", 4);
+  strncpy(prj->name, "conic equidistant", 40);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("codset");
@@ -5588,7 +5589,6 @@ int codset(struct prjprm *prj)
     prj->w[5] = R2D/prj->r0;
   }
 
-  strncpy(prj->name, "conic equidistant", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -5816,6 +5816,7 @@ int cooset(struct prjprm *prj)
   if (prj->flag == -COO) return 0;
 
   strncpy(prj->code, "COO", 4);
+  strncpy(prj->name, "conic orthomorphic", 40);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("cooset");
@@ -5823,7 +5824,6 @@ int cooset(struct prjprm *prj)
   if (undefined(prj->pv[2])) prj->pv[2] = 0.0;
   if (prj->r0 == 0.0) prj->r0 = R2D;
 
-  strncpy(prj->name, "conic orthomorphic", 40);
   prj->category  = CONIC;
   prj->pvrange   = 102;
   prj->simplezen = 0;
@@ -6083,6 +6083,7 @@ int bonset(struct prjprm *prj)
   if (prj->flag == -BON) return 0;
 
   strncpy(prj->code, "BON", 4);
+  strncpy(prj->name, "Bonne's", 40);
 
   if (undefined(prj->pv[1])) {
     return PRJERR_BAD_PARAM_SET("bonset");
@@ -6093,7 +6094,6 @@ int bonset(struct prjprm *prj)
     return sflset(prj);
   }
 
-  strncpy(prj->name, "Bonne's", 40);
   prj->category  = POLYCONIC;
   prj->pvrange   = 101;
   prj->simplezen = 0;
