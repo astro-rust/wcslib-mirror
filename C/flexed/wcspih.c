@@ -26674,16 +26674,18 @@ int wcspih_final(
             if (m+n > omax-1) continue;
           }
 
-          sscanf(wp, "%lf", &wval);
+          if (sscanf(wp, "%lf", &wval) != 1) {
+            return WCSHDRERR_PARSER;
+          }
+
+          // Advance to the next coefficient, also if this one is zero.
+          wp += strspn(wp, " ");
+          wp += strcspn(wp, " ");
+
           if (wval == 0.0) continue;
 
           snprintf(field, 40, "WAT.%s.%d_%d", wpoly, m, n);
           dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
-
-          if ((wp = strchr(wp, ' ')) == 0x0) {
-            return WCSHDRERR_PARSER;
-          }
-          wp++;
         }
       }
     }
