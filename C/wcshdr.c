@@ -1666,10 +1666,12 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         struct dpkey *ikeyp = dis->dp;
         for (int idp = 0; idp < dis->ndp; idp++, ikeyp++) {
           if (ikeyp->j != j+1) continue;
-          if ((keyval = dpkeyd(ikeyp)) == 0.0) continue;
-
           cp = strchr(ikeyp->field, '.') + 1;
           if (strncmp(cp, "TPV.", 4) != 0) continue;
+
+          // Zero is the default, except for PVi_1.
+          keyval = dpkeyd(ikeyp);
+          if (keyval == 0.0 && strcmp(cp, "TPV.1") != 0) continue;
 
           size_t ksize = kwe - kw;
           strncpy(kw, cp+4, ksize);

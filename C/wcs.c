@@ -2624,7 +2624,8 @@ int wcsset(struct wcsprm *wcs)
         return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
       }
 
-      int ndpmax = 6 + wcs->npv;
+      // Allow for the default value of PVi_1 on each axis.
+      int ndpmax = 8 + wcs->npv;
 
       // Attach it to linprm.  Also inits it.
       char dpq[16];
@@ -2654,11 +2655,19 @@ int wcsset(struct wcsprm *wcs)
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, wcs->lat+1, 0.0);
       dis->ndp += 3;
 
-      // Copy distortion parameters for the longitude axis.
+      // Copy distortion parameters for the longitude axis.  PVi_1 defaults
+      // to 1, all others to 0.
+      int deflt = 1;
       for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lng+1) continue;
+        if (wcs->pv[k].m == 1) deflt = 0;
         snprintf(keyp->field, 72, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+        dis->ndp++;
+      }
+
+      if (deflt) {
+        dpfill(keyp++, dpq, "TPV.1", 0, 1, 0, 1.0);
         dis->ndp++;
       }
 
@@ -2669,10 +2678,17 @@ int wcsset(struct wcsprm *wcs)
       dpfill(keyp++, dpq, "AXIS.2", 0, 0, wcs->lng+1, 0.0);
       dis->ndp += 3;
 
+      deflt = 1;
       for (int k = 0; k < wcs->npv; k++) {
         if (wcs->pv[k].i != wcs->lat+1) continue;
+        if (wcs->pv[k].m == 1) deflt = 0;
         snprintf(keyp->field, 72, "%s.TPV.%d", dpq, wcs->pv[k].m);
         dpfill(keyp++, 0x0, 0x0, 0, 1, 0, wcs->pv[k].value);
+        dis->ndp++;
+      }
+
+      if (deflt) {
+        dpfill(keyp++, dpq, "TPV.1", 0, 1, 0, 1.0);
         dis->ndp++;
       }
 

@@ -100,6 +100,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/lin.c` | linwarp(): allow a null pointer for nsamp | not yet reported |
 | 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): check the axis map of distortions | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): use the celestial axes in the translation of TPV | not yet reported |
+| 2027-01-01 | `C/wcs.c`, `C/wcshdr.c` | wcsset(): apply the default value of PVi_1 for TPV | not yet reported |
 
 ## How the fixes were checked
 
