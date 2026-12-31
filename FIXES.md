@@ -10,9 +10,9 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | Files | Fix | Upstream status |
 | --- | --- | --- |
 | `C/wcshdr.c` | Check the table axis numbers (`PVi_3a`) of `-TAB` axes, skip `PROJPn` parameters there, and reset the struct when `wcstab()` returns an error | not yet reported |
+| `C/wcs.c` | Size the work array of `wcssub()` for new axes combined with selection by axis type | not yet reported |
 
 ## How the fixes were checked
 
-- A small standalone program for each fix fails with the 8.10 release and passes with this branch, built with
-  AddressSanitizer.
+- A small standalone program for each fix fails with the 8.10 release and passes with this branch.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) give the same results before and after.

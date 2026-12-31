@@ -781,9 +781,11 @@ int wcssub(
     *nsub = naxis;
   }
 
-  // Allocate enough temporary storage to hold either axes[] xor map[].
+  // Allocate enough temporary storage to hold either axes[] xor map[].  Each
+  // element of axes[] may add a new axis, and each input axis may be selected
+  // once, whether by number or by type.
   int *itmp;
-  int  ntmp = (*nsub <= naxis) ? naxis : *nsub;
+  int  ntmp = naxis + *nsub;
   if ((itmp = calloc(ntmp, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
