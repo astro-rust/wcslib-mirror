@@ -31,6 +31,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/wcsulex.l` | Read integer exponents as double in wcsulexe() | not yet reported |
 | `C/wcsutrn.l` | Translate "ohm" to "Ohm" in wcsutrne() | not yet reported |
 | `C/wcsunits.h` | Correct the number of unit types in wcsunits.h | not yet reported |
+| `C/spx.c` | Complete two-step spectral conversions when an element is invalid | not yet reported |
 
 ## How the fixes were checked
 

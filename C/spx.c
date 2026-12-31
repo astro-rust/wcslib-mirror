@@ -403,6 +403,43 @@ int wavefreq(
 }
 
 /*============================================================================
+*   Apply the second step of a two-step conversion in place, omitting elements
+*   that were invalid in the first step, for which status1 is the status.
+*===========================================================================*/
+
+static int spxstep2(
+  int (*step2)(SPX_ARGS),
+  int status1,
+  double param,
+  int nspec,
+  int sspec,
+  double spec[],
+  int stat[])
+
+{
+  if (status1 == 0) {
+    return step2(param, nspec, sspec, sspec, spec, spec, stat);
+  }
+
+  if (status1 != SPXERR_BAD_INSPEC_COORD) {
+    return status1;
+  }
+
+  double *specp = spec;
+  int *statp = stat;
+  for (int ispec = 0; ispec < nspec; ispec++, specp += sspec, statp++) {
+    if (*statp) continue;
+
+    int status2 = step2(param, 1, 1, 1, specp, specp, statp);
+    if (status2 && status2 != SPXERR_BAD_INSPEC_COORD) {
+      return status2;
+    }
+  }
+
+  return SPXERR_BAD_INSPEC_COORD;
+}
+
+/*============================================================================
 *   Conversions between frequency and air wavelength.
 *===========================================================================*/
 
@@ -416,12 +453,9 @@ int freqawav(
   int stat[])
 
 {
-  int status;
-  if ((status = freqwave(dummy, nfreq, sfreq, sawav, freq, awav, stat))) {
-    return status;
-  }
+  int status = freqwave(dummy, nfreq, sfreq, sawav, freq, awav, stat);
 
-  return waveawav(dummy, nfreq, sawav, sawav, awav, awav, stat);
+  return spxstep2(waveawav, status, dummy, nfreq, sawav, awav, stat);
 }
 
 //----------------------------------------------------------------------------
@@ -436,12 +470,9 @@ int awavfreq(
   int stat[])
 
 {
-  int status;
-  if ((status = awavwave(dummy, nawav, sawav, sfreq, awav, freq, stat))) {
-    return status;
-  }
+  int status = awavwave(dummy, nawav, sawav, sfreq, awav, freq, stat);
 
-  return wavefreq(dummy, nawav, sfreq, sfreq, freq, freq, stat);
+  return spxstep2(wavefreq, status, dummy, nawav, sfreq, freq, stat);
 }
 
 /*============================================================================
@@ -673,12 +704,9 @@ int awavvelo(
   int stat[])
 
 {
-  int status;
-  if ((status = awavwave(dummy, nawav, sawav, svelo, awav, velo, stat))) {
-    return status;
-  }
+  int status = awavwave(dummy, nawav, sawav, svelo, awav, velo, stat);
 
-  return wavevelo(dummy, nawav, svelo, svelo, velo, velo, stat);
+  return spxstep2(wavevelo, status, dummy, nawav, svelo, velo, stat);
 }
 
 //----------------------------------------------------------------------------
@@ -693,12 +721,9 @@ int veloawav(
   int stat[])
 
 {
-  int status;
-  if ((status = velowave(dummy, nvelo, svelo, sawav, velo, awav, stat))) {
-    return status;
-  }
+  int status = velowave(dummy, nvelo, svelo, sawav, velo, awav, stat);
 
-  return waveawav(dummy, nvelo, sawav, sawav, awav, awav, stat);
+  return spxstep2(waveawav, status, dummy, nvelo, sawav, awav, stat);
 }
 
 /*============================================================================
