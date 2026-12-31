@@ -25,6 +25,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/tab.c` | Retain the status of each coordinate in tabs2x() | not yet reported |
 | `C/tab.c` | Flag coordinates that are not finite in tabx2s() and tabs2x() | not yet reported |
 | `C/wcsunits.c` | Fix the offset for ln() to log() in wcsunitse() | not yet reported |
+| `C/wcsutrn.l` | Copy long words unchanged in wcsutrne() | not yet reported |
 
 ## How the fixes were checked
 

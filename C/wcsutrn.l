@@ -286,15 +286,30 @@ years?|YR|YEARS? {
 
 [A-Za-z]+ {
 	  // Not a recognized alias.
-	  strncpy(orig, yytext, 80);
-	  strncpy(subs, orig, 80);
+	  if (yyleng < 80) {
+	    strncpy(orig, yytext, 80);
+	    strncpy(subs, orig, 80);
+	  } else {
+	    // Too long to be held for substitution, copy it unchanged.
+	    strcat(unitstr, yytext);
+	    *orig = '\0';
+	    *subs = '\0';
+	  }
 	  BEGIN(NEXT);
 	}
 
 <NEXT>[A-Za-z]+ {
 	  // Reject the alias match.
-	  strcat(orig, yytext);
-	  strncpy(subs, orig, 80);
+	  if (strlen(orig) + yyleng < 80) {
+	    strcat(orig, yytext);
+	    strncpy(subs, orig, 80);
+	  } else {
+	    // Too long to be held for substitution, copy it unchanged.
+	    strcat(unitstr, orig);
+	    strcat(unitstr, yytext);
+	    *orig = '\0';
+	    *subs = '\0';
+	  }
 	}
 
 <NEXT>" "+[^A-Za-z] {

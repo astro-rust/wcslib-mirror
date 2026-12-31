@@ -5032,24 +5032,39 @@ YY_RULE_SETUP
 #line 288 "wcsutrn.l"
 {
 	  // Not a recognized alias.
-	  strncpy(orig, yytext, 80);
-	  strncpy(subs, orig, 80);
+	  if (yyleng < 80) {
+	    strncpy(orig, yytext, 80);
+	    strncpy(subs, orig, 80);
+	  } else {
+	    // Too long to be held for substitution, copy it unchanged.
+	    strcat(unitstr, yytext);
+	    *orig = '\0';
+	    *subs = '\0';
+	  }
 	  BEGIN(NEXT);
 	}
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 295 "wcsutrn.l"
+#line 302 "wcsutrn.l"
 {
 	  // Reject the alias match.
-	  strcat(orig, yytext);
-	  strncpy(subs, orig, 80);
+	  if (strlen(orig) + yyleng < 80) {
+	    strcat(orig, yytext);
+	    strncpy(subs, orig, 80);
+	  } else {
+	    // Too long to be held for substitution, copy it unchanged.
+	    strcat(unitstr, orig);
+	    strcat(unitstr, yytext);
+	    *orig = '\0';
+	    *subs = '\0';
+	  }
 	}
 	YY_BREAK
 case 33:
 /* rule 33 can match eol */
 YY_RULE_SETUP
-#line 301 "wcsutrn.l"
+#line 316 "wcsutrn.l"
 {
 	  // Discard separating whitespace.
 	  unput(yytext[yyleng-1]);
@@ -5057,7 +5072,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 306 "wcsutrn.l"
+#line 321 "wcsutrn.l"
 {
 	  // Compress separating whitespace.
 	  strcat(unitstr, subs);
@@ -5070,7 +5085,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 316 "wcsutrn.l"
+#line 331 "wcsutrn.l"
 {
 	  // Copy anything else unchanged.
 	  strcat(unitstr, subs);
@@ -5082,7 +5097,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 325 "wcsutrn.l"
+#line 340 "wcsutrn.l"
 {
 	  // Copy out remaining input.
 	  strcat(unitstr, yytext);
@@ -5091,7 +5106,7 @@ YY_RULE_SETUP
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(NEXT):
 case YY_STATE_EOF(FLUSH):
-#line 330 "wcsutrn.l"
+#line 345 "wcsutrn.l"
 {
 	  // End-of-string.
 	  if (*subs) {
@@ -5108,10 +5123,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 344 "wcsutrn.l"
+#line 359 "wcsutrn.l"
 ECHO;
 	YY_BREAK
-#line 5115 "wcsutrn.c"
+#line 5130 "wcsutrn.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -6261,7 +6276,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 344 "wcsutrn.l"
+#line 359 "wcsutrn.l"
 
 
 /*----------------------------------------------------------------------------
