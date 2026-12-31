@@ -8647,8 +8647,9 @@ case 112:
 YY_RULE_SETUP
 #line 902 "wcsulex.l"
 {
+	  // Leave space for a multi-byte decimal point, see wcsutil_str2double().
 	  char ctmp[72];
-	  sscanf(yytext, " (%s)", ctmp);
+	  sscanf(yytext, " (%68s", ctmp);
 	  double dexp;
 	  wcsutil_str2double(ctmp, &dexp);
 	  expon *= dexp;
@@ -8659,7 +8660,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 113:
 YY_RULE_SETUP
-#line 913 "wcsulex.l"
+#line 914 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator++) {
@@ -8672,7 +8673,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 114:
 YY_RULE_SETUP
-#line 923 "wcsulex.l"
+#line 924 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator) {
@@ -8686,7 +8687,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 115:
 YY_RULE_SETUP
-#line 934 "wcsulex.l"
+#line 935 "wcsulex.l"
 {
 	  // Multiply.
 	  if (operator) {
@@ -8699,7 +8700,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 116:
 YY_RULE_SETUP
-#line 944 "wcsulex.l"
+#line 945 "wcsulex.l"
 {
 	  // Divide.
 	  if (operator++) {
@@ -8713,7 +8714,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 117:
 YY_RULE_SETUP
-#line 955 "wcsulex.l"
+#line 956 "wcsulex.l"
 {
 	  add(&factor, types, &expon, scale, units);
 	  bracket = !bracket;
@@ -8722,7 +8723,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 118:
 YY_RULE_SETUP
-#line 961 "wcsulex.l"
+#line 962 "wcsulex.l"
 {
 	  status = wcserr_set(WCSERR_SET(UNITSERR_BAD_EXPON_SYMBOL),
 	    "Invalid symbol in EXPON context in '%s'", unitstr);
@@ -8731,7 +8732,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 119:
 YY_RULE_SETUP
-#line 967 "wcsulex.l"
+#line 968 "wcsulex.l"
 {
 	  // Discard any remaining input.
 	}
@@ -8742,7 +8743,7 @@ case YY_STATE_EOF(PREFIX):
 case YY_STATE_EOF(UNITS):
 case YY_STATE_EOF(EXPON):
 case YY_STATE_EOF(FLUSH):
-#line 971 "wcsulex.l"
+#line 972 "wcsulex.l"
 {
 	  // End-of-string.
 	  if (YY_START == EXPON) {
@@ -8779,10 +8780,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 120:
 YY_RULE_SETUP
-#line 1005 "wcsulex.l"
+#line 1006 "wcsulex.l"
 ECHO;
 	YY_BREAK
-#line 8786 "wcsulex.c"
+#line 8787 "wcsulex.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -9947,7 +9948,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 1005 "wcsulex.l"
+#line 1006 "wcsulex.l"
 
 
 /*----------------------------------------------------------------------------

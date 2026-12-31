@@ -899,8 +899,9 @@ sqrt" "*"(" {
 	}
 
 <EXPON>" "*"("" "*{FLOAT}" "*")" {
+	  // Leave space for a multi-byte decimal point, see wcsutil_str2double().
 	  char ctmp[72];
-	  sscanf(yytext, " (%s)", ctmp);
+	  sscanf(yytext, " (%68s", ctmp);
 	  double dexp;
 	  wcsutil_str2double(ctmp, &dexp);
 	  expon *= dexp;
