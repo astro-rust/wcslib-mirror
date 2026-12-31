@@ -49,6 +49,9 @@ static const int TABSET = 137;
 // Convenience macro for invoking wcserr_set().
 #define TAB_ERRMSG(status) WCSERR_SET(status), tab_errmsg[status]
 
+// Helper function used only by tabset().
+static void tabwork_free(struct tabprm *);
+
 //----------------------------------------------------------------------------
 
 int tabini(int alloc, int M, const int K[], struct tabprm *tab)
@@ -910,15 +913,7 @@ int tabset(struct tabprm *tab)
   // Allocate memory for work vectors.
   if (abs(tab->flag) != TABSET || tab->set_M < M) {
     // Free memory that may have been allocated previously.
-    if (tab->sense)   free(tab->sense);
-    if (tab->p0)      free(tab->p0);
-    if (tab->delta)   free(tab->delta);
-    if (tab->extrema) free(tab->extrema);
-
-    tab->sense   = 0x0;
-    tab->p0      = 0x0;
-    tab->delta   = 0x0;
-    tab->extrema = 0x0;
+    tabwork_free(tab);
 
     // Allocate memory for internal arrays.
     if (!(tab->sense = calloc(M, sizeof(int)))) {
@@ -926,21 +921,18 @@ int tabset(struct tabprm *tab)
     }
 
     if (!(tab->p0 = calloc(M, sizeof(int)))) {
-      free(tab->sense);
+      tabwork_free(tab);
       return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
     }
 
     if (!(tab->delta = calloc(M, sizeof(double)))) {
-      free(tab->sense);
-      free(tab->p0);
+      tabwork_free(tab);
       return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
     }
 
     int ne = (tab->nc / tab->K[0]) * 2 * M;
     if (!(tab->extrema = calloc(ne, sizeof(double)))) {
-      free(tab->sense);
-      free(tab->p0);
-      free(tab->delta);
+      tabwork_free(tab);
       return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
     }
 
@@ -974,10 +966,7 @@ int tabset(struct tabprm *tab)
           case 1:
             if (Psi[k] > Psi[k+1]) {
               // Should be monotonic increasing.
-              free(tab->sense);
-              free(tab->p0);
-              free(tab->delta);
-              free(tab->extrema);
+              tabwork_free(tab);
               return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
                 "Invalid tabular parameters: Index vectors are not "
                 "monotonically increasing");
@@ -987,10 +976,7 @@ int tabset(struct tabprm *tab)
           case -1:
             if (Psi[k] < Psi[k+1]) {
               // Should be monotonic decreasing.
-              free(tab->sense);
-              free(tab->p0);
-              free(tab->delta);
-              free(tab->extrema);
+              tabwork_free(tab);
               return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
                 "Invalid tabular parameters: Index vectors are not "
                 "monotonically decreasing");
@@ -1004,10 +990,7 @@ int tabset(struct tabprm *tab)
       }
 
       if (tab->sense[m] == 0) {
-        free(tab->sense);
-        free(tab->p0);
-        free(tab->delta);
-        free(tab->extrema);
+        tabwork_free(tab);
         return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
           "Invalid tabular parameters: Index vectors are not monotonic");
       }
@@ -1075,6 +1058,25 @@ int tabset(struct tabprm *tab)
   tab->flag = (tab->flag == 1) ? -TABSET : TABSET;
 
   return 0;
+}
+
+/*----------------------------------------------------------------------------
+* Free the work arrays allocated by tabset().
+*---------------------------------------------------------------------------*/
+
+void tabwork_free(struct tabprm *tab)
+
+{
+  if (tab->sense)   free(tab->sense);
+  if (tab->p0)      free(tab->p0);
+  if (tab->delta)   free(tab->delta);
+  if (tab->extrema) free(tab->extrema);
+
+  tab->sense   = 0x0;
+  tab->p0      = 0x0;
+  tab->delta   = 0x0;
+  tab->extrema = 0x0;
+  tab->set_M   = 0;
 }
 
 //----------------------------------------------------------------------------
