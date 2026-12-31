@@ -1,0 +1,17 @@
+# WCSLIB 8.10 with fixes
+
+This branch (`fixes`) is WCSLIB 8.10 plus the fixes listed below. They were made by the
+[astro-rust](https://github.com/astro-rust) project, not by WCSLIB's author, Mark Calabretta, who has not reviewed them.
+Unmodified releases are on `main` and at the `v*` tags. The official home of WCSLIB is
+<https://www.atnf.csiro.au/computing/software/wcs/>.
+
+`git diff v8.10..fixes` shows every change. Each fix is one commit.
+
+| Files | Fix | Upstream status |
+| --- | --- | --- |
+
+## How the fixes were checked
+
+- A small standalone program for each fix fails with the 8.10 release and passes with this branch, built with
+  AddressSanitizer.
+- WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) give the same results before and after.

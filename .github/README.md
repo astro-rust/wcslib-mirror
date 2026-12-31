@@ -1,5 +1,7 @@
 # WCSLIB release history (unofficial, read-only)
 
+> This branch, `fixes`, is not a release: it is WCSLIB 8.10 with changes by the astro-rust project. See [FIXES.md](../FIXES.md).
+
 The official home of WCSLIB is https://www.atnf.csiro.au/computing/software/wcs/
 
 WCSLIB is a C library, with Fortran wrappers and the PGSBOX plotting routine, that implements the FITS World Coordinate System (WCS) standard.
