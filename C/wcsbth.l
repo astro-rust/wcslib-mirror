@@ -198,6 +198,7 @@ struct wcsbth_alts {
 static YY_DECL;
 static int wcsbth_colax(struct wcsprm *wcs, struct wcsbth_alts *alts, int k,
         char a);
+static void wcsbth_free(struct wcsbth_alts *alts);
 static int wcsbth_final(struct wcsbth_alts *alts, int *nwcs,
         struct wcsprm **wcs);
 static struct wcsprm *wcsbth_idx(struct wcsprm *wcs, struct wcsbth_alts *alts,
@@ -2742,6 +2743,7 @@ static int wcsbth_timepixr(double timepixr);
 	    if (k && (exclude[n] != exclude[k])) {
 	      // For keywords such as TCn_ka, both columns must be excluded.
 	      // User error, so return immediately.
+	      wcsbth_free(&alts);
 	      return WCSHDRERR_BAD_COLUMN;
 	
 	    } else {
@@ -3106,6 +3108,7 @@ static int wcsbth_timepixr(double timepixr);
 	    int status;
 	    if ((status = wcsbth_init1(&alts, naux, nwcs, wcs)) ||
 	        (*nwcs == 0 && ctrl == 0)) {
+	      wcsbth_free(&alts);
 	      return status;
 	    }
 	
@@ -3712,6 +3715,25 @@ int wcsbth_timepixr(double timepixr)
 
 
 /*----------------------------------------------------------------------------
+* Free the memory used for header bookkeeping.
+*---------------------------------------------------------------------------*/
+
+void wcsbth_free(struct wcsbth_alts *alts)
+
+{
+  free(alts->arridx);
+  free(alts->npv);
+  free(alts->nps);
+  free(alts->pixlist);
+
+  alts->arridx  = 0x0;
+  alts->npv     = 0x0;
+  alts->nps     = 0x0;
+  alts->pixlist = 0x0;
+}
+
+
+/*----------------------------------------------------------------------------
 * Tie up loose ends.
 *---------------------------------------------------------------------------*/
 
@@ -3721,10 +3743,7 @@ int wcsbth_final(
   struct wcsprm **wcs)
 
 {
-  if (alts->arridx)  free(alts->arridx);
-  if (alts->npv)     free(alts->npv);
-  if (alts->nps)     free(alts->nps);
-  if (alts->pixlist) free(alts->pixlist);
+  wcsbth_free(alts);
 
   for (int ialt = 0; ialt < *nwcs; ialt++) {
     // Interpret -TAB header keywords.
