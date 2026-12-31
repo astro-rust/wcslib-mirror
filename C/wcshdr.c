@@ -2313,32 +2313,23 @@ static void wcshdo_util(
   }
 
   // Double-up single-quotes in string keyvalues.
+  char string[72];
   if (*keyvalue == '\'') {
-    hptr = keyvalue + 1;
-    while (*hptr) {
-      if (*hptr == '\'') {
-        char *kptr = hptr++;
-        if (*hptr) {
-          char ch0 = *kptr;
-          while (*kptr) {
-            char ch1 = *(++kptr);
-            *kptr = ch0;
-            ch0 = ch1;
-          }
-        } else {
-          break;
-        }
-      }
+    // Copy what is between the delimiters, as much of it as fits.
+    size_t last = strlen(keyvalue) - 1;
+    int k = 0;
+    string[k++] = '\'';
+    for (size_t j = 1; j < last; j++) {
+      int quote = (keyvalue[j] == '\'');
+      if (69 < k + 1 + quote) break;
 
-      hptr++;
+      string[k++] = keyvalue[j];
+      if (quote) string[k++] = '\'';
     }
+    string[k++] = '\'';
+    string[k] = '\0';
 
-    // Check length.
-    if (strlen(keyvalue) > 70) {
-      // Truncate.
-      keyvalue[69] = '\'';
-      keyvalue[70] = '\0';
-    }
+    keyvalue = string;
 
   } else {
     // Check length.
