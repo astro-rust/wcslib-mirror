@@ -3153,7 +3153,8 @@ static int wcsbth_timepixr(double timepixr);
 	  } else {
 	
 	    if (ctrl < 0) {
-	      *hptr = '\0';
+	      // There is only room for it if a keyrecord was removed.
+	      if (hptr < keyrec) *hptr = '\0';
 	    } else if (ctrl == 1) {
 	      wcsfprintf(stderr, "%d WCS keyrecord%s rejected.\n",
 	        *nreject, (*nreject==1)?" was":"s were");

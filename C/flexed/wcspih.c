@@ -24897,7 +24897,8 @@ case YY_STATE_EOF(FLUSH):
 	  } else {
 	
 	    if (ctrl < 0) {
-	      *hptr = '\0';
+	      // There is only room for it if a keyrecord was removed.
+	      if (hptr < keyrec) *hptr = '\0';
 	    } else if (ctrl == 1) {
 	      wcsfprintf(stderr, "%d WCS keyrecord%s rejected.\n",
 	        *nreject, (*nreject==1)?" was":"s were");
@@ -24919,10 +24920,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 293:
 YY_RULE_SETUP
-#line 2490 "wcspih.l"
+#line 2491 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 24926 "wcspih.c"
+#line 24927 "wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -26087,7 +26088,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 2490 "wcspih.l"
+#line 2491 "wcspih.l"
 
 
 /*----------------------------------------------------------------------------
