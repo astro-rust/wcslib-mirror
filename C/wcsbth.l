@@ -3465,6 +3465,11 @@ int wcsbth_init1(
           wcsp->flag = -1;
           int npvmax = alts->npv[icol][ialt];
           int npsmax = alts->nps[icol][ialt];
+          if (icol) {
+            // Allow for inherited image header keywords.
+            npvmax += alts->npv[0][ialt];
+            npsmax += alts->nps[0][ialt];
+          }
           if ((status = wcsinit(1, (int)(alts->arridx[icol][ialt]), wcsp,
                                 npvmax, npsmax, -1))) {
             wcsvfree(nwcs, wcs);
