@@ -129,6 +129,7 @@ static int time_code(const char *ctype, int nc);
 static int wcs_units(struct wcsprm *);
 static int wcs_chksum(const struct wcsprm *wcs);
 static int wcs_fletcher32(int chksum, const void *data, size_t len);
+static void wcsmix_err(const struct wcsprm *src, struct wcsprm *dst);
 
 // Convenience macro for invoking wcserr_set().
 #define WCS_ERRMSG(status) WCSERR_SET(status), wcs_errmsg[status]
@@ -4592,8 +4593,7 @@ int wcsmix(
     int stat[1];
     if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
                          stat))) {
-      wcserr_clear(err);
-      wcs->err = wcs0.err;
+      wcsmix_err(&wcs0, wcs);
       if (status == WCSERR_BAD_WORLD) {
         status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD_COORD));
       }
@@ -4617,8 +4617,7 @@ int wcsmix(
       *worldlng = phi1;
       if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
                            stat))) {
-        wcserr_clear(err);
-        wcs->err = wcs0.err;
+        wcsmix_err(&wcs0, wcs);
         if (status == WCSERR_BAD_WORLD) {
           status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD_COORD));
         }
@@ -4655,8 +4654,7 @@ int wcsmix(
       *worldlng = phi0 + lambda*dphi;
       if ((status = wcss2p(&wcs0, 1, 0, world, phi, theta, imgcrd, pixcrd,
                            stat))) {
-        wcserr_clear(err);
-        wcs->err = wcs0.err;
+        wcsmix_err(&wcs0, wcs);
         if (status == WCSERR_BAD_WORLD) {
           status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_WORLD_COORD));
         }
@@ -4686,6 +4684,21 @@ int wcsmix(
 
   // No solution.
   return wcserr_set(WCS_ERRMSG(WCSERR_NO_SOLUTION));
+}
+
+// : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : : :
+
+// Take back the error messages from src, a shallow copy of dst.  They may be
+// the ones that dst already had, updated in place, or newly allocated.
+
+static void wcsmix_err(const struct wcsprm *src, struct wcsprm *dst)
+
+{
+  dst->err         = src->err;
+  dst->lin.err     = src->lin.err;
+  dst->cel.err     = src->cel.err;
+  dst->cel.prj.err = src->cel.prj.err;
+  dst->spc.err     = src->spc.err;
 }
 
 //----------------------------------------------------------------------------
