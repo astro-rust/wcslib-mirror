@@ -1436,12 +1436,14 @@ int wcspcx(
       for (int ipv = 0; ipv < wcs->npv; ipv++) {
         // Noting that PVi_ma axis numbers are 1-relative.
         int i = wcs->pv[ipv].i - 1;
+        if (i < 0 || naxis <= i) continue;
         wcs->pv[ipv].i = mapto[i] + 1;
       }
 
       for (int ips = 0; ips < wcs->nps; ips++) {
         // Noting that PSi_ma axis numbers are 1-relative.
         int i = wcs->ps[ips].i - 1;
+        if (i < 0 || naxis <= i) continue;
         wcs->ps[ips].i = mapto[i] + 1;
       }
 
