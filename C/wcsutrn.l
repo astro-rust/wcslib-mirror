@@ -235,9 +235,9 @@ MHZ	{
 	  BEGIN(NEXT);
 	}
 
-Ohm	{
+ohm	{
 	  strncpy(orig, yytext, 80);
-	  strncpy(subs, "ohm", 80);
+	  strncpy(subs, "Ohm", 80);
 	  BEGIN(NEXT);
 	}
 

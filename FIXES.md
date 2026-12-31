@@ -29,6 +29,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/wcsulex.l` | Limit the length of fractional exponents in wcsulexe() | not yet reported |
 | `C/test/tunits.out`, `C/wcsulex.l`, `Fortran/test/tunits.out` | Correct the dimensions of V, F, H, T, G, and Wb in wcsulexe() | not yet reported |
 | `C/wcsulex.l` | Read integer exponents as double in wcsulexe() | not yet reported |
+| `C/wcsutrn.l` | Translate "ohm" to "Ohm" in wcsutrne() | not yet reported |
 
 ## How the fixes were checked
 
