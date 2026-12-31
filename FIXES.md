@@ -66,6 +66,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsccs(): translate NCP and GLS before changing the reference point | not yet reported |
 | 2027-01-01 | `C/wcs.c` | Check the spectral type before using its units in wcsset() | not yet reported |
 | 2027-01-01 | `C/wcs.c` | Keep -LOG and -TAB when wcsset() translates an AIPS spectral type | not yet reported |
+| 2027-01-01 | `C/wcsbth.l` | wcsbth(): return at once if wcsinit() fails | not yet reported |
 
 ## How the fixes were checked
 

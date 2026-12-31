@@ -3464,7 +3464,7 @@ int wcsbth_init1(
           if ((status = wcsinit(1, (int)(alts->arridx[icol][ialt]), wcsp,
                                 npvmax, npsmax, -1))) {
             wcsvfree(nwcs, wcs);
-            break;
+            return status;
           }
 
           // Record the alternate version code.
@@ -3504,7 +3504,7 @@ int wcsbth_init1(
         if ((status = wcsinit(1, (int)(alts->pixidx[ialt]), wcsp, npvmax,
                               npsmax, -1))) {
           wcsvfree(nwcs, wcs);
-          break;
+          return status;
         }
 
         // Record the alternate version code.
