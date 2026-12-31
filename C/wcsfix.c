@@ -1120,6 +1120,11 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   int    stat[4];
   double img[4][NAXMAX], phi[4], pix[4][NAXMAX], theta[4], world[4][NAXMAX];
 
+  // Corners with a native longitude outside [-180,+180] are what we look for.
+  // Don't let bounds checking invalidate them.
+  int bounds = wcs->cel.prj.bounds;
+  wcs->cel.prj.bounds = 0;
+
   double phimin =  1.0e99;
   double phimax = -1.0e99;
   for (unsigned short icnr = 0; icnr < ncnr;) {
@@ -1145,10 +1150,16 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
     }
   }
 
-  if (phimin > phimax) return fix_wcserr[status];
+  if (phimin > phimax) {
+    wcs->cel.prj.bounds = bounds;
+    return fix_wcserr[status];
+  }
 
   // Any changes needed?
-  if (phimin >= -180.0 && phimax <= 180.0) return FIXERR_NO_CHANGE;
+  if (phimin >= -180.0 && phimax <= 180.0) {
+    wcs->cel.prj.bounds = bounds;
+    return FIXERR_NO_CHANGE;
+  }
 
 
   // Compute the new reference pixel coordinates.
@@ -1158,6 +1169,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   double x, y;
   if ((status = prjs2x(&(wcs->cel.prj), 1, 1, 1, 1, &phi0, &theta0, &x, &y,
                        stat))) {
+    wcs->cel.prj.bounds = bounds;
     if (status == PRJERR_BAD_PARAM) {
       status = FIXERR_BAD_PARAM;
     } else {
@@ -1173,13 +1185,15 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   img[0][wcs->lat] = y;
 
   if ((status = linx2p(&(wcs->lin), 1, 0, img[0], pix[0]))) {
+    wcs->cel.prj.bounds = bounds;
     return wcserr_set(WCSFIX_ERRMSG(fix_linerr[status]));
   }
 
 
   // Compute celestial coordinates at the new reference pixel.
-  if ((status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0],
-                       stat))) {
+  status = wcsp2s(wcs, 1, 0, pix[0], img[0], phi, theta, world[0], stat);
+  wcs->cel.prj.bounds = bounds;
+  if (status) {
     return fix_wcserr[status];
   }
 
