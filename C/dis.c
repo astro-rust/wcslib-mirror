@@ -1994,7 +1994,7 @@ static int tpdset(int j, struct disprm *dis)
           "Unrecognized field name for %s: %s", id, keyp->field);
       }
 
-      int k;
+      int k = -1;
       sscanf(fp+4, "%d", &k);
       if (0 <= k && k <= 59) {
         if (ncoeff[idis] < k+1) ncoeff[idis] = k+1;
@@ -2129,7 +2129,7 @@ static int tpdset(int j, struct disprm *dis)
     if (strncmp(fp, "AUX.", 4) == 0) {
       // Auxiliary variables.
       fp += 4;
-      int k;
+      int k = 0;
       sscanf(fp, "%d", &k);
       if (k < 1 || 2 < k) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -2148,7 +2148,7 @@ static int tpdset(int j, struct disprm *dis)
       }
 
       fp += 6;
-      int m;
+      int m = -1;
       sscanf(fp, "%d", &m);
       if (m < 0 || 2 < m) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -2411,7 +2411,7 @@ static int tpvset(int j, struct disprm *dis)
     char *fp = strchr(keyp->field, '.') + 1;
 
     if (strncmp(fp, "TPV.", 4) == 0) {
-      int k;
+      int k = -1;
       sscanf(fp+4, "%d", &k);
       if (0 <= k && k <= 39) {
         if (ndparm < k+1) ndparm = k+1;
@@ -2576,7 +2576,7 @@ static int sipset(int j, struct disprm *dis)
       }
 
       fp += 4;
-      int p, q;
+      int p = -1, q = -1;
       sscanf(fp, "%d_%d", &p, &q);
       int deg = p + q;
       if (p < 0 || 9 < p || q < 0 || 9 < q || 9 < deg) {
@@ -2771,7 +2771,7 @@ static int dssset(int j, struct disprm *dis)
     char *fp = strchr(keyp->field, '.') + 1;
     if (strncmp(fp, "DSS.AMD.", 8) == 0) {
       fp += 8;
-      int m;
+      int m = 0;
       sscanf(fp, "%d", &m);
 
       if (m == 1) {
@@ -2842,7 +2842,7 @@ static int dssset(int j, struct disprm *dis)
       if (coeff == 0.0) continue;
 
       fp += 8;
-      int m;
+      int m = 0;
       sscanf(fp, "%d", &m);
 
       // Apply the coefficient scale factor.
@@ -2963,7 +2963,7 @@ static int watset(int j, struct disprm *dis)
           strncmp(fp, "MONO.", 5) == 0) {
 
         fp += 5;
-        int m, n;
+        int m = -1, n = -1;
         sscanf(fp, "%d_%d", &m, &n);
         int deg = m + n;
         if (m < 0 || 9 < m || n < 0 || 9 < n || 9 < deg) {
