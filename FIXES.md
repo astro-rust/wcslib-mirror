@@ -18,6 +18,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/GNUmakefile`, `Fortran/GNUmakefile` | Mask addresses of any length when test output is compared | reported 2026-12-19 |
 | `C/test/twcs.c` | Compile a test program as C23 | reported 2026-12-19 |
 | `C/tab.c` | Reset the work arrays in tabset() on error | not yet reported |
+| `C/tab.c` | Require defined values in the index vectors in tabset() | not yet reported |
 
 ## How the fixes were checked
 

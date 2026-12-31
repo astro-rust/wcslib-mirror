@@ -951,6 +951,14 @@ int tabset(struct tabprm *tab)
         tab->sense[m] = 1;
 
       } else {
+        for (int k = 0; k < *Km; k++) {
+          if (isnan(Psi[k])) {
+            tabwork_free(tab);
+            return wcserr_set(WCSERR_SET(TABERR_BAD_PARAMS),
+              "Invalid tabular parameters: Index vectors contain NaN");
+          }
+        }
+
         for (int k = 0; k < *Km-1; k++) {
           switch (tab->sense[m]) {
           case 0:
