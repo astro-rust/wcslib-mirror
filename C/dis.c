@@ -2615,7 +2615,10 @@ static int sipset(int j, struct disprm *dis)
   int (*(distpd[2]))(DISP2X_ARGS) = {0x0, 0x0}, ncoeff[2];
   for (int idis = 0; idis < 2; idis++) {
     ncoeff[idis] = 0;
-    if (degree[idis] == 1) {
+    if (degree[idis] == -1) {
+      // No inverse polynomial.
+      break;
+    } else if (degree[idis] == 1) {
       ncoeff[idis] = 4;
       distpd[idis] = tpd1;
     } else if (degree[idis] == 2) {
