@@ -912,7 +912,7 @@ int spctype(
     // Validate the algorithm code.
     if (ctype[6] != 'R') {
       return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
-        "Invalid spectral algorithm '%s'", xtype_t);
+        "Invalid spectral algorithm '%s'", ctype+4);
     }
 
     // Grism coordinates...
@@ -924,13 +924,13 @@ int spctype(
       xtype_t = 'a';
     } else {
       return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
-        "Invalid spectral algorithm '%s'", xtype_t);
+        "Invalid spectral algorithm '%s'", ctype+4);
     }
 
   } else if (ctype[6] != '2') {
     // Algorithm code has invalid syntax.
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
-      "Invalid spectral algorithm syntax '%s'", xtype_t);
+      "Invalid spectral algorithm syntax '%s'", ctype+4);
   } else if (ctype[7] != ptype_t && ctype[7] != '?') {
     // The P-, and S-type variables are inconsistent.
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
