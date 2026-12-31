@@ -8130,6 +8130,8 @@ int hpxx2s(
       if (*yp < 0.0) t = -t;
 
       for (int ix = 0; ix < mx; ix++, phip += spt, thetap += spt, statp++) {
+        int jstat = istat;
+
         if (offset) {
           // Offset the southern polar half-facets for even K.
           int h = (int)floor(*phip / prj->w[6]) + prj->m;
@@ -8146,7 +8148,7 @@ int hpxx2s(
         // Bounds checking.
         if (prj->bounds&2) {
           if (slim <= fabs(r)) {
-            istat = 1;
+            jstat = 1;
             if (!status) status = PRJERR_BAD_PIX_SET("hpxx2s");
           }
         }
@@ -8154,7 +8156,7 @@ int hpxx2s(
         if (r != 0.0) r -= *thetap;
         *phip  += r;
         *thetap = t;
-        *statp  = istat;
+        *statp  = jstat;
       }
 
     } else {
