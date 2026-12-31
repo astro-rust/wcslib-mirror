@@ -1089,7 +1089,7 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   struct wcserr **err = &(wcs->err);
 
   // Initialize if required.
-  int status;
+  int status = 0;
   if (abs(wcs->flag) != WCSSET) {
     if ((status = wcsset(wcs))) return fix_wcserr[status];
   }
@@ -1098,6 +1098,11 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   if (wcs->cel.prj.category != CYLINDRICAL) return FIXERR_NO_CHANGE;
   if (wcs->naxis < 2) return FIXERR_NO_CHANGE;
 
+
+  if (15 < wcs->naxis) {
+    return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
+      "Too many image corners for %d axes", wcs->naxis);
+  }
 
   // Compute the native longitude in each corner of the image.
   unsigned short ncnr = 1 << wcs->naxis;
