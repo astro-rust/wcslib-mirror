@@ -2968,11 +2968,21 @@ int wcspih_final(
       wp++;
 
       for (int m = 0; m < 4; m++) {
-        sscanf(wp, "%d", wctrl+m);
+        if (sscanf(wp, "%d", wctrl+m) != 1) {
+          return WCSHDRERR_PARSER;
+        }
         if ((wp = strchr(wp, ' ')) == 0x0) {
           return WCSHDRERR_PARSER;
         }
         wp++;
+      }
+
+      // The order in x and y, and the type of cross terms, determine the
+      // number of coefficients.
+      if (wctrl[1] < 0 || 99 < wctrl[1] ||
+          wctrl[2] < 0 || 99 < wctrl[2] ||
+          wctrl[3] < 0 ||  2 < wctrl[3]) {
+        return WCSHDRERR_PARSER;
       }
 
       // How many coefficients are we expecting?
