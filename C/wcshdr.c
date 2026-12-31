@@ -896,6 +896,9 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     wcsutil_double2str(keyvalue, 96, format, (wcs->pv[k]).value);
     if ((wcs->pv[k]).i == (wcs->lng + 1)) {
       switch ((wcs->pv[k]).m) {
+      case 0:
+        strncpy(comment, "Apply the fiducial offset if non-zero", 128);
+        break;
       case 1:
         strncpy(comment, "[deg] Native longitude of the reference point",
           128);
@@ -926,10 +929,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         snprintf(comment, 128, "[deg] alias for %s (has precedence)",
           keyword);
         break;
-      default:;
-        char *cm = comment + strlen(comment);
-        size_t csize = cme - cm;
-        strncpy(cm, " (not recognised)", csize);
+      default:
+        strncpy(comment, "(not recognised)", 128);
         break;
       }
     } else if ((wcs->pv[k]).i == (wcs->lat + 1)) {

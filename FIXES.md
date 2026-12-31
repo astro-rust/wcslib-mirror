@@ -69,6 +69,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): return at once if wcsinit() fails | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): free the bookkeeping arrays on early return | not yet reported |
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(): terminate the header only if keyrecords were removed | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcshdo(): write a proper keycomment for PVi_0a of the longitude axis | not yet reported |
 
 ## How the fixes were checked
 
