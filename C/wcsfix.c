@@ -757,6 +757,11 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     z = wcs->obsgeo[2];
     double r2 = x*x + y*y;
 
+    if (r2 == 0.0 && z == 0.0) {
+      return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
+        "Observatory coordinates are at the geocentre");
+    }
+
     // Iterate over the value of zeta.
     double coslat, coslng, sinlat, sinlng;
     double n, rho, zeta = z;
