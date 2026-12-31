@@ -1206,8 +1206,9 @@ int disp2x(
 
   int naxis = dis->naxis;
 
+  // The TPD functions always read two variables.
   double *tmpcrd;
-  if ((tmpcrd = calloc(naxis, sizeof(double))) == 0x0) {
+  if ((tmpcrd = calloc((size_t)naxis+1, sizeof(double))) == 0x0) {
     status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     goto cleanup;
   }
@@ -1224,6 +1225,7 @@ int disp2x(
         int axisj = dis->axmap[j][jhat];
         tmpcrd[jhat] = (rawcrd[axisj] - offset[jhat])*scale[jhat];
       }
+      if (Nhat == 1) tmpcrd[1] = 0.0;
 
       double dtmp;
       if ((dis->disp2x[j])(0, dis->iparm[j], dis->dparm[j], Nhat, tmpcrd,
@@ -1290,14 +1292,15 @@ int disx2p(
   int naxis = dis->naxis;
 
   double *tmpmem;
-  if ((tmpmem = calloc(5*(size_t)naxis, sizeof(double))) == 0x0) {
+  if ((tmpmem = calloc(5*(size_t)naxis+1, sizeof(double))) == 0x0) {
     status = wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
     goto cleanup;
   }
 
   // Carve up working memory.
+  // The TPD functions always read two variables.
   double *tmpcrd = tmpmem;
-  double *dcrd0  = tmpcrd + naxis;
+  double *dcrd0  = tmpcrd + naxis + 1;
   double *dcrd1  = dcrd0  + naxis;
   double *rcrd1  = dcrd1  + naxis;
   double *delta  = rcrd1  + naxis;
@@ -1322,6 +1325,7 @@ int disx2p(
         int axisj = dis->axmap[j][jhat];
         tmpcrd[jhat] = (discrd[axisj] - offset[jhat])*scale[jhat];
       }
+      if (Nhat == 1) tmpcrd[1] = 0.0;
 
       double rtmp;
       if ((status = (dis->disx2p[j])(1, dis->iparm[j], dis->dparm[j], Nhat,
