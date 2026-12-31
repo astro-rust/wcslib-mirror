@@ -1107,6 +1107,7 @@ int linwarp(
   }
 
   // Make a reference copy of lin without distortions.
+  int count = 0;
   double *pixinc = 0x0;
   double *pix0   = 0x0;
   struct linprm affine;
@@ -1211,7 +1212,7 @@ int linwarp(
     double *pix0p = pix0;
     double *pix1p = pix1;
     for (int i = 0; i < ncoord; i++) {
-      (*nsamp)++;
+      count++;
 
       double dssq = 0.0;
       for (int j = 0; j < naxis; j++) {
@@ -1253,15 +1254,17 @@ int linwarp(
 
 
   // Compute the means and RMSs.
+  if (nsamp) *nsamp = count;
+
   for (int j = 0; j < naxis; j++) {
-    ssqdis[j] /= *nsamp;
-    sumdis[j] /= *nsamp;
+    ssqdis[j] /= count;
+    sumdis[j] /= count;
     if (avgdis) avgdis[j] = sumdis[j];
     if (rmsdis) rmsdis[j] = sqrt(ssqdis[j] - sumdis[j]*sumdis[j]);
   }
 
-  ssqtot /= *nsamp;
-  sumtot /= *nsamp;
+  ssqtot /= count;
+  sumtot /= count;
   if (avgtot) *avgtot = sumtot;
   if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
 
