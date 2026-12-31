@@ -227,7 +227,7 @@
 *                       convert it to canonical units.
 *
 *   units     double[WCSUNITS_NTYPE]
-*                       A units specification is decomposed into powers of 16
+*                       A units specification is decomposed into powers of 17
 *                       fundamental unit types: angle, mass, length, time,
 *                       count, pixel, etc.  Preprocessor macro WCSUNITS_NTYPE
 *                       is defined to dimension this vector, and others such
