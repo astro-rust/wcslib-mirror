@@ -975,7 +975,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   if (wcs->restwav != 0.0) {
     wcsutil_double2str(keyvalue, 96, format, wcs->restwav);
     wcshdo_util(ctrl, "RESTWAV", "RWAV", 0, 0x0, 0, 0, 0, alt, colnum, colax,
-      keyvalue, "[Hz] Line rest wavelength", nkeyrec, header, &status);
+      keyvalue, "[m] Line rest wavelength", nkeyrec, header, &status);
   }
 
   // - - - - - - - - - - - - - - - - -  Auxiliary coordinate axis information.
