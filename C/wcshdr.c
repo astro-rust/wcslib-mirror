@@ -424,7 +424,7 @@ int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
 
   struct wcsprm *wcsp = *wcs;
   for (int iwcs = 0; iwcs < nwcs; iwcs++, wcsp++) {
-    if (wcsp->colnum || wcsp->colax[0]) continue;
+    if (wcsp->colnum || (wcsp->colax && wcsp->colax[0])) continue;
 
     int a;
     if (wcsp->alt[0] == ' ') {
@@ -469,7 +469,7 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
 
     if (type) {
       // Pixel list.
-      if (wcsp->colax[0]) {
+      if (wcsp->colax && wcsp->colax[0]) {
         for (int i = 0; i < wcsp->naxis; i++) {
           alts[wcsp->colax[i]][a] = iwcs;
           alts[wcsp->colax[i]][27]++;
@@ -484,7 +484,7 @@ int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
       if (wcsp->colnum) {
         alts[wcsp->colnum][a] = iwcs;
         alts[wcsp->colnum][27]++;
-      } else if (!wcsp->colax[0]) {
+      } else if (!(wcsp->colax && wcsp->colax[0])) {
         alts[0][a] = iwcs;
         alts[0][27]++;
       }
@@ -566,7 +566,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   int pixlist = 0;
   if (colnum) {
     bintab  = 1;
-  } else if (colax[0]) {
+  } else if (colax && colax[0]) {
     pixlist = 1;
   } else {
     primage = 1;

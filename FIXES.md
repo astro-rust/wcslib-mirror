@@ -11,6 +11,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | --- | --- | --- |
 | `C/wcshdr.c` | Check the table axis numbers (`PVi_3a`) of `-TAB` axes, skip `PROJPn` parameters there, and reset the struct when `wcstab()` returns an error | not yet reported |
 | `C/wcs.c` | Size the work array of `wcssub()` for new axes combined with selection by axis type | not yet reported |
+| `C/wcshdr.c` | Let `wcshdo()`, `wcsidx()` and `wcsbdx()` accept a struct trimmed by `wcstrim()` | not yet reported |
 
 ## How the fixes were checked
 
