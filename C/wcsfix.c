@@ -870,11 +870,13 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   for (int i = 0; i < wcs->naxis; i++) {
     char orig_unit[72];
     strncpy(orig_unit, wcs->cunit[i], 71);
+    wcsutil_null_fill(72, orig_unit);
+    wcserr_clear(err);
     int result = wcsutrne(ctrl, wcs->cunit[i], &(wcs->err));
-    if (result == 0 || result == 12) {
+    if ((result == 0 || result == 12) &&
+        strncmp(orig_unit, wcs->cunit[i], 72) != 0) {
       size_t msglen = strlen(msg);
       if (msglen < 511) {
-        wcsutil_null_fill(72, orig_unit);
         char msgtmp[192];
         snprintf(msgtmp, 192, "\n  '%s' -> '%s',", orig_unit, wcs->cunit[i]);
         strncpy(msg+msglen, msgtmp, 511-msglen);
