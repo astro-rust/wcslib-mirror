@@ -1507,6 +1507,9 @@ int unscramble(
   void *vptr)
 
 {
+  // Members that are not in use may have been freed by wcstrim().
+  if (vptr == 0x0) return 0;
+
   if (step == 0) step = 1;
 
   if (type == 1) {
