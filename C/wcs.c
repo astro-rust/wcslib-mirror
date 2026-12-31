@@ -2650,8 +2650,8 @@ int wcsset(struct wcsprm *wcs)
 
       snprintf(dpq+2, 14, "%d", wcs->lng+1);
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 1, 0.0);
-      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 2, 0.0);
+      dpfill(keyp++, dpq, "AXIS.1", 0, 0, wcs->lng+1, 0.0);
+      dpfill(keyp++, dpq, "AXIS.2", 0, 0, wcs->lat+1, 0.0);
       dis->ndp += 3;
 
       // Copy distortion parameters for the longitude axis.
@@ -2665,8 +2665,8 @@ int wcsset(struct wcsprm *wcs)
       // Now the latitude axis.
       snprintf(dpq+2, 14, "%d", wcs->lat+1);
       dpfill(keyp++, dpq, "NAXES",  0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.1", 0, 0, 2, 0.0);
-      dpfill(keyp++, dpq, "AXIS.2", 0, 0, 1, 0.0);
+      dpfill(keyp++, dpq, "AXIS.1", 0, 0, wcs->lat+1, 0.0);
+      dpfill(keyp++, dpq, "AXIS.2", 0, 0, wcs->lng+1, 0.0);
       dis->ndp += 3;
 
       for (int k = 0; k < wcs->npv; k++) {
