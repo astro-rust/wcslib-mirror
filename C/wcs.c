@@ -3060,7 +3060,14 @@ static int wcs_types(struct wcsprm *wcs)
     // Translate AIPS spectral types for spctyp().
     char specsys[9];
     if (spcaips(ctypei, wcs->velref, ctypei, specsys) == 0) {
+      // Keep the algorithm code of a logarithmic or tabular axis.
+      char lincode[5] = "";
+      if (wcs->types[i] && strlen(ctypei) == 4) {
+        strncpy(lincode, wcs->ctype[i]+4, 4);
+        lincode[4] = '\0';
+      }
       strncpy(wcs->ctype[i], ctypei, 72);
+      strcat(wcs->ctype[i], lincode);
       if (wcs->specsys[0] == '\0') strncpy(wcs->specsys, specsys, 72);
     }
 
