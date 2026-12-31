@@ -1003,6 +1003,7 @@ int wcssub(
         }
 
         int Nhat = 0;
+        int ndp0 = ndp;
         struct dpkey *dpsrc = dissrc->dp;
         for (int idp = 0; idp < dissrc->ndp; idp++, dpsrc++) {
           // Thorough error checking will be done later by disset().
@@ -1030,7 +1031,7 @@ int wcssub(
           }
         }
 
-        if (Nhat < 0 || (Nhat == 0 && 1 < ndp) || naxis < Nhat) {
+        if (Nhat < 0 || (Nhat == 0 && 1 < ndp-ndp0) || naxis < Nhat) {
           status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
             "NAXES was not set (or bad) for %s distortion on axis %d",
             dissrc->dtype[j], j+1);

@@ -102,6 +102,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsset(): use the celestial axes in the translation of TPV | not yet reported |
 | 2027-01-01 | `C/wcs.c`, `C/wcshdr.c` | wcsset(): apply the default value of PVi_1 for TPV | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): allow SIP without an inverse polynomial | not yet reported |
+| 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): allow a distortion that is not present on all axes | not yet reported |
 
 ## How the fixes were checked
 
