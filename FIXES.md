@@ -92,6 +92,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | disset(): correct the arguments of two error messages | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): check the numbers in AXIS.jhat, OFFSET.jhat, and SCALE.jhat | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): reject record fields without a parameter number | not yet reported |
+| 2027-01-01 | `C/dis.c` | disset(): check the numbers in Polynomial records | not yet reported |
 
 ## How the fixes were checked
 

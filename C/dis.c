@@ -1632,6 +1632,12 @@ cleanup:
 
 //----------------------------------------------------------------------------
 
+// Maximum number of auxiliary variables, and of terms, in a Polynomial.
+#define POLYMAX 1000
+
+// Maximum integral power that is computed by repeated multiplication.
+#define IPOWMAX 100
+
 static int polyset(int j, struct disprm *dis)
 
 {
@@ -1640,8 +1646,6 @@ static int polyset(int j, struct disprm *dis)
   // Initialize.
   if (dis == 0x0) return DISERR_NULL_POINTER;
   struct wcserr **err = &(dis->err);
-
-  int naxis = dis->naxis;
 
   char id[32];
   snprintf(id, 32, "Polynomial on axis %d", j+1);
@@ -1668,12 +1672,13 @@ static int polyset(int j, struct disprm *dis)
     }
   }
 
-  if (K < 0) {
+  // The limit is generous, it ensures that array sizes don't overflow.
+  if (K < 0 || POLYMAX < K) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "Invalid number of auxiliaries (%d) for %s", K, id);
   }
 
-  if (M <= 0) {
+  if (M <= 0 || POLYMAX < M) {
     return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
       "Invalid number of terms (%d) for %s", M, id);
   }
@@ -1761,7 +1766,6 @@ static int polyset(int j, struct disprm *dis)
 
   // Extract parameter values from DPja or DQia.
   int i, k, m;
-  k = m = 0;
   keyp = dis->dp;
   for (int idp = 0; idp < dis->ndp; idp++, keyp++) {
     // N.B. keyp->j is 1-relative, but j is 0-relative.
@@ -1772,6 +1776,7 @@ static int polyset(int j, struct disprm *dis)
     if (strncmp(fp, "AUX.", 4) == 0) {
       // N.B. k here is 1-relative.
       fp += 4;
+      k = 0;
       sscanf(fp, "%d", &k);
       if (k < 1 || K < k) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1797,9 +1802,9 @@ static int polyset(int j, struct disprm *dis)
       }
 
       fp += 6;
-      int jhat;
+      int jhat = -1;
       sscanf(fp, "%d", &jhat);
-      if (jhat < 0 || naxis < jhat) {
+      if (jhat < 0 || Nhat < jhat) {
         // N.B. jhat == 0 is ok.
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
         "Invalid axis number (%d) for %s: %s", jhat, id, keyp->field);
@@ -1811,6 +1816,7 @@ static int polyset(int j, struct disprm *dis)
     } else if (strncmp(fp, "TERM.", 5) == 0) {
       // N.B. m here is 1-relative.
       fp += 5;
+      m = 0;
       sscanf(fp, "%d", &m);
       if (m < 1 || M < m) {
         return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1830,9 +1836,9 @@ static int polyset(int j, struct disprm *dis)
       } else if (strncmp(fp, "VAR.", 4) == 0) {
         // N.B. jhat here is 1-relative.
         fp += 4;
-        int jhat;
+        int jhat = 0;
         sscanf(fp, "%d", &jhat);
-        if (jhat < 1 || naxis < jhat) {
+        if (jhat < 1 || Nhat < jhat) {
           return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
           "Invalid axis number (%d) for %s: %s", jhat, id, keyp->field);
         }
@@ -1844,6 +1850,7 @@ static int polyset(int j, struct disprm *dis)
       } else if (strncmp(fp, "AUX.", 4) == 0) {
         // N.B. k here is 1-relative.
         fp += 4;
+        k = 0;
         sscanf(fp, "%d", &k);
         if (k < 1 || K < k) {
           return wcserr_set(WCSERR_SET(DISERR_BAD_PARAM),
@@ -1892,7 +1899,7 @@ static int polyset(int j, struct disprm *dis)
       double power = dparm[i];
 
       // Is it integral?  (Positive, negative, or zero.)
-      int ipow = (int)power;
+      int ipow = (fabs(power) <= IPOWMAX) ? (int)power : 0;
       if (power == (double)ipow) {
         // Signal that the power is integral.
         i = iparm[I_FLAGS] + m*nVar + ivar;
