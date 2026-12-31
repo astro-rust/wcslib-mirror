@@ -1589,7 +1589,7 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
       }
 
       // Inverse distortion function polynomial coefficients.
-      if (dis->disx2p == 0x0) continue;
+      if (dis->disx2p[j] == 0x0) continue;
 
       wcshdo_util(ctrl, "", 0x0, 0, 0x0, 0, 0, 0, ' ', 0, 0x0,
         "", "", nkeyrec, header, &status);
