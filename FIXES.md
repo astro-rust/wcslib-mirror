@@ -42,6 +42,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/prj.c` | COD: separate the constant of the cone from r0 | not yet reported |
 | 2027-01-01 | `C/sph.h` | sph.h: correct which vectors may share storage | not yet reported |
 | 2027-01-01 | `C/prj.c` | HPX: choose the southern half-facet from the facet itself | not yet reported |
+| 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l` | Read JDREF in wcspih() and wcsbth() | not yet reported |
 
 ## How the fixes were checked
 

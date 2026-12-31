@@ -26327,7 +26327,7 @@ int wcspih_jdref(double *mjdref, const double *jdref)
 
 {
   // Set MJDREF from JDREF.
-  if (undefined(mjdref[0] && undefined(mjdref[1]))) {
+  if (undefined(mjdref[0]) && undefined(mjdref[1])) {
     mjdref[0] = jdref[0] - 2400000.0;
     mjdref[1] = jdref[1] - 0.5;
 
