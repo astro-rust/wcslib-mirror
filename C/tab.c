@@ -1394,8 +1394,11 @@ int tabs2x(
                (tab->index[0] == 0x0 ||
                 tab->index[0][ic] != tab->index[0][ic+1])) {
             tab->p0[0] = ic;
-            tab->delta[0] = (w - tab->coord[ic]) /
-                            (tab->coord[ic+1] - tab->coord[ic]);
+            tab->delta[0] = 0.0;
+            if (tab->coord[ic] != tab->coord[ic+1]) {
+              tab->delta[0] = (w - tab->coord[ic]) /
+                              (tab->coord[ic+1] - tab->coord[ic]);
+            }
             break;
           }
         }
