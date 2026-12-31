@@ -859,6 +859,7 @@ int linp2x(
       if (lin->dispre) {
         int status = disp2x(lin->dispre, pix, tmp);
         if (status) {
+          free(tmp);
           return wcserr_set(LIN_ERRMSG(lin_diserr[status]));
         }
       } else {
