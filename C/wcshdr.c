@@ -333,7 +333,7 @@ int wcstab(struct wcsprm *wcs)
 
       if (getcrd) {
         // Coordinate array.
-        wtbp->i = itabax + 1;
+        wtbp->i = wcs->tab[itab].map[PVi_3a[itabax]-1] + 1;
         wtbp->m = PVi_3a[itabax];
         wtbp->kind = 'c';
 
@@ -355,7 +355,7 @@ int wcstab(struct wcsprm *wcs)
 
       if (PSi_2a[itabax][0]) {
         // Index array.
-        wtbp->i = itabax + 1;
+        wtbp->i = wcs->tab[itab].map[PVi_3a[itabax]-1] + 1;
         wtbp->m = PVi_3a[itabax];
         wtbp->kind = 'i';
 

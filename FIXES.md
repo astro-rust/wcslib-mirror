@@ -58,6 +58,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | wcspcx(): permute wtbarr::i as an axis number counted from 1 | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | wcspcx(): accept a struct trimmed by wcstrim() | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | unitfix(): report only the units that changed | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcstab(): set wtbarr::i to the image axis number | not yet reported |
 
 ## How the fixes were checked
 
