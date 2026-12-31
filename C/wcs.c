@@ -1017,9 +1017,16 @@ int wcssub(
           if (strcmp(fp, "NAXES") == 0) {
             Nhat = dpkeyi(dpsrc);
           } else if (strncmp(fp, "AXIS.", 5) == 0) {
-            int jhat;
+            int jhat = 0;
             sscanf(fp+5, "%d", &jhat);
-            axmap[jhat-1] = dpkeyi(dpsrc) - 1;
+            int axis = dpkeyi(dpsrc);
+            if (jhat < 1 || naxis < jhat || axis < 1 || naxis < axis) {
+              status = wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+                "Invalid axis map for %s distortion in %s: %d",
+                dissrc->dtype[j], dpsrc->field, axis);
+              goto cleanup;
+            }
+            axmap[jhat-1] = axis - 1;
           }
         }
 
@@ -1430,6 +1437,7 @@ int wcssub(
         }
 
         // Copy the DPja or DQia keyvalues.
+        int mapped = 0;
         dpsrc = dissrc->dp;
         for (int idp = 0; idp < dissrc->ndp; idp++, dpsrc++) {
           if (dpsrc->j != axes[j]) continue;
@@ -1453,6 +1461,10 @@ int wcssub(
           dpdst++;
 
           if (strcmp(fp, "NAXES") == 0) {
+            // Create the axis map once only.
+            if (mapped) continue;
+            mapped = 1;
+
             for (int jhat = 0; jhat < Nhat; jhat++) {
               strncpy(dpdst->field, dpsrc->field, 72);
               dpdst->field[2] = ctmp[0];
