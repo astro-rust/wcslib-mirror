@@ -196,17 +196,20 @@ int wcsfixi(
 
       if ((status = (stat[ifix] > 0))) {
         // It was an error, replace the previous one.
+        if (err.msg) free(err.msg);
         wcserr_copy(wcs->err, &err);
       }
     }
   }
 
   // Restore the last error to occur.
+  wcserr_clear(&(wcs->err));
   if (err.status) {
-    wcserr_copy(&err, wcs->err);
-  } else {
-    wcserr_clear(&(wcs->err));
+    if ((wcs->err = calloc(1, sizeof(struct wcserr)))) {
+      wcserr_copy(&err, wcs->err);
+    }
   }
+  if (err.msg) free(err.msg);
 
   return status;
 }
