@@ -62,6 +62,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | cylfix(): switch off bounds checking of the corners | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsmix(): keep the error messages of the native pole search | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcssptr(): scale CDi_ja | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsccs(): update PVi_3a and PVi_4a of the longitude axis | not yet reported |
 
 ## How the fixes were checked
 

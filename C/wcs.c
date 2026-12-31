@@ -4842,6 +4842,13 @@ int wcsccs(
   wcs->lonpole = phiP2;
   wcs->latpole = thetaP2;
 
+  // PVi_3a and PVi_4a, if present, override LONPOLEa and LATPOLEa.
+  for (int k = 0; k < wcs->npv; k++) {
+    if (wcs->pv[k].i != wcs->lng+1) continue;
+    if (wcs->pv[k].m == 3) wcs->pv[k].value = phiP2;
+    if (wcs->pv[k].m == 4) wcs->pv[k].value = thetaP2;
+  }
+
   // Update wcsprm::ctype.
   if (clng) {
     strncpy(wcs->ctype[wcs->lng], clng, 4);
