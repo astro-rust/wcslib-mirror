@@ -395,6 +395,16 @@ int datfix(struct wcsprm *wcs)
           mjd[1] = *wcsmjd - mjd[0];
         }
 
+        // Years 0000 to 9999.
+        if (!(-678941.0 <= mjd[0] && mjd[0] <= 2973483.0)) {
+          status = FIXERR_BAD_PARAM;
+          newline(&cp, cpe);
+          csize = cpe - cp;
+          snprintf(cp, csize, "Invalid parameter value: MJD%s is out of range",
+            dateid);
+          continue;
+        }
+
         int jd = 2400001 + (int)mjd[0];
 
         int n4 =  4*(jd + ((2*((4*jd - 17918)/146097)*3)/4 + 1)/2 - 37);
