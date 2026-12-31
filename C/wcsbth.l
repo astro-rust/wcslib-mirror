@@ -187,11 +187,10 @@ struct wcsbth_alts {
   short int pad1;
   unsigned int *pixlist;
 
-  unsigned char (*npv)[27];
-  unsigned char (*nps)[27];
-  unsigned char pixnpv[27];
-  unsigned char pixnps[27];
-  unsigned char pad2[2];
+  int (*npv)[27];
+  int (*nps)[27];
+  int pixnpv[27];
+  int pixnps[27];
 };
 
 // Internal helper functions.
@@ -3261,8 +3260,8 @@ int wcsbth_pass1(
     }
 
     if (!(alts->arridx  =  calloc((1 + ncol)*27, sizeof(short int))) ||
-        !(alts->npv     =  calloc((1 + ncol)*27, sizeof(unsigned char)))  ||
-        !(alts->nps     =  calloc((1 + ncol)*27, sizeof(unsigned char)))  ||
+        !(alts->npv     =  calloc((1 + ncol)*27, sizeof(int)))  ||
+        !(alts->nps     =  calloc((1 + ncol)*27, sizeof(int)))  ||
         !(alts->pixlist =  calloc((1 + ncol),    sizeof(unsigned int)))) {
       if (alts->arridx)  free(alts->arridx);
       if (alts->npv)     free(alts->npv);
@@ -3279,9 +3278,9 @@ int wcsbth_pass1(
     if (!(alts->arridx  = realloc(alts->arridx,
                                     27*(1 + ncol)*sizeof(short int))) ||
         !(alts->npv     = realloc(alts->npv,
-                                    27*(1 + ncol)*sizeof(unsigned char)))  ||
+                                    27*(1 + ncol)*sizeof(int)))  ||
         !(alts->nps     = realloc(alts->nps,
-                                    27*(1 + ncol)*sizeof(unsigned char)))  ||
+                                    27*(1 + ncol)*sizeof(int)))  ||
         !(alts->pixlist = realloc(alts->pixlist,
                                        (1 + ncol)*sizeof(unsigned int)))) {
       if (alts->arridx)  free(alts->arridx);

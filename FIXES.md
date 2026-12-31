@@ -77,6 +77,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(), fitshdr(): end a string at the end of its keyrecord | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | Assign keywords without alternate code to the primary in wcspih() | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | Count inherited PVi_ma and PSi_ma keywords in wcsbth() | not yet reported |
+| 2027-01-01 | `C/wcsbth.l` | Allow for more than 255 PVi_ma or PSi_ma keywords in wcsbth() | not yet reported |
 
 ## How the fixes were checked
 
