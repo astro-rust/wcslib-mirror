@@ -3612,10 +3612,9 @@ int wcsbth_colax(
 {
   if (!wcs) return 0;
 
-  struct wcsprm *wcsp = wcs;
-  if (a != ' ') {
-    wcsp += alts->pixidx[a-'A'+1];
-  }
+  int iwcs = alts->pixidx[(a == ' ') ? 0 : a-'A'+1];
+  if (iwcs < 0) return 0;
+  struct wcsprm *wcsp = wcs + iwcs;
 
   for (int ix = 0; ix < wcsp->naxis; ix++) {
     if (wcsp->colax[ix] == n) {
