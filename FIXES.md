@@ -105,6 +105,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): allow a distortion that is not present on all axes | not yet reported |
 | 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): initialize wcserr if the destination has flag == -1 | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): require the distortion of TNX and ZPX | not yet reported |
+| 2027-01-01 | `C/lin.c` | matinv(): detect linearly dependent rows | not yet reported |
 
 ## How the fixes were checked
 

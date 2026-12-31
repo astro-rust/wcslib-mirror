@@ -1375,6 +1375,15 @@ int matinv(int n, const double mat[], double inv[])
       mxl[k] = itemp;
     }
 
+    // No pivot, so the rows are linearly dependent.
+    if (lu[k*n+k] == 0.0) {
+      free(mxl);
+      free(lxm);
+      free(rowmax);
+      free(lu);
+      return LINERR_SINGULAR_MTX;
+    }
+
     // Gaussian elimination.
     for (int i = k+1; i < n; i++) {
       int ik = i*n + k;
