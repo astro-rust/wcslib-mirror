@@ -2133,6 +2133,9 @@ static int wcspih_timepixr(double timepixr);
 	    if (distran) {
 	      // Valid, so the translation will be needed.
 	      distrns = distran;
+
+	      // SIP and DSS are defined for the first two axes.
+	      if (distran != WAT && j < 2) j = 2;
 	    }
 	    wcspih_pass1(naxis, i, j, a, distype, alts, dpq, npptr);
 	    BEGIN(FLUSH);
@@ -2924,7 +2927,11 @@ int wcspih_final(
       char wtype[8] = "";
       sscanf(wat[i], "wtype=%7s", wtype);
 
-      if (strcmp(wtype, "tnx") == 0) {
+      if (wcsp->naxis < 2) {
+        // TNX and ZPX need two axes, ignore anything else.
+        lindist(2, &(wcsp->lin), 0x0, 0);
+        return 0;
+      } else if (strcmp(wtype, "tnx") == 0) {
         strncpy(disp->dtype[i], "WAT-TNX", 72);
       } else if (strcmp(wtype, "zpx") == 0) {
         strncpy(disp->dtype[i], "WAT-ZPX", 72);

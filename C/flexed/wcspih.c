@@ -24494,6 +24494,9 @@ YY_RULE_SETUP
 	    if (distran) {
 	      // Valid, so the translation will be needed.
 	      distrns = distran;
+
+	      // SIP and DSS are defined for the first two axes.
+	      if (distran != WAT && j < 2) j = 2;
 	    }
 	    wcspih_pass1(naxis, i, j, a, distype, alts, dpq, npptr);
 	    BEGIN(FLUSH);
@@ -24702,7 +24705,7 @@ case 286:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2340 "wcspih.l"
+#line 2343 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -24713,7 +24716,7 @@ case 287:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2345 "wcspih.l"
+#line 2348 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -24724,7 +24727,7 @@ case 288:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2350 "wcspih.l"
+#line 2353 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -24735,7 +24738,7 @@ case 289:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2355 "wcspih.l"
+#line 2358 "wcspih.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -24746,7 +24749,7 @@ case 290:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2360 "wcspih.l"
+#line 2363 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -24767,7 +24770,7 @@ case 291:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2375 "wcspih.l"
+#line 2378 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -24788,7 +24791,7 @@ YY_RULE_SETUP
 case 292:
 /* rule 292 can match eol */
 YY_RULE_SETUP
-#line 2392 "wcspih.l"
+#line 2395 "wcspih.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -24851,7 +24854,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 2427 "wcspih.l"
+#line 2430 "wcspih.l"
 {
 	  // End-of-input.
 	  int status;
@@ -24930,10 +24933,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 293:
 YY_RULE_SETUP
-#line 2503 "wcspih.l"
+#line 2506 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 24937 "wcspih.c"
+#line 24940 "wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -26098,7 +26101,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 2503 "wcspih.l"
+#line 2506 "wcspih.l"
 
 
 /*----------------------------------------------------------------------------
@@ -26524,7 +26527,11 @@ int wcspih_final(
       char wtype[8] = "";
       sscanf(wat[i], "wtype=%7s", wtype);
 
-      if (strcmp(wtype, "tnx") == 0) {
+      if (wcsp->naxis < 2) {
+        // TNX and ZPX need two axes, ignore anything else.
+        lindist(2, &(wcsp->lin), 0x0, 0);
+        return 0;
+      } else if (strcmp(wtype, "tnx") == 0) {
         strncpy(disp->dtype[i], "WAT-TNX", 72);
       } else if (strcmp(wtype, "zpx") == 0) {
         strncpy(disp->dtype[i], "WAT-ZPX", 72);
