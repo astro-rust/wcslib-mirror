@@ -6701,10 +6701,11 @@ int tscx2s(
   double *thetap = theta;
   int    *statp  = stat;
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
-    double yf = (*yp + prj->y0)*prj->w[1];
+    double yj = (*yp + prj->y0)*prj->w[1];
 
     for (int ix = 0; ix < mx; ix++, phip += spt, thetap += spt, statp++) {
       double xf = *phip;
+      double yf = yj;
 
       // Bounds checking.
       if (fabs(xf) <= 1.0) {
@@ -7086,10 +7087,11 @@ int cscx2s(
   double *thetap = theta;
   int    *statp  = stat;
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
-    float yf = (float)((*yp + prj->y0)*prj->w[1]);
+    float yj = (float)((*yp + prj->y0)*prj->w[1]);
 
     for (int ix = 0; ix < mx; ix++, phip += spt, thetap += spt, statp++) {
       float xf = (float)(*phip);
+      float yf = yj;
 
       // Bounds checking.
       if (fabs((double)xf) <= 1.0) {
@@ -7529,10 +7531,11 @@ int qscx2s(
   double *thetap = theta;
   int    *statp  = stat;
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
-    double yf = (*yp + prj->y0)*prj->w[1];
+    double yj = (*yp + prj->y0)*prj->w[1];
 
     for (int ix = 0; ix < mx; ix++, phip += spt, thetap += spt, statp++) {
       double xf = *phip;
+      double yf = yj;
 
       // Bounds checking.
       if (fabs(xf) <= 1.0) {

@@ -113,6 +113,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsmix(): restore the world coordinate after the search at a native pole | not yet reported |
 | 2027-01-01 | `C/prj.c` | pcox2s(): solve the central meridian directly | not yet reported |
 | 2027-01-01 | `C/prj.c` | prjset(): name the projection in messages for missing parameters | not yet reported |
+| 2027-01-01 | `C/prj.c` | Quad-cubes: keep y for each point of a vector in x | not yet reported |
 
 ## How the fixes were checked
 
