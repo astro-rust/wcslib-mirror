@@ -124,7 +124,7 @@ endif
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 PGPLOTLIB := $(PGPLOTLIB)
 
-ADDRE := 0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*
+ADDRE := 0x[0-9a-f]*[1-9a-f][0-9a-f]*
 
 # Pattern rules
 #--------------
@@ -258,7 +258,8 @@ run_% : %
 	             -e 's/chksum:.*/chksum: <CHECKSUM>/' $<.out > \
 	           run_$<.tmp ; \
 	         mv -f run_$<.tmp $<.out ; \
-	         if cmp -s $<.out test/$<.out ; then \
+	         if sed -e 's/$(ADDRE)/0x<address>/g' test/$<.out | \
+	              cmp -s $<.out - ; then \
 	           if [ '$(MODE)' != interactive ] ; then \
 	             head -2 $<.out ; \
 	             echo 'PASS: Output agrees with Fortran/test/$<.out' ; \
