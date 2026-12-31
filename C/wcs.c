@@ -2994,6 +2994,8 @@ static int wcs_types(struct wcsprm *wcs)
   char pcode[4], requir[16];
   pcode[0]  = '\0';
   requir[0] = '\0';
+  strncpy(wcs->lngtyp, "    ", 8);
+  strncpy(wcs->lattyp, "    ", 8);
   wcs->lng  = -1;
   wcs->lat  = -1;
   wcs->spec = -1;
