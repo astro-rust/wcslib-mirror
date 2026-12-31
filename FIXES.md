@@ -75,6 +75,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): correct the unit in the keycomment of RESTWAV | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write AP_ORDER and BP_ORDER only with an inverse polynomial | not yet reported |
 | 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(), fitshdr(): end a string at the end of its keyrecord | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | Assign keywords without alternate code to the primary in wcspih() | not yet reported |
 
 ## How the fixes were checked
 

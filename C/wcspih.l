@@ -2138,8 +2138,8 @@ static int wcspih_timepixr(double timepixr);
 	    for (int ialt = 0; ialt < *nwcs; ialt++) {
 	      // The loop here is for keywords that apply
 	      // to every alternate; these have a == 0.
-	      if (a >= 'A') {
-	        ialt = alts[a-'A'+1];
+	      if (a) {
+	        ialt = alts[(a == ' ') ? 0 : a-'A'+1];
 	        if (ialt < 0) break;
 	      }
 	      gotone = 1;
