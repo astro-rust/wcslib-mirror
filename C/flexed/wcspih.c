@@ -24554,6 +24554,11 @@ YY_RULE_SETUP
 	        } else if (watflag) {
 	          // String array for TNX and ZPX used by wcspih_final().
 	          strncpy((char *)vptr, strtmp, 68);
+
+	          // Restore trailing blanks as they may separate two values.
+	          for (int ix = strlen(strtmp); ix < 68; ix++) {
+	            ((char *)vptr)[ix] = ' ';
+	          }
 	
 	        } else {
 	          // An "ordinary" keyword.
@@ -24692,7 +24697,7 @@ case 286:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2330 "wcspih.l"
+#line 2335 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -24703,7 +24708,7 @@ case 287:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2335 "wcspih.l"
+#line 2340 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -24714,7 +24719,7 @@ case 288:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2340 "wcspih.l"
+#line 2345 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -24725,7 +24730,7 @@ case 289:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2345 "wcspih.l"
+#line 2350 "wcspih.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -24736,7 +24741,7 @@ case 290:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2350 "wcspih.l"
+#line 2355 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -24757,7 +24762,7 @@ case 291:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2365 "wcspih.l"
+#line 2370 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -24778,7 +24783,7 @@ YY_RULE_SETUP
 case 292:
 /* rule 292 can match eol */
 YY_RULE_SETUP
-#line 2382 "wcspih.l"
+#line 2387 "wcspih.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -24840,7 +24845,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 2416 "wcspih.l"
+#line 2421 "wcspih.l"
 {
 	  // End-of-input.
 	  int status;
@@ -24918,10 +24923,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 293:
 YY_RULE_SETUP
-#line 2491 "wcspih.l"
+#line 2496 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 24925 "wcspih.c"
+#line 24930 "wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -26086,7 +26091,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 2491 "wcspih.l"
+#line 2496 "wcspih.l"
 
 
 /*----------------------------------------------------------------------------

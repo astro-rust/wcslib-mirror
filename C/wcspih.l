@@ -2193,6 +2193,11 @@ static int wcspih_timepixr(double timepixr);
 	        } else if (watflag) {
 	          // String array for TNX and ZPX used by wcspih_final().
 	          strncpy((char *)vptr, strtmp, 68);
+
+	          // Restore trailing blanks as they may separate two values.
+	          for (int ix = strlen(strtmp); ix < 68; ix++) {
+	            ((char *)vptr)[ix] = ' ';
+	          }
 	
 	        } else {
 	          // An "ordinary" keyword.

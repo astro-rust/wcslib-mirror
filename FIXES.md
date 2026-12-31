@@ -85,6 +85,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): check the control parameters of WATi_m | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): check the PROJPn parameters of WATi_m | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): read the WATi_m coefficients that follow a zero | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): keep trailing blanks of WATi_m strings | not yet reported |
 
 ## How the fixes were checked
 
