@@ -189,7 +189,7 @@ int lininit(int alloc, int naxis, struct linprm *lin, int ndpmax)
 
 
   // Free memory allocated by linset().
-  if (abs(lin->flag) == LINSET) {
+  if (lin->flag != -1) {
     if (lin->piximg) free(lin->piximg);
     if (lin->imgpix) free(lin->imgpix);
   }
@@ -685,11 +685,9 @@ int linset(struct linprm *lin)
 
 
   if (lin->unity) {
-    if (abs(lin->flag) == LINSET) {
-      // Free memory that may have been allocated previously.
-      if (lin->piximg) free(lin->piximg);
-      if (lin->imgpix) free(lin->imgpix);
-    }
+    // Free memory that may have been allocated previously.
+    if (lin->piximg) free(lin->piximg);
+    if (lin->imgpix) free(lin->imgpix);
 
     lin->piximg  = 0x0;
     lin->imgpix  = 0x0;
@@ -703,12 +701,14 @@ int linset(struct linprm *lin)
     }
 
   } else {
-    if (abs(lin->flag) != LINSET || lin->i_naxis < naxis) {
-      if (abs(lin->flag) == LINSET) {
-        // Free memory that may have been allocated previously.
-        if (lin->piximg) free(lin->piximg);
-        if (lin->imgpix) free(lin->imgpix);
-      }
+    if (lin->i_naxis < naxis) {
+      // Free memory that may have been allocated previously.
+      if (lin->piximg) free(lin->piximg);
+      if (lin->imgpix) free(lin->imgpix);
+
+      lin->piximg  = 0x0;
+      lin->imgpix  = 0x0;
+      lin->i_naxis = 0;
 
       // Allocate memory for internal arrays.
       size_t naxszt = naxis;
@@ -718,6 +718,7 @@ int linset(struct linprm *lin)
 
       if ((lin->imgpix = calloc(naxszt*naxszt, sizeof(double))) == 0x0) {
         free(lin->piximg);
+        lin->piximg = 0x0;
         return wcserr_set(LIN_ERRMSG(LINERR_MEMORY));
       }
 

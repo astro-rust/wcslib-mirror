@@ -44,6 +44,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/prj.c` | HPX: choose the southern half-facet from the facet itself | not yet reported |
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l` | Read JDREF in wcspih() and wcsbth() | not yet reported |
 | 2027-01-01 | `C/wcs.c`, `C/wcs.h` | Convert CRDERia and CSYERia with the units of the axis in wcsset() | not yet reported |
+| 2027-01-01 | `C/lin.c` | Release the matrices of an earlier linset() when a struct is set up again | not yet reported |
 
 ## How the fixes were checked
 
