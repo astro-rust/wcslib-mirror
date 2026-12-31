@@ -3334,7 +3334,18 @@ static int wcs_units(struct wcsprm *wcs)
       // Spectral axis.
       strncpy(ctype, wcs->ctype[i], 9);
       ctype[8] = '\0';
-      spctyp(ctype, 0x0, 0x0, 0x0, units, 0x0, 0x0, 0x0);
+
+      // Remove trailing dashes from "8-3"-form codes, as in wcs_types().
+      for (int j = 7; j > 0; j--) {
+        if (ctype[j] != '-') break;
+        ctype[j] = '\0';
+      }
+
+      if (spctyp(ctype, 0x0, 0x0, 0x0, units, 0x0, 0x0, 0x0)) {
+        return wcserr_set(WCSERR_SET(WCSERR_BAD_CTYPE),
+          "Unrecognized spectral type (%s in CTYPE%d%.1s)", ctype, i+1,
+          (*wcs->alt == ' ') ? "" : wcs->alt);
+      }
       break;
 
     default:
