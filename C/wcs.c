@@ -4737,6 +4737,10 @@ int wcsmix(
         d1 = d;
       }
     }
+
+    // Recall saved world coordinates before trying the other pole.
+    *worldlng = lng;
+    *worldlat = lat;
   }
 
 
