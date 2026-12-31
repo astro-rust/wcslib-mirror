@@ -1220,7 +1220,7 @@ int spcxpse(
 
   struct spxprm spx;
   spx.err = (err ? *err : 0x0);
-  if (specx(type, crvalX, restfrq, restwav, &spx)) {
+  if ((status = specx(type, crvalX, restfrq, restwav, &spx))) {
     status = spc_spxerr[status];
     if (err) {
       if ((*err = spx.err)) {

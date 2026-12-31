@@ -34,6 +34,7 @@ Unmodified releases are on `main` and at the `v*` tags. The official home of WCS
 | `C/spx.c` | Complete two-step spectral conversions when an element is invalid | not yet reported |
 | `C/spc.c` | Preserve the status of invalid elements in spcx2s() and spcs2x() | not yet reported |
 | `C/spc.c` | Return SPCERR_BAD_SPEC for invalid grism coordinates in spcs2x() | not yet reported |
+| `C/spc.c` | Return the status of specx() from spcxpse() | not yet reported |
 
 ## How the fixes were checked
 
