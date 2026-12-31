@@ -571,6 +571,42 @@ int spcset(struct spcprm *spc)
 
 //----------------------------------------------------------------------------
 
+// Apply the second step of the algorithm chain in place.  If elements were
+// invalid in the first step, as indicated by status1, then omit them so that
+// their status is preserved.
+
+static int spcstep2(
+  int (*step2)(SPX_ARGS),
+  int status1,
+  double param,
+  int nspec,
+  int sspec,
+  double spec[],
+  int stat[])
+
+{
+  if (status1 == 0) {
+    return step2(param, nspec, sspec, sspec, spec, spec, stat);
+  }
+
+  int status = 0;
+  double *specp = spec;
+  int *statp = stat;
+  for (int ispec = 0; ispec < nspec; ispec++, specp += sspec, statp++) {
+    if (*statp) continue;
+
+    int status2 = step2(param, 1, 1, 1, specp, specp, statp);
+    if (status2) {
+      status = status2;
+      if (status != SPXERR_BAD_INSPEC_COORD) break;
+    }
+  }
+
+  return status;
+}
+
+//----------------------------------------------------------------------------
+
 int spcx2s(
   struct spcprm *spc,
   int nx,
@@ -631,8 +667,8 @@ int spcx2s(
   // intermediate spectral variable to the required S-type variable.
   if (spc->spxP2S) {
     int statP2S;
-    if ((statP2S = spc->spxP2S(spc->w[0], nx, sspec, sspec, spec, spec,
-                               stat))) {
+    if ((statP2S = spcstep2(spc->spxP2S, status, spc->w[0], nx, sspec, spec,
+                            stat))) {
       if (statP2S == SPXERR_BAD_INSPEC_COORD) {
         status = SPCERR_BAD_X;
       } else if (statP2S == SPXERR_BAD_SPEC_PARAMS) {
@@ -705,7 +741,8 @@ int spcs2x(
   // intermediate spectral variable to X-type spectral variable.
   if (spc->spxP2X) {
     int statP2X;
-    if ((statP2X = spc->spxP2X(spc->w[0], nspec, sx, sx, x, x, stat))) {
+    if ((statP2X = spcstep2(spc->spxP2X, status, spc->w[0], nspec, sx, x,
+                            stat))) {
       if (statP2X == SPCERR_BAD_SPEC) {
         status = SPCERR_BAD_SPEC;
       } else if (statP2X == SPXERR_BAD_SPEC_PARAMS) {
