@@ -5038,6 +5038,15 @@ int wcssptr(
   spctyp(ctype, 0x0, 0x0, 0x0, wcs->cunit[j], 0x0, 0x0, 0x0);
   strncpy(wcs->ctype[j], ctype, 72);
 
+  char aips[9], specsys[9];
+  if (strncmp(ctype, "VELO", 4) == 0 &&
+      spcaips(ctype, wcs->velref, aips, specsys) == 0) {
+    // wcsset() would take it for an AIPS velocity defined by VELREF.  Keep
+    // only the Doppler frame.
+    if (wcs->specsys[0] == '\0') strncpy(wcs->specsys, specsys, 72);
+    wcs->velref = 0;
+  }
+
   // This keeps things tidy if the spectral axis is linear.
   spcfree(&(wcs->spc));
   spcini(&(wcs->spc));
