@@ -3268,17 +3268,13 @@ static int dispoly(
     for (int jhat = 0; jhat < Nhat; jhat++) {
       if (rawcrd[jhat] == 0.0 && *pptr < 0.0) {
         // A negative power of zero can't be computed.
-        *discrd = 0.0;
-        return 0;
+        return 1;
       }
       aux[k] += *(cptr++)*pow(rawcrd[jhat], *(pptr++));
     }
 
     // A negative power of zero can't be computed.
-    if (aux[k] == 0.0 && auxp0 < 0.0) {
-      *discrd = 0.0;
-      return 0;
-    }
+    if (aux[k] == 0.0 && auxp0 < 0.0) return 1;
 
     aux[k] = pow(aux[k], auxp0);
   }
@@ -3322,9 +3318,8 @@ static int dispoly(
         // Nothing (zero power).
 
       } else if (dpowp[1] == 0.0 && *dpolp < 0.0) {
-        // A negative power of zero, can't be computed.
-        *discrd = 0.0;
-        return 0;
+        // A negative power of zero can't be computed.
+        return 1;
 
       } else if (*iflgp) {
         // Integral power.
@@ -3350,6 +3345,15 @@ static int dispoly(
     }
 
     *discrd += term;
+  }
+
+  if (isnan(*discrd)) {
+    // A fractional power of a negative number, unless NaN was given.
+    for (int jhat = 0; jhat < Nhat; jhat++) {
+      if (isnan(rawcrd[jhat])) return 0;
+    }
+
+    return 1;
   }
 
   return 0;

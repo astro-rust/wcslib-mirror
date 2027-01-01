@@ -138,6 +138,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): use the order of each axis for the half cross terms of WATi_m | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write PVi_1 = 0 for a CQDISi = 'TPV' distortion without that term | not yet reported |
 | 2027-01-01 | `C/dis.c` | disx2p(): return an error if the iteration diverges to infinity or NaN | not yet reported |
+| 2027-01-01 | `C/dis.c` | disp2x(): return an error for a power in a Polynomial that is undefined | not yet reported |
 
 ## How the fixes were checked
 
