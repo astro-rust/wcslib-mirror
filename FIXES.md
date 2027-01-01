@@ -104,7 +104,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | disset(): allow SIP without an inverse polynomial | not yet reported |
 | 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): allow a distortion that is not present on all axes | not yet reported |
 | 2027-01-01 | `C/test/twcssub.out`, `C/wcs.c` | wcssub(): initialize wcserr if the destination has flag == -1 | not yet reported |
-| 2027-01-01 | `C/wcs.c` | wcsset(): require the distortion of TNX and ZPX | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsset(): require the distortion of TNX and ZPX | withdrawn 2027-01-01, see "accept TNX and ZPX without a distortion again" |
 | 2027-01-01 | `C/lin.c` | matinv(): detect linearly dependent rows | not yet reported |
 | 2027-01-01 | `C/dis.c` | dishdo(): skip axes without distortion | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write a TPV distortion on non-celestial axes as TPD | not yet reported |
@@ -165,6 +165,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | obsfix(): make no change if the geodetic coordinates cannot be determined, such as at the geocentre. Replaces the error of the earlier fix | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): assign DVERRa to the right representation if an alternate is absent | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): identify the axes of a DSS distortion after wcssub() has changed their order | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsset(): accept TNX and ZPX without a distortion again | none needed, as in 8.10 |
 
 ## How the fixes were checked
 
