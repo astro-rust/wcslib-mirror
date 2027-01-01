@@ -130,6 +130,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/fitshdr.l` | fitshdr(): accept a null keyvalue without a keycomment | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): discard ijPCna and ijCDna with j = 0 | not yet reported |
 | 2027-01-01 | `C/fitshdr.l` | fitshdr(): allow an error or a unit at the end of a keyrecord | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcshdo(): write zero coefficients of a Polynomial distortion | not yet reported |
 
 ## How the fixes were checked
 

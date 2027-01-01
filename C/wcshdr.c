@@ -2006,10 +2006,12 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           for (int idp = 0; idp < dis->ndp; idp++, ikeyp++) {
             if (ikeyp->j != j+1) continue;
 
-            if ((keyval = dpkeyd(ikeyp)) == 0.0) continue;
-
             cp = strchr(ikeyp->field, '.') + 1;
             if (strncmp(cp, "TERM.", 5) != 0) continue;
+
+            // Powers default to zero, but coefficients to one.
+            keyval = dpkeyd(ikeyp);
+            if (keyval == 0.0 && strstr(cp, ".VAR.")) continue;
 
             int m;
             sscanf(cp+5, "%d", &m);
