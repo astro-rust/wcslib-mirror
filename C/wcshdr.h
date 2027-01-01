@@ -1084,6 +1084,10 @@
 * e.g. "1V100_10A" for PV1_10A in column 100.  There is no other form for
 * them.  wcshdo() then returns an error and no header.
 *
+* A distortion can be written for a binary table or pixel list only if it
+* can be expressed as native TPV.  Otherwise wcshdo() returns status 5 and
+* no header, as wcsbth() ignores the distortion keywords for images.
+*
 * Keywords can be translated between the image array, binary table, and pixel
 * lists forms by manipulating the colnum or colax[] members of the wcsprm
 * struct.

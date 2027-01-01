@@ -778,6 +778,18 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     }
   }
 
+  // Only native TPV can be written using the table forms of PVi_ma.
+  // wcsbth() would ignore the image keywords for the other distortions.
+  if (!status && !primage && !dotpv &&
+      ((wcs->lin.dispre && wcs->lin.dispre->ndis) ||
+       (wcs->lin.disseq && wcs->lin.disseq->ndis))) {
+    free(*header);
+    *header  = 0x0;
+    *nkeyrec = 0;
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_PARAM),
+      "Cannot write this distortion in a binary table or pixel list header");
+  }
+
   // Coordinate type.
   for (int i = 0; i < naxis; i++) {
     if (wcs->ctype[i][0] == '\0') continue;

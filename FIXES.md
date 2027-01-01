@@ -213,6 +213,7 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): sample the start only for a grid size of one | not yet reported |
 | 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): compute the RMS deviation around a running mean | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): use native SIP or TPV only when both axes use that distortion | not yet reported |
+| 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): refuse a table header that would lose a distortion | not yet reported |
 
 ## How the fixes were checked
 
@@ -290,6 +291,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `datfix()` | A date without a time no longer takes that of the preceding date; dates that do not exist, invalid times, and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
 | `obsfix()` | No change if the geodetic coordinates cannot be determined from `OBSGEO-[XYZ]`, such as at the geocentre; it gave NaN |
 | `unitfix()` | Reports only the units that changed; the message ends with the closing quote |
+| `wcshdo()` for tables with a distortion | Returns status 5 and no header unless the distortion can be written as native TPV. Other distortions were written with image keywords that `wcsbth()` ignores |
 | `wcshdo()` for tables | Returns status 5 and no header if a keyword would have more than eight characters, for example `PV2_10A` in column 100, or for an axis above 9 of an image array or a column above 999; the keyword was cut and then belonged to another column, parameter, or representation |
 | `wcssub()` | With a null pointer for `axes`, a `*nsub` above the number of axes is an error, status 12; it read memory beyond an array |
 
