@@ -1019,6 +1019,7 @@ int tabset(struct tabprm *tab)
           dPsi = 1.0;
         } else {
           dPsi = Psi[1] - Psi[0];
+          if (M == 1 && dPsi != 0.0) dPsi = 1.0;
         }
 
         double dval = *dcrd;
@@ -1046,6 +1047,7 @@ int tabset(struct tabprm *tab)
             dPsi = 1.0;
           } else {
             dPsi = Psi[i] - Psi[i-1];
+            if (M == 1 && dPsi != 0.0) dPsi = 1.0;
           }
 
           double dval = *dcrd;
