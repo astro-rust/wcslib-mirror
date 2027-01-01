@@ -2980,10 +2980,10 @@ static int wcsbth_timepixr(double timepixr);
 	            *((double *)wptr) = dbltmp;
 	          }
 	
-	          // Flag the presence of PCi_ja, or CDi_ja and/or CROTAia.
+	          // Flag the presence of PCi_ja, or CDi_ja and/or CROTAia.  altlin
+	          // is reset in <FLUSH>, as an inherited keyword sets many structs.
 	          if (altlin) {
 	            wcsp->altlin |= altlin;
-	            altlin = 0;
 	          }
 	
 	          } else if (valtype == FLOAT2) {

@@ -193,16 +193,18 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `Fortran/test/tdis2.out`, `Fortran/test/tfitshdr.out` | Fortran tests: update the expected output of tdis2 and tfitshdr | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): read the sign of the DSS plate centre if no blank follows it in `PLTDECSN` | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): keep the distortion of `CQDISia` and `DQia` if `WATi_m` do not describe TNX or ZPX. Also corrects the earlier fix for `WATi_m` in a header with SIP | not yet reported |
+| 2027-01-01 | `C/wcsbth.l`, `C/test/tbth1.out` | wcsbth(): give an inherited `CDi_ja` or `CROTAia` to every image array | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 178 changes to the library, 174 have a small standalone program that fails before the change and passes after
+- Of the 179 changes to the library, 175 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
-  two of the 174 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+  two of the 175 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
-  line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, and `twcsfix.out`.
+  line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, `twcsfix.out`, and
+  `tbth1.out`.
 - The Fortran tests pass before and after (run on macOS). The expected output has corrected values in `tunits.out` and
   `tfitshdr.out`, and a larger `ndpmax` in `tdis2.out`.
 
@@ -240,7 +242,8 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | Newline in a keyrecord | Read as a blank; it ended the keyrecord, and the rest was taken for another one. Other control characters are handled as before |
 | Strings in headers | A string without a closing quote ends with its keyrecord |
 | `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
-| `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers |
+| `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers; with `WCSHDR_ALLIMG`, `CDi_ja` and `CROTAia` of the image header apply to all image arrays, only the first array got them, the others a unit matrix |
+| `wcsbth()`, matrix of an image array | With `WCSHDR_ALLIMG`, `PCi_ja` takes precedence over `CDi_ja`, and that over `CROTAia`, so its own `ijCDna` is ignored if `PCi_ja` is inherited. This was so for the first image array only, later ones used their own matrix. It is a choice by the letter of notes 3 and 5 in `wcshdr.h` |
 | `wcshdo()` | Writes `OBSGEO-H` (was a second `OBSGEO-L`); writes some TPV, TPU, and SIP distortions as TPD; omits parameters of an axis that does not exist |
 | `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; uses the fiducial point of `PVi_1a` and `PVi_2a` if a pole is at the native pole or at the fiducial point, where it returned wrong positions or an error; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
 | `wcssptr()` | Scales `CDi_ja`; ignores `VELREF` for a translation to VELO |
