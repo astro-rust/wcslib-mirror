@@ -726,14 +726,14 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               dis->axmap[wcs->lng][1] != wcs->lat ||
               dis->axmap[wcs->lat][0] != wcs->lat ||
               dis->axmap[wcs->lat][1] != wcs->lng ||
-              dis->offset[wcs->lng][wcs->lng] != 0.0 ||
-              dis->offset[wcs->lng][wcs->lat] != 0.0 ||
-              dis->offset[wcs->lat][wcs->lng] != 0.0 ||
-              dis->offset[wcs->lat][wcs->lat] != 0.0 ||
-              dis->scale[wcs->lng][wcs->lng]  != 1.0 ||
-              dis->scale[wcs->lng][wcs->lat]  != 1.0 ||
-              dis->scale[wcs->lat][wcs->lng]  != 1.0 ||
-              dis->scale[wcs->lat][wcs->lat]  != 1.0) {
+              dis->offset[wcs->lng][0] != 0.0 ||
+              dis->offset[wcs->lng][1] != 0.0 ||
+              dis->offset[wcs->lat][1] != 0.0 ||
+              dis->offset[wcs->lat][0] != 0.0 ||
+              dis->scale[wcs->lng][0]  != 1.0 ||
+              dis->scale[wcs->lng][1]  != 1.0 ||
+              dis->scale[wcs->lat][1]  != 1.0 ||
+              dis->scale[wcs->lat][0]  != 1.0) {
             // Must have been read as a 'TPV' distortion, CPDISja = 'TPV'.
             // Cannot be written as native TPV so write it as TPD.
             dotpd = DIS_DOTPD;
