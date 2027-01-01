@@ -64,7 +64,7 @@ INTEGER	[+-]?[0-9]+
 FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][+-]?[0-9]+)?
 ICOMPLX	\(" "*{INTEGER}" "*," "*{INTEGER}" "*\)
 FCOMPLX	\(" "*{FLOAT}" "*," "*{FLOAT}" "*\)
-STRING	'([^']|'')*'
+STRING	'([^'\n]|'')*'
 
 /* Characters forming standard unit strings (jwBIQX are not used). */
 UNITSTR \[[-+*/^(). 0-9a-zA-Z]+\]

@@ -92,7 +92,7 @@ ALT	[ A-Z]
 /* Keyvalue data types. */
 INTEGER	[+-]?[0-9]+
 FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][+-]?[0-9]+)?
-STRING	'([^']|'')*'
+STRING	'([^'\n]|'')*'
 
 /* Inline comment syntax. */
 INLINE " "*(\/.*)?

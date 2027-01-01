@@ -91,7 +91,7 @@ ALT	[ A-Z]
 /* Keyvalue data types. */
 INTEGER	[+-]?[0-9]+
 FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][+-]?[0-9]+)?
-STRING	'([^']|'')*'
+STRING	'([^'\n]|'')*'
 RECORD	'[^']*'
 FIELD	[a-zA-Z_][a-zA-Z_0-9.]*
 
