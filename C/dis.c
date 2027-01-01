@@ -752,7 +752,14 @@ int dishdo(struct disprm *dis)
   struct wcserr **err = &(dis->err);
 
   int status = 0;
+  if (abs(dis->flag) != DISSET) {
+    if ((status = disset(dis))) return status;
+  }
+
   for (int j = 0; j < dis->naxis; j++) {
+    // No distortion on this axis?
+    if (dis->iparm[j] == 0x0) continue;
+
     if (dis->iparm[j][I_DTYPE]) {
       if (dis->iparm[j][I_DTYPE] == DIS_TPD) {
         // Implemented as TPD...
