@@ -690,6 +690,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
         if (!dotpd) {
           if (alt ||
+              strcmp(dis->dtype[0], "SIP") != 0 ||
+              strcmp(dis->dtype[1], "SIP") != 0 ||
               dis->Nhat[0]      != 2 ||
               dis->Nhat[1]      != 2 ||
               dis->axmap[0][0]  != 0 ||
@@ -733,6 +735,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
         if (!dotpd) {;
           if (wcs->lng < 0 || wcs->lat < 0 || dis->ndis != 2 ||
+              strcmp(dis->dtype[wcs->lng], "TPV") != 0 ||
+              strcmp(dis->dtype[wcs->lat], "TPV") != 0 ||
               dis->axmap[wcs->lng][0] != wcs->lng ||
               dis->axmap[wcs->lng][1] != wcs->lat ||
               dis->axmap[wcs->lat][0] != wcs->lat ||
