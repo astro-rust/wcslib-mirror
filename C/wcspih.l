@@ -174,6 +174,7 @@ struct wcspih_extra {
 static YY_DECL;
 static int wcspih_watkey(const char *wp);
 static int wcspih_watval(const char **wp, double *value);
+static void wcspih_nowat(struct wcsprm *wcsp);
 static int wcspih_final(int ndq[], int distran, double dsstmp[],
              char *wat[], int *nwcs, struct wcsprm **wcs);
 static int wcspih_init1(int naxis, int alts[], int dpq[], int npv[],
@@ -2880,6 +2881,27 @@ int wcspih_timepixr(double timepixr)
 
 
 /*----------------------------------------------------------------------------
+* Ignore WATi_m that do not describe a TNX or ZPX distortion.  The struct for
+* sequent distortions is freed, unless CQDISia, DQia, or CQERRia also use it.
+*---------------------------------------------------------------------------*/
+
+void wcspih_nowat(struct wcsprm *wcsp)
+
+{
+  struct disprm *disseq = wcsp->lin.disseq;
+  if (disseq) {
+    if (disseq->ndp) return;
+
+    for (int i = 0; i < wcsp->naxis; i++) {
+      if (disseq->dtype[i][0] || disseq->maxdis[i] != 0.0) return;
+    }
+  }
+
+  lindist(2, &(wcsp->lin), 0x0, 0);
+}
+
+
+/*----------------------------------------------------------------------------
 * Check that what precedes the quoted list of numbers in a WATi_m string is a
 * sequence of "name=value", followed by the name of the list and an equals
 * sign.  Returns non-zero if it's not, e.g. if a word was cut in two.
@@ -3094,7 +3116,7 @@ int wcspih_final(
       }
 
       // Ignore anything else, such as "linear" or "multispec".
-      lindist(2, &(wcsp->lin), 0x0, 0);
+      wcspih_nowat(wcsp);
       return 0;
     }
 
@@ -3121,7 +3143,7 @@ int wcspih_final(
         strncpy(disp->dtype[i], "WAT-ZPX", 72);
       } else {
         // Could contain "tan" or something else to be ignored.
-        lindist(2, &(wcsp->lin), 0x0, 0);
+        wcspih_nowat(wcsp);
         return 0;
       }
 
