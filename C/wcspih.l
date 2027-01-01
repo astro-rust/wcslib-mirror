@@ -190,7 +190,7 @@ static int wcspih_timepixr(double timepixr);
 	char *errmsg, errtxt[80], *keyname, strtmp[80], *wat[2], *watstr;
 	int  alts[27], dpq[27], inttmp, ndp[27], ndq[27], nps[27], npv[27],
 	     rectype;
-	double dbltmp, dbl2tmp[2], dsstmp[20];
+	double dbltmp, dbl2tmp[2], dsstmp[20] = {0.0};
 	struct auxprm auxtem;
 	struct disprm distem;
 	struct wcsprm wcstem;
@@ -238,6 +238,12 @@ static int wcspih_timepixr(double timepixr);
 	int naux    = 0;
 	int distran = 0;
 	int distrns = 0;
+	
+	// Bit flags for the DSS keywords seen, and the number of AMDXm and AMDYm.
+	// A plate solution needs elements 0 to 12 and 14 to 19 of dsstmp[].
+	const int dssreq = 0xFDFFF;
+	int dssgot = 0;
+	int ndss = 0;
 	int sipflag = 0;
 	int dssflag = 0;
 	int watflag = 0;
@@ -2144,14 +2150,29 @@ static int wcspih_timepixr(double timepixr);
 	}
 
 <COMMENT>{INLINE}$ {
-	  if (ipass == 1) {
+	  if (ipass == 1 && dssflag) {
+	    // Postpone the bookkeeping until the plate solution is complete.
+	    if (dssflag == 1) {
+	      dssgot |= 1 << (int)((double *)vptr - dsstmp);
+	    } else if (dssflag == 3) {
+	      if (m <= 3) dssgot |= 1 << (13 + (i-1)*3 + m);
+	      ndss++;
+	    }
+	    BEGIN(FLUSH);
+	
+	  } else if (dssflag && dssgot != dssreq) {
+	    // Ignore the keywords of an incomplete DSS plate solution.
+	    yyless(0);
+	    BEGIN(DISCARD);
+	
+	  } else if (ipass == 1) {
 	    // Do first-pass bookkeeping.
 	    if (distran) {
 	      // Valid, so the translation will be needed.
 	      distrns |= distran;
 
-	      // SIP and DSS are defined for the first two axes.
-	      if (distran != WAT && j < 2) j = 2;
+	      // SIP is defined for the first two axes.
+	      if (distran == SIP && j < 2) j = 2;
 	    }
 	    wcspih_pass1(naxis, i, j, a, distype, alts, dpq, npptr);
 	    BEGIN(FLUSH);
@@ -2446,6 +2467,13 @@ static int wcspih_timepixr(double timepixr);
 	  // End-of-input.
 	  int status;
 	  if (ipass == 1) {
+	    if (dssgot == dssreq) {
+	      // DSS is defined for the first two axes of the primary.
+	      distrns |= DSS;
+	      wcspih_pass1(naxis, 1, 2, ' ', SEQUENT, alts, dpq, 0x0);
+	      ndq[0] += ndss;
+	    }
+	
 	    if ((status = wcspih_init1(naxis, alts, dpq, npv, nps, ndp, ndq,
 	                               naux, distrns, nwcs, wcs)) ||
 	        (*nwcs == 0 && ctrl == 0)) {
