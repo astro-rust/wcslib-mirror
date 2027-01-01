@@ -109,6 +109,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | dishdo(): skip axes without distortion | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write a TPV distortion on non-celestial axes as TPD | not yet reported |
 | 2027-01-01 | `C/wcsutrn.l` | Preserve blanks that denote multiplication in wcsutrne() | not yet reported |
+| 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l` | Use 8-bit scanners for units and headers | not yet reported |
 
 ## How the fixes were checked
 

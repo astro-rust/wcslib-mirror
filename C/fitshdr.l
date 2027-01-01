@@ -34,6 +34,7 @@
 
 /* Options. */
 %option full
+%option 8bit
 %option never-interactive
 %option noinput
 %option nounput
