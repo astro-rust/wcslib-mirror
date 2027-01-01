@@ -184,10 +184,10 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | Singular matrices | `PCi_ja` or `CDi_ja` with linearly dependent rows, also within rounding error, are refused; only a row of zeroes was before |
 | `wcsprm::lngtyp`, `lattyp` | Reset when `CTYPEia` changes from celestial to linear axes |
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
-| TNX, ZPX | Refused without valid `WATi_m`; they were taken as TAN and ZPN |
 | TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
-| DSS | Plate solution keywords are ignored unless the solution is complete |
+| DSS | Plate solution keywords are ignored unless the solution is complete; `wcssub()` may change the order of the axes |
+| `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected |
 | Polynomial distortions | Negative and fractional powers, and terms at a coordinate of zero, are evaluated; an undefined power is an error |
 | Inverse of a distortion | An iteration that diverges to NaN is an error |
 | `-TAB` with an index vector | Coordinates just beyond either end of a one-dimensional table are extrapolated, as in the opposite direction |
@@ -208,8 +208,8 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
 | `wcssptr()` | Scales `CDi_ja`; ignores `VELREF` for a translation to VELO |
 | `cylfix()` | Keeps the sky position of every pixel; distortions and a non-default fiducial point are an error |
-| `datfix()` | A date without a time no longer takes that of the preceding date; invalid times and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
-| `obsfix()` | `OBSGEO-[XYZ]` at the geocentre is an error; it gave NaN |
+| `datfix()` | A date without a time no longer takes that of the preceding date; dates that do not exist, invalid times, and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
+| `obsfix()` | No change if the geodetic coordinates cannot be determined from `OBSGEO-[XYZ]`, such as at the geocentre; it gave NaN |
 | `unitfix()` | Reports only the units that changed |
 
 Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
