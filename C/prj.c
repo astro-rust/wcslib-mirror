@@ -5850,6 +5850,10 @@ int cooset(struct prjprm *prj)
   double theta1 = prj->pv[1] - prj->pv[2];
   double theta2 = prj->pv[1] + prj->pv[2];
 
+  if (!(fabs(theta1) < 90.0 && fabs(theta2) < 90.0)) {
+    return PRJERR_BAD_PARAM_SET("cooset");
+  }
+
   double tan1 = tand((90.0 - theta1)/2.0);
   double cos1 = cosd(theta1);
 
