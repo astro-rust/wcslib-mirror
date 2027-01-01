@@ -2847,6 +2847,7 @@ int wcsset(struct wcsprm *wcs)
     struct spcprm *wcsspc = &(wcs->spc);
     wcserr_clear(&(wcsspc->err));
     spcini(wcsspc);
+    wcserr_clear(err);
     if ((status = spctype(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0, 0x0,
                           0x0, 0x0, err))) {
       return status;
