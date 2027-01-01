@@ -108,6 +108,7 @@ INLINE " "*(\/.*)?
 %x DISCARD ERROR FLUSH
 
 %{
+#include <ctype.h>
 #include <math.h>
 #include <setjmp.h>
 #include <stddef.h>
@@ -167,6 +168,7 @@ struct wcspih_extra {
 
 // Internal helper functions.
 static YY_DECL;
+static int wcspih_watkey(const char *wp);
 static int wcspih_watval(const char **wp, double *value);
 static int wcspih_final(int ndq[], int distran, double dsstmp[],
              char *wat[], int *nwcs, struct wcsprm **wcs);
@@ -2873,6 +2875,39 @@ int wcspih_timepixr(double timepixr)
 
 
 /*----------------------------------------------------------------------------
+* Check that what precedes the quoted list of numbers in a WATi_m string is a
+* sequence of "name=value", followed by the name of the list and an equals
+* sign.  Returns non-zero if it's not, e.g. if a word was cut in two.
+*---------------------------------------------------------------------------*/
+
+int wcspih_watkey(const char *wp)
+
+{
+  while (1) {
+    // The name, which must start with a letter.
+    wp += strspn(wp, " ");
+    size_t nch = strcspn(wp, " =\"");
+    if (nch == 0 || !isalpha((unsigned char)(*wp))) return 1;
+    wp += nch;
+
+    // Only the name of the list may be separated from the equals sign.
+    int list = (*wp == ' ');
+    wp += strspn(wp, " ");
+    if (*(wp++) != '=') return 1;
+
+    // The value.
+    if (*wp == ' ' || *wp == '"') list = 1;
+    wp += strspn(wp, " ");
+    if (list) return (*wp != '"');
+
+    nch = strcspn(wp, " \"");
+    if (nch == 0) return 1;
+    wp += nch;
+  }
+}
+
+
+/*----------------------------------------------------------------------------
 * Read the next number in a WATi_m string and advance beyond it.  Numbers are
 * separated by one or more blanks.  Returns non-zero if what follows is not a
 * complete number.
@@ -3041,15 +3076,36 @@ int wcspih_final(
 
     // Disassemble the core dump stored in the WATi_m strings.
     int i, nterms = 0;
-    for (i = 0; i < 2; i++) {
-      char wtype[8] = "";
-      sscanf(wat[i], "wtype=%7s", wtype);
+    if (wcsp->naxis < 2) {
+      // TNX and ZPX need two axes, ignore anything else.
+      lindist(2, &(wcsp->lin), 0x0, 0);
+      return 0;
+    }
 
-      if (wcsp->naxis < 2) {
-        // TNX and ZPX need two axes, ignore anything else.
-        lindist(2, &(wcsp->lin), 0x0, 0);
-        return 0;
-      } else if (strcmp(wtype, "tnx") == 0) {
+    // The type must be the same for both axes and agree with CTYPEi.
+    char wtypes[2][8] = {"", ""};
+    for (i = 0; i < 2; i++) {
+      sscanf(wat[i], "wtype=%7s", wtypes[i]);
+    }
+
+    for (i = 0; i < 2; i++) {
+      const char *wtype = wtypes[i];
+      int istnx = (strcmp(wtype, "tnx") == 0);
+      int iszpx = (strcmp(wtype, "zpx") == 0);
+      if ((istnx || iszpx) && strcmp(wtypes[0], wtypes[1]) != 0) {
+        return WCSHDRERR_PARSER;
+      }
+
+      if (strncmp(wcsp->ctype[i]+4, "-TNX", 4) == 0 && !istnx) {
+        if (strcmp(wtype, "tan") != 0) return WCSHDRERR_PARSER;
+      } else if (strncmp(wcsp->ctype[i]+4, "-ZPX", 4) == 0 && !iszpx) {
+        if (strcmp(wtype, "zpn") != 0) return WCSHDRERR_PARSER;
+      }
+    }
+
+    for (i = 0; i < 2; i++) {
+      const char *wtype = wtypes[i];
+      if (strcmp(wtype, "tnx") == 0) {
         strncpy(disp->dtype[i], "WAT-TNX", 72);
       } else if (strcmp(wtype, "zpx") == 0) {
         strncpy(disp->dtype[i], "WAT-ZPX", 72);
@@ -3057,6 +3113,10 @@ int wcspih_final(
         // Could contain "tan" or something else to be ignored.
         lindist(2, &(wcsp->lin), 0x0, 0);
         return 0;
+      }
+
+      if (wcspih_watkey(wat[i])) {
+        return WCSHDRERR_PARSER;
       }
 
       // The PROJPn parameters are duplicated on each ZPX axis.
@@ -3086,8 +3146,14 @@ int wcspih_final(
         for (int ipv = wcsp->npv; ipv < wcsp->npvmax; ipv++) {
           if ((wp = strstr(wp, "projp")) == 0x0) break;
 
-          int m;
-          if (sscanf(wp, "projp%d=%lf", &m, &wval) != 2 || m < 0 || 99 < m) {
+          int m, nch = 0;
+          if (sscanf(wp, "projp%d=%n", &m, &nch) != 1 || nch == 0 ||
+              m < 0 || 99 < m) {
+            return WCSHDRERR_PARSER;
+          }
+
+          const char *cwp = wp + nch;
+          if (wcspih_watval(&cwp, &wval)) {
             return WCSHDRERR_PARSER;
           }
           wcsp->pv[ipv].i = 2;
