@@ -207,16 +207,19 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l`, `C/fitshdr.l`, `C/tab.c` | [Return an error if memory runs out in the scanners, such as `wcsbth()` and `wcsulexe()`, and in `tabs2x()`; they crashed or returned success](https://github.com/astro-rust/wcslib-mirror/commit/7d62c7478) | not yet reported |
 | 2027-01-01 | `C/wcs.c`, `C/wcs.h`, `C/test/twcssub.out` | [wcssub(): return an error if `axes` is a null pointer and `*nsub` exceeds the number of axes](https://github.com/astro-rust/wcslib-mirror/commit/968510477) | not yet reported |
 | 2027-01-01 | `C/prj.h` | [Name the arguments of `prjs2x()` and its 28 projections as their description and `C/prj.c` do; the strides were declared as `sxy, spt` instead of `spt, sxy`. The order of the arguments is unchanged](https://github.com/astro-rust/wcslib-mirror/commit/1982579bc) | not yet reported |
-| 2027-01-01 | `C/wcs.c` | `wcss2p()` derives the cube face from the sky position in any axis order | not yet reported |
-| 2027-01-01 | `C/prj.c` | `xphs2x()` uses the same normalized longitude for the facet and its offset | not yet reported |
-| 2027-01-01 | `GNUmakefile` | `make check` and `make tests` report failures in any test subdirectory | not yet reported |
-| 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): sample the start only for a grid size of one | not yet reported |
-| 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): compute the RMS deviation around a running mean | not yet reported |
-| 2027-01-01 | `C/wcshdr.c` | wcshdo(): use native SIP or TPV only when both axes use that distortion | not yet reported |
-| 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): refuse a table header that would lose a distortion | not yet reported |
-| 2027-01-01 | `C/wcsutil.c` | tabcmp(), wcscompare(): distinguish a missing coordinate from a number at positive tolerance | not yet reported |
+| 2027-01-01 | `C/wcs.c` | [`wcss2p()` derives the cube face from the sky position in any axis order](https://github.com/astro-rust/wcslib-mirror/commit/e440946e5) | not yet reported |
+| 2027-01-01 | `C/prj.c` | [`xphs2x()` uses the same normalized longitude for the facet and its offset](https://github.com/astro-rust/wcslib-mirror/commit/2a81659b7) | not yet reported |
+| 2027-01-01 | `GNUmakefile` | [`make check` and `make tests` report failures in any test subdirectory](https://github.com/astro-rust/wcslib-mirror/commit/92b0a4bad) | not yet reported |
+| 2027-01-01 | `C/dis.c`, `C/lin.c` | [diswarp(), linwarp(): sample the start only for a grid size of one](https://github.com/astro-rust/wcslib-mirror/commit/2ee082a7f) | not yet reported |
+| 2027-01-01 | `C/dis.c`, `C/lin.c` | [diswarp(), linwarp(): compute the RMS deviation around a running mean](https://github.com/astro-rust/wcslib-mirror/commit/12de5c88c) | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | [wcshdo(): use native SIP or TPV only when both axes use that distortion](https://github.com/astro-rust/wcslib-mirror/commit/95737e07e) | not yet reported |
+| 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | [wcshdo(): refuse a table header that would lose a distortion](https://github.com/astro-rust/wcslib-mirror/commit/50f420566) | not yet reported |
+| 2027-01-01 | `C/wcsutil.c` | [tabcmp(), wcscompare(): distinguish a missing coordinate from a number at positive tolerance](https://github.com/astro-rust/wcslib-mirror/commit/fd87161da) | not yet reported |
 
 ## How the fixes were checked
+
+The program counts below cover the changes through `9e2b5a672`. Each of the eight later changes through
+`fd87161da` has a separate before-and-after check.
 
 - Of the 187 changes to the library, 182 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
@@ -226,11 +229,10 @@ named "FIXES.md: link the fixes to their commits".
   withdrawn.
 - Not counted are three changes that prevent faults and have no program: the check of the arguments of messages, that of
   the size of tables, and `make fuzz`.
-- WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
-  line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, `twcsfix.out`, and
-  `tbth1.out`.
-- The Fortran tests pass before and after (run on macOS). The expected output has corrected values in `tunits.out` and
-  `tfitshdr.out`, and a larger `ndpmax` in `tdis2.out`.
+- WCSLIB's C tests passed at `9e2b5a672` (`make check` without PGPLOT and CFITSIO). The expected output has new
+  line numbers in error messages and corrected values in `tunits.out`, `tfitshdr.out`, `twcsfix.out`, and `tbth1.out`.
+- On macOS the Fortran tests passed with 8.10 and at `9e2b5a672`. The expected output has corrected values in
+  `tunits.out` and `tfitshdr.out`, and a larger `ndpmax` in `tdis2.out`.
 - Header comparison: one driver runs about 242,000 FITS headers (collected, written for the test, and generated variants,
   valid and damaged) through WCSLIB 8.10 and this branch. Every header whose result differs is attributed to the commits
   that cause it. At `ec5ce0322`, no header that 8.10 handles crashes or times out on the branch. Between `264d898bf` and
@@ -240,8 +242,8 @@ named "FIXES.md: link the fixes to their commits".
   standard and the documentation, with 8.10 on an equal header in the simplest form, and with an evaluation written from
   the FITS WCS papers and the distortion conventions that shares no code with WCSLIB. 6,678 agree. For 5,039 of them
   that evaluation confirms all positions; for the others the agreement rests on 8.10 with the equal header, or on the
-  status or the contents of the struct alone. The rest have causes that the table lists, or one cause that is
-  still open, or are unusual or damaged input; 5 are undecided.
+  status or the contents of the struct alone. Five cases were undecided at `ec5ce0322`. At `024f87013` the
+  rest frequency agreed with the reference, leaving four variants of one test case without a conclusive result.
 - Fuzzing: `make fuzz` (`1116c4b34`) feeds random variations of headers to `wcspih()`, `wcsbth()`, `fitshdr()`, and the
   functions behind them, built with AddressSanitizer and UndefinedBehaviorSanitizer. It starts from the headers in
   `C/test/*.keyrec`. In 10 minutes from those and 1,275 headers of the standalone programs (about 198,000 inputs), the
@@ -296,6 +298,6 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `wcshdo()` for tables | Returns status 5 and no header if a keyword would have more than eight characters, for example `PV2_10A` in column 100, or for an axis above 9 of an image array or a column above 999; the keyword was cut and then belonged to another column, parameter, or representation |
 | `wcssub()` | With a null pointer for `axes`, a `*nsub` above the number of axes is an error, status 12; it read memory beyond an array |
 
-Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
+Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with `ec5ce0322`) pass except for
 7 of 699: five use a singular matrix, one expects the old celestial axis types, and one compares the text of the
 message of `unitfix()`, which now has its closing quote. All 699 pass with WCSLIB 8.10.
