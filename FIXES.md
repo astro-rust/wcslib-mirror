@@ -174,6 +174,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | disx2p(): return DISERR_DEDISTORT if the distortion is not defined | not yet reported |
 | 2027-01-01 | `C/dis.c` | disx2p(): do not iterate on an axis without distortion | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsp2s(), wcss2p(): set the status of each coordinate if a distortion fails | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsp2s(): check the range of the CUBEFACE coordinate | not yet reported |
 
 ## How the fixes were checked
 
@@ -202,6 +203,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | HPX | `r0` and a fiducial offset are applied throughout; points on a boundary of facets are no longer rejected for even K |
 | COD, COO | COD is correct for any `r0`; COO treats both poles alike and refuses standard parallels at or beyond a pole |
 | Quad-cubes (TSC, CSC, QSC) | Correct for several x with the same y on the polar faces |
+| `CUBEFACE` | NaN is an invalid face number, it was taken for face 0 on some systems; the status found before for other axes is kept |
 | PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN |
 | Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated |
 | `CRDERia`, `CSYERia` | Converted to degrees or SI units together with the axis |

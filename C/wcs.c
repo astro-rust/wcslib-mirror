@@ -3680,14 +3680,14 @@ int wcsp2s(
         int *statp = stat;
         int bits = (1 << i) | (1 << wcs->lat);
         for (int k = 0; k < ncoord; k++, statp++) {
-          int face = (int)(*(img+wcs->cubeface) + 0.5);
-          if (fabs(*(img+wcs->cubeface) - face) > 1e-10) {
+          // Check the range before the conversion to int (false if NaN).
+          double dface = *(img+wcs->cubeface);
+          int face = (-0.5 < dface && dface < 5.5) ? (int)(dface + 0.5) : -1;
+          if (!(fabs(dface - face) <= 1e-10)) {
             *statp |= bits;
             status = wcserr_set(WCS_ERRMSG(WCSERR_BAD_PIX));
 
           } else {
-            *statp = 0;
-
             switch (face) {
             case 0:
               *(img+wcs->lat) += offset;
