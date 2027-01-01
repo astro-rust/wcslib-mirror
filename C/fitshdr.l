@@ -392,9 +392,9 @@ const char *fitshdr_errmsg[] = {
 	  if (wcsutil_str2double(yytext, &(kptr->keyvalue.f))) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
+	  } else {
+	    BEGIN(INLINE);
 	  }
-	
-	  BEGIN(INLINE);
 	}
 
 <VALUE>{ICOMPLX} {
@@ -420,22 +420,21 @@ const char *fitshdr_errmsg[] = {
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c)) {
-	    kptr->status |= FITSHDR_KEYVALUE;
-	    BEGIN(ERROR);
-	  }
+	  int bad = wcsutil_str2double(ctmp, kptr->keyvalue.c);
 	
 	  for (cptr = ctmp, k++; yytext[k] != ')'; cptr++, k++) {
 	    *cptr = yytext[k];
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c+1)) {
+	  bad |= wcsutil_str2double(ctmp, kptr->keyvalue.c+1);
+	
+	  if (bad) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
+	  } else {
+	    BEGIN(INLINE);
 	  }
-	
-	  BEGIN(INLINE);
 	}
 
 <VALUE>{STRING} {

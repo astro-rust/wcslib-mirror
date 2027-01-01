@@ -487,7 +487,10 @@ static int wcsutil_scan(const char *inbuf, double *value)
 
   // Allow for a multi-byte decimal point.
   char ltmp[96];
-  return sscanf(wcsutil_dot_to_locale(ctmp, ltmp), "%lf", value) < 1;
+  if (sscanf(wcsutil_dot_to_locale(ctmp, ltmp), "%lf", value) < 1) return 1;
+
+  // The magnitude may exceed the range of a double.
+  return !isfinite(*value);
 }
 
 

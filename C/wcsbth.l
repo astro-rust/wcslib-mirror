@@ -2843,19 +2843,15 @@ static int wcsbth_timepixr(double timepixr);
 	}
 
 <FLOAT_VAL>{FLOAT} {
-	  if (ipass == 1) {
-	    BEGIN(COMMENT);
-	
+	  // Read the keyvalue.
+	  if (wcsutil_str2double(yytext, &dbltmp)) {
+	    errmsg = "floating-point value out of range";
+	    BEGIN(ERROR);
+	  } else if (chekval && chekval(dbltmp)) {
+	    errmsg = "invalid keyvalue";
+	    BEGIN(ERROR);
 	  } else {
-	    // Read the keyvalue.
-	    wcsutil_str2double(yytext, &dbltmp);
-	
-	    if (chekval && chekval(dbltmp)) {
-	      errmsg = "invalid keyvalue";
-	      BEGIN(ERROR);
-	    } else {
-	      BEGIN(COMMENT);
-	    }
+	    BEGIN(COMMENT);
 	  }
 	}
 
@@ -2865,13 +2861,11 @@ static int wcsbth_timepixr(double timepixr);
 	}
 
 <FLOAT2_VAL>{FLOAT} {
-	  if (ipass == 1) {
-	    BEGIN(COMMENT);
-	
+	  // Read the keyvalue as integer and fractional parts.
+	  if (wcsutil_str2double2(yytext, dbl2tmp)) {
+	    errmsg = "floating-point value out of range";
+	    BEGIN(ERROR);
 	  } else {
-	    // Read the keyvalue as integer and fractional parts.
-	    wcsutil_str2double2(yytext, dbl2tmp);
-	
 	    BEGIN(COMMENT);
 	  }
 	}

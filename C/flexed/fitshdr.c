@@ -18952,9 +18952,9 @@ YY_RULE_SETUP
 	  if (wcsutil_str2double(yytext, &(kptr->keyvalue.f))) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
+	  } else {
+	    BEGIN(INLINE);
 	  }
-	
-	  BEGIN(INLINE);
 	}
 	YY_BREAK
 case 17:
@@ -18986,27 +18986,26 @@ YY_RULE_SETUP
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c)) {
-	    kptr->status |= FITSHDR_KEYVALUE;
-	    BEGIN(ERROR);
-	  }
+	  int bad = wcsutil_str2double(ctmp, kptr->keyvalue.c);
 	
 	  for (cptr = ctmp, k++; yytext[k] != ')'; cptr++, k++) {
 	    *cptr = yytext[k];
 	  }
 	  *cptr = '\0';
 	
-	  if (wcsutil_str2double(ctmp, kptr->keyvalue.c+1)) {
+	  bad |= wcsutil_str2double(ctmp, kptr->keyvalue.c+1);
+	
+	  if (bad) {
 	    kptr->status |= FITSHDR_KEYVALUE;
 	    BEGIN(ERROR);
+	  } else {
+	    BEGIN(INLINE);
 	  }
-	
-	  BEGIN(INLINE);
 	}
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 442 "fitshdr.l"
+#line 441 "fitshdr.l"
 {
 	  // String keyvalue.
 	  kptr->type = 8;
@@ -19042,7 +19041,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 475 "fitshdr.l"
+#line 474 "fitshdr.l"
 {
 	  kptr->status |= FITSHDR_KEYVALUE;
 	  BEGIN(ERROR);
@@ -19053,7 +19052,7 @@ case 21:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 480 "fitshdr.l"
+#line 479 "fitshdr.l"
 {
 	  BEGIN(FLUSH);
 	}
@@ -19063,21 +19062,21 @@ case 22:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 484 "fitshdr.l"
+#line 483 "fitshdr.l"
 {
 	  BEGIN(FLUSH);
 	}
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 488 "fitshdr.l"
+#line 487 "fitshdr.l"
 {
 	  BEGIN(UNITS);
 	}
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 492 "fitshdr.l"
+#line 491 "fitshdr.l"
 {
 	  kptr->status |= FITSHDR_COMMENT;
 	  BEGIN(ERROR);
@@ -19085,7 +19084,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 497 "fitshdr.l"
+#line 496 "fitshdr.l"
 {
 	  // Keyvalue parsing must now also be suspect.
 	  kptr->status |= FITSHDR_COMMENT;
@@ -19095,7 +19094,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 504 "fitshdr.l"
+#line 503 "fitshdr.l"
 {
 	  kptr->ulen = yyleng;
 	  yymore();
@@ -19104,7 +19103,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 510 "fitshdr.l"
+#line 509 "fitshdr.l"
 {
 	  yymore();
 	  BEGIN(COMMENT);
@@ -19115,7 +19114,7 @@ case 28:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 515 "fitshdr.l"
+#line 514 "fitshdr.l"
 {
 	  strncpy(kptr->comment, yytext, 84);
 	  nullfill(kptr->comment, 84);
@@ -19127,7 +19126,7 @@ case 29:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 521 "fitshdr.l"
+#line 520 "fitshdr.l"
 {
 	  if (!continuation) kptr->type = -abs(kptr->type);
 	
@@ -19142,7 +19141,7 @@ YY_RULE_SETUP
 case 30:
 /* rule 30 can match eol */
 YY_RULE_SETUP
-#line 532 "fitshdr.l"
+#line 531 "fitshdr.l"
 {
 	  // Discard the rest of the input line.
 	  kptr->keyno = ++keyno;
@@ -19207,7 +19206,7 @@ case YY_STATE_EOF(UNITS):
 case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 589 "fitshdr.l"
+#line 588 "fitshdr.l"
 {
 	  // End-of-input.
 	  return 0;
@@ -19215,10 +19214,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 594 "fitshdr.l"
+#line 593 "fitshdr.l"
 ECHO;
 	YY_BREAK
-#line 19222 "fitshdr.c"
+#line 19221 "fitshdr.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -20345,7 +20344,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 594 "fitshdr.l"
+#line 593 "fitshdr.l"
 
 
 /*----------------------------------------------------------------------------
