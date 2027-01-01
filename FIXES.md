@@ -204,14 +204,16 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/GNUmakefile`, `C/test/fuzzhdr.c` | Prevention, the library is unchanged: `make fuzz` feeds the header parsers and the functions behind them with random variations of the test headers, while AddressSanitizer and UndefinedBehaviorSanitizer watch. It needs clang with libFuzzer and is not part of `make check` | not yet reported |
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l`, `C/fitshdr.l`, `C/tab.c` | Return an error if memory runs out in the scanners, such as `wcsbth()` and `wcsulexe()`, and in `tabs2x()`; they crashed or returned success | not yet reported |
 | 2027-01-01 | `C/wcs.c`, `C/wcs.h`, `C/test/twcssub.out` | wcssub(): return an error if `axes` is a null pointer and `*nsub` exceeds the number of axes | not yet reported |
+| 2027-01-01 | `C/prj.h` | Name the arguments of `prjs2x()` and its 28 projections as their description and `C/prj.c` do; the strides were declared as `sxy, spt` instead of `spt, sxy`. The order of the arguments is unchanged | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 186 changes to the library, 182 have a small standalone program that fails before the change and passes after
+- Of the 187 changes to the library, 182 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
   three of the 182 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
-- Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
-  matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
+- Five have none: a corrected comment in `wcsunits.h`; the names of arguments in `prj.h`; the status in `tabs2x()` and
+  `AP_ORDER` in `wcshdo()`, which matter only together with a later change; and the one for TNX and ZPX that was
+  withdrawn.
 - Not counted are three changes that prevent faults and have no program: the check of the arguments of messages, that of
   the size of tables, and `make fuzz`.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new

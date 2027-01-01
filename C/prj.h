@@ -723,8 +723,9 @@ extern const char prj_codes[28][4];
 const double x[], const double y[], double phi[], double theta[], int stat[]
 
 // For use in declaring projection function prototypes.
-#define PRJS2X_ARGS struct prjprm *prj, int nx, int ny, int sxy, int spt, \
-const double phi[], const double theta[], double x[], double y[], int stat[]
+#define PRJS2X_ARGS struct prjprm *prj, int nphi, int ntheta, int spt, \
+int sxy, const double phi[], const double theta[], double x[], double y[], \
+int stat[]
 
 
 struct prjprm {
