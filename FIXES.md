@@ -116,6 +116,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/prj.c` | Quad-cubes: keep y for each point of a vector in x | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | datfix(): accept any division of MJDREF into two parts | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): return at once if wcsinit() fails | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): ignore WATi_000 | not yet reported |
 
 ## How the fixes were checked
 

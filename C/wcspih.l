@@ -1515,18 +1515,24 @@ static int wcspih_timepixr(double timepixr);
 ^WAT[12]_{Z3} {
 	  // TNX or ZPX: string-encoded data array.
 	  sscanf(yytext, "WAT%d_%d", &i, &m);
-	  if (watn < m) watn = m;
-	  watflag = 1;
+	  if (m < 1) {
+	    // The elements of the array are numbered from 1.
+	    BEGIN(DISCARD);
 	
-	  valtype = STRING;
-	  distype = SEQUENT;
-	  vptr = wat[i-1] + 68*(m-1);
+	  } else {
+	    if (watn < m) watn = m;
+	    watflag = 1;
 	
-	  a = ' ';
-	  distran = WAT;
+	    valtype = STRING;
+	    distype = SEQUENT;
+	    if (1 < ipass) vptr = wat[i-1] + 68*(m-1);
 	
-	  keyname = "WATi_m";
-	  BEGIN(VALUE);
+	    a = ' ';
+	    distran = WAT;
+	
+	    keyname = "WATi_m";
+	    BEGIN(VALUE);
+	  }
 	}
 
 ^END" "{77} {
