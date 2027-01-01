@@ -1,7 +1,10 @@
 # WCSLIB 8.10 with fixes
 
-This branch (`fixes`) is WCSLIB 8.10 plus the fixes listed below. They were made by the
-[astro-rust](https://github.com/astro-rust) project, not by WCSLIB's author, Mark Calabretta, who has not reviewed them.
+This branch (`fixes`) is WCSLIB 8.10 plus the fixes listed below. The AI coding agents
+Claude and Codex wrote the fixes for [astro-rust](https://github.com/astro-rust).
+We ran WCSLIB's tests on this branch. No human, including WCSLIB's author Mark
+Calabretta, has reviewed the full patch set.
+
 Unmodified releases are on `main` and at the `v*` tags. The official home of WCSLIB is
 <https://www.atnf.csiro.au/computing/software/wcs/>.
 
