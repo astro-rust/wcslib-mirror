@@ -1664,11 +1664,13 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         snprintf(keyword, 16, "PV%d_", j+1);
         char *kw = keyword + strlen(keyword);
 
+        int gotone = 0;
         struct dpkey *ikeyp = dis->dp;
         for (int idp = 0; idp < dis->ndp; idp++, ikeyp++) {
           if (ikeyp->j != j+1) continue;
           cp = strchr(ikeyp->field, '.') + 1;
           if (strncmp(cp, "TPV.", 4) != 0) continue;
+          if (strcmp(cp, "TPV.1") == 0) gotone = 1;
 
           // Zero is the default, except for PVi_1.
           keyval = dpkeyd(ikeyp);
@@ -1688,6 +1690,16 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
           } else {
             wcsutil_double2str(keyvalue, 96, format, keyval);
           }
+          wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
+            keyvalue, comment, nkeyrec, header, &status);
+        }
+
+        if (!gotone) {
+          // Zero in a CQDISia = 'TPV' distortion, but PVi_1 defaults to 1.
+          strncpy(kw, "1", kwe - kw);
+          snprintf(keyvalue, 96, fmt01, "0.0");
+          wcshdo_tpdterm(1, j == wcs->lng, term);
+          snprintf(comment, 128, "TPV coefficient: %s", term);
           wcshdo_util(ctrl, keyword, 0x0, 0, 0x0, 0, 0, 0, alt, 0, 0x0,
             keyvalue, comment, nkeyrec, header, &status);
         }
