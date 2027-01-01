@@ -173,6 +173,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/spc.c` | spcspxe(), spcxpse(): supply a rest value where the result does not depend on it | not yet reported |
 | 2027-01-01 | `C/dis.c` | disx2p(): return DISERR_DEDISTORT if the distortion is not defined | not yet reported |
 | 2027-01-01 | `C/dis.c` | disx2p(): do not iterate on an axis without distortion | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsp2s(), wcss2p(): set the status of each coordinate if a distortion fails | not yet reported |
 
 ## How the fixes were checked
 
@@ -195,6 +196,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected |
 | Polynomial distortions | Negative and fractional powers, and terms at a coordinate of zero, are evaluated; an undefined power is an error |
 | Inverse of a distortion | An iteration that diverges to NaN is an error; a coordinate for which the distortion is not defined is reported as invalid, the others are computed; an axis without distortion is solved at any distance from the reference value, it gave NaN |
+| `stat` of `wcsp2s()` and `wcss2p()` with a distortion | The status of a row no longer depends on the contents of the output arrays; `wcss2p()` adds the axes of a distortion to those found before; world coordinates of a row whose distortion fails are NaN |
 | `-TAB` with an index vector | Coordinates just beyond either end of a one-dimensional table are extrapolated, as in the opposite direction |
 | `-TAB` parameters | `PVi_3a` must be an axis of the table and may not be repeated |
 | HPX | `r0` and a fiducial offset are applied throughout; points on a boundary of facets are no longer rejected for even K |

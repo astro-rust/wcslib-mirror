@@ -3580,11 +3580,12 @@ int wcsp2s(
   }
 
 
-  // Initialize status vectors.
+  // Initialize status vectors, the second one is for distortions.
   int *istatp;
-  if ((istatp = calloc(ncoord, sizeof(int))) == 0x0) {
+  if ((istatp = calloc(2*(size_t)ncoord, sizeof(int))) == 0x0) {
     return wcserr_set(WCS_ERRMSG(WCSERR_MEMORY));
   }
+  int *distatp = istatp + ncoord;
 
   stat[0] = 0;
   wcsutil_setAli(ncoord, 1, stat);
@@ -3607,8 +3608,7 @@ int wcsp2s(
 
     const double *pix = pixcrd;
     double *img = imgcrd;
-    int *statp = stat;
-    for (int k = 0 ; k < ncoord; k++, pix += nelem, img += nelem, statp++) {
+    for (int k = 0 ; k < ncoord; k++, pix += nelem, img += nelem) {
       int istat = linp2x(lin, 1, nelem, pix, img);
       if (istat) {
         status = wcserr_set(WCS_ERRMSG(wcs_linerr[istat]));
@@ -3634,7 +3634,12 @@ int wcsp2s(
         }
 
         // WCSERR_BAD_PIX stat[] vector accounting.
-        *statp = disaxes;
+        distatp[k] = disaxes;
+
+        // No intermediate world coordinates, use zero for what follows.
+        for (int i = 0; i < wcs->naxis; i++) {
+          img[i] = 0.0;
+        }
       }
     }
   }
@@ -3826,6 +3831,18 @@ int wcsp2s(
   for (int i = wcs->naxis; i < nelem; i++) {
     world[i] = 0.0;
     wcsutil_setAll(ncoord, nelem, world+i);
+  }
+
+
+  // Where a distortion failed, its status is the only one that has a meaning,
+  // and there are no world coordinates.
+  for (int k = 0; k < ncoord; k++) {
+    if (distatp[k]) {
+      stat[k] = distatp[k];
+      for (int i = 0; i < wcs->naxis; i++) {
+        world[k*(size_t)nelem + i] = NAN;
+      }
+    }
   }
 
 cleanup:
@@ -4060,10 +4077,18 @@ int wcss2p(
     // Distortions present, get the status return for each coordinate.
     int disaxes = 0;
 
-    const double *img = imgcrd;
+    double *img = imgcrd;
     double *pix = pixcrd;
     int *statp = stat;
     for (int k = 0 ; k < ncoord; k++, pix += nelem, img += nelem, statp++) {
+      // Elements flagged above have no value, use zero so that the result for
+      // the others is well-defined.
+      if (*statp) {
+        for (int i = 0; i < wcs->naxis; i++) {
+          if (*statp & (1 << i)) img[i] = 0.0;
+        }
+      }
+
       int istat = linx2p(lin, 1, nelem, img, pix);
       if (istat) {
         status = wcserr_set(WCS_ERRMSG(wcs_linerr[istat]));
@@ -4089,7 +4114,7 @@ int wcss2p(
         }
 
         // WCSERR_BAD_WORLD stat[] vector accounting.
-        *statp = disaxes;
+        *statp |= disaxes;
       }
     }
   }
