@@ -178,6 +178,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/test/twcsfix.out`, `C/wcsfix.c` | unitfix(): keep the last quote of the message | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsccs(): use the fiducial point given by PVi_1a and PVi_2a | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | celfix(): translate NCP and GLS with a suffix | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcscompare(): allow for tiles that are more than 2^31 pixels apart | not yet reported |
 
 ## How the fixes were checked
 

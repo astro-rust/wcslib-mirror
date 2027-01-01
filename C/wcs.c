@@ -1547,7 +1547,7 @@ int wcscompare(
   } else if (cmp & WCSCOMPARE_TILING) {
     for (int i = 0; i < naxis; ++i) {
       double diff = wcs1->crpix[i] - wcs2->crpix[i];
-      if ((double)(int)(diff) != diff) {
+      if (floor(diff) != diff) {
         return 0;
       }
     }
