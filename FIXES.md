@@ -209,6 +209,7 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/prj.h` | [Name the arguments of `prjs2x()` and its 28 projections as their description and `C/prj.c` do; the strides were declared as `sxy, spt` instead of `spt, sxy`. The order of the arguments is unchanged](https://github.com/astro-rust/wcslib-mirror/commit/1982579bc) | not yet reported |
 | 2027-01-01 | `C/wcs.c` | `wcss2p()` derives the cube face from the sky position in any axis order | not yet reported |
 | 2027-01-01 | `C/prj.c` | `xphs2x()` uses the same normalized longitude for the facet and its offset | not yet reported |
+| 2027-01-01 | `GNUmakefile` | `make check` and `make tests` report failures in any test subdirectory | not yet reported |
 
 ## How the fixes were checked
 

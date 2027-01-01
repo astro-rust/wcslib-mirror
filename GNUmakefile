@@ -62,11 +62,13 @@ check tests :: show
 	     $(MAKE) -i -C $$DIR cleaner build ; \
 	   done
 	-@ echo ''
-	 @ for DIR in $(TSTDIRS) ; do \
+	 @ status=0 ; \
+	   for DIR in $(TSTDIRS) ; do \
 	     echo '' ; \
 	     $(TIMER) ; \
-	     $(MAKE) -k -C $$DIR $@ ; \
-	   done
+	     $(MAKE) -k -C $$DIR $@ || status=1 ; \
+	   done ; \
+	   exit $$status
 
 check ::
 	-@ echo ''
