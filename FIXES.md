@@ -189,6 +189,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/cel.c` | celset(): choose the same native pole on all platforms if two solutions are equally near LATPOLEa | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcscompare(): match tiles only if the offset is finite | not yet reported |
 | 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): return an error for a table keyword that does not exist | not yet reported |
+| 2027-01-01 | `C/tab.c` | tabini(): do not form an address from a null pointer and a zero count | not yet reported |
 
 ## How the fixes were checked
 

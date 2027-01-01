@@ -269,9 +269,9 @@ int tabini(int alloc, int M, const int K[], struct tabprm *tab)
     }
   }
 
-  // Initialize the coordinate array.
-  for (double *dp = tab->coord; dp < tab->coord + N; dp++) {
-    *dp = UNDEFINED;
+  // Initialize the coordinate array, null if N is zero.
+  for (int n = 0; n < N; n++) {
+    tab->coord[n] = UNDEFINED;
   }
 
   tab->flag = 0;
