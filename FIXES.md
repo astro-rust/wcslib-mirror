@@ -165,4 +165,45 @@ carry these modifications as of the dates given there, the dates of the commits.
 ## How the fixes were checked
 
 - A small standalone program for each fix fails with the 8.10 release and passes with this branch.
-- WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) give the same results before and after.
+- WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
+  line numbers in error messages, and corrected values in `tunits.out` and `tfitshdr.out`.
+
+## Changes that existing programs may notice
+
+These fixes change results, or which input is accepted, compared with WCSLIB 8.10.
+
+| Subject | Change |
+| --- | --- |
+| Singular matrices | `PCi_ja` or `CDi_ja` with linearly dependent rows, also within rounding error, are refused; only a row of zeroes was before |
+| `wcsprm::lngtyp`, `lattyp` | Reset when `CTYPEia` changes from celestial to linear axes |
+| TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
+| TNX, ZPX | Refused without valid `WATi_m`; they were taken as TAN and ZPN |
+| TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero |
+| SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
+| DSS | Plate solution keywords are ignored unless the solution is complete |
+| Polynomial distortions | Negative and fractional powers, and terms at a coordinate of zero, are evaluated; an undefined power is an error |
+| Inverse of a distortion | An iteration that diverges to NaN is an error |
+| `-TAB` with an index vector | Coordinates just beyond either end of a one-dimensional table are extrapolated, as in the opposite direction |
+| `-TAB` parameters | `PVi_3a` must be an axis of the table and may not be repeated |
+| HPX | `r0` and a fiducial offset are applied throughout; points on a boundary of facets are no longer rejected for even K |
+| COD, COO | COD is correct for any `r0`; COO treats both poles alike and refuses standard parallels at or beyond a pole |
+| Quad-cubes (TSC, CSC, QSC) | Correct for several x with the same y on the polar faces |
+| PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN |
+| Spectral axes | The status of invalid elements is kept and returned; `-LOG` and `-TAB` are kept when an AIPS type is translated |
+| `CRDERia`, `CSYERia` | Converted to degrees or SI units together with the axis |
+| Units | Dimensions of V, F, H, T, G, and Wb corrected; `ohm` is translated to `Ohm`, not the reverse; a blank that denotes multiplication is kept; offset of `ln()` to `log()` corrected |
+| `JDREF` | Read by `wcspih()` and `wcsbth()`; it was ignored |
+| Numbers in headers | `D` exponents are read (`1.5D2` was 1.5); values beyond the range of a double are rejected |
+| Strings in headers | A string without a closing quote ends with its keyrecord |
+| `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
+| `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers |
+| `wcshdo()` | Writes `OBSGEO-H` (was a second `OBSGEO-L`); writes some TPV, TPU, and SIP distortions as TPD |
+| `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
+| `wcssptr()` | Scales `CDi_ja`; ignores `VELREF` for a translation to VELO |
+| `cylfix()` | Keeps the sky position of every pixel; distortions and a non-default fiducial point are an error |
+| `datfix()` | A date without a time no longer takes that of the preceding date; invalid times and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
+| `obsfix()` | `OBSGEO-[XYZ]` at the geocentre is an error; it gave NaN |
+| `unitfix()` | Reports only the units that changed |
+
+Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
+6 of 699: five use a singular matrix and one expects the old celestial axis types. All 699 pass with WCSLIB 8.10.
