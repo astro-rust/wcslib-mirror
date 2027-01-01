@@ -232,8 +232,8 @@ named "FIXES.md: link the fixes to their commits".
   standard and the documentation, with 8.10 on an equal header in the simplest form, and with an evaluation written from
   the FITS WCS papers and the distortion conventions that shares no code with WCSLIB. 6,678 agree. For 5,039 of them
   that evaluation confirms all positions; for the others the agreement rests on 8.10 with the equal header, or on the
-  status or the contents of the struct alone. The rest have causes that the table lists, or are unusual or damaged
-  input; 5 are open.
+  status or the contents of the struct alone. The rest have causes that the table lists, or one cause that is
+  still open, or are unusual or damaged input; 5 are undecided.
 - Fuzzing: `make fuzz` (`1116c4b34`) feeds random variations of headers to `wcspih()`, `wcsbth()`, `fitshdr()`, and the
   functions behind them, built with AddressSanitizer and UndefinedBehaviorSanitizer. It starts from the headers in
   `C/test/*.keyrec`. In 10 minutes from those and 1,275 headers of the standalone programs (about 198,000 inputs), the
