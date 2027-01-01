@@ -43835,6 +43835,8 @@ int wcspih_final(
         wp++;
       }
 
+      omax = (wctrl[1] < wctrl[2]) ? wctrl[2] : wctrl[1];
+
       // Polynomial type.
       char wpoly[12];
       dpfill(disp->dp+(idp++), "DQ", "WAT.POLY", i+1, 0, wctrl[0], 0.0);

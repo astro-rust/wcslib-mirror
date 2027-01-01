@@ -135,6 +135,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsccs(): recognize a reference point at a pole of the new system | not yet reported |
 | 2027-01-01 | `C/cel.c` | celset(): keep the precision with a fiducial point near a celestial pole | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcssptr(): ignore VELREF for a translation to VELO | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): use the order of each axis for the half cross terms of WATi_m | not yet reported |
 
 ## How the fixes were checked
 
