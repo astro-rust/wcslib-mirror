@@ -355,6 +355,11 @@ int datfix(struct wcsprm *wcs)
     strncpy(orig_date, date, 72);
     orig_date[71] = '\0';
 
+    if (i == 0 && !undefined(wcsmjd[0]) && undefined(wcsmjd[1])) {
+      // MJDREFI was given without MJDREFF.
+      wcsmjd[1] = 0.0;
+    }
+
     if (date[0] == '\0') {
       // Fill in DATE from MJD if possible.
 
@@ -383,15 +388,13 @@ int datfix(struct wcsprm *wcs)
         // Calendar date from MJD, with allowance for MJD < 0.
         double mjd[2], t;
         if (i == 0) {
-          // MJDREF is already split into integer and fractional parts.
-          mjd[0] = wcsmjd[0];
-          mjd[1] = wcsmjd[1];
-          if (1.0 < mjd[1]) {
-            // Ensure the fractional part lies between 0 and +1.
-            t = floor(mjd[1]);
-            mjd[0] += t;
-            mjd[1] -= t;
-          }
+          // MJDREF is already split into two parts.  Ensure that the first is
+          // integral and that the second lies between 0 and +1.
+          mjd[0] = floor(wcsmjd[0]);
+          mjd[1] = (wcsmjd[0] - mjd[0]) + wcsmjd[1];
+          t = floor(mjd[1]);
+          mjd[0] += t;
+          mjd[1] -= t;
         } else {
           // Split it into integer and fractional parts.
           mjd[0] = floor(*wcsmjd);
