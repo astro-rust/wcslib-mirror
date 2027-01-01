@@ -1367,6 +1367,7 @@ int disx2p(
   int convergence = 0, iter;
   for (iter = 0; iter < itermax; iter++) {
     if ((status = disp2x(dis, rawcrd, dcrd0))) {
+      if (status == DISERR_DISTORT) status = DISERR_DEDISTORT;
       wcserr_set(DIS_ERRMSG(status));
       goto cleanup;
     }
@@ -1428,6 +1429,7 @@ int disx2p(
 
       // Compute discrd[] at the test point.
       if ((status = disp2x(dis, rcrd1, dcrd1))) {
+        if (status == DISERR_DISTORT) status = DISERR_DEDISTORT;
         wcserr_set(DIS_ERRMSG(status));
         goto cleanup;
       }
@@ -1448,6 +1450,7 @@ int disx2p(
 
         // Compute discrd[] at the test point.
         if ((status = disp2x(dis, rcrd1, dcrd1))) {
+          if (status == DISERR_DISTORT) status = DISERR_DEDISTORT;
           wcserr_set(DIS_ERRMSG(status));
           goto cleanup;
         }
