@@ -1559,7 +1559,9 @@ int diswarp(
       } else if (pixsamp[j] > 0.0) {
         pixinc[j] = pixsamp[j];
       } else if (pixsamp[j] > -1.5) {
-        pixinc[j] = 2.0*pixspan;
+        // For one sample the next point must lie beyond the end plus
+        // half a step, so use a step greater than twice the span.
+        pixinc[j] = 3.0*pixspan;
       } else {
         pixinc[j] = pixspan / ((int)(-pixsamp[j] - 0.5));
       }
