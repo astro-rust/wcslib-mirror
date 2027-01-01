@@ -764,6 +764,15 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     dotpv = 0;
   }
 
+  // Native TPV implies the TAN projection without parameters of its own.
+  if (dotpv) {
+    if (strncmp(wcs->cel.prj.code, "TAN", 3) != 0) dotpv = 0;
+    for (int k = 0; k < wcs->npv; k++) {
+      int i = wcs->pv[k].i - 1;
+      if (i == wcs->lng || i == wcs->lat) dotpv = 0;
+    }
+  }
+
   // Coordinate type.
   for (int i = 0; i < naxis; i++) {
     if (wcs->ctype[i][0] == '\0') continue;
