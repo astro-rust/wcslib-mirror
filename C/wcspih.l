@@ -3080,16 +3080,21 @@ int wcspih_final(
 
     // Disassemble the core dump stored in the WATi_m strings.
     int i, nterms = 0;
-    if (wcsp->naxis < 2) {
-      // TNX and ZPX need two axes, ignore anything else.
-      lindist(2, &(wcsp->lin), 0x0, 0);
-      return 0;
-    }
-
     // The type must be the same for both axes and agree with CTYPEi.
     char wtypes[2][8] = {"", ""};
     for (i = 0; i < 2; i++) {
       sscanf(wat[i], "wtype=%7s", wtypes[i]);
+    }
+
+    if (wcsp->naxis < 2) {
+      // TNX and ZPX need two axes.
+      if (strcmp(wtypes[0], "tnx") == 0 || strcmp(wtypes[0], "zpx") == 0) {
+        return WCSHDRERR_PARSER;
+      }
+
+      // Ignore anything else, such as "linear" or "multispec".
+      lindist(2, &(wcsp->lin), 0x0, 0);
+      return 0;
     }
 
     for (i = 0; i < 2; i++) {

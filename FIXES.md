@@ -185,6 +185,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(), fitshdr(): read a keyrecord that contains a newline as 80 characters | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject an unknown type of polynomial in WATi_m | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write the parameters of TPV with the keywords for tables | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): reject TNX and ZPX in a header with one axis | not yet reported |
 
 ## How the fixes were checked
 
