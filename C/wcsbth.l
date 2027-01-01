@@ -475,7 +475,12 @@ static int wcsbth_timepixr(double timepixr);
 	  sscanf(yytext, "%1d%1d", &i, &j);
 	
 	  keyname = "ijPCna";
-	  BEGIN(ijCCna);
+	  if (j < 1) {
+	    // Not an axis number.
+	    BEGIN(DISCARD);
+	  } else {
+	    BEGIN(ijCCna);
+	  }
 	}
 
 ^TP	|
@@ -510,7 +515,12 @@ static int wcsbth_timepixr(double timepixr);
 	  sscanf(yytext, "%1d%1d", &i, &j);
 	
 	  keyname = "ijCDna";
-	  BEGIN(ijCCna);
+	  if (j < 1) {
+	    // Not an axis number.
+	    BEGIN(DISCARD);
+	  } else {
+	    BEGIN(ijCCna);
+	  }
 	}
 
 ^TC	|
