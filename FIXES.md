@@ -179,6 +179,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsccs(): use the fiducial point given by PVi_1a and PVi_2a | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | celfix(): translate NCP and GLS with a suffix | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcscompare(): allow for tiles that are more than 2^31 pixels apart | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsset(): allow for a latitude axis without a projection before the others | not yet reported |
 
 ## How the fixes were checked
 
@@ -194,6 +195,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | --- | --- |
 | Singular matrices | `PCi_ja` or `CDi_ja` with linearly dependent rows, also within rounding error, are refused; only a row of zeroes was before |
 | `wcsprm::lngtyp`, `lattyp` | Reset when `CTYPEia` changes from celestial to linear axes |
+| Linear latitude axis | One without a projection, such as `DEC`, may precede a projected pair; `wcsset()` succeeded but every transformation failed |
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
 | TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |

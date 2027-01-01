@@ -3263,11 +3263,12 @@ static int wcs_types(struct wcsprm *wcs)
           ctypei, i+1, alt);
       }
 
-      if (wcs->lat >= 0) wcs->types[i]++;
+      // (wcs->lat may be that of a linear axis found before.)
+      if (wcs->lat == i) wcs->types[i]++;
 
     } else {
       // Looking for the complementary celestial axis.
-      if (wcs->lat < 0) wcs->types[i]++;
+      if (ndx == &wcs->lat) wcs->types[i]++;
 
       if (strncmp(ctypei, requir, 8) != 0) {
         // Inconsistent projection types.
