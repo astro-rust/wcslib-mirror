@@ -266,6 +266,19 @@ static int parse_date(const char *buf, int *hour, int *minute, double *sec)
 }
 
 
+// Gregorian calendar.
+static int valid_date(int year, int month, int day)
+
+{
+  static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+
+  if (year < 0 || month < 1 || 12 < month) return 0;
+
+  int leap = (year%4 == 0 && year%100 != 0) || year%400 == 0;
+  return 1 <= day && day <= days[month-1] + (month == 2 && leap);
+}
+
+
 // 24:00:00 and leap seconds are valid.
 static int valid_time(int hour, int minute, double sec)
 
@@ -571,6 +584,15 @@ int datfix(struct wcsprm *wcs)
 
         // Doesn't have a time.
         snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
+      }
+
+      if (!valid_date(year, month, day)) {
+        strncpy(date, orig_date, 72);
+        status = FIXERR_BAD_PARAM;
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Invalid date in DATE%s '%s'", dateid, date);
+        continue;
       }
 
       if (!valid_time(hour, minute, sec)) {
