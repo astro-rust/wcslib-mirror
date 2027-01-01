@@ -2255,9 +2255,15 @@ static int wcsbth_timepixr(double timepixr);
 	    if (((altlin == 1) && (relax & WCSHDR_PC00i00j)) ||
 	        ((altlin == 2) && (relax & WCSHDR_CD00i00j))) {
 	      sscanf(yytext, "%3d%3d", &i, &j);
-	      a = ' ';
-	      keytype = IMGAXIS;
-	      BEGIN(VALUE);
+	      if (i < 1 || j < 1) {
+	        errmsg = "axis number must exceed 0";
+	        BEGIN(ERROR);
+	
+	      } else {
+	        a = ' ';
+	        keytype = IMGAXIS;
+	        BEGIN(VALUE);
+	      }
 	
 	    } else if (relax & WCSHDR_reject) {
 	      errmsg = errtxt;
