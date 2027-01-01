@@ -187,6 +187,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write the parameters of TPV with the keywords for tables | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject TNX and ZPX in a header with one axis | not yet reported |
 | 2027-01-01 | `C/cel.c` | celset(): choose the same native pole on all platforms if two solutions are equally near LATPOLEa | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcscompare(): match tiles only if the offset is finite | not yet reported |
 
 ## How the fixes were checked
 
