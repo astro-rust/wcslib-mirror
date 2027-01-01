@@ -198,12 +198,13 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): read all keywords that are always inherited, also after one that is not, such as `DATE-OBS` | not yet reported |
 | 2027-01-01 | `C/prj.c` | pcox2s(): solve points with y = 90 or -90 degrees, only x = 0 is the pole there | not yet reported |
 | 2027-01-01 | `C/spx.c`, `C/spx.h` | velofreq(), velowave(): return a status for a velocity beyond that of light | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcsbdx(): do not form a pointer beyond the first row of the array | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 183 changes to the library, 179 have a small standalone program that fails before the change and passes after
+- Of the 184 changes to the library, 180 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
-  two of the 179 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+  three of the 180 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new

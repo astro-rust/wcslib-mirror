@@ -454,13 +454,11 @@ int wcsidx(int nwcs, struct wcsprm **wcs, int alts[27])
 int wcsbdx(int nwcs, struct wcsprm **wcs, int type, short alts[1000][28])
 
 {
-  // End of the array.
-  short *ipend = alts[0] + (ptrdiff_t)(28*1000);
-  for (short *ip = alts[0]; ip < ipend; ip++) {
-    *ip = -1;
-  }
-
   for (int icol = 0; icol < 1000; icol++) {
+    for (int ialt = 0; ialt < 27; ialt++) {
+      alts[icol][ialt] = -1;
+    }
+
     alts[icol][27] = 0;
   }
 
