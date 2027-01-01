@@ -125,6 +125,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/prj.c` | COO: treat both poles alike for either sign of sigma | not yet reported |
 | 2027-01-01 | `C/prj.c` | cooset(): reject standard parallels at or beyond a pole | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): discard keywords that only resemble ijPCna or ijCDna | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): reject malformed records of DPja and DQia | not yet reported |
 
 ## How the fixes were checked
 

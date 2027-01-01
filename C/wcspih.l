@@ -93,7 +93,7 @@ ALT	[ A-Z]
 INTEGER	[+-]?[0-9]+
 FLOAT	[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eEdD][+-]?[0-9]+)?
 STRING	'([^'\n]|'')*'
-RECORD	'[^']*'
+RECORD	'[^'\n]*'
 FIELD	[a-zA-Z_][a-zA-Z_0-9.]*
 
 /* Inline comment syntax. */
@@ -2130,8 +2130,13 @@ static int wcspih_timepixr(double timepixr);
 	  BEGIN(ERROR);
 	}
 
-<RECEND>' {
+<RECEND>" "*' {
 	  BEGIN(COMMENT);
+	}
+
+<RECEND>. {
+	  errmsg = "invalid record value";
+	  BEGIN(ERROR);
 	}
 
 <COMMENT>{INLINE}$ {
