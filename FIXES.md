@@ -166,6 +166,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): assign DVERRa to the right representation if an alternate is absent | not yet reported |
 | 2027-01-01 | `C/dis.c` | disset(): identify the axes of a DSS distortion after wcssub() has changed their order | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): accept TNX and ZPX without a distortion again | none needed, as in 8.10 |
+| 2027-01-01 | `C/wcspih.l`, `C/wcshdr.c` | wcspih(): recognize DVERRa; wcshdo(): write it once | not yet reported |
 
 ## How the fixes were checked
 

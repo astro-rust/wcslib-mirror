@@ -2098,6 +2098,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
     }
 
     // DVERRa
+    if (idis == 1 && wcs->lin.dispre &&
+        wcs->lin.dispre->totdis == dis->totdis) continue;
     if (dis->totdis != 0.0) {
       snprintf(keyvalue, 96, "%20.2f", dis->totdis);
       snprintf(comment, 128, "Maximum combined distortion");

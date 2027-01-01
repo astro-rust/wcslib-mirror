@@ -1209,13 +1209,14 @@ static int wcspih_timepixr(double timepixr);
 	  BEGIN(CCCCCia);
 	}
 
-^DVERR	{
+^DVERR{ALT}"  " {
 	  valtype = FLOAT;
 	  distype = PRIOR;
 	  vptr    = &(distem.totdis);
 	
 	  keyname = "DVERRa";
-	  BEGIN(CCCCCCCa);
+	  sscanf(yytext, "DVERR%c", &a);
+	  BEGIN(VALUE);
 	}
 
 ^A_ORDER" " {
@@ -2894,10 +2895,20 @@ int wcspih_final(
     // (N.B. ndp[] and ndq[] are indexed by the alternate version code.)
     struct disprm *dispre = (*wcs+ialt)->lin.dispre;
     struct disprm *disseq = (*wcs+ialt)->lin.disseq;
-    if (dispre && dispre->ndp && disseq && disseq->ndp) {
+    if (dispre && disseq) {
       // Prior and sequent distortions co-exist in this representation;
       // ensure the latter gets DVERRa.
       disseq->totdis = dispre->totdis;
+    }
+
+    if (dispre && dispre->ndp == 0 && dispre->totdis != 0.0) {
+      // Was it only needed to store DVERRa?
+      int unused = 1;
+      for (int j = 0; j < (*wcs+ialt)->naxis; j++) {
+        if (dispre->dtype[j][0] || dispre->maxdis[j] != 0.0) unused = 0;
+      }
+
+      if (unused) lindist(1, &((*wcs+ialt)->lin), 0x0, 0);
     }
   }
 
