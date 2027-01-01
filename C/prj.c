@@ -3262,6 +3262,8 @@ int cypx2s(
   int stat[])
 
 {
+  const double tol = 1.0e-13;
+
   // Initialize.
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
@@ -3304,11 +3306,21 @@ int cypx2s(
   int    *statp  = stat;
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
     double eta = prj->w[3]*(*yp + prj->y0);
-    double t = atan2d(eta,1.0) + asind(eta*prj->pv[1]/sqrt(eta*eta+1.0));
+    double t = eta*prj->pv[1]/sqrt(eta*eta+1.0);
+
+    int istat = 0;
+    if (fabs(t) > 1.0+tol) {
+      // The line of projection misses the sphere.
+      t = 0.0;
+      istat = 1;
+      if (!status) status = PRJERR_BAD_PIX_SET("cypx2s");
+    } else {
+      t = atan2d(eta,1.0) + asind(t);
+    }
 
     for (int ix = 0; ix < mx; ix++, thetap += spt, statp++) {
       *thetap = t;
-      *statp  = 0;
+      *statp  = istat;
     }
   }
 

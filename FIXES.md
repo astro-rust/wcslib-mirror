@@ -119,6 +119,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): ignore WATi_000 | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): reject CD00i00j and PC00i00j with an axis number of zero | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): free the message for an invalid CUNITia | not yet reported |
+| 2027-01-01 | `C/prj.c` | cypx2s(): reject points beyond the image of the sphere | not yet reported |
 
 ## How the fixes were checked
 
