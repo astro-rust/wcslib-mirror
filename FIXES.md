@@ -151,6 +151,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcshdr.c` | wcstab(): check the range of PVi_1a, PVi_2a and PVi_3a | not yet reported |
 | 2027-01-01 | `C/dis.c` | dpkeyi(): limit the value to the range of int | not yet reported |
 | 2027-01-01 | `C/tab.c` | tabset(): allow for half an index interval in the extrema for M = 1 | not yet reported |
+| 2027-01-01 | `C/test/tfitshdr.out`, `C/wcsutil.c` | wcspih(), wcsbth(), fitshdr(): read exponents with the letter D | not yet reported |
 
 ## How the fixes were checked
 

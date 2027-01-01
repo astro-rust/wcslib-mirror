@@ -473,11 +473,28 @@ static const char *wcsutil_dot_to_locale(const char *inbuf, char *outbuf)
 }
 
 
+// Read a floating point number in FITS format.  The letter of the exponent may
+// be D, which scanf() doesn't recognize.
+static int wcsutil_scan(const char *inbuf, double *value)
+
+{
+  char ctmp[80];
+  strncpy(ctmp, inbuf, 79);
+  ctmp[79] = '\0';
+  for (char *cp = ctmp; *cp; cp++) {
+    if (*cp == 'D' || *cp == 'd') *cp = 'E';
+  }
+
+  // Allow for a multi-byte decimal point.
+  char ltmp[96];
+  return sscanf(wcsutil_dot_to_locale(ctmp, ltmp), "%lf", value) < 1;
+}
+
+
 int wcsutil_str2double(const char *buf, double *value)
 
 {
-  char ctmp[72];
-  return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value) < 1;
+  return wcsutil_scan(buf, value);
 }
 
 
@@ -488,8 +505,7 @@ int wcsutil_str2double2(const char *buf, double *value)
   value[1] = 0.0;
 
   // Get the integer part.
-  char ltmp[72];
-  if (sscanf(wcsutil_dot_to_locale(buf, ltmp), "%lf", value) < 1) {
+  if (wcsutil_scan(buf, value)) {
     return 1;
   }
   value[0] = floor(value[0]);
@@ -524,7 +540,7 @@ int wcsutil_str2double2(const char *buf, double *value)
 
     if (dptr+exp <= ctmp) {
       // There is only a fractional part.
-      return sscanf(wcsutil_dot_to_locale(buf, ctmp), "%lf", value+1) < 1;
+      return wcsutil_scan(buf, value+1);
     } else if (eptr <= dptr+exp+1) {
       // There is no fractional part.
       return 0;
@@ -539,7 +555,7 @@ int wcsutil_str2double2(const char *buf, double *value)
       cptr++;
     }
 
-    if (sscanf(wcsutil_dot_to_locale(ctmp, ltmp), "%lf", value+1) < 1) {
+    if (wcsutil_scan(ctmp, value+1)) {
       return 1;
     }
   }
