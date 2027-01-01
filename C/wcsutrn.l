@@ -109,6 +109,15 @@ static YY_DECL;
 	  bracket = 1;
 	}
 
+" "+/[A-Za-z] {
+	  // Preserve whitespace that denotes multiplication, i.e. following a
+	  // number or closing parenthesis.
+	  size_t len = strlen(unitstr);
+	  if (len && strchr(")0123456789", unitstr[len-1])) {
+	    strcat(unitstr, " ");
+	  }
+	}
+
 " "+	  // Discard leading whitespace.
 
 [^A-Za-z] {
