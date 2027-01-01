@@ -194,7 +194,11 @@ carry these modifications as of the dates given there, the dates of the commits.
 
 ## How the fixes were checked
 
-- Most fixes have a small standalone program that fails with the 8.10 release and passes with this branch.
+- Of the 176 changes to the library, 172 have a small standalone program that fails before the change and passes after
+  it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
+  two of the 172 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+- Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
+  matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
   line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, and `twcsfix.out`.
 - The Fortran tests pass before and after (run on macOS). The expected output has corrected values in `tunits.out` and
@@ -210,7 +214,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `wcsprm::lngtyp`, `lattyp` | Reset when `CTYPEia` changes from celestial to linear axes |
 | Linear latitude axis | One without a projection, such as `DEC`, may precede a projected pair; `wcsset()` succeeded but every transformation failed |
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
-| TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero; numbers in `WATi_m` may be separated by several blanks, they gave wrong coordinates, and a string with too many or incomplete numbers is refused; `WATi_m` of TNX and ZPX that are incomplete, or missing for one axis, are refused, they gave coordinates without the distortion; an unknown type of polynomial is refused |
+| TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero; numbers in `WATi_m` may be separated by several blanks, they gave wrong coordinates, and a string with too many or incomplete numbers is refused; a header in which the type in `WATi_m` cannot be read, for example because it is divided between two keyrecords, is refused, TNX gave coordinates without the distortion; `WATi_m` for one axis only are refused for either axis: with `WAT1_m` only they were before, with `WAT2_m` only the result depended on a variable that was not set, and TNX gave coordinates without the distortion; an unknown type of polynomial is refused |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
 | DSS | Plate solution keywords are ignored unless the solution is complete; correct in a header with more than two axes; `wcssub()` may change the order of the axes; with a third axis, refused if `CDi_ja` are given for the first two axes only, as the matrix is then singular; the coordinates were wrong by more than 100 degrees |
 | `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected; `DVERR` without a suffix creates the primary representation, as other keywords do, also if the header has alternates only |
