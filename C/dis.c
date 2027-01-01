@@ -1400,6 +1400,12 @@ int disx2p(
 
     // Determine a suitable test point for computing the gradient.
     for (int j = 0; j < naxis; j++) {
+      // An axis without distortion is known exactly.
+      if (dis->disp2x[j] == 0x0) {
+        delta[j] = 0.0;
+        continue;
+      }
+
       // Constrain the displacement.
       delta[j] /= 2.0;
       if (fabs(delta[j]) < 1.0e-6) {
@@ -1436,6 +1442,8 @@ int disx2p(
 
       // Compute the next approximation.
       for (int j = 0; j < naxis; j++) {
+        if (dis->disp2x[j] == 0x0) continue;
+
         rawcrd[j] += (discrd[j] - dcrd0[j]) *
                         (delta[j]/(dcrd1[j] - dcrd0[j]));
       }
@@ -1446,6 +1454,8 @@ int disx2p(
       memcpy(rcrd1, rawcrd, naxis*sizeof(double));
 
       for (int j = 0; j < naxis; j++) {
+        if (dis->disp2x[j] == 0x0) continue;
+
         rcrd1[j] += delta[j];
 
         // Compute discrd[] at the test point.
