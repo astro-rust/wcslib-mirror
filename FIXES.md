@@ -194,7 +194,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 
 ## How the fixes were checked
 
-- A small standalone program for each fix fails with the 8.10 release and passes with this branch.
+- Most fixes have a small standalone program that fails with the 8.10 release and passes with this branch.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
   line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, and `twcsfix.out`.
 - The Fortran tests pass before and after (run on macOS). The expected output has corrected values in `tunits.out` and
