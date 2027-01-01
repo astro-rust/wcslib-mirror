@@ -409,6 +409,12 @@ int datfix(struct wcsprm *wcs)
           mjd[1] = *wcsmjd - mjd[0];
         }
 
+        // The time will be rounded to 1ms.
+        if (86399999.5 <= mjd[1]*86400000.0) {
+          mjd[0] += 1.0;
+          mjd[1]  = 0.0;
+        }
+
         // Years 0000 to 9999.
         if (!(-678941.0 <= mjd[0] && mjd[0] <= 2973483.0)) {
           status = FIXERR_BAD_PARAM;
@@ -439,6 +445,7 @@ int datfix(struct wcsprm *wcs)
 
           // Round to 1ms.
           dd = 60000*(60*hour + minute) + (int)(1000*(sec+0.0005));
+          if (86399999 < dd) dd = 86399999;
           hour = dd / 3600000;
           dd -= 3600000 * hour;
           minute = dd / 60000;
