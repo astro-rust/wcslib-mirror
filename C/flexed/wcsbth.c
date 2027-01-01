@@ -50806,6 +50806,10 @@ case 417:
 YY_RULE_SETUP
 #line 2747 "wcsbth.l"
 {
+	  // If there is no keyvalue, then leave a blank to be reported by the
+	  // rules that expect one.
+	  if (yyleng == 72) yyless(71);
+	
 	  // Do checks on i, j, m, n, k.
 	  if (!(keytype & keysel)) {
 	    // Selection by keyword type.
@@ -50870,7 +50874,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 418:
 YY_RULE_SETUP
-#line 2810 "wcsbth.l"
+#line 2814 "wcsbth.l"
 {
 	  errmsg = "invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
@@ -50878,7 +50882,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 419:
 YY_RULE_SETUP
-#line 2815 "wcsbth.l"
+#line 2819 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -50893,7 +50897,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 420:
 YY_RULE_SETUP
-#line 2827 "wcsbth.l"
+#line 2831 "wcsbth.l"
 {
 	  errmsg = "an integer value was expected";
 	  BEGIN(ERROR);
@@ -50901,7 +50905,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 421:
 YY_RULE_SETUP
-#line 2832 "wcsbth.l"
+#line 2836 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -50921,7 +50925,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 422:
 YY_RULE_SETUP
-#line 2849 "wcsbth.l"
+#line 2853 "wcsbth.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -50929,7 +50933,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 423:
 YY_RULE_SETUP
-#line 2854 "wcsbth.l"
+#line 2858 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -50944,7 +50948,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 424:
 YY_RULE_SETUP
-#line 2866 "wcsbth.l"
+#line 2870 "wcsbth.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -50952,7 +50956,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 425:
 YY_RULE_SETUP
-#line 2871 "wcsbth.l"
+#line 2875 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -50996,7 +51000,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 426:
 YY_RULE_SETUP
-#line 2912 "wcsbth.l"
+#line 2916 "wcsbth.l"
 {
 	  errmsg = "a string value was expected";
 	  BEGIN(ERROR);
@@ -51007,7 +51011,7 @@ case 427:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2917 "wcsbth.l"
+#line 2921 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    // Do first-pass bookkeeping.
@@ -51130,7 +51134,7 @@ case 428:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3034 "wcsbth.l"
+#line 3038 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -51141,7 +51145,7 @@ case 429:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3039 "wcsbth.l"
+#line 3043 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -51152,7 +51156,7 @@ case 430:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3044 "wcsbth.l"
+#line 3048 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -51163,7 +51167,7 @@ case 431:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3049 "wcsbth.l"
+#line 3053 "wcsbth.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -51174,7 +51178,7 @@ case 432:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3054 "wcsbth.l"
+#line 3058 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -51195,7 +51199,7 @@ case 433:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3069 "wcsbth.l"
+#line 3073 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -51215,7 +51219,7 @@ YY_RULE_SETUP
 case 434:
 /* rule 434 can match eol */
 YY_RULE_SETUP
-#line 3085 "wcsbth.l"
+#line 3089 "wcsbth.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -51282,7 +51286,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 3117 "wcsbth.l"
+#line 3121 "wcsbth.l"
 {
 	  // End-of-input.
 	  if (ipass == 1) {
@@ -51355,10 +51359,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 435:
 YY_RULE_SETUP
-#line 3187 "wcsbth.l"
+#line 3191 "wcsbth.l"
 ECHO;
 	YY_BREAK
-#line 51362 "wcsbth.c"
+#line 51366 "wcsbth.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -52523,7 +52527,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 3187 "wcsbth.l"
+#line 3191 "wcsbth.l"
 
 
 /*----------------------------------------------------------------------------

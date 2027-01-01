@@ -2744,6 +2744,10 @@ static int wcsbth_timepixr(double timepixr);
 	}
 
 <VALUE>=" "+ {
+	  // If there is no keyvalue, then leave a blank to be reported by the
+	  // rules that expect one.
+	  if (yyleng == 72) yyless(71);
+	
 	  // Do checks on i, j, m, n, k.
 	  if (!(keytype & keysel)) {
 	    // Selection by keyword type.

@@ -1935,6 +1935,10 @@ static int wcspih_timepixr(double timepixr);
 	}
 
 <VALUE>=" "+ {
+	  // If there is no keyvalue, then leave a blank to be reported by the
+	  // rules that expect one.
+	  if (yyleng == 72) yyless(71);
+	
 	  // Do checks on i, j & m.
 	  if (99 < i || 99 < j || 99 < m) {
 	    if (relax & WCSHDR_reject) {
