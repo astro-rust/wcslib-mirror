@@ -1393,14 +1393,23 @@ int wcssub(
     if (dissrc) {
       disdst->naxis = *nsub;
 
-      // Distortion type and maximum distortion (but not total distortion).
+      // Distortion type and maximum distortion.
+      int ndis = 0;
       for (int j = 0; j < *nsub; j++) {
         if (axes[j] > 0) {
           int k = axes[j] - 1;
           strncpy(disdst->dtype[j], dissrc->dtype[k], 72);
           disdst->maxdis[j] = dissrc->maxdis[k];
+          if (dissrc->dtype[k][0]) ndis++;
         }
       }
+
+      // The total distortion is still valid if all distortions were kept.
+      for (int k = 0; k < naxis; k++) {
+        if (dissrc->dtype[k][0]) ndis--;
+      }
+
+      if (ndis == 0) disdst->totdis = dissrc->totdis;
 
       // DPja or DQia keyvalues.
       int ndp = 0;
