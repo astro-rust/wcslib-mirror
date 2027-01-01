@@ -1164,6 +1164,19 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
     return FIXERR_NO_CHANGE;
   }
 
+  if (wcs->lin.dispre || wcs->lin.disseq) {
+    // Distortions are defined relative to the original reference pixel.
+    wcs->cel.prj.bounds = bounds;
+    return wcserr_set(WCSERR_SET(FIXERR_BAD_COORD_TRANS),
+      "Cannot handle coordinate descriptions containing distortions");
+  }
+
+  if (wcs->cel.phi0 != 0.0 || wcs->cel.theta0 != 0.0) {
+    wcs->cel.prj.bounds = bounds;
+    return wcserr_set(WCSERR_SET(FIXERR_BAD_COORD_TRANS),
+      "Cannot handle a fiducial point other than (phi,theta) = (0,0)");
+  }
+
 
   // Compute the new reference pixel coordinates.
   double phi0 = (phimin + phimax) / 2.0;
@@ -1205,11 +1218,21 @@ int cylfix(const int naxis[], struct wcsprm *wcs)
   double lat = 90.0;
   (void)sphs2x(wcs->cel.euler, 1, 1, 1, 1, &lng, &lat, phi, theta);
 
-  wcs->crpix[wcs->lng] = pix[0][wcs->lng];
-  wcs->crpix[wcs->lat] = pix[0][wcs->lat];
+  // Any pixel axis may be coupled to the celestial axes via PCi_ja.
+  for (int j = 0; j < wcs->naxis; j++) {
+    wcs->crpix[j] = pix[0][j];
+  }
+
   wcs->crval[wcs->lng] = world[0][wcs->lng];
   wcs->crval[wcs->lat] = world[0][wcs->lat];
   wcs->lonpole = phi[0] - phi0;
+
+  // PVi_3a, if present, overrides LONPOLEa.
+  for (int k = 0; k < wcs->npv; k++) {
+    if (wcs->pv[k].i == wcs->lng+1 && wcs->pv[k].m == 3) {
+      wcs->pv[k].value = wcs->lonpole;
+    }
+  }
 
   wcs->flag = (wcs->flag == -WCSSET) ? 1 : 0;
   return wcsset(wcs);
