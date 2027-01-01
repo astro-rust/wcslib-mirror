@@ -155,6 +155,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsutil.c` | wcsutil_str2double2(): split negative numbers and negative exponents | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): ignore an incomplete DSS plate solution | not yet reported |
 | 2027-01-01 | `C/wcsbth.l`, `C/wcshdr.c`, `C/wcshdr.h`, `C/wcspih.l`, `Fortran/wcshdr.inc`, `Fortran/wcshdr_data.f` | wcspih(), wcsbth(): return a status of their own if wcsinit() fails | not yet reported |
+| 2027-01-01 | `C/wcstrig.c` | cosd(), sind(), sincosd(): allow for very large angles | not yet reported |
 
 ## How the fixes were checked
 

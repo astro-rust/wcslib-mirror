@@ -33,7 +33,7 @@ double cosd(double angle)
   int i;
 
   if (fmod(angle,90.0) == 0.0) {
-    i = abs((int)floor(angle/90.0 + 0.5))%4;
+    i = (int)fmod(fabs(floor(angle/90.0 + 0.5)), 4.0);
     switch (i) {
     case 0:
       return 1.0;
@@ -60,7 +60,7 @@ double sind(double angle)
   int i;
 
   if (fmod(angle,90.0) == 0.0) {
-    i = abs((int)floor(angle/90.0 - 0.5))%4;
+    i = (int)fmod(fabs(floor(angle/90.0 - 0.5)), 4.0);
     switch (i) {
     case 0:
       return 1.0;
@@ -87,7 +87,7 @@ void sincosd(double angle, double *s, double *c)
   int i;
 
   if (fmod(angle,90.0) == 0.0) {
-    i = abs((int)floor(angle/90.0 + 0.5))%4;
+    i = (int)fmod(fabs(floor(angle/90.0 + 0.5)), 4.0);
     switch (i) {
     case 0:
       *s = 0.0;
