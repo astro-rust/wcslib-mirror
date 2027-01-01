@@ -809,11 +809,6 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     z = wcs->obsgeo[2];
     double r2 = x*x + y*y;
 
-    if (r2 == 0.0 && z == 0.0) {
-      return wcserr_set(WCSERR_SET(FIXERR_BAD_PARAM),
-        "Observatory coordinates are at the geocentre");
-    }
-
     // Iterate over the value of zeta.
     double coslat, coslng, sinlat, sinlng;
     double n, rho, zeta = z;
@@ -830,6 +825,17 @@ int obsfix(int ctrl, struct wcsprm *wcs)
     double hgt = rho - n;
 
     if (havelbh < 7) {
+      // The geodetic coordinates may be indeterminate, e.g. at the geocentre.
+      // Use them only if they reproduce (x,y,z) to within 1 metre.
+      sincosd(lng, &sinlng, &coslng);
+      sincosd(lat, &sinlat, &coslat);
+      double dx = rho*coslng*coslat - x;
+      double dy = rho*sinlng*coslat - y;
+      double dz = (rho - n*e2)*sinlat - z;
+      if (!(dx*dx + dy*dy + dz*dz <= 1.0)) {
+        return FIXERR_NO_CHANGE;
+      }
+
       // One or more of the Geodetic elements was undefined.
       status = FIXERR_SUCCESS;
 
