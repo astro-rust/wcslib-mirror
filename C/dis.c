@@ -1371,6 +1371,9 @@ int disx2p(
     for (int j = 0; j < naxis; j++) {
       delta[j] = discrd[j] - dcrd0[j];
 
+      // Nothing to do for an axis without distortion.
+      if (dis->disp2x[j] == 0x0) continue;
+
       double dd;
       if (fabs(discrd[j]) < 1.0) {
         dd = delta[j];
@@ -1380,7 +1383,8 @@ int disx2p(
         dd = delta[j] / discrd[j];
       }
 
-      if (TOL < fabs(dd)) {
+      // (Also true if dd is NaN.)
+      if (!(fabs(dd) <= TOL)) {
         // No convergence yet on this axis.
         convergence = 0;
       }
