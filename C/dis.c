@@ -22,6 +22,7 @@
   $Id: dis.c,v 8.10 2026/09/27 05:44:33 mcalabre Exp $
 *===========================================================================*/
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -145,6 +146,10 @@ int dpkeyi(const struct dpkey *dp)
 
 {
   if (dp->type != 0) {
+    // Conversion is only defined for values within the range of int.
+    if (dp->value.f >= INT_MAX) return INT_MAX;
+    if (dp->value.f <= INT_MIN) return INT_MIN;
+    if (isnan(dp->value.f)) return 0;
     return (int)dp->value.f;
   }
 
