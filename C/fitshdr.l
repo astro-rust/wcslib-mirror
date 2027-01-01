@@ -511,16 +511,17 @@ const char *fitshdr_errmsg[] = {
 	  BEGIN(COMMENT);
 	}
 
-<COMMENT>.* {
+<COMMENT>.*$ {
 	  strncpy(kptr->comment, yytext, 84);
 	  nullfill(kptr->comment, 84);
 	  BEGIN(FLUSH);
 	}
 
-<ERROR>.* {
+<ERROR>.*$ {
 	  if (!continuation) kptr->type = -abs(kptr->type);
 	
-	  snprintf(kptr->comment, 84, "%.80s", yyextra->hdr-80);
+	  // The scanner may have read ahead.
+	  snprintf(kptr->comment, 84, "%.80s", header + 80*keyno);
 	  kptr->comment[80] = '\0';
 	  nullfill(kptr->comment+80, 4);
 	
