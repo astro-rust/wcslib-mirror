@@ -168,6 +168,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsset(): accept TNX and ZPX without a distortion again | none needed, as in 8.10 |
 | 2027-01-01 | `C/wcspih.l`, `C/wcshdr.c` | wcspih(): recognize DVERRa; wcshdo(): write it once | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcssub(): keep the total distortion if all distortions are kept | not yet reported |
+| 2027-01-01 | `C/wcshdr.c` | wcshdo(): skip parameters of an axis that does not exist | not yet reported |
 
 ## How the fixes were checked
 
@@ -204,7 +205,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | Strings in headers | A string without a closing quote ends with its keyrecord |
 | `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
 | `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers |
-| `wcshdo()` | Writes `OBSGEO-H` (was a second `OBSGEO-L`); writes some TPV, TPU, and SIP distortions as TPD |
+| `wcshdo()` | Writes `OBSGEO-H` (was a second `OBSGEO-L`); writes some TPV, TPU, and SIP distortions as TPD; omits parameters of an axis that does not exist |
 | `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
 | `wcssptr()` | Scales `CDi_ja`; ignores `VELREF` for a translation to VELO |
 | `cylfix()` | Keeps the sky position of every pixel; distortions and a non-default fiducial point are an error |

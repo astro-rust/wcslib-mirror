@@ -892,6 +892,10 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   // Parameter values.
   if (dofmt) strncpy(format, "%20.12G", 16);
   for (int k = 0; k < wcs->npv; k++) {
+    // Skip a parameter of an axis that does not exist, such as of the latitude
+    // axis (i == 0) if there is none.
+    if (wcs->pv[k].i < 1 || naxis < wcs->pv[k].i) continue;
+
     wcsutil_double2str(keyvalue, 96, format, (wcs->pv[k]).value);
     if ((wcs->pv[k]).i == (wcs->lng + 1)) {
       switch ((wcs->pv[k]).m) {
@@ -944,6 +948,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
   }
 
   for (int k = 0; k < wcs->nps; k++) {
+    if (wcs->ps[k].i < 1 || naxis < wcs->ps[k].i) continue;
+
     snprintf(keyvalue, 96, "'%s'", (wcs->ps[k]).value);
     wcshdo_util(ctrl, "PS", "S", WCSHDO_PVn_ma, "PS", wcs->ps[k].i, -1,
       wcs->ps[k].m, alt, colnum, colax, keyvalue,
