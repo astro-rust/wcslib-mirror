@@ -382,7 +382,13 @@ int celset(struct celprm *cel)
         cel->latpreq = 1;
       }
 
-      if (fabs(latp-latp1) < fabs(latp-latp2)) {
+      // Choose latp2 if both are equally near to LATPOLEa, allowing for
+      // rounding error, which would otherwise decide.
+      double d1 = fabs(latp-latp1);
+      double d2 = fabs(latp-latp2);
+      int tie = cel->latpreq == 1 && fabs(latp1-latp2) > tol && fabs(d1-d2) < tol;
+
+      if (d1 < d2 && !tie) {
         if (fabs(latp1) < 90.0+tol) {
           latp = latp1;
         } else {

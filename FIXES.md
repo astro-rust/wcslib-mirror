@@ -186,6 +186,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject an unknown type of polynomial in WATi_m | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write the parameters of TPV with the keywords for tables | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject TNX and ZPX in a header with one axis | not yet reported |
+| 2027-01-01 | `C/cel.c` | celset(): choose the same native pole on all platforms if two solutions are equally near LATPOLEa | not yet reported |
 
 ## How the fixes were checked
 
@@ -218,6 +219,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `CUBEFACE` | NaN is an invalid face number, it was taken for face 0 on some systems; the status found before for other axes is kept |
 | PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN |
 | Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated |
+| `LATPOLEa` | If two latitudes of the native pole are equally near to it, such as with CAR, `LATPOLE = 0`, and a negative `CRVAL2`, rounding error chose one of them, so the map could be turned by 180 degrees on another platform. Now it is always the one with the minus sign in equation (8) of WCS Paper II, `u - v` in `celset()`, which 8.10 takes if the distances are computed as equal: the northern one if `LONPOLEa` is 180 degrees from `phi_0`, the southern one if it equals `phi_0`. This is a choice, the paper does not treat the case |
 | `CRDERia`, `CSYERia` | Converted to degrees or SI units together with the axis |
 | Units | Dimensions of V, F, H, T, G, and Wb corrected; `ohm` is translated to `Ohm`, not the reverse; a blank that denotes multiplication is kept; offset of `ln()` to `log()` corrected |
 | `JDREF` | Read by `wcspih()` and `wcsbth()`; it was ignored |
