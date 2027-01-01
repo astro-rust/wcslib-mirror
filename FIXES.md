@@ -197,12 +197,13 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): let the keyword of a column, such as `RFRQna`, override that of the image header, such as `RESTFRQa`, in any order | not yet reported |
 | 2027-01-01 | `C/wcsbth.l` | wcsbth(): read all keywords that are always inherited, also after one that is not, such as `DATE-OBS` | not yet reported |
 | 2027-01-01 | `C/prj.c` | pcox2s(): solve points with y = 90 or -90 degrees, only x = 0 is the pole there | not yet reported |
+| 2027-01-01 | `C/spx.c`, `C/spx.h` | velofreq(), velowave(): return a status for a velocity beyond that of light | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 182 changes to the library, 178 have a small standalone program that fails before the change and passes after
+- Of the 183 changes to the library, 179 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
-  two of the 178 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+  two of the 179 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
@@ -236,7 +237,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | Quad-cubes (TSC, CSC, QSC) | Correct for several x with the same y on the polar faces |
 | `CUBEFACE` | NaN is an invalid face number, it was taken for face 0 on some systems; the status found before for other axes is kept |
 | PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN; points with y = 90 or -90 degrees in PCO have their own position, all were given that of the pole with status 0; with bounds checking, which is on by default, those outside the map have status 1, for example x = 180 |
-| Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated |
+| Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated; a relativistic velocity greater than that of light gives NaN with an error status, it was NaN with status 0. This changes a documented statement: `spx.h` allowed "velocities greater than the speed of light" without naming a kind, now only radio and optical ones |
 | `LATPOLEa` | If two latitudes of the native pole are equally near to it, such as with CAR, `LATPOLE = 0`, and a negative `CRVAL2`, rounding error chose one of them, so the map could be turned by 180 degrees on another platform. Now it is always the one with the minus sign in equation (8) of WCS Paper II, `u - v` in `celset()`, which 8.10 takes if the distances are computed as equal: the northern one if `LONPOLEa` is 180 degrees from `phi_0`, the southern one if it equals `phi_0`. This is a choice, the paper does not treat the case |
 | `CRDERia`, `CSYERia` | Converted to degrees or SI units together with the axis |
 | Units | Dimensions of V, F, H, T, G, and Wb corrected; `ohm` is translated to `Ohm`, not the reverse; a blank that denotes multiplication is kept; offset of `ln()` to `log()` corrected |

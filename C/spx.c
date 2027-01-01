@@ -526,7 +526,13 @@ int velofreq(
     double s = C + *velop;
     if (s != 0.0) {
       *freqp = restfrq*sqrt((C - *velop)/s);
-      *(statp++) = 0;
+      if (isnan(*freqp)) {
+        // The square root is not real beyond the speed of light.
+        *(statp++) = 1;
+        status = SPXERR_BAD_INSPEC_COORD;
+      } else {
+        *(statp++) = 0;
+      }
     } else {
       *(statp++) = 1;
       status = SPXERR_BAD_INSPEC_COORD;
@@ -677,7 +683,13 @@ int velowave(
     double s = C - *velop;
     if (s != 0.0) {
       *wavep = restwav*sqrt((C + *velop)/s);
-      *(statp++) = 0;
+      if (isnan(*wavep)) {
+        // The square root is not real beyond the speed of light.
+        *(statp++) = 1;
+        status = SPXERR_BAD_INSPEC_COORD;
+      } else {
+        *(statp++) = 0;
+      }
     } else {
       *(statp++) = 1;
       status = SPXERR_BAD_INSPEC_COORD;

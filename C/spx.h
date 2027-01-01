@@ -132,9 +132,14 @@
 * ------------------
 * The input spectral values are only checked for values that would result
 * in floating point exceptions.  In particular, negative frequencies and
-* wavelengths are allowed, as are velocities greater than the speed of
-* light.  The same is true for the spectral parameters - rest frequency and
-* wavelength.
+* wavelengths are allowed, as are radio and optical velocities greater than
+* the speed of light.  Negative values are also allowed for the spectral
+* parameters - rest frequency and wavelength.
+*
+* A relativistic velocity greater than the speed of light has no frequency or
+* wavelength.  velofreq(), velowave(), and veloawav() return NaN for it with an
+* error status, but specx() returns NaN with a status of 0 for such a value of
+* type VELO or BETA.
 *
 * Accuracy:
 * ---------
