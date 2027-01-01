@@ -790,6 +790,11 @@ int wcssub(
     *nsub = naxis;
   }
 
+  if (axes == 0x0 && naxis < *nsub) {
+    return wcserr_set(WCSERR_SET(WCSERR_BAD_SUBIMAGE),
+      "Cannot extract the first %d axes of %d", *nsub, naxis);
+  }
+
   // Allocate enough temporary storage to hold either axes[] xor map[].  Each
   // element of axes[] may add a new axis, and each input axis may be selected
   // once, whether by number or by type.

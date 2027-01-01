@@ -312,7 +312,8 @@
 *                       input image; the number of axes will be returned if
 *                       nsub != 0x0.  axes itself (the pointer) may be set to
 *                       zero to indicate the first *nsub axes in their
-*                       original order.
+*                       original order, *nsub must then not exceed the number
+*                       of axes in the input image.
 *
 *                       Set both nsub (or *nsub) and axes to zero to do a deep
 *                       copy of one wcsprm struct to another.

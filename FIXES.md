@@ -203,12 +203,13 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcslimits.h`, the files of `C` with a table of messages, status values, or units, `C/GNUmakefile`, `C/test/twcsfix.out`, `C/test/twcssub.out` | Prevention, not a fault that 8.10 can show: `WCSLIB_TABLE_CHECK()` stops the compilation if one of 25 tables does not have the number of entries that its index allows. It found `fix_linerr[]` in `C/wcsfix.c`, which had no entry for `LINERR_BAD_PARAM`; `cylfix()` cannot reach the entries that were wrong | not yet reported |
 | 2027-01-01 | `C/GNUmakefile`, `C/test/fuzzhdr.c` | Prevention, the library is unchanged: `make fuzz` feeds the header parsers and the functions behind them with random variations of the test headers, while AddressSanitizer and UndefinedBehaviorSanitizer watch. It needs clang with libFuzzer and is not part of `make check` | not yet reported |
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l`, `C/fitshdr.l`, `C/tab.c` | Return an error if memory runs out in the scanners, such as `wcsbth()` and `wcsulexe()`, and in `tabs2x()`; they crashed or returned success | not yet reported |
+| 2027-01-01 | `C/wcs.c`, `C/wcs.h`, `C/test/twcssub.out` | wcssub(): return an error if `axes` is a null pointer and `*nsub` exceeds the number of axes | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 185 changes to the library, 181 have a small standalone program that fails before the change and passes after
+- Of the 186 changes to the library, 182 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
-  three of the 181 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+  three of the 182 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - Not counted are three changes that prevent faults and have no program: the check of the arguments of messages, that of
@@ -265,6 +266,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `obsfix()` | No change if the geodetic coordinates cannot be determined from `OBSGEO-[XYZ]`, such as at the geocentre; it gave NaN |
 | `unitfix()` | Reports only the units that changed; the message ends with the closing quote |
 | `wcshdo()` for tables | Returns status 5 and no header if a keyword would have more than eight characters, for example `PV2_10A` in column 100, or for an axis above 9 of an image array or a column above 999; the keyword was cut and then belonged to another column, parameter, or representation |
+| `wcssub()` | With a null pointer for `axes`, a `*nsub` above the number of axes is an error, status 12; it read memory beyond an array |
 
 Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
 7 of 699: five use a singular matrix, one expects the old celestial axis types, and one compares the text of the
