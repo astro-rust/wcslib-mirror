@@ -44040,9 +44040,10 @@ int wcspih_final(
         wctrl[m] = (int)wval;
       }
 
-      // The order in x and y, and the type of cross terms, determine the
-      // number of coefficients.
-      if (wctrl[1] < 0 || 99 < wctrl[1] ||
+      // The type of polynomial must be known.  The order in x and y, and the
+      // type of cross terms, determine the number of coefficients.
+      if (wctrl[0] < 1 ||  3 < wctrl[0] ||
+          wctrl[1] < 0 || 99 < wctrl[1] ||
           wctrl[2] < 0 || 99 < wctrl[2] ||
           wctrl[3] < 0 ||  2 < wctrl[3]) {
         return WCSHDRERR_PARSER;
