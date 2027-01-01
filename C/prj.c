@@ -8617,16 +8617,17 @@ int xphs2x(
       }
     }
 
-    // phi is also recomputed from chi to avoid rounding problems.
-    chi += 180.0;
+    // Keep the facet and its offset on the same side of each meridian.
+    // Adding 180 degrees here can round a longitude below 180 up to 360.
     psi = fmod(chi, 90.0);
+    if (psi < 0.0) psi += 90.0;
 
     double *xp = x + rowoff;
     double *yp = y + rowoff;
     for (int itheta = 0; itheta < mtheta; itheta++) {
-      // y[] is used to hold phi (rounded).
+      // y[] is used to hold the normalized longitude.
       *xp = psi;
-      *yp = chi - 180.0;
+      *yp = chi;
       xp += rowlen;
       yp += rowlen;
     }
