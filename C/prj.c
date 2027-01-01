@@ -8029,8 +8029,8 @@ int hpxset(struct prjprm *prj)
     return PRJERR_BAD_PARAM_SET("hpxset");
   }
 
-  prj->m = ((int)(prj->pv[1]+0.5))%2;
-  prj->n = ((int)(prj->pv[2]+0.5))%2;
+  prj->m = fmod(floor(prj->pv[1]+0.5), 2.0) != 0.0;
+  prj->n = fmod(floor(prj->pv[2]+0.5), 2.0) != 0.0;
 
   if (prj->r0 == 0.0) {
     prj->r0 = R2D;
