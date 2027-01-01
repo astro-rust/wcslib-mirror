@@ -169,6 +169,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l`, `C/wcshdr.c` | wcspih(): recognize DVERRa; wcshdo(): write it once | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcssub(): keep the total distortion if all distortions are kept | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): skip parameters of an axis that does not exist | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): allow for more than two axes in the translation of DSS | not yet reported |
 
 ## How the fixes were checked
 
@@ -187,7 +188,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
 | TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
-| DSS | Plate solution keywords are ignored unless the solution is complete; `wcssub()` may change the order of the axes |
+| DSS | Plate solution keywords are ignored unless the solution is complete; correct in a header with more than two axes; `wcssub()` may change the order of the axes |
 | `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected |
 | Polynomial distortions | Negative and fractional powers, and terms at a coordinate of zero, are evaluated; an undefined power is an error |
 | Inverse of a distortion | An iteration that diverges to NaN is an error |

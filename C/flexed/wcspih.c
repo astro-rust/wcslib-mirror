@@ -43802,13 +43802,25 @@ int wcspih_final(
     double X0 = (A2*B3 - A3*B1) / (A1*B1 - A2*B2);
     double Y0 = (A3*B2 - A1*B3) / (A1*B1 - A2*B2);
 
+    int naxis = wcsp->naxis;
+    if ((wcsp->altlin & 3) == 2) {
+      // Keep CDi_ja of any other axes as PCi_ja.
+      for (int i = 2; i < naxis; i++) {
+        for (int j = 0; j < naxis; j++) {
+          wcsp->pc[i*naxis+j] = wcsp->cd[i*naxis+j];
+        }
+
+        wcsp->cdelt[i] = 1.0;
+      }
+    }
+
     wcsp->crpix[0] = (Xc - X0)/Rx - (CNPIX1 - 0.5);
     wcsp->crpix[1] = (Yc + Y0)/Ry - (CNPIX2 - 0.5);
 
     wcsp->pc[0] =  A1*Rx/S;
     wcsp->pc[1] = -A2*Ry/S;
-    wcsp->pc[2] = -B2*Rx/S;
-    wcsp->pc[3] =  B1*Ry/S;
+    wcsp->pc[naxis]   = -B2*Rx/S;
+    wcsp->pc[naxis+1] =  B1*Ry/S;
     wcsp->altlin = 1;
 
     wcsp->cdelt[0] = -S/3600.0;
@@ -43825,10 +43837,9 @@ int wcspih_final(
     snprintf(wcsp->wcsname, 72, "DSS PLATEID %.4s", (char *)(dsstmp+13));
 
     // Erase the approximate WCS provided in modern DSS headers.
-    wcsp->cd[0] = 0.0;
-    wcsp->cd[1] = 0.0;
-    wcsp->cd[2] = 0.0;
-    wcsp->cd[3] = 0.0;
+    for (int k = 0; k < naxis*naxis; k++) {
+      wcsp->cd[k] = 0.0;
+    }
 
   } else if (distran & WAT) {
     // TNX and ZPX don't have alternates, nor axis mapping.
