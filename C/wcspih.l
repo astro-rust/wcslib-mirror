@@ -167,7 +167,7 @@ struct wcspih_extra {
 
 // Internal helper functions.
 static YY_DECL;
-static int wcspih_final(int ndp[], int ndq[], int distran, double dsstmp[],
+static int wcspih_final(int ndq[], int distran, double dsstmp[],
              char *wat[], int *nwcs, struct wcsprm **wcs);
 static int wcspih_init1(int naxis, int alts[], int dpq[], int npv[],
              int nps[], int ndp[], int ndq[], int auxprm, int distran,
@@ -2538,7 +2538,7 @@ static int wcspih_timepixr(double timepixr);
 	        "keyrecords.\n", nother, (nother==1)?"":"s");
 	    }
 	
-	    status = wcspih_final(ndp, ndq, distrns, dsstmp, wat, nwcs, wcs);
+	    status = wcspih_final(ndq, distrns, dsstmp, wat, nwcs, wcs);
 	    free(watstr);
 	    return status;
 	  }
@@ -2875,7 +2875,6 @@ int wcspih_timepixr(double timepixr)
 *---------------------------------------------------------------------------*/
 
 int wcspih_final(
-  int ndp[],
   int ndq[],
   int distran,
   double dsstmp[],
@@ -2892,10 +2891,13 @@ int wcspih_final(
        return status;
     }
 
-    if (ndp[ialt] && ndq[ialt]) {
+    // (N.B. ndp[] and ndq[] are indexed by the alternate version code.)
+    struct disprm *dispre = (*wcs+ialt)->lin.dispre;
+    struct disprm *disseq = (*wcs+ialt)->lin.disseq;
+    if (dispre && dispre->ndp && disseq && disseq->ndp) {
       // Prior and sequent distortions co-exist in this representation;
       // ensure the latter gets DVERRa.
-      (*wcs+ialt)->lin.disseq->totdis = (*wcs+ialt)->lin.dispre->totdis;
+      disseq->totdis = dispre->totdis;
     }
   }
 
