@@ -1080,6 +1080,10 @@
 *
 *   - Keyword order will almost certainly be changed.
 *
+* The keywords for binary tables and pixel lists can become too long for FITS,
+* e.g. "1V100_10A" for PV1_10A in column 100.  There is no other form for
+* them.  wcshdo() then returns an error and no header.
+*
 * Keywords can be translated between the image array, binary table, and pixel
 * lists forms by manipulating the colnum or colax[] members of the wcsprm
 * struct.

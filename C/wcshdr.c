@@ -2127,6 +2127,16 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
 
   if (status == WCSHDRERR_MEMORY) {
     wcserr_set(WCSHDR_ERRMSG(status));
+
+  } else if (status == WCSERR_BAD_PARAM) {
+    // wcshdo_util() left the keyword in place of the next keyrecord.
+    wcserr_set(WCSERR_SET(status),
+      "No valid keyword for a table, %s is too long or has an invalid axis "
+      "or column number", *header + (ptrdiff_t)(80*(*nkeyrec)));
+
+    free(*header);
+    *header  = 0x0;
+    *nkeyrec = 0;
   }
   return status;
 }
@@ -2354,6 +2364,25 @@ static void wcshdo_util(
     } else {
       snprintf(keyword, 32, "%s%c", pikey, alt);
     }
+  }
+
+  // The keyword must not be cut, as it would then be that of another column,
+  // parameter, or coordinate representation.  In a table, the axis number has
+  // one digit for an image array, and there are no more than 999 columns.
+  int valid = (strlen(keyword) <= 8);
+  if (btcol) {
+    if (9 < i || 9 < j || btcol < 1 || 999 < btcol) valid = 0;
+  } else if (plcol && plcol[0]) {
+    if (i > 0 && (plcol[i-1] < 1 || 999 < plcol[i-1])) valid = 0;
+    if (j > 0 && (plcol[j-1] < 1 || 999 < plcol[j-1])) valid = 0;
+    if (plcol[0] < 1 || 999 < plcol[0]) valid = 0;
+  }
+
+  if (!valid) {
+    // For the error message in wcshdo().
+    snprintf(*header + (ptrdiff_t)(80*(*nkeyrec)), 81, "%s", keyword);
+    *status = WCSERR_BAD_PARAM;
+    return;
   }
 
   // Double-up single-quotes in string keyvalues.

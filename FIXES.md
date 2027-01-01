@@ -188,6 +188,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject TNX and ZPX in a header with one axis | not yet reported |
 | 2027-01-01 | `C/cel.c` | celset(): choose the same native pole on all platforms if two solutions are equally near LATPOLEa | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcscompare(): match tiles only if the offset is finite | not yet reported |
+| 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): return an error for a table keyword that does not exist | not yet reported |
 
 ## How the fixes were checked
 
@@ -237,6 +238,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `datfix()` | A date without a time no longer takes that of the preceding date; dates that do not exist, invalid times, and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
 | `obsfix()` | No change if the geodetic coordinates cannot be determined from `OBSGEO-[XYZ]`, such as at the geocentre; it gave NaN |
 | `unitfix()` | Reports only the units that changed; the message ends with the closing quote |
+| `wcshdo()` for tables | Returns status 5 and no header if a keyword would have more than eight characters, for example `PV2_10A` in column 100, or for an axis above 9 of an image array or a column above 999; the keyword was cut and then belonged to another column, parameter, or representation |
 
 Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
 7 of 699: five use a singular matrix, one expects the old celestial axis types, and one compares the text of the
