@@ -208,7 +208,13 @@ const char *fitshdr_errmsg[] = {
 	  // Illegal END keyrecord.
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYREC;
-	  BEGIN(VALUE);
+	  if (yyleng == 80) {
+	    // Null keyvalue without a comment.
+	    yyless(79);
+	    BEGIN(INLINE);
+	  } else {
+	    BEGIN(VALUE);
+	  }
 	}
 
 ^END" "{5} {
@@ -220,7 +226,13 @@ const char *fitshdr_errmsg[] = {
 
 ^{KEYWORD}=" "+ {
 	  strncpy(kptr->keyword, yytext, 8);
-	  BEGIN(VALUE);
+	  if (yyleng == 80) {
+	    // Null keyvalue without a comment.
+	    yyless(79);
+	    BEGIN(INLINE);
+	  } else {
+	    BEGIN(VALUE);
+	  }
 	}
 
 ^CONTINUE"  "+{STRING} {
@@ -252,7 +264,13 @@ const char *fitshdr_errmsg[] = {
 	  // Illegal keyword, carry on regardless.
 	  strncpy(kptr->keyword, yytext, 8);
 	  kptr->status |= FITSHDR_KEYWORD;
-	  BEGIN(VALUE);
+	  if (yyleng == 80) {
+	    // Null keyvalue without a comment.
+	    yyless(79);
+	    BEGIN(INLINE);
+	  } else {
+	    BEGIN(VALUE);
+	  }
 	}
 
 ^.{8}	{
