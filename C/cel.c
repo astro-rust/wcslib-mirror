@@ -354,7 +354,10 @@ int celset(struct celprm *cel)
         }
 
         u = atan2d(y,x);
-        v = acosd(slz);
+
+        // Equivalent to v = acosd(slz), but accurate also for lat0 near a pole.
+        double w = (clat0 - cthe0*sphip)*(clat0 + cthe0*sphip);
+        v = (w > 0.0) ? atan2d(sqrt(w), slat0) : ((slz > 0.0) ? 0.0 : 180.0);
       }
     }
 
