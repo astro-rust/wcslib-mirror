@@ -83,7 +83,7 @@ const int fix_wcserr[] = {
 static const int WCSSET = 137;		// Matching wcs.c
 
 // Convenience macro for invoking wcserr_set().
-#define WCSFIX_ERRMSG(status) WCSERR_SET(status), wcsfix_errmsg[status]
+#define WCSFIX_ERRMSG(status) WCSERR_SET(status), "%s", wcsfix_errmsg[status]
 
 //----------------------------------------------------------------------------
 

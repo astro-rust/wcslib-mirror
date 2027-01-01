@@ -71,7 +71,7 @@ static void wcshdo_util(int, const char [], const char [], int, const char [],
   int *);
 
 // Convenience macro for invoking wcserr_set().
-#define WCSHDR_ERRMSG(status) WCSERR_SET(status), wcshdr_errmsg[status]
+#define WCSHDR_ERRMSG(status) WCSERR_SET(status), "%s", wcshdr_errmsg[status]
 
 //----------------------------------------------------------------------------
 

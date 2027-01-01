@@ -79,7 +79,7 @@ static int tpd9(DISP2X_ARGS);
 #define I_NDPARM  2	// No. of parameters in dparm[], excl. work space.
 
 // Convenience macro for invoking wcserr_set().
-#define DIS_ERRMSG(status) WCSERR_SET(status), dis_errmsg[status]
+#define DIS_ERRMSG(status) WCSERR_SET(status), "%s", dis_errmsg[status]
 
 //----------------------------------------------------------------------------
 

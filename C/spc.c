@@ -76,7 +76,7 @@ const int spc_spxerr[] = {
 };
 
 // Convenience macro for invoking wcserr_set().
-#define SPC_ERRMSG(status) WCSERR_SET(status), spc_errmsg[status]
+#define SPC_ERRMSG(status) WCSERR_SET(status), "%s", spc_errmsg[status]
 
 
 #define C 2.99792458e8

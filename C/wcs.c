@@ -133,7 +133,7 @@ static int wcs_fletcher32(int chksum, const void *data, size_t len);
 static void wcsmix_err(const struct wcsprm *src, struct wcsprm *dst);
 
 // Convenience macro for invoking wcserr_set().
-#define WCS_ERRMSG(status) WCSERR_SET(status), wcs_errmsg[status]
+#define WCS_ERRMSG(status) WCSERR_SET(status), "%s", wcs_errmsg[status]
 
 #ifndef signbit
 #define signbit(X) ((X) < 0.0 ? 1 : 0)
@@ -2925,7 +2925,7 @@ int wcsset(struct wcsprm *wcs)
 
         if (wcs->cdelt[i] == 0.0) {
           return wcserr_set(WCSERR_SET(WCSERR_SINGULAR_MTX),
-            "Singular transformation matrix, CDELT%d is zero", i+1);
+            "Singular transformation matrix, CDELT%d is zero", (int)i+1);
         }
         double lambda = wcs->cdelt[j]/wcs->cdelt[i];
 

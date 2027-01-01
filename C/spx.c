@@ -40,7 +40,7 @@ const char *spx_errmsg[] = {
   "One or more of the inspec coordinates were invalid"};
 
 // Convenience macro for invoking wcserr_set().
-#define SPX_ERRMSG(status) WCSERR_SET(status), spx_errmsg[status]
+#define SPX_ERRMSG(status) WCSERR_SET(status), "%s", spx_errmsg[status]
 
 #define C 2.99792458e8
 #define h 6.6260755e-34

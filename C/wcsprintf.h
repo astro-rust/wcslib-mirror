@@ -147,9 +147,21 @@ extern "C" {
     wcsprintf("%s0x0%s", (str1), (str2)); \
   }
 
+// Have the compiler check the arguments of functions that take a printf()
+// format, m being the position of the format in the argument list, and n that
+// of the first argument it applies to.  GNU C extension, also understood by
+// clang; empty for other compilers.  (Also in wcserr.h.)
+#ifndef WCSLIB_PRINTF
+#ifdef __GNUC__
+#define WCSLIB_PRINTF(m, n) __attribute__((__format__(__printf__, m, n)))
+#else
+#define WCSLIB_PRINTF(m, n)
+#endif
+#endif
+
 int wcsprintf_set(FILE *wcsout);
-int wcsprintf(const char *format, ...);
-int wcsfprintf(FILE *stream, const char *format, ...);
+int wcsprintf(const char *format, ...) WCSLIB_PRINTF(1, 2);
+int wcsfprintf(FILE *stream, const char *format, ...) WCSLIB_PRINTF(2, 3);
 const char *wcsprintf_buf(void);
 
 #ifdef __cplusplus

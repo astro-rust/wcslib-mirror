@@ -58,7 +58,7 @@ const int lin_diserr[] = {
 static const int LINSET = 137;
 
 // Convenience macro for invoking wcserr_set().
-#define LIN_ERRMSG(status) WCSERR_SET(status), lin_errmsg[status]
+#define LIN_ERRMSG(status) WCSERR_SET(status), "%s", lin_errmsg[status]
 
 //----------------------------------------------------------------------------
 

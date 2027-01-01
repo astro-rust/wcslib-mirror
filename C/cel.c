@@ -55,7 +55,7 @@ const int cel_prjerr[] = {
 static const int CELSET = 137;
 
 // Convenience macro for invoking wcserr_set().
-#define CEL_ERRMSG(status) WCSERR_SET(status), cel_errmsg[status]
+#define CEL_ERRMSG(status) WCSERR_SET(status), "%s", cel_errmsg[status]
 
 //----------------------------------------------------------------------------
 

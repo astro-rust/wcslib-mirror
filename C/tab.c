@@ -47,7 +47,7 @@ const char *tab_errmsg[] = {
 static const int TABSET = 137;
 
 // Convenience macro for invoking wcserr_set().
-#define TAB_ERRMSG(status) WCSERR_SET(status), tab_errmsg[status]
+#define TAB_ERRMSG(status) WCSERR_SET(status), "%s", tab_errmsg[status]
 
 // Helper function used only by tabset().
 static void tabwork_free(struct tabprm *);

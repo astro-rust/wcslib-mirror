@@ -240,6 +240,18 @@
 extern "C" {
 #endif
 
+// Have the compiler check the arguments of functions that take a printf()
+// format, m being the position of the format in the argument list, and n that
+// of the first argument it applies to.  GNU C extension, also understood by
+// clang; empty for other compilers.  (Also in wcsprintf.h.)
+#ifndef WCSLIB_PRINTF
+#ifdef __GNUC__
+#define WCSLIB_PRINTF(m, n) __attribute__((__format__(__printf__, m, n)))
+#else
+#define WCSLIB_PRINTF(m, n)
+#endif
+#endif
+
 struct wcserr {
   int  status;			// Status code for the error.
   int  line_no;			// Line number where the error occurred.
@@ -263,7 +275,8 @@ int wcserr_clear(struct wcserr **err);
 // INTERNAL USE ONLY -------------------------------------------------------
 
 int wcserr_set(struct wcserr **err, int status, const char *function,
-  const char *file, int line_no, const char *format, ...);
+  const char *file, int line_no, const char *format, ...)
+  WCSLIB_PRINTF(6, 7);
 
 int wcserr_copy(const struct wcserr *src, struct wcserr *dst);
 

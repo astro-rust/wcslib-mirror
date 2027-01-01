@@ -199,6 +199,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/prj.c` | pcox2s(): solve points with y = 90 or -90 degrees, only x = 0 is the pole there | not yet reported |
 | 2027-01-01 | `C/spx.c`, `C/spx.h` | velofreq(), velowave(): return a status for a velocity beyond that of light | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcsbdx(): do not form a pointer beyond the first row of the array | not yet reported |
+| 2027-01-01 | `C/wcserr.h`, `C/wcsprintf.h`, `C/wcs.c`, and the `*_ERRMSG()` macros of `C/*.c`; `flavours` | Prevention, not a fault of 8.10 by itself: GCC and clang now check the arguments of `wcserr_set()`, `wcsprintf()`, and `wcsfprintf()` against the format, and with `-Wformat-security` report a message that is used as a format. An `int` is passed for the axis number in a message of `wcsset()`; it was `ptrdiff_t` for `%d` | not yet reported |
 
 ## How the fixes were checked
 

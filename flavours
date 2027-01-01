@@ -63,7 +63,7 @@ ifeq "$F" "development"
 #  INSTRUMENT      := -fsanitize=address    # appears to be broken.
   INSTRUMENT      := -fsanitize=undefined
   INSTRUMENT      += -fstack-protector-strong
-  CWARNINGS       := -Wall -Wextra
+  CWARNINGS       := -Wall -Wextra -Wformat-security
   CWARNINGS       += -Wno-clobbered -Wno-long-long -Wno-stringop-truncation
   ifeq "$(INSTRUMENT)" ""
     # The instrumentation options produce copious "padding" warnings.
@@ -87,7 +87,7 @@ ifeq "$(FLAVOUR)" "lto"
   # For LTO development.
   F := $(FLAVOUR)
   export BINDC    := yes
-  CWARNINGS       := -Wall -Wextra
+  CWARNINGS       := -Wall -Wextra -Wformat-security
   CWARNINGS       += -Wno-clobbered -Wno-long-long -Wno-stringop-truncation
   FWARNINGS       := -Wall -Wno-surprising
   LTOFLAGS        := -O1 -flto=4 -Werror=odr -Werror=lto-type-mismatch -Werror=strict-aliasing
