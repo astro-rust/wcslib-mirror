@@ -2301,6 +2301,10 @@ static int wcsbth_timepixr(double timepixr);
 	  BEGIN(VALUE);
 	}
 
+<ijCCna>. {
+	  BEGIN(DISCARD);
+	}
+
 <TCCn_ka>{I1}_{I1}{ALT}" " |
 <TCCn_ka>{I1}_{I2}{ALT} |
 <TCCn_ka>{I2}_{I1}{ALT} |
