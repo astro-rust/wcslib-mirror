@@ -24,7 +24,7 @@
 
       BLOCK DATA WCSHDR_BLOCK_DATA
 
-      CHARACTER WCSHDR_ERRMSG(0:5)*80
+      CHARACTER WCSHDR_ERRMSG(0:6)*80
 
       COMMON /WCSHDR_DATA/ WCSHDR_ERRMSG
 
@@ -34,6 +34,7 @@
      :  'Memory allocation failed',
      :  'Invalid column selection',
      :  'Fatal error returned by Flex parser',
-     :  'Invalid tabular parameters'/
+     :  'Invalid tabular parameters',
+     :  'Invalid number of coordinate axes'/
 
       END

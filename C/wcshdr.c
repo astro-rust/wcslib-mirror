@@ -46,7 +46,8 @@ const char *wcshdr_errmsg[] = {
   "Memory allocation failed",
   "Invalid column selection",
   "Fatal error returned by Flex parser",
-  "Invalid tabular parameters"};
+  "Invalid tabular parameters",
+  "Invalid number of coordinate axes"};
 
 // Map error returns for lower-level routines.
 const int wcshdr_taberr[] = {

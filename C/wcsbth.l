@@ -3495,8 +3495,10 @@ int wcsbth_init1(
           }
           if ((status = wcsinit(1, (int)(alts->arridx[icol][ialt]), wcsp,
                                 npvmax, npsmax, -1))) {
+            // Include this one, which has an error message.
+            (*nwcs)++;
             wcsvfree(nwcs, wcs);
-            return status;
+            return (status == WCSERR_MEMORY) ? WCSHDRERR_MEMORY : WCSHDRERR_BAD_NAXIS;
           }
 
           // Record the alternate version code.
@@ -3535,8 +3537,10 @@ int wcsbth_init1(
         int npsmax = alts->pixnps[ialt];
         if ((status = wcsinit(1, (int)(alts->pixidx[ialt]), wcsp, npvmax,
                               npsmax, -1))) {
+          // Include this one, which has an error message.
+          (*nwcs)++;
           wcsvfree(nwcs, wcs);
-          return status;
+          return (status == WCSERR_MEMORY) ? WCSHDRERR_MEMORY : WCSHDRERR_BAD_NAXIS;
         }
 
         // Record the alternate version code.

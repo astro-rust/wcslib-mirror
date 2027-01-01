@@ -222,6 +222,8 @@
 *                         1: Null wcsprm pointer passed.
 *                         2: Memory allocation failed.
 *                         4: Fatal error returned by Flex parser.
+*                         5: Invalid tabular parameters.
+*                         6: Invalid number of coordinate axes.
 *
 * Notes:
 *   1: Refer to wcsbth() notes 1, 2, 3, 5, 7, and 8.
@@ -392,6 +394,8 @@
 *                         2: Memory allocation failed.
 *                         3: Invalid column selection.
 *                         4: Fatal error returned by Flex parser.
+*                         5: Invalid tabular parameters.
+*                         6: Invalid number of coordinate axes.
 *
 * Notes:
 *   1: wcspih() determines the number of coordinate axes independently for
@@ -1338,7 +1342,8 @@ enum wcshdr_errmsg_enum {
   WCSHDRERR_BAD_COLUMN         = 3,	// Invalid column selection.
   WCSHDRERR_PARSER             = 4,	// Fatal error returned by Flex
 					// parser.
-  WCSHDRERR_BAD_TABULAR_PARAMS = 5 	// Invalid tabular parameters.
+  WCSHDRERR_BAD_TABULAR_PARAMS = 5,	// Invalid tabular parameters.
+  WCSHDRERR_BAD_NAXIS          = 6 	// Invalid number of coordinate axes.
 };
 
 int wcspih(char *header, int nkeyrec, int relax, int ctrl, int *nreject,

@@ -43455,8 +43455,10 @@ int wcspih_init1(
         int npvmax = npv[ialt];
         int npsmax = nps[ialt];
         if ((status = wcsinit(1, alts[ialt], wcsp, npvmax, npsmax, -1))) {
+          // Include this one, which has an error message.
+          (*nwcs)++;
           wcsvfree(nwcs, wcs);
-          return status;
+          return (status == WCSERR_MEMORY) ? WCSHDRERR_MEMORY : WCSHDRERR_BAD_NAXIS;
         }
 
         // Record the alternate version code.
