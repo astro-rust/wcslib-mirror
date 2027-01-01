@@ -725,7 +725,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
         dotpd = (dis->iparm[i][I_DTYPE] & DIS_DOTPD);
 
         if (!dotpd) {;
-          if (dis->axmap[wcs->lng][0] != wcs->lng ||
+          if (wcs->lng < 0 || wcs->lat < 0 ||
+              dis->axmap[wcs->lng][0] != wcs->lng ||
               dis->axmap[wcs->lng][1] != wcs->lat ||
               dis->axmap[wcs->lat][0] != wcs->lat ||
               dis->axmap[wcs->lat][1] != wcs->lng ||
