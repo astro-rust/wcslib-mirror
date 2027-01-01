@@ -3412,7 +3412,7 @@ static int wcs_units(struct wcsprm *wcs)
           // uniterr will not be set if wcserr is not enabled.
           wcserr_set(WCSERR_SET(WCSERR_BAD_COORD_TRANS),
             "In CUNIT%d%.1s: %s", i+1, (*wcs->alt)?wcs->alt:"", uniterr->msg);
-          free(uniterr);
+          wcserr_clear(&uniterr);
         }
         return WCSERR_BAD_COORD_TRANS;
       }
