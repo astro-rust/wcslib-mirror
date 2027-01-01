@@ -132,6 +132,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/fitshdr.l` | fitshdr(): allow an error or a unit at the end of a keyrecord | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write zero coefficients of a Polynomial distortion | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): use the requested precision for Polynomial distortions | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsccs(): recognize a reference point at a pole of the new system | not yet reported |
 
 ## How the fixes were checked
 

@@ -4826,6 +4826,12 @@ int wcsccs(
   (void)sphs2x(wcs->cel.euler, 1, 1, 1, 1, &lng1P2, &lat2P1,
                &phiP2, &thetaP2);
 
+  // Account for rounding error.  celset() takes cosines below 1e-10 for zero,
+  // also of a product with another cosine.
+  const double tol = 2.0e-10;
+  if (cosd(lat2FP)  < tol) lat2FP  = copysign(90.0, lat2FP);
+  if (cosd(thetaP2) < tol) thetaP2 = copysign(90.0, thetaP2);
+
   if (fabs(lat2FP) == 90.0 || fabs(thetaP2) == 90.0) {
     // If one of the poles of the new system is at the fiducial point, then
     // lng2FP is indeterminate, and if one of them is at the native pole, then
@@ -4902,6 +4908,11 @@ int wcsccs(
     eulerN2[4] = sind(eulerN2[1]);
 
     (void)sphx2s(eulerN2, 1, 1, 1, 1, &phiFP, &thetaFP, &lng2FP, &lat2FP);
+    if (cosd(lat2FP) < tol) lat2FP = copysign(90.0, lat2FP);
+
+    // If the fiducial point is at a pole, then celset() takes its longitude to
+    // be that of the native pole.
+    if (fabs(lat2FP) == 90.0) lng2FP = fmod(lng2NP, 360.0);
   }
 
   // Update reference values in wcsprm.
