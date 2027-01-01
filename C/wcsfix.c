@@ -1035,10 +1035,10 @@ int celfix(struct wcsprm *wcs)
 
   // Was an NCP or GLS projection code translated?
   if (wcs->lat >= 0) {
-    // Check ctype.
-    if (strcmp(wcs->ctype[wcs->lat]+5, "NCP") == 0) {
-      strncpy(wcs->ctype[wcs->lng]+5, "SIN", 4);
-      strncpy(wcs->ctype[wcs->lat]+5, "SIN", 4);
+    // Check ctype, which may have a suffix such as -SIP.
+    if (strncmp(wcs->ctype[wcs->lat]+5, "NCP", 3) == 0) {
+      memcpy(wcs->ctype[wcs->lng]+5, "SIN", 3);
+      memcpy(wcs->ctype[wcs->lat]+5, "SIN", 3);
 
       if (wcs->npvmax < wcs->npv + 2) {
         // Allocate space for two more PVi_ma keyvalues.
@@ -1077,9 +1077,9 @@ int celfix(struct wcsprm *wcs)
 
       return FIXERR_SUCCESS;
 
-    } else if (strcmp(wcs->ctype[wcs->lat]+5, "GLS") == 0) {
-      strncpy(wcs->ctype[wcs->lng]+5, "SFL", 4);
-      strncpy(wcs->ctype[wcs->lat]+5, "SFL", 4);
+    } else if (strncmp(wcs->ctype[wcs->lat]+5, "GLS", 3) == 0) {
+      memcpy(wcs->ctype[wcs->lng]+5, "SFL", 3);
+      memcpy(wcs->ctype[wcs->lat]+5, "SFL", 3);
 
       if (wcs->crval[wcs->lng] != 0.0 || wcs->crval[wcs->lat] != 0.0) {
         // In the AIPS convention, setting the reference longitude and
