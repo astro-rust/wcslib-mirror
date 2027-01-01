@@ -1959,7 +1959,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               } else if (keyval == 0.5) {
                 strncpy(kv, " 0.5'", ksize);
               } else {
-                wcsutil_double2str(kv, ksize, "%21.13E", keyval);
+                wcsutil_double2str(kv, ksize, dofmt ? "%21.13E" : format,
+                  keyval);
                 kv += strlen(kv);
                 ksize = kve - kv;
                 strncpy(kv, "'", ksize);
@@ -2024,7 +2025,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               if ((double)((int)keyval) == keyval) {
                 snprintf(kv, ksize, "%20d", (int)keyval);
               } else {
-                wcsutil_double2str(kv, ksize, "%20.13f", keyval);
+                wcsutil_double2str(kv, ksize, dofmt ? "%20.13f" : format,
+                  keyval);
               }
 
               int p;
@@ -2037,7 +2039,8 @@ int wcshdo(int ctrl, struct wcsprm *wcs, int *nkeyrec, char **header)
               }
 
             } else {
-              wcsutil_double2str(kv, ksize, "%20.13E", keyval);
+              wcsutil_double2str(kv, ksize, dofmt ? "%20.13E" : format,
+                keyval);
               snprintf(comment, 128, "Poly term %d: coefficient", m);
             }
 
