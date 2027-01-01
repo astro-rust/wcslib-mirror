@@ -508,7 +508,7 @@ int wcsutil_str2double2(const char *buf, double *value)
   if (wcsutil_scan(buf, value)) {
     return 1;
   }
-  value[0] = floor(value[0]);
+  value[0] = trunc(value[0]);
 
   char ctmp[72];
   strncpy(ctmp, buf, 72);
@@ -549,8 +549,10 @@ int wcsutil_str2double2(const char *buf, double *value)
 
   // Get the fractional part.
   if (dptr) {
+    // Blank out the digits of the integer part.
     char *cptr = ctmp;
-    while (cptr <= dptr+exp) {
+    char *last = dptr + exp - (exp < 0);
+    while (cptr <= last) {
       if ('0' < *cptr && *cptr <= '9') *cptr = '0';
       cptr++;
     }
