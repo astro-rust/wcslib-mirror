@@ -191,10 +191,11 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): return an error for a table keyword that does not exist | not yet reported |
 | 2027-01-01 | `C/tab.c` | tabini(): do not form an address from a null pointer and a zero count | not yet reported |
 | 2027-01-01 | `Fortran/test/tdis2.out`, `Fortran/test/tfitshdr.out` | Fortran tests: update the expected output of tdis2 and tfitshdr | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): read the sign of the DSS plate centre if no blank follows it in `PLTDECSN` | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 176 changes to the library, 172 have a small standalone program that fails before the change and passes after
+- Of the 177 changes to the library, 173 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
   two of the 172 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
@@ -216,7 +217,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
 | TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero; numbers in `WATi_m` may be separated by several blanks, they gave wrong coordinates, and a string with too many or incomplete numbers is refused; a header in which the type in `WATi_m` cannot be read, for example because it is divided between two keyrecords, is refused, TNX gave coordinates without the distortion; `WATi_m` for one axis only are refused for either axis: with `WAT1_m` only they were before, with `WAT2_m` only the result depended on a variable that was not set, and TNX gave coordinates without the distortion; an unknown type of polynomial is refused |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
-| DSS | Plate solution keywords are ignored unless the solution is complete; correct in a header with more than two axes; `wcssub()` may change the order of the axes; with a third axis, refused if `CDi_ja` are given for the first two axes only, as the matrix is then singular; the coordinates were wrong by more than 100 degrees |
+| DSS | Plate solution keywords are ignored unless the solution is complete; correct in a header with more than two axes; `wcssub()` may change the order of the axes; with a third axis, refused if `CDi_ja` are given for the first two axes only, as the matrix is then singular; the coordinates were wrong by more than 100 degrees; `PLTDECSN= '-'` without trailing blanks is south, it was read as north |
 | `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected; `DVERR` without a suffix creates the primary representation, as other keywords do, also if the header has alternates only |
 | Polynomial distortions | Negative and fractional powers, and terms at a coordinate of zero, are evaluated; an undefined power is an error |
 | Inverse of a distortion | An iteration that diverges to NaN is an error; a coordinate for which the distortion is not defined is reported as invalid, the others are computed; an axis without distortion is solved at any distance from the reference value, it gave NaN |

@@ -41482,8 +41482,9 @@ YY_RULE_SETUP
 {
 	  // Special handling for this iconic DSS keyword.
 	  if (1 < ipass) {
-	    // Look for a minus sign.
-	    sscanf(yytext, "= '%s", strtmp);
+	    // Look for a minus sign, not taking the closing quote with it.
+	    strtmp[0] = '\0';
+	    sscanf(yytext, "= ' %79[^' ]", strtmp);
 	    dbltmp = strcmp(strtmp, "-") ? 1.0 : -1.0;
 	  }
 	
@@ -41492,14 +41493,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 264:
 YY_RULE_SETUP
-#line 1948 "wcspih.l"
+#line 1949 "wcspih.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 265:
 YY_RULE_SETUP
-#line 1952 "wcspih.l"
+#line 1953 "wcspih.l"
 {
 	  // If there is no keyvalue, then leave a blank to be reported by the
 	  // rules that expect one.
@@ -41542,7 +41543,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 266:
 YY_RULE_SETUP
-#line 1992 "wcspih.l"
+#line 1993 "wcspih.l"
 {
 	  errmsg = "invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
@@ -41550,7 +41551,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 267:
 YY_RULE_SETUP
-#line 1997 "wcspih.l"
+#line 1998 "wcspih.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -41565,7 +41566,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 268:
 YY_RULE_SETUP
-#line 2009 "wcspih.l"
+#line 2010 "wcspih.l"
 {
 	  errmsg = "an integer value was expected";
 	  BEGIN(ERROR);
@@ -41573,7 +41574,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 269:
 YY_RULE_SETUP
-#line 2014 "wcspih.l"
+#line 2015 "wcspih.l"
 {
 	  // Read the keyvalue.
 	  if (wcsutil_str2double(yytext, &dbltmp)) {
@@ -41589,7 +41590,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 270:
 YY_RULE_SETUP
-#line 2027 "wcspih.l"
+#line 2028 "wcspih.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -41597,7 +41598,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 271:
 YY_RULE_SETUP
-#line 2032 "wcspih.l"
+#line 2033 "wcspih.l"
 {
 	  // Read the keyvalue as integer and fractional parts.
 	  if (wcsutil_str2double2(yytext, dbl2tmp)) {
@@ -41610,7 +41611,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 272:
 YY_RULE_SETUP
-#line 2042 "wcspih.l"
+#line 2043 "wcspih.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -41618,7 +41619,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 273:
 YY_RULE_SETUP
-#line 2047 "wcspih.l"
+#line 2048 "wcspih.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -41662,7 +41663,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 274:
 YY_RULE_SETUP
-#line 2088 "wcspih.l"
+#line 2089 "wcspih.l"
 {
 	  errmsg = "a string value was expected";
 	  BEGIN(ERROR);
@@ -41670,7 +41671,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 275:
 YY_RULE_SETUP
-#line 2093 "wcspih.l"
+#line 2094 "wcspih.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -41684,7 +41685,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 276:
 YY_RULE_SETUP
-#line 2104 "wcspih.l"
+#line 2105 "wcspih.l"
 {
 	  errmsg = "a record was expected";
 	  BEGIN(ERROR);
@@ -41692,7 +41693,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 277:
 YY_RULE_SETUP
-#line 2109 "wcspih.l"
+#line 2110 "wcspih.l"
 {
 	  strncpy(strtmp, yytext, 72);
 	  strtmp[72] = '\0';
@@ -41701,7 +41702,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 278:
 YY_RULE_SETUP
-#line 2115 "wcspih.l"
+#line 2116 "wcspih.l"
 {
 	  errmsg = "invalid record field";
 	  BEGIN(ERROR);
@@ -41709,14 +41710,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 279:
 YY_RULE_SETUP
-#line 2120 "wcspih.l"
+#line 2121 "wcspih.l"
 {
 	  BEGIN(RECVALUE);
 	}
 	YY_BREAK
 case 280:
 YY_RULE_SETUP
-#line 2124 "wcspih.l"
+#line 2125 "wcspih.l"
 {
 	  errmsg = "invalid record syntax";
 	  BEGIN(ERROR);
@@ -41724,7 +41725,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 281:
 YY_RULE_SETUP
-#line 2129 "wcspih.l"
+#line 2130 "wcspih.l"
 {
 	  rectype = 0;
 	  sscanf(yytext, "%d", &inttmp);
@@ -41733,7 +41734,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 282:
 YY_RULE_SETUP
-#line 2135 "wcspih.l"
+#line 2136 "wcspih.l"
 {
 	  rectype = 1;
 	  if (wcsutil_str2double(yytext, &dbltmp)) {
@@ -41746,7 +41747,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 283:
 YY_RULE_SETUP
-#line 2145 "wcspih.l"
+#line 2146 "wcspih.l"
 {
 	  errmsg = "invalid record value";
 	  BEGIN(ERROR);
@@ -41754,14 +41755,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 284:
 YY_RULE_SETUP
-#line 2150 "wcspih.l"
+#line 2151 "wcspih.l"
 {
 	  BEGIN(COMMENT);
 	}
 	YY_BREAK
 case 285:
 YY_RULE_SETUP
-#line 2154 "wcspih.l"
+#line 2155 "wcspih.l"
 {
 	  errmsg = "invalid record value";
 	  BEGIN(ERROR);
@@ -41772,7 +41773,7 @@ case 286:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2159 "wcspih.l"
+#line 2160 "wcspih.l"
 {
 	  if (ipass == 1 && dssflag) {
 	    // Postpone the bookkeeping until the plate solution is complete.
@@ -42005,7 +42006,7 @@ case 287:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2386 "wcspih.l"
+#line 2387 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -42016,7 +42017,7 @@ case 288:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2391 "wcspih.l"
+#line 2392 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -42027,7 +42028,7 @@ case 289:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2396 "wcspih.l"
+#line 2397 "wcspih.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -42038,7 +42039,7 @@ case 290:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2401 "wcspih.l"
+#line 2402 "wcspih.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -42049,7 +42050,7 @@ case 291:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2406 "wcspih.l"
+#line 2407 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -42070,7 +42071,7 @@ case 292:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2421 "wcspih.l"
+#line 2422 "wcspih.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -42091,7 +42092,7 @@ YY_RULE_SETUP
 case 293:
 /* rule 293 can match eol */
 YY_RULE_SETUP
-#line 2438 "wcspih.l"
+#line 2439 "wcspih.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -42154,7 +42155,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 2473 "wcspih.l"
+#line 2474 "wcspih.l"
 {
 	  // End-of-input.
 	  int status;
@@ -42240,10 +42241,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 294:
 YY_RULE_SETUP
-#line 2556 "wcspih.l"
+#line 2557 "wcspih.l"
 ECHO;
 	YY_BREAK
-#line 42247 "wcspih.c"
+#line 42248 "wcspih.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -43408,7 +43409,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 2556 "wcspih.l"
+#line 2557 "wcspih.l"
 
 
 /*----------------------------------------------------------------------------

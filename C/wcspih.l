@@ -1936,8 +1936,9 @@ static int wcspih_timepixr(double timepixr);
 <PLTDECSN>=" "+{STRING} {
 	  // Special handling for this iconic DSS keyword.
 	  if (1 < ipass) {
-	    // Look for a minus sign.
-	    sscanf(yytext, "= '%s", strtmp);
+	    // Look for a minus sign, not taking the closing quote with it.
+	    strtmp[0] = '\0';
+	    sscanf(yytext, "= ' %79[^' ]", strtmp);
 	    dbltmp = strcmp(strtmp, "-") ? 1.0 : -1.0;
 	  }
 	
