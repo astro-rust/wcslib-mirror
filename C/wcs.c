@@ -3911,6 +3911,10 @@ int wcss2p(
     int type = (wcs->types[i] / 100) % 10;
 
     if (type <= 1) {
+      // For projected coordinates the longitude step sets the cube face.
+      if (i == wcs->cubeface && wcs->lng >= 0 &&
+          wcs->types[wcs->lng] == 2200) continue;
+
       // Linear or quantized coordinate axis.
       const double *wrl = world  + i;
       double *img = imgcrd + i;

@@ -207,6 +207,7 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l`, `C/fitshdr.l`, `C/tab.c` | [Return an error if memory runs out in the scanners, such as `wcsbth()` and `wcsulexe()`, and in `tabs2x()`; they crashed or returned success](https://github.com/astro-rust/wcslib-mirror/commit/7d62c7478) | not yet reported |
 | 2027-01-01 | `C/wcs.c`, `C/wcs.h`, `C/test/twcssub.out` | [wcssub(): return an error if `axes` is a null pointer and `*nsub` exceeds the number of axes](https://github.com/astro-rust/wcslib-mirror/commit/968510477) | not yet reported |
 | 2027-01-01 | `C/prj.h` | [Name the arguments of `prjs2x()` and its 28 projections as their description and `C/prj.c` do; the strides were declared as `sxy, spt` instead of `spt, sxy`. The order of the arguments is unchanged](https://github.com/astro-rust/wcslib-mirror/commit/1982579bc) | not yet reported |
+| 2027-01-01 | `C/wcs.c` | `wcss2p()` derives the cube face from the sky position in any axis order | not yet reported |
 
 ## How the fixes were checked
 
@@ -262,7 +263,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | HPX | `r0` and a fiducial offset are applied throughout; points on a boundary of facets are no longer rejected for even K |
 | COD, COO | COD is correct for any `r0`; COO treats both poles alike and refuses standard parallels at or beyond a pole |
 | Quad-cubes (TSC, CSC, QSC) | Correct for several x with the same y on the polar faces |
-| `CUBEFACE` | NaN is an invalid face number, it was taken for face 0 on some systems; the status found before for other axes is kept |
+| `CUBEFACE` | `wcss2p()` selects the same face in all axis orders. NaN is an invalid face number, it was taken for face 0 on some systems; the status found before for other axes is kept |
 | PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN; points with y = 90 or -90 degrees in PCO have their own position, all were given that of the pole with status 0; with bounds checking, which is on by default, those outside the map have status 1, for example x = 180 |
 | Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated; a relativistic velocity greater than that of light gives NaN with an error status, it was NaN with status 0. This changes a documented statement: `spx.h` allowed "velocities greater than the speed of light" without naming a kind, now only radio and optical ones |
 | `LATPOLEa` | If two latitudes of the native pole are equally near to it, such as with CAR, `LATPOLE = 0`, and a negative `CRVAL2`, rounding error chose one of them, so the map could be turned by 180 degrees on another platform. Now it is always the one with the minus sign in equation (8) of WCS Paper II, `u - v` in `celset()`, which 8.10 takes if the distances are computed as equal: the northern one if `LONPOLEa` is 180 degrees from `phi_0`, the southern one if it equals `phi_0`. This is a choice, the paper does not treat the case |
