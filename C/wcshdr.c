@@ -23,6 +23,7 @@
 *===========================================================================*/
 
 #include <ctype.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -187,7 +188,15 @@ int wcstab(struct wcsprm *wcs)
 
     int itabax = tabax[wcs->pv[ip].i - 1];
     if (itabax >= 0) {
-      switch (wcs->pv[ip].m) {
+      int m = wcs->pv[ip].m;
+      if (1 <= m && m <= 3 && !(fabs(wcs->pv[ip].value) < INT_MAX)) {
+        status = wcserr_set(WCSERR_SET(WCSHDRERR_BAD_TABULAR_PARAMS),
+          "Invalid tabular parameters: PV%d_%d is out of range, got %g",
+          wcs->pv[ip].i, m, wcs->pv[ip].value);
+        goto cleanup;
+      }
+
+      switch (m) {
       case 1:
         // EXTVER.
         PVi_1a[itabax] = (int)(wcs->pv[ip].value + 0.5);
