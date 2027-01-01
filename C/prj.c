@@ -5956,23 +5956,16 @@ int coox2s(
         alpha = atan2d(xj/r, dy/r);
       }
 
-      int istat = 0;
       double t;
       if (r == 0.0) {
-        if (prj->w[0] < 0.0) {
-          t = -90.0;
-        } else {
-          t = 0.0;
-          istat = 1;
-          if (!status) status = PRJERR_BAD_PIX_SET("coox2s");
-        }
+        t = copysign(90.0, prj->w[0]);
       } else {
         t = 90.0 - 2.0*atand(pow(r*prj->w[4],prj->w[1]));
       }
 
       *phip = alpha*prj->w[1];
       *thetap = t;
-      *statp  = istat;
+      *statp  = 0;
     }
   }
 
@@ -6057,6 +6050,11 @@ int coos2x(
         istat = 1;
         if (!status) status = PRJERR_BAD_WORLD_SET("coos2x");
       }
+    } else if (*thetap == 90.0 && prj->w[0] < 0.0) {
+      // Latitude of divergence.
+      r = 0.0;
+      istat = 1;
+      if (!status) status = PRJERR_BAD_WORLD_SET("coos2x");
     } else {
       r = prj->w[3]*pow(tand((90.0 - *thetap)/2.0),prj->w[0]);
     }
