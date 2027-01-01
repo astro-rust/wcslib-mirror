@@ -25,6 +25,15 @@
 #
 #   tests:     Compile the test programs (but don't run them).
 #
+#   fuzz:      Feed the header parsers with random variations of the test
+#              headers for FUZZTIME seconds, using AddressSanitizer and
+#              UndefinedBehaviorSanitizer.  Requires clang with libFuzzer; if
+#              it is not the default clang, then use, for example
+#
+#                make FUZZCC=/opt/llvm/bin/clang FUZZTIME=600 fuzz
+#
+#              Add other headers, one keyrecord per line, to fuzz_corpus.
+#
 # Notes:
 #   1) If you need to make changes then preferably modify ../makedefs.in
 #      instead and re-run configure.
@@ -129,6 +138,12 @@ endif
 
 # Remove tests that aren't automatically exercised.
 TESTS := $(filter-out $(TEST_X), $(TESTS))
+
+# For fuzzing the header parsers.
+FUZZCC    := clang
+FUZZTIME  := 60
+FUZZFLAGS := -g -O1 -fsanitize=fuzzer,address,undefined \
+             -fno-sanitize-recover=undefined
 
 PGSBOXLIB := ../pgsbox/libpgsbox-$(LIBVER).a
 
@@ -273,8 +288,8 @@ run_% : %
 # Static and static pattern rules
 #--------------------------------
 
-.PHONY : analyse build check clean cleaner cleanest distclean install lib \
-         realclean run_% test tests uninstall
+.PHONY : analyse build check clean cleaner cleanest distclean fuzz install \
+         lib realclean run_% test tests uninstall
 
 build : lib
 
@@ -383,6 +398,7 @@ cleaner : clean
 	-  $(RM) wcstab.fits SIP.fits SIPTPV.fits TPV3.fits TPV5.fits
 	-  $(RM) TPV7.fits DSS.fits TNX.fits ZPX.fits
 	-  $(RM) t*_cfitsio test_results
+	-  $(RM) -r fuzzhdr fuzz_corpus
 
 cleanest distclean realclean : cleaner
 	-  $(RM) ../wcsconfig.h ../wcsconfig_tests.h
@@ -392,6 +408,18 @@ cleanest distclean realclean : cleaner
 check test : tests $(TESTS:%=run_%)
 
 tests : $(TESTS) $(TEST_X)
+
+# Fuzzing of the header parsers.
+fuzzhdr : test/fuzzhdr.c $(FLEXMODS) $(filter-out getwcstab.c,$(CFILES))
+	-@ echo ''
+	   $(FUZZCC) $(CPPFLAGS) $(FUZZFLAGS) -o $@ $^ $(LDFLAGS) $(LIBS)
+
+fuzz : fuzzhdr
+	-@ echo ''
+	   mkdir -p fuzz_corpus
+	   cp test/*.keyrec fuzz_corpus
+	   ./fuzzhdr -max_total_time=$(FUZZTIME) -max_len=20000 -timeout=20 \
+	     -artifact_prefix=fuzz_corpus/ fuzz_corpus
 
 # TEST_N and TEST_n programs (no special libraries required).
 $(TEST_N) $(TEST_n) : % : test/%.c $(WCSLIB)

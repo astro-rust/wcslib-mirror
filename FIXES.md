@@ -201,6 +201,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcshdr.c` | wcsbdx(): do not form a pointer beyond the first row of the array | not yet reported |
 | 2027-01-01 | `C/wcserr.h`, `C/wcsprintf.h`, `C/wcs.c`, and the `*_ERRMSG()` macros of `C/*.c`; `flavours` | Prevention, not a fault of 8.10 by itself: GCC and clang now check the arguments of `wcserr_set()`, `wcsprintf()`, and `wcsfprintf()` against the format, and with `-Wformat-security` report a message that is used as a format. An `int` is passed for the axis number in a message of `wcsset()`; it was `ptrdiff_t` for `%d` | not yet reported |
 | 2027-01-01 | `C/wcslimits.h`, the files of `C` with a table of messages, status values, or units, `C/GNUmakefile`, `C/test/twcsfix.out`, `C/test/twcssub.out` | Prevention, not a fault that 8.10 can show: `WCSLIB_TABLE_CHECK()` stops the compilation if one of 25 tables does not have the number of entries that its index allows. It found `fix_linerr[]` in `C/wcsfix.c`, which had no entry for `LINERR_BAD_PARAM`; `cylfix()` cannot reach the entries that were wrong | not yet reported |
+| 2027-01-01 | `C/GNUmakefile`, `C/test/fuzzhdr.c` | Prevention, the library is unchanged: `make fuzz` feeds the header parsers and the functions behind them with random variations of the test headers, while AddressSanitizer and UndefinedBehaviorSanitizer watch. It needs clang with libFuzzer and is not part of `make check` | not yet reported |
 
 ## How the fixes were checked
 
@@ -209,6 +210,8 @@ carry these modifications as of the dates given there, the dates of the commits.
   three of the 180 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
+- Not counted are three changes that prevent faults and have no program: the check of the arguments of messages, that of
+  the size of tables, and `make fuzz`.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
   line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, `twcsfix.out`, and
   `tbth1.out`.
