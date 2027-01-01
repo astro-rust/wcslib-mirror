@@ -266,6 +266,16 @@ static int parse_date(const char *buf, int *hour, int *minute, double *sec)
 }
 
 
+// 24:00:00 and leap seconds are valid.
+static int valid_time(int hour, int minute, double sec)
+
+{
+  if (hour == 24) return minute == 0 && sec == 0.0;
+  return 0 <= hour && hour < 24 && 0 <= minute && minute < 60 &&
+         0.0 <= sec && sec < 61.0;
+}
+
+
 static void write_date(char buf[32], int hour, int minute, double sec)
 
 {
@@ -556,6 +566,15 @@ int datfix(struct wcsprm *wcs)
 
         // Doesn't have a time.
         snprintf(date, 72, "%.4d-%.2d-%.2d", year, month, day);
+      }
+
+      if (!valid_time(hour, minute, sec)) {
+        strncpy(date, orig_date, 72);
+        status = FIXERR_BAD_PARAM;
+        newline(&cp, cpe);
+        csize = cpe - cp;
+        snprintf(cp, csize, "Invalid time in DATE%s '%s'", dateid, date+11);
+        continue;
       }
 
       // Compute MJD using Hatcher's algorithm, based on integer division.
