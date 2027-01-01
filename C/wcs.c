@@ -2606,6 +2606,8 @@ int wcsset(struct wcsprm *wcs)
   // Non-linear celestial axes present?
   if (wcs->lng >= 0 && wcs->types[wcs->lng] == 2200) {
     struct celprm *wcscel = &(wcs->cel);
+    wcserr_clear(&(wcscel->err));
+    wcserr_clear(&(wcscel->prj.err));
     celini(wcscel);
 
     // CRVALia, LONPOLEa, and LATPOLEa keyvalues.
@@ -2843,6 +2845,7 @@ int wcsset(struct wcsprm *wcs)
   if (wcs->spec >= 0 && wcs->types[wcs->spec] == 3300) {
     char scode[4], stype[5];
     struct spcprm *wcsspc = &(wcs->spc);
+    wcserr_clear(&(wcsspc->err));
     spcini(wcsspc);
     if ((status = spctype(wcs->ctype[wcs->spec], stype, scode, 0x0, 0x0, 0x0,
                           0x0, 0x0, err))) {
