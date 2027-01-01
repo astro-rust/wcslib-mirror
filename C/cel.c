@@ -27,6 +27,7 @@
 #include <stdlib.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcsprintf.h"
 #include "wcstrig.h"
@@ -42,6 +43,7 @@ const char *cel_errmsg[] = {
   "Ill-conditioned coordinate transformation parameters",
   "One or more of the (x,y) coordinates were invalid",
   "One or more of the (lng,lat) coordinates were invalid"};
+WCSLIB_TABLE_CHECK(cel_errmsg, CELERR_BAD_WORLD+1);
 
 // Map error returns for lower-level routines.
 const int cel_prjerr[] = {
@@ -51,6 +53,7 @@ const int cel_prjerr[] = {
   CELERR_BAD_PIX,		//  3: PRJERR_BAD_PIX
   CELERR_BAD_WORLD		//  4: PRJERR_BAD_WORLD
 };
+WCSLIB_TABLE_CHECK(cel_prjerr, PRJERR_BAD_WORLD+1);
 
 static const int CELSET = 137;
 

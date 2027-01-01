@@ -38,6 +38,7 @@
 #include "tab.h"
 #include "dis.h"
 #include "wcs.h"
+#include "wcslimits.h"
 
 // Map status return value to message.
 const char *wcshdr_errmsg[] = {
@@ -48,6 +49,7 @@ const char *wcshdr_errmsg[] = {
   "Fatal error returned by Flex parser",
   "Invalid tabular parameters",
   "Invalid number of coordinate axes"};
+WCSLIB_TABLE_CHECK(wcshdr_errmsg, WCSHDRERR_BAD_NAXIS+1);
 
 // Map error returns for lower-level routines.
 const int wcshdr_taberr[] = {
@@ -58,6 +60,7 @@ const int wcshdr_taberr[] = {
 				//  4: TABERR_BAD_X
 				//  5: TABERR_BAD_WORLD
 };
+WCSLIB_TABLE_CHECK(wcshdr_taberr, TABERR_BAD_PARAMS+1);
 
 static const int WCSSET    =  137;	// Matching wcs.c
 

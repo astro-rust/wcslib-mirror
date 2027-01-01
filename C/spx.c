@@ -27,6 +27,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "spx.h"
 
@@ -38,6 +39,7 @@ const char *spx_errmsg[] = {
   "Invalid spectral parameters",
   "Invalid spectral variable",
   "One or more of the inspec coordinates were invalid"};
+WCSLIB_TABLE_CHECK(spx_errmsg, SPXERR_BAD_INSPEC_COORD+1);
 
 // Convenience macro for invoking wcserr_set().
 #define SPX_ERRMSG(status) WCSERR_SET(status), "%s", spx_errmsg[status]

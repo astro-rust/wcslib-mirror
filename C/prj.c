@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcsprintf.h"
 #include "wcstrig.h"
@@ -64,6 +65,7 @@ const char *prj_errmsg[] = {
   "Invalid projection parameters",
   "One or more of the (x,y) coordinates were invalid",
   "One or more of the (phi,theta) coordinates were invalid"};
+WCSLIB_TABLE_CHECK(prj_errmsg, PRJERR_BAD_WORLD+1);
 
 static const int AZP = 101;
 static const int SZP = 102;

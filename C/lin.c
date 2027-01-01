@@ -44,6 +44,7 @@ const char *lin_errmsg[] = {
   "Failed to initialize distortion functions",
   "Distort error",
   "De-distort error"};
+WCSLIB_TABLE_CHECK(lin_errmsg, LINERR_DEDISTORT+1);
 
 // Map error returns for lower-level routines.
 const int lin_diserr[] = {
@@ -54,6 +55,7 @@ const int lin_diserr[] = {
   LINERR_DISTORT,		//  4: DISERR_DISTORT
   LINERR_DEDISTORT		//  5: DISERR_DEDISTORT
 };
+WCSLIB_TABLE_CHECK(lin_diserr, DISERR_DEDISTORT+1);
 
 static const int LINSET = 137;
 

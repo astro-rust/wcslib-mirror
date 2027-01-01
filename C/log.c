@@ -24,6 +24,7 @@
 
 #include <math.h>
 
+#include "wcslimits.h"
 #include "log.h"
 
 // Map status return value to message.
@@ -33,6 +34,7 @@ const char *log_errmsg[] = {
   "Invalid log-coordinate reference value",
   "One or more of the x coordinates were invalid",
   "One or more of the world coordinates were invalid"};
+WCSLIB_TABLE_CHECK(log_errmsg, LOGERR_BAD_WORLD+1);
 
 
 //----------------------------------------------------------------------------

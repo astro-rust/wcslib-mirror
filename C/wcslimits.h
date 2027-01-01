@@ -32,6 +32,9 @@
 * Declaration of global variables that set limits for arrays used by WCSLIB.
 * The external variables are defined in wcs.c.
 *
+* Also defines WCSLIB_TABLE_CHECK(), a compile-time check on the number of
+* entries in a table.
+*
 *===========================================================================*/
 
 #ifndef WCSLIB_WCSLIMITS
@@ -46,5 +49,12 @@ extern int NPSMAX;
 
 // Maximum number of DPja or DQia keywords.  May be changed by disndp().
 extern int NDPMAX;
+
+// Stop the compilation if table[], e.g. of status return messages, does not
+// have exactly n entries, n being a constant expression.  It declares an array
+// type with a negative size in that case, as C99 has no _Static_assert().
+#define WCSLIB_TABLE_CHECK(table, n) \
+  typedef char table##_has_wrong_number_of_entries \
+    [(sizeof(table) == (n)*sizeof((table)[0])) ? 1 : -1]
 
 #endif // WCSLIB_WCSLIMITS

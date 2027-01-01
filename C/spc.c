@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcsprintf.h"
 #include "wcstrig.h"
@@ -64,6 +65,7 @@ const char *spc_errmsg[] = {
   "Invalid spectral parameters",
   "One or more of x coordinates were invalid",
   "One or more of the spec coordinates were invalid"};
+WCSLIB_TABLE_CHECK(spc_errmsg, SPCERR_BAD_SPEC+1);
 
 // Map error returns for lower-level routines.  SPXERR_BAD_INSPEC_COORD
 // maps to either SPCERR_BAD_X or SPCERR_BAD_SPEC depending on context.
@@ -74,6 +76,7 @@ const int spc_spxerr[] = {
   SPCERR_BAD_SPEC_PARAMS	//  3: SPXERR_BAD_SPEC_VAR
 				//  4: SPXERR_BAD_INSPEC_COORD
 };
+WCSLIB_TABLE_CHECK(spc_spxerr, SPXERR_BAD_SPEC_VAR+1);
 
 // Convenience macro for invoking wcserr_set().
 #define SPC_ERRMSG(status) WCSERR_SET(status), "%s", spc_errmsg[status]

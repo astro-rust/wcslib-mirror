@@ -53,17 +53,20 @@ const char *wcsfix_errmsg[] = {
   "All of the corner pixel coordinates are invalid",
   "Could not determine reference pixel coordinate",
   "Could not determine reference pixel value"};
+WCSLIB_TABLE_CHECK(wcsfix_errmsg, FIXERR_NO_REF_PIX_VAL+1);
 
 // Map error returns for lower-level routines.
 const int fix_linerr[] = {
   FIXERR_SUCCESS,		//  0: LINERR_SUCCESS
   FIXERR_NULL_POINTER,		//  1: LINERR_NULL_POINTER
   FIXERR_MEMORY,		//  2: LINERR_MEMORY
-  FIXERR_SINGULAR_MTX,		//  3: LINERR_SINGULAR_MTX
-  FIXERR_BAD_PARAM,		//  4: LINERR_DISTORT_INIT
-  FIXERR_NO_REF_PIX_COORD,	//  5: LINERR_DISTORT
-  FIXERR_NO_REF_PIX_VAL		//  6: LINERR_DEDISTORT
+  FIXERR_BAD_PARAM,		//  3: LINERR_BAD_PARAM
+  FIXERR_SINGULAR_MTX,		//  4: LINERR_SINGULAR_MTX
+  FIXERR_BAD_PARAM,		//  5: LINERR_DISTORT_INIT
+  FIXERR_NO_REF_PIX_COORD,	//  6: LINERR_DISTORT
+  FIXERR_NO_REF_PIX_VAL		//  7: LINERR_DEDISTORT
 };
+WCSLIB_TABLE_CHECK(fix_linerr, LINERR_DEDISTORT+1);
 
 const int fix_wcserr[] = {
   FIXERR_SUCCESS,		//  0: WCSERR_SUCCESS
@@ -79,6 +82,7 @@ const int fix_wcserr[] = {
   FIXERR_NO_REF_PIX_VAL 	// 10: WCSERR_BAD_WORLD_COORD
 				//     ...others not used
 };
+WCSLIB_TABLE_CHECK(fix_wcserr, WCSERR_BAD_WORLD_COORD+1);
 
 static const int WCSSET = 137;		// Matching wcs.c
 

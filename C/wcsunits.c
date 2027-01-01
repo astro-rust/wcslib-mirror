@@ -24,6 +24,7 @@
 
 #include <math.h>
 
+#include "wcslimits.h"
 #include "wcsunits.h"
 
 // Map status return value to message.
@@ -41,6 +42,7 @@ const char *wcsunits_errmsg[] = {
   "Non-conformant unit specifications",
   "Non-conformant functions",
   "Potentially unsafe translation"};
+WCSLIB_TABLE_CHECK(wcsunits_errmsg, UNITSERR_UNSAFE_TRANS+1);
 
 
 // Unit types.
@@ -62,6 +64,7 @@ const char *wcsunits_types[] = {
   "pixel",
   "solar ratio",
   "voxel"};
+WCSLIB_TABLE_CHECK(wcsunits_types, WCSUNITS_NTYPE);
 
 const char *wcsunits_units[] = {
   "degree",
@@ -74,6 +77,7 @@ const char *wcsunits_units[] = {
   "metre",
   "second",
   "", "", "", "", "", "", "", ""};
+WCSLIB_TABLE_CHECK(wcsunits_units, WCSUNITS_NTYPE);
 
 const char *wcsunits_funcs[] = {
   "none",

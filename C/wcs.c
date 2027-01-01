@@ -72,6 +72,7 @@ const char *wcs_errmsg[] = {
   "Invalid subimage specification",
   "Non-separable subimage coordinate system",
   "wcsprm struct is unset, use wcsset()"};
+WCSLIB_TABLE_CHECK(wcs_errmsg, WCSERR_UNSET+1);
 
 // Map error returns for lower-level routines.
 const int wcs_linerr[] = {
@@ -84,6 +85,7 @@ const int wcs_linerr[] = {
   WCSERR_BAD_PIX,		//  6: LINERR_DISTORT
   WCSERR_BAD_WORLD		//  7: LINERR_DEDISTORT
 };
+WCSLIB_TABLE_CHECK(wcs_linerr, LINERR_DEDISTORT+1);
 
 const int wcs_logerr[] = {
   WCSERR_SUCCESS,		//  0: LOGERR_SUCCESS
@@ -92,6 +94,7 @@ const int wcs_logerr[] = {
   WCSERR_BAD_PIX,		//  3: LOGERR_BAD_X
   WCSERR_BAD_WORLD		//  4: LOGERR_BAD_WORLD
 };
+WCSLIB_TABLE_CHECK(wcs_logerr, LOGERR_BAD_WORLD+1);
 
 const int wcs_spcerr[] = {
 				// -1: SPCERR_NO_CHANGE
@@ -101,6 +104,7 @@ const int wcs_spcerr[] = {
   WCSERR_BAD_PIX,		//  3: SPCERR_BAD_X
   WCSERR_BAD_WORLD		//  4: SPCERR_BAD_SPEC
 };
+WCSLIB_TABLE_CHECK(wcs_spcerr, SPCERR_BAD_SPEC+1);
 
 const int wcs_celerr[] = {
   WCSERR_SUCCESS,		//  0: CELERR_SUCCESS
@@ -111,6 +115,7 @@ const int wcs_celerr[] = {
   WCSERR_BAD_PIX,		//  5: CELERR_BAD_PIX
   WCSERR_BAD_WORLD		//  6: CELERR_BAD_WORLD
 };
+WCSLIB_TABLE_CHECK(wcs_celerr, CELERR_BAD_WORLD+1);
 
 const int wcs_taberr[] = {
   WCSERR_SUCCESS,		//  0: TABERR_SUCCESS
@@ -120,6 +125,7 @@ const int wcs_taberr[] = {
   WCSERR_BAD_PIX,		//  4: TABERR_BAD_X
   WCSERR_BAD_WORLD		//  5: TABERR_BAD_WORLD
 };
+WCSLIB_TABLE_CHECK(wcs_taberr, TABERR_BAD_WORLD+1);
 
 static const int WCSSET = 137;
 

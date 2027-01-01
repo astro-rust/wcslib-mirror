@@ -43,6 +43,7 @@ const char *dis_errmsg[] = {
   "Invalid parameter value",
   "Distort error",
   "De-distort error"};
+WCSLIB_TABLE_CHECK(dis_errmsg, DISERR_DEDISTORT+1);
 
 static const int DISSET = 137;
 

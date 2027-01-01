@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include "wcserr.h"
+#include "wcslimits.h"
 #include "wcsmath.h"
 #include "wcsprintf.h"
 #include "wcsutil.h"
@@ -43,6 +44,7 @@ const char *tab_errmsg[] = {
   "Invalid tabular parameters",
   "One or more of the x coordinates were invalid",
   "One or more of the world coordinates were invalid"};
+WCSLIB_TABLE_CHECK(tab_errmsg, TABERR_BAD_WORLD+1);
 
 static const int TABSET = 137;
 
