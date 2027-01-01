@@ -365,10 +365,8 @@ int datfix(struct wcsprm *wcs)
     strncpy(orig_date, date, 72);
     orig_date[71] = '\0';
 
-    if (i == 0 && !undefined(wcsmjd[0]) && undefined(wcsmjd[1])) {
-      // MJDREFI was given without MJDREFF.
-      wcsmjd[1] = 0.0;
-    }
+    // MJDREFF defaults to zero if only MJDREFI was given.
+    double mjdreff = undefined(wcs->mjdref[1]) ? 0.0 : wcs->mjdref[1];
 
     if (date[0] == '\0') {
       // Fill in DATE from MJD if possible.
@@ -401,7 +399,7 @@ int datfix(struct wcsprm *wcs)
           // MJDREF is already split into two parts.  Ensure that the first is
           // integral and that the second lies between 0 and +1.
           mjd[0] = floor(wcsmjd[0]);
-          mjd[1] = (wcsmjd[0] - mjd[0]) + wcsmjd[1];
+          mjd[1] = (wcsmjd[0] - mjd[0]) + mjdreff;
           t = floor(mjd[1]);
           mjd[0] += t;
           mjd[1] -= t;
@@ -605,7 +603,7 @@ int datfix(struct wcsprm *wcs)
         // Check for consistency.
         double mjdtmp;
         if (i == 0) {
-          mjdtmp = wcsmjd[0] + wcsmjd[1];
+          mjdtmp = wcsmjd[0] + mjdreff;
         } else {
           mjdtmp = *wcsmjd;
         }
