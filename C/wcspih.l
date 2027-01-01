@@ -167,6 +167,7 @@ struct wcspih_extra {
 
 // Internal helper functions.
 static YY_DECL;
+static int wcspih_watval(const char **wp, double *value);
 static int wcspih_final(int ndq[], int distran, double dsstmp[],
              char *wat[], int *nwcs, struct wcsprm **wcs);
 static int wcspih_init1(int naxis, int alts[], int dpq[], int npv[],
@@ -2872,6 +2873,53 @@ int wcspih_timepixr(double timepixr)
 
 
 /*----------------------------------------------------------------------------
+* Read the next number in a WATi_m string and advance beyond it.  Numbers are
+* separated by one or more blanks.  Returns non-zero if what follows is not a
+* complete number.
+*---------------------------------------------------------------------------*/
+
+int wcspih_watval(const char **wp, double *value)
+
+{
+  const char *cp = *wp + strspn(*wp, " ");
+  size_t nch = strcspn(cp, " \"");
+
+  char buf[72];
+  if (nch == 0 || sizeof(buf) <= nch) return 1;
+  memcpy(buf, cp, nch);
+  buf[nch] = '\0';
+
+  // Check the syntax, as a number may have been cut off.
+  const char digits[] = "0123456789";
+  const char *bp = buf + strspn(buf, "+-");
+  if (1 < bp - buf) return 1;
+
+  size_t ndigit = strspn(bp, digits);
+  bp += ndigit;
+  if (*bp == '.') {
+    bp++;
+    size_t nfrac = strspn(bp, digits);
+    ndigit += nfrac;
+    bp += nfrac;
+  }
+  if (ndigit == 0) return 1;
+
+  if (*bp == 'E' || *bp == 'e') {
+    bp++;
+    if (*bp == '+' || *bp == '-') bp++;
+    if ((ndigit = strspn(bp, digits)) == 0) return 1;
+    bp += ndigit;
+  }
+  if (*bp) return 1;
+
+  if (wcsutil_str2double(buf, value)) return 1;
+
+  *wp = cp + nch;
+  return 0;
+}
+
+
+/*----------------------------------------------------------------------------
 * Interpret special keywords encountered for each coordinate representation.
 *---------------------------------------------------------------------------*/
 
@@ -3056,16 +3104,13 @@ int wcspih_final(
       if ((wp = strchr(wat[i], '"')) == 0x0) {
         return WCSHDRERR_PARSER;
       }
-      wp++;
+      const char *cwp = wp + 1;
 
       for (int m = 0; m < 4; m++) {
-        if (sscanf(wp, "%d", wctrl+m) != 1) {
+        if (wcspih_watval(&cwp, &wval) || fabs(wval) > 99.0) {
           return WCSHDRERR_PARSER;
         }
-        if ((wp = strchr(wp, ' ')) == 0x0) {
-          return WCSHDRERR_PARSER;
-        }
-        wp++;
+        wctrl[m] = (int)wval;
       }
 
       // The order in x and y, and the type of cross terms, determine the
@@ -3114,14 +3159,13 @@ int wcspih_final(
       if ((wp = strchr(wat[i], '"')) == 0x0) {
         return WCSHDRERR_PARSER;
       }
-      wp++;
+      const char *cwp = wp + 1;
 
       for (int m = 0; m < 4; m++) {
-        sscanf(wp, "%d", wctrl+m);
-        if ((wp = strchr(wp, ' ')) == 0x0) {
+        if (wcspih_watval(&cwp, &wval) || fabs(wval) > 99.0) {
           return WCSHDRERR_PARSER;
         }
-        wp++;
+        wctrl[m] = (int)wval;
       }
 
       omax = (wctrl[1] < wctrl[2]) ? wctrl[2] : wctrl[1];
@@ -3146,14 +3190,11 @@ int wcspih_final(
       // Read the scaling parameters.
       char field[40];
       for (int m = 0; m < 4; m++) {
-        sscanf(wp, "%lf", &wval);
-        snprintf(field, 40, "WAT.%c%s", (m<2)?'X':'Y', (m%2)?"MAX":"MIN");
-        dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
-
-        if ((wp = strchr(wp, ' ')) == 0x0) {
+        if (wcspih_watval(&cwp, &wval)) {
           return WCSHDRERR_PARSER;
         }
-        wp++;
+        snprintf(field, 40, "WAT.%c%s", (m<2)?'X':'Y', (m%2)?"MAX":"MIN");
+        dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
       }
 
       // Read the coefficients.
@@ -3165,19 +3206,21 @@ int wcspih_final(
             if (m+n > omax-1) continue;
           }
 
-          if (sscanf(wp, "%lf", &wval) != 1) {
+          if (wcspih_watval(&cwp, &wval)) {
             return WCSHDRERR_PARSER;
           }
-
-          // Advance to the next coefficient, also if this one is zero.
-          wp += strspn(wp, " ");
-          wp += strcspn(wp, " ");
 
           if (wval == 0.0) continue;
 
           snprintf(field, 40, "WAT.%s.%d_%d", wpoly, m, n);
           dpfill(disp->dp+(idp++), "DQ", field, i+1, 1, 0, wval);
         }
+      }
+
+      // There must be exactly as many as expected.
+      cwp += strspn(cwp, " ");
+      if (*cwp != '"') {
+        return WCSHDRERR_PARSER;
       }
     }
 

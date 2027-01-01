@@ -180,6 +180,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | celfix(): translate NCP and GLS with a suffix | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcscompare(): allow for tiles that are more than 2^31 pixels apart | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): allow for a latitude axis without a projection before the others | not yet reported |
+| 2027-01-01 | `C/wcspih.l` | wcspih(): read numbers in WATi_m that are separated by several blanks | not yet reported |
 
 ## How the fixes were checked
 
@@ -197,7 +198,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `wcsprm::lngtyp`, `lattyp` | Reset when `CTYPEia` changes from celestial to linear axes |
 | Linear latitude axis | One without a projection, such as `DEC`, may precede a projected pair; `wcsset()` succeeded but every transformation failed |
 | TPV | A missing `PVi_1` is 1 instead of 0; the translation also holds for latitude on the first axis; `PROJPn` are used as its parameters |
-| TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero |
+| TNX, ZPX | Coefficients of `WATi_m` that follow a zero are used; they were read as zero; numbers in `WATi_m` may be separated by several blanks, they gave wrong coordinates, and a string with too many or incomplete numbers is refused |
 | SIP | Accepted without the inverse coefficients `AP_p_q` and `BP_p_q`; `WATi_m` in the same header no longer removes the distortion |
 | DSS | Plate solution keywords are ignored unless the solution is complete; correct in a header with more than two axes; `wcssub()` may change the order of the axes |
 | `DVERRa` | Recognized by `wcspih()` and kept by `wcscopy()`; it was always rejected |
