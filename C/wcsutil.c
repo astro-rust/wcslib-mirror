@@ -243,6 +243,10 @@ int wcsutil_dblEq(
       if (dval1 == UNDEFINED && dval2 != UNDEFINED) return 0;
       if (dval1 != UNDEFINED && dval2 == UNDEFINED) return 0;
 
+      // A NaN in a coordinate array marks a missing value.
+      if (isnan(dval1) && !isnan(dval2)) return 0;
+      if (!isnan(dval1) && isnan(dval2)) return 0;
+
       // Otherwise, compare within the specified tolerance.
       if (fabs(dval1 - dval2) > 0.5*tol) return 0;
     }

@@ -214,6 +214,7 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): compute the RMS deviation around a running mean | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): use native SIP or TPV only when both axes use that distortion | not yet reported |
 | 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): refuse a table header that would lose a distortion | not yet reported |
+| 2027-01-01 | `C/wcsutil.c` | tabcmp(), wcscompare(): distinguish a missing coordinate from a number at positive tolerance | not yet reported |
 
 ## How the fixes were checked
 
