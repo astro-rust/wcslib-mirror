@@ -49224,7 +49224,7 @@ case 152:
 YY_RULE_SETUP
 #line 1586 "wcsbth.l"
 {
-	  valtype = STRING;
+	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 3;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
@@ -49262,8 +49262,8 @@ case 156:
 YY_RULE_SETUP
 #line 1616 "wcsbth.l"
 {
-	  valtype = STRING;
-	  vptr    = wcstem.obsgeo + 3;
+	  valtype = FLOAT;
+	  vptr    = wcstem.obsgeo + 4;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
 	    yyless(5);
@@ -49300,8 +49300,8 @@ case 160:
 YY_RULE_SETUP
 #line 1646 "wcsbth.l"
 {
-	  valtype = STRING;
-	  vptr    = wcstem.obsgeo + 3;
+	  valtype = FLOAT;
+	  vptr    = wcstem.obsgeo + 5;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
 	    yyless(5);

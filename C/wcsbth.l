@@ -1583,7 +1583,7 @@ static int wcsbth_timepixr(double timepixr);
 ^OBSGL{I1}"  " |
 ^OBSGL{I2}" "  |
 ^OBSGL{I3} {
-	  valtype = STRING;
+	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 3;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
@@ -1613,8 +1613,8 @@ static int wcsbth_timepixr(double timepixr);
 ^OBSGB{I1}"  " |
 ^OBSGB{I2}" "  |
 ^OBSGB{I3} {
-	  valtype = STRING;
-	  vptr    = wcstem.obsgeo + 3;
+	  valtype = FLOAT;
+	  vptr    = wcstem.obsgeo + 4;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
 	    yyless(5);
@@ -1643,8 +1643,8 @@ static int wcsbth_timepixr(double timepixr);
 ^OBSGH{I1}"  " |
 ^OBSGH{I2}" "  |
 ^OBSGH{I3} {
-	  valtype = STRING;
-	  vptr    = wcstem.obsgeo + 3;
+	  valtype = FLOAT;
+	  vptr    = wcstem.obsgeo + 5;
 	
 	  if (relax & WCSHDR_OBSGLBHn) {
 	    yyless(5);

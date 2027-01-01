@@ -160,6 +160,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l`, `C/wcsutil.c` | wcspih(), wcsbth(), fitshdr(): reject values beyond the range of a double | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsset(): use PROJPn as parameters of TPV and TPU | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): write TPV natively only for TAN without parameters | not yet reported |
+| 2027-01-01 | `C/wcsbth.l` | wcsbth(): read OBSGLn, OBSGBn, and OBSGHn as numbers | not yet reported |
 
 ## How the fixes were checked
 
