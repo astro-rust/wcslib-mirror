@@ -102,6 +102,10 @@ struct fitshdr_extra {
 	{ \
 	  if (yyextra->nkeyrec) { \
 	    strncpy(inbuff, yyextra->hdr, 80); \
+	    /* Only the end of a keyrecord may be marked by a newline. */ \
+	    for (int ic = 0; ic < 80; ic++) { \
+	      if (inbuff[ic] == '\n') inbuff[ic] = ' '; \
+	    } \
 	    inbuff[80] = '\n'; \
 	    yyextra->hdr += 80; \
 	    yyextra->nkeyrec--; \

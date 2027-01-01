@@ -182,6 +182,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsset(): allow for a latitude axis without a projection before the others | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): read numbers in WATi_m that are separated by several blanks | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): reject WATi_m of TNX and ZPX that are incomplete or divided within a word | not yet reported |
+| 2027-01-01 | `C/fitshdr.l`, `C/wcsbth.l`, `C/wcspih.l` | wcspih(), wcsbth(), fitshdr(): read a keyrecord that contains a newline as 80 characters | not yet reported |
 
 ## How the fixes were checked
 
@@ -218,6 +219,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | Units | Dimensions of V, F, H, T, G, and Wb corrected; `ohm` is translated to `Ohm`, not the reverse; a blank that denotes multiplication is kept; offset of `ln()` to `log()` corrected |
 | `JDREF` | Read by `wcspih()` and `wcsbth()`; it was ignored |
 | Numbers in headers | `D` exponents are read (`1.5D2` was 1.5); values beyond the range of a double are rejected |
+| Newline in a keyrecord | Read as a blank; it ended the keyrecord, and the rest was taken for another one. Other control characters are handled as before |
 | Strings in headers | A string without a closing quote ends with its keyrecord |
 | `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
 | `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers |
