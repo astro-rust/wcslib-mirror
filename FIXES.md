@@ -227,4 +227,5 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `unitfix()` | Reports only the units that changed; the message ends with the closing quote |
 
 Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
-6 of 699: five use a singular matrix and one expects the old celestial axis types. All 699 pass with WCSLIB 8.10.
+7 of 699: five use a singular matrix, one expects the old celestial axis types, and one compares the text of the
+message of `unitfix()`, which now has its closing quote. All 699 pass with WCSLIB 8.10.
