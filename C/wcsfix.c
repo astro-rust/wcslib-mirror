@@ -941,9 +941,9 @@ int unitfix(int ctrl, struct wcsprm *wcs)
   }
 
   if (status == FIXERR_UNITS_ALIAS) {
-    // Chop off the trailing ", ".
-    size_t msglen = strlen(msg) - 2;
-    msg[msglen] = '\0';
+    // Chop off the trailing ",", unless it was lost as the list was too long.
+    size_t msglen = strlen(msg) - 1;
+    if (msg[msglen] == ',') msg[msglen] = '\0';
     wcserr_set(WCSERR_SET(FIXERR_UNITS_ALIAS), "%s", msg);
 
     status = FIXERR_SUCCESS;

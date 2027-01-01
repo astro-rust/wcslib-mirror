@@ -175,12 +175,13 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/dis.c` | disx2p(): do not iterate on an axis without distortion | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsp2s(), wcss2p(): set the status of each coordinate if a distortion fails | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsp2s(): check the range of the CUBEFACE coordinate | not yet reported |
+| 2027-01-01 | `C/test/twcsfix.out`, `C/wcsfix.c` | unitfix(): keep the last quote of the message | not yet reported |
 
 ## How the fixes were checked
 
 - A small standalone program for each fix fails with the 8.10 release and passes with this branch.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
-  line numbers in error messages, and corrected values in `tunits.out` and `tfitshdr.out`.
+  line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, and `twcsfix.out`.
 
 ## Changes that existing programs may notice
 
@@ -219,7 +220,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `cylfix()` | Keeps the sky position of every pixel; distortions and a non-default fiducial point are an error |
 | `datfix()` | A date without a time no longer takes that of the preceding date; dates that do not exist, invalid times, and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
 | `obsfix()` | No change if the geodetic coordinates cannot be determined from `OBSGEO-[XYZ]`, such as at the geocentre; it gave NaN |
-| `unitfix()` | Reports only the units that changed |
+| `unitfix()` | Reports only the units that changed; the message ends with the closing quote |
 
 Astropy's WCS tests (`pytest --pyargs astropy.wcs`, development version 8.2, built with this branch) pass except for
 6 of 699: five use a singular matrix and one expects the old celestial axis types. All 699 pass with WCSLIB 8.10.

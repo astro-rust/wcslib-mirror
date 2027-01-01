@@ -21,7 +21,7 @@ INFORMATIVE message from unitfix() at line 947 of file wcsfix.c:
 Changed units:
   'ARCSEC' -> 'arcsec',
   'ARCSEC' -> 'arcsec',
-  'KM/SEC' -> 'km/s.
+  'KM/SEC' -> 'km/s'.
 
 INFORMATIVE message from spcfix() at line 992 of file wcsfix.c:
 Changed CTYPE3 from 'FELO-HEL' to 'VOPT-F2W' (VELREF=2).
