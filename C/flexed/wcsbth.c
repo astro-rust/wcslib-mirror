@@ -47504,7 +47504,8 @@ YY_DECL
 	int nvalid = 0;
 	int nother = 0;
 	
-	// Used to flag image header keywords that are always inherited.
+	// Used to flag image header keywords that are always inherited.  Like
+	// the variables below, it belongs to one keyrecord, see <FLUSH>.
 	int imherit = 1;
 	
 	// If strict, then also reject.
@@ -47591,7 +47592,7 @@ YY_DECL
 	BEGIN(INITIAL);
 
 
-#line 47595 "wcsbth.c"
+#line 47596 "wcsbth.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -47639,7 +47640,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 340 "wcsbth.l"
+#line 341 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    if (alts.ncol == 0 && alts.arridx == 0x0) {
@@ -47658,7 +47659,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 356 "wcsbth.l"
+#line 357 "wcsbth.l"
 {
 	  if (!(keysel & IMGAXIS)) {
 	    // Ignore this key type.
@@ -47693,12 +47694,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 3:
-#line 390 "wcsbth.l"
-case 4:
 #line 391 "wcsbth.l"
+case 4:
+#line 392 "wcsbth.l"
 case 5:
 YY_RULE_SETUP
-#line 391 "wcsbth.l"
+#line 392 "wcsbth.l"
 {
 	  keyname = "WCAXna";
 	
@@ -47725,12 +47726,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 6:
-#line 417 "wcsbth.l"
-case 7:
 #line 418 "wcsbth.l"
+case 7:
+#line 419 "wcsbth.l"
 case 8:
 YY_RULE_SETUP
-#line 418 "wcsbth.l"
+#line 419 "wcsbth.l"
 {
 	  // Cross-reference supplier.
 	  keyname = "WCSTna";
@@ -47739,12 +47740,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 9:
-#line 426 "wcsbth.l"
-case 10:
 #line 427 "wcsbth.l"
+case 10:
+#line 428 "wcsbth.l"
 case 11:
 YY_RULE_SETUP
-#line 427 "wcsbth.l"
+#line 428 "wcsbth.l"
 {
 	  // Cross-reference consumer.
 	  keyname = "WCSXna";
@@ -47754,7 +47755,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 434 "wcsbth.l"
+#line 435 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -47764,10 +47765,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 13:
-#line 443 "wcsbth.l"
+#line 444 "wcsbth.l"
 case 14:
 YY_RULE_SETUP
-#line 443 "wcsbth.l"
+#line 444 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -47784,10 +47785,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 15:
-#line 459 "wcsbth.l"
+#line 460 "wcsbth.l"
 case 16:
 YY_RULE_SETUP
-#line 459 "wcsbth.l"
+#line 460 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crpix);
@@ -47803,7 +47804,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 472 "wcsbth.l"
+#line 473 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -47815,7 +47816,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 481 "wcsbth.l"
+#line 482 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -47833,10 +47834,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 19:
-#line 498 "wcsbth.l"
+#line 499 "wcsbth.l"
 case 20:
 YY_RULE_SETUP
-#line 498 "wcsbth.l"
+#line 499 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pc);
@@ -47853,7 +47854,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 512 "wcsbth.l"
+#line 513 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -47865,7 +47866,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 521 "wcsbth.l"
+#line 522 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -47883,10 +47884,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 23:
-#line 538 "wcsbth.l"
+#line 539 "wcsbth.l"
 case 24:
 YY_RULE_SETUP
-#line 538 "wcsbth.l"
+#line 539 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cd);
@@ -47903,7 +47904,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 552 "wcsbth.l"
+#line 553 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -47913,10 +47914,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 26:
-#line 561 "wcsbth.l"
+#line 562 "wcsbth.l"
 case 27:
 YY_RULE_SETUP
-#line 561 "wcsbth.l"
+#line 562 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -47933,10 +47934,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 28:
-#line 577 "wcsbth.l"
+#line 578 "wcsbth.l"
 case 29:
 YY_RULE_SETUP
-#line 577 "wcsbth.l"
+#line 578 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cdelt);
@@ -47952,7 +47953,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 590 "wcsbth.l"
+#line 591 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -47964,7 +47965,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 599 "wcsbth.l"
+#line 600 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -47978,7 +47979,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 610 "wcsbth.l"
+#line 611 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crota);
@@ -47990,7 +47991,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 619 "wcsbth.l"
+#line 620 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -48000,10 +48001,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 34:
-#line 628 "wcsbth.l"
+#line 629 "wcsbth.l"
 case 35:
 YY_RULE_SETUP
-#line 628 "wcsbth.l"
+#line 629 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -48020,10 +48021,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 36:
-#line 644 "wcsbth.l"
+#line 645 "wcsbth.l"
 case 37:
 YY_RULE_SETUP
-#line 644 "wcsbth.l"
+#line 645 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cunit);
@@ -48039,7 +48040,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 657 "wcsbth.l"
+#line 658 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -48049,10 +48050,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 39:
-#line 666 "wcsbth.l"
+#line 667 "wcsbth.l"
 case 40:
 YY_RULE_SETUP
-#line 666 "wcsbth.l"
+#line 667 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -48069,10 +48070,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 41:
-#line 682 "wcsbth.l"
+#line 683 "wcsbth.l"
 case 42:
 YY_RULE_SETUP
-#line 682 "wcsbth.l"
+#line 683 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ctype);
@@ -48088,7 +48089,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 695 "wcsbth.l"
+#line 696 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -48098,10 +48099,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 44:
-#line 704 "wcsbth.l"
+#line 705 "wcsbth.l"
 case 45:
 YY_RULE_SETUP
-#line 704 "wcsbth.l"
+#line 705 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -48118,10 +48119,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 46:
-#line 720 "wcsbth.l"
+#line 721 "wcsbth.l"
 case 47:
 YY_RULE_SETUP
-#line 720 "wcsbth.l"
+#line 721 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crval);
@@ -48136,10 +48137,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 48:
-#line 734 "wcsbth.l"
+#line 735 "wcsbth.l"
 case 49:
 YY_RULE_SETUP
-#line 734 "wcsbth.l"
+#line 735 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.lonpole);
@@ -48155,10 +48156,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 50:
-#line 749 "wcsbth.l"
+#line 750 "wcsbth.l"
 case 51:
 YY_RULE_SETUP
-#line 749 "wcsbth.l"
+#line 750 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.latpole);
@@ -48174,12 +48175,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 52:
-#line 764 "wcsbth.l"
-case 53:
 #line 765 "wcsbth.l"
+case 53:
+#line 766 "wcsbth.l"
 case 54:
 YY_RULE_SETUP
-#line 765 "wcsbth.l"
+#line 766 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.restfrq);
@@ -48207,10 +48208,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 55:
-#line 792 "wcsbth.l"
+#line 793 "wcsbth.l"
 case 56:
 YY_RULE_SETUP
-#line 792 "wcsbth.l"
+#line 793 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.restwav);
@@ -48226,7 +48227,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 805 "wcsbth.l"
+#line 806 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -48237,10 +48238,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 58:
-#line 815 "wcsbth.l"
+#line 816 "wcsbth.l"
 case 59:
 YY_RULE_SETUP
-#line 815 "wcsbth.l"
+#line 816 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -48258,10 +48259,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 60:
-#line 832 "wcsbth.l"
+#line 833 "wcsbth.l"
 case 61:
 YY_RULE_SETUP
-#line 832 "wcsbth.l"
+#line 833 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -48278,7 +48279,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 62:
 YY_RULE_SETUP
-#line 846 "wcsbth.l"
+#line 847 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.pv);
@@ -48290,7 +48291,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 63:
 YY_RULE_SETUP
-#line 855 "wcsbth.l"
+#line 856 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -48301,10 +48302,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 64:
-#line 865 "wcsbth.l"
+#line 866 "wcsbth.l"
 case 65:
 YY_RULE_SETUP
-#line 865 "wcsbth.l"
+#line 866 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -48322,10 +48323,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 66:
-#line 882 "wcsbth.l"
+#line 883 "wcsbth.l"
 case 67:
 YY_RULE_SETUP
-#line 882 "wcsbth.l"
+#line 883 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.ps);
@@ -48342,7 +48343,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 68:
 YY_RULE_SETUP
-#line 896 "wcsbth.l"
+#line 897 "wcsbth.l"
 {
 	  sscanf(yytext, "VELREF%c", &a);
 	
@@ -48371,7 +48372,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 69:
 YY_RULE_SETUP
-#line 922 "wcsbth.l"
+#line 923 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -48381,10 +48382,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 70:
-#line 931 "wcsbth.l"
+#line 932 "wcsbth.l"
 case 71:
 YY_RULE_SETUP
-#line 931 "wcsbth.l"
+#line 932 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -48402,10 +48403,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 72:
-#line 948 "wcsbth.l"
+#line 949 "wcsbth.l"
 case 73:
 YY_RULE_SETUP
-#line 948 "wcsbth.l"
+#line 949 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = &(wcstem.cname);
@@ -48422,7 +48423,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 74:
 YY_RULE_SETUP
-#line 962 "wcsbth.l"
+#line 963 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -48432,10 +48433,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 75:
-#line 971 "wcsbth.l"
+#line 972 "wcsbth.l"
 case 76:
 YY_RULE_SETUP
-#line 971 "wcsbth.l"
+#line 972 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -48453,10 +48454,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 77:
-#line 988 "wcsbth.l"
+#line 989 "wcsbth.l"
 case 78:
 YY_RULE_SETUP
-#line 988 "wcsbth.l"
+#line 989 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.crder);
@@ -48473,7 +48474,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 79:
 YY_RULE_SETUP
-#line 1002 "wcsbth.l"
+#line 1003 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -48483,10 +48484,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 80:
-#line 1011 "wcsbth.l"
+#line 1012 "wcsbth.l"
 case 81:
 YY_RULE_SETUP
-#line 1011 "wcsbth.l"
+#line 1012 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -48504,10 +48505,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 82:
-#line 1028 "wcsbth.l"
+#line 1029 "wcsbth.l"
 case 83:
 YY_RULE_SETUP
-#line 1028 "wcsbth.l"
+#line 1029 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.csyer);
@@ -48524,7 +48525,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 84:
 YY_RULE_SETUP
-#line 1042 "wcsbth.l"
+#line 1043 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.czphs);
@@ -48534,10 +48535,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 85:
-#line 1051 "wcsbth.l"
+#line 1052 "wcsbth.l"
 case 86:
 YY_RULE_SETUP
-#line 1051 "wcsbth.l"
+#line 1052 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.czphs);
@@ -48555,10 +48556,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 87:
-#line 1068 "wcsbth.l"
+#line 1069 "wcsbth.l"
 case 88:
 YY_RULE_SETUP
-#line 1068 "wcsbth.l"
+#line 1069 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.czphs);
@@ -48575,7 +48576,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 89:
 YY_RULE_SETUP
-#line 1082 "wcsbth.l"
+#line 1083 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cperi);
@@ -48585,10 +48586,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 90:
-#line 1091 "wcsbth.l"
+#line 1092 "wcsbth.l"
 case 91:
 YY_RULE_SETUP
-#line 1091 "wcsbth.l"
+#line 1092 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cperi);
@@ -48606,10 +48607,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 92:
-#line 1108 "wcsbth.l"
+#line 1109 "wcsbth.l"
 case 93:
 YY_RULE_SETUP
-#line 1108 "wcsbth.l"
+#line 1109 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.cperi);
@@ -48625,12 +48626,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 94:
-#line 1123 "wcsbth.l"
-case 95:
 #line 1124 "wcsbth.l"
+case 95:
+#line 1125 "wcsbth.l"
 case 96:
 YY_RULE_SETUP
-#line 1124 "wcsbth.l"
+#line 1125 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.wcsname;
@@ -48652,7 +48653,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 97:
 YY_RULE_SETUP
-#line 1143 "wcsbth.l"
+#line 1144 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.timesys;
@@ -48662,10 +48663,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 98:
-#line 1152 "wcsbth.l"
+#line 1153 "wcsbth.l"
 case 99:
 YY_RULE_SETUP
-#line 1152 "wcsbth.l"
+#line 1153 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.trefpos;
@@ -48681,10 +48682,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 100:
-#line 1167 "wcsbth.l"
+#line 1168 "wcsbth.l"
 case 101:
 YY_RULE_SETUP
-#line 1167 "wcsbth.l"
+#line 1168 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.trefdir;
@@ -48701,7 +48702,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 102:
 YY_RULE_SETUP
-#line 1181 "wcsbth.l"
+#line 1182 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.plephem;
@@ -48712,7 +48713,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 103:
 YY_RULE_SETUP
-#line 1189 "wcsbth.l"
+#line 1190 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.timeunit;
@@ -48722,10 +48723,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 104:
-#line 1198 "wcsbth.l"
+#line 1199 "wcsbth.l"
 case 105:
 YY_RULE_SETUP
-#line 1198 "wcsbth.l"
+#line 1199 "wcsbth.l"
 {
 	  if ((yytext[4] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    valtype = STRING;
@@ -48744,10 +48745,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 106:
-#line 1216 "wcsbth.l"
+#line 1217 "wcsbth.l"
 case 107:
 YY_RULE_SETUP
-#line 1216 "wcsbth.l"
+#line 1217 "wcsbth.l"
 {
 	  if ((yytext[3] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    valtype = FLOAT2;
@@ -48766,10 +48767,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 108:
-#line 1234 "wcsbth.l"
+#line 1235 "wcsbth.l"
 case 109:
 YY_RULE_SETUP
-#line 1234 "wcsbth.l"
+#line 1235 "wcsbth.l"
 {
 	  if ((yytext[3] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    // Actually integer, but treated as float.
@@ -48789,10 +48790,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 110:
-#line 1253 "wcsbth.l"
+#line 1254 "wcsbth.l"
 case 111:
 YY_RULE_SETUP
-#line 1253 "wcsbth.l"
+#line 1254 "wcsbth.l"
 {
 	  if ((yytext[3] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    valtype = FLOAT;
@@ -48811,10 +48812,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 112:
-#line 1271 "wcsbth.l"
+#line 1272 "wcsbth.l"
 case 113:
 YY_RULE_SETUP
-#line 1271 "wcsbth.l"
+#line 1272 "wcsbth.l"
 {
 	  if ((yytext[2] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    valtype = FLOAT2;
@@ -48834,10 +48835,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 114:
-#line 1290 "wcsbth.l"
+#line 1291 "wcsbth.l"
 case 115:
 YY_RULE_SETUP
-#line 1290 "wcsbth.l"
+#line 1291 "wcsbth.l"
 {
 	  if ((yytext[2] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    // Actually integer, but treated as float.
@@ -48858,10 +48859,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 116:
-#line 1310 "wcsbth.l"
+#line 1311 "wcsbth.l"
 case 117:
 YY_RULE_SETUP
-#line 1310 "wcsbth.l"
+#line 1311 "wcsbth.l"
 {
 	  if ((yytext[2] == 'R') || (relax & WCSHDR_DATEREF)) {
 	    valtype = FLOAT;
@@ -48882,7 +48883,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 118:
 YY_RULE_SETUP
-#line 1328 "wcsbth.l"
+#line 1329 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.timeoffs);
@@ -48893,7 +48894,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 119:
 YY_RULE_SETUP
-#line 1336 "wcsbth.l"
+#line 1337 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateobs;
@@ -48905,12 +48906,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 120:
-#line 1347 "wcsbth.l"
-case 121:
 #line 1348 "wcsbth.l"
+case 121:
+#line 1349 "wcsbth.l"
 case 122:
 YY_RULE_SETUP
-#line 1348 "wcsbth.l"
+#line 1349 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateobs;
@@ -48932,7 +48933,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 123:
 YY_RULE_SETUP
-#line 1367 "wcsbth.l"
+#line 1368 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.datebeg;
@@ -48943,10 +48944,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 124:
-#line 1377 "wcsbth.l"
+#line 1378 "wcsbth.l"
 case 125:
 YY_RULE_SETUP
-#line 1377 "wcsbth.l"
+#line 1378 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateavg;
@@ -48963,7 +48964,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 126:
 YY_RULE_SETUP
-#line 1391 "wcsbth.l"
+#line 1392 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.dateend;
@@ -48974,10 +48975,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 127:
-#line 1401 "wcsbth.l"
+#line 1402 "wcsbth.l"
 case 128:
 YY_RULE_SETUP
-#line 1401 "wcsbth.l"
+#line 1402 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdobs);
@@ -48995,7 +48996,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 129:
 YY_RULE_SETUP
-#line 1416 "wcsbth.l"
+#line 1417 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdbeg);
@@ -49006,10 +49007,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 130:
-#line 1426 "wcsbth.l"
+#line 1427 "wcsbth.l"
 case 131:
 YY_RULE_SETUP
-#line 1426 "wcsbth.l"
+#line 1427 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdavg);
@@ -49026,7 +49027,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 132:
 YY_RULE_SETUP
-#line 1440 "wcsbth.l"
+#line 1441 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.mjdend);
@@ -49038,7 +49039,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 133:
 YY_RULE_SETUP
-#line 1449 "wcsbth.l"
+#line 1450 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.jepoch);
@@ -49050,7 +49051,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 134:
 YY_RULE_SETUP
-#line 1458 "wcsbth.l"
+#line 1459 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.bepoch);
@@ -49062,7 +49063,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 135:
 YY_RULE_SETUP
-#line 1467 "wcsbth.l"
+#line 1468 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.tstart);
@@ -49074,7 +49075,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 136:
 YY_RULE_SETUP
-#line 1476 "wcsbth.l"
+#line 1477 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.tstop);
@@ -49086,7 +49087,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 137:
 YY_RULE_SETUP
-#line 1485 "wcsbth.l"
+#line 1486 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.xposure);
@@ -49098,7 +49099,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 138:
 YY_RULE_SETUP
-#line 1494 "wcsbth.l"
+#line 1495 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.telapse);
@@ -49110,7 +49111,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 139:
 YY_RULE_SETUP
-#line 1503 "wcsbth.l"
+#line 1504 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.timsyer);
@@ -49122,7 +49123,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 140:
 YY_RULE_SETUP
-#line 1512 "wcsbth.l"
+#line 1513 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.timrder);
@@ -49134,7 +49135,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 141:
 YY_RULE_SETUP
-#line 1521 "wcsbth.l"
+#line 1522 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.timedel);
@@ -49146,7 +49147,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 142:
 YY_RULE_SETUP
-#line 1530 "wcsbth.l"
+#line 1531 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.timepixr);
@@ -49158,10 +49159,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 143:
-#line 1541 "wcsbth.l"
+#line 1542 "wcsbth.l"
 case 144:
 YY_RULE_SETUP
-#line 1541 "wcsbth.l"
+#line 1542 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo;
@@ -49177,10 +49178,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 145:
-#line 1556 "wcsbth.l"
+#line 1557 "wcsbth.l"
 case 146:
 YY_RULE_SETUP
-#line 1556 "wcsbth.l"
+#line 1557 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 1;
@@ -49196,10 +49197,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 147:
-#line 1571 "wcsbth.l"
+#line 1572 "wcsbth.l"
 case 148:
 YY_RULE_SETUP
-#line 1571 "wcsbth.l"
+#line 1572 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 2;
@@ -49216,7 +49217,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 149:
 YY_RULE_SETUP
-#line 1585 "wcsbth.l"
+#line 1586 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 3;
@@ -49227,12 +49228,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 150:
-#line 1595 "wcsbth.l"
-case 151:
 #line 1596 "wcsbth.l"
+case 151:
+#line 1597 "wcsbth.l"
 case 152:
 YY_RULE_SETUP
-#line 1596 "wcsbth.l"
+#line 1597 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 3;
@@ -49254,7 +49255,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 153:
 YY_RULE_SETUP
-#line 1615 "wcsbth.l"
+#line 1616 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 4;
@@ -49265,12 +49266,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 154:
-#line 1625 "wcsbth.l"
-case 155:
 #line 1626 "wcsbth.l"
+case 155:
+#line 1627 "wcsbth.l"
 case 156:
 YY_RULE_SETUP
-#line 1626 "wcsbth.l"
+#line 1627 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 4;
@@ -49292,7 +49293,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 157:
 YY_RULE_SETUP
-#line 1645 "wcsbth.l"
+#line 1646 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 5;
@@ -49303,12 +49304,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 158:
-#line 1655 "wcsbth.l"
-case 159:
 #line 1656 "wcsbth.l"
+case 159:
+#line 1657 "wcsbth.l"
 case 160:
 YY_RULE_SETUP
-#line 1656 "wcsbth.l"
+#line 1657 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = wcstem.obsgeo + 5;
@@ -49330,7 +49331,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 161:
 YY_RULE_SETUP
-#line 1675 "wcsbth.l"
+#line 1676 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.obsorbit;
@@ -49340,10 +49341,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 162:
-#line 1684 "wcsbth.l"
+#line 1685 "wcsbth.l"
 case 163:
 YY_RULE_SETUP
-#line 1684 "wcsbth.l"
+#line 1685 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.radesys;
@@ -49360,7 +49361,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 164:
 YY_RULE_SETUP
-#line 1698 "wcsbth.l"
+#line 1699 "wcsbth.l"
 {
 	  if (relax & WCSHDR_RADECSYS) {
 	    valtype = STRING;
@@ -49383,7 +49384,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 165:
 YY_RULE_SETUP
-#line 1718 "wcsbth.l"
+#line 1719 "wcsbth.l"
 {
 	  sscanf(yytext, "EPOCH%c", &a);
 	
@@ -49412,10 +49413,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 166:
-#line 1746 "wcsbth.l"
+#line 1747 "wcsbth.l"
 case 167:
 YY_RULE_SETUP
-#line 1746 "wcsbth.l"
+#line 1747 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.equinox);
@@ -49431,10 +49432,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 168:
-#line 1761 "wcsbth.l"
+#line 1762 "wcsbth.l"
 case 169:
 YY_RULE_SETUP
-#line 1761 "wcsbth.l"
+#line 1762 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.specsys;
@@ -49449,10 +49450,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 170:
-#line 1775 "wcsbth.l"
+#line 1776 "wcsbth.l"
 case 171:
 YY_RULE_SETUP
-#line 1775 "wcsbth.l"
+#line 1776 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.ssysobs;
@@ -49467,10 +49468,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 172:
-#line 1789 "wcsbth.l"
+#line 1790 "wcsbth.l"
 case 173:
 YY_RULE_SETUP
-#line 1789 "wcsbth.l"
+#line 1790 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.velosys);
@@ -49486,7 +49487,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 174:
 YY_RULE_SETUP
-#line 1802 "wcsbth.l"
+#line 1803 "wcsbth.l"
 {
 	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
@@ -49508,12 +49509,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 175:
-#line 1823 "wcsbth.l"
-case 176:
 #line 1824 "wcsbth.l"
+case 176:
+#line 1825 "wcsbth.l"
 case 177:
 YY_RULE_SETUP
-#line 1824 "wcsbth.l"
+#line 1825 "wcsbth.l"
 {
 	  if (relax & WCSHDR_VSOURCE) {
 	    valtype = FLOAT;
@@ -49535,10 +49536,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 178:
-#line 1845 "wcsbth.l"
+#line 1846 "wcsbth.l"
 case 179:
 YY_RULE_SETUP
-#line 1845 "wcsbth.l"
+#line 1846 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.zsource);
@@ -49553,10 +49554,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 180:
-#line 1859 "wcsbth.l"
+#line 1860 "wcsbth.l"
 case 181:
 YY_RULE_SETUP
-#line 1859 "wcsbth.l"
+#line 1860 "wcsbth.l"
 {
 	  valtype = STRING;
 	  vptr    = wcstem.ssyssrc;
@@ -49571,10 +49572,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 182:
-#line 1873 "wcsbth.l"
+#line 1874 "wcsbth.l"
 case 183:
 YY_RULE_SETUP
-#line 1873 "wcsbth.l"
+#line 1874 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  vptr    = &(wcstem.velangl);
@@ -49590,7 +49591,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 184:
 YY_RULE_SETUP
-#line 1886 "wcsbth.l"
+#line 1887 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49602,7 +49603,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 185:
 YY_RULE_SETUP
-#line 1895 "wcsbth.l"
+#line 1896 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49614,7 +49615,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 186:
 YY_RULE_SETUP
-#line 1904 "wcsbth.l"
+#line 1905 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49626,7 +49627,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 187:
 YY_RULE_SETUP
-#line 1913 "wcsbth.l"
+#line 1914 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49637,10 +49638,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 188:
-#line 1923 "wcsbth.l"
+#line 1924 "wcsbth.l"
 case 189:
 YY_RULE_SETUP
-#line 1923 "wcsbth.l"
+#line 1924 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49652,7 +49653,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 190:
 YY_RULE_SETUP
-#line 1932 "wcsbth.l"
+#line 1933 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49664,7 +49665,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 191:
 YY_RULE_SETUP
-#line 1941 "wcsbth.l"
+#line 1942 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49676,7 +49677,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 192:
 YY_RULE_SETUP
-#line 1950 "wcsbth.l"
+#line 1951 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49688,7 +49689,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 193:
 YY_RULE_SETUP
-#line 1959 "wcsbth.l"
+#line 1960 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49700,7 +49701,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 194:
 YY_RULE_SETUP
-#line 1968 "wcsbth.l"
+#line 1969 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49712,7 +49713,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 195:
 YY_RULE_SETUP
-#line 1977 "wcsbth.l"
+#line 1978 "wcsbth.l"
 {
 	  valtype = FLOAT;
 	  auxprm  = 1;
@@ -49724,7 +49725,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 196:
 YY_RULE_SETUP
-#line 1986 "wcsbth.l"
+#line 1987 "wcsbth.l"
 {
 	  if (yyextra->nkeyrec) {
 	    yyextra->nkeyrec = 0;
@@ -49737,16 +49738,16 @@ YY_RULE_SETUP
 	YY_BREAK
 case 197:
 YY_RULE_SETUP
-#line 1996 "wcsbth.l"
+#line 1997 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 198:
-#line 2001 "wcsbth.l"
+#line 2002 "wcsbth.l"
 case 199:
 YY_RULE_SETUP
-#line 2001 "wcsbth.l"
+#line 2002 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    sscanf(yytext, "%d%c", &i, &a);
@@ -49766,10 +49767,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 200:
-#line 2020 "wcsbth.l"
+#line 2021 "wcsbth.l"
 case 201:
 YY_RULE_SETUP
-#line 2020 "wcsbth.l"
+#line 2021 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (relax & WCSHDR_reject) {
@@ -49796,12 +49797,12 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 202:
-#line 2046 "wcsbth.l"
-case 203:
 #line 2047 "wcsbth.l"
+case 203:
+#line 2048 "wcsbth.l"
 case 204:
 YY_RULE_SETUP
-#line 2047 "wcsbth.l"
+#line 2048 "wcsbth.l"
 {
 	  // Anything that has fallen through to this point must contain
 	  // an invalid axis number.
@@ -49823,7 +49824,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 205:
 YY_RULE_SETUP
-#line 2066 "wcsbth.l"
+#line 2067 "wcsbth.l"
 {
 	  if (relax & WCSHDR_reject) {
 	    // Looks too much like a FITS WCS keyword not to flag it.
@@ -49839,18 +49840,18 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 206:
-#line 2081 "wcsbth.l"
-case 207:
 #line 2082 "wcsbth.l"
-case 208:
+case 207:
 #line 2083 "wcsbth.l"
-case 209:
+case 208:
 #line 2084 "wcsbth.l"
-case 210:
+case 209:
 #line 2085 "wcsbth.l"
+case 210:
+#line 2086 "wcsbth.l"
 case 211:
 YY_RULE_SETUP
-#line 2085 "wcsbth.l"
+#line 2086 "wcsbth.l"
 {
 	  if (vptr) {
 	    WCSBTH_PUTBACK;
@@ -49867,14 +49868,14 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 212:
-#line 2101 "wcsbth.l"
-case 213:
 #line 2102 "wcsbth.l"
-case 214:
+case 213:
 #line 2103 "wcsbth.l"
+case 214:
+#line 2104 "wcsbth.l"
 case 215:
 YY_RULE_SETUP
-#line 2103 "wcsbth.l"
+#line 2104 "wcsbth.l"
 {
 	  if (vptr && (relax & WCSHDR_LONGKEY)) {
 	    WCSBTH_PUTBACK;
@@ -49897,27 +49898,27 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 216:
-#line 2125 "wcsbth.l"
+#line 2126 "wcsbth.l"
 case 217:
 YY_RULE_SETUP
-#line 2125 "wcsbth.l"
+#line 2126 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 218:
-#line 2130 "wcsbth.l"
-case 219:
 #line 2131 "wcsbth.l"
-case 220:
+case 219:
 #line 2132 "wcsbth.l"
-case 221:
+case 220:
 #line 2133 "wcsbth.l"
-case 222:
+case 221:
 #line 2134 "wcsbth.l"
+case 222:
+#line 2135 "wcsbth.l"
 case 223:
 YY_RULE_SETUP
-#line 2134 "wcsbth.l"
+#line 2135 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  if (YY_START == TCCCna) i = wcsbth_colax(*wcs, &alts, n, a);
@@ -49926,23 +49927,23 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 224:
-#line 2142 "wcsbth.l"
+#line 2143 "wcsbth.l"
 case 225:
 YY_RULE_SETUP
-#line 2142 "wcsbth.l"
+#line 2143 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 226:
-#line 2147 "wcsbth.l"
-case 227:
 #line 2148 "wcsbth.l"
-case 228:
+case 227:
 #line 2149 "wcsbth.l"
+case 228:
+#line 2150 "wcsbth.l"
 case 229:
 YY_RULE_SETUP
-#line 2149 "wcsbth.l"
+#line 2150 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    sscanf(yytext, "%d_%d%c", &i, &j, &a);
@@ -49962,48 +49963,48 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 230:
-#line 2168 "wcsbth.l"
-case 231:
 #line 2169 "wcsbth.l"
-case 232:
+case 231:
 #line 2170 "wcsbth.l"
-case 233:
+case 232:
 #line 2171 "wcsbth.l"
-case 234:
+case 233:
 #line 2172 "wcsbth.l"
-case 235:
+case 234:
 #line 2173 "wcsbth.l"
-case 236:
+case 235:
 #line 2174 "wcsbth.l"
-case 237:
+case 236:
 #line 2175 "wcsbth.l"
-case 238:
+case 237:
 #line 2176 "wcsbth.l"
-case 239:
+case 238:
 #line 2177 "wcsbth.l"
-case 240:
+case 239:
 #line 2178 "wcsbth.l"
-case 241:
+case 240:
 #line 2179 "wcsbth.l"
-case 242:
+case 241:
 #line 2180 "wcsbth.l"
-case 243:
+case 242:
 #line 2181 "wcsbth.l"
-case 244:
+case 243:
 #line 2182 "wcsbth.l"
-case 245:
+case 244:
 #line 2183 "wcsbth.l"
-case 246:
+case 245:
 #line 2184 "wcsbth.l"
-case 247:
+case 246:
 #line 2185 "wcsbth.l"
-case 248:
+case 247:
 #line 2186 "wcsbth.l"
-case 249:
+case 248:
 #line 2187 "wcsbth.l"
+case 249:
+#line 2188 "wcsbth.l"
 case 250:
 YY_RULE_SETUP
-#line 2187 "wcsbth.l"
+#line 2188 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (((altlin == 1) && (relax & WCSHDR_PC0i_0ja)) ||
@@ -50035,26 +50036,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 251:
-#line 2218 "wcsbth.l"
-case 252:
 #line 2219 "wcsbth.l"
-case 253:
+case 252:
 #line 2220 "wcsbth.l"
-case 254:
+case 253:
 #line 2221 "wcsbth.l"
-case 255:
+case 254:
 #line 2222 "wcsbth.l"
-case 256:
+case 255:
 #line 2223 "wcsbth.l"
-case 257:
+case 256:
 #line 2224 "wcsbth.l"
-case 258:
+case 257:
 #line 2225 "wcsbth.l"
-case 259:
+case 258:
 #line 2226 "wcsbth.l"
+case 259:
+#line 2227 "wcsbth.l"
 case 260:
 YY_RULE_SETUP
-#line 2226 "wcsbth.l"
+#line 2227 "wcsbth.l"
 {
 	  // Anything that has fallen through to this point must contain
 	  // an invalid axis number.
@@ -50075,26 +50076,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 261:
-#line 2246 "wcsbth.l"
-case 262:
 #line 2247 "wcsbth.l"
-case 263:
+case 262:
 #line 2248 "wcsbth.l"
-case 264:
+case 263:
 #line 2249 "wcsbth.l"
-case 265:
+case 264:
 #line 2250 "wcsbth.l"
-case 266:
+case 265:
 #line 2251 "wcsbth.l"
-case 267:
+case 266:
 #line 2252 "wcsbth.l"
-case 268:
+case 267:
 #line 2253 "wcsbth.l"
-case 269:
+case 268:
 #line 2254 "wcsbth.l"
+case 269:
+#line 2255 "wcsbth.l"
 case 270:
 YY_RULE_SETUP
-#line 2254 "wcsbth.l"
+#line 2255 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    errmsg = errtxt;
@@ -50116,7 +50117,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 271:
 YY_RULE_SETUP
-#line 2273 "wcsbth.l"
+#line 2274 "wcsbth.l"
 {
 	  // This covers the defunct forms CD00i00j and PC00i00j.
 	  if (relax & WCSHDR_ALLIMG) {
@@ -50159,18 +50160,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 272:
 YY_RULE_SETUP
-#line 2313 "wcsbth.l"
+#line 2314 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 273:
-#line 2318 "wcsbth.l"
-case 274:
 #line 2319 "wcsbth.l"
+case 274:
+#line 2320 "wcsbth.l"
 case 275:
 YY_RULE_SETUP
-#line 2319 "wcsbth.l"
+#line 2320 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  keytype = BIMGARR;
@@ -50179,24 +50180,24 @@ YY_RULE_SETUP
 	YY_BREAK
 case 276:
 YY_RULE_SETUP
-#line 2325 "wcsbth.l"
+#line 2326 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 277:
-#line 2330 "wcsbth.l"
-case 278:
 #line 2331 "wcsbth.l"
-case 279:
+case 278:
 #line 2332 "wcsbth.l"
-case 280:
+case 279:
 #line 2333 "wcsbth.l"
-case 281:
+case 280:
 #line 2334 "wcsbth.l"
+case 281:
+#line 2335 "wcsbth.l"
 case 282:
 YY_RULE_SETUP
-#line 2334 "wcsbth.l"
+#line 2335 "wcsbth.l"
 {
 	  if (relax & WCSHDR_LONGKEY) {
 	    WCSBTH_PUTBACK;
@@ -50215,24 +50216,24 @@ YY_RULE_SETUP
 	YY_BREAK
 case 283:
 YY_RULE_SETUP
-#line 2350 "wcsbth.l"
+#line 2351 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 284:
-#line 2355 "wcsbth.l"
-case 285:
 #line 2356 "wcsbth.l"
-case 286:
+case 285:
 #line 2357 "wcsbth.l"
-case 287:
+case 286:
 #line 2358 "wcsbth.l"
-case 288:
+case 287:
 #line 2359 "wcsbth.l"
+case 288:
+#line 2360 "wcsbth.l"
 case 289:
 YY_RULE_SETUP
-#line 2359 "wcsbth.l"
+#line 2360 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d%c", &n, &k, &a);
 	  i = wcsbth_colax(*wcs, &alts, n, a);
@@ -50242,14 +50243,14 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 290:
-#line 2368 "wcsbth.l"
-case 291:
 #line 2369 "wcsbth.l"
-case 292:
+case 291:
 #line 2370 "wcsbth.l"
+case 292:
+#line 2371 "wcsbth.l"
 case 293:
 YY_RULE_SETUP
-#line 2370 "wcsbth.l"
+#line 2371 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d", &n, &k);
 	  a = ' ';
@@ -50261,18 +50262,18 @@ YY_RULE_SETUP
 	YY_BREAK
 case 294:
 YY_RULE_SETUP
-#line 2379 "wcsbth.l"
+#line 2380 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 295:
-#line 2384 "wcsbth.l"
-case 296:
 #line 2385 "wcsbth.l"
+case 296:
+#line 2386 "wcsbth.l"
 case 297:
 YY_RULE_SETUP
-#line 2385 "wcsbth.l"
+#line 2386 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    a = ' ';
@@ -50309,7 +50310,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 298:
 YY_RULE_SETUP
-#line 2419 "wcsbth.l"
+#line 2420 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    yyless(0);
@@ -50321,32 +50322,32 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 299:
-#line 2430 "wcsbth.l"
-case 300:
 #line 2431 "wcsbth.l"
-case 301:
+case 300:
 #line 2432 "wcsbth.l"
-case 302:
+case 301:
 #line 2433 "wcsbth.l"
-case 303:
+case 302:
 #line 2434 "wcsbth.l"
+case 303:
+#line 2435 "wcsbth.l"
 case 304:
 YY_RULE_SETUP
-#line 2434 "wcsbth.l"
+#line 2435 "wcsbth.l"
 {
 	  WCSBTH_PUTBACK;
 	  BEGIN((YY_START == iCROTn) ? iCCCna : TCCCna);
 	}
 	YY_BREAK
 case 305:
-#line 2440 "wcsbth.l"
-case 306:
 #line 2441 "wcsbth.l"
-case 307:
+case 306:
 #line 2442 "wcsbth.l"
+case 307:
+#line 2443 "wcsbth.l"
 case 308:
 YY_RULE_SETUP
-#line 2442 "wcsbth.l"
+#line 2443 "wcsbth.l"
 {
 	  if (relax & WCSHDR_CROTAia) {
 	    WCSBTH_PUTBACK;
@@ -50365,19 +50366,19 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 309:
-#line 2460 "wcsbth.l"
+#line 2461 "wcsbth.l"
 case 310:
 YY_RULE_SETUP
-#line 2460 "wcsbth.l"
+#line 2461 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 311:
-#line 2465 "wcsbth.l"
+#line 2466 "wcsbth.l"
 case 312:
 YY_RULE_SETUP
-#line 2465 "wcsbth.l"
+#line 2466 "wcsbth.l"
 {
 	  // Image-header keyword.
 	  if (imherit || (relax & (WCSHDR_AUXIMG | WCSHDR_ALLIMG))) {
@@ -50404,7 +50405,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 313:
 YY_RULE_SETUP
-#line 2489 "wcsbth.l"
+#line 2490 "wcsbth.l"
 {
 	  if (relax & WCSHDR_reject) {
 	    // Looks too much like a FITS WCS keyword not to flag it.
@@ -50420,16 +50421,16 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 314:
-#line 2504 "wcsbth.l"
-case 315:
 #line 2505 "wcsbth.l"
-case 316:
+case 315:
 #line 2506 "wcsbth.l"
-case 317:
+case 316:
 #line 2507 "wcsbth.l"
+case 317:
+#line 2508 "wcsbth.l"
 case 318:
 YY_RULE_SETUP
-#line 2507 "wcsbth.l"
+#line 2508 "wcsbth.l"
 {
 	  sscanf(yytext, "%d%c", &n, &a);
 	  keytype = BINTAB;
@@ -50438,7 +50439,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 319:
 YY_RULE_SETUP
-#line 2513 "wcsbth.l"
+#line 2514 "wcsbth.l"
 {
 	  sscanf(yytext, "%d", &n);
 	  a = ' ';
@@ -50447,29 +50448,29 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 320:
-#line 2521 "wcsbth.l"
+#line 2522 "wcsbth.l"
 case 321:
 YY_RULE_SETUP
-#line 2521 "wcsbth.l"
+#line 2522 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 322:
-#line 2526 "wcsbth.l"
-case 323:
 #line 2527 "wcsbth.l"
-case 324:
+case 323:
 #line 2528 "wcsbth.l"
-case 325:
+case 324:
 #line 2529 "wcsbth.l"
-case 326:
+case 325:
 #line 2530 "wcsbth.l"
-case 327:
+case 326:
 #line 2531 "wcsbth.l"
+case 327:
+#line 2532 "wcsbth.l"
 case 328:
 YY_RULE_SETUP
-#line 2531 "wcsbth.l"
+#line 2532 "wcsbth.l"
 {
 	  sscanf(yytext, "%d", &n);
 	  a = 0;
@@ -50478,23 +50479,23 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 329:
-#line 2539 "wcsbth.l"
+#line 2540 "wcsbth.l"
 case 330:
 YY_RULE_SETUP
-#line 2539 "wcsbth.l"
+#line 2540 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 331:
-#line 2544 "wcsbth.l"
-case 332:
 #line 2545 "wcsbth.l"
-case 333:
+case 332:
 #line 2546 "wcsbth.l"
+case 333:
+#line 2547 "wcsbth.l"
 case 334:
 YY_RULE_SETUP
-#line 2546 "wcsbth.l"
+#line 2547 "wcsbth.l"
 {
 	  // Image-header keyword.
 	  if (relax & WCSHDR_ALLIMG) {
@@ -50515,48 +50516,48 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 335:
-#line 2566 "wcsbth.l"
-case 336:
 #line 2567 "wcsbth.l"
-case 337:
+case 336:
 #line 2568 "wcsbth.l"
-case 338:
+case 337:
 #line 2569 "wcsbth.l"
-case 339:
+case 338:
 #line 2570 "wcsbth.l"
-case 340:
+case 339:
 #line 2571 "wcsbth.l"
-case 341:
+case 340:
 #line 2572 "wcsbth.l"
-case 342:
+case 341:
 #line 2573 "wcsbth.l"
-case 343:
+case 342:
 #line 2574 "wcsbth.l"
-case 344:
+case 343:
 #line 2575 "wcsbth.l"
-case 345:
+case 344:
 #line 2576 "wcsbth.l"
-case 346:
+case 345:
 #line 2577 "wcsbth.l"
-case 347:
+case 346:
 #line 2578 "wcsbth.l"
-case 348:
+case 347:
 #line 2579 "wcsbth.l"
-case 349:
+case 348:
 #line 2580 "wcsbth.l"
-case 350:
+case 349:
 #line 2581 "wcsbth.l"
-case 351:
+case 350:
 #line 2582 "wcsbth.l"
-case 352:
+case 351:
 #line 2583 "wcsbth.l"
-case 353:
+case 352:
 #line 2584 "wcsbth.l"
-case 354:
+case 353:
 #line 2585 "wcsbth.l"
+case 354:
+#line 2586 "wcsbth.l"
 case 355:
 YY_RULE_SETUP
-#line 2585 "wcsbth.l"
+#line 2586 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    if (((valtype == FLOAT)  && (relax & WCSHDR_PV0i_0ma)) ||
@@ -50588,26 +50589,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 356:
-#line 2616 "wcsbth.l"
-case 357:
 #line 2617 "wcsbth.l"
-case 358:
+case 357:
 #line 2618 "wcsbth.l"
-case 359:
+case 358:
 #line 2619 "wcsbth.l"
-case 360:
+case 359:
 #line 2620 "wcsbth.l"
-case 361:
+case 360:
 #line 2621 "wcsbth.l"
-case 362:
+case 361:
 #line 2622 "wcsbth.l"
-case 363:
+case 362:
 #line 2623 "wcsbth.l"
-case 364:
+case 363:
 #line 2624 "wcsbth.l"
+case 364:
+#line 2625 "wcsbth.l"
 case 365:
 YY_RULE_SETUP
-#line 2624 "wcsbth.l"
+#line 2625 "wcsbth.l"
 {
 	  if (relax & WCSHDR_ALLIMG) {
 	    // Anything that has fallen through to this point must contain
@@ -50628,26 +50629,26 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 366:
-#line 2644 "wcsbth.l"
-case 367:
 #line 2645 "wcsbth.l"
-case 368:
+case 367:
 #line 2646 "wcsbth.l"
-case 369:
+case 368:
 #line 2647 "wcsbth.l"
-case 370:
+case 369:
 #line 2648 "wcsbth.l"
-case 371:
+case 370:
 #line 2649 "wcsbth.l"
-case 372:
+case 371:
 #line 2650 "wcsbth.l"
-case 373:
+case 372:
 #line 2651 "wcsbth.l"
-case 374:
+case 373:
 #line 2652 "wcsbth.l"
+case 374:
+#line 2653 "wcsbth.l"
 case 375:
 YY_RULE_SETUP
-#line 2652 "wcsbth.l"
+#line 2653 "wcsbth.l"
 {
 	  errmsg = errtxt;
 	  snprintf(errmsg, 80,
@@ -50657,36 +50658,36 @@ YY_RULE_SETUP
 	YY_BREAK
 case 376:
 YY_RULE_SETUP
-#line 2659 "wcsbth.l"
+#line 2660 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 377:
-#line 2664 "wcsbth.l"
-case 378:
 #line 2665 "wcsbth.l"
-case 379:
+case 378:
 #line 2666 "wcsbth.l"
-case 380:
+case 379:
 #line 2667 "wcsbth.l"
-case 381:
+case 380:
 #line 2668 "wcsbth.l"
-case 382:
+case 381:
 #line 2669 "wcsbth.l"
-case 383:
+case 382:
 #line 2670 "wcsbth.l"
-case 384:
+case 383:
 #line 2671 "wcsbth.l"
-case 385:
+case 384:
 #line 2672 "wcsbth.l"
-case 386:
+case 385:
 #line 2673 "wcsbth.l"
-case 387:
+case 386:
 #line 2674 "wcsbth.l"
+case 387:
+#line 2675 "wcsbth.l"
 case 388:
 YY_RULE_SETUP
-#line 2674 "wcsbth.l"
+#line 2675 "wcsbth.l"
 {
 	  if (relax & WCSHDR_LONGKEY) {
 	    WCSBTH_PUTBACK;
@@ -50704,39 +50705,39 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 389:
-#line 2691 "wcsbth.l"
+#line 2692 "wcsbth.l"
 case 390:
 YY_RULE_SETUP
-#line 2691 "wcsbth.l"
+#line 2692 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 391:
-#line 2696 "wcsbth.l"
-case 392:
 #line 2697 "wcsbth.l"
-case 393:
+case 392:
 #line 2698 "wcsbth.l"
-case 394:
+case 393:
 #line 2699 "wcsbth.l"
-case 395:
+case 394:
 #line 2700 "wcsbth.l"
-case 396:
+case 395:
 #line 2701 "wcsbth.l"
-case 397:
+case 396:
 #line 2702 "wcsbth.l"
-case 398:
+case 397:
 #line 2703 "wcsbth.l"
-case 399:
+case 398:
 #line 2704 "wcsbth.l"
-case 400:
+case 399:
 #line 2705 "wcsbth.l"
-case 401:
+case 400:
 #line 2706 "wcsbth.l"
+case 401:
+#line 2707 "wcsbth.l"
 case 402:
 YY_RULE_SETUP
-#line 2706 "wcsbth.l"
+#line 2707 "wcsbth.l"
 {
 	  sscanf(yytext, "%d_%d%c", &n, &m, &a);
 	  if (YY_START == TCn_ma) i = wcsbth_colax(*wcs, &alts, n, a);
@@ -50745,22 +50746,22 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 403:
-#line 2714 "wcsbth.l"
-case 404:
 #line 2715 "wcsbth.l"
-case 405:
+case 404:
 #line 2716 "wcsbth.l"
-case 406:
+case 405:
 #line 2717 "wcsbth.l"
-case 407:
+case 406:
 #line 2718 "wcsbth.l"
-case 408:
+case 407:
 #line 2719 "wcsbth.l"
-case 409:
+case 408:
 #line 2720 "wcsbth.l"
+case 409:
+#line 2721 "wcsbth.l"
 case 410:
 YY_RULE_SETUP
-#line 2720 "wcsbth.l"
+#line 2721 "wcsbth.l"
 {
 	  // Invalid combinations will be flagged by <VALUE>.
 	  sscanf(yytext, "%d_%d", &n, &m);
@@ -50771,17 +50772,17 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 411:
-#line 2730 "wcsbth.l"
+#line 2731 "wcsbth.l"
 case 412:
 YY_RULE_SETUP
-#line 2730 "wcsbth.l"
+#line 2731 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 413:
 YY_RULE_SETUP
-#line 2734 "wcsbth.l"
+#line 2735 "wcsbth.l"
 {
 	  if (relax & WCSHDR_PROJPn) {
 	    sscanf(yytext, "%d", &m);
@@ -50801,10 +50802,10 @@ YY_RULE_SETUP
 	}
 	YY_BREAK
 case 414:
-#line 2753 "wcsbth.l"
+#line 2754 "wcsbth.l"
 case 415:
 YY_RULE_SETUP
-#line 2753 "wcsbth.l"
+#line 2754 "wcsbth.l"
 {
 	  if (relax & (WCSHDR_PROJPn | WCSHDR_reject)) {
 	    errmsg = "invalid PROJPn keyword";
@@ -50817,14 +50818,14 @@ YY_RULE_SETUP
 	YY_BREAK
 case 416:
 YY_RULE_SETUP
-#line 2763 "wcsbth.l"
+#line 2764 "wcsbth.l"
 {
 	  BEGIN(DISCARD);
 	}
 	YY_BREAK
 case 417:
 YY_RULE_SETUP
-#line 2767 "wcsbth.l"
+#line 2768 "wcsbth.l"
 {
 	  // If there is no keyvalue, then leave a blank to be reported by the
 	  // rules that expect one.
@@ -50894,7 +50895,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 418:
 YY_RULE_SETUP
-#line 2834 "wcsbth.l"
+#line 2835 "wcsbth.l"
 {
 	  errmsg = "invalid KEYWORD = VALUE syntax";
 	  BEGIN(ERROR);
@@ -50902,7 +50903,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 419:
 YY_RULE_SETUP
-#line 2839 "wcsbth.l"
+#line 2840 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -50917,7 +50918,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 420:
 YY_RULE_SETUP
-#line 2851 "wcsbth.l"
+#line 2852 "wcsbth.l"
 {
 	  errmsg = "an integer value was expected";
 	  BEGIN(ERROR);
@@ -50925,7 +50926,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 421:
 YY_RULE_SETUP
-#line 2856 "wcsbth.l"
+#line 2857 "wcsbth.l"
 {
 	  // Read the keyvalue.
 	  if (wcsutil_str2double(yytext, &dbltmp)) {
@@ -50941,7 +50942,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 422:
 YY_RULE_SETUP
-#line 2869 "wcsbth.l"
+#line 2870 "wcsbth.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -50949,7 +50950,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 423:
 YY_RULE_SETUP
-#line 2874 "wcsbth.l"
+#line 2875 "wcsbth.l"
 {
 	  // Read the keyvalue as integer and fractional parts.
 	  if (wcsutil_str2double2(yytext, dbl2tmp)) {
@@ -50962,7 +50963,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 424:
 YY_RULE_SETUP
-#line 2884 "wcsbth.l"
+#line 2885 "wcsbth.l"
 {
 	  errmsg = "a floating-point value was expected";
 	  BEGIN(ERROR);
@@ -50970,7 +50971,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 425:
 YY_RULE_SETUP
-#line 2889 "wcsbth.l"
+#line 2890 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    BEGIN(COMMENT);
@@ -51014,7 +51015,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 426:
 YY_RULE_SETUP
-#line 2930 "wcsbth.l"
+#line 2931 "wcsbth.l"
 {
 	  errmsg = "a string value was expected";
 	  BEGIN(ERROR);
@@ -51025,7 +51026,7 @@ case 427:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 2935 "wcsbth.l"
+#line 2936 "wcsbth.l"
 {
 	  if (ipass == 1) {
 	    // Do first-pass bookkeeping.
@@ -51163,7 +51164,7 @@ case 428:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3067 "wcsbth.l"
+#line 3068 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -51174,7 +51175,7 @@ case 429:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3072 "wcsbth.l"
+#line 3073 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue";
 	  BEGIN(ERROR);
@@ -51185,7 +51186,7 @@ case 430:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3077 "wcsbth.l"
+#line 3078 "wcsbth.l"
 {
 	  errmsg = "invalid keyvalue or malformed keycomment";
 	  BEGIN(ERROR);
@@ -51196,7 +51197,7 @@ case 431:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3082 "wcsbth.l"
+#line 3083 "wcsbth.l"
 {
 	  errmsg = "malformed keycomment";
 	  BEGIN(ERROR);
@@ -51207,7 +51208,7 @@ case 432:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3087 "wcsbth.l"
+#line 3088 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    if (ctrl < 0) {
@@ -51228,7 +51229,7 @@ case 433:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 3102 "wcsbth.l"
+#line 3103 "wcsbth.l"
 {
 	  if (ipass == npass) {
 	    (*nreject)++;
@@ -51248,7 +51249,7 @@ YY_RULE_SETUP
 case 434:
 /* rule 434 can match eol */
 YY_RULE_SETUP
-#line 3118 "wcsbth.l"
+#line 3119 "wcsbth.l"
 {
 	  if (ipass == npass && keep) {
 	    if (hptr < keep) {
@@ -51273,6 +51274,7 @@ YY_RULE_SETUP
 	  vptr    = 0x0;
 	  keep    = 0x0;
 	
+	  imherit = 1;
 	  altlin  = 0;
 	  ptype   = ' ';
 	  chekval = 0x0;
@@ -51315,7 +51317,7 @@ case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(DISCARD):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 3150 "wcsbth.l"
+#line 3152 "wcsbth.l"
 {
 	  // End-of-input.
 	  if (ipass == 1) {
@@ -51388,10 +51390,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 435:
 YY_RULE_SETUP
-#line 3220 "wcsbth.l"
+#line 3222 "wcsbth.l"
 ECHO;
 	YY_BREAK
-#line 51395 "wcsbth.c"
+#line 51397 "wcsbth.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -52556,7 +52558,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 3220 "wcsbth.l"
+#line 3222 "wcsbth.l"
 
 
 /*----------------------------------------------------------------------------

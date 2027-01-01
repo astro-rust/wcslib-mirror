@@ -249,7 +249,8 @@ static int wcsbth_timepixr(double timepixr);
 	int nvalid = 0;
 	int nother = 0;
 	
-	// Used to flag image header keywords that are always inherited.
+	// Used to flag image header keywords that are always inherited.  Like
+	// the variables below, it belongs to one keyrecord, see <FLUSH>.
 	int imherit = 1;
 	
 	// If strict, then also reject.
@@ -3138,6 +3139,7 @@ static int wcsbth_timepixr(double timepixr);
 	  vptr    = 0x0;
 	  keep    = 0x0;
 	
+	  imherit = 1;
 	  altlin  = 0;
 	  ptype   = ' ';
 	  chekval = 0x0;
