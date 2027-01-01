@@ -164,6 +164,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcsfix.c` | datfix(): reject dates that do not exist | not yet reported |
 | 2027-01-01 | `C/wcsfix.c` | obsfix(): make no change if the geodetic coordinates cannot be determined, such as at the geocentre. Replaces the error of the earlier fix | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): assign DVERRa to the right representation if an alternate is absent | not yet reported |
+| 2027-01-01 | `C/dis.c` | disset(): identify the axes of a DSS distortion after wcssub() has changed their order | not yet reported |
 
 ## How the fixes were checked
 

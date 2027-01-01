@@ -2794,6 +2794,10 @@ static int dssset(int j, struct disprm *dis)
     return wcserr_set(DIS_ERRMSG(DISERR_MEMORY));
   }
 
+  // The first variable is the plate x-coordinate.  wcssub() may have moved
+  // it from the first axis to another.
+  int jx = dis->axmap[j][0];
+
   // This translation follows WCS Paper IV, Sect. 5.2 using the same
   // variable names.  Find A1, A2, A3, B1, B2, and B3.
   double A1, A2, A3, B1, B2, B3;
@@ -2808,19 +2812,19 @@ static int dssset(int j, struct disprm *dis)
       sscanf(fp, "%d", &m);
 
       if (m == 1) {
-        if (keyp->j == 1) {
+        if (keyp->j == jx+1) {
           A1 = dpkeyd(keyp);
         } else {
           B1 = dpkeyd(keyp);
         }
       } else if (m == 2) {
-        if (keyp->j == 1) {
+        if (keyp->j == jx+1) {
           A2 = dpkeyd(keyp);
         } else {
           B2 = dpkeyd(keyp);
         }
       } else if (m == 3) {
-        if (keyp->j == 1) {
+        if (keyp->j == jx+1) {
           A3 = dpkeyd(keyp);
         } else {
           B3 = dpkeyd(keyp);
@@ -2840,7 +2844,7 @@ static int dssset(int j, struct disprm *dis)
 
   // Coefficients for the auxiliary variables.
   double *dparm = dis->dparm[j];
-  if (j == 0) {
+  if (j == jx) {
     dparm[0] =  X0;
     dparm[1] = -B1/S;
     dparm[2] = -A2/S;
