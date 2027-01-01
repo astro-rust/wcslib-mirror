@@ -22,6 +22,7 @@
   $Id: lin.c,v 8.10 2026/09/27 05:44:33 mcalabre Exp $
 *===========================================================================*/
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1304,7 +1305,8 @@ int matinv(int n, const double mat[], double inv[])
     return LINERR_MEMORY;
   }
 
-  double *lu = calloc(nszt*nszt, sizeof(double));
+  // (The second half records the magnitude of the terms in each element.)
+  double *lu = calloc(2*nszt*nszt, sizeof(double));
   if (lu == 0x0) {
     free(mxl);
     free(lxm);
@@ -1312,6 +1314,8 @@ int matinv(int n, const double mat[], double inv[])
     return LINERR_MEMORY;
   }
 
+
+  double *lusum = lu + nszt*nszt;
 
   // Initialize arrays.
   int ij = 0;
@@ -1326,6 +1330,7 @@ int matinv(int n, const double mat[], double inv[])
       if (dtemp > rowmax[i]) rowmax[i] = dtemp;
 
       lu[ij] = mat[ij];
+      lusum[ij] = dtemp;
     }
 
     // A row of zeroes indicates a singular matrix.
@@ -1341,6 +1346,22 @@ int matinv(int n, const double mat[], double inv[])
 
   // Form the LU triangular factorization using scaled partial pivoting.
   for (int k = 0; k < n; k++) {
+    // The rows are linearly dependent if nothing but rounding error is left
+    // in this column.
+    int singular = 1;
+    for (int i = k; i < n; i++) {
+      int ik = i*n + k;
+      if (fabs(lu[ik]) > n*DBL_EPSILON*lusum[ik]) singular = 0;
+    }
+
+    if (singular) {
+      free(mxl);
+      free(lxm);
+      free(rowmax);
+      free(lu);
+      return LINERR_SINGULAR_MTX;
+    }
+
     // Decide whether to pivot.
     int pivot = k;
     double colmax = fabs(lu[k*n+k]) / rowmax[k];
@@ -1362,6 +1383,10 @@ int matinv(int n, const double mat[], double inv[])
         double dtemp = lu[pj];
         lu[pj] = lu[kj];
         lu[kj] = dtemp;
+
+        dtemp = lusum[pj];
+        lusum[pj] = lusum[kj];
+        lusum[kj] = dtemp;
       }
 
       // Amend the vector of row maxima.
@@ -1375,15 +1400,6 @@ int matinv(int n, const double mat[], double inv[])
       mxl[k] = itemp;
     }
 
-    // No pivot, so the rows are linearly dependent.
-    if (lu[k*n+k] == 0.0) {
-      free(mxl);
-      free(lxm);
-      free(rowmax);
-      free(lu);
-      return LINERR_SINGULAR_MTX;
-    }
-
     // Gaussian elimination.
     for (int i = k+1; i < n; i++) {
       int ik = i*n + k;
@@ -1395,7 +1411,9 @@ int matinv(int n, const double mat[], double inv[])
 
         // Subtract rows.
         for (int j = k+1; j < n; j++) {
-          lu[i*n+j] -= lu[ik]*lu[k*n+j];
+          double dtemp = lu[ik]*lu[k*n+j];
+          lu[i*n+j] -= dtemp;
+          lusum[i*n+j] += fabs(dtemp);
         }
       }
     }
