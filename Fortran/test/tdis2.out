@@ -6,7 +6,7 @@ Testing WCSLIB Fortran disprm access routines (tdis2.f)
              "TPV"
              "TPV"
         ndp: 46
-     ndpmax: 46
+     ndpmax: 48
          dp: 0x<address>
                1  0            2  DQ1.NAXES
                1  0            1  DQ1.AXIS.1

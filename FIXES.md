@@ -190,12 +190,15 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcscompare(): match tiles only if the offset is finite | not yet reported |
 | 2027-01-01 | `C/wcshdr.c`, `C/wcshdr.h` | wcshdo(): return an error for a table keyword that does not exist | not yet reported |
 | 2027-01-01 | `C/tab.c` | tabini(): do not form an address from a null pointer and a zero count | not yet reported |
+| 2027-01-01 | `Fortran/test/tdis2.out`, `Fortran/test/tfitshdr.out` | Fortran tests: update the expected output of tdis2 and tfitshdr | not yet reported |
 
 ## How the fixes were checked
 
 - A small standalone program for each fix fails with the 8.10 release and passes with this branch.
 - WCSLIB's own C tests (`make check` without PGPLOT and CFITSIO) pass before and after. The expected output has new
   line numbers in error messages, and corrected values in `tunits.out`, `tfitshdr.out`, and `twcsfix.out`.
+- The Fortran tests pass before and after (run on macOS). The expected output has corrected values in `tunits.out` and
+  `tfitshdr.out`, and a larger `ndpmax` in `tdis2.out`.
 
 ## Changes that existing programs may notice
 

@@ -62,9 +62,9 @@ Floating point
 Floating point, lower-case exp allowed
   32    0  FLOAT     5  +2.997925E+08
 Floating point
-  33    0  FLOAT     5  +6.626070E+00
+  33    0  FLOAT     5  +6.626070E-34
 Floating point, lower-case exp allowed
-  34    0  FLOAT     5  +6.022141E+00
+  34    0  FLOAT     5  +6.022141E+23
 Floating point
   35    0  COMPLEX   6  137         -1
 An integer complex keyvalue
