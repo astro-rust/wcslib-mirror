@@ -53,7 +53,9 @@
 * axis number is defined for each representation of a pixel list.  Memory is
 * allocated for an array of the required number of wcsprm structs and each of
 * these is initialized appropriately.  These structs are filled in the second
-* pass.
+* pass.  If there are image header keywords that provide default values, then
+* the second pass deals with these and a third with the keywords that override
+* them.
 *
 * It is permissible for a scalar table column to contain degenerate (single-
 * point) image arrays and simultaneously form one axis of a pixel list.
@@ -196,6 +198,8 @@ struct wcsbth_alts {
   int (*nps)[27];
   int pixnpv[27];
   int pixnps[27];
+
+  double zsource[27];		// Defaults set by VSOURCEa.
 };
 
 // Internal helper functions.
@@ -266,11 +270,13 @@ static int wcsbth_timepixr(double timepixr);
 	alts.pixlist = 0x0;
 	alts.npv = 0x0;
 	alts.nps = 0x0;
+	alts.imgherit = 0;
 	
 	for (int ialt = 0; ialt < 27; ialt++) {
 	  alts.pixidx[ialt] = 0;
 	  alts.pixnpv[ialt] = 0;
 	  alts.pixnps[ialt] = 0;
+	  alts.zsource[ialt] = UNDEFINED;
 	}
 	
 	// For decoding the keyvalue.
@@ -2929,6 +2935,11 @@ static int wcsbth_timepixr(double timepixr);
 	  if (ipass == 1) {
 	    // Do first-pass bookkeeping.
 	    wcsbth_pass1(keytype, i, j, n, k, a, ptype, &alts);
+	
+	    // Defaults must be stored before the keyvalues that override them,
+	    // whatever their order in the header.  This needs a third pass.
+	    if (keytype == IMGAUX) alts.imgherit = 1;
+	
 	    BEGIN(FLUSH);
 	
 	  } else if (*wcs) {
@@ -2972,6 +2983,16 @@ static int wcsbth_timepixr(double timepixr);
 	
 	          } else if (i) {
 	            wptr = *((double **)wptr) + (i - 1);
+	          }
+	
+	          if (special == wcsbth_vsource) {
+	            // VSOUna overrides VSOURCEa, but not ZSOURCEa or ZSOUna.
+	            double *zsource = alts.zsource + ((a == ' ') ? 0 : a-'A'+1);
+	            if (keytype == IMGAUX) {
+	              wcsbth_vsource(zsource, &dbltmp);
+	            } else if (*((double *)wptr) == *zsource) {
+	              *((double *)wptr) = UNDEFINED;
+	            }
 	          }
 	
 	          if (special) {
@@ -3419,7 +3440,6 @@ int wcsbth_init1(
 
   // Find the total number of coordinate representations.
   *nwcs = 0;
-  alts->imgherit = 0;
   int inherit[27];
   for (int ialt = 0; ialt < 27; ialt++) {
     inherit[ialt] = 0;
