@@ -6442,7 +6442,9 @@ int pcox2s(
         *phip = xj*prj->w[1];
         *thetap = 0.0;
 
-      } else if (fabs(w-90.0) < tol) {
+      } else if (fabs(w-90.0) < tol && xj*xj < tol) {
+        // The pole, which satisfies the convergence criterion used below.
+        // Other points with |y| == 90 have |theta| < 90.
         *phip = 0.0;
         *thetap = copysign(90.0, yj);
 
