@@ -211,6 +211,7 @@ named "FIXES.md: link the fixes to their commits".
 | 2027-01-01 | `C/prj.c` | `xphs2x()` uses the same normalized longitude for the facet and its offset | not yet reported |
 | 2027-01-01 | `GNUmakefile` | `make check` and `make tests` report failures in any test subdirectory | not yet reported |
 | 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): sample the start only for a grid size of one | not yet reported |
+| 2027-01-01 | `C/dis.c`, `C/lin.c` | diswarp(), linwarp(): compute the RMS deviation around a running mean | not yet reported |
 
 ## How the fixes were checked
 

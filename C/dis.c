@@ -1544,8 +1544,8 @@ int diswarp(
   // Carve up working memory.
   double *pixinc = tmpmem;
   double *pixend = pixinc + naxis;
-  double *sumdis = pixend + naxis;
-  double *ssqdis = sumdis + naxis;
+  double *meandis = pixend + naxis;
+  double *ssqdis = meandis + naxis;
 
   // Work out increments on each axis.
   for (int j = 0; j < naxis; j++) {
@@ -1589,10 +1589,10 @@ int diswarp(
 
   // Initialize accumulators.
   for (int j = 0; j < naxis; j++) {
-    sumdis[j] = 0.0;
+    meandis[j] = 0.0;
     ssqdis[j] = 0.0;
   }
-  double sumtot = 0.0;
+  double meantot = 0.0;
   double ssqtot = 0.0;
 
 
@@ -1604,16 +1604,18 @@ int diswarp(
       goto cleanup;
     }
 
-    // Accumulate statistics.
+    // Use Welford's recurrence for the mean and squared deviations.
     count++;
+    double weight = 1.0/count;
 
     double dssq = 0.0;
     for (int j = 0; j < naxis; j++) {
       double dpix = pix1[j] - pix0[j];
       double dpx2 = dpix*dpix;
 
-      sumdis[j] += dpix;
-      ssqdis[j] += dpx2;
+      double delta = dpix - meandis[j];
+      meandis[j] += delta*weight;
+      ssqdis[j] += delta*(dpix - meandis[j]);
 
       if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) {
         maxdis[j] = dpix;
@@ -1623,8 +1625,9 @@ int diswarp(
     }
 
     double totdis = sqrt(dssq);
-    sumtot += totdis;
-    ssqtot += totdis*totdis;
+    double delta = totdis - meantot;
+    meantot += delta*weight;
+    ssqtot += delta*(totdis - meantot);
 
     if (maxtot && *maxtot < totdis) {
       *maxtot = totdis;
@@ -1648,16 +1651,12 @@ int diswarp(
   if (nsamp) *nsamp = count;
 
   for (int j = 0; j < naxis; j++) {
-    ssqdis[j] /= count;
-    sumdis[j] /= count;
-    if (avgdis) avgdis[j] = sumdis[j];
-    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j] - sumdis[j]*sumdis[j]);
+    if (avgdis) avgdis[j] = meandis[j];
+    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j]/count);
   }
 
-  ssqtot /= count;
-  sumtot /= count;
-  if (avgtot) *avgtot = sumtot;
-  if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
+  if (avgtot) *avgtot = meantot;
+  if (rmstot) *rmstot = sqrt(ssqtot/count);
 
 
 cleanup:

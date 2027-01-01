@@ -1172,8 +1172,8 @@ int linwarp(
   double *img    = pix0 + naxcrd;
   double *pix1   = img  + naxcrd;
   double *pixend = pix1 + naxcrd;
-  double *sumdis = pixend + naxis;
-  double *ssqdis = sumdis + naxis;
+  double *meandis = pixend + naxis;
+  double *ssqdis = meandis + naxis;
 
 
   // Set up the array of pixel coordinates.
@@ -1193,10 +1193,10 @@ int linwarp(
 
   // Initialize accumulators.
   for (int j = 0; j < naxis; j++) {
-    sumdis[j] = 0.0;
+    meandis[j] = 0.0;
     ssqdis[j] = 0.0;
   }
-  double sumtot = 0.0;
+  double meantot = 0.0;
   double ssqtot = 0.0;
 
 
@@ -1213,19 +1213,21 @@ int linwarp(
       goto cleanup;
     }
 
-    // Accumulate statistics.
+    // Use Welford's recurrence for the mean and squared deviations.
     double *pix0p = pix0;
     double *pix1p = pix1;
     for (int i = 0; i < ncoord; i++) {
       count++;
+      double weight = 1.0/count;
 
       double dssq = 0.0;
       for (int j = 0; j < naxis; j++) {
         double dpix = *(pix1p++) - *(pix0p++);
         double dpx2 = dpix*dpix;
 
-        sumdis[j] += dpix;
-        ssqdis[j] += dpx2;
+        double delta = dpix - meandis[j];
+        meandis[j] += delta*weight;
+        ssqdis[j] += delta*(dpix - meandis[j]);
 
         if (maxdis && (dpix = fabs(dpix)) > maxdis[j]) maxdis[j] = dpix;
 
@@ -1233,8 +1235,9 @@ int linwarp(
       }
 
       double totdis = sqrt(dssq);
-      sumtot += totdis;
-      ssqtot += totdis*totdis;
+      double delta = totdis - meantot;
+      meantot += delta*weight;
+      ssqtot += delta*(totdis - meantot);
 
       if (maxtot && *maxtot < totdis) *maxtot = totdis;
     }
@@ -1262,16 +1265,12 @@ int linwarp(
   if (nsamp) *nsamp = count;
 
   for (int j = 0; j < naxis; j++) {
-    ssqdis[j] /= count;
-    sumdis[j] /= count;
-    if (avgdis) avgdis[j] = sumdis[j];
-    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j] - sumdis[j]*sumdis[j]);
+    if (avgdis) avgdis[j] = meandis[j];
+    if (rmsdis) rmsdis[j] = sqrt(ssqdis[j]/count);
   }
 
-  ssqtot /= count;
-  sumtot /= count;
-  if (avgtot) *avgtot = sumtot;
-  if (rmstot) *rmstot = sqrt(ssqtot - sumtot*sumtot);
+  if (avgtot) *avgtot = meantot;
+  if (rmstot) *rmstot = sqrt(ssqtot/count);
 
 
 cleanup:
