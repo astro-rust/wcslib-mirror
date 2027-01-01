@@ -202,12 +202,13 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcserr.h`, `C/wcsprintf.h`, `C/wcs.c`, and the `*_ERRMSG()` macros of `C/*.c`; `flavours` | Prevention, not a fault of 8.10 by itself: GCC and clang now check the arguments of `wcserr_set()`, `wcsprintf()`, and `wcsfprintf()` against the format, and with `-Wformat-security` report a message that is used as a format. An `int` is passed for the axis number in a message of `wcsset()`; it was `ptrdiff_t` for `%d` | not yet reported |
 | 2027-01-01 | `C/wcslimits.h`, the files of `C` with a table of messages, status values, or units, `C/GNUmakefile`, `C/test/twcsfix.out`, `C/test/twcssub.out` | Prevention, not a fault that 8.10 can show: `WCSLIB_TABLE_CHECK()` stops the compilation if one of 25 tables does not have the number of entries that its index allows. It found `fix_linerr[]` in `C/wcsfix.c`, which had no entry for `LINERR_BAD_PARAM`; `cylfix()` cannot reach the entries that were wrong | not yet reported |
 | 2027-01-01 | `C/GNUmakefile`, `C/test/fuzzhdr.c` | Prevention, the library is unchanged: `make fuzz` feeds the header parsers and the functions behind them with random variations of the test headers, while AddressSanitizer and UndefinedBehaviorSanitizer watch. It needs clang with libFuzzer and is not part of `make check` | not yet reported |
+| 2027-01-01 | `C/wcsbth.l`, `C/wcspih.l`, `C/wcsulex.l`, `C/wcsutrn.l`, `C/fitshdr.l`, `C/tab.c` | Return an error if memory runs out in the scanners, such as `wcsbth()` and `wcsulexe()`, and in `tabs2x()`; they crashed or returned success | not yet reported |
 
 ## How the fixes were checked
 
-- Of the 184 changes to the library, 180 have a small standalone program that fails before the change and passes after
+- Of the 185 changes to the library, 181 have a small standalone program that fails before the change and passes after
   it. It fails with the 8.10 release as well, except for two changes that only repair an earlier one of this branch. For
-  three of the 180 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
+  three of the 181 the fault shows only with an undefined behaviour sanitizer, at least on some platforms.
 - Four have none: a corrected comment in `wcsunits.h`; the status in `tabs2x()` and `AP_ORDER` in `wcshdo()`, which
   matter only together with a later change; and the one for TNX and ZPX that was withdrawn.
 - Not counted are three changes that prevent faults and have no program: the check of the arguments of messages, that of
@@ -250,6 +251,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `JDREF` | Read by `wcspih()` and `wcsbth()`; it was ignored |
 | Numbers in headers | `D` exponents are read (`1.5D2` was 1.5); values beyond the range of a double are rejected |
 | Newline in a keyrecord | Read as a blank; it ended the keyrecord, and the rest was taken for another one. Other control characters are handled as before |
+| Out of memory | `wcspih()`, `wcsbth()`, `fitshdr()`, `wcsulexe()`, `wcsutrne()`, and `tabs2x()` return an error; they crashed or returned success. `wcspih()` and `wcsbth()` then return no structs, and `fitshdr()` sets the pointer to the keywords to null if it cannot start |
 | Strings in headers | A string without a closing quote ends with its keyrecord |
 | `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
 | `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers; with `WCSHDR_ALLIMG`, `CDi_ja` and `CROTAia` of the image header apply to all image arrays, only the first array got them, the others a unit matrix; the keyword of a column always overrides its default in the image header, for example `RFRQna` overrides `RESTFRQa`; for a pixel list, and an image array without other image header keywords, the last one in the header was used. `VSOUna` recognizes the default given by `VSOURCEa` by its equal value, so there are two rare cases: `VSOURCE = 0`, `ZSOURCE = 0`, and `VSOU7 = 1E8` give a redshift of 0.41, it was 0; and `VSOU7 = 1E8` before a `VSOURCE` beyond the speed of light gives NaN, it was 0.41; without `WCSHDR_AUXIMG` and `WCSHDR_ALLIMG`, `TIMESYS`, `RESTFRQa`, and the other image header keywords that are always inherited are also read after one that is not, such as `DATE-OBS` or `LONPOLE`; they were ignored |

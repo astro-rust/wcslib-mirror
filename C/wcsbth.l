@@ -229,16 +229,11 @@ static int wcsbth_timepixr(double timepixr);
 %}
 
 %%
-	char *errmsg, errtxt[80], *keyname, strtmp[80];
+	char *errmsg = 0x0, errtxt[80], *keyname, strtmp[80];
 	int    inttmp;
 	double dbltmp, dbl2tmp[2];
 	struct auxprm auxtem;
 	struct wcsprm wcstem;
-	
-	// Initialize returned values.
-	*nreject = 0;
-	*nwcs = 0;
-	*wcs  = 0x0;
 	
 	// Our handle on the input stream.
 	char *keyrec = header;
@@ -328,11 +323,6 @@ static int wcsbth_timepixr(double timepixr);
 	// User data associated with yyscanner.
 	yyextra->hdr = header;
 	yyextra->nkeyrec = nkeyrec;
-	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return WCSHDRERR_PARSER;
-	}
 	
 	BEGIN(INITIAL);
 
@@ -2935,7 +2925,10 @@ static int wcsbth_timepixr(double timepixr);
 <COMMENT>{INLINE}$ {
 	  if (ipass == 1) {
 	    // Do first-pass bookkeeping.
-	    wcsbth_pass1(keytype, i, j, n, k, a, ptype, &alts);
+	    int status;
+	    if ((status = wcsbth_pass1(keytype, i, j, n, k, a, ptype, &alts))) {
+	      return status;
+	    }
 	
 	    // Defaults must be stored before the keyvalues that override them,
 	    // whatever their order in the header.  This needs a third pass.
@@ -3240,11 +3233,25 @@ int wcsbth(
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  // Initialize returned values.
+  *nreject = 0;
+  *nwcs = 0;
+  *wcs  = 0x0;
+
   struct wcsbth_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = wcsbth_scanner(header, nkeyrec, relax, ctrl, keysel, colsel,
-                              nreject, nwcs, wcs, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) return WCSHDRERR_MEMORY;
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = WCSHDRERR_PARSER;
+  } else {
+    status = wcsbth_scanner(header, nkeyrec, relax, ctrl, keysel, colsel,
+                            nreject, nwcs, wcs, yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;
@@ -3308,10 +3315,7 @@ int wcsbth_pass1(
         !(alts->npv     =  calloc((1 + ncol)*27, sizeof(int)))  ||
         !(alts->nps     =  calloc((1 + ncol)*27, sizeof(int)))  ||
         !(alts->pixlist =  calloc((1 + ncol),    sizeof(unsigned int)))) {
-      if (alts->arridx)  free(alts->arridx);
-      if (alts->npv)     free(alts->npv);
-      if (alts->nps)     free(alts->nps);
-      if (alts->pixlist) free(alts->pixlist);
+      wcsbth_free(alts);
       return WCSHDRERR_MEMORY;
     }
 
@@ -3320,18 +3324,19 @@ int wcsbth_pass1(
   } else if (n > ncol || k > ncol) {
     // Can only happen if TFIELDS or the WCS keyword is wrong; carry on.
     ncol = 999;
-    if (!(alts->arridx  = realloc(alts->arridx,
-                                    27*(1 + ncol)*sizeof(short int))) ||
-        !(alts->npv     = realloc(alts->npv,
-                                    27*(1 + ncol)*sizeof(int)))  ||
-        !(alts->nps     = realloc(alts->nps,
-                                    27*(1 + ncol)*sizeof(int)))  ||
-        !(alts->pixlist = realloc(alts->pixlist,
-                                       (1 + ncol)*sizeof(unsigned int)))) {
-      if (alts->arridx)  free(alts->arridx);
-      if (alts->npv)     free(alts->npv);
-      if (alts->nps)     free(alts->nps);
-      if (alts->pixlist) free(alts->pixlist);
+
+    // If realloc() fails, the old array is still there to be freed.
+    void *arridx  = realloc(alts->arridx,  27*(1 + ncol)*sizeof(short int));
+    if (arridx)  alts->arridx  = arridx;
+    void *npv     = realloc(alts->npv,     27*(1 + ncol)*sizeof(int));
+    if (npv)     alts->npv     = npv;
+    void *nps     = realloc(alts->nps,     27*(1 + ncol)*sizeof(int));
+    if (nps)     alts->nps     = nps;
+    void *pixlist = realloc(alts->pixlist,    (1 + ncol)*sizeof(unsigned int));
+    if (pixlist) alts->pixlist = pixlist;
+
+    if (!arridx || !npv || !nps || !pixlist) {
+      wcsbth_free(alts);
       return WCSHDRERR_MEMORY;
     }
 
@@ -3494,6 +3499,7 @@ int wcsbth_init1(
   if (*nwcs) {
     // Allocate memory for the required number of wcsprm structs.
     if (!(*wcs = calloc(*nwcs, sizeof(struct wcsprm)))) {
+      *nwcs = 0;
       return WCSHDRERR_MEMORY;
     }
 
@@ -3529,6 +3535,8 @@ int wcsbth_init1(
           // Any additional auxiliary keywords present?
           if (naux) {
             if (wcsauxi(1, wcsp)) {
+              (*nwcs)++;
+              wcsvfree(nwcs, wcs);
               return WCSHDRERR_MEMORY;
             }
           }
@@ -3571,6 +3579,8 @@ int wcsbth_init1(
         // Any additional auxiliary keywords present?
         if (naux) {
           if (wcsauxi(1, wcsp)) {
+            (*nwcs)++;
+            wcsvfree(nwcs, wcs);
             return WCSHDRERR_MEMORY;
           }
         }

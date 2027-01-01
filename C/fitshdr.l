@@ -134,19 +134,12 @@ const char *fitshdr_errmsg[] = {
 %%
 	char ctmp[72];
 	
-	if (keys == 0x0) {
-	  return FITSHDRERR_NULL_POINTER;
-	}
-	
 	// Allocate memory for the required number of fitskey structs.
 	// Recall that calloc() initializes allocated memory to zero.
 	struct fitskey *kptr;
 	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
 	  return FITSHDRERR_MEMORY;
 	}
-	
-	// Initialize returned values.
-	*nreject = 0;
 	
 	// Initialize keyids[].
 	struct fitskeyid *iptr = keyids;
@@ -181,11 +174,6 @@ const char *fitshdr_errmsg[] = {
 	// User data associated with yyscanner.
 	yyextra->hdr = header;
 	yyextra->nkeyrec = nkeyrec;
-	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return FITSHDRERR_FLEX_PARSER;
-	}
 	
 	BEGIN(INITIAL);
 
@@ -612,11 +600,28 @@ int fitshdr(
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  if (keys == 0x0) {
+    return FITSHDRERR_NULL_POINTER;
+  }
+
+  // Initialize returned values.
+  *nreject = 0;
+  *keys = 0x0;
+
   struct fitshdr_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject,
-                               keys, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) return FITSHDRERR_MEMORY;
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = FITSHDRERR_FLEX_PARSER;
+  } else {
+    status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject, keys,
+                             yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;

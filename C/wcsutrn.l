@@ -78,8 +78,6 @@ static YY_DECL;
 %%
 	static const char *function = "wcsutrne_scanner";
 	
-	if (err) *err = 0x0;
-	
 	char orig[80], subs[80];
 	*orig = '\0';
 	*subs = '\0';
@@ -91,12 +89,6 @@ static YY_DECL;
 	yy_delete_buffer(YY_CURRENT_BUFFER, yyscanner);
 	yy_scan_string(unitstr, yyscanner);
 	*unitstr = '\0';
-	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
-	    "Internal units translator error");
-	}
 	
 	BEGIN(INITIAL);
 	
@@ -377,14 +369,31 @@ int wcsutrne(
   struct wcserr **err)
 
 {
+  static const char *function = "wcsutrne";
+
   // Function prototypes.
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  if (err) *err = 0x0;
+
   struct wcsutrn_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = wcsutrne_scanner(ctrl, unitstr, err, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) {
+    return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Memory allocation failed in the units translator");
+  }
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Internal units translator error");
+  } else {
+    status = wcsutrne_scanner(ctrl, unitstr, err, yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;

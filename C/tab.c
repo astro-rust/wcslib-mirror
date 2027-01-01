@@ -1357,6 +1357,9 @@ int tabs2x(
   if (1 < M) {
     nv = 1 << M;
     tabcoord = (double **)calloc(nv, sizeof(double *));
+    if (tabcoord == 0x0) {
+      return wcserr_set(TAB_ERRMSG(TABERR_MEMORY));
+    }
   }
 
 

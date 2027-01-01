@@ -7832,8 +7832,6 @@ YY_DECL
 #line 80 "wcsutrn.l"
 	static const char *function = "wcsutrne_scanner";
 	
-	if (err) *err = 0x0;
-	
 	char orig[80], subs[80];
 	*orig = '\0';
 	*subs = '\0';
@@ -7846,19 +7844,13 @@ YY_DECL
 	yy_scan_string(unitstr, yyscanner);
 	*unitstr = '\0';
 	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
-	    "Internal units translator error");
-	}
-	
 	BEGIN(INITIAL);
 	
 #ifdef DEBUG
 	fprintf(stderr, "\n%s ->\n", unitstr);
 #endif
 
-#line 7862 "wcsutrn.c"
+#line 7854 "wcsutrn.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -7891,7 +7883,7 @@ do_action:	/* This label is used only to access EOF actions. */
 	{ /* beginning of action switch */
 case 1:
 YY_RULE_SETUP
-#line 108 "wcsutrn.l"
+#line 100 "wcsutrn.l"
 {
 	  // Looks like a keycomment.
 	  strcat(unitstr, "[");
@@ -7903,7 +7895,7 @@ case 2:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 114 "wcsutrn.l"
+#line 106 "wcsutrn.l"
 {
 	  // Preserve whitespace that denotes multiplication, i.e. following a
 	  // number or closing parenthesis.
@@ -7915,13 +7907,13 @@ YY_RULE_SETUP
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 123 "wcsutrn.l"
+#line 115 "wcsutrn.l"
 // Discard leading whitespace.
 	YY_BREAK
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 125 "wcsutrn.l"
+#line 117 "wcsutrn.l"
 {
 	  // Non-alphabetic character.
 	  strcat(unitstr, yytext);
@@ -7932,7 +7924,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 133 "wcsutrn.l"
+#line 125 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "Angstrom", 80);
@@ -7941,7 +7933,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 139 "wcsutrn.l"
+#line 131 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "arcmin", 80);
@@ -7950,7 +7942,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 145 "wcsutrn.l"
+#line 137 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "arcsec", 80);
@@ -7959,7 +7951,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 151 "wcsutrn.l"
+#line 143 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "beam", 80);
@@ -7968,7 +7960,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 157 "wcsutrn.l"
+#line 149 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "byte", 80);
@@ -7977,7 +7969,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 163 "wcsutrn.l"
+#line 155 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "d", 80);
@@ -7986,7 +7978,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 169 "wcsutrn.l"
+#line 161 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strncpy(orig, yytext, 80);
@@ -7996,7 +7988,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 176 "wcsutrn.l"
+#line 168 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "deg", 80);
@@ -8005,7 +7997,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 182 "wcsutrn.l"
+#line 174 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "GHz", 80);
@@ -8014,7 +8006,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 188 "wcsutrn.l"
+#line 180 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "h", 80);
@@ -8023,7 +8015,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 194 "wcsutrn.l"
+#line 186 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strncpy(orig, yytext, 80);
@@ -8033,7 +8025,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 201 "wcsutrn.l"
+#line 193 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "Hz", 80);
@@ -8042,7 +8034,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 207 "wcsutrn.l"
+#line 199 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "kHz", 80);
@@ -8051,7 +8043,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 213 "wcsutrn.l"
+#line 205 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "Jy", 80);
@@ -8060,7 +8052,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 219 "wcsutrn.l"
+#line 211 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "K", 80);
@@ -8069,7 +8061,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 225 "wcsutrn.l"
+#line 217 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "km", 80);
@@ -8078,7 +8070,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 231 "wcsutrn.l"
+#line 223 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "m", 80);
@@ -8087,7 +8079,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 237 "wcsutrn.l"
+#line 229 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "min", 80);
@@ -8096,7 +8088,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 243 "wcsutrn.l"
+#line 235 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "MHz", 80);
@@ -8105,7 +8097,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 249 "wcsutrn.l"
+#line 241 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "Ohm", 80);
@@ -8114,7 +8106,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 255 "wcsutrn.l"
+#line 247 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "Pa", 80);
@@ -8123,7 +8115,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 261 "wcsutrn.l"
+#line 253 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "pixel", 80);
@@ -8132,7 +8124,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 267 "wcsutrn.l"
+#line 259 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "rad", 80);
@@ -8141,7 +8133,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 273 "wcsutrn.l"
+#line 265 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "s", 80);
@@ -8150,7 +8142,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 279 "wcsutrn.l"
+#line 271 "wcsutrn.l"
 {
 	  unsafe = 1;
 	  strncpy(orig, yytext, 80);
@@ -8160,7 +8152,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 286 "wcsutrn.l"
+#line 278 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "V", 80);
@@ -8169,7 +8161,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 292 "wcsutrn.l"
+#line 284 "wcsutrn.l"
 {
 	  strncpy(orig, yytext, 80);
 	  strncpy(subs, "yr", 80);
@@ -8178,7 +8170,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 298 "wcsutrn.l"
+#line 290 "wcsutrn.l"
 {
 	  // Not a recognized alias.
 	  if (yyleng < 80) {
@@ -8195,7 +8187,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 312 "wcsutrn.l"
+#line 304 "wcsutrn.l"
 {
 	  // Reject the alias match.
 	  if (strlen(orig) + yyleng < 80) {
@@ -8213,7 +8205,7 @@ YY_RULE_SETUP
 case 34:
 /* rule 34 can match eol */
 YY_RULE_SETUP
-#line 326 "wcsutrn.l"
+#line 318 "wcsutrn.l"
 {
 	  // Discard separating whitespace.
 	  unput(yytext[yyleng-1]);
@@ -8221,7 +8213,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 331 "wcsutrn.l"
+#line 323 "wcsutrn.l"
 {
 	  // Compress separating whitespace.
 	  strcat(unitstr, subs);
@@ -8234,7 +8226,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 341 "wcsutrn.l"
+#line 333 "wcsutrn.l"
 {
 	  // Copy anything else unchanged.
 	  strcat(unitstr, subs);
@@ -8246,7 +8238,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 350 "wcsutrn.l"
+#line 342 "wcsutrn.l"
 {
 	  // Copy out remaining input.
 	  strcat(unitstr, yytext);
@@ -8255,7 +8247,7 @@ YY_RULE_SETUP
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(NEXT):
 case YY_STATE_EOF(FLUSH):
-#line 355 "wcsutrn.l"
+#line 347 "wcsutrn.l"
 {
 	  // End-of-string.
 	  if (*subs) {
@@ -8272,10 +8264,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 369 "wcsutrn.l"
+#line 361 "wcsutrn.l"
 ECHO;
 	YY_BREAK
-#line 8279 "wcsutrn.c"
+#line 8271 "wcsutrn.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -9425,7 +9417,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 369 "wcsutrn.l"
+#line 361 "wcsutrn.l"
 
 
 /*----------------------------------------------------------------------------
@@ -9438,14 +9430,31 @@ int wcsutrne(
   struct wcserr **err)
 
 {
+  static const char *function = "wcsutrne";
+
   // Function prototypes.
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  if (err) *err = 0x0;
+
   struct wcsutrn_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = wcsutrne_scanner(ctrl, unitstr, err, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) {
+    return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Memory allocation failed in the units translator");
+  }
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Internal units translator error");
+  } else {
+    status = wcsutrne_scanner(ctrl, unitstr, err, yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;

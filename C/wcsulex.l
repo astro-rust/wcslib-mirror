@@ -120,16 +120,6 @@ static YY_DECL;
 	void add(double *factor, double types[], double *expon, double *scale,
 	    double units[]);
 	
-	// Initialise returned values.
-	*func  = 0;
-	*scale = 1.0;
-	
-	for (int i = 0; i < WCSUNITS_NTYPE; i++) {
-	  units[i] = 0.0;
-	}
-	
-	if (err) *err = 0x0;
-	
 	double types[WCSUNITS_NTYPE];
 	for (int i = 0; i < WCSUNITS_NTYPE; i++) {
 	  types[i] = 0.0;
@@ -148,12 +138,6 @@ static YY_DECL;
 	}
 	
 	yy_scan_string(unitstr, yyscanner);
-	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
-	    "Internal units parser error parsing '%s'", unitstr);
-	}
 	
 	BEGIN(INITIAL);
 	
@@ -1016,14 +1000,39 @@ int wcsulexe(
   struct wcserr **err)
 
 {
+  static const char *function = "wcsulexe";
+
   // Function prototypes.
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  // Initialise returned values.
+  *func  = 0;
+  *scale = 1.0;
+
+  for (int i = 0; i < WCSUNITS_NTYPE; i++) {
+    units[i] = 0.0;
+  }
+
+  if (err) *err = 0x0;
+
   struct wcsulex_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = wcsulexe_scanner(unitstr, func, scale, units, err, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) {
+    return wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Memory allocation failed in the units parser");
+  }
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = wcserr_set(WCSERR_SET(UNITSERR_PARSER_ERROR),
+      "Internal units parser error parsing '%s'", unitstr);
+  } else {
+    status = wcsulexe_scanner(unitstr, func, scale, units, err, yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;

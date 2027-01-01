@@ -18591,19 +18591,12 @@ YY_DECL
 #line 136 "fitshdr.l"
 	char ctmp[72];
 	
-	if (keys == 0x0) {
-	  return FITSHDRERR_NULL_POINTER;
-	}
-	
 	// Allocate memory for the required number of fitskey structs.
 	// Recall that calloc() initializes allocated memory to zero.
 	struct fitskey *kptr;
 	if (!(kptr = *keys = calloc(nkeyrec, sizeof(struct fitskey)))) {
 	  return FITSHDRERR_MEMORY;
 	}
-	
-	// Initialize returned values.
-	*nreject = 0;
 	
 	// Initialize keyids[].
 	struct fitskeyid *iptr = keyids;
@@ -18639,14 +18632,9 @@ YY_DECL
 	yyextra->hdr = header;
 	yyextra->nkeyrec = nkeyrec;
 	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return FITSHDRERR_FLEX_PARSER;
-	}
-	
 	BEGIN(INITIAL);
 
-#line 18650 "fitshdr.c"
+#line 18638 "fitshdr.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -18700,7 +18688,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 193 "fitshdr.l"
+#line 181 "fitshdr.l"
 {
 	  // A completely blank keyrecord.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18711,7 +18699,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 201 "fitshdr.l"
+#line 189 "fitshdr.l"
 {
 	  strncpy(kptr->keyword, yytext, 8);
 	  BEGIN(COMMENT);
@@ -18719,7 +18707,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 206 "fitshdr.l"
+#line 194 "fitshdr.l"
 {
 	  strncpy(kptr->keyword, yytext, 8);
 	  end = 1;
@@ -18728,7 +18716,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 212 "fitshdr.l"
+#line 200 "fitshdr.l"
 {
 	  // Illegal END keyrecord.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18744,7 +18732,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 225 "fitshdr.l"
+#line 213 "fitshdr.l"
 {
 	  // Illegal END keyrecord.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18754,7 +18742,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 232 "fitshdr.l"
+#line 220 "fitshdr.l"
 {
 	  strncpy(kptr->keyword, yytext, 8);
 	  if (yyleng == 80) {
@@ -18768,7 +18756,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 243 "fitshdr.l"
+#line 231 "fitshdr.l"
 {
 	  // Continued string keyvalue.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18790,7 +18778,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 262 "fitshdr.l"
+#line 250 "fitshdr.l"
 {
 	  // Keyword without value.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18799,7 +18787,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 268 "fitshdr.l"
+#line 256 "fitshdr.l"
 {
 	  // Illegal keyword, carry on regardless.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18815,7 +18803,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 281 "fitshdr.l"
+#line 269 "fitshdr.l"
 {
 	  // Illegal keyword, carry on regardless.
 	  strncpy(kptr->keyword, yytext, 8);
@@ -18828,7 +18816,7 @@ case 11:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 288 "fitshdr.l"
+#line 276 "fitshdr.l"
 {
 	  // Null keyvalue.
 	  BEGIN(INLINE);
@@ -18836,7 +18824,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 293 "fitshdr.l"
+#line 281 "fitshdr.l"
 {
 	  // Logical keyvalue.
 	  kptr->type = 1;
@@ -18846,7 +18834,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 300 "fitshdr.l"
+#line 288 "fitshdr.l"
 {
 	  // 32-bit signed integer keyvalue.
 	  kptr->type = 2;
@@ -18860,7 +18848,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 311 "fitshdr.l"
+#line 299 "fitshdr.l"
 {
 	  // 64-bit signed integer keyvalue (up to 18 digits).
 	  double dtmp;
@@ -18905,7 +18893,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 353 "fitshdr.l"
+#line 341 "fitshdr.l"
 {
 	  // Very long integer keyvalue (and 19-digit int64).
 	  kptr->type = 4;
@@ -18949,7 +18937,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 394 "fitshdr.l"
+#line 382 "fitshdr.l"
 {
 	  // Float keyvalue.
 	  kptr->type = 5;
@@ -18963,7 +18951,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 405 "fitshdr.l"
+#line 393 "fitshdr.l"
 {
 	  // Integer complex keyvalue.
 	  kptr->type = 6;
@@ -18978,7 +18966,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 417 "fitshdr.l"
+#line 405 "fitshdr.l"
 {
 	  // Floating point complex keyvalue.
 	  kptr->type = 7;
@@ -19009,7 +18997,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 445 "fitshdr.l"
+#line 433 "fitshdr.l"
 {
 	  // String keyvalue.
 	  kptr->type = 8;
@@ -19045,7 +19033,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 478 "fitshdr.l"
+#line 466 "fitshdr.l"
 {
 	  kptr->status |= FITSHDR_KEYVALUE;
 	  BEGIN(ERROR);
@@ -19056,7 +19044,7 @@ case 21:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 483 "fitshdr.l"
+#line 471 "fitshdr.l"
 {
 	  BEGIN(FLUSH);
 	}
@@ -19066,21 +19054,21 @@ case 22:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 487 "fitshdr.l"
+#line 475 "fitshdr.l"
 {
 	  BEGIN(FLUSH);
 	}
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 491 "fitshdr.l"
+#line 479 "fitshdr.l"
 {
 	  BEGIN(UNITS);
 	}
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 495 "fitshdr.l"
+#line 483 "fitshdr.l"
 {
 	  kptr->status |= FITSHDR_COMMENT;
 	  BEGIN(ERROR);
@@ -19088,7 +19076,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 500 "fitshdr.l"
+#line 488 "fitshdr.l"
 {
 	  // Keyvalue parsing must now also be suspect.
 	  kptr->status |= FITSHDR_COMMENT;
@@ -19098,7 +19086,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 507 "fitshdr.l"
+#line 495 "fitshdr.l"
 {
 	  kptr->ulen = yyleng;
 	  yymore();
@@ -19107,7 +19095,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 513 "fitshdr.l"
+#line 501 "fitshdr.l"
 {
 	  yymore();
 	  BEGIN(COMMENT);
@@ -19118,7 +19106,7 @@ case 28:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 518 "fitshdr.l"
+#line 506 "fitshdr.l"
 {
 	  strncpy(kptr->comment, yytext, 84);
 	  nullfill(kptr->comment, 84);
@@ -19130,7 +19118,7 @@ case 29:
 yyg->yy_c_buf_p = yy_cp -= 1;
 YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 524 "fitshdr.l"
+#line 512 "fitshdr.l"
 {
 	  if (!continuation) kptr->type = -abs(kptr->type);
 	
@@ -19145,7 +19133,7 @@ YY_RULE_SETUP
 case 30:
 /* rule 30 can match eol */
 YY_RULE_SETUP
-#line 535 "fitshdr.l"
+#line 523 "fitshdr.l"
 {
 	  // Discard the rest of the input line.
 	  kptr->keyno = ++keyno;
@@ -19210,7 +19198,7 @@ case YY_STATE_EOF(UNITS):
 case YY_STATE_EOF(COMMENT):
 case YY_STATE_EOF(ERROR):
 case YY_STATE_EOF(FLUSH):
-#line 592 "fitshdr.l"
+#line 580 "fitshdr.l"
 {
 	  // End-of-input.
 	  return 0;
@@ -19218,10 +19206,10 @@ case YY_STATE_EOF(FLUSH):
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 597 "fitshdr.l"
+#line 585 "fitshdr.l"
 ECHO;
 	YY_BREAK
-#line 19225 "fitshdr.c"
+#line 19213 "fitshdr.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -20348,7 +20336,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 597 "fitshdr.l"
+#line 585 "fitshdr.l"
 
 
 /*----------------------------------------------------------------------------
@@ -20368,11 +20356,28 @@ int fitshdr(
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  if (keys == 0x0) {
+    return FITSHDRERR_NULL_POINTER;
+  }
+
+  // Initialize returned values.
+  *nreject = 0;
+  *keys = 0x0;
+
   struct fitshdr_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject,
-                               keys, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) return FITSHDRERR_MEMORY;
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = FITSHDRERR_FLEX_PARSER;
+  } else {
+    status = fitshdr_scanner(header, nkeyrec, nkeyids, keyids, nreject, keys,
+                             yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;

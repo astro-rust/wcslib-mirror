@@ -219,7 +219,6 @@ static int wcspih_timepixr(double timepixr);
 	char *keep = 0x0;
 	
 	// For keeping tallies of keywords found.
-	*nreject = 0;
 	int nvalid = 0;
 	int nother = 0;
 	
@@ -257,10 +256,6 @@ static int wcspih_timepixr(double timepixr);
 	int watflag = 0;
 	int watn    = 0;
 	
-	// The data structures produced.
-	*nwcs = 0;
-	*wcs  = 0x0;
-	
 	// Control variables.
 	int ipass = 1;
 	int npass = 2;
@@ -268,11 +263,6 @@ static int wcspih_timepixr(double timepixr);
 	// User data associated with yyscanner.
 	yyextra->hdr = header;
 	yyextra->nkeyrec = nkeyrec;
-	
-	// Return here via longjmp() invoked by yy_fatal_error().
-	if (setjmp(yyextra->abort_jmp_env)) {
-	  return WCSHDRERR_PARSER;
-	}
 	
 	BEGIN(INITIAL);
 
@@ -2499,7 +2489,10 @@ static int wcspih_timepixr(double timepixr);
 	      }
 	    }
 	
-	    watstr = calloc(2*(watn*68 + 1), sizeof(char));
+	    if (!(watstr = calloc(2*(watn*68 + 1), sizeof(char)))) {
+	      wcsvfree(nwcs, wcs);
+	      return WCSHDRERR_MEMORY;
+	    }
 	    wat[0] = watstr;
 	    wat[1] = watstr + watn*68 + 1;
 	  }
@@ -2574,11 +2567,25 @@ int wcspih(
   int yylex_init_extra(YY_EXTRA_TYPE extra, yyscan_t *yyscanner);
   int yylex_destroy(yyscan_t yyscanner);
 
+  // Initialize returned values.
+  *nreject = 0;
+  *nwcs = 0;
+  *wcs  = 0x0;
+
   struct wcspih_extra extra;
   yyscan_t yyscanner;
-  yylex_init_extra(&extra, &yyscanner);
-  int status = wcspih_scanner(header, nkeyrec, relax, ctrl, nreject, nwcs,
-                              wcs, yyscanner);
+  if (yylex_init_extra(&extra, &yyscanner)) return WCSHDRERR_MEMORY;
+
+  // Return here via longjmp() invoked by yy_fatal_error().  This must precede
+  // the call to the scanner, which allocates memory before its own code.
+  int status;
+  if (setjmp(extra.abort_jmp_env)) {
+    status = WCSHDRERR_PARSER;
+  } else {
+    status = wcspih_scanner(header, nkeyrec, relax, ctrl, nreject, nwcs, wcs,
+                            yyscanner);
+  }
+
   yylex_destroy(yyscanner);
 
   return status;
@@ -2676,6 +2683,7 @@ int wcspih_init1(
   if (*nwcs) {
     // Allocate memory for the required number of wcsprm structs.
     if ((*wcs = calloc(*nwcs, sizeof(struct wcsprm))) == 0x0) {
+      *nwcs = 0;
       return WCSHDRERR_MEMORY;
     }
 
@@ -2700,10 +2708,8 @@ int wcspih_init1(
         int npvmax = npv[ialt];
         int npsmax = nps[ialt];
         if ((status = wcsinit(1, alts[ialt], wcsp, npvmax, npsmax, -1))) {
-          // Include this one, which has an error message.
-          (*nwcs)++;
-          wcsvfree(nwcs, wcs);
-          return (status == WCSERR_MEMORY) ? WCSHDRERR_MEMORY : WCSHDRERR_BAD_NAXIS;
+          status = (status == WCSERR_MEMORY) ? WCSHDRERR_MEMORY : WCSHDRERR_BAD_NAXIS;
+          goto cleanup;
         }
 
         // Record the alternate version code.
@@ -2719,7 +2725,8 @@ int wcspih_init1(
         // Any additional auxiliary keywords present?
         if (naux) {
           if (wcsauxi(1, wcsp)) {
-            return WCSHDRERR_MEMORY;
+            status = WCSHDRERR_MEMORY;
+            goto cleanup;
           }
         }
 
@@ -2727,26 +2734,34 @@ int wcspih_init1(
         struct disprm *disp;
         if (dpq[ialt] & 1) {
           if ((disp = calloc(1, sizeof(struct disprm))) == 0x0) {
-            return WCSHDRERR_MEMORY;
+            status = WCSHDRERR_MEMORY;
+            goto cleanup;
           }
 
           // Attach it to linprm.  Also inits it.
           ndis++;
           int ndpmax = ndp[ialt];
           disp->flag = -1;
-          lindist(1, &(wcsp->lin), disp, ndpmax);
+          if (lindist(1, &(wcsp->lin), disp, ndpmax)) {
+            status = WCSHDRERR_MEMORY;
+            goto cleanup;
+          }
         }
 
         if (dpq[ialt] & 2) {
           if ((disp = calloc(1, sizeof(struct disprm))) == 0x0) {
-            return WCSHDRERR_MEMORY;
+            status = WCSHDRERR_MEMORY;
+            goto cleanup;
           }
 
           // Attach it to linprm.  Also inits it.
           ndis++;
           int ndpmax = ndq[ialt];
           disp->flag = -1;
-          lindist(2, &(wcsp->lin), disp, ndpmax);
+          if (lindist(2, &(wcsp->lin), disp, ndpmax)) {
+            status = WCSHDRERR_MEMORY;
+            goto cleanup;
+          }
         }
 
         // On the second pass alts[] indexes the array of wcsprm structs.
@@ -2783,6 +2798,13 @@ int wcspih_init1(
       dpfill((*wcs)->lin.disseq->dp+1, "DQ2", "NAXES",  0, 0, 2, 0.0);
     }
   }
+
+  return 0;
+
+cleanup:
+  // Free all structs, including the one that could not be completed.
+  (*nwcs)++;
+  wcsvfree(nwcs, wcs);
 
   return status;
 }
