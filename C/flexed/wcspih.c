@@ -43280,7 +43280,7 @@ int wcspih_init1(
         int npsmax = nps[ialt];
         if ((status = wcsinit(1, alts[ialt], wcsp, npvmax, npsmax, -1))) {
           wcsvfree(nwcs, wcs);
-          break;
+          return status;
         }
 
         // Record the alternate version code.
