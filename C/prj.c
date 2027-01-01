@@ -4369,8 +4369,9 @@ int parx2s(
 
     } else {
       s = 1.0 - 4.0*r*r;
-      if (s == 0.0) {
+      if (fabs(s) < tol) {
         // Deferred test.
+        s = 0.0;
         istat = -1;
       } else {
         s = 1.0/s;
@@ -5099,6 +5100,8 @@ int copx2s(
   int stat[])
 
 {
+  const double tol = 1.0e-13;
+
   // Initialize.
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
@@ -5151,7 +5154,7 @@ int copx2s(
       if (prj->pv[1] < 0.0) r = -r;
 
       double alpha;
-      if (r == 0.0) {
+      if (fabs(r) < tol*prj->r0) {
         alpha = 0.0;
       } else {
         alpha = atan2d(xj/r, dy/r);
@@ -5165,7 +5168,7 @@ int copx2s(
 
 
   // Do bounds checking on the native coordinates.
-  if (prj->bounds&4 && prjbchk(1.0e-13, nx, my, spt, phi, theta, stat)) {
+  if (prj->bounds&4 && prjbchk(1.0e-12, nx, my, spt, phi, theta, stat)) {
     if (!status) status = PRJERR_BAD_PIX_SET("copx2s");
   }
 
@@ -5465,7 +5468,7 @@ int coex2s(
 
 
   // Do bounds checking on the native coordinates.
-  if (prj->bounds&4 && prjbchk(1.0e-13, nx, my, spt, phi, theta, stat)) {
+  if (prj->bounds&4 && prjbchk(1.0e-12, nx, my, spt, phi, theta, stat)) {
     if (!status) status = PRJERR_BAD_PIX_SET("coex2s");
   }
 
@@ -5712,7 +5715,7 @@ int codx2s(
 
 
   // Do bounds checking on the native coordinates.
-  if (prj->bounds&4 && prjbchk(1.0e-13, nx, my, spt, phi, theta, stat)) {
+  if (prj->bounds&4 && prjbchk(1.0e-12, nx, my, spt, phi, theta, stat)) {
     if (!status) status = PRJERR_BAD_PIX_SET("codx2s");
   }
 
@@ -5893,6 +5896,8 @@ int coox2s(
   int stat[])
 
 {
+  const double tol = 1.0e-13;
+
   // Initialize.
   if (prj == 0x0) return PRJERR_NULL_POINTER;
 
@@ -5945,7 +5950,7 @@ int coox2s(
       if (prj->pv[1] < 0.0) r = -r;
 
       double alpha;
-      if (r == 0.0) {
+      if (fabs(r) < tol*prj->r0) {
         alpha = 0.0;
       } else {
         alpha = atan2d(xj/r, dy/r);
@@ -5973,7 +5978,7 @@ int coox2s(
 
 
   // Do bounds checking on the native coordinates.
-  if (prj->bounds&4 && prjbchk(1.0e-13, nx, my, spt, phi, theta, stat)) {
+  if (prj->bounds&4 && prjbchk(1.0e-12, nx, my, spt, phi, theta, stat)) {
     if (!status) status = PRJERR_BAD_PIX_SET("coox2s");
   }
 
@@ -8119,7 +8124,7 @@ int hpxx2s(
   int    *statp  = stat;
 
   double slim = prj->w[6] + 1e-12;
-  double ylim = prj->w[6] * prj->w[4];
+  double ylim = prj->w[6] * prj->w[4] + 1e-12;
 
   for (int iy = 0; iy < ny; iy++, yp += sxy) {
     double yr = prj->w[1]*(*yp + prj->y0);
@@ -8141,7 +8146,7 @@ int hpxx2s(
       double sigma = prj->w[4] - absy / prj->w[6];
 
       double s, t;
-      if (sigma == 0.0) {
+      if (sigma < 1e-12) {
         s = 1e9;
         t = 90.0;
 
@@ -8170,6 +8175,9 @@ int hpxx2s(
             *thetap -= prj->w[6];
           }
         }
+
+        // Ignore rounding error at the pole.
+        if (s == 1e9 && fabs(*thetap) < 1e-12) *thetap = 0.0;
 
         // Recall that theta[] holds (x - x_c).
         double r = s * *thetap;
@@ -8473,7 +8481,7 @@ int xphx2s(
       double eta = eta1 + 90.0;
       double abseta = fabs(eta);
 
-      if (abseta <= 90.0) {
+      if (abseta <= 90.0+tol) {
         if (abseta <= 45.0) {
           // Equatorial regime.
           *phip  += xi;
@@ -8507,6 +8515,9 @@ int xphx2s(
             } else {
               *phip =  90.0;
             }
+          } else if (eta < 0.0 && sigma < tol) {
+            // South pole.
+            *phip += 45.0;
           } else {
             *phip += 45.0 + xi1/sigma;
           }
