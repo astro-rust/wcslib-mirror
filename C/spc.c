@@ -1029,6 +1029,12 @@ int spcspxe(
       "Missing required rest frequency or wavelength");
   }
 
+  if (*restreq == 3 && restfrq == 0.0 && restwav == 0.0) {
+    // VRAD-V2F, VOPT-V2W, and ZOPT-V2W: the result does not depend on the rest
+    // value, but the derivatives via the P-type variable need one.
+    restwav = 1.0;
+  }
+
   // Compute all spectral parameters and their derivatives.
   char type[8];
   strncpy(type, stype, 8);
@@ -1204,6 +1210,12 @@ int spcxpse(
   if ((*restreq)%3 && restfrq == 0.0 && restwav == 0.0) {
     return wcserr_set(WCSERR_SET(SPCERR_BAD_SPEC_PARAMS),
       "Missing required rest frequency or wavelength");
+  }
+
+  if (*restreq == 3 && restfrq == 0.0 && restwav == 0.0) {
+    // VRAD-V2F, VOPT-V2W, and ZOPT-V2W: the result does not depend on the rest
+    // value, but the derivatives via the P-type variable need one.
+    restwav = 1.0;
   }
 
   // Compute all spectral parameters and their derivatives.

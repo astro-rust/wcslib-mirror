@@ -170,6 +170,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcssub(): keep the total distortion if all distortions are kept | not yet reported |
 | 2027-01-01 | `C/wcshdr.c` | wcshdo(): skip parameters of an axis that does not exist | not yet reported |
 | 2027-01-01 | `C/wcspih.l` | wcspih(): allow for more than two axes in the translation of DSS | not yet reported |
+| 2027-01-01 | `C/spc.c` | spcspxe(), spcxpse(): supply a rest value where the result does not depend on it | not yet reported |
 
 ## How the fixes were checked
 
@@ -198,7 +199,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | COD, COO | COD is correct for any `r0`; COO treats both poles alike and refuses standard parallels at or beyond a pole |
 | Quad-cubes (TSC, CSC, QSC) | Correct for several x with the same y on the polar faces |
 | PCO, CYP | The central meridian of PCO is solved; points beyond the image of the sphere in CYP are flagged; both gave NaN |
-| Spectral axes | The status of invalid elements is kept and returned; `-LOG` and `-TAB` are kept when an AIPS type is translated |
+| Spectral axes | The status of invalid elements is kept and returned; `VRAD-V2F`, `VOPT-V2W`, and `ZOPT-V2W` without a rest frequency or wavelength are evaluated, every pixel had the value of the reference point; `-LOG` and `-TAB` are kept when an AIPS type is translated |
 | `CRDERia`, `CSYERia` | Converted to degrees or SI units together with the axis |
 | Units | Dimensions of V, F, H, T, G, and Wb corrected; `ohm` is translated to `Ohm`, not the reverse; a blank that denotes multiplication is kept; offset of `ln()` to `log()` corrected |
 | `JDREF` | Read by `wcspih()` and `wcsbth()`; it was ignored |
