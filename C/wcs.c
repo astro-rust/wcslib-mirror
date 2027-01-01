@@ -4877,18 +4877,24 @@ int wcsccs(
     double lng2NP, lat2NP;
     (void)sphx2s(euler12, 1, 1, 1, 1, &lng1NP, &lat1NP, &lng2NP, &lat2NP);
 
+    // The same angle as thetaP2, which has been corrected for rounding.
+    if (fabs(thetaP2) == 90.0) lat2NP = thetaP2;
+
     // Native latitude and longitude of the fiducial point, (phi0,theta0).
-    double phiFP   = wcs->cel.prj.phi0;
-    double thetaFP = wcs->cel.prj.theta0;
+    // N.B. prjprm has the default for the projection if the offset is not
+    // applied.
+    double phiFP   = wcs->cel.phi0;
+    double thetaFP = wcs->cel.theta0;
 
     if (fabs(lat2NP) == 90.0) {
       // Following WCS Paper II equations (3) and (4), we are free to choose
       // phiP2 and set lng2NP accordingly.  So set phiP2 to its default value
       // for the projection.
       if (thetaFP < lat2FP) {
-        phiP2 = 0.0;
+        phiP2 = phiFP;
       } else {
-        phiP2 = 180.0;
+        phiP2 = phiFP + 180.0;
+        if (phiP2 > 180.0) phiP2 -= 360.0;
       }
 
       // Compute coordinates in the old system of test point X.

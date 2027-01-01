@@ -176,6 +176,7 @@ carry these modifications as of the dates given there, the dates of the commits.
 | 2027-01-01 | `C/wcs.c` | wcsp2s(), wcss2p(): set the status of each coordinate if a distortion fails | not yet reported |
 | 2027-01-01 | `C/wcs.c` | wcsp2s(): check the range of the CUBEFACE coordinate | not yet reported |
 | 2027-01-01 | `C/test/twcsfix.out`, `C/wcsfix.c` | unitfix(): keep the last quote of the message | not yet reported |
+| 2027-01-01 | `C/wcs.c` | wcsccs(): use the fiducial point given by PVi_1a and PVi_2a | not yet reported |
 
 ## How the fixes were checked
 
@@ -215,7 +216,7 @@ These fixes change results, or which input is accepted, compared with WCSLIB 8.1
 | `wcspih()` | Keywords without an alternate code, such as `LONPOLE`, are rejected if there is no primary representation; they went to the first alternate |
 | `wcsbth()` | `OBSGLn`, `OBSGBn`, and `OBSGHn` are read as numbers |
 | `wcshdo()` | Writes `OBSGEO-H` (was a second `OBSGEO-L`); writes some TPV, TPU, and SIP distortions as TPD; omits parameters of an axis that does not exist |
-| `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
+| `wcsccs()` | Updates `PVi_3a` and `PVi_4a`; uses the fiducial point of `PVi_1a` and `PVi_2a` if a pole is at the native pole or at the fiducial point, where it returned wrong positions or an error; keeps the projection of NCP and GLS; recognizes a reference point at a pole |
 | `wcssptr()` | Scales `CDi_ja`; ignores `VELREF` for a translation to VELO |
 | `cylfix()` | Keeps the sky position of every pixel; distortions and a non-default fiducial point are an error |
 | `datfix()` | A date without a time no longer takes that of the preceding date; dates that do not exist, invalid times, and an MJD beyond the years 0000 to 9999 are an error; `DATEREF` is correct for any division of `MJDREF` |
