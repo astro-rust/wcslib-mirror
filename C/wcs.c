@@ -2616,6 +2616,13 @@ int wcsset(struct wcsprm *wcs)
     wcscel->ref[2] = wcs->lonpole;
     wcscel->ref[3] = wcs->latpole;
 
+    // Assign parameters from PROJPn keywords to the latitude axis.
+    for (int k = 0; k < wcs->npv; k++) {
+      if (wcs->pv[k].i == 0) {
+        wcs->pv[k].i = wcs->lat + 1;
+      }
+    }
+
     // Do alias translation for TPU/TPV before dealing with PVi_ma.
     struct prjprm *wcsprj = &(wcscel->prj);
     strncpy(wcsprj->code, wcs->ctype[wcs->lng]+5, 3);
@@ -2741,11 +2748,6 @@ int wcsset(struct wcsprm *wcs)
 
     // PVi_ma keyvalues.
     for (int k = 0; k < wcs->npv; k++) {
-      if (wcs->pv[k].i == 0) {
-        // From a PROJPn keyword.
-        wcs->pv[k].i = wcs->lat + 1;
-      }
-
       int i = wcs->pv[k].i - 1;
       int m = wcs->pv[k].m;
 
